@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "現在の処理が終わってから送信し、タスクは中断しません。"
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "キューは一時停止中"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "キューを再開"
   }
 }

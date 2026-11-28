@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Envoyer après l’action en cours, sans interrompre la tâche."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "File en pause"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Reprendre la file"
   }
 }

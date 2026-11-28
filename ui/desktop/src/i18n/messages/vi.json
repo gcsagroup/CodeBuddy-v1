@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Gửi sau khi thao tác hiện tại kết thúc, không ngắt tác vụ."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Hàng đợi đã tạm dừng"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Tiếp tục hàng đợi"
   }
 }

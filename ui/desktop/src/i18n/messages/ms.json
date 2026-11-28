@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Hantar selepas tindakan semasa selesai tanpa mengganggu tugas."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Baris gilir dijeda"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Sambung baris gilir"
   }
 }

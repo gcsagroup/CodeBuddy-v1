@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Nach der aktuellen Aktion senden, ohne die Aufgabe zu unterbrechen."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Warteschlange pausiert"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Warteschlange fortsetzen"
   }
 }

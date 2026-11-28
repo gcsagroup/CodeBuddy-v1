@@ -4742,6 +4742,9 @@
   "messageQueue.next": {
     "defaultMessage": "Next"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "Queue paused"
+  },
   "messageQueue.prioritySend": {
     "defaultMessage": "Send sooner"
   },
@@ -4750,6 +4753,9 @@
   },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Remove this message from queue"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Resume queue"
   },
   "messageQueue.save": {
     "defaultMessage": "Save"

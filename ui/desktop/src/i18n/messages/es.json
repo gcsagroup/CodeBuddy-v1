@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Enviar cuando termine la acción actual, sin interrumpir la tarea."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Cola pausada"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Reanudar cola"
   }
 }

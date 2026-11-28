@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Invia al termine dell’azione corrente, senza interrompere l’attività."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Coda in pausa"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Riprendi coda"
   }
 }

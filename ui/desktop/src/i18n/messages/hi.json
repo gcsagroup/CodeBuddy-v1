@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "मौजूदा कार्रवाई पूरी होने पर भेजें, कार्य को बाधित किए बिना।"
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "कतार रुकी हुई है"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "कतार फिर से शुरू करें"
   }
 }

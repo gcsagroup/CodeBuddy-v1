@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Отправить после текущего действия, не прерывая задачу."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Очередь приостановлена"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Продолжить очередь"
   }
 }

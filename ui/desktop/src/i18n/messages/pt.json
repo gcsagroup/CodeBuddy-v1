@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Enviar quando a ação atual terminar, sem interromper a tarefa."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Fila pausada"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Retomar fila"
   }
 }

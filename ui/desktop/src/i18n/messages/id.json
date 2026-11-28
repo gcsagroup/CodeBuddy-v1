@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Kirim setelah tindakan saat ini selesai, tanpa menghentikan tugas."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Antrean dijeda"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Lanjutkan antrean"
   }
 }

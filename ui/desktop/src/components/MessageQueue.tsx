@@ -9,6 +9,8 @@ import { followUpMessages } from './followUpMessages';
 
 const queuePreview = (text: string) => isLargeText(text) ? text.slice(0, 160) + '…' : text;
 const i18n = defineMessages({
+  paused: { id: 'messageQueue.paused', defaultMessage: 'Queue paused' },
+  resume: { id: 'messageQueue.resume', defaultMessage: 'Resume queue' },
   prioritySend: { id: 'messageQueue.prioritySend', defaultMessage: 'Send sooner' },
   prioritySendHint: { id: 'messageQueue.prioritySendHint', defaultMessage: 'Send when the current action finishes, without interrupting the task.' },
   edit: { id: 'messageQueue.edit', defaultMessage: 'Edit message' },
@@ -44,6 +46,7 @@ interface MessageQueueProps {
   onRemoveMessage: (id: string) => void;
   onClearQueue?: () => void;
   onSendNow?: () => void;
+  onResume?: () => void;
   onSteerMessage?: (id: string) => void;
   onEditMessage?: (id: string, content: string) => void | boolean | Promise<boolean>;
   editingMessageIdRef?: React.MutableRefObject<string | null>;
@@ -59,7 +62,7 @@ interface MessageQueueProps {
 
 export const MessageQueue: React.FC<MessageQueueProps> = ({
   operationPending = false, onBeginEdit, onConfirmNotSent, queuedMessages, onRemoveMessage,
-  onSteerMessage, onEditMessage, editingMessageIdRef, onReorderMessages,
+  onSteerMessage, onEditMessage, editingMessageIdRef, onReorderMessages, onResume,
   sendingMessageIds, waitingMessageId, className = '', isPaused = false, isBusy = false,
   hasActiveRun = isBusy, blockedReason,
 }) => {
@@ -76,11 +79,12 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
   latestMessages.current = queuedMessages;
   const editRequest = useRef(0);
   const previousEditor = useRef<string | null>(null);
+  const lastMessageId = queuedMessages[queuedMessages.length - 1]?.id;
   useEffect(() => () => { editRequest.current++; }, []);
   useLayoutEffect(() => {
     const list = listRef.current;
     if (list && followingEnd.current && !editingMessage) list.scrollTop = list.scrollHeight;
-  }, [queuedMessages[queuedMessages.length - 1]?.id, queuedMessages.length, editingMessage]);
+  }, [lastMessageId, queuedMessages.length, editingMessage]);
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!editingMessage && previousEditor.current) {
@@ -152,7 +156,7 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
             <div key={message.id} data-queue-row={message.id}
               className="group rounded-lg text-sm text-text-primary hover:bg-background-primary focus-within:bg-background-primary"
               onDragStart={event => {
-                if (!canDrag || !(event.target instanceof Element) || !event.target.closest('[data-queue-drag-handle]')) return;
+                if (!canDrag || !(event.target instanceof window.Element) || !event.target.closest('[data-queue-drag-handle]')) return;
                 setDraggedItem(message.id); event.dataTransfer.effectAllowed = 'move';
               }}
               onDragOver={event => { if (canDrag && draggedItem) event.preventDefault(); }}
@@ -232,6 +236,13 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
           );
         })}
       </div>
+      {draftMode && (
+        <div className="flex items-center justify-between gap-2 px-3 py-1 text-xs text-text-secondary">
+          <span role="status">{intl.formatMessage(i18n.paused)}</span>
+          {onResume && <Button type="button" variant="ghost" size="sm" disabled={locked}
+            onClick={onResume}>{intl.formatMessage(i18n.resume)}</Button>}
+        </div>
+      )}
     </div>
   );
 };

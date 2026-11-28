@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "현재 동작이 끝나면 보내며 작업을 중단하지 않습니다."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "대기열 일시 중지됨"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "대기열 재개"
   }
 }

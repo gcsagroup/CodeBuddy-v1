@@ -10288,5 +10288,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "Geçerli eylem bitince görevi kesmeden gönder."
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "Kuyruk duraklatıldı"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Kuyruğu sürdür"
   }
 }

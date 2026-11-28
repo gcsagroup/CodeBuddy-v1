@@ -907,6 +907,28 @@ it('keeps the list expanded across async edit admission and focuses only the que
 });
 
 
+it('shows an explicit recovery action for a paused queue and locks it while editing', async () => {
+ const resume=vi.fn();
+ render(<MessageQueue isPaused onResume={resume} onRemoveMessage={vi.fn()} onEditMessage={vi.fn()}
+   queuedMessages={[{id:'paused',content:'Saved request',images:[],timestamp:1}]} />, {wrapper:IntlTestWrapper});
+ expect(screen.getByRole('status')).toHaveTextContent('Queue paused');
+ fireEvent.click(screen.getByRole('button',{name:'Edit message'}));
+ expect(screen.getByRole('button',{name:'Resume queue'})).toBeDisabled();
+ fireEvent.click(screen.getByRole('button',{name:'Cancel'}));
+ fireEvent.click(screen.getByRole('button',{name:'Resume queue'}));
+ expect(resume).toHaveBeenCalledOnce();
+});
+
+it('resumes a paused durable queue without reordering or interrupting its active task', async () => {
+ const items=[{id:'paused',content:'Paused request',timestamp:1,desktopGeneration:'',images:[],state:'pending' as const}];
+ vi.mocked(inputQueueRequest).mockClear().mockImplementation(async()=>({version:1,revision:1,paused:true,activeRunId:'active',selection:null,items}));
+ const view=setup(vi.fn());
+ fireEvent.click(await screen.findByRole('button',{name:'Resume queue'}));
+ await waitFor(()=>expect(vi.mocked(inputQueueRequest).mock.calls.filter(([,command])=>command.action==='resume')).toHaveLength(1));
+ expect(vi.mocked(inputQueueRequest).mock.calls.filter(([,command])=>command.action!=='get').map(([,command])=>command.action)).toEqual(['resume']);
+ expect(view.onStop).not.toHaveBeenCalled();
+});
+
 it.each([false,true])('keeps priority actions per message with activeRun=%s', active => {
  const send=vi.fn(),all=vi.fn();
  const messages=[{id:'a',content:'First request',images:[],timestamp:1},{id:'b',content:'Second request',images:[],timestamp:2}];

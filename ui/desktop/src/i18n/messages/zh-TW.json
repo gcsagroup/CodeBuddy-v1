@@ -10306,5 +10306,11 @@
   },
   "messageQueue.prioritySendHint": {
     "defaultMessage": "目前步驟結束後傳送，不中斷目前任務。"
+  },
+  "messageQueue.paused": {
+    "defaultMessage": "佇列已暫停"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "繼續傳送"
   }
 }

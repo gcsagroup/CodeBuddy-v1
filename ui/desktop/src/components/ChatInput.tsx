@@ -1765,6 +1765,7 @@ export default function ChatInput({
   };
   const messageQueue = queuedMessages.length > 0 && (
     <MessageQueue queuedMessages={queuedMessages}
+      onResume={() => { if (!editingMessageIdRef.current) void mutateVisibleQueue({ action: 'resume' }); }}
       onBeginEdit={id => mutateVisibleQueue({ action: 'begin-edit', id })}
       onRemoveMessage={id => { void mutateVisibleQueue({ action: 'remove', id }); }}
       onConfirmNotSent={id => { void mutateVisibleQueue({ action: 'resolve', id }); }}

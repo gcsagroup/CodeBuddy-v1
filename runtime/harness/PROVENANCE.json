@@ -24,6 +24,33 @@
     "testCommand": "node --test test/driver.test.mjs"
   },
   "compatibilityPatches": {
+    "readOnlyNavigationBootstrap": {
+      "approved": "2026-11-28: restore trusted read-only facts after checking prepared language-service execution",
+      "adapter": "../assets/code_navigation_runtime.py via ../assets/code-navigation.py; fixed host developmentTools definition",
+      "upstream": "Serena 1.7.1.dev0; protected SerenaMCPFactory._create_serena_agent(self, serena_config, modes, project_activation_error); mcp.py SHA256 7b5aab7dcf91503be850ce580aa101d3713fccfe8bdfe32f8aa53ab33f130daa; ProjectConfig pure YAML/default/override helpers guarded by config/serena_config.py SHA256 0149cbafedb537f769a00a8e1ee69f70cb7976657e419ffd1df9a736d16289e3",
+      "scope": "Inspect every project-selected language service before activation, reuse the same in-memory config/RegisteredProject, and use prepared Python/TypeScript commands without managed installation. Read workspace YAML without migration or writes, including local-only overrides; constrain configuration links to the workspace. Each server gets a fresh external temporary SERENA_HOME and derived data folder, never imports project pickle caches or the old global registered-project list. Static language-service payload state is separate. Project activation/command/prompt/mode overrides are disabled only in this navigation instance; persistent user trust is unchanged. Explicit ask/deny/safety and actual definition identity remain authoritative.",
+      "verification": "runtime/tests/code-navigation.test.mjs and code_navigation_runtime_test.py cover actual policy, prepared services, configuration/activation boundaries, harmless pickle execution markers through fallback/native entries, linked YAML rejection and isolated native queries. Normal shutdown cleans temporary data; a forced Job/process exit may leave unused temporary directories which are never reused. Official TypeScript payload preparation and desktop acceptance are separate gates."
+    },
+    "privateCodeNavigation": {
+      "adapter": "code-navigation-connection.mjs, code-navigation-job.mjs and the private branch of mcp-bridge.mjs",
+      "approved": "2026-11-27: reuse native MCP transport and scoped lifecycle behind the existing read-only code_navigation facade",
+      "scope": "One lazy Windows x64 Serena connection per Agent/configuration/real workspace. Fixed overview/definition/references only; no projected raw tools, resources or instructions. Public MCP negotiation and policy stay unchanged. Private pinned Serena uses the SDK legacy negotiation option. No additional MCP client protocol or subprocess dependency.",
+      "lifecycle": "Unique noninheritable KILL_ON_JOB_CLOSE owner handle; Python joins before Serena configuration/import and closes its assignment handle. The SDK root is synchronously observed through its public PID using a SYNCHRONIZE-only handle. Cancellation, timeout or uncertain transport outcome retires that generation; no request replay. A subsequent explicit query may recreate only after verified closure. Failed cleanup releases handles while preserving an immutable unknown proof and blocking replacement.",
+      "verification": "runtime/harness/test/code-navigation-connection.test.mjs exercises the actual MCP SDK/native Job with isolated fault servers, including pre-assignment cancellation, failed spawn, queued cancellation, descendant cleanup, driver gates/recovery and an immutable unknown-close fence. runtime/tests/code-navigation.test.mjs additionally verifies actual pinned Serena queries and warm file-edit visibility; this is not desktop E2E."
+    },
+    "followUpSteering": {
+      "adapter": "steering-patch.mjs via runtime-context-contract.mjs and windows-preparation-contract.mjs",
+      "version": "0.2.1-alpha.2",
+      "approved": "2026-11-27: separate queue and steer; retain legacy queue behavior, running tools and native execution/history ownership",
+      "sourceSha256": {
+        "@deepseek-ai/dsh-agent-loop/lib/index.js": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033",
+        "@deepseek-ai/dsh-tool-jobs/lib/index.js": "660066155801b20c67e6e288820961a365fe65738ffee1a16e50a2394ac9c7c6",
+        "@deepseek-ai/dsh-tool-pwsh/lib/index.js": "2b71dff5421f95cf445f1a6f97e660e3ebaed187a77b4c0dddb493caf3ce00b1"
+      },
+      "scope": "Independent model-request preemption after native input admission; preserve confirmed completed items, discard open blocks from canonical assistant history, stop undispatched proposals while draining started calls. job_output and registered foreground PowerShell jobs release only their registry wait, retaining the original producer. Optional promoted releaseReason=steer/preparing distinguishes a handoff from timeout or confirmed command start. Media status observers and optional completed-image inspection can yield without cancelling shared refresh/download or generation; job receipts and the original foreground budget remain authoritative. Desktop pre-dispatch tail/lease waits may withdraw only that proposal; real predecessors and dispatched actions still settle, with first window scope committed at the native metadata boundary. Direct synchronous MCP/Tasks are not generically backgrounded. Real cancellation and preparation settlement stay native. No node_modules writes or second Agent loop.",
+      "delivery": "The existing host ledger preserves stable message IDs, expected run identity, admitted versus consumed receipts, and uncertain recovery without automatic replay. Native claim-to-commit and third-party controller concurrency are not claimed as permanent exactly-once.",
+      "removal": "Replace with an equivalent upstream request-preemption and wait-yield contract; re-review all locked module hashes and cross-layer tests on upgrade. Consumers and loader must be migrated together."
+    },
     "streamingDecodeSpeed": {
       "adapter": "sdk-budget/adapter-patch.mjs",
       "scope": "Request continuous_usage_stats on discovered vLLM chat streams with usage enabled. Publish request-scoped intermediate output counts through the existing transport observer for display. Other providers retain their wire options. End-of-request sessionStats remains upstream.",

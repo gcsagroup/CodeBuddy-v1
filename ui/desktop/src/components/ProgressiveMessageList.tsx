@@ -98,7 +98,7 @@ import { getResponsePhase } from '../types/responsePhase';
 import { parseSubagentLifecycle } from '../types/subagentLifecycle';
 import { CodeProConversationFiles } from './codepro/CodeProConversationFiles';
 import { collectConversationChanges } from './codepro/conversationChanges';
-import { AnswerFiles } from './remarkDeliveredFileLinks';
+import { AnswerFilesProvider } from './AnswerFilesProvider';
 import { AnswerWorkspaceLinks } from './AnswerWorkspaceLinks';
 import { useConversationChangeMessages } from '../workspace-panel/WorkspaceSubagents';
 import LoadingGoose from './LoadingGoose';
@@ -1968,15 +1968,10 @@ function ProgressiveMessageListContent({
           if (turnCancelling) {
             processLabel = intl.formatMessage(i18n.stopping);
           } else if (timedEnd) {
-            processLabel =
-              terminal?.user_requested_stop || terminal?.status === 'cancelled'
-                ? intl.formatMessage(i18n.turnStoppedAfter, {
-                    duration: formatElapsed(intl, elapsed),
-                  })
-                : intl.formatMessage(i18n.turnDuration, {
-                    minutes: Math.floor(elapsed / 60),
-                    seconds: elapsed % 60,
-                  });
+            processLabel = intl.formatMessage(i18n.turnDuration, {
+              minutes: Math.floor(elapsed / 60),
+              seconds: elapsed % 60,
+            });
           } else if (liveTime) {
             processLabel = <LiveTurnDuration startedAt={source.created} />;
           } else {
@@ -2116,10 +2111,10 @@ function ProgressiveMessageListContent({
                       true
                     )}
                   </TurnProcessHistory>
-                  <AnswerFiles.Provider
-                    value={
-                      conversationChanges.find((change) => change.id === turn[0]?.id)?.files ?? []
-                    }
+                  <AnswerFilesProvider
+                    sessionId={chat.sessionId}
+                    turnId={turn[0]?.id ?? String(start)}
+                    files={conversationChanges.find((change) => change.id === turn[0]?.id)?.files}
                   >
                     {renderSlice(
                       turn,
@@ -2138,7 +2133,7 @@ function ProgressiveMessageListContent({
                         hidden: continued && (streaming || pending),
                       }
                     )}
-                  </AnswerFiles.Provider>
+                  </AnswerFilesProvider>
                   {terminal?.status === 'completed' &&
                     !continued &&
                     turn[0]?.role === 'user' &&

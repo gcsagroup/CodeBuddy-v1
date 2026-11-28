@@ -10,6 +10,37 @@
 ## 2026-11-27 早期实现（已替换）：独立 Haru 语音通话
 
 自定义智能体服务继续持有人设；通话页在开始时读取选中角色的名称与提示词作为本次快照。`runtime/voice-call.mjs` 持有远端 Haru 地址和会话信令，复用运行时 WebSocket 密钥认证；`HaruCall` 持有浏览器 WebRTC、麦克风与播放生命周期。音频不进入 Harness/ACP 执行消息，通话不拥有工具调用、权限、Agent 状态或完成事实，不新增持久化会话。关闭通话会取消远端 WebRTC 会话并释放本地设备。详见 [Haru 实时语音通话](../../docs/haru-voice-call.zh-CN.md)。
+## 2026-11-27 后续修订：排队复用 DSH 下一 turn / 下一 step
+
+同日密集发送修订已获用户批准：桌面仅持有尚未确认提交的 v2 FIFO journal，逐条冻结完整 commandId、revision、消息 ID、内容、附件、模式和目标 run；先持久追加再清相应草稿，一个 worker 串行提交，ACK 后先持久移除队首。它不是第二份执行队列或消费权威；本机待确认内容只读展示，不能冒充后端接收。v1 完整请求先写 v2 再删旧 key；双份冲突保留。刷新、卸载或切换会话后的恢复仅 GET 核对已应用前缀，尾部不自动 POST；改投仍须明确选择。旧版本不能读取 v2 尾部，回滚前须处理完未确认记录。现有 sessionStorage 窗口身份范围不因此扩大。失效的非空引导 run 目标明确拒绝，不因当前 idle 自动改投。driver 的在途 steer 集合跟踪入箱至 flush 的完整 Promise，保持收尾可等待，不能反复等待已完成 admission 而饿死落盘 I/O。
+
+用户撤回排队侧的停止后发送方案，要求保留引导、默认引导，并复用 DSH。普通 queue 仍由 InputQueue 暂存原生入箱前的交付记录，待当前 ACP 执行结算后逐条通过原生 queue 开启下一 turn；这不是把宿主未交付消息冒充原生 Inbox。选中的普通队列项以明确的 deliveryTarget=next-step 逐条交给现有原生 steer 入口，preempt=false；guide 仍单独以 mode=steer 启用模型请求抢占，不改变其工具、子任务和正式历史边界。多条输入保留各自 ID、顺序和附件，不拼接成一个新 query；下一 step 的多条领取及实际模型请求合并由 Harness 决定，不承诺所有选中项在同一步消费。
+
+最终队列界面只投影同一交付账本及本机未确认请求：一个限高滚动卡片，每行提供“优先发送”、编辑、删除；不另建折叠/批量发送调度。优先发送在活动轮次使用 next-step，空闲时复用既有 reorder/resume，将选中项提前而保留其他待发项的相对顺序。本机未确认内容只读；原生已接纳或未知的内容不能由界面猜测为未发送。自然结束后的剩余消息按当前顺序逐条发送，附件跟随原 ID，暂不合并。
+
+图片引导的慢准备也属于既有 driver delivery 的在途工作：driver 在任何异步准备前同步捕获并校验原 run，在同一 run.steers 集合登记完整 Promise，再由 Compat 原 VisionRouting 准备内容和绑定输入。准备后复核 run 身份、acceptingInput、cancelRequested 和原信号；原生接纳/flush 的 owner 不变。普通自然结束须等待已接受的准备，Stop 和准备错误不得转换成新的 prompt 或重放。DSH 若已结束原生 turn，可在同 ACP owner 下继续下一原生 turn；ACP 执行身份与原生 turn 不混用。
+
+新排队入口不调用 cancel，也不将旧 send 命令重新解释为下一 step；未应用的旧 send 明确拒绝，已应用命令只返回原去重回执。启动清除旧选择并暂停宿主尚未交付的队列，原消息和不明结果保留。真正 Stop 仍暂停宿主未交付项；已入原生 Inbox 的 next-step 项不能降回 pending 或重新 prompt。原生仍持有该 ID 时保留 admitted；空闲界面明确提示发送新消息后继续，不提供虚假恢复动作。原生 user/message 的 agent_input 回执仍是 consumed 的唯一依据。
+
+本节覆盖下方 2026-11-25 的排队停止后发送约定及同日早期“旧 stop-and-send 继续兼容”的候选描述，其他引导、权限、桌面和执行所有权不变。
+
+## 2026-11-27 已批准：排队与运行中引导分离（候选实施）
+
+桌面设置只持有新消息的 queue/steer 选择；既有 InputQueue 继续唯一持有进入原生执行前的交付账本，保留原消息身份、命令 ID、目标 run 和接纳/未知状态。只有 Harness 原生 user/message 的 agent_input 回执表示消费，ACK/flush 不表示模型已读；是否进入模型上下文须核对后续真实请求。新引导不调用旧 cancel；原生循环持有独立模型请求抢占信号，实际工具、子 Agent、权限和 Session 历史仍由既有 Harness owner 持有。job_output及已登记Job的前台PowerShell只解除等待，生产者由原JobRegistry继续管理；真正Stop沿原取消和结算路径。前台因引导让出使用原promoted结果及可选releaseReason/preparing，区分真实超时与尚未确认启动；不要求模型立即输出正文。
+
+旧排队及显式停止后发送继续兼容；未知输入不自动重放。锁版变换及已完成/未完成项、停止、恢复边界见 [ADR-004](decisions/ADR-004-follow-up-steering.md)。本节为已批准方案的候选实现合同，不代表前端验证或产品验收完成。繁體：交付帳本與原生執行權威分離，引導只搶占模型請求。English: The existing ledger owns delivery; Harness owns request preemption, tools and canonical history.
+
+2026-11-27 等待边界补充：媒体继续由既有 job_id、共享刷新和落盘回执持有生成及最终状态；Harness 提供仅限当前 Agent 的观察等待信号。status 的观察循环、完成图像的可选读取/辅助识图可让出，生成提交、刷新/下载和取消不接收 steer 信号；可选 wait_release_reason=steer 仅描述本次调用，不持久化，不改变真实状态或原 240 秒预算。未检查的像素不冒充视觉验证，已保存的图像与 UI 投递保留。
+
+DesktopCoordinator 继续独占桌面 lease、窗口绑定、串行 tail 和在途动作回执。引导仅撤回未派发调用的前驱/lease 等待，原生工具 writer 使用派发前取消结果配对；新调用不能越过真实前驱，其他聊天 lease 不变。首次窗口范围在真实 MCP 派发前的元数据边界提交，已提交范围不随引导清空。已派发 CU 动作及其视觉收尾、普通同步 MCP/Tasks 保持原结果合同，不把任意 Promise 提前返回当作安全后台化。
+
+同日批准的导航复用切片：`development-tools.mjs` 继续拥有 `code_navigation` 的只读三操作、realpath/工作区门禁及批准身份；driver 按 Agent、真实工作区及运行包配置惰性持有私有 scope，并串行创建/失效；`mcp-bridge.mjs` 复用原 MCP SDK transport/generation，只接受固定三个查询。私有 raw 工具、资源、服务指令不投影到模型，也不转移外层工具结果的 Session writer。Windows x64 用唯一命名原生 Job 管理该 Serena/LSP 范围；SDK 根进程另用只读等待句柄观察。取消/超时先退役原实例，只有关闭获证后新的显式查询可重建，不重放失败请求。关闭未知保留隔离，释放资源不冒充退出证明。静态语言服务载荷缓存布局、外层权限、普通扩展的版本协商与重连策略不变。
+
+2026-11-28 用户批准的只读导航修订：可信宿主工厂显式提供既有只读能力事实；driver/Compat 仍拥有实际定义身份、显式 ask/deny、安全复审与失效裁决，不采信远端 MCP hint 或工具名称代替权限。`code_navigation_runtime.py` 仅在固定 Serena 版本/源码及受保护工厂合同匹配时，沿原项目配置选择全部拟启动服务、验证 Python/TypeScript 现成载荷并传递同一内存配置快照；专用实例不执行项目 activation command 或采用项目自定义启动命令，不持久化 trust 更改。缺失或未审服务明确未准备，不回退 managed 安装。显式准备脚本与发行 staging 分别负责获取已授权固定载荷和校验 pair/provenance；查询或启动不会触发准备。原 MCP、Job、结果 writer 和取消 owner 不变。
+
+本轮对抗审查补充：项目 YAML 只读解析，不回写默认值或迁移；配置链接不得越出真实工作区，只有 local YAML 时也应用其覆盖。每个服务进程在导入 Serena 前取得全新的工作区外临时 `SERENA_HOME`，派生项目目录先创建以禁用上游目录回退；不读取、迁移或删除项目旧 pickle 缓存，也不加载旧全局配置的注册项目列表。静态语言服务载荷仍按已检查的独立 state 定位。项目 prompt/mode 不参与专用查询，真实结果 writer 不变；正常退出清理临时目录，强杀残留不再复用。
+
+同批流式展示修订只归前端：真实文件回执仍由现有 ledger 投影；AnswerFilesProvider 只稳定按会话/轮次作用域的 key/path 展示词汇，不创建第二份文件事实。ScrollArea 继续唯一拥有跟随、阅读、折叠锚点与选区导航意图，按帧追随实际布局；不改 Agent 事件接纳、权限、交付账本或正式历史。方案与边界见 ADR-005。
 
 ## 2026-11-26 已批准：多项目工作区与只读优先
 
@@ -60,11 +91,11 @@ Mac 原生观察器从已匹配窗口的 AXDocument 读取本地 PDF，用系统
 
 ## 2026-11-16 已批准：补充后的逐次工具确认与验收事实
 
-Harness 原生用户输入事件持有补充已进入当前轮的事实；适配层仅在该事件或带队列来源的后续原生轮中启用逐次工具确认。非只读提案仍由 Harness 的执行前审批执行，Compat 复用现有审批卡展示精确参数与有界原生回执，只允许本次批准，不复用会话许可。已执行的操作不回滚；禁止审批、取消及未知答复均不授予执行。普通新轮恢复既有权限。此规则默认用于交互会话的补充输入，不重写历史或引入第二执行器。
+Harness 原生用户输入事件持有补充已进入当前轮的事实；适配层仅在该事件或带队列来源的后续原生轮中启用逐次工具确认。非只读提案仍由 Harness 的执行前审批执行，Compat 复用现有审批卡展示精确参数与有界原生回执，只允许本次批准，不复用会话许可。2026-11-28 按用户修复授权补充：执行 Agent 的原生审批策略为 `never` 时，不因补充输入把宿主已经判定的 `allow` 升级成无法回答的审批；既有 `ask`、`deny`、`cancel`、安全检查及原生文件/命令边界仍生效，仍进入原生执行链。`never` 本身不授予能力，也不复活失效许可。可交互审批会话保留补充后的逐次确认。已执行的操作不回滚；取消及未知答复均不授予执行。普通新轮恢复既有权限。不重写历史或引入第二执行器。
 
 Harness 的结束事实不等于项目验收。Compat 保留现有终态报告中的未验证分类，包括零工具轮；聊天保留模型回复原文，不额外显示未验收提醒，也不根据模型文字、成功进程或历史验证自动标记当前任务 PASS。没有新增验收模型、外部脚本门禁或自动宣告验收成功的接口。Windows 原生 PowerShell 执行器为 Python 管道缺省声明 UTF-8，保留显式编码覆盖；原始回执仍由 Harness 持有。
 
-繁體：補充後的非唯讀提案逐次批准，原生結束不代表獨立驗收；後端保留未驗收記錄。聊天顯示模型原文，不另行提示或自動標記 PASS。English: Supplemental side effects require per-call approval. Native turn completion does not certify acceptance; the backend retains the unverified record. Chat displays the model’s reply without an extra reminder or an automatic PASS label. Python pipes default to explicit UTF-8.
+繁體：可互動審批會話對補充後的非唯讀提案逐次批准；原生 `never` 不把既有允許改為無法回答的審批，也不放寬其他拒絕。原生結束不代表獨立驗收，聊天顯示模型原文，不自動標記 PASS。English: Interactive sessions retain per-call supplemental review. Native never preserves existing allowed capabilities without overriding other denials. Native completion does not certify acceptance; chat displays the original reply without automatically marking PASS. Python pipes default to explicit UTF-8.
 
 ## 项目附加文件夹
 

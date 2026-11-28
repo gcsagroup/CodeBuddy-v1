@@ -1,4 +1,7 @@
-{ Read-only process inspection. Never terminate the app or its workers. }
+{ Read-only process inspection, scoped to the installation being changed. }
+var
+  GuardMainRunning: Boolean;
+
 function RunningCodeBuddyMessageForDirectory(const Directory: String): String;
 var
   Locator, Service, Processes, Process: Variant;
@@ -6,6 +9,7 @@ var
   Executable, Name, AppRoot, Pattern: String;
 begin
   Result := '';
+  GuardMainRunning := False;
   AppRoot := AddBackslash(ExpandFileName(Directory));
   { Filter in WMI before crossing the COM boundary for each candidate.
     Escape LIKE metacharacters so an install path remains a literal prefix. }
@@ -25,15 +29,19 @@ begin
       Name := Process.Name;
       Executable := '';
       if not VarIsNull(Process.ExecutablePath) then Executable := Process.ExecutablePath;
-      { Includes other installed CodeBuddy versions and this installation's workers.
-        Uninstall executables are deliberately excluded from the directory match. }
-      if (CompareText(Name, 'CodeBuddy.exe') = 0) or
-         ((Executable <> '') and
+      if (CompareText(Name, 'CodeBuddy.exe') = 0) and (Executable = '') then
+      begin
+        Result := '无法确认运行中的 CodeBuddy 所在目录。请退出该应用后重新检测。';
+        Exit;
+      end;
+      { Other installations and source previews do not own this target's files. }
+      if ((Executable <> '') and
           (CompareText(Copy(Executable, 1, Length(AppRoot)), AppRoot) = 0) and
           (CompareText(Copy(Name, 1, 5), 'unins') <> 0)) then
       begin
-        Result := 'CodeBuddy 或其后台进程仍在运行（' + Name + '）。请保存工作并退出 CodeBuddy，等待后台任务停止后再继续。安装程序不会强制结束进程。';
-        Exit;
+        if CompareText(Executable, AppRoot + 'CodeBuddy.exe') = 0 then GuardMainRunning := True;
+        if Result = '' then
+          Result := 'CodeBuddy 或其后台进程仍在运行（' + Name + '）。请保存工作并退出 CodeBuddy，等待后台任务停止后再继续。安装程序不会强制结束进程。';
       end;
     end;
     Log('Finished checking running CodeBuddy processes');

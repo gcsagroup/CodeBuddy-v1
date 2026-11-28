@@ -9,6 +9,7 @@ import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './p
 import { registerTrayLifecycle } from './utils/trayLifecycle';
 import { registerGitHubCliAuth } from './github/githubCliMain';
 import { registerProductUpdates } from './update/main';
+import { handleInstallerExit, INSTALLER_EXIT_ARGUMENT } from './update/installerExit';
 import { startHarnessService } from './harnessService';
 import { showMacUninstall } from './storage/macosUninstall';
 import { locationFile, readDataRoot, assertNoMigration } from '../../../runtime/storage-management.cjs';
@@ -667,11 +668,21 @@ let openUrlHandledLaunch = false;
 if (process.platform !== 'darwin') {
   gotTheLock = app.requestSingleInstanceLock();
 
+  // The target may have exited between the installer's check and this launch.
+  // Do not start a fresh application merely to ask it to exit.
+  if (gotTheLock && app.isPackaged && process.argv.includes(INSTALLER_EXIT_ARGUMENT)) {
+    app.exit(0);
+  }
+
   if (!gotTheLock) {
     log.info('Desktop startup handed off to an existing instance');
     app.quit();
   } else {
     app.on('second-instance', (_event, commandLine) => {
+      if (handleInstallerExit(commandLine, process.execPath, app.isPackaged, () => {
+        revealChatOnActivate(applicationWindows());
+        app.quit();
+      })) return;
       log.info('Desktop activation received', { windowCount: applicationWindows().length });
       const protocolUrl = findSupportedDeepLink(commandLine);
       if (protocolUrl) {

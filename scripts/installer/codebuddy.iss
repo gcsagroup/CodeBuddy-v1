@@ -104,6 +104,7 @@ Filename: "{app}\CodeBuddy.exe"; Description: "启动 CodeBuddy"; Flags: nowait 
 #include "uninstall-details.iss"
 #include "data-directory.iss"
 #include "process-guard.iss"
+#include "update-exit.iss"
 #include "uninstall-options.iss"
 
 var
@@ -220,6 +221,11 @@ begin
       if not WizardSilent then MsgBox(Problem, mbError, MB_OK);
       Log(Problem);
       Result := False;
+    end;
+    if Result and not WizardSilent then
+    begin
+      Problem := RunningCodeBuddyMessageForDirectory(WizardDirValue);
+      if Problem <> '' then Result := WaitForUpdateExit(WizardDirValue);
     end;
   end;
 end;

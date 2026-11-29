@@ -15,6 +15,18 @@ describe('persistent new-task drafts', () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  it('isolates conversation drafts across windows and restart without changing new-task slots', async () => {
+    await store.request(1, { action: 'update', key: 'session:first', patch: { text: 'first unsent' } });
+    await store.request(1, { action: 'update', key: 'session:second', patch: { text: 'second unsent' } });
+    await store.request(1, { action: 'update', key: 'codepro', patch: { text: 'new task' } });
+    const reopened = new DraftStore(path.join(root, 'drafts'));
+    expect((await reopened.request(9, { action: 'read', key: 'session:first' }))['session:first']?.text).toBe('first unsent');
+    await reopened.request(10, { action: 'clear', key: 'session:first' });
+    expect((await reopened.request(9, { action: 'read', key: 'session:first' }))['session:first']?.text).toBe('');
+    expect((await reopened.request(10, { action: 'read', key: 'session:second' }))['session:second']?.text).toBe('second unsent');
+    expect((await reopened.request(9, { action: 'read' })).codepro?.text).toBe('new task');
+  });
+
   it('restores exact text, folder, image contents and file copies after a process restart', async () => {
     const source = path.join(root, '中文 [1].txt');
     await writeFile(source, 'original attachment bytes');

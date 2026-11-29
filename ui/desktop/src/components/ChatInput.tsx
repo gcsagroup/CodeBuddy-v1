@@ -1,4 +1,5 @@
 import { VoiceInputStatus } from './VoiceInputStatus';
+import { SessionDraftBoundary } from './SessionDraftBoundary';
 import { useHoldToTalk } from '../hooks/useHoldToTalk';
 import { receiveMainConversationMessages } from '../pets/mainConversation';
 import { droppedImageUrls, videoEvidenceContext, videoTimestamp } from '../utils/videoEvidence';
@@ -33,7 +34,7 @@ import type { RequestBudget } from '../types/chat';
 import { ChatState } from '../types/chatState';
 import debounce from 'lodash/debounce';
 import { LocalMessageStorage } from '../utils/localMessageStorage';
-import { readNewTaskDraft, updateNewTaskDraft, type NewTaskDraftKey } from '../utils/newTaskDraft';
+import { getDraftRevision, readNewTaskDraft, updateNewTaskDraft, type NewTaskDraftKey } from '../utils/newTaskDraft';
 import { DirSwitcher } from './bottom_menu/DirSwitcher';
 import ModelsBottomBar from './settings/models/bottom_bar/ModelsBottomBar';
 import { ComposerStats } from './ComposerStats';
@@ -289,7 +290,17 @@ export function shouldShowWorkingDirectorySwitcher(canChangeWorkingDirectory: bo
   return canChangeWorkingDirectory;
 }
 
-export default function ChatInput({
+export default function ChatInput(props: ChatInputProps) {
+  if (!props.sessionId || props.newTaskDraftKey || !window.electron?.newTaskDraft)
+    return <ChatInputContent {...props} />;
+  const draftKey = `session:${props.sessionId}` as const;
+  return <SessionDraftBoundary key={draftKey} draftKey={draftKey}
+    onStop={props.chatState !== ChatState.Idle ? props.onStop : undefined}>
+    <ChatInputContent {...props} newTaskDraftKey={draftKey} />
+  </SessionDraftBoundary>;
+}
+
+function ChatInputContent({
   creationStatus,
   submissionDisabled = false,
   onOpenPermissions,
@@ -1332,6 +1343,7 @@ export default function ChatInput({
         );
         const submittedPastedImages = [...pastedImages];
         const submittedLocalDroppedFiles = [...localDroppedFiles];
+        const persistedRevision = newTaskDraftKey ? getDraftRevision(newTaskDraftKey) : undefined;
         const pending = { sessionId, revision: submittedDraft.revision };
         const clearPendingDraft = () =>
           setPendingDraft((current) => (current === pending ? undefined : current));
@@ -1353,7 +1365,8 @@ export default function ChatInput({
                 LocalMessageStorage.addMessage(droppedFilePaths.join(' '));
               }
             }
-            if (acceptSubmittedDraft(submittedDraft, inputRevisionRef.current).shouldClear) {
+            if (acceptSubmittedDraft(submittedDraft, inputRevisionRef.current).shouldClear &&
+              (!newTaskDraftKey || getDraftRevision(newTaskDraftKey) === persistedRevision)) {
               inputRevisionRef.current += 1;
               clearInputState();
               setHistoryIndex(-1);
@@ -1416,6 +1429,7 @@ export default function ChatInput({
       appendDroppedFilePaths,
       displayValue,
       draftText,
+      newTaskDraftKey,
       referenceText,
       restoreDraft,
       pastedImages,

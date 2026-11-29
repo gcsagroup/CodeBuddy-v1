@@ -7700,6 +7700,18 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "Copying is unavailable for this session. Start a new task to work independently."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Draft could not be restored. Retry before editing to protect the saved content."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Restoring draft…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Retry"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Stop"
+  },
   "sessionIndicators.awaitingReply": {
     "defaultMessage": "Awaiting reply"
   },

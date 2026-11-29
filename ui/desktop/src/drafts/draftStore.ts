@@ -35,9 +35,9 @@ const draft = z.object({
   images: z.array(image).optional(),
   files: z.array(file).optional(),
 });
-const key = z.enum(['code', 'codepro']);
+const key = z.union([z.enum(['code', 'codepro']), z.string().regex(/^session:.{1,512}$/)]);
 const requestSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('read') }),
+  z.object({ action: z.literal('read'), key: key.optional() }),
   z.object({ action: z.literal('update'), key, patch: draft }),
   z.object({ action: z.literal('clear'), key }),
 ]);
@@ -56,7 +56,7 @@ export class DraftStore {
     return this.pending;
   }
   request(owner: number, input: DraftRequest): Promise<DraftSnapshot> {
-    const parsed = requestSchema.parse(input);
+    const parsed = requestSchema.parse(input) as DraftRequest;
     if (!this.slots.has(owner)) {
       let slot = 1;
       while ([...this.slots.values()].includes(slot)) slot++;
@@ -105,13 +105,20 @@ export class DraftStore {
   }
 
   private async execute(directory: string, request: DraftRequest): Promise<DraftSnapshot> {
+    const requestedKey = request.key;
+    // Session drafts follow the conversation, not the window's reusable slot.
+    // Hash identifiers so paths never depend on caller-controlled separators.
+    const targetDirectory = requestedKey?.startsWith('session:')
+      ? path.join(this.root, 'sessions', createHash('sha256').update(requestedKey).digest('hex'))
+      : path.join(directory, requestedKey ?? '');
     if (request.action === 'read') {
+      if (requestedKey) return { [requestedKey]: await this.load(targetDirectory) };
       return {
         code: await this.load(path.join(directory, 'code')),
         codepro: await this.load(path.join(directory, 'codepro')),
       };
     }
-    const modeDirectory = path.join(directory, request.key);
+    const modeDirectory = targetDirectory;
     const patch: NewTaskDraft =
       request.action === 'clear'
         ? { text: '', workingDir: '', images: [], files: [], permissionPreset: null }

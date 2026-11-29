@@ -19,8 +19,43 @@ import type { ToolboxItem } from '../types/toolbox';
 import * as conversion from '../utils/conversionUtils';
 import { ATTACH_WORKSPACE_IMAGE } from '../workspace-panel/workspaceFilePanel';
 import { conversationMention } from './conversationMention';
+import { initializeNewTaskDrafts, readNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/inputQueue', () => ({ inputQueueRequest: vi.fn(async () => ({ version: 1, revision: 0, paused: false, activeRunId: null, items: [], selection: null })) }));
+
+it('restores per-session drafts and only clears accepted input, preserving edits during submission', async () => {
+  window.electron.newTaskDraft = vi.fn(async request => request.action === 'read' && request.key
+    ? { [request.key]: { text: request.key === 'session:queue-test' ? 'saved A' : 'saved B' } } : {});
+  await initializeNewTaskDrafts();
+  let lifecycle: MessageSubmissionLifecycle | undefined;
+  const submit = vi.fn(async (_input: UserInput, next?: MessageSubmissionLifecycle) => { lifecycle = next; });
+  const view = setup(submit);
+  try {
+    const input = await screen.findByDisplayValue('saved A');
+    view.changeState(ChatState.Idle);
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(lifecycle).toBeDefined());
+    expect(readNewTaskDraft('session:queue-test').text).toBe('saved A');
+    act(() => lifecycle!.onRejectedBeforeAcceptance());
+    expect(input).toHaveValue('saved A');
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    fireEvent.change(input, { target: { value: 'newer A' } });
+    act(() => lifecycle!.onAccepted());
+    expect(readNewTaskDraft('session:queue-test').text).toBe('newer A');
+    view.changeSession('other-draft');
+    await screen.findByDisplayValue('saved B');
+    view.changeSession('queue-test');
+    await screen.findByDisplayValue('newer A');
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(3));
+    act(() => lifecycle!.onAccepted());
+    expect(readNewTaskDraft('session:queue-test').text).toBe('');
+    expect(readNewTaskDraft('session:other-draft').text).toBe('saved B');
+  } finally {
+    view.unmount();
+    delete (window.electron as Partial<typeof window.electron>).newTaskDraft;
+  }
+});
 const followUpChoice = vi.hoisted(() => ({ mode: 'queue' as 'queue' | 'steer', ready: true, error: false, reload: vi.fn() }));
 vi.mock('../hooks/useFollowUpMode', () => ({ useFollowUpMode: () => followUpChoice }));
 afterEach(() => { followUpChoice.mode = 'queue'; followUpChoice.ready = true; });

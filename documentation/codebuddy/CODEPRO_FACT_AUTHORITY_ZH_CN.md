@@ -1,4 +1,12 @@
 <!-- 2026-11-16 已批准：对话 sidebarPlacement 由 Compat 唯一写入，导航只消费；归属与 cwd 分离。目录切换沿用原有 Harness owner 和运行中拒绝规则。详见 docs/conversation-drag-drop.zh-CN.md。 -->
+## 2026-11-29 已批准：已有会话草稿持久化
+
+桌面主进程 `DraftStore` 继续唯一写入本机草稿，新增按会话 ID 哈希隔离的 `sessions` 目录；新任务窗口槽保持原路径，不迁移或修改聊天历史。会话输入框先恢复再编辑，失败阻止空值覆盖并允许重试。发送接收回执沿用现有 submission lifecycle；只有成功接收且草稿版本未改变才清除，失败或用户已输入新内容则保留。草稿不是已发送消息，不自动提交或恢复执行；旧版本忽略新增目录，回滚不删除草稿。
+
+繁體：主程序依對話 ID 隔離保存草稿；恢復成功後才編輯，收到接收回執且內容未更新才清除。不改對話歷史或執行權限。
+
+English: The desktop DraftStore owns session-scoped local draft persistence. Hydration precedes editing; only accepted submissions with an unchanged draft revision clear the draft. Conversation history, execution ownership and new-task window slots remain unchanged; older versions ignore the additional session directory.
+
 ## 2026-11-27 已批准：最终回复按需语音播报
 
 现有配置服务继续持有 `SPEECH_SERVICES`，合成字段为 `REMOTE_TTS_URL` / `REMOTE_TTS_MODEL`，ASR 与 TTS 设置独立保存并保留其他字段。`runtime/speech-playback.mjs` 持有接口校验、分段合成、请求取消和播放背压，新 `/speech-playback` 复用运行时 token 认证；前端 `speechPlayback.ts` 持有单一活动播报、PCM 调度及播放完成确认。消息操作栏仅消费已有最终回复正文，不重新判断 Agent 完成状态。仅用户点击播报或设置中的显式检测会请求合成，不自动合成新回复。停止、切换或卸载时立即释放本地播放，后端按服务地址排空已提交片段后才交接新播报，不再发送旧回复后续片段，避免远端单槽取消竞态。等待时显示可取消的加载图标。播报错误由已有右上角铃铛通知区消费播放状态展示，不再写入消息操作栏。播报正文过滤表情与装饰符号，不改变消息原文，不新增音频持久化或 Agent 工具权限。详见 [回复播报说明](../../docs/reply-speech.zh-CN.md)。

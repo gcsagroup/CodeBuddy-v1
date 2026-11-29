@@ -5,6 +5,8 @@ let storageError = false;
 let restoreFailed = false;
 const failedFields = new Set<string>();
 const versions = new Map<string, number>();
+const draftRevisions = new Map<NewTaskDraftKey, number>();
+export const getDraftRevision = (key: NewTaskDraftKey) => draftRevisions.get(key) ?? 0;
 const listeners = new Set<() => void>();
 export const subscribeDraftStorage = (listener: () => void) => {
   listeners.add(listener);
@@ -77,18 +79,32 @@ function persist(request: DraftRequest) {
 }
 
 export const readNewTaskDraft = (key: NewTaskDraftKey): NewTaskDraft => drafts.get(key) ?? {};
+export async function loadSessionDraft(key: `session:${string}`) {
+  if (drafts.has(key)) return;
+  if (!window.electron?.newTaskDraft) return;
+  const snapshot = await window.electron.newTaskDraft({ action: 'read', key });
+  // A component cannot edit until hydration succeeds. Do not cache failures.
+  drafts.set(key, snapshot[key] ?? {});
+}
 export function updateNewTaskDraft(key: NewTaskDraftKey, update: NewTaskDraft) {
   const previous = readNewTaskDraft(key);
   if (
     Object.entries(update).every(
-      ([field, value]) => previous[field as keyof NewTaskDraft] === value
+      ([field, value]) => {
+        const before = previous[field as keyof NewTaskDraft];
+        return !failedFields.has(`${key}:${field}`) && (before === value ||
+          (Array.isArray(before) && Array.isArray(value) && before.length === value.length &&
+            before.every((entry, index) => entry === value[index])));
+      }
     )
   )
     return;
   drafts.set(key, { ...readNewTaskDraft(key), ...update });
+  draftRevisions.set(key, getDraftRevision(key) + 1);
   persist({ action: 'update', key, patch: update });
 }
 export function clearNewTaskDraft(key: NewTaskDraftKey) {
   drafts.delete(key);
+  draftRevisions.set(key, getDraftRevision(key) + 1);
   persist({ action: 'clear', key });
 }

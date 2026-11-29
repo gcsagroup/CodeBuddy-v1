@@ -1,6 +1,6 @@
 import type { DroppedFile } from '../hooks/useFileDrop';
 
-export type NewTaskDraftKey = 'code' | 'codepro';
+export type NewTaskDraftKey = 'code' | 'codepro' | `session:${string}`;
 export type DraftImage = { id: string; dataUrl: string; isLoading: boolean; error?: string };
 export type NewTaskDraft = {
   permissionPreset?: 'read-only' | 'workspace-write' | 'danger-full-access' | null;
@@ -10,7 +10,7 @@ export type NewTaskDraft = {
   files?: DroppedFile[];
 };
 export type DraftRequest =
-  | { action: 'read' }
+  | { action: 'read'; key?: NewTaskDraftKey }
   | { action: 'update'; key: NewTaskDraftKey; patch: NewTaskDraft }
   | { action: 'clear'; key: NewTaskDraftKey };
 export type DraftSnapshot = Partial<Record<NewTaskDraftKey, NewTaskDraft>>;

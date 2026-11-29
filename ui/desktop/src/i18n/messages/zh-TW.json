@@ -10312,5 +10312,17 @@
   },
   "messageQueue.resume": {
     "defaultMessage": "繼續傳送"
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "草稿恢復失敗。請重試後再編輯，以保護已儲存的內容。"
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "正在恢復草稿…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "重試"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "停止"
   }
 }

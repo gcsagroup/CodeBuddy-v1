@@ -31,9 +31,15 @@ begin
       Exit;
     end;
     if UpdateExitRequested then begin
+      { A dispatched request is not consent: the user may cancel in the app.
+        Allow an explicit retry without guessing the app's confirmation state. }
+      if UpdateExitTick - UpdateExitStarted >= 2000 then begin
+        UpdateExitButton.Enabled := GuardMainRunning;
+        UpdateExitButton.Caption := '再次请求退出';
+      end;
       if UpdateExitTick - UpdateExitStarted >= 30000 then
         UpdateExitText.Caption := '应用尚未退出。如果应用显示任务确认，请先处理该提示；旧版本可能需要从托盘菜单手动退出。' + #13#10#13#10 +
-          '你也可以暂不更新。此窗口会继续自动检测，不会强制结束任务。';
+          '如果刚才取消了退出，可点击“再次请求退出”。也可以暂不更新；不会强制结束任务。';
     end else begin
       UpdateExitButton.Enabled := GuardMainRunning;
       if not GuardMainRunning then
@@ -71,7 +77,7 @@ begin
     UpdateExitRequested := True;
     UpdateExitStarted := UpdateExitTick;
     UpdateExitText.Caption := '正在等待 CodeBuddy 退出…' + #13#10#13#10 +
-      '如有任务正在执行，请在 CodeBuddy 中确认是否退出。草稿和后台服务由应用正常收尾，退出后将自动继续安装。';
+      '如有任务正在执行，请在 CodeBuddy 中确认是否退出。取消后可再次请求退出；应用正常收尾后将自动继续安装。';
   end else begin
     UpdateExitText.Caption := '无法请求应用退出。请保存工作，从 CodeBuddy 托盘菜单退出后重新检测；不会强制结束任务。';
     UpdateExitButton.Enabled := True;

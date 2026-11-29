@@ -67,11 +67,18 @@ begin
   Stage := Stage + 1;
   if Stage = 1 then begin
     Require(UpdateExitButton.Enabled = (Mode <> 'worker'), 'Exit button reflects actual main process');
-    if (Mode = 'request') or (Mode = 'legacy') then
+    if (Mode = 'request') or (Mode = 'legacy') or (Mode = 'retry') then
       PostMessage(UpdateExitButton.Handle, $00F5, 0, 0);
     if (Mode = 'manual') or (Mode = 'worker') then
       SaveStringToFile('${target}\\stop', 'yes', False);
     if Mode = 'cancel' then PostMessage(UpdateExitForm.Handle, $0010, 0, 0);
+  end;
+  if (Stage = 6) and (Mode = 'retry') then begin
+    CheckUpdateExit;
+    Require(UpdateExitRequested and not UpdateExitReady, 'First request did not close the application');
+    Require(UpdateExitButton.Enabled, 'User can retry after declining to exit');
+    DeleteFile('${target}\\legacy');
+    PostMessage(UpdateExitButton.Handle, $00F5, 0, 0);
   end;
   if (Stage = 4) and (Mode = 'legacy') then begin
     Require(UpdateExitRequested, 'Exit request dispatched');
@@ -100,7 +107,7 @@ begin
       KillUpdateExitTimer(0, DriverTimer);
     end;
     if Mode <> 'interactive' then
-      Require(Accepted = ((Mode = 'request') or (Mode = 'manual') or (Mode = 'worker')), 'Dialog result');
+      Require(Accepted = ((Mode = 'request') or (Mode = 'retry') or (Mode = 'manual') or (Mode = 'worker')), 'Dialog result');
     if Accepted then Require(RunningCodeBuddyMessageForDirectory('${target}') = '', 'All target processes exited');
   end;
   SaveStringToFile('${root}\\' + Mode + '.passed', 'yes', False);
@@ -114,11 +121,11 @@ end;
     }
     assert.fail('Fixture process did not become ready or exit');
   };
-  for (const mode of ['cancel', 'request', 'manual', 'legacy', 'worker', 'other']) {
+  for (const mode of ['cancel', 'request', 'retry', 'manual', 'legacy', 'worker', 'other']) {
     await t.test(mode, async () => {
       const directory = mode === 'other' ? other : target;
       for (const file of ['stop', 'ready', 'requested', 'legacy']) fs.rmSync(path.join(directory, file), { force: true });
-      if (mode === 'legacy') fs.writeFileSync(path.join(directory, 'legacy'), 'yes');
+      if (mode === 'legacy' || mode === 'retry') fs.writeFileSync(path.join(directory, 'legacy'), 'yes');
       const child = spawn(path.join(directory, mode === 'worker' ? 'worker.exe' : 'CodeBuddy.exe'), [], { windowsHide: true, stdio: 'ignore' });
       try {
         await wait(() => fs.existsSync(path.join(directory, 'ready')));
@@ -128,7 +135,7 @@ end;
         if (mode === 'cancel' || mode === 'legacy' || mode === 'other') {
           assert.doesNotThrow(() => process.kill(child.pid, 0), 'Unconsenting/unrelated process survives');
         }
-        if (mode === 'request' || mode === 'legacy') assert.ok(fs.existsSync(path.join(directory, 'requested')));
+        if (mode === 'request' || mode === 'retry' || mode === 'legacy') assert.ok(fs.existsSync(path.join(directory, 'requested')));
       } finally {
         fs.writeFileSync(path.join(directory, 'stop'), 'yes');
         await wait(() => child.exitCode !== null);

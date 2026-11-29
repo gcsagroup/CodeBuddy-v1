@@ -676,7 +676,9 @@ if (process.platform !== 'darwin') {
 
   if (!gotTheLock) {
     log.info('Desktop startup handed off to an existing instance');
-    app.quit();
+    // This process owns no windows or runtime. Normal quit is asynchronous and
+    // would let ready handlers start a second backend during the handoff.
+    app.exit(0);
   } else {
     app.on('second-instance', (_event, commandLine) => {
       if (handleInstallerExit(commandLine, process.execPath, app.isPackaged, () => {
@@ -3642,6 +3644,7 @@ async function appMain() {
 }
 
 app.whenReady().then(async () => {
+  if (started || !gotTheLock) return;
   try {
     if (process.platform === 'win32' && !app.isPackaged && !started) {
       try {

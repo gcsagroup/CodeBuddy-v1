@@ -1350,11 +1350,12 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // Native restrictions mask inherited capabilities, while scope-local
     // registrations are intentionally exempt. Reinstalled host/stdio tools
     // must therefore consume the same recorded filter before registration.
-    const filters = childFilter ? [settings.toolFilter, childFilter].filter(Boolean) : [];
-    const allowLists = filters.flatMap(filter => filter.allow === undefined ? [] : [filter.allow]);
-    const registrationFilter = filters.length ? {
-      ...(allowLists.length ? { allow: allowLists.reduce((kept, list) => kept.filter(name => list.includes(name))) } : {}),
-      deny: [...new Set(filters.flatMap(filter => filter.deny ?? []))],
+    // The Host allowlist selects global native tools; MCP/Host definitions
+    // are admitted separately. Only the child's recorded allowlist narrows
+    // those definitions. Mixing the two lists hides selected member tools.
+    const registrationFilter = childFilter ? {
+      ...(childFilter.allow === undefined ? {} : { allow: childFilter.allow }),
+      deny: [...new Set([...(settings.toolFilter?.deny ?? []), ...(childFilter.deny ?? [])])],
     } : undefined;
     for (const field of ['maxTurns', 'maxTokens']) if (settings[field] !== undefined && (!Number.isSafeInteger(settings[field]) || settings[field] < 1)) throw new TypeError(`${field} must be a positive integer`);
     if (settings.temperature !== undefined && (!Number.isFinite(settings.temperature) || settings.temperature < 0 || settings.temperature > 2)) throw new TypeError('temperature must be between 0 and 2');

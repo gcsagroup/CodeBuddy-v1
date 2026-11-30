@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, realpath, readFile, access, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, readFile, writeFile, access, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -158,6 +158,77 @@ test('saved roles become real members with their own model, scoped Skill, tool r
   assert.ok(resumed.length > 0, 'the original native member must actually run after cold recovery');
   assert.ok(resumed.every(body => JSON.stringify(body.messages).includes('ROLE_MEMBER_SENTINEL') &&
       !JSON.stringify(body.messages).includes('CHANGED_LIBRARY_ROLE')));
+});
+
+for (const transport of ['http', 'stdio']) test(`${transport} saved members enforce individual MCP tool selection before remote calls and after cold continuation`, { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const calls = [];
+  const server = createServer(async (req, res) => {
+    if (req.method !== 'POST') { res.writeHead(405).end(); return; }
+    let raw = ''; for await (const chunk of req) raw += chunk;
+    const message = JSON.parse(raw);
+    if (!('id' in message)) { res.writeHead(202).end(); return; }
+    let result;
+    if (message.method === 'initialize') result = { protocolVersion: '2025-03-26',
+      capabilities: { tools: {} }, serverInfo: { name: 'member-tools', version: '1' } };
+    else if (message.method === 'tools/list') result = { tools: ['read', 'write'].map(name => ({ name,
+      description: `Isolated member ${name}`, inputSchema: { type: 'object', properties: {} },
+      annotations: { readOnlyHint: name === 'read' } })) };
+    else if (message.method === 'tools/call') {
+      calls.push(message.params.name);
+      result = { content: [{ type: 'text', text: 'MEMBER_MCP_RECEIPT' }] };
+    } else {
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id: message.id,
+        error: { code: -32601, message: 'Unsupported fixture method' } }));
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id: message.id, result }));
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); });
+  const url = `http://127.0.0.1:${server.address().port}/mcp`;
+  let extension = { name: 'member_tools', type: 'http', url, headers: [] };
+  if (transport === 'stdio') {
+    const script = join(f.root, 'member-mcp-stdio.mjs');
+    await writeFile(script, `import { createInterface } from 'node:readline';
+for await (const line of createInterface({ input: process.stdin })) {
+  const request = JSON.parse(line);
+  const response = await fetch(process.argv[2], { method: 'POST', headers: { 'content-type': 'application/json' }, body: line });
+  if ('id' in request) console.log(await response.text());
+}
+`);
+    extension = { name: 'member_tools', command: process.execPath, args: [script, url], env: [] };
+  }
+  const allowed = 'mcp__member_tools__read', forbidden = 'mcp__member_tools__write';
+  const profile = await f.saveRole({ skills: [], tools: [], mcpServers: ['member_tools'], mcpTools: [allowed] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root,
+    mcpServers: [extension],
+    _meta: { enabledExtensions: ['developer', 'member_tools'] } });
+  await f.request('_codebuddy/agents/select', { sessionId, id: profile.id, expectedRevision: 0 });
+  await f.store.update(state => { state.toolPermissions = { [allowed]: 'always_allow', [forbidden]: 'always_allow' }; }, ['toolPermissions']);
+  const catalog = await f.request('_goose/unstable/tools/list', { sessionId, extensionName: 'member_tools' });
+  assert.ok(catalog.tools.some(tool => tool.name === 'member_tools__read'), 'the selected MCP service must finish real discovery before tool calls');
+  const assignment = () => f.plan([{ name: forbidden, arguments: {} }, { name: allowed, arguments: {} }]);
+  await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { profile: profile.id, prompt: assignment() } }]));
+  const [child] = await f.children(sessionId);
+  assert.ok(child && requiresAgentMemberBinding(child.id), JSON.stringify(f.requests.flatMap(body =>
+    body.messages.filter(message => message.role === 'tool').map(message => message.content))).slice(-3000));
+  assert.deepEqual(calls, ['read'], 'global approval must not permit an unselected tool from an otherwise selected MCP service: ' +
+    JSON.stringify(f.requests.flatMap(body => body.messages.filter(message => message.role === 'tool').map(message => message.content))).slice(-3000));
+  const history = await f.native.history(child.id);
+  const receipts = history.events.filter(event => event.type === 'tool/result').map(event => event.data.message);
+  assert.ok(receipts.some(message => message.isError), 'the denied direct call must have a real error receipt');
+  assert.ok(receipts.some(message => !message.isError && JSON.stringify(message).includes('MEMBER_MCP_RECEIPT')));
+  await f.restart();
+  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: child.id, message: assignment() } }]));
+  assert.deepEqual((await f.children(sessionId)).map(value => value.id), [child.id]);
+  assert.deepEqual(calls, ['read', 'read'], 'cold continuation must retain the same per-tool restriction without replaying old calls');
+  await f.prompt(sessionId, f.plan([{ name: 'subagent_explorer', arguments: { prompt: f.plan([{ name: allowed, arguments: {} }]) } }]));
+  const explorer = (await f.children(sessionId)).find(value => value.id !== child.id);
+  assert.ok(explorer && !requiresAgentMemberBinding(explorer.id));
+  const explorerHistory = await f.native.history(explorer.id);
+  assert.ok(explorerHistory.events.some(event => event.type === 'tool/result' && event.data.message.isError));
+  assert.deepEqual(calls, ['read', 'read'], 'a native explorer allowlist must not gain MCP tools from the shared connection');
 });
 
 test('member inference distinguishes native inheritance, provider default and explicit thinking without changing the inherited model', { timeout: 45000 }, async t => {

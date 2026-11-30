@@ -1,26 +1,39 @@
 import { PERSONA_PREFIX_SECTION } from '@deepseek-ai/dsh-system-prompt';
 import { installRoleCapabilities } from './role-capabilities.mjs';
+import { agentCapabilityMode } from '../agent-profiles.mjs';
+import { agentProfileKey, agentConfigurationProfile } from '../agent-configurations.mjs';
 
 const collaboration = new Set(['subagent', 'subagent_explorer', 'subagent_browser', 'send_message', 'interrupt_agent', 'list_agents']);
-const identity = profile => profile ? `${profile.id}:${profile.revision}` : 'default';
 const defaultPersona = 'You are CodeBuddy, an AI software engineering assistant working in the current workspace.';
 
 /** Native input identities select configuration; the native log owns admission. */
 export function installMainAgentRole(ctx, agent, capabilities, source, events = [], resourceServers = []) {
-  let committed = source.baseline(), candidate, invalid;
+  // Existing native embedders supply trusted scoped roles, not necessarily
+  // persisted library records. The Host's new configuration source validates
+  // its own durable snapshots; keep the older source contract intact.
+  const legacy = profile => ({ kind: 'agent', key: agentProfileKey(profile), profile });
+  const baseline = () => source.baselineConfiguration?.() ?? legacy(source.baseline());
+  const input = id => source.inputConfiguration?.(id) ?? legacy(source.input(id));
+  let committed = baseline(), candidate, invalid, cachedConfiguration, cachedProfile;
   const offered = [];
-  let hasCustomRoleHistory = Boolean(committed);
+  let hasCustomRoleHistory = Boolean(agentConfigurationProfile(committed));
   for (const event of events) {
     if (event.type !== 'user/message' || event.data.source?.kind !== 'user' || !event.data.source.rpcId) continue;
-    committed = source.input(event.data.source.rpcId);
-    hasCustomRoleHistory ||= Boolean(committed);
+    committed = input(event.data.source.rpcId);
+    hasCustomRoleHistory ||= Boolean(agentConfigurationProfile(committed));
   }
-  const current = () => {
+  const configuration = () => {
     if (invalid) throw invalid;
     return candidate === undefined ? committed : candidate;
   };
+  const current = () => {
+    const value = configuration();
+    if (value !== cachedConfiguration) { cachedConfiguration = value; cachedProfile = agentConfigurationProfile(value); }
+    return cachedProfile;
+  };
   const roleCapabilities = installRoleCapabilities(ctx, agent, capabilities, current, {
-    exemptTools: collaboration, valid: () => !invalid,
+    exemptTools: collaboration, valid: () => !invalid, identity: () => configuration().key,
+    additionalDeny: () => configuration().kind === 'agent' ? [] : ['subagent_explorer', 'subagent_browser', 'subagent_fork'],
   });
   const { refresh } = roleCapabilities;
   const reset = () => {
@@ -32,13 +45,13 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   ctx.on('agent/inbox/claimed', ({ message }) => {
     if (message.source?.kind !== 'user' || !message.source.rpcId) return;
     try {
-      const profile = source.input(message.source.rpcId);
+      const adopted = input(message.source.rpcId);
       // The normal queue owns one new user request; steering in that request
       // retains its configuration. Never combine unrelated role revisions.
-      if (offered.some(value => identity(value) !== identity(profile)))
+      if (offered.some(value => value.key !== adopted.key))
         throw new Error('Inputs for different agents reached one native step; no role was guessed');
-      offered.push(profile);
-      candidate = profile;
+      offered.push(adopted);
+      candidate = adopted;
       refresh();
     } catch (error) { invalid = error; }
   });
@@ -55,7 +68,7 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
     name: 'codebuddy:current-agent', order: 125, required: true, interpolate: false,
     text: () => {
       const profile = current();
-      return profile ? `Current main agent: ${JSON.stringify(profile.name)} (${identity(profile)}). Earlier roles in this conversation are historical. Subagents keep their own responsibilities.`
+      return profile ? `Current main agent: ${JSON.stringify(profile.name)} (${configuration().key}). Earlier roles in this conversation are historical. Subagents keep their own responsibilities.`
         : hasCustomRoleHistory ? 'Current agent: CodeBuddy (default). Earlier custom roles are historical; retain user instructions and confirmed facts.' : '';
     },
   });
@@ -63,7 +76,7 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
     name: 'mcp-resource-servers', order: ctx.systemPrompt.getSectionOrder('MCP_SERVERS'), interpolate: false,
     text: () => {
       const profile = current();
-      const names = (typeof resourceServers === 'function' ? resourceServers() : resourceServers).filter(name => !profile || profile.capabilities === 'inherit' || profile.mcpServers.includes(name));
+      const names = (typeof resourceServers === 'function' ? resourceServers() : resourceServers).filter(name => !profile || agentCapabilityMode(profile, 'mcpServers') === 'inherit' || profile.mcpServers.includes(name));
       return names.length ? `## MCP resource servers\nUse list_mcp_resources, list_mcp_resource_templates, or read_mcp_resource with one of these server names: ${JSON.stringify(names)}.` : '';
     },
   });
@@ -79,13 +92,13 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   }, { prepend: true });
   ctx.on('session/event', (session, event) => {
     if (session !== agent.session || event.type !== 'user/message' || event.data.source?.kind !== 'user' || !event.data.source.rpcId) return;
-    committed = source.input(event.data.source.rpcId);
-    hasCustomRoleHistory ||= Boolean(committed);
+    committed = input(event.data.source.rpcId);
+    hasCustomRoleHistory ||= Boolean(agentConfigurationProfile(committed));
     candidate = undefined;
     invalid = undefined;
     offered.length = 0;
   });
   ctx.on('agent/status', ({ status }) => { if (status === 'idle') reset(); });
   ctx.on('agent/error', reset);
-  return { current, skillUnavailable: roleCapabilities.skillUnavailable };
+  return { current, configuration, skillUnavailable: roleCapabilities.skillUnavailable };
 }

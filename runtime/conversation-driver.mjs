@@ -97,6 +97,7 @@ export function createConversationDriver(driver, store) {
     contextUsage(id) { const actual = nativeId(id); return driver.contextUsage(actual).then(value => project(value, actual, id)); },
     steer(id, content, options) { return driver.steer(nativeId(id), content, options); },
     mainAgentProfile(id) { return driver.mainAgentProfile?.(nativeId(id)) ?? null; },
+    mainAgentConfiguration(id) { return driver.mainAgentConfiguration?.(nativeId(id)); },
     mainAgentUnavailable(id, profile) { return driver.mainAgentUnavailable?.(nativeId(id), profile) ?? []; },
     agentInputIds(id, options) { return driver.agentInputIds?.(nativeId(id), options) ?? []; },
     questions(id) { return driver.questions?.(nativeId(id)) ?? { active: [], settled: [] }; },

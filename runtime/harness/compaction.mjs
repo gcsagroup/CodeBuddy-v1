@@ -186,7 +186,10 @@ export default class CompactionEngine extends BasicCompactionEngine {
   summaryFailures = new WeakMap();
   summaryRetryCounts = new WeakMap();
   fallbackTargets = new WeakMap();
-  get fallbackPolicies() { return this.ctx.get('codebuddyCompactionFallbacks') ?? []; }
+  get fallbackPolicies() {
+    const value = this.ctx.get('codebuddyCompactionFallbacks');
+    return (typeof value === 'function' ? value() : value) ?? [];
+  }
 
   constructor(ctx, config) {
     super(ctx, config);

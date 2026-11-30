@@ -13,7 +13,7 @@ import { createConversationDriver } from '../conversation-driver.mjs';
 import { replyToNoActionReview } from '../harness/test/review-fixture.mjs';
 import { answerTitleRequest } from './fixtures/title-request.mjs';
 import { agentMemberBinding, requiresAgentMemberBinding } from '../agent-members.mjs';
-import { bindAgentInput } from '../agent-profiles.mjs';
+import { bindAgentInput, agentInputConfiguration, sessionAgentConfiguration } from '../agent-profiles.mjs';
 
 const messageText = message => typeof message.content === 'string' ? message.content :
   (message.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
@@ -28,7 +28,7 @@ async function untilFile(file) {
   }
 }
 
-async function fixture(t, { onToolStart } = {}) {
+async function fixture(t, { onToolStart, onMainModelPrepare } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'codebuddy-role-member-')));
   const plans = new Map(), requests = [], notifications = [];
   const plan = actions => { const key = 'MEMBER_PLAN_' + randomUUID(); plans.set(key, actions); return key; };
@@ -71,6 +71,16 @@ async function fixture(t, { onToolStart } = {}) {
       } });
     }
     host = new Compat(store, createConversationDriver(native, store));
+    if (onMainModelPrepare) {
+      const sessionOptions = host.sessionOptions.bind(host);
+      host.sessionOptions = async (...args) => {
+        const options = await sessionOptions(...args), prepare = options.mainAgentRole.prepareModel;
+        return { ...options, mainAgentRole: { ...options.mainAgentRole, prepareModel: async (configuration, context) => {
+          await onMainModelPrepare(configuration, context);
+          return prepare(configuration, context);
+        } } };
+      };
+    }
     await host.initialize();
   }
   await start();
@@ -281,8 +291,10 @@ test('cold continuation with a missing saved-member binding fails without a repl
   await f.store.update(state => { delete state.agentMembers[child.id]; }, ['agentMembers']);
   await f.restart();
   const before = f.requests.length;
-  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: child.id, message: f.plan([]) } }]));
-  assert.equal(f.requests.slice(before).filter(body => body.model === 'member-model').length, 0);
+  const followup = f.plan([]);
+  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: child.id, message: followup } }]));
+  assert.equal(f.requests.slice(before).filter(body => body.messages.some(message =>
+    message.role === 'user' && messageText(message).includes(followup))).length, 0);
   assert.deepEqual((await f.children(sessionId)).map(item => item.id), [child.id]);
   const history = await f.native.history(f.host.driver.nativeSessionId(sessionId));
   assert.equal(history.events.filter(event => event.type === 'tool/result').at(-1)?.data.message.isError, true,
@@ -331,4 +343,284 @@ test('explicit stop kills a saved member command and keeps its original identity
   assert.deepEqual((await f.children(sessionId)).map(item => item.id), [child.id]);
   assert.ok(f.requests.slice(count).some(body => body.model === 'member-model'));
   await assert.rejects(access(forbidden));
+});
+
+test('two positions of one saved role use separate native models and scopes, reject directory bypasses and cold-continue their original identities', { timeout: 60000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { role: 'Legacy worker', prompt: f.plan([]) } }]));
+  const [legacy] = await f.children(sessionId);
+  assert.ok(legacy && !requiresAgentMemberBinding(legacy.id));
+  const profile = await f.saveRole({ name: 'Shared team source', prompt: 'TEAM_SOURCE_SENTINEL', capabilities: 'inherit', inference: undefined });
+  const reference = { id: profile.id, revision: profile.revision };
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), profiles: [], teams: [{
+    id: randomUUID(), revision: 0, name: 'Two-model review team', avatar: '🔬', instructions: 'TEAM_COLLABORATION_SENTINEL',
+    main: { id: 'main', role: reference, duty: 'Coordinate the current task.' }, members: [
+      { id: 'left', role: reference, duty: 'LEFT_MEMBER_SENTINEL', overrides: { capabilityModes: { tools: 'selected', skills: 'selected', mcpServers: 'selected' },
+        tools: ['read', 'skill'], skills: ['codebuddy-debug'], mcpServers: [],
+        inference: { model: { providerId: 'fixture', modelId: 'member-model' }, thinkingEffort: 'low' } } },
+      { id: 'right', role: reference, duty: 'RIGHT_MEMBER_SENTINEL', overrides: { inference: { model: { providerId: 'fixture', modelId: 'parent-model' }, thinkingEffort: 'none' } } },
+    ],
+  }] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  await f.store.update(state => { state.toolPermissions = { write: 'always_allow' }; }, ['toolPermissions']);
+  const allowed = join(f.root, 'right-write.md'), forbidden = join(f.root, 'left-must-not-write.md');
+  const leftTask = f.plan([{ name: 'write', arguments: { file_path: forbidden, content: 'forbidden' } }, { name: 'skill', arguments: { name: 'codebuddy-debug' } }]);
+  const rightTask = f.plan([{ name: 'write', arguments: { file_path: allowed, content: 'right member wrote this' } }]);
+  const legacyNewTask = f.plan([]), before = f.requests.length;
+  await f.prompt(sessionId, f.plan([
+    { name: 'subagent_explorer', arguments: { prompt: f.plan([]) } },
+    { name: 'subagent', arguments: { role: 'Outside directory', prompt: f.plan([]) } },
+    { name: 'subagent', arguments: { profile: profile.id, prompt: f.plan([]) } },
+    { name: 'send_message', arguments: { agent_id: legacy.id, message: legacyNewTask } },
+    { name: 'subagent', arguments: { member: 'left', prompt: leftTask } },
+    { name: 'subagent', arguments: { member: 'right', prompt: rightTask } },
+  ]));
+  const children = await f.children(sessionId), managed = children.filter(child => requiresAgentMemberBinding(child.id));
+  assert.equal(managed.length, 2, JSON.stringify(f.requests.slice(before).flatMap(body => body.messages.filter(message => message.role === 'tool'))).slice(-3500));
+  const bindings = managed.map(child => agentMemberBinding(f.store, child.id));
+  assert.deepEqual(bindings.map(binding => binding.slotId).sort(), ['left', 'right']);
+  assert.ok(bindings.every(binding => binding.version === 2 && binding.profile.id === profile.id && binding.sourceProfile.id === profile.id));
+  assert.equal(new Set(bindings.map(binding => binding.adoptionKey)).size, 1);
+  assert.equal(await readFile(allowed, 'utf8'), 'right member wrote this');
+  await assert.rejects(access(forbidden));
+  const actual = marker => f.requests.slice(before).filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(marker)));
+  assert.ok(actual(leftTask).length && actual(leftTask).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+  assert.ok(actual(rightTask).length && actual(rightTask).every(body => body.model === 'parent-model' && body.reasoning_effort === 'none'));
+  assert.equal(actual(legacyNewTask).length, 0, 'same-parent legacy children cannot bypass the adopted team directory');
+  assert.ok(actual(leftTask).some(body => JSON.stringify(body.messages).includes('LEFT_MEMBER_SENTINEL')));
+  assert.ok(actual(leftTask).every(body => !JSON.stringify(body.messages).includes('TEAM_COLLABORATION_SENTINEL')));
+  assert.ok(actual(rightTask).some(body => JSON.stringify(body.messages).includes('RIGHT_MEMBER_SENTINEL')));
+  await f.restart();
+  const resumed = f.plan([]), left = bindings.find(binding => binding.slotId === 'left');
+  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: left.childId, message: resumed } }]));
+  assert.ok(actual(resumed).length && actual(resumed).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+  assert.deepEqual((await f.children(sessionId)).map(child => child.id).sort(), children.map(child => child.id).sort());
+});
+
+test('a retried native input keeps its originally bound identity and main model after a different role and manual model are selected', { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const { profile: a, sessionId } = await f.createRole({ name: 'Original role A', capabilities: 'inherit', prompt: 'ORIGINAL_RETRY_ROLE_A' });
+  const originalEnsure = f.host.ensureSession.bind(f.host);
+  f.host.ensureSession = async () => { throw Error('EXPECTED_BOUND_PREPARATION_FAILURE'); };
+  const requestId = randomUUID(), task = f.plan([]);
+  const request = () => f.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: task }], _meta: { 'codeagentpro/source-message-id': requestId } });
+  await assert.rejects(request(), /EXPECTED_BOUND_PREPARATION_FAILURE/);
+  f.host.ensureSession = originalEnsure;
+  assert.equal(f.requests.length, 0, 'the first input must fail after durable binding but before any model generation');
+  const original = agentInputConfiguration(f.store.readSession(sessionId), requestId);
+  assert.equal(original.mainRequest.model.modelId, 'member-model');
+  const b = await f.saveRole({ name: 'Pending role B', prompt: 'PENDING_RETRY_ROLE_B', capabilities: 'inherit',
+    inference: { model: { providerId: 'fixture', modelId: 'parent-model' }, thinkingEffort: 'high' } });
+  await f.request('_codebuddy/agents/select', { sessionId, id: b.id, expectedRevision: 1 });
+  await f.request('session/set_config_option', { sessionId, configId: 'provider_model', value: JSON.stringify({ providerId: 'fixture', modelId: 'parent-model', thinkingEffort: 'none' }) });
+  await request();
+  const retried = f.requests.filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(task)));
+  assert.ok(retried.length && retried.every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+  assert.ok(retried.every(body => JSON.stringify(body.messages).includes('ORIGINAL_RETRY_ROLE_A')));
+  assert.deepEqual(agentInputConfiguration(f.store.readSession(sessionId), requestId), original);
+  const pending = await f.request('_codebuddy/agents/current', { sessionId });
+  assert.equal(pending.selection.profile.id, b.id);
+  assert.equal(pending.effective.id, a.id);
+  assert.equal(pending.pending, true);
+  const next = f.plan([]), before = f.requests.length;
+  await f.prompt(sessionId, next);
+  const adoptedB = f.requests.slice(before).filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(next)));
+  assert.ok(adoptedB.length && adoptedB.every(body => body.model === 'parent-model' && body.reasoning_effort === 'none'));
+  assert.equal((await f.request('_codebuddy/agents/current', { sessionId })).pending, false);
+});
+
+test('a delayed model-menu submission cannot overwrite a different selected role in the same chat', { timeout: 20000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.createRole({ name: 'Menu role A', capabilities: 'inherit' });
+  const before = await f.request('_codebuddy/agents/current', { sessionId });
+  const expectedAgentSelection = { revision: before.selection.revision, sourceKey: before.selection.configuration?.sourceKey ?? `${before.selection.profile.id}:${before.selection.profile.revision}` };
+  const b = await f.saveRole({ name: 'Menu role B', capabilities: 'inherit' });
+  await f.request('_codebuddy/agents/select', { sessionId, id: b.id, expectedRevision: before.selection.revision });
+  const original = sessionAgentConfiguration(f.store.readSession(sessionId));
+  await assert.rejects(f.request('session/set_config_option', { sessionId, configId: 'provider_model', value: JSON.stringify({ providerId: 'fixture', modelId: 'parent-model', thinkingEffort: 'none', expectedAgentSelection }) }), /Agent selection changed/);
+  assert.deepEqual(sessionAgentConfiguration(f.store.readSession(sessionId)), original);
+  assert.equal(f.requests.length, 0);
+});
+
+test('a new-chat role preference is validated and stored atomically without changing the shared role or starting a model', { timeout: 20000 }, async t => {
+  const f = await fixture(t), profile = await f.saveRole({ capabilities: 'inherit' });
+  const mainOverride = { model: { providerId: 'fixture', modelId: 'parent-model' }, thinkingEffort: 'none' };
+  const choice = { kind: 'agent', id: profile.id, revision: profile.revision, mainOverride };
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [], _meta: { customAgentChoice: choice } });
+  const adopted = sessionAgentConfiguration(f.store.readSession(sessionId));
+  assert.equal(adopted.profile.id, profile.id);
+  assert.deepEqual(adopted.profile.inference, profile.inference);
+  assert.deepEqual(adopted.mainOverride, mainOverride);
+  assert.equal(f.requests.length, 0);
+  assert.deepEqual((await f.request('_codebuddy/agents/list')).profiles.find(value => value.id === profile.id), profile);
+  await assert.rejects(f.request('session/new', { cwd: f.root, mcpServers: [], _meta: { customAgentChoice: { ...choice, revision: profile.revision + 1 } } }), /Agent changed/);
+  await assert.rejects(f.request('session/new', { cwd: f.root, mcpServers: [], _meta: { customAgentChoice: { ...choice, approved: true } } }), /Invalid new conversation/);
+  const task = f.plan([]);
+  await f.prompt(sessionId, task);
+  const actual = f.requests.filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(task)));
+  assert.ok(actual.length > 0 && actual.every(body => body.model === 'parent-model' && body.reasoning_effort === 'none'));
+});
+
+test('team main overrides preserve fixed-model members, reject incompatible inherited members and cannot continue through the default assistant', { timeout: 60000 }, async t => {
+  const f = await fixture(t);
+  const main = await f.saveRole({ name: 'Main with preference', capabilities: 'inherit' });
+  const ref = { id: main.id, revision: main.revision };
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Model inheritance team', avatar: '🔬',
+    main: { id: 'main', role: ref }, members: [
+      { id: 'inherited', role: ref, overrides: { inference: { model: null, thinkingEffort: null } } },
+      { id: 'fixed', role: ref },
+    ],
+  }] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  const inherited = f.plan([]), fixed = f.plan([]), rootTask = f.plan([
+    { name: 'subagent', arguments: { member: 'inherited', prompt: inherited } },
+    { name: 'subagent', arguments: { member: 'fixed', prompt: fixed } },
+  ]);
+  await f.prompt(sessionId, rootTask);
+  const hasTask = (body, task) => body.messages.some(message => message.role === 'user' && messageText(message).includes(task));
+  assert.ok(f.requests.filter(body => hasTask(body, rootTask)).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+  const bindings = (await f.children(sessionId)).map(child => agentMemberBinding(f.store, child.id));
+  const inheritedChild = bindings.find(binding => binding.slotId === 'inherited'), fixedChild = bindings.find(binding => binding.slotId === 'fixed');
+  assert.ok(inheritedChild && fixedChild);
+  await f.request('session/set_config_option', { sessionId, configId: 'provider_model', value: JSON.stringify({ providerId: 'fixture', modelId: 'parent-model', thinkingEffort: 'none' }) });
+  const deniedTask = f.plan([]), acceptedTask = f.plan([]), before = f.requests.length;
+  await f.prompt(sessionId, f.plan([
+    { name: 'send_message', arguments: { agent_id: inheritedChild.childId, message: deniedTask } },
+    { name: 'send_message', arguments: { agent_id: fixedChild.childId, message: acceptedTask } },
+  ]));
+  assert.equal(f.requests.slice(before).filter(body => hasTask(body, deniedTask)).length, 0, 'the original inherited model must not silently change');
+  const continued = f.requests.slice(before).filter(body => hasTask(body, acceptedTask));
+  assert.ok(continued.length && continued.every(body => body.model === 'member-model' && body.reasoning_effort === 'low'), 'an unrelated parent model change must not invalidate an explicit member model');
+  const current = await f.request('_codebuddy/agents/current', { sessionId });
+  assert.equal(current.pending, false);
+  assert.equal(current.effectiveConfiguration.mainRequest.model.modelId, 'parent-model');
+  await f.request('_codebuddy/agents/select', { sessionId, id: null, expectedRevision: current.selection.revision });
+  const noTeamTask = f.plan([]), count = f.requests.length;
+  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: fixedChild.childId, message: noTeamTask } }]));
+  assert.equal(f.requests.slice(count).filter(body => hasTask(body, noTeamTask)).length, 0);
+  await f.restart();
+  const coldTask = f.plan([]), coldStart = f.requests.length;
+  await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: fixedChild.childId, message: coldTask } }]));
+  assert.equal(f.requests.slice(coldStart).filter(body => hasTask(body, coldTask)).length, 0, 'cold continuation cannot escape through a plain configuration either');
+  assert.equal((await f.children(sessionId)).length, 2);
+});
+
+test('explicit caller thinking inheritance is resolved on the selected child model while omitted thinking keeps native route defaults', { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const main = await f.saveRole({ name: 'Thinking parent', capabilities: 'inherit' });
+  const child = await f.saveRole({ name: 'Different model child', capabilities: 'inherit', inference: { model: { providerId: 'fixture', modelId: 'parent-model' } } });
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Reasoning choices', avatar: '🔬',
+    main: { id: 'main', role: { id: main.id, revision: main.revision } }, members: [
+      { id: 'inherit', role: { id: child.id, revision: child.revision }, overrides: { inference: { thinkingEffort: null } } },
+      { id: 'native-default', role: { id: child.id, revision: child.revision } },
+    ],
+  }] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  const inheritedTask = f.plan([]), defaultTask = f.plan([]);
+  await f.prompt(sessionId, f.plan([
+    { name: 'subagent', arguments: { member: 'inherit', prompt: inheritedTask } },
+    { name: 'subagent', arguments: { member: 'native-default', prompt: defaultTask } },
+  ]));
+  const requests = task => f.requests.filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(task)));
+  assert.ok(requests(inheritedTask).length && requests(inheritedTask).every(body => body.model === 'parent-model' && body.reasoning_effort === 'low'));
+  assert.ok(requests(defaultTask).length && requests(defaultTask).every(body => body.model === 'parent-model' && body.reasoning_effort === undefined));
+});
+
+test('a native scheduled continuation keeps the committed role model after a different input fails before admission', { timeout: 20000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.createRole({ name: 'Committed A', capabilities: 'inherit', prompt: 'COMMITTED_SCHEDULE_ROLE_A' });
+  await f.prompt(sessionId, f.plan([]));
+  const b = await f.saveRole({ name: 'Unadmitted B', capabilities: 'inherit', prompt: 'UNADMITTED_SCHEDULE_ROLE_B',
+    inference: { model: { providerId: 'fixture', modelId: 'parent-model' }, thinkingEffort: 'none' } });
+  await f.request('_codebuddy/agents/select', { sessionId, id: b.id, expectedRevision: 1 });
+  const originalPrompt = f.native.prompt.bind(f.native);
+  f.native.prompt = async () => { throw Error('EXPECTED_NATIVE_ADMISSION_REFUSAL'); };
+  await assert.rejects(f.prompt(sessionId, f.plan([])), /EXPECTED_NATIVE_ADMISSION_REFUSAL/);
+  f.native.prompt = originalPrompt;
+  const scheduledTask = f.plan([]), before = f.requests.length;
+  await f.native.nativeScheduleRequest('create', { sessionId: f.host.driver.nativeSessionId(sessionId),
+    request: { title: 'Isolated model ownership regression', prompt: scheduledTask, after_seconds: 1 } });
+  const scheduledRequests = () => f.requests.slice(before).filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(scheduledTask)));
+  const deadline = Date.now() + 10000;
+  while (!scheduledRequests().length && Date.now() < deadline) await delay(20);
+  assert.ok(scheduledRequests().length, 'the actual native schedule must reach the model');
+  assert.ok(scheduledRequests().every(body => body.model === 'member-model' && body.reasoning_effort === 'low'),
+    JSON.stringify(scheduledRequests().map(body => ({ model: body.model, effort: body.reasoning_effort }))));
+  assert.ok(scheduledRequests().every(body => JSON.stringify(body.messages).includes('COMMITTED_SCHEDULE_ROLE_A')));
+  assert.ok(scheduledRequests().every(body => !JSON.stringify(body.messages).includes('parent-model')),
+    'native model notices and assembled context must not claim the unadmitted B route');
+  assert.equal((await f.request('_codebuddy/agents/current', { sessionId })).pending, true, 'a schedule must not consume the pending human selection');
+});
+
+test('stopping adopted-model compilation prevents late native selection and HTTP, and does not poison a retry', { timeout: 30000 }, async t => {
+  const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  let held = false;
+  const f = await fixture(t, { onMainModelPrepare: async () => {
+    if (held) return;
+    held = true; entered.resolve(); await release.promise;
+  } });
+  const { sessionId } = await f.createRole({ capabilities: 'inherit' });
+  const requestId = randomUUID(), task = f.plan([]);
+  const request = () => f.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: task }], _meta: { 'codeagentpro/source-message-id': requestId } });
+  const running = request();
+  await entered.promise;
+  const nativeId = f.host.driver.nativeSessionId(sessionId);
+  const before = (await f.native.history(nativeId)).events.filter(event => event.type === 'model/selection').length;
+  const stopping = f.request('session/cancel', { sessionId });
+  const deadline = Date.now() + 1000;
+  while (!f.host.active.get(sessionId)?.controller.signal.aborted && Date.now() < deadline) await delay(10);
+  assert.equal(f.host.active.get(sessionId)?.controller.signal.aborted, true);
+  release.resolve();
+  await stopping;
+  assert.equal((await running).stopReason, 'cancelled');
+  assert.equal(f.requests.length, 0);
+  assert.equal((await f.native.history(nativeId)).events.filter(event => event.type === 'model/selection').length, before,
+    'a late preparation cannot commit another native selection after Stop');
+  await request();
+  assert.ok(f.requests.length && f.requests.every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+});
+
+for (const maintenance of ['pressure', 'manual']) test(`${maintenance} compaction uses the committed model after an unadmitted role prepared another model`, { timeout: 30000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.createRole({ capabilities: 'inherit', prompt: 'COMMITTED_COMPACTION_ROLE_A' });
+  const history = 'Recorded evidence with stable boundaries. '.repeat(4000);
+  await f.prompt(sessionId, f.plan([]) + '\n' + history);
+  await f.prompt(sessionId, f.plan([]) + '\n' + history);
+  const b = await f.saveRole({ name: 'Unadmitted compaction B', capabilities: 'inherit',
+    inference: { model: { providerId: 'fixture', modelId: 'parent-model' }, thinkingEffort: 'none' } });
+  await f.request('_codebuddy/agents/select', { sessionId, id: b.id, expectedRevision: 1 });
+  if (maintenance === 'pressure') await f.store.update(state => { state.preferences.autoCompactThreshold = 0.1; }, ['preferences']);
+  const prompt = f.native.prompt.bind(f.native);
+  f.native.prompt = async () => { throw Error('EXPECTED_COMPACTION_PREPARATION_REFUSAL'); };
+  try { await assert.rejects(f.prompt(sessionId, f.plan([])), /EXPECTED_COMPACTION_PREPARATION_REFUSAL/); }
+  finally { f.native.prompt = prompt; }
+  const nativeId = f.host.driver.nativeSessionId(sessionId), before = f.requests.length;
+  if (maintenance === 'manual') {
+    const events = [];
+    await f.native.compact(nativeId, { onEvent: event => events.push(event) });
+    const summaries = events.filter(event => event.type === 'model_diagnostic' && event.purpose === 'compaction' && event.phase === 'request_sent');
+    assert.ok(summaries.length, 'explicit native maintenance must really dispatch a summary');
+    assert.ok(summaries.every(event => event.model === 'member-model'));
+  } else {
+    const task = f.plan([]);
+    await f.native.nativeScheduleRequest('create', { sessionId: nativeId, request: { title: 'Pressure model ownership regression', prompt: task, after_seconds: 1 } });
+    const deadline = Date.now() + 15000;
+    while (Date.now() < deadline) {
+      const history = await f.native.history(nativeId);
+      if (history.events.some(event => event.type === 'compaction/end') &&
+          !f.host.active.has(sessionId) && f.requests.slice(before).some(body => body.messages.some(message =>
+            message.role === 'user' && messageText(message).includes(task)))) break;
+      await delay(20);
+    }
+    assert.ok((await f.native.history(nativeId)).events.some(event => event.type === 'compaction/end'), 'the real automatic pressure check must perform compaction');
+  }
+  assert.ok(f.requests.length > before);
+  assert.ok(f.requests.slice(before).every(body => body.model === 'member-model'),
+    JSON.stringify(f.requests.slice(before).map(body => ({ model: body.model, effort: body.reasoning_effort }))));
+  assert.equal((await f.request('_codebuddy/agents/current', { sessionId })).pending, true);
 });

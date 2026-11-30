@@ -5,67 +5,13 @@ import { isDeepStrictEqual } from 'node:util';
 import { invalid } from './providers.mjs';
 import { workspaceIdentity } from './workspaces.mjs';
 import { AGENT_AVATARS, DEFAULT_AGENT_PRESETS } from './agent-presets.mjs';
-import { THINKING_EFFORTS, validateModelChoice } from './model-settings.mjs';
+import { DEFAULT_AGENT_TEAMS } from './agent-team-presets.mjs';
+import { savedAgentTeam } from './agent-team-schema.mjs';
+import { savedAgentProfile, validateAgentProfile } from './agent-profile-schema.mjs';
+import { agentProfileKey as profileKey, roleAgentConfiguration, savedAgentConfiguration, agentConfigurationProfile, promoteAgentSelection, overrideAgentConfiguration, agentConfigurationPreferenceKey } from './agent-configurations.mjs';
+export { savedAgentProfile, validateAgentProfile, validateAgentInference, agentAllowsTool, agentCapabilityMode } from './agent-profile-schema.mjs';
 
 export { AGENT_AVATARS };
-const list = (value, field) => {
-  if (!Array.isArray(value) || value.length > 1000 || value.some(x => typeof x !== 'string' || !x || x.length > 200)) throw invalid(`Invalid ${field}`);
-  return [...new Set(value)];
-};
-export function validateAgentInference(input) {
-  if (input == null) return undefined;
-  if (typeof input !== 'object' || Array.isArray(input) ||
-      Object.keys(input).some(key => !['model', 'thinkingEffort'].includes(key)))
-    throw invalid('Invalid agent inference preferences');
-  const result = {};
-  if (input.model !== undefined) {
-    result.model = validateModelChoice(input.model, undefined, 'agent');
-  }
-  if (input.thinkingEffort !== undefined) {
-    if (input.thinkingEffort !== null && !THINKING_EFFORTS.includes(input.thinkingEffort))
-      throw invalid('Invalid agent reasoning effort');
-    result.thinkingEffort = input.thinkingEffort;
-  }
-  return result;
-}
-export function validateAgentProfile(input) {
-  if (!input || typeof input !== 'object') throw invalid('Agent profile is required');
-  for (const [field, limit] of [['name', 80], ['prompt', 32000]])
-    if (typeof input[field] !== 'string' || !input[field].trim() || input[field].length > limit) throw invalid(`Invalid ${field}`);
-  if (input.capabilities !== undefined && !['inherit', 'selected'].includes(input.capabilities)) throw invalid('Invalid agent capabilities');
-  if (!AGENT_AVATARS.includes(input.avatar)) {
-    const match = typeof input.avatar === 'string' && input.avatar.length <= 350000 && /^data:image\/png;base64,([A-Za-z0-9+/]+={0,2})$/.exec(input.avatar);
-    const png = match ? Buffer.from(match[1], 'base64') : null;
-    if (!png || png.length < 33 || png.length > 256 * 1024 || png.toString('base64') !== match[1] ||
-        png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' || png.toString('ascii', 12, 16) !== 'IHDR' ||
-        png.readUInt32BE(16) < 1 || png.readUInt32BE(16) > 256 || png.readUInt32BE(20) < 1 || png.readUInt32BE(20) > 256)
-      throw invalid('Choose an available avatar or a PNG avatar up to 256 pixels and 256 KB');
-  }
-  // Legacy top-level model fields stay ignored. Only the explicit additive
-  // inference field opts a role into the new preferences; it grants no access.
-  const inference = validateAgentInference(input.inference);
-  return { name: input.name.trim(), avatar: input.avatar,
-    prompt: input.prompt.trim(), skills: list(input.skills, 'skills'), tools: list(input.tools, 'tools'), mcpServers: list(input.mcpServers, 'MCP services'),
-    ...(inference === undefined ? {} : { inference }),
-    ...(input.capabilities === undefined ? {} : { capabilities: input.capabilities }) };
-}
-export function savedAgentProfile(input) {
-  if (typeof input?.id !== 'string' || !/^[a-f0-9-]{36}$/.test(input.id) || !Number.isSafeInteger(input.revision) || input.revision < 1) throw invalid('Invalid saved agent profile');
-  return { ...validateAgentProfile(input), id: input.id, revision: input.revision };
-}
-
-// This is an availability policy, not a filesystem sandbox. Native permissions
-// remain an independent upper bound, including for shell and filesystem tools.
-export function agentAllowsTool(profile, name) {
-  if (!profile || profile.capabilities === 'inherit') return true;
-  // Discovery only reveals already admitted schemas; it is the transport for
-  // deferred tools, not an additional executable capability.
-  if (name === 'search_mcp_tools') return profile.tools.length > 0 || profile.mcpServers.length > 0;
-  if (name === 'skill') return profile.skills.length > 0;
-  if (name.startsWith('mcp__')) return profile.mcpServers.some(server => name.startsWith(`mcp__${server}__`));
-  return profile.tools.includes(name);
-}
-
 export async function workspaceAgent(store, cwd) {
   const bindings = store.read(['agentWorkspaces']).agentWorkspaces ?? {};
   if (!Object.keys(bindings).length) return null;
@@ -77,33 +23,79 @@ export async function workspaceAgent(store, cwd) {
   return match ? savedAgentProfile(match[1]) : null;
 }
 
-const profileKey = profile => profile ? `${profile.id}:${profile.revision}` : 'default';
 export function agentProfileChoice(store, id) {
+  return agentProfileChoiceFromState(store.read(['agentProfiles']), id);
+}
+export function agentProfileChoiceFromState(state, id) {
   if (id === null) return null;
   const preset = DEFAULT_AGENT_PRESETS.find(item => item.profile.id === id);
   if (preset) return savedAgentProfile(preset.profile);
-  const stored = (store.read(['agentProfiles']).agentProfiles ?? []).find(item => item.id === id);
+  const stored = (state.agentProfiles ?? []).find(item => item.id === id);
   if (!stored) throw invalid('Agent no longer exists');
   return savedAgentProfile(stored);
+}
+
+// Shared by the existing role form and an atomic team draft save. The same
+// owner validates revisions; callers must execute inside Store.update.
+export function saveAgentProfileInState(state, input, { create = false } = {}) {
+  if (DEFAULT_AGENT_PRESETS.some(item => item.profile.id === input?.id)) throw invalid('Built-in agents are read-only; save a custom copy instead');
+  const profile = validateAgentProfile(input);
+  const id = input.id ?? randomUUID();
+  if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) throw invalid('Invalid agent ID');
+  state.agentProfiles ??= [];
+  const index = state.agentProfiles.findIndex(p => p.id === id);
+  const previous = state.agentProfiles[index];
+  if (index < 0 && state.retiredAgentIds?.profiles?.includes(id)) throw invalid('This agent identity was deleted; create a new agent ID');
+  if (input.id && index < 0 && (!create || input.revision !== 0)) throw invalid('Agent no longer exists');
+  if (previous && input.revision !== previous.revision) throw invalid('Agent was edited elsewhere; refresh before saving');
+  const saved = { ...profile, id, revision: (previous?.revision ?? 0) + 1 };
+  if (index < 0) state.agentProfiles.push(saved); else state.agentProfiles[index] = saved;
+  return saved;
 }
 export function createAgentSelection(profile, baseline = null) {
   return { version: 1, revision: 1, selected: profileKey(profile), baseline: profileKey(baseline),
     profiles: { [profileKey(baseline)]: baseline, [profileKey(profile)]: profile } };
 }
+export function createAgentConfigurationSelection(configuration, baseline = null) {
+  const original = roleAgentConfiguration(baseline), selected = savedAgentConfiguration(configuration);
+  return { version: 2, revision: 1, selected: selected.key, baseline: original.key,
+    configurations: { [original.key]: original, [selected.key]: selected } };
+}
 export function sessionAgentSelection(session) {
   const selection = session.agentSelection;
   if (selection === undefined) return { revision: 0, profile: session.agentProfile ?? null, legacy: Boolean(session.agentProfile) };
-  if (selection.version !== 1 || !Number.isSafeInteger(selection.revision) || selection.revision < 1 ||
-      typeof selection.selected !== 'string' || !selection.profiles || Array.isArray(selection.profiles) ||
-      typeof selection.profiles !== 'object' || !Object.hasOwn(selection.profiles, selection.selected))
+  const entries = selection.version === 1 ? selection.profiles : selection.version === 2 ? selection.configurations : undefined;
+  if (!Number.isSafeInteger(selection.revision) || selection.revision < 1 ||
+      typeof selection.selected !== 'string' || !entries || Array.isArray(entries) ||
+      typeof entries !== 'object' || !Object.hasOwn(entries, selection.selected))
     throw invalid('The conversation agent selection is invalid; restore its saved configuration');
-  const value = selection.profiles[selection.selected];
-  return { revision: selection.revision, profile: value === null ? null : savedAgentProfile(value), legacy: false };
+  const value = entries[selection.selected];
+  const configuration = selection.version === 2 ? savedAgentConfiguration(value) : roleAgentConfiguration(value);
+  return { revision: selection.revision, profile: agentConfigurationProfile(configuration), legacy: false,
+    ...(selection.version === 2 ? { configuration } : {}) };
+}
+export function sessionAgentConfiguration(session) {
+  const selected = sessionAgentSelection(session);
+  return selected.configuration ?? roleAgentConfiguration(selected.profile);
+}
+export function setSessionAgentMainOverride(session, mainOverride) {
+  const selection = sessionAgentSelection(session), current = sessionAgentConfiguration(session);
+  if (selection.legacy || current.kind === 'agent' && !current.profile?.inference) return false;
+  const configuration = overrideAgentConfiguration(current, mainOverride);
+  session.agentSelection = promoteAgentSelection(session.agentSelection);
+  const prior = session.agentSelection.configurations[configuration.key];
+  if (prior && !isDeepStrictEqual(savedAgentConfiguration(prior), configuration)) throw invalid('Main model override changed without a new identity');
+  session.agentSelection.configurations[configuration.key] ??= structuredClone(configuration);
+  if (session.agentSelection.selected !== configuration.key) {
+    session.agentSelection.selected = configuration.key;
+    session.agentSelection.revision++;
+  }
+  return true;
 }
 
 // This is input configuration, not a second execution journal. Admission and
 // completion remain in the native Inbox/log; its rpcId identifies this snapshot.
-export async function bindAgentInput(store, sessionId, requestId, { profile } = {}) {
+export async function bindAgentInput(store, sessionId, requestId, { profile, configuration } = {}) {
   if (typeof requestId !== 'string' || !requestId || requestId.length > 200) throw invalid('Invalid native input identity');
   return store.updateSession(sessionId, session => {
     session.agentInputs ??= {};
@@ -116,7 +108,18 @@ export async function bindAgentInput(store, sessionId, requestId, { profile } = 
     }
     const selected = sessionAgentSelection(session);
     if (Object.hasOwn(session.agentInputs, requestId)) return agentInputProfile(session, requestId);
-    const value = profile === undefined ? selected.profile : profile === null ? null : savedAgentProfile(profile);
+    if (session.agentSelection.version === 2 || configuration?.mainRequest || configuration?.mainOverride || configuration?.kind !== undefined && configuration.kind !== 'agent') {
+      session.agentSelection = promoteAgentSelection(session.agentSelection);
+      const adopted = configuration !== undefined ? savedAgentConfiguration(configuration)
+        : profile !== undefined ? roleAgentConfiguration(profile) : sessionAgentConfiguration(session);
+      const prior = session.agentSelection.configurations[adopted.key];
+      if (prior && !isDeepStrictEqual(savedAgentConfiguration(prior), adopted)) throw invalid('The input configuration changed without a new identity');
+      session.agentSelection.configurations[adopted.key] ??= structuredClone(adopted);
+      session.agentInputs = { ...session.agentInputs, [requestId]: adopted.key };
+      return agentConfigurationProfile(adopted);
+    }
+    const value = configuration !== undefined ? agentConfigurationProfile(savedAgentConfiguration(configuration))
+      : profile === undefined ? selected.profile : profile === null ? null : savedAgentProfile(profile);
     const key = profileKey(value);
     session.agentSelection.profiles[key] ??= value;
     session.agentInputs = { ...session.agentInputs, [requestId]: key };
@@ -125,37 +128,83 @@ export async function bindAgentInput(store, sessionId, requestId, { profile } = 
 }
 
 export function agentInputProfile(session, requestId) {
-  if (!session.agentSelection) return session.agentProfile ?? null;
+  return agentConfigurationProfile(agentInputConfiguration(session, requestId));
+}
+export function agentInputConfiguration(session, requestId) {
+  if (!session.agentSelection) return roleAgentConfiguration(session.agentProfile ?? null);
+  sessionAgentSelection(session);
   const key = session.agentInputs?.[requestId];
-  if (key === undefined || !Object.hasOwn(session.agentSelection.profiles, key))
+  const entries = session.agentSelection.version === 2 ? session.agentSelection.configurations : session.agentSelection.profiles;
+  if (key === undefined || !Object.hasOwn(entries, key))
     throw invalid('This native input has no saved agent configuration; its role was not guessed');
-  const value = session.agentSelection.profiles[key];
-  return value === null ? null : savedAgentProfile(value);
+  return session.agentSelection.version === 2 ? savedAgentConfiguration(entries[key]) : roleAgentConfiguration(entries[key]);
 }
 
 export function agentBaselineProfile(session) {
-  if (!session.agentSelection) return session.agentProfile ?? null;
+  return agentConfigurationProfile(agentBaselineConfiguration(session));
+}
+export function agentBaselineConfiguration(session) {
+  if (!session.agentSelection) return roleAgentConfiguration(session.agentProfile ?? null);
   sessionAgentSelection(session);
   const key = session.agentSelection.baseline;
-  if (!Object.hasOwn(session.agentSelection.profiles, key)) throw invalid('The original conversation agent configuration is missing');
-  const value = session.agentSelection.profiles[key];
-  return value === null ? null : savedAgentProfile(value);
+  const entries = session.agentSelection.version === 2 ? session.agentSelection.configurations : session.agentSelection.profiles;
+  if (!Object.hasOwn(entries, key)) throw invalid('The original conversation agent configuration is missing');
+  return session.agentSelection.version === 2 ? savedAgentConfiguration(entries[key]) : roleAgentConfiguration(entries[key]);
+}
+
+export async function currentAgentSelection(host, sessionId) {
+  const committedInputs = await host.driver.agentInputIds?.(sessionId, { committedOnly: true }) ?? [];
+  const session = host.session(sessionId), selection = sessionAgentSelection(session);
+  const effectiveConfiguration = committedInputs.length ? agentInputConfiguration(session, committedInputs.at(-1)) : agentBaselineConfiguration(session);
+  let unavailable = [];
+  try { unavailable = await host.driver.mainAgentUnavailable?.(sessionId, selection.profile) ?? []; }
+  catch { /* Availability hints cannot fail an already committed selection. */ }
+  return { selection, effective: agentConfigurationProfile(effectiveConfiguration),
+    ...(session.agentSelection?.version === 2 ? { effectiveConfiguration } : {}),
+    pending: agentConfigurationPreferenceKey(effectiveConfiguration) !== agentConfigurationPreferenceKey(sessionAgentConfiguration(session)), unavailable };
+}
+
+export async function selectSessionAgentConfiguration(host, input, configuration) {
+  const session = host.session(input.sessionId);
+  if (host.sessionMutations?.has(session.id)) throw invalid('Wait for the session change to finish');
+  if (session.readonlyHistory) throw invalid('This imported conversation is read-only');
+  const previous = sessionAgentSelection(session);
+  if (previous.legacy) throw invalid('Convert this legacy workspace role before switching conversation agents; its existing capability limits will be retained');
+  if (previous.revision !== input.expectedRevision) throw invalid('The conversation agent changed; refresh before selecting');
+  if (input.resetMainOverride !== undefined && typeof input.resetMainOverride !== 'boolean') throw invalid('Invalid main model reset');
+  const requested = savedAgentConfiguration(configuration);
+  const nativeInputs = session.agentSelection ? [] : await host.driver.agentInputIds?.(session.id) ?? [];
+  await host.store.updateSession(session.id, saved => {
+    if (sessionAgentSelection(saved).revision !== input.expectedRevision) throw invalid('The conversation agent changed; refresh before selecting');
+    const current = sessionAgentConfiguration(saved);
+    // Reopening the same source is not a request to discard this chat's model.
+    // A new source version or an explicit reset starts from its saved defaults.
+    const adopted = current.sourceKey === requested.sourceKey && current.mainOverride && !input.resetMainOverride
+      ? overrideAgentConfiguration(requested, current.mainOverride) : requested;
+    if (!saved.agentSelection) {
+      const baseline = saved.agentProfile ?? null;
+      saved.agentSelection = { ...createAgentSelection(baseline), revision: 0 };
+      saved.agentInputs = { ...saved.agentInputs, ...Object.fromEntries(nativeInputs.map(id => [id, profileKey(baseline)])) };
+    }
+    saved.agentSelection = promoteAgentSelection(saved.agentSelection);
+    const prior = saved.agentSelection.configurations[adopted.key];
+    if (prior && !isDeepStrictEqual(savedAgentConfiguration(prior), adopted)) throw invalid('Agent configuration changed without a new identity');
+    saved.agentSelection.configurations[adopted.key] ??= structuredClone(adopted);
+    saved.agentSelection.selected = adopted.key;
+    saved.agentSelection.revision++;
+  }, { durable: true });
+  return currentAgentSelection(host, session.id);
 }
 
 export async function agentProfileRequest(host, action, input, connection) {
   const store = host.store;
   if (action === 'workspaces') return { directories: Object.keys(store.read(['agentWorkspaces']).agentWorkspaces ?? {}) };
-  const current = async sessionId => {
-    const committedInputs = await host.driver.agentInputIds?.(sessionId, { committedOnly: true }) ?? [];
-    const session = host.session(sessionId);
-    const selection = sessionAgentSelection(session);
-    const effective = committedInputs.length ? agentInputProfile(session, committedInputs.at(-1)) : agentBaselineProfile(session);
-    let unavailable = [];
-    try { unavailable = await host.driver.mainAgentUnavailable?.(sessionId, selection.profile) ?? []; }
-    catch { /* Availability hints cannot turn a committed selection into a failed save. */ }
-    return { selection, effective, pending: profileKey(effective) !== profileKey(selection.profile), unavailable };
-  };
-  if (action === 'list') return { profiles: (store.read(['agentProfiles']).agentProfiles ?? []).map(savedAgentProfile), presets: DEFAULT_AGENT_PRESETS, avatars: AGENT_AVATARS };
+  const current = sessionId => currentAgentSelection(host, sessionId);
+  if (action === 'list') {
+    const state = store.read(['agentProfiles', 'agentTeams']);
+    return { profiles: (state.agentProfiles ?? []).map(savedAgentProfile), presets: DEFAULT_AGENT_PRESETS, avatars: AGENT_AVATARS,
+      teams: (state.agentTeams ?? []).map(savedAgentTeam), teamPresets: DEFAULT_AGENT_TEAMS };
+  }
   if (action === 'current') return current(input.sessionId);
   if (action === 'select' || action === 'convert') {
     const session = host.session(input.sessionId);
@@ -166,6 +215,8 @@ export async function agentProfileRequest(host, action, input, connection) {
     if (previous.legacy && action !== 'convert') throw invalid('Convert this legacy workspace role before switching conversation agents; its existing capability limits will be retained');
     if (action === 'convert' && !previous.legacy) throw invalid('This conversation has no legacy workspace role to convert');
     const profile = action === 'convert' ? savedAgentProfile(session.agentProfile) : agentProfileChoice(store, input.id);
+    if (session.agentSelection?.version === 2 && action === 'select')
+      return selectSessionAgentConfiguration(host, input, roleAgentConfiguration(profile));
     // Existing requests predate this feature. Resolve their native identities
     // once so a later child report cannot accidentally adopt the latest role.
     const nativeInputs = session.agentSelection ? [] : await host.driver.agentInputIds?.(session.id) ?? [];
@@ -189,25 +240,21 @@ export async function agentProfileRequest(host, action, input, connection) {
     return current(session.id);
   }
   if (action === 'save') {
-    if (DEFAULT_AGENT_PRESETS.some(item => item.profile.id === input.profile?.id)) throw invalid('Built-in agents are read-only; save a custom copy instead');
-    const profile = validateAgentProfile(input.profile);
-    const id = input.profile.id ?? randomUUID();
-    if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) throw invalid('Invalid agent ID');
     let saved;
     await store.update(state => {
-      state.agentProfiles ??= [];
-      const index = state.agentProfiles.findIndex(p => p.id === id);
-      if (input.profile.id && index < 0) throw invalid('Agent no longer exists');
-      const previous = state.agentProfiles[index];
-      if (previous && input.profile.revision !== previous.revision) throw invalid('Agent was edited elsewhere; refresh before saving');
-      saved = { ...profile, id, revision: (previous?.revision ?? 0) + 1 };
-      if (index < 0) state.agentProfiles.push(saved); else state.agentProfiles[index] = saved;
+      saved = saveAgentProfileInState(state, input.profile);
     }, ['agentProfiles']);
     return { profile: saved };
   }
   if (action === 'delete') {
     if (DEFAULT_AGENT_PRESETS.some(item => item.profile.id === input.id)) throw invalid('Built-in agents are read-only');
-    await store.update(state => { state.agentProfiles = (state.agentProfiles ?? []).filter(p => p.id !== input.id); }, ['agentProfiles']);
+    await store.update(state => {
+      if ((state.agentProfiles ?? []).some(p => p.id === input.id)) {
+        state.retiredAgentIds ??= {};
+        state.retiredAgentIds.profiles = [...new Set([...(state.retiredAgentIds.profiles ?? []), input.id])];
+      }
+      state.agentProfiles = (state.agentProfiles ?? []).filter(p => p.id !== input.id);
+    }, ['agentProfiles', 'retiredAgentIds']);
     return {};
   }
   if (action === 'create-workspace') {

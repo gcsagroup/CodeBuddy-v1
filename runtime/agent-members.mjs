@@ -13,12 +13,25 @@ export const createAgentMemberId = () => prefix + randomUUID();
 export const requiresAgentMemberBinding = id => typeof id === 'string' && id.startsWith(prefix);
 
 function savedBinding(input) {
-  if (!input || input.version !== 1 || !reservedId.test(input.childId) ||
+  if (!input || ![1, 2].includes(input.version) || !reservedId.test(input.childId) ||
       !address(input.parentSessionId) || input.parentSessionId === input.childId ||
       !address(input.inputId) || !address(input.toolCallId))
     throw invalid('Invalid agent member configuration binding');
-  return { version: 1, childId: input.childId, parentSessionId: input.parentSessionId,
+  const result = { version: input.version, childId: input.childId, parentSessionId: input.parentSessionId,
     inputId: input.inputId, toolCallId: input.toolCallId, profile: savedAgentProfile(input.profile) };
+  if (input.version === 2) {
+    if (typeof input.adoptionKey !== 'string' || input.adoptionKey.length > 512 || !input.adoptionKey.startsWith('team:') ||
+        typeof input.sourceKey !== 'string' || !input.sourceKey.startsWith('team:') || !input.adoptionKey.startsWith(input.sourceKey + ':adopt:') ||
+        typeof input.slotId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(input.slotId)) throw invalid('Invalid team member adoption');
+    const sourceProfile = savedAgentProfile(input.sourceProfile);
+    if (sourceProfile.id !== result.profile.id || sourceProfile.revision !== result.profile.revision) throw invalid('Team member source does not match the effective profile');
+    const request = input.memberRequest;
+    if (!address(request?.provider) || !address(request?.model) ||
+        request.reasoningEffort !== undefined && !address(request.reasoningEffort)) throw invalid('The member has no original native model request');
+    Object.assign(result, { adoptionKey: input.adoptionKey, sourceKey: input.sourceKey, slotId: input.slotId, sourceProfile,
+      memberRequest: { provider: request.provider, model: request.model, ...(request.reasoningEffort === undefined ? {} : { reasoningEffort: request.reasoningEffort }) } });
+  }
+  return result;
 }
 
 export function agentMemberBinding(store, childId) {
@@ -32,7 +45,7 @@ export function agentMemberBinding(store, childId) {
 // Only the host's validated role/adoption path calls this. The record describes
 // configuration, not native creation, admission, completion or an approval.
 export async function bindAgentMember(store, input) {
-  const binding = savedBinding({ ...input, version: 1 });
+  const binding = savedBinding({ ...input, version: input.adoptionKey === undefined ? 1 : 2 });
   return store.update(state => {
     state.agentMembers ??= {};
     const previous = state.agentMembers[binding.childId];

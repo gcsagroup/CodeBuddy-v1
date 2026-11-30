@@ -35,7 +35,8 @@ function savedBinding(input) {
 }
 
 export function agentMemberBinding(store, childId) {
-  const value = store.read(['agentMembers']).agentMembers?.[childId];
+  const value = typeof store.readAgentMember === 'function' ? store.readAgentMember(childId)
+    : store.read(['agentMembers']).agentMembers?.[childId];
   if (value === undefined) return undefined;
   const binding = savedBinding(value);
   if (binding.childId !== childId) throw invalid('Agent member binding has a different native identity');

@@ -15,6 +15,8 @@ test('native member configuration is durable and cannot be rebound after role ch
   const input = { childId: createAgentMemberId(), parentSessionId: randomUUID(), inputId: 'native-input',
     toolCallId: 'delegation-call', profile: structuredClone(DEFAULT_AGENT_PRESETS[0].profile) };
   const first = await bindAgentMember(store, input);
+  assert.deepEqual(agentMemberBinding({ read: keys => store.read(keys) }, input.childId), first,
+    'read-only legacy Store stubs remain compatible');
   const reopened = await openStore(root);
   assert.deepEqual(agentMemberBinding(reopened, input.childId), first);
   assert.deepEqual(await bindAgentMember(reopened, input), first, 'retrying the same binding must preserve its original identity');

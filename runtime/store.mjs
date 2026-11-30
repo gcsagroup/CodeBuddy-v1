@@ -297,6 +297,17 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       return snapshot(session === undefined || fields === undefined ? session
         : Object.fromEntries(fields.map(key => [key, session[key]])), ['sessions']);
     },
+    readAgentMember: id => snapshot(state.agentMembers && Object.hasOwn(state.agentMembers, id)
+      ? state.agentMembers[id] : undefined, ['agentMembers']),
+    readSessionAgentInput: (id, inputId) => {
+      const session = deletions.has(id) ? undefined : state.sessions.find(session => session.id === id);
+      if (!session) return snapshot(undefined, ['sessions']);
+      const version = session.agentSelection?.version;
+      const key = Object.hasOwn(session.agentInputs ?? {}, inputId) ? session.agentInputs[inputId] : undefined;
+      const definitions = version === 1 ? session.agentSelection.profiles : version === 2 ? session.agentSelection.configurations : undefined;
+      const definition = typeof key === 'string' && definitions && Object.hasOwn(definitions, key) ? definitions[key] : undefined;
+      return snapshot({ id: session.id, nativeSessionId: session.nativeSessionId, version, key, definition }, ['sessions']);
+    },
     update: (fn, keys, { skipUnchanged = false } = {}) => update(fn, keys, { skipUnchanged }),
     // Session projection joins the same commit queue; it cannot see or mutate
     // other conversations, and still replaces the same complete JSON snapshot.

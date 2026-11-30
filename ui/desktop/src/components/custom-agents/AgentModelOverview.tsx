@@ -19,7 +19,7 @@ export function AgentModelOverview({ sessionId, scope, latestInference }: {
     const override = slot.overrides.inference;
     const model = { ...slot.profile.inference, ...override }.model;
     const origin = Object.prototype.hasOwnProperty.call(override ?? {}, 'model') ? model ? 'slot' : 'caller' : slot.profile.inference?.model ? 'role' : 'caller';
-    return <>{model?.modelId ?? origins.caller} · {origins[origin]}</>;
+    return model ? <>{model.modelId} · {origins[origin]}</> : origins.caller;
   };
   const name = adopted?.kind === 'team' || adopted?.kind === 'team-member' ? adopted.team.name : adopted?.profile?.name;
   return <details className="mx-1 mb-1 border-b border-border-primary pb-2 text-[11px] leading-5">

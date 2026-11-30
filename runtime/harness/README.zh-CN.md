@@ -20,7 +20,7 @@ Office 的 CodeBuddy 部署说明在既有技能读取边界提供，仅作用�
 
 模型请求默认使用官方有界重试（5 次，500ms 起退避，最多 10 秒间隔），不再强制关闭重试。`llm/retry`、`goal/change`、`turn/start` 和 `todo/write` 通过 `harness_event` 保留原生身份；todo 清单仅属于当前 turn。`model_diagnostic` 仅记录首片/结束耗时、HTTP 状态、块数和白名单网络错误代码，不记录内容、凭据、请求头或 URL。观测不修改 fetch、流或重试结果。
 
-Host 固定使用官方 `maxActiveSubagents: 3`、`maxDepth: 1`：每个主会话的原生子 Agent 树最多同时运行 3 个子 Agent，子 Agent 不能再派发下一层。旧 `roleModels`、`maxParallelSubagents` 和 `maxParallelCoders` 不参与执行；旧角色路由不能覆盖主会话当前所选模型。
+Host 默认配置官方 `maxActiveSubagents: 10`、`maxDepth: 1`：每个主会话的原生子 Agent 树最多同时运行 10 个子 Agent，子 Agent 默认不能再派发下一层。可在设置中调整并行上限和递归深度；已有自定义设置保持不变。上限不是必须启动的数量，也不授予额外权限。旧 `roleModels`、`maxParallelSubagents` 和 `maxParallelCoders` 不参与执行。
 
 官方 npm @deepseek-ai/dsh 及插件精确锁定 0.2.1-alpha.2；采用 MIT，仍为 developer preview。profile 组合官方 boot、Session Controller、AgentLoop、JSONL、MCP、skills、subagent、jobs 和 compaction，不另建模型循环。来源与完整性见 PROVENANCE.json；npm 与参考源码的字节等价未证实。[上游仓库](https://github.com/deepseek-ai/deepseek-harness)。
 

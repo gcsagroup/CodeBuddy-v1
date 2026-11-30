@@ -57,7 +57,7 @@ test('subagent limits persist without permissions or execution state and invalid
   const request = (method, params) => compat.request('_goose/unstable/' + method, params, { sessionIds: new Set() });
   const read = () => request('config/read', { key: 'subagentLimits', isSecret: false });
   const save = value => request('config/upsert', { key: 'subagentLimits', value, isSecret: false });
-  assert.deepEqual((await read()).value, { maxDepth: 1, maxActiveSubagents: 3 });
+  assert.deepEqual((await read()).value, { maxDepth: 1, maxActiveSubagents: 10 });
   const value = { maxDepth: 0, maxActiveSubagents: 4 };
   await save(value);
   assert.deepEqual((await openStore(root)).read(['config']).config.subagentLimits.value, value);
@@ -67,7 +67,7 @@ test('subagent limits persist without permissions or execution state and invalid
   }
   await assert.rejects(request('config/upsert', { key: 'subagentLimits', value, isSecret: true }));
   await request('config/remove', { key: 'subagentLimits', isSecret: false });
-  assert.deepEqual((await read()).value, { maxDepth: 1, maxActiveSubagents: 3 });
+  assert.deepEqual((await read()).value, { maxDepth: 1, maxActiveSubagents: 10 });
 });
 
 test('custom template edits validate atomically without storing execution state or granting permissions', async t => {

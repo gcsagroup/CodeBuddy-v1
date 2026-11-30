@@ -20,7 +20,7 @@ Office 的部署說明只作用於內建 `dsh-office` 三種格式。常用編�
 
 模型請求預設使用官方有界重試（5 次，500ms 起退避，間隔最多 10 秒），不再強制關閉重試。`llm/retry`、`goal/change`、`turn/start` 與 `todo/write` 透過 `harness_event` 保留原生身分；todo 清單僅屬於目前 turn。`model_diagnostic` 只記錄首片/結束耗時、HTTP 狀態、區塊數及白名單網路錯誤代碼，不記錄內容、憑證、請求標頭或 URL。觀測不修改 fetch、串流或重試結果。
 
-Host 固定使用官方 `maxActiveSubagents: 3`、`maxDepth: 1`：每個主會話的原生子 Agent 樹最多同時執行 3 個子 Agent，子 Agent 不能再派發下一層。舊 `roleModels`、`maxParallelSubagents` 和 `maxParallelCoders` 不參與執行；舊角色路由不能覆蓋主會話目前所選模型。
+Host 預設設定官方 `maxActiveSubagents: 10`、`maxDepth: 1`：每個主會話的原生子 Agent 樹最多同時執行 10 個子 Agent，子 Agent 預設不能再派發下一層。可在設定中調整並行上限與遞迴深度；既有自訂設定保持不變。上限不是必須啟動的數量，也不授予額外權限。舊 `roleModels`、`maxParallelSubagents` 和 `maxParallelCoders` 不參與執行。
 
 官方 npm @deepseek-ai/dsh 及外掛精確鎖定 0.2.1-alpha.2；採 MIT，仍為 developer preview。profile 組合官方 boot、Session Controller、AgentLoop、JSONL、MCP、skills、subagent、jobs 與 compaction，沒有第二個模型循環。來源及完整性見 PROVENANCE.json；npm 與參考原始碼位元組等價未證實。[上游倉庫](https://github.com/deepseek-ai/deepseek-harness)。
 

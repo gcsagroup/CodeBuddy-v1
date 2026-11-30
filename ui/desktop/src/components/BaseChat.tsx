@@ -17,6 +17,7 @@ import ElicitationDock, { partitionElicitationMessages } from './ElicitationDock
 import { elicitationContent } from '../acp/adapter/elicitations';
 import { MainPanelLayout } from './Layout/MainPanelLayout';
 import ChatInput from './ChatInput';
+import { useRouteDraftDelivery } from '../hooks/useRouteDraftDelivery';
 import { SessionPermissionSummary } from './SessionPermissionSummary';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
 import { currentWorkStage } from './codepro/currentWorkStage';
@@ -674,17 +675,16 @@ export default function BaseChat({
       : recipe.prompt;
   }
 
-  const initialPrompt =
+  const routeDraft = location.state as { draftOnly?: boolean; initialMessage?: UserInput } | null;
+  const routeTargetsSession = Boolean(routeDraft?.draftOnly &&
+    new URLSearchParams(location.search).get('resumeSessionId') === sessionId);
+  const { delivery: draftDelivery, onDelivered: onRouteDraftDelivered } = useRouteDraftDelivery(
+    routeTargetsSession ? routeDraft?.initialMessage?.msg : undefined
+  );
+  const initialPrompt = routeTargetsSession ? '' :
     noAutoSubmit && messages.length === 0 && resolvedInitialMessage?.msg
       ? resolvedInitialMessage.msg
       : recipePrompt;
-
-  const routeDraft = location.state as { draftOnly?: boolean; initialMessage?: UserInput } | null;
-  const draftDelivery = routeDraft?.draftOnly &&
-    new URLSearchParams(location.search).get('resumeSessionId') === sessionId &&
-    typeof routeDraft.initialMessage?.msg === 'string'
-    ? { id: location.key, text: routeDraft.initialMessage.msg }
-    : undefined;
 
   if (sessionLoadError) {
     return (
@@ -1086,6 +1086,7 @@ export default function BaseChat({
                 commandHistory={commandHistory}
                 initialValue={initialPrompt}
                 draftDelivery={draftDelivery}
+                onDraftDelivered={onRouteDraftDelivered}
                 setView={setView}
                 totalTokens={
                   tokenState.contextUsageKnown === false

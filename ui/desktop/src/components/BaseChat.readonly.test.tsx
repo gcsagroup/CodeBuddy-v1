@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { IpcRendererEvent } from 'electron';
 import { useLayoutEffect } from 'react';
@@ -75,14 +75,20 @@ vi.mock('./ChatInput', () => ({
     queueProcessingBlocked,
     externalModelOpenRequest,
     inputRef,
+    initialValue,
+    draftDelivery,
+    onDraftDelivered,
   }: {
     onPendingMessageChange?: (sessionId: string, message: Message | undefined) => void;
     queueProcessingBlocked?: boolean;
     externalModelOpenRequest?: number;
     inputRef?: React.RefObject<HTMLTextAreaElement>;
+    initialValue?: string;
+    draftDelivery?: { id: string; text: string };
+    onDraftDelivered?: (id: string) => void;
   }) => {
     fixture.pending = onPendingMessageChange;
-    return <textarea ref={inputRef} aria-label="Compose message" disabled={queueProcessingBlocked} data-model-open={externalModelOpenRequest ?? 0} />;
+    return <><textarea ref={inputRef} aria-label="Compose message" disabled={queueProcessingBlocked} data-model-open={externalModelOpenRequest ?? 0} data-initial-value={initialValue} data-draft-text={draftDelivery?.text} />{draftDelivery && <button onClick={() => onDraftDelivered?.(draftDelivery.id)}>Confirm draft receipt</button>}</>;
   },
 }));
 vi.mock('../hooks/use-mobile', () => ({ useIsMobile: () => false }));
@@ -277,6 +283,36 @@ it('a pending advice action cannot open the model picker in another chat', () =>
   fixture.activity = undefined;
   view.rerender(tree('another'));
   expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-model-open', '0');
+  expect(fixture.submit).not.toHaveBeenCalled();
+});
+
+it('keeps a consumed draft route from seeding the stale initial message in an empty resumed conversation', async () => {
+  fixture.readonly = false; fixture.history = [];
+  const initialMessage = { msg: 'incoming example', images: [] };
+  render(<MemoryRouter initialEntries={[{ pathname: '/codepro/pair', search: '?resumeSessionId=imported',
+    state: { draftOnly: true, noAutoSubmit: true, initialMessage } }]}>
+    <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} initialMessage={initialMessage} noAutoSubmit />
+  </MemoryRouter>, { wrapper: IntlTestWrapper });
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-draft-text', 'incoming example');
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm draft receipt' }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text'));
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
+  expect(fixture.submit).not.toHaveBeenCalled();
+});
+
+it('does not re-seed the hidden empty chat after a consumed draft leaves its route', async () => {
+  fixture.readonly = false; fixture.history = [];
+  render(<MemoryRouter initialEntries={[{ pathname: '/codepro/pair', search: '?resumeSessionId=imported',
+    state: { draftOnly: true, noAutoSubmit: true, initialMessage: { msg: 'incoming example', images: [] } } }]}>
+    <Link to="/codepro/settings">Settings</Link>
+    <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} noAutoSubmit />
+  </MemoryRouter>, { wrapper: IntlTestWrapper });
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm draft receipt' }));
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text'));
+  fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text');
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 

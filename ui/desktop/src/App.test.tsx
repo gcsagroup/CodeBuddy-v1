@@ -368,6 +368,23 @@ describe('App Component - Brand New State', () => {
     expect(mockSetSearchParams).not.toHaveBeenCalled();
   });
 
+  it.each([true, false])('keeps resumed draftOnly=%s input in its owning route rather than a second initial seed', async (draftOnly) => {
+    const initialMessage = { msg: 'team example', images: [] };
+    mockLocationState = { initialMessage, draftOnly, noAutoSubmit: true };
+    mockLocationPath = '/codepro/pair';
+    mockSearchParams.set('resumeSessionId', 'resumed-draft');
+    const dispatch = vi.spyOn(window, 'dispatchEvent');
+    render(<PairRouteWrapper activeSessions={[]} setActiveSessions={vi.fn()} />, { wrapper: AppInnerTestWrapper });
+    await waitFor(() => expect(dispatch.mock.calls.some(([event]) =>
+      event.type === 'add-active-session' && (event as CustomEvent).detail.sessionId === 'resumed-draft'
+    )).toBe(true));
+    const event = dispatch.mock.calls.map(([event]) => event).find(event => event.type === 'add-active-session') as CustomEvent;
+    expect(event.detail.initialMessage).toEqual(draftOnly ? undefined : initialMessage);
+    expect(event.detail.noAutoSubmit).toBe(true);
+    expect(createSession).not.toHaveBeenCalled();
+    dispatch.mockRestore();
+  });
+
   it.each([
     {
       label: 'project skill workspace',

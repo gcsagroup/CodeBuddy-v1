@@ -238,8 +238,30 @@ describe('large pasted drafts', () => {
       expect(screen.getByText('notes.txt')).toBeVisible();
       view.rerender(<ChatInput {...props} {...incoming} />);
       expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      const recipeSeed = { initialValue: '原有配方提示', initialPrompt: '原有配方提示', recipeAccepted: true };
+      view.rerender(<ChatInput {...props} {...recipeSeed} />);
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+      view.unmount();
+      const restored = render(<ChatInput {...props} {...recipeSeed} />, { wrapper: IntlTestWrapper });
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+      expect(screen.getByText('notes.txt')).toBeVisible();
+      restored.unmount();
       expect(handleSubmit).not.toHaveBeenCalled();
       expect(readNewTaskDraft(key)).toMatchObject({ text: '原有草稿\n团队示例', images, files });
+    } finally { view.unmount(); clearNewTaskDraft(key); }
+  });
+  it.each([undefined, ''] as const)('seeds a recipe only when no saved session text exists (%s)', stored => {
+    const key = `session:recipe-seed-${stored === undefined ? 'new' : 'cleared'}` as const;
+    clearNewTaskDraft(key);
+    if (stored !== undefined) updateNewTaskDraft(key, { text: stored });
+    const handleSubmit = vi.fn();
+    const view = render(<ChatInput sessionId="recipe-seed" newTaskDraftKey={key} handleSubmit={handleSubmit} setView={vi.fn()}
+      chatState={ChatState.Idle} initialValue="配方默认提示" initialPrompt="配方默认提示" recipeAccepted />, { wrapper: IntlTestWrapper });
+    try {
+      expect(screen.getByTestId('chat-input')).toHaveValue(stored ?? '配方默认提示');
+      expect(handleSubmit).not.toHaveBeenCalled();
     } finally { view.unmount(); clearNewTaskDraft(key); }
   });
   it('adds every selected file as a separate attachment without replacing typed text', async () => {

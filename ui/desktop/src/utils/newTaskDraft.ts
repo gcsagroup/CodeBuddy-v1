@@ -6,6 +6,7 @@ let restoreFailed = false;
 const failedFields = new Set<string>();
 const versions = new Map<string, number>();
 const draftRevisions = new Map<NewTaskDraftKey, number>();
+const textWrites = new Map<NewTaskDraftKey, Promise<boolean>>();
 export const getDraftRevision = (key: NewTaskDraftKey) => draftRevisions.get(key) ?? 0;
 const listeners = new Set<() => void>();
 export const subscribeDraftStorage = (listener: () => void) => {
@@ -21,6 +22,7 @@ function reportError(failed: boolean) {
 }
 
 export async function initializeNewTaskDrafts() {
+  textWrites.clear();
   if (!window.electron?.newTaskDraft) return;
   try {
     const snapshot = await window.electron.newTaskDraft({ action: 'read' });
@@ -50,7 +52,7 @@ function persist(request: DraftRequest) {
     versions.set(field, version);
     return [field, version] as const;
   });
-  void window.electron.newTaskDraft(request).then(
+  const operation = window.electron.newTaskDraft(request).then(
     (snapshot) => {
       revisions.forEach(([field, version]) => {
         if (versions.get(field) === version) failedFields.delete(field);
@@ -68,14 +70,27 @@ function persist(request: DraftRequest) {
         });
       }
       reportError(failedFields.size > 0);
+      return true;
     },
     () => {
       revisions.forEach(([field, version]) => {
         if (versions.get(field) === version) failedFields.add(field);
       });
       reportError(failedFields.size > 0);
+      return false;
     }
   );
+  if (request.action === 'clear' || request.action === 'update' && Object.prototype.hasOwnProperty.call(request.patch, 'text'))
+    textWrites.set(request.key, operation);
+}
+
+// A route can discard its source text only after this writer's IPC receipt.
+// Typing remains asynchronous; this is not a second durable delivery ledger.
+export async function waitForDraftTextPersistence(key: NewTaskDraftKey): Promise<boolean> {
+  if (restoreFailed || !window.electron?.newTaskDraft) return false;
+  const operation = textWrites.get(key);
+  return Boolean(operation && await operation) && textWrites.get(key) === operation &&
+    Boolean(window.electron?.newTaskDraft) && !restoreFailed && !failedFields.has(`${key}:text`);
 }
 
 export const readNewTaskDraft = (key: NewTaskDraftKey): NewTaskDraft => drafts.get(key) ?? {};

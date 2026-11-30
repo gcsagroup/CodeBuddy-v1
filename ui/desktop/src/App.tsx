@@ -252,13 +252,14 @@ export const PairRouteWrapper = ({
         new CustomEvent(AppEvents.ADD_ACTIVE_SESSION, {
           detail: {
             sessionId: resumeSessionId,
-            initialMessage: initialMessage,
+            // draftOnly input is delivered by the route, never an auto-submit seed.
+            initialMessage: routeState.draftOnly ? undefined : initialMessage,
             noAutoSubmit,
           },
         })
       );
     }
-  }, [resumeSessionId, activeSessions, initialMessage, noAutoSubmit]);
+  }, [resumeSessionId, activeSessions, initialMessage, noAutoSubmit, routeState.draftOnly]);
 
   if (hasFreshCodeProLaunchIntent) {
     return (

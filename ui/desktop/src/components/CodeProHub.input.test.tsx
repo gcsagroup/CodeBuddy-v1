@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { startCodeProSession } from '../codepro/startCodeProSession';
-import { CodeProHub } from './codepro/CodeProHub';
-import { clearNewTaskDraft, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
+import { CodeProHub, type CodeProLaunchIntent } from './codepro/CodeProHub';
+import { clearNewTaskDraft, hasDraftStorageError, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/preferences', () => ({
   readPreferences: vi.fn(async () => ({ revision: 1, values: [{ key: 'gooseMode', value: 'workspace-write', isMutable: true }] })),
@@ -12,7 +12,8 @@ vi.mock('../acp/preferences', () => ({
 }));
 
 const navigate = vi.fn();
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useLocation: () => ({ key: 'new-task' }) }));
+const route = { key: 'new-task', pathname: '/codepro/pair', search: '', hash: '', state: null as CodeProLaunchIntent | null };
+vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useLocation: () => route }));
 vi.mock('./ConfigContext', () => ({ useConfig: () => ({ extensionsList: [] }) }));
 vi.mock('../hooks/useNavigation', () => ({ useNavigation: () => vi.fn() }));
 vi.mock('../codepro/startCodeProSession', () => ({ startCodeProSession: vi.fn() }));
@@ -53,6 +54,7 @@ describe('CodeProHub real composer setup', () => {
     clearNewTaskDraft('codepro');
     clearNewTaskDraft('code');
     vi.clearAllMocks();
+    route.key = 'new-task'; route.state = null;
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -201,6 +203,61 @@ describe('CodeProHub real composer setup', () => {
     expect(readNewTaskDraft('codepro')).toMatchObject({ text: '已有需求\n团队示例任务', images, files });
     expect(startCodeProSession).not.toHaveBeenCalled();
     expect(window.electron.inspectCodeProWorkspace).not.toHaveBeenCalled();
+  });
+
+  it('consumes a delivered route text after staging it, retaining the draft when the destination remounts', async () => {
+    const originalPersistence = window.electron.newTaskDraft;
+    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+    try {
+    const files = [{ id: 'reload-file', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];
+    updateNewTaskDraft('codepro', { text: '原有需求', files });
+    route.state = { draftOnly: true, noAutoSubmit: true, workingDir: 'D:\\drafts', initialMessage: { msg: '示例只填一次', images: [] } };
+    const view = render(<CodeProHub launchIntent={route.state} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('原有需求\n示例只填一次');
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair', {
+      replace: true, state: { ...route.state, initialMessage: { msg: '', images: [] } },
+    }));
+    const consumed = navigate.mock.calls[navigate.mock.calls.length - 1]![1].state as CodeProLaunchIntent;
+    expect(readNewTaskDraft('codepro').text).toBe('原有需求\n示例只填一次');
+    view.unmount(); route.key = 'consumed-route'; route.state = consumed;
+    const resumed = render(<CodeProHub launchIntent={consumed} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('原有需求\n示例只填一次');
+    expect(screen.getByText('notes.txt')).toBeVisible();
+    resumed.unmount();
+    render(<CodeProHub launchIntent={consumed} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('原有需求\n示例只填一次');
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(startCodeProSession).not.toHaveBeenCalled();
+    expect(window.electron.inspectCodeProWorkspace).not.toHaveBeenCalled();
+    } finally {
+      if (originalPersistence) window.electron.newTaskDraft = originalPersistence;
+      else delete (window.electron as Partial<typeof window.electron>).newTaskDraft;
+    }
+  });
+
+  it('keeps the route source after a text save failure and consumes it only after a successful edit retry', async () => {
+    const originalPersistence = window.electron.newTaskDraft;
+    window.electron.newTaskDraft = vi.fn(request => request.action === 'update' && request.patch.text === '原有需求\n失败后可重试'
+      ? Promise.reject(new Error('fixture disk failure')) : Promise.resolve({}));
+    try {
+      updateNewTaskDraft('codepro', { text: '原有需求' });
+      route.state = { draftOnly: true, noAutoSubmit: true, initialMessage: { msg: '失败后可重试', images: [] } };
+      render(<CodeProHub launchIntent={route.state} />, { wrapper: IntlTestWrapper });
+      const input = screen.getByTestId('chat-input');
+      expect(input).toHaveValue('原有需求\n失败后可重试');
+      await waitFor(() => expect(hasDraftStorageError()).toBe(true));
+      expect(navigate).not.toHaveBeenCalled();
+      expect(route.state.initialMessage?.msg).toBe('失败后可重试');
+      fireEvent.change(input, { target: { value: '原有需求\n失败后可重试\n用户补充' } });
+      await waitFor(() => expect(navigate).toHaveBeenCalledOnce());
+      expect(navigate.mock.calls[0][1].state.initialMessage.msg).toBe('');
+      expect(input).toHaveValue('原有需求\n失败后可重试\n用户补充');
+      expect(hasDraftStorageError()).toBe(false);
+      expect(startCodeProSession).not.toHaveBeenCalled();
+    } finally {
+      if (originalPersistence) window.electron.newTaskDraft = originalPersistence;
+      else delete (window.electron as Partial<typeof window.electron>).newTaskDraft;
+    }
   });
 
   it('keeps a selected skill editable without allocating a workspace until Send', async () => {

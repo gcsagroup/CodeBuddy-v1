@@ -23,10 +23,13 @@ it('shows service default after switching to a model without a declared default'
   expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
 });
 
-it('labels an unsupported model as not adjustable instead of Off', () => {
+it('explains unsupported thinking after opening capabilities without labelling it Off', async () => {
   render(<ModelThinkingMenu provider="p" model="plain" triggerContent={<span>plain</span>} initialSettings={{ thinking: { options: ['off'], value: 'off', toggle: false, state: 'unsupported' }, contextWindow: 8192, contextSource: 'service' }} />, { wrapper: IntlTestWrapper });
-  expect(screen.getByText('Not adjustable')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'plain' }));
+  expect(screen.getByText('This model does not support adjustable thinking.')).toBeVisible();
   expect(screen.queryByText('Off')).not.toBeInTheDocument();
+  expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
 });
 
 function deferred<T>() {

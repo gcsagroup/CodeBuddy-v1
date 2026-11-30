@@ -8,6 +8,8 @@ import { isTerminalActivityEventStatus, parseActivityEvent } from '../types/acti
 import { isTurnTerminalRecord } from '../types/turnTerminal';
 import { applyNativeQuestionSnapshot } from './elicitationRequests';
 import { applySubagentViewNotification } from './subagentConversation';
+import { extractAppliedSessionProviderModel } from './providers';
+import { patchAcpSessionProviderModel } from './sessionModelMetadata';
 import {
   expireAcpPermissionRequestForTool,
   expireAcpPermissionRequestsForTurn,
@@ -27,6 +29,8 @@ export function handleAcpSessionNotification(
     : undefined;
   acpChatSessionActions.applyAcpSessionNotification(notification);
   const update = notification.update;
+  if (update.sessionUpdate === 'config_option_update')
+    patchAcpSessionProviderModel(notification.sessionId, extractAppliedSessionProviderModel(update.configOptions));
   if (update.sessionUpdate === 'session_info_update' && update._meta?.['codebuddy/agent-input'])
     window.dispatchEvent(new CustomEvent(AppEvents.AGENT_INPUT_ADMITTED, {
       detail: { sessionId: notification.sessionId },

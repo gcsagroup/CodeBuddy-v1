@@ -62,6 +62,7 @@ interface RecipeModelSelectorProps {
   selectedModel?: string;
   onProviderChange: (provider: string | undefined) => void;
   onModelChange: (model: string | undefined) => void;
+  onSelectionChange?: (provider: string | undefined, model: string | undefined) => void;
 }
 
 export const RecipeModelSelector = ({
@@ -69,6 +70,7 @@ export const RecipeModelSelector = ({
   selectedModel,
   onProviderChange,
   onModelChange,
+  onSelectionChange,
 }: RecipeModelSelectorProps) => {
   const intl = useIntl();
   const [providerOptions, setProviderOptions] = useState<{ value: string; label: string }[]>([]);
@@ -157,11 +159,11 @@ export const RecipeModelSelector = ({
     (newValue: unknown) => {
       const option = newValue as { value: string; label: string } | null;
       const providerValue = option?.value || undefined;
-      onProviderChange(providerValue === '' ? undefined : providerValue);
-      onModelChange(undefined);
+      if (onSelectionChange) onSelectionChange(providerValue, undefined);
+      else { onProviderChange(providerValue); onModelChange(undefined); }
       setIsCustomModel(false);
     },
-    [onProviderChange, onModelChange]
+    [onProviderChange, onModelChange, onSelectionChange]
   );
 
   const handleModelChange = useCallback(
@@ -169,13 +171,13 @@ export const RecipeModelSelector = ({
       const option = newValue as { value: string; label: string; provider: string } | null;
       if (option?.value.startsWith('__custom__:')) {
         setIsCustomModel(true);
-        onModelChange(undefined);
+        if (onSelectionChange) onSelectionChange(selectedProvider, undefined); else onModelChange(undefined);
       } else {
         setIsCustomModel(false);
-        onModelChange(option?.value || undefined);
+        if (onSelectionChange) onSelectionChange(selectedProvider, option?.value || undefined); else onModelChange(option?.value || undefined);
       }
     },
-    [onModelChange]
+    [onModelChange, onSelectionChange, selectedProvider]
   );
 
   return (
@@ -194,7 +196,7 @@ export const RecipeModelSelector = ({
           options={providerOptions}
           value={
             selectedProvider
-              ? providerOptions.find((opt) => opt.value === selectedProvider) || null
+              ? providerOptions.find((opt) => opt.value === selectedProvider) || { value: selectedProvider, label: `${selectedProvider}（当前不可用）` }
               : providerOptions.find((opt) => opt.value === '') || null
           }
           onChange={handleProviderChange}

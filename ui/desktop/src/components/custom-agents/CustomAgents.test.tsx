@@ -127,7 +127,7 @@ it('retains the saved identity when applying fails, then retries the same profil
   expect(screen.getByRole('status')).toHaveTextContent('已保存，尚未应用');
   expect(screen.getByLabelText('名称')).toHaveValue('写作搭档');
   expect(navigate).not.toHaveBeenCalled();
-  request.mockResolvedValueOnce({ profile: { ...profile, revision: 2 } }).mockResolvedValueOnce({});
+  request.mockResolvedValueOnce({ profile: { ...profile, revision: 2 } }).mockResolvedValueOnce({ selection: { revision: 4, profile, legacy: false } });
   fireEvent.click(screen.getByRole('button', { name: '保存并应用' }));
   await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=source-chat'));
   const saves = request.mock.calls.filter(([method]) => method.endsWith('/save'));

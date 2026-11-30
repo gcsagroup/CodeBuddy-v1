@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAcpClient } from '../acpConnection';
 import { CodeProWorkspaceReconfirmationRequiredError } from '../../codepro/resumeCodeProSession';
 import { AppEvents } from '../../constants/events';
+import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
 import {
   acpArchiveSession,
   acpForkSession,
@@ -19,6 +20,24 @@ import {
 vi.mock('../acpConnection', () => ({
   getAcpClient: vi.fn(),
 }));
+
+it('persists exactly the submitted team draft and never consumes a newer choice on a late new-session acknowledgement', async () => {
+  let finish!: (value: { sessionId: string }) => void;
+  const client = {
+    newSession: vi.fn(() => new Promise<{ sessionId: string }>(resolve => { finish = resolve; })),
+    goose: { sessionInfo_unstable: vi.fn().mockResolvedValue({ session: sessionInfo() }) },
+  };
+  vi.mocked(getAcpClient).mockResolvedValue(client as unknown as Awaited<ReturnType<typeof getAcpClient>>);
+  const first = { kind: 'team' as const, id: 'a', revision: 1, mainOverride: { thinkingEffort: 'low' as const } };
+  setNextChatAgent(first);
+  const pending = acpNewSession('/tmp', []);
+  await vi.waitFor(() => expect(client.newSession).toHaveBeenCalledOnce());
+  setNextChatAgent({ kind: 'team', id: 'b', revision: 2 });
+  finish({ sessionId: 'session-1' }); await pending;
+  expect(client.newSession).toHaveBeenCalledWith(expect.objectContaining({ _meta: expect.objectContaining({ customAgentChoice: first }) }));
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: 'b', revision: 2 });
+  setNextChatAgent(null);
+});
 
 it('uses metadata from the completed replay without a redundant round trip', async () => {
   const loaded = sessionInfo({ title: 'Restored title' });

@@ -27,6 +27,7 @@ import type { View } from '../../../../utils/navigationUtils';
 import type { Message } from '../../../../types/message';
 import type Model from '../modelInterface';
 import { getModelDisplayName } from '../predefinedModelsUtils';
+import { useAgentModelScope } from '../../../custom-agents/useAgentModelScope';
 
 const i18n = defineMessages({
   choose: { id: 'modelsBottomBar.selectOrChangeModel', defaultMessage: 'Select or change model' },
@@ -125,9 +126,10 @@ export default function ModelsBottomBar({
     currentProvider: configProvider,
     changeModel,
   } = useModelAndProvider();
-  const currentModel = sessionModel ?? configModel;
-  const currentProvider = sessionProvider ?? configProvider;
-  const loadingSession = Boolean(sessionId && !sessionLoaded);
+  const { scope: agentScope, error: agentScopeError, isCurrent: isCurrentAgentScope } = useAgentModelScope(sessionId);
+  const currentModel = agentScope?.scoped ? agentScope.inference?.model?.modelId ?? sessionModel ?? configModel : sessionModel ?? configModel;
+  const currentProvider = agentScope?.scoped ? agentScope.inference?.model?.providerId ?? sessionProvider ?? configProvider : sessionProvider ?? configProvider;
+  const loadingSession = Boolean(sessionId && !sessionLoaded) || !agentScope;
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (openRequest > 0) setOpen(true);
@@ -246,14 +248,13 @@ export default function ModelsBottomBar({
       !mounted.current ||
       currentSession.current !== sessionId ||
       inFlight.current ||
-      loadingSession
+      loadingSession || !agentScope
     )
       return;
     if (
       selection.provider === currentProvider &&
       selection.model === currentModel &&
-      selection.provider === configProvider &&
-      selection.model === configModel
+      (agentScope.scoped || selection.provider === configProvider && selection.model === configModel)
     ) {
       return;
     }
@@ -270,11 +271,12 @@ export default function ModelsBottomBar({
       };
       const applied = await changeModel(requestedSession, model, {
         updateDefaults: true,
+        agentScope,
         onError: (value) => {
           message = value;
         },
       });
-      if (!mounted.current || currentSession.current !== requestedSession) return;
+      if (!mounted.current || currentSession.current !== requestedSession || !isCurrentAgentScope(agentScope)) return;
       if (!applied) {
         setSwitchError({ message: message || intl.formatMessage(i18n.switchFailed), selection });
         return;
@@ -320,6 +322,7 @@ export default function ModelsBottomBar({
           <Popover.Anchor asChild>
             <div className="min-w-0 max-w-full">
               <ModelThinkingMenu
+                agentScope={agentScope}
                 deferUntilSubmit
                 key={identity({ provider: currentProvider, model: currentModel })}
                 provider={currentProvider}
@@ -328,7 +331,7 @@ export default function ModelsBottomBar({
                 modelLabel={getModelDisplayName(currentModel)}
                 onSelectModel={() => setOpen(true)}
                 modelMenuOpen={open}
-                disabled={!!switching}
+                disabled={!!switching || !agentScope}
                 triggerContent={
                   <>
                     {switching ? (
@@ -383,6 +386,7 @@ export default function ModelsBottomBar({
           >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {currentDisabled && <p role="status" className="p-2 text-xs text-text-danger">{disabledNotice}</p>}
+              {agentScopeError && <p role="alert" className="p-2 text-xs text-text-danger">{agentScopeError}</p>}
               <div className="flex shrink-0 items-center gap-1">
                 <input
                   type="search"

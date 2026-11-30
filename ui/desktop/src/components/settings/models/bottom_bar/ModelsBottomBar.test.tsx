@@ -12,6 +12,7 @@ import type { ProviderDetails } from '../../../../types/providers';
 import ModelsBottomBar from './ModelsBottomBar';
 
 const mocks = vi.hoisted(() => ({ change: vi.fn(), navigate: vi.fn(), configModel: 'model-A' }));
+vi.mock('../../../custom-agents/useAgentModelScope', () => ({ useAgentModelScope: (sessionId: string | null) => ({ scope: { key: sessionId ?? 'global', scoped: false }, error: undefined, isCurrent: () => true }) }));
 vi.mock('../../../ModelAndProviderContext', () => ({
   useModelAndProvider: () => ({
     currentModel: mocks.configModel,

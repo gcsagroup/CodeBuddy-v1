@@ -3,10 +3,33 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { AgentSelector } from './AgentSelector';
 import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
 import { AppEvents } from '../../constants/events';
+import { readThinkingDraft, stageThinkingEffort } from '../../acp/providers';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../acp/acpConnection', () => ({ getAcpControlClient: async () => ({ extMethod: request }) }));
 const profile = { id: 'backend', revision: 1, name: '后端助手', avatar: '🤖', providerId: '', modelId: '', prompt: '检查实际结果', skills: [], tools: [], mcpServers: [] };
+
+it('consumes a confirmed reset for its source chat even after navigation discards that menu view', async () => {
+  const sourceKey = 'backend:1', draftScope = JSON.stringify(['source-chat', sourceKey]);
+  const configured = { ...profile, inference: { thinkingEffort: 'low' } };
+  const configuration = { kind: 'agent', profile: configured, key: 'adopted', sourceKey, mainOverride: { thinkingEffort: 'low' } };
+  let finish!: (value: unknown) => void;
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/list')) return { profiles: [configured] };
+    if (method.endsWith('/select')) return new Promise(resolve => { finish = resolve; });
+    return { selection: input.sessionId === 'source-chat' ? { revision: 3, profile: configured, legacy: false, configuration } : { revision: 0, profile: null, legacy: false } };
+  });
+  stageThinkingEffort('p', 'm', 'high', draftScope);
+  const view = render(<AgentSelector sessionId="source-chat" busy={false} openRequest={1} />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: '恢复配置中的模型与思考' }));
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  view.rerender(<AgentSelector sessionId="other-chat" busy={false} />);
+  await waitFor(() => expect(request).toHaveBeenCalledWith('_codebuddy/agents/current', { sessionId: 'other-chat' }));
+  finish({ selection: { revision: 4, profile: configured, legacy: false, configuration: { ...configuration, mainOverride: undefined } }, pending: true });
+  await waitFor(() => expect(readThinkingDraft('p', 'm', draftScope)).toBeUndefined());
+  expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'source-chat', id: 'backend', expectedRevision: 3, resetMainOverride: true });
+  expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument();
+});
 beforeEach(() => {
   request.mockReset(); localStorage.removeItem('codebuddy:recent-agents'); setNextChatAgent(null);
   request.mockImplementation(async (method: string) => method.endsWith('/list') ? { profiles: [profile] }
@@ -32,17 +55,21 @@ it('shows five recommendations, searches all profiles and keeps creation at the 
 });
 
 it('selects and cancels the main role in the same conversation using Host revisions', async () => {
+  let savedSelection: { revision: number; profile: typeof profile | null; legacy: boolean } = { revision: 0, profile: null, legacy: false };
+  request.mockImplementation(async (method: string) => method.endsWith('/list') ? { profiles: [profile] } : { selection: savedSelection });
   render(<AgentSelector sessionId="conversation-a" busy openRequest={1} />);
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument();
   await screen.findByRole('menuitemradio', { name: '后端助手' });
-  request.mockResolvedValueOnce({ selection: { revision: 1, profile, legacy: false }, pending: true });
+  savedSelection = { revision: 1, profile, legacy: false };
+  request.mockResolvedValueOnce({ selection: savedSelection, pending: true });
   fireEvent.click(screen.getByRole('menuitemradio', { name: '后端助手' }));
   await waitFor(() => expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手'));
   expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'conversation-a', id: 'backend', expectedRevision: 0 });
   expect(screen.getByLabelText('自定义智能体')).toHaveAttribute('title', '后端助手');
   expect(screen.queryByText('下轮生效')).not.toBeInTheDocument();
-  request.mockResolvedValueOnce({ selection: { revision: 2, profile: null, legacy: false }, pending: true });
+  savedSelection = { revision: 2, profile: null, legacy: false };
+  request.mockResolvedValueOnce({ selection: savedSelection, pending: true });
   fireEvent.pointerDown(screen.getByLabelText('自定义智能体'), { button: 0, ctrlKey: false });
   fireEvent.click(await screen.findByRole('menuitemradio', { name: '默认助手' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument());

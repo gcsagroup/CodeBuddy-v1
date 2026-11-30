@@ -384,7 +384,8 @@ export async function acpNewSession(
   const client = await getAcpClient();
   const meta: Record<string, unknown> = { client: 'goose-desktop' };
   const agentId = getNextChatAgent();
-  if (agentId) meta.customAgentId = agentId;
+  if (typeof agentId === 'string') meta.customAgentId = agentId;
+  else if (agentId) meta.customAgentChoice = agentId;
   if (recipe?.initialPermissionPreset)
     meta.initialPermissionPreset = recipe.initialPermissionPreset;
   if (gooseExtensions.length > 0 || recipe?.extensionSelection === 'custom') {

@@ -14,13 +14,18 @@ const mocks = vi.hoisted(() => ({
   toastSuccess: vi.fn(),
   getSnapshot: vi.fn(),
   setSessionMetadata: vi.fn(),
+  readScope: vi.fn(), draftModel: vi.fn(),
+  thinking: vi.fn(), readThinkingDraft: vi.fn(), consumeThinkingDraft: vi.fn(),
 }));
 
 vi.mock('../acp/providers', () => ({
   acpReadDefaults: mocks.acpReadDefaults,
   acpSaveDefaults: mocks.acpSaveDefaults,
   acpSetSessionProviderModel: mocks.acpSetSessionProviderModel,
+  acpReadModelThinkingSettings: mocks.thinking,
+  readThinkingDraft: mocks.readThinkingDraft, consumeThinkingDraft: mocks.consumeThinkingDraft,
 }));
+vi.mock('./custom-agents/agentModelScope', () => ({ readAgentModelScope: mocks.readScope, updateAgentModelDraft: mocks.draftModel }));
 
 vi.mock('../acp/chatSessionStore', () => ({
   acpChatSessionStore: { getSnapshot: mocks.getSnapshot },
@@ -66,9 +71,54 @@ function ChangeModelHarness({
   );
 }
 
+describe('model preferences belonging to one agent source', () => {
+  const expected = { revision: 4, sourceKey: 'team:configured:1' };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.acpReadDefaults.mockResolvedValue({ providerId: 'p', modelId: 'old-model' });
+    mocks.acpSaveDefaults.mockReset().mockResolvedValue(undefined);
+    mocks.acpSetSessionProviderModel.mockReset().mockResolvedValue({ providerId: 'ollama_cloud', modelId: 'reasoner' });
+    mocks.thinking.mockResolvedValue({ options: ['low', 'high'] });
+    mocks.readThinkingDraft.mockReset().mockReturnValue(undefined);
+    mocks.readScope.mockResolvedValue({ key: 'team-scope', draftKey: 'team-draft', scoped: true, expected, inference: { thinkingEffort: 'low' } });
+    mocks.getSnapshot.mockReturnValue({ session: { id: 'session-1', provider_name: 'p', model_config: { model_name: 'old-model' } } });
+  });
+  it('uses the session override even when a generic caller asks to update defaults', async () => {
+    render(<ModelAndProviderProvider><ChangeModelHarness sessionId="session-1" updateDefaults /></ModelAndProviderProvider>, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'change model' }));
+    await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('true'));
+    expect(mocks.acpSetSessionProviderModel).toHaveBeenCalledWith('session-1', 'ollama_cloud', 'reasoner', undefined, expected);
+    expect(mocks.acpSaveDefaults).not.toHaveBeenCalled();
+  });
+  it('carries an unsent effort into an intentional model change and consumes it only after success', async () => {
+    mocks.readThinkingDraft.mockReturnValue('high');
+    render(<ModelAndProviderProvider><ChangeModelHarness sessionId="session-1" /></ModelAndProviderProvider>, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'change model' }));
+    await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('true'));
+    expect(mocks.acpSetSessionProviderModel).toHaveBeenCalledWith('session-1', 'ollama_cloud', 'reasoner', 'high', expected);
+    expect(mocks.consumeThinkingDraft).toHaveBeenCalledWith('p', 'old-model', 'high', 'team-draft');
+    expect(mocks.acpSaveDefaults).not.toHaveBeenCalled();
+  });
+  it('keeps the original selection expectation on compensation after a shared-default failure', async () => {
+    mocks.readScope.mockResolvedValue({ key: 'legacy-source', scoped: false, expected });
+    mocks.acpSaveDefaults.mockRejectedValueOnce(Error('config failed'));
+    mocks.acpSetSessionProviderModel.mockResolvedValueOnce({ providerId: 'ollama_cloud', modelId: 'reasoner' }).mockRejectedValueOnce({ code: -32602 });
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<ModelAndProviderProvider><ChangeModelHarness sessionId="session-1" updateDefaults /></ModelAndProviderProvider>, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'change model' }));
+    await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('false'));
+    expect(mocks.acpSetSessionProviderModel).toHaveBeenNthCalledWith(2, 'session-1', 'p', 'old-model', undefined, expected);
+    expect(mocks.setSessionMetadata).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
+});
+
 describe('ModelAndProviderContext changeModel failure boundary', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.readScope.mockResolvedValue({ key: 'legacy', scoped: false });
+    mocks.thinking.mockResolvedValue({ options: ['low', 'medium', 'high'] });
+    mocks.readThinkingDraft.mockReturnValue(undefined);
     mocks.acpReadDefaults.mockResolvedValue({ providerId: null, modelId: null });
     mocks.acpSaveDefaults.mockResolvedValue(undefined);
     mocks.acpSetSessionProviderModel.mockResolvedValue({
@@ -165,7 +215,7 @@ describe('ModelAndProviderContext changeModel failure boundary', () => {
       'session-1',
       'ollama_cloud',
       'reasoner',
-      null
+      undefined, undefined
     );
     expect(mocks.acpSaveDefaults).toHaveBeenCalledWith('ollama_cloud', 'reasoner');
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
@@ -268,7 +318,7 @@ describe('ModelAndProviderContext changeModel failure boundary', () => {
       'session-1',
       'previous-provider',
       'previous-model',
-      null
+      undefined, undefined
     );
     expect(mocks.setSessionMetadata).toHaveBeenLastCalledWith(
       'session-1',

@@ -9,6 +9,9 @@ import { getWorkspaceModeFromPath, withWorkspaceMode, type ViewOptions } from '.
 import { agentRequest as request, type AgentProfile as Profile, type AgentPreset, type AgentSelection } from './agentApi';
 
 import { AgentAvatar, readAvatar } from './AgentAvatar';
+import { AgentConfigurationFields, AgentChoices as Choices, mergeAgentProfileChange } from './AgentConfigurationFields';
+import { AgentTeams } from './AgentTeams';
+import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 
 interface Choice { name: string; description?: string; title?: string; roleOnly?: boolean }
 interface Catalog {
@@ -32,21 +35,6 @@ function AgentCard({ profile, description, tags, applyLabel, applyAriaLabel, dis
   </article>;
 }
 
-function Choices({ title, choices, selected, onChange }: { title: string; choices: Choice[]; selected: string[]; onChange: (values: string[]) => void }) {
-  const entries: Choice[] = [...choices, ...selected.filter(name => !choices.some(c => c.name === name)).map(name => ({ name, description: '当前不可用；保留配置，不会自动替换' }))];
-  return <fieldset className="rounded-xl border border-border-primary p-4">
-    <legend className="px-1 text-sm font-medium">{title}（{selected.length}）</legend>
-    <div className="mb-3 flex gap-4 text-xs"><button type="button" onClick={() => onChange(choices.map(c => c.name))}>全选</button><button type="button" onClick={() => onChange([])}>清空</button></div>
-    <div className="max-h-56 space-y-2 overflow-y-auto">
-      {!entries.length && <p className="text-sm text-text-secondary">暂无可用项，请先在工具箱中配置。</p>}
-      {entries.map(c => <label key={c.name} className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-background-secondary">
-        <input type="checkbox" className="mt-1 shrink-0" checked={selected.includes(c.name)} onChange={e => onChange(e.target.checked ? [...selected, c.name] : selected.filter(n => n !== c.name))} />
-        <span className="min-w-0"><span className="block break-words text-sm">{c.title ?? c.name}</span>{!c.title && <span className="line-clamp-2 block text-xs text-text-secondary" title={c.description}>{c.description}</span>}</span>
-      </label>)}
-    </div>
-  </fieldset>;
-}
-
 export function CustomAgents() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -58,6 +46,7 @@ export function CustomAgents() {
   const avatarInput = useRef<HTMLInputElement>(null);
   const editorForm = useRef<globalThis.HTMLFormElement>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [tab, setTab] = useState<'agents' | 'teams'>('agents');
   const [avatars, setAvatars] = useState<string[]>([]);
   const [showAllAvatars, setShowAllAvatars] = useState(false);
   const [catalog, setCatalog] = useState<Catalog>();
@@ -106,8 +95,8 @@ export function CustomAgents() {
     if (!profile.id || current !== scope.current) return;
     if (sessionId) {
       if (target?.sessionId !== sessionId) throw Error('尚未读取目标对话，请重新加载。');
-      await request('select', { sessionId, id: profile.id, expectedRevision: target.selection.revision });
-      window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+      const result = await request<{ selection: AgentSelection }>('select', { sessionId, id: profile.id, expectedRevision: target.selection.revision });
+      notifyAgentSelectionReceipt(sessionId, target.selection, result.selection);
     } else setNextChatAgent(profile.id);
     if (current === scope.current) navigate(returnPath);
   }
@@ -128,14 +117,19 @@ export function CustomAgents() {
   return <main className="h-full overflow-y-auto bg-background-primary text-text-primary">
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border-primary pb-4">
-        <WorkspacePageTitle icon={Bot} description="为不同工作配置专属助手，在同一对话中随时选用、切换或恢复默认助手。">自定义智能体</WorkspacePageTitle>
-        <div className="flex flex-wrap gap-2"><button className={buttonClass} onClick={() => navigate(returnPath)}><ArrowLeft size={16} />{sessionId ? '返回对话' : '返回新对话'}</button>{!draft && <button className={buttonClass} disabled={!catalog || busy} onClick={() => { setDraft(blank()); setNotice(''); setError(''); }}><Plus size={16} />新建智能体</button>}</div>
+        <WorkspacePageTitle icon={Bot} description="单独使用一个智能体，或组合成团队；成员按任务需要参与。">智能体与团队</WorkspacePageTitle>
+        <div className="flex flex-wrap gap-2"><button className={buttonClass} onClick={() => navigate(returnPath)}><ArrowLeft size={16} />{sessionId ? '返回对话' : '返回新对话'}</button>{tab === 'agents' && !draft && <button className={buttonClass} disabled={!catalog || busy} onClick={() => { setDraft(blank()); setNotice(''); setError(''); }}><Plus size={16} />新建智能体</button>}</div>
       </header>
+      {!draft && <div className="flex gap-1 border-b border-border-primary" aria-label="配置类别">{(['agents', 'teams'] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} className={'px-4 py-2.5 text-sm ' + (tab === value ? 'border-b-2 border-text-primary font-medium' : 'text-text-secondary hover:text-text-primary')} onClick={() => setTab(value)}>{value === 'agents' ? '智能体' : '团队'}</button>)}</div>}
       {error && <div role="alert" className="rounded-xl border border-red-400/40 p-4 text-sm">{error} <button className="ml-3 underline" onClick={() => void load()} disabled={busy}>重新加载</button></div>}
       {notice && <p role="status" className="flex items-center gap-2 text-sm"><Check size={16} />{notice}</p>}
       {busy && <p role="status" className="flex items-center gap-2 text-sm text-text-secondary"><Loader2 size={16} className="animate-spin" />正在处理…</p>}
       {legacy && <p className="text-sm text-text-secondary">这是旧工作区角色，请返回对话并在智能体菜单中转换后再应用；原有能力限制会保留。</p>}
-      {draft && catalog ? <form ref={editorForm} onSubmit={e => { e.preventDefault(); void saveDraft(true); }} className="space-y-6 rounded-2xl border border-border-primary p-5 md:p-7">
+      {catalog && <div hidden={tab !== 'teams'}><AgentTeams key={sessionId ?? 'new-chat'} active={tab === 'teams'} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} sessionId={sessionId}
+        target={target?.sessionId === sessionId ? target.selection : undefined} onReturn={() => navigate(returnPath)}
+        onSingleUse={() => navigate(withWorkspaceMode('/', getWorkspaceModeFromPath(location.pathname)))}
+        onCopyRole={profile => { setDraft({ ...profile, id: undefined, revision: undefined }); setTab('agents'); setNotice('这是本队配置的独立副本，保存不会修改原角色或团队。'); }} /></div>}
+      {tab === 'teams' ? null : draft && catalog ? <form ref={editorForm} onSubmit={e => { e.preventDefault(); void saveDraft(true); }} className="space-y-6 rounded-2xl border border-border-primary p-5 md:p-7">
         <fieldset disabled={busy} className="space-y-6">
           <div className="flex items-center justify-between"><h2 className="text-lg font-medium">{draft.id ? '编辑智能体' : '创建智能体'}</h2><button type="button" className={buttonClass} onClick={() => setDraft(undefined)}>取消</button></div>
           <div><p className="mb-2 text-sm font-medium">头像</p><div id="custom-agent-avatars" className="flex flex-wrap gap-2" role="group" aria-label="头像">
@@ -146,10 +140,11 @@ export function CustomAgents() {
           <label className="block space-y-2 text-sm">名称<input required maxLength={80} className={fieldClass} value={draft.name} onChange={e => update('name', e.target.value)} placeholder="例如：写作搭档" /></label>
           <label className="block space-y-2 text-sm">人设提示词<textarea required maxLength={32000} rows={6} className={fieldClass} value={draft.prompt} onChange={e => update('prompt', e.target.value)} placeholder="描述角色身份、沟通风格、擅长的任务，以及需要遵守的规则。" /></label>
           <div className="space-y-3"><p className="text-sm text-text-secondary">已有功能与当前对话保持一致。可按需要添加配套技能；不选也能正常使用，操作权限保持不变。</p>
-          {draft.capabilities === 'inherit' && roleSkills.length > 0 && <Choices title="配套技能" choices={roleSkills}
+          {draft.capabilities === 'inherit' && draft.capabilityModes?.skills !== 'selected' && roleSkills.length > 0 && <Choices title="配套技能" choices={roleSkills}
             selected={draft.skills.filter(name => roleSkills.some(skill => skill.name === name))}
             onChange={values => update('skills', [...draft.skills.filter(name => !roleSkills.some(skill => skill.name === name)), ...values])} />}</div>
-          {draft.capabilities !== 'inherit' && <details className="rounded-xl border border-border-primary p-4"><summary className="cursor-pointer text-sm">高级设置：保留旧版能力限制</summary><p className="my-3 text-sm text-text-secondary">这个智能体已有单独的能力限制，保存时继续保留。</p><div className="grid gap-4 lg:grid-cols-3"><Choices title="配套技能" choices={catalog.skills} selected={draft.skills} onChange={v => update('skills', v)} /><Choices title="可用工具" choices={catalog.tools} selected={draft.tools} onChange={v => update('tools', v)} /><Choices title="连接服务" choices={catalog.mcpServers} selected={draft.mcpServers} onChange={v => update('mcpServers', v)} /></div></details>}
+          {draft.capabilities !== 'inherit' && <p className="text-xs text-text-secondary">原有能力限制已保留，可在下方“技能与工具范围”中调整。</p>}
+          <AgentConfigurationFields profile={draft} catalog={catalog} onChange={change => setDraft(previous => previous ? mergeAgentProfileChange(previous, change) : previous)} />
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-primary pt-5"><p className="text-xs text-text-secondary">仅保存不会改变已有对话；保存并应用会回到来源对话。</p><div className="flex gap-3"><button type="button" className="text-sm text-text-secondary hover:text-text-primary" onClick={() => { if (editorForm.current?.reportValidity()) void saveDraft(false); }}>仅保存</button><button type="submit" disabled={!targetReady || legacy} className={buttonClass}><Check size={16} />保存并应用</button></div></div>
         </fieldset>
       </form> : <>

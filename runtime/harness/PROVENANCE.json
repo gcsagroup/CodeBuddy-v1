@@ -23,6 +23,14 @@
     "model": "controlled loopback HTTP fixture; no user endpoint or credentials read",
     "testCommand": "node --test test/driver.test.mjs"
   },
+  "hostExtensions": {
+    "savedRoleMembers": {
+      "implementation": ["../agent-members.mjs", "member-role.mjs", "role-capabilities.mjs", "subagent-templates.mjs", "driver.mjs", "../compat.mjs"],
+      "scope": "Existing adopted role profiles may create native continuable children with immutable host configuration provenance, optional model/effort and scoped skills/tool limits. Native reserved child IDs, parent ownership, descriptors, admission, result delivery, jobs and cancellation remain upstream. New bound members narrow standing sandbox policy at creation/cold recovery/pre-step; final dispatch rechecks current host policy and native parent ceiling after waits. Legacy children retain creation snapshots. Native schedule observation creates no synthetic user rpc binding or new role-member catalog.",
+      "storage": "agentMembers contains configuration only, never execution/approval/completion facts. No native package, dependency or loader transform is added.",
+      "limits": "Single adopted role member slice; no nested delegation or saved team UI yet. Narrowing does not roll back already-dispatched jobs. Model restoration requires the exact original connection route, including saved requested effort."
+    }
+  },
   "compatibilityPatches": {
     "readOnlyNavigationBootstrap": {
       "approved": "2026-11-28: restore trusted read-only facts after checking prepared language-service execution",

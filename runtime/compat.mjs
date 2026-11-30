@@ -9,6 +9,7 @@ import { MAIN_CONVERSATION, ensureMainConversation, workspaceMemoryTool } from '
 import { MANAGED_APPROVAL, MANAGED_CHAT, managementTools, inspectMainWorkspace, managedTurnBrief } from './main-management.mjs';
 import { nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from './session-titles.mjs';
 import { agentProfileRequest, workspaceAgent, agentAllowsTool, bindAgentInput, agentInputProfile, agentBaselineProfile, sessionAgentSelection, agentProfileChoice, createAgentSelection } from './agent-profiles.mjs';
+import { agentMemberBinding, bindAgentMember } from './agent-members.mjs';
 import { DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from './agent-presets.mjs';
 import { desktopControlPresentation, matchesDesktopCancel } from './desktop-control.mjs';
 import { DesktopCoordinator } from './desktop-coordinator.mjs';
@@ -58,7 +59,7 @@ import { prepareRecipe } from "./recipe-execution.mjs";
 import { ScheduleService } from "./schedules.mjs";
 import { workspaceIdentity } from "./workspaces.mjs";
 import { harnessPrompt } from "./prompt-content.mjs";
-import { applyModelThinking, modelThinkingPreference } from "./model-settings.mjs";
+import { applyModelThinking, modelThinkingPreference, resolveModelChoice } from "./model-settings.mjs";
 import { DEFAULT_CONTEXT_WINDOW } from './model-defaults.mjs';
 import { initialPermissionPreset, permissionPresets } from './permission-presets.mjs';
 import { mcpSessionApprovalScope, businessPresentationForClient } from './tool-session-approval.mjs';
@@ -1018,8 +1019,31 @@ export class Compat {
       if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledInstallTools.push(tool);
     // Host tools are registered in the session scope below. Harness's native
     // allow list only accepts globally registered tools, not scoped additions.
+    const memberProfiles = inputId => {
+      if (!inputId) return [];
+      const saved = this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
+      const profile = agentInputProfile(saved, inputId);
+      return profile ? [profile] : [];
+    };
     return {
       agentProfile: s.agentProfile,
+      agentMemberSource: {
+        profiles: memberProfiles,
+        requirePolicyGuard: true,
+        read: childId => agentMemberBinding(this.store, childId),
+        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId }) => {
+          const session = this.store.readSession(s.id, { fields: ['id', 'nativeSessionId', 'agentInputs'] });
+          if (!session || (session.nativeSessionId ?? session.id) !== parentSessionId ||
+              !Object.hasOwn(session.agentInputs ?? {}, inputId))
+            throw invalid('The original native input for this member is no longer available');
+          const profile = memberProfiles(inputId).find(profile => profile.id === profileId);
+          if (!profile) throw invalid('This agent is not in the adopted member catalog');
+          agentProfileChoice(this.store, profileId);
+          return bindAgentMember(this.store, { childId, parentSessionId, inputId, toolCallId, profile });
+        },
+        resolveModel: profile => resolveModelChoice(profile.inference?.model, this.store.read(['providers']).providers,
+          (providerId, modelId) => this.settings.request('model-capabilities/resolve', { providerId, modelId }), profile.name),
+      },
       mainAgentRole: {
         baseline: () => agentBaselineProfile(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection'] })),
         input: requestId => agentInputProfile(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] }), requestId),
@@ -1092,9 +1116,18 @@ export class Compat {
             const withCapabilities = value => capability.imageInput === 'supported' ? { ...value, inputModalities: ['text', 'image'] } : value;
             const selected = withCapabilities(candidate);
             if (matches(selected)) return selected;
+            // A saved role records the requested control. Native effort names
+            // can be transport slots (minimal may mean wire none), so do not
+            // infer the original request from that slot during cold recovery.
+            if (recorded?.memberThinkingEffort != null) {
+              try {
+                const pinned = withCapabilities(applyModelThinking(candidate, recorded.memberThinkingEffort).provider);
+                if (matches(pinned)) return pinned;
+              } catch { /* Only the complete original route is acceptable. */ }
+            }
             try {
               const inherited = withCapabilities(applyModelThinking(candidate, modelThinkingPreference(candidate, provider.thinkingEfforts?.[model], this.store.read(['preferences']).preferences.gooseThinkingEffort)).provider);
-              if (matches(inherited)) return inherited;
+              if (matches(inherited)) return recorded?.controlBase ? withCapabilities(candidate) : inherited;
             } catch { /* A stale preference cannot prevent an exact historical route from restoring. */ }
             // Pre-migration children retain their recorded native route. This
             // candidate is accepted only when its complete connection identity matches.
@@ -1107,15 +1140,15 @@ export class Compat {
                 const fallback = { ...base, contextWindow: recorded.contextWindow, contextSource: 'fallback' };
                 if (matches(fallback)) return fallback;
                 try {
-                  const pinned = applyModelThinking(fallback, recorded.reasoningEffort === 'off' ? 'none' : recorded.reasoningEffort).provider;
-                  if (matches(pinned)) return pinned;
+                  const pinned = applyModelThinking(fallback, recorded.memberThinkingEffort ?? (recorded.reasoningEffort === 'off' ? 'none' : recorded.reasoningEffort)).provider;
+                  if (matches(pinned)) return recorded?.controlBase ? fallback : pinned;
                   const selected = withCapabilities(pinned);
-                  if (matches(selected)) return selected;
+                  if (matches(selected)) return recorded?.controlBase ? withCapabilities(fallback) : selected;
                 } catch { /* Incompatible historical capability is not a replacement connection. */ }
               }
             }
             const historical = withCapabilities(applyModelThinking(legacy, this.store.read(['preferences']).preferences.gooseThinkingEffort).provider);
-            if (matches(historical)) return historical;
+            if (matches(historical)) return recorded?.controlBase ? withCapabilities(legacy) : historical;
           }
           catch { /* A different or unavailable connection cannot replace this native route. */ }
         }
@@ -1229,6 +1262,35 @@ export class Compat {
   }
   async toolPolicy(s, tool, signal = tool.signal) {
     const extensions = {};
+    const allow = () => {
+      if (!tool.roleMember) return { kind: 'allow' };
+      const snapshot = extensions.snapshot;
+      if (!snapshot || !this.settings.extensionSnapshot)
+        return { kind: 'deny', reason: 'The current tool configuration cannot be verified for this member.' };
+      const session = this.store.readSession(s.id, { fields: [...toolPolicySessionFields, 'nativeSessionId'] });
+      const nativeId = session?.nativeSessionId ?? session?.id;
+      const rules = this.store.read(['toolPermissions']).toolPermissions ?? {};
+      const publicName = publicToolName(tool.name), publicRule = rules[publicName], internalRule = rules[tool.name];
+      const permission = publicRule ?? internalRule;
+      const grantRequired = permission !== 'always_allow' && !tool.nativeCapability && !tool.readOnly &&
+        !tool.delegationControl && tool.sandboxMode !== 'danger-full-access';
+      const turn = this.active.get(s.id);
+      return { kind: 'allow', assertCurrent: () => {
+        const current = this.store.readSession(s.id, { fields: [...toolPolicySessionFields, 'nativeSessionId'] });
+        const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
+        if (!current || (current.nativeSessionId ?? current.id) !== nativeId || this.active.get(s.id) !== turn)
+          return 'The original conversation is no longer current for this tool call.';
+        if (permissions[publicName] !== publicRule || permissions[tool.name] !== internalRule ||
+            publicRule === 'never_allow' || internalRule === 'never_allow')
+          return 'The tool permission rule changed before dispatch.';
+        if (tool.sessionApproval && !tool.sessionApproval.isCurrent())
+          return 'The original tool connection or approval binding is no longer current.';
+        try { snapshot.assertCurrent(current); }
+        catch { return 'The tool selection or connection changed before dispatch.'; }
+        if (grantRequired && !this.toolGrant(tool)?.allowed && !this.businessGrant(tool)?.allowed)
+          return 'This tool call no longer has an applicable approval.';
+      } };
+    };
     const denied = () => !this.store.readSession(s.id, { fields: ['id'] }) ||
       this.store.read(['toolPermissions']).toolPermissions?.[publicToolName(tool.name)] === 'never_allow' ||
       this.store.read(['toolPermissions']).toolPermissions?.[tool.name] === 'never_allow' ||
@@ -1269,14 +1331,14 @@ export class Compat {
     if ((isChatInstallProposal(tool.name) || tool.name === 'manage_workspace') && !safety.requiresApproval)
       return tool.delegated || !this.active.get(s.id)?.connection?.ask || this.active.get(s.id)?.connection?.background
         ? { kind: 'deny', reason: 'Installation requires the foreground root chat.' }
-        : { kind: 'allow' };
+        : allow();
     const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
     const permission = permissions[publicToolName(tool.name)] ?? permissions[tool.name];
     if (safety.requiresApproval || permission === 'ask_before')
       return { kind: 'ask', reason: safety.explanation ?? 'The configured tool rule requires approval.' };
     if (this.toolGrant(tool)?.allowed || this.businessGrant(tool)?.allowed || permission === 'always_allow' ||
       tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
-      return { kind: 'allow' };
+      return allow();
     // Remote MCP and host capabilities do not acquire file-sandbox protection
     // merely by being exposed as tools. Ask through DSH's canonical pipeline.
     return { kind: 'ask', reason: 'This operation runs outside the native file and command sandbox.' };

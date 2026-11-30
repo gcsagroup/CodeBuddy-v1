@@ -48,6 +48,9 @@ import { installSubagentTemplates } from './subagent-templates.mjs';
 import { installSubagentNoticeAdmission } from './subagent-notice-admission.mjs';
 import { userTurnTerminals } from './user-turn-terminals.mjs';
 import { installMainAgentRole } from './main-agent-role.mjs';
+import { installMemberRole, memberPermissionReason, synchronizeMemberPermissions } from './member-role.mjs';
+import { requiresAgentMemberBinding } from '../agent-members.mjs';
+import { applyModelThinking } from '../model-settings.mjs';
 import { validateSubagentLimits } from '../subagent-limits.mjs';
 import { createToolInputPreview } from './tool-input-preview.mjs';
 import { selectMediaWorkflow, canDeliverMediaDirectly } from './media-workflow-selection.mjs';
@@ -120,6 +123,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const sessionScopes = new Map();
   const capabilityScopes = new WeakMap();
   const mainAgentRoles = new WeakMap();
+  const memberBindings = new WeakMap();
+  const memberDispatchChecks = new WeakMap();
   const stdioConnections = new WeakMap();
   const directCalls = new Map();
   const toolReceipts = new Map();
@@ -407,6 +412,29 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     }
     return undefined;
   }
+  async function prepareMemberModel(profile, parent, signal) {
+    const settings = settingsFor(parent);
+    const effort = profile.inference?.thinkingEffort;
+    let selected = await settings.agentMemberSource.resolveModel(profile);
+    signal.throwIfAborted();
+    if (selected?.error) throw new Error(selected.error);
+    if (!selected && effort != null) {
+      const route = parent.session.requestHeader()?.config ?? parent.options;
+      const provider = await settings.restoreSubagentProvider?.(route.model,
+        candidate => nativeProviderRoute(candidate, route.model) === route.provider,
+        { contextWindow: parent.session.requestContext()?.contextWindow, reasoningEffort: route.reasoningEffort, controlBase: true });
+      if (!provider) throw new Error('The actual parent model could not be resolved for the member reasoning preference');
+      selected = { provider, model: route.model };
+    }
+    if (!selected) return undefined;
+    // Omitted effort must remain native inheritance, not applyModelThinking's
+    // model-default branch. Explicit default and none keep their own meanings.
+    if (effort == null) return configureProvider(selected.provider, selected.model);
+    const thinking = applyModelThinking(selected.provider, effort);
+    const configured = await configureProvider(thinking.provider, selected.model);
+    signal.throwIfAborted();
+    return { ...configured, reasoningEffort: thinking.thinkingEffort };
+  }
   // Resolve against the executing Agent, including children and sessions that
   // share a standing MCP connection. Routing never belongs to the connection.
   ctx.provide('codebuddyMcpRequestMetadata', {
@@ -598,11 +626,28 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const noticeAdmission = installSubagentNoticeAdmission(ctx, agent => runs.get(agent.id));
   ctx.effect(() => () => noticeAdmission.dispose(), 'CodeBuddy native subagent notice admission');
   ctx.on('agent/created', async ({ agent }) => {
-    if (agent.session.header.origin !== 'subagent') return;
+    const roleMember = requiresAgentMemberBinding(agent.id);
+    if (agent.session.header.origin !== 'subagent') {
+      if (roleMember) throw new Error('This native identity is reserved for saved role members');
+      return;
+    }
     const parent = ctx.agents.get(agent.session.header.parentSession);
-    if (!parent || !ctx.agents.isOwnedBy(agent.id, parent)) return;
+    if (!parent || !ctx.agents.isOwnedBy(agent.id, parent)) {
+      if (roleMember) throw new Error('The saved role member has no verified native parent');
+      return;
+    }
     const inherited = settingsFor(parent);
-    if (!inherited) return;
+    if (!inherited) {
+      if (roleMember) throw new Error('The saved role member has no parent configuration');
+      return;
+    }
+    const member = roleMember ? await inherited.agentMemberSource?.read(agent.id) : undefined;
+    if (roleMember && (!member || member.childId !== agent.id || member.parentSessionId !== parent.id))
+      throw new Error('The saved role member configuration binding is missing or invalid');
+    if (member) {
+      await synchronizeMemberPermissions(ctx, agent, member);
+      memberBindings.set(agent, member);
+    }
     // Spawn intentionally creates a flat upstream scope. Install this host's
     // selected capabilities before its loop starts. Native delegation inherits
     // the parent's actual request model and effort without a host override.
@@ -612,7 +657,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (!providers.has(agent.options.provider) && inherited.restoreSubagentProvider) {
       const context = agent.session.requestContext();
       const recorded = context?.provider === agent.options.provider && context.model === agent.options.model
-        ? { contextWindow: context.contextWindow, reasoningEffort: agent.options.reasoningEffort } : undefined;
+        ? { contextWindow: context.contextWindow, reasoningEffort: agent.options.reasoningEffort,
+            ...(member?.profile.inference?.thinkingEffort != null ? { memberThinkingEffort: member.profile.inference.thinkingEffort } : {}) } : undefined;
       const provider = await inherited.restoreSubagentProvider(agent.options.model,
         candidate => nativeProviderRoute(candidate, agent.options.model) === agent.options.provider, recorded);
       if (!provider || nativeProviderRoute(provider, agent.options.model) !== agent.options.provider)
@@ -620,7 +666,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       await configureProvider(provider, agent.options.model);
     }
     const { thinkingEffort: _parentEffort, mainAgentRole: _mainAgentRole, ...capabilities } = inherited;
-    await applySessionOptions(agent.id, capabilities, agent);
+    await applySessionOptions(agent.id, { ...capabilities, ...(member ? { agentMember: member } : {}) }, agent);
   });
   ctx.on('agent/disposed', ({ agent }) => {
     if (agent.session.header.origin !== 'subagent') return;
@@ -662,6 +708,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     return {
       ...(sessionApproval ? { sessionApproval } : {}),
       delegated: exec.agent.id !== active.sessionId,
+      ...(memberBindings.has(exec.agent) ? { roleMember: true } : {}),
       ...(active.supplementReceived && !isReadOnlyCall(exec) ? {
         supplementReview: { receipts: (active.recentReceipts ?? []).map(
           ({ input, output, content, ...fact }) => ({ ...fact,
@@ -726,6 +773,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       if (!['allow', 'ask', 'deny', 'cancel'].includes(gate?.kind) ||
         (gate.kind === 'deny' && (typeof gate.reason !== 'string' || !gate.reason)))
         return { kind: 'deny', reason: 'The tool policy returned an invalid decision.' };
+      if (call.roleMember && gate.kind === 'allow' && typeof gate.assertCurrent === 'function')
+        memberDispatchChecks.set(exec, gate.assertCurrent);
       // Supplemental confirmations require an interactive approval policy.
       // Under native never, retain the existing gate and continue through the
       // native executor guards. An existing ask/deny is never upgraded here.
@@ -766,6 +815,18 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     const dispatch = async () => {
       await active?.onToolStart?.(call);
       if (!directCalls.has(exec.callId) && exec.agent?.codebuddyHasPendingSteering?.()) return ctx.tools.cancellationResult(exec);
+      const member = memberBindings.get(exec.agent);
+      if (member) {
+        const check = memberDispatchChecks.get(exec);
+        if (settingsFor(exec.agent)?.agentMemberSource?.requirePolicyGuard && typeof check !== 'function')
+          throw new Error('The current host tool policy could not be confirmed for this member');
+        let reason = check?.();
+        if (reason !== undefined && typeof reason !== 'string')
+          throw new Error('The current host tool policy returned an invalid dispatch check');
+        reason ??= memberPermissionReason(ctx, exec.agent, member);
+        if (reason) throw new Error(reason);
+        exec.signal.throwIfAborted();
+      }
       try {
         if (exec.name !== 'pwsh' || directCalls.has(exec.callId)) return await next();
         const lookup = scriptLookups.get(exec.agent);
@@ -1554,7 +1615,11 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         await synchronizeMcp(mcpServers);
         if (shared) console.info('[Harness MCP reuse]', JSON.stringify({ sessionId, reused: shared.reused, servers: shared.statuses.length }));
         if (agent.session.header.origin !== 'subagent') {
-          for (const definition of installSubagentTemplates(scoped, nativeSubagent, { models: subagentModels, custom: subagentTemplates, allow: settings.toolFilter?.allow, deny: settings.toolFilter?.deny })) delegationDefinitions.add(definition);
+          for (const definition of installSubagentTemplates(scoped, nativeSubagent, {
+            models: subagentModels, custom: subagentTemplates, allow: settings.toolFilter?.allow, deny: settings.toolFilter?.deny,
+            memberSource: settings.agentMemberSource, prepareMember: prepareMemberModel, agent,
+            inputId: parent => { const run = runFor(parent); return run?.nativeToken ? undefined : run?.requestId; },
+          })) delegationDefinitions.add(definition);
         }
         if (settings.toolFilter || agent.session.header.origin === 'subagent') restrictSessionTools(scoped, {
           ...settings.toolFilter,
@@ -1574,6 +1639,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           }
           finally { observation[Symbol.dispose](); }
         }
+        if (settings.agentMember) installMemberRole(scoped, agent, capabilities.key, settings.agentMember, ctx);
         const discovery = childFilter?.allow?.length === 0 ? undefined
           : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, name => {
             if (settings.showTool && agent.session.header.origin !== 'subagent' && !settings.showTool(name)) return false;

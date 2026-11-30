@@ -23,6 +23,7 @@ test('template config ACP validates atomically, persists selections and resolves
   }
   await assert.rejects(request('config/upsert', { key: 'subagentTemplates', value: config, isSecret: true }));
   const session = { id: 'fixture-session', cwd: root, type: 'code_pro' };
+  await store.insertSession(() => session);
   const options = await compat.sessionOptions(session);
   assert.equal(options.subagentModels.explorer.model, 'one');
   assert.equal(options.subagentModels.explorer.provider.id, 'fixture');
@@ -41,7 +42,9 @@ test('retired generic model choices no longer override new children and stale co
   await store.update(state => { state.config.subagentTemplates = { value: legacy }; });
   const compat = new Compat(store, { close: async () => {}, listTools: async () => [] });
   await compat.initialize(); t.after(() => compat.close());
-  assert.deepEqual((await compat.sessionOptions({ id: 'fixture', cwd: store.directory })).subagentModels, {});
+  const session = { id: 'fixture', cwd: store.directory };
+  await store.insertSession(() => session);
+  assert.deepEqual((await compat.sessionOptions(session)).subagentModels, {});
   await compat.request('_goose/unstable/config/upsert', { key: 'subagentTemplates', value: legacy, isSecret: false }, { sessionIds: new Set() });
   assert.equal(store.read(['config']).config.subagentTemplates.value.models.generic, null);
 });
@@ -80,6 +83,7 @@ test('custom template edits validate atomically without storing execution state 
   await save(config);
   assert.deepEqual((await openStore(root)).read(['config']).config.subagentTemplates.value, config);
   const session = { id: 'fixture-session', cwd: root, type: 'code_pro' };
+  await store.insertSession(() => session);
   assert.deepEqual((await compat.sessionOptions(session)).subagentTemplates, [template]);
   for (const custom of [
     [template, template], [{ ...template, name: 'explorer' }], [{ ...template, prompt: '' }],

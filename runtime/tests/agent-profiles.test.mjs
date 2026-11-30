@@ -50,6 +50,26 @@ test('default templates are read-only catalog entries and become independent pro
   assert.deepEqual((await f.request('list')).profiles.map(p => p.id), [second.id], 'deleted copies are not regenerated');
 });
 
+test('explicit role inference survives input binding and restart without reviving legacy model fields', async t => {
+  const f = await fixture(t);
+  const inference = { model: { providerId: 'unconfigured', modelId: 'independent' }, thinkingEffort: 'low' };
+  const { profile: first } = await f.request('save', { profile: { ...profile, inference } });
+  assert.deepEqual(first.inference, inference, 'saving a definition must not require an available model connection');
+  assert.equal(Object.hasOwn(first, 'providerId'), false);
+  assert.equal(Object.hasOwn(first, 'modelId'), false);
+  const { sessionId } = await f.host.request('session/new', { cwd: f.root, mcpServers: [] }, f.connection);
+  await f.request('select', { sessionId, id: first.id, expectedRevision: 0 });
+  await bindAgentInput(f.store, sessionId, 'role-inference-input');
+  await f.request('save', { profile: { ...first, inference: { thinkingEffort: 'default' } } });
+  const reopened = await openStore(f.root);
+  assert.deepEqual(agentInputProfile(reopened.readSession(sessionId), 'role-inference-input').inference, inference,
+    'editing a role cannot change the configuration already bound to an input');
+  assert.equal(f.store.readSession(sessionId).modelId, 'other', 'saving/selecting a role does not apply a model mid-turn');
+  await assert.rejects(f.request('save', { profile: { ...profile, inference: {
+    model: { providerId: 'fixture', modelId: 'fixed', apiKey: 'not-a-credential-field' },
+  } } }), /Invalid agent model selection/);
+});
+
 test('built-in agents apply directly without creating profiles and retain their input snapshot after restart', async t => {
   const f = await fixture(t);
   const { sessionId } = await f.host.request('session/new', { cwd: f.root, mcpServers: [] }, f.connection);

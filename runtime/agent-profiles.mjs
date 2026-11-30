@@ -5,12 +5,29 @@ import { isDeepStrictEqual } from 'node:util';
 import { invalid } from './providers.mjs';
 import { workspaceIdentity } from './workspaces.mjs';
 import { AGENT_AVATARS, DEFAULT_AGENT_PRESETS } from './agent-presets.mjs';
+import { THINKING_EFFORTS, validateModelChoice } from './model-settings.mjs';
 
 export { AGENT_AVATARS };
 const list = (value, field) => {
   if (!Array.isArray(value) || value.length > 1000 || value.some(x => typeof x !== 'string' || !x || x.length > 200)) throw invalid(`Invalid ${field}`);
   return [...new Set(value)];
 };
+export function validateAgentInference(input) {
+  if (input == null) return undefined;
+  if (typeof input !== 'object' || Array.isArray(input) ||
+      Object.keys(input).some(key => !['model', 'thinkingEffort'].includes(key)))
+    throw invalid('Invalid agent inference preferences');
+  const result = {};
+  if (input.model !== undefined) {
+    result.model = validateModelChoice(input.model, undefined, 'agent');
+  }
+  if (input.thinkingEffort !== undefined) {
+    if (input.thinkingEffort !== null && !THINKING_EFFORTS.includes(input.thinkingEffort))
+      throw invalid('Invalid agent reasoning effort');
+    result.thinkingEffort = input.thinkingEffort;
+  }
+  return result;
+}
 export function validateAgentProfile(input) {
   if (!input || typeof input !== 'object') throw invalid('Agent profile is required');
   for (const [field, limit] of [['name', 80], ['prompt', 32000]])
@@ -24,10 +41,12 @@ export function validateAgentProfile(input) {
         png.readUInt32BE(16) < 1 || png.readUInt32BE(16) > 256 || png.readUInt32BE(20) < 1 || png.readUInt32BE(20) > 256)
       throw invalid('Choose an available avatar or a PNG avatar up to 256 pixels and 256 KB');
   }
-  // Older templates may contain model preferences. They are intentionally
-  // ignored: only the conversation owns provider/model selection.
+  // Legacy top-level model fields stay ignored. Only the explicit additive
+  // inference field opts a role into the new preferences; it grants no access.
+  const inference = validateAgentInference(input.inference);
   return { name: input.name.trim(), avatar: input.avatar,
     prompt: input.prompt.trim(), skills: list(input.skills, 'skills'), tools: list(input.tools, 'tools'), mcpServers: list(input.mcpServers, 'MCP services'),
+    ...(inference === undefined ? {} : { inference }),
     ...(input.capabilities === undefined ? {} : { capabilities: input.capabilities }) };
 }
 export function savedAgentProfile(input) {

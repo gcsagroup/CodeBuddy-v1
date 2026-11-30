@@ -59,8 +59,16 @@ test('a native one-shot delivers once through the existing stream without inject
   const driver = await createHarnessDriver({ dataDir: join(root, 'harness'), cwd: root });
   const observed = [], done = Promise.withResolvers();
   try {
+    const role = { id: 'schedule-role', revision: 1, name: 'Scheduled role', capabilities: 'inherit',
+      prompt: 'SCHEDULE_ROLE_SENTINEL', skills: [], tools: [], mcpServers: [] };
     const { sessionId } = await driver.createSession({ cwd: root,
-      provider: { id: 'fixture', protocol: 'openai-completions', baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: 'unused-fixture-key' }, model: 'fixture' });
+      provider: { id: 'fixture', protocol: 'openai-completions', baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: 'unused-fixture-key' }, model: 'fixture',
+      options: { mainAgentRole: { baseline: () => role, input: () => { throw Error('A schedule is not a bound user input'); } },
+        agentMemberSource: { profiles: inputId => {
+          assert.equal(inputId, undefined, 'a native schedule observer must not masquerade as a role-bound user rpcId');
+          return [];
+        } } },
+    });
     await driver.startNativeSchedules({
       prepareSession: async id => { assert.equal(id, sessionId); },
       observe: async ({ sessionId: id, message, token }) => {
@@ -78,6 +86,7 @@ test('a native one-shot delivers once through the existing stream without inject
     const result = await Promise.race([done.promise, new Promise((_, reject) => { const timer = setTimeout(() => reject(new Error('Native delivery observer did not settle')), 10000); timer.unref(); })]);
     assert.equal(result.stopReason, 'end_turn');
     assert.equal(requests.length, 1);
+    assert.ok(JSON.stringify(requests[0].messages).includes('SCHEDULE_ROLE_SENTINEL'));
     assert.equal(observed.filter(event => event.type === 'text_delta').map(event => event.text).join(''), 'NATIVE_DELIVERY_OK');
     const catalog = await driver.nativeScheduleRequest('catalog');
     assert.equal(catalog.records[0].status, 'inactive');

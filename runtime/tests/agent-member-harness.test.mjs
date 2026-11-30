@@ -499,6 +499,85 @@ test('a v2 member loses an already approved Host grant during the dispatch wait 
     callId: revokedCall.id, resultError: true, reason: messageText(result), approvedRootBodies: recallBodies.length, memberBodies: 0, approvalQuestions: questions.length }));
 });
 
+test('deleting a team member source rejects selection, new input and native delegation without erasing its original child', { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const source = await f.saveRole({ capabilities: 'inherit', skills: [], tools: [] });
+  const main = await f.saveRole({ name: 'Retained team coordinator', capabilities: 'inherit', skills: [], tools: [],
+    inference: { model: { providerId: 'fixture', modelId: 'parent-model' } } });
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Deleted member source', avatar: '🔬',
+    main: { id: 'main', role: { id: main.id, revision: main.revision } },
+    members: [{ id: 'worker', role: { id: source.id, revision: source.revision } }],
+  }] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  await f.store.update(state => { state.toolPermissions = { write: 'always_allow' }; }, ['toolPermissions']);
+  const completed = join(f.root, 'before-source-deletion.md');
+  const firstTask = f.plan([{ name: 'write', arguments: { file_path: completed, content: 'original member completed' } }]);
+  assert.equal((await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { member: 'worker', prompt: firstTask } }]))).stopReason, 'end_turn');
+  assert.equal(await readFile(completed, 'utf8'), 'original member completed');
+  const [child] = await f.children(sessionId), parentId = f.host.driver.nativeSessionId(sessionId);
+  assert.ok(child && requiresAgentMemberBinding(child.id));
+  const binding = structuredClone(agentMemberBinding(f.store, child.id));
+  assert.equal(binding.version, 2);
+  assert.equal(binding.sourceProfile.id, source.id);
+  const adopted = agentInputConfiguration(f.store.readSession(sessionId), binding.inputId);
+  const childHistory = structuredClone((await f.native.history(child.id)).events);
+  assert.ok(childHistory.some(event => event.type === 'user/message' && JSON.stringify(event.data).includes(firstTask)));
+  assert.ok(f.requests.some(body => body.model === 'member-model' && body.messages.some(message =>
+    message.role === 'user' && messageText(message).includes(firstTask))));
+
+  await f.request('_codebuddy/agents/delete', { id: source.id });
+  const expectedContext = { teamId: team.id, teamRevision: team.revision, slotId: 'worker', profileId: source.id, profileRevision: source.revision };
+  const sourceMissing = error => {
+    assert.equal(error.code, -32602);
+    assert.equal(error.message, 'Agent no longer exists');
+    assert.deepEqual(error.data, expectedContext);
+    return true;
+  };
+  const requestCount = f.requests.length, forbidden = join(f.root, 'after-source-deletion-must-not-write.md');
+  const rejectedTask = () => f.plan([{ name: 'write', arguments: { file_path: forbidden, content: 'forbidden' } }]);
+  const { sessionId: newSessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await assert.rejects(f.request('_codebuddy/teams/select', { sessionId: newSessionId, id: team.id,
+    revision: team.revision, expectedRevision: 0 }), sourceMissing);
+  const rejectedInput = rejectedTask();
+  await assert.rejects(f.prompt(sessionId, rejectedInput), sourceMissing);
+  assert.equal(f.requests.length, requestCount, 'selection and input preparation must reject before any model HTTP');
+
+  // Direct native entry avoids the earlier Compat input gate. Both calls must
+  // reach the real tool executor, then fail at the adopted team directory.
+  const rejected = [];
+  for (const [name, args] of [
+    ['subagent', { member: 'worker', prompt: rejectedTask() }],
+    ['send_message', { agent_id: child.id, message: rejectedTask() }],
+  ]) {
+    const events = [], result = await f.native.callTool(parentId, name, args, { onEvent: event => events.push(event) });
+    assert.equal(result.isError, true, JSON.stringify(result));
+    assert.match(messageText(result), /Agent no longer exists/);
+    const call = events.find(event => event.type === 'tool_call' && event.name === name);
+    assert.ok(call, `the real native ${name} entry must be attempted`);
+    const receipt = events.find(event => event.type === 'tool_result' && event.id === call.id);
+    assert.equal(receipt?.isError, true, JSON.stringify(events));
+    assert.equal(f.requests.length, requestCount, `${name} must not submit a rejected task to any model`);
+    rejected.push({ name, callId: call.id, reason: messageText(result) });
+  }
+  await assert.rejects(access(forbidden));
+  assert.deepEqual(agentMemberBinding(f.store, child.id), binding);
+  assert.deepEqual(agentInputConfiguration(f.store.readSession(sessionId), binding.inputId), adopted);
+  assert.deepEqual((await f.native.history(child.id)).events, childHistory, 'rejected continuation must not append new child input or erase original history');
+  assert.deepEqual((await f.children(sessionId)).map(item => item.id), [child.id]);
+  await f.restart();
+  assert.deepEqual(agentMemberBinding(f.store, child.id), binding);
+  assert.deepEqual((await f.native.history(child.id)).events, childHistory);
+  assert.deepEqual((await f.children(sessionId)).map(item => item.id), [child.id]);
+  assert.equal(f.store.read(['agentProfiles']).agentProfiles.some(profile => profile.id === source.id), false);
+  assert.ok(f.store.read(['retiredAgentIds']).retiredAgentIds.profiles.includes(source.id));
+  assert.deepEqual(f.store.read(['agentTeams']).agentTeams.find(value => value.id === team.id), team);
+  t.diagnostic(JSON.stringify({ boundary: 'deleted team source across selection, input and native delegation',
+    parentId, childId: child.id, source: expectedContext, rejected, rejectedTaskRequests: 0, forbiddenEffect: false,
+    preservedBinding: true, preservedChildHistory: true, restoredSource: false }));
+});
+
 test('cold continuation with a missing saved-member binding fails without a replacement or model request', { timeout: 45000 }, async t => {
   const f = await fixture(t);
   const { profile, sessionId } = await f.createRole({ capabilities: 'inherit', skills: [], tools: [] });

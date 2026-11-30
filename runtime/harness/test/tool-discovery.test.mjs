@@ -55,6 +55,48 @@ test('interactive discovery defers schemas while preserving native skill summary
   assert.deepEqual((await search.execute({ names: ['write'] })).tools.map(t => t.name), ['write']);
 });
 
+for (const compact of [false, true]) test(`agent authoring keeps only its thin scoped catalog resident (compact=${compact})`, async () => {
+  const hooks = new Map(), agent = { id: 'owner', session: { log: [{ type: 'turn/start' }], requestHeader: () => ({
+    tools: [{ name: 'search_mcp_tools' }, { name: 'read_agent_catalog' }],
+  }) } };
+  let allowed = true, registered = true, search;
+  const catalog = [{ name: 'read_agent_catalog', parameters: { type: 'object', properties: {} } },
+    { name: 'propose_agent_configuration', parameters: { type: 'object', properties: { proposal: { type: 'string' } } } },
+    ...Array.from({ length: 1000 }, (_, i) => ({ name: `mcp__catalog__tool_${i}` }))];
+  const current = () => registered ? catalog : catalog.filter(tool => tool.name !== 'read_agent_catalog');
+  installToolDiscovery({ tools: { schemas: current, register: tool => { search = tool; }, get: () => search },
+    systemPrompt: { section() {} }, on: (name, hook) => hooks.set(name, hook) }, agent, undefined,
+    name => allowed || name !== 'read_agent_catalog', compact);
+  const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: [...current(), search],
+    sections: [{ name: 'codebuddy:behavior', text: 'Task guidance' }], contexts: [{ name: 'working-directory:current' }] }));
+  const initial = await assemble();
+  assert.deepEqual(initial.tools.map(tool => tool.name), ['read_agent_catalog', 'search_mcp_tools']);
+  if (compact) {
+    assert.deepEqual(initial.sections, [], 'restoring the resident entry cannot retain optional behavior guidance');
+    assert.deepEqual(initial.contexts, []);
+  }
+  hooks.get('tools/result')({ agent, name: 'read_agent_catalog' }, { isError: false });
+  assert.deepEqual((await assemble()).sections, initial.sections, 'reading metadata cannot occupy the selection cache');
+  const proposal = await search.execute({ names: ['propose_agent_configuration'] });
+  assert.equal(proposal.discoveryOnly, true);
+  assert.deepEqual(proposal.tools.map(tool => tool.name), ['propose_agent_configuration']);
+  assert.ok((await assemble()).tools.some(tool => tool.name === 'propose_agent_configuration'));
+  for (let i = 0; i < 17; i++) await search.execute({ names: [`mcp__catalog__tool_${i}`] });
+  const loaded = (await assemble()).tools.map(tool => tool.name);
+  assert.ok(loaded.includes('read_agent_catalog'), 'the resident index survives cache eviction');
+  assert.ok(!loaded.includes('mcp__catalog__tool_0'));
+  assert.equal(loaded.filter(name => name.startsWith('mcp__')).length, 16);
+  if (compact) {
+    hooks.get('session/event')(agent.session, { type: 'turn/end' });
+    assert.deepEqual((await assemble()).tools.map(tool => tool.name), ['read_agent_catalog', 'search_mcp_tools']);
+    assert.deepEqual((await assemble()).sections, []);
+  }
+  allowed = false;
+  assert.ok(!(await assemble()).tools.some(tool => tool.name === 'read_agent_catalog'), 'the role applicability owner may remove the entry');
+  allowed = true; registered = false;
+  assert.ok(!(await assemble()).tools.some(tool => tool.name === 'read_agent_catalog'), 'discovery must not add an absent root-only tool to a child registry');
+});
+
 test('a named local file offers scoped coding tools without executing or exposing other capabilities', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'discovery-path-'));
   await writeFile(path.join(root, 'entry.ts'), 'export {}');

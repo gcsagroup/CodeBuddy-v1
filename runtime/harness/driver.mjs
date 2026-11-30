@@ -49,6 +49,7 @@ import { installSubagentNoticeAdmission } from './subagent-notice-admission.mjs'
 import { userTurnTerminals } from './user-turn-terminals.mjs';
 import { installMainAgentRole } from './main-agent-role.mjs';
 import { installMainAgentModel } from './main-agent-model.mjs';
+import { prepareAgentDraftOrigin } from './agent-draft-origin.mjs';
 import { installMemberRole, memberPermissionReason, synchronizeMemberPermissions, teamDelegationReason, nativeModelRequest, nativeCallerRequest } from './member-role.mjs';
 import { resolveChildAgentOptions, resolveChildDepth } from '@deepseek-ai/dsh-subagent';
 import { requiresAgentMemberBinding } from '../agent-members.mjs';
@@ -1530,6 +1531,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
               const active = directCalls.get(exec.callId) ?? runFor(exec.agent);
               await active?.events;
               const context = { sessionId: exec.agent.id, signal: exec.signal, callId: exec.callId,
+                ...(tool.agentDraftProposal === true ? { prepareAgentDraft: () => prepareAgentDraftOrigin(ctx, exec) } : {}),
                 ...(tool.name === 'code_navigation' && tool.codeNavigation ? {
                   queryCodeNavigation: (operation, args, workspace, signal) => queryCodeNavigation(exec.agent,
                     tool.codeNavigation, operation, args, workspace, AbortSignal.any([exec.signal, signal])),

@@ -13,6 +13,7 @@ import { agentConfigurationProfile, agentConfigurationMembers, withAgentMainRequ
 import { agentMemberBinding, bindAgentMember } from './agent-members.mjs';
 import { DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from './agent-presets.mjs';
 import { agentTeamRequest, assertTeamConfigurationAvailable, agentTeamConfigurationChoice } from './agent-teams.mjs';
+import { agentDraftTools, AGENT_DRAFT_TOOL_NAMES } from './agent-draft-tools.mjs';
 import { desktopControlPresentation, matchesDesktopCancel } from './desktop-control.mjs';
 import { DesktopCoordinator } from './desktop-coordinator.mjs';
 import { closeMediaStreams } from './comfyui-live.mjs';
@@ -988,6 +989,26 @@ export class Compat {
       mcpRequestMetadata: serverName => serverName === "commonqueries" && extensions.some(e => isBuiltinMcp(e.extension) && e.extension.name === "commonqueries") ? commonQueryMetadata(this.store) : undefined,
     };
   }
+  async agentDraftCatalog(cwd) {
+    const [managed, native, extensionSnapshot] = await Promise.all([
+      this.library?.catalog(cwd), this.driver.listTools?.(), this.settings.extensionSnapshot(),
+    ]);
+    extensionSnapshot.assertCurrent();
+    const state = this.store.read(['agentProfiles', 'providers']);
+    const summary = value => ({ name: value.name, description: typeof value.description === 'string' ? value.description.slice(0, 512) : '' });
+    return {
+      agents: [...DEFAULT_AGENT_PRESETS.map(item => item.profile), ...(state.agentProfiles ?? [])]
+        .map(profile => ({ id: profile.id, revision: profile.revision, name: profile.name })),
+      skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(summary)],
+      tools: [...new Set([...(native ?? []).map(tool => tool.name), ...AGENT_DRAFT_TOOL_NAMES, ...GIT_TOOL_NAMES, 'code_navigation', 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory'])]
+        .filter(name => name !== 'skill').map(name => summary({ name, description: native?.find(tool => tool.name === name)?.description })),
+      mcpServers: extensionSnapshot.entries.filter(item => !['developer', 'git', 'projectmemory'].includes(extensionName(item.extension)))
+        .map(item => summary({ name: extensionName(item.extension), description: item.extension.description })),
+      models: state.providers.map(provider => ({ providerId: provider.id, name: provider.displayName ?? provider.id,
+        modelIds: (provider.models ?? []).filter(model => typeof model === 'string') })),
+    };
+  }
+
   async sessionOptions(s, prepared = {}) {
     const state = this.store.read(["preferences", "prompts", "config", "providers"]);
     const instructions = Object.values(s.instructions ?? {});
@@ -1037,6 +1058,10 @@ export class Compat {
     for (const tool of developmentTools({ cwd: s.cwd, dataDir: this.store.directory })) {
       if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledDevelopmentTools.push(tool);
     }
+    const enabledAgentDraftTools = [];
+    if (!s.scheduleId) for (const tool of agentDraftTools({ session: s, store: this.store,
+      catalog: () => this.agentDraftCatalog(s.cwd),
+    })) if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledAgentDraftTools.push(tool);
     const browserEnabled = await toolEnabled(s, this.settings, 'browser_control', resolvedExtensions);
     const installTools = !s.agentProfile && !s.scheduleId && this.library ? chatInstallTools({
       session: s, library: this.library, settings: this.settings,
@@ -1222,6 +1247,7 @@ export class Compat {
       tools: [
         ...enabledInstallTools,
         ...enabledDevelopmentTools,
+        ...enabledAgentDraftTools,
         ...(await toolEnabled(s, this.settings, 'web_audit', resolvedExtensions) ? [webAuditTool({ cwd: s.cwd })] : []),
         ...(s.globalConversation ? managementTools(this, s) : []),
         ...(s.globalConversation && this.driver.memory ? [workspaceMemoryTool(this, s)] : []),
@@ -1832,7 +1858,7 @@ export class Compat {
       // still runs in the native session when the selected role is applied.
       const managed = await this.library.skillRequest('list', {}, connection);
       const native = await this.driver.listTools?.() ?? [];
-      const names = [...new Set([...native.map(t => t.name), 'browser_control', IMAGE_TOOL_NAME, VIDEO_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
+      const names = [...new Set([...native.map(t => t.name), ...AGENT_DRAFT_TOOL_NAMES, 'browser_control', IMAGE_TOOL_NAME, VIDEO_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
       return {
         skills: [...managed.skills.filter(s => s.enabled).map(s => ({ name: s.name, description: s.description })),
           ...DEFAULT_AGENT_SKILLS.map(s => ({ name: s.name, description: s.description, title: s.title, sourceUrl: s.sourceUrl, roleOnly: true }))],

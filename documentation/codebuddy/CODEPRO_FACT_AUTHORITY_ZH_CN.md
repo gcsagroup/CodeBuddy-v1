@@ -314,6 +314,8 @@ English: Desktop lists candidates and sends native mentions. Harness owns bounde
 
 团队的配置保存复用同一 Store 事务，角色引用必须由宿主读取可信版本；不接受客户端伪造源快照。批量保存核对 expected revisions，并以稳定 operationId 保存不可变回执；同内容重试返回原结果，不同内容拒绝。删除保留历史并记录退休身份，不以新保存操作复活旧 ID。配置库和保存回执不接管 DSH 的任务接纳、成员状态、结果或完成。
 
+Agent 辅助创建沿同一配置 owner 生成 `agentConfigurationDrafts` 候选：模型仅可提出新角色/团队，宿主分配稳定身份；`read_agent_catalog` 只读安全元数据，`propose_agent_configuration` 不直接发布、选用或执行。原生普通/PTC 调用来源由 Harness adapter 在真实 exec 内读取公开 inspect，并经 sessions.flush 后才可被 Store 引用；候选来源不代表人工批准。创建候选受原调用取消及身份约束，用户后续确认是独立配置命令，不要求旧 turn 仍开放。确认保存把公共定义、候选终态和同一操作回执写在一次 Store 事务中；公共入口先匹配原成功回执，再读取当前目录，避免丢 ACK 后被无关目录故障挡住。原生输入、任务与权限 owner 均不变。
+
 原 `agentSelection` 在新路径惰性扩为 v2，既有 v1 角色 key 与 rpcId 绑定保留。`sourceKey` 标识角色/团队版本及可选单用位置；采用 key 加入完整规范化配置及本次主模型采用值。原 `agentInputs` 仍是人工输入配置绑定的唯一入口，同 rpcId 重试不重绑；普通引导沿用当前已采用配置，不提前采用界面待选项。单用位置只保留该有效角色、分工和来源，不携带团队目录、原成员实例或批准。
 
 `main-agent-role.mjs` 在原生 claimed/commit 边界采用完整配置；成员目录读取同一采用值。主模型偏好由现有 Compat 模型 owner 在安全准备阶段解析为冻结的逻辑 `mainRequest`。`main-agent-model.mjs` 在原生模型选择器拍摄装配快照前，调用公开 `sessionController.selectModel`；原生模型切换通知、请求头与实际请求保持同源。定时续行与手动/压力压缩消费该采用配置，不因另一条未接纳输入的准备而换模型。原 agent/request 只复核一致性，不晚于装配阶段猜改路由。专用摘要模型与已有压缩算法仍归原模块。

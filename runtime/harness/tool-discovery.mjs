@@ -8,12 +8,15 @@ import { isModelInvocable } from '@deepseek-ai/dsh-skill';
 const optionalNative = new Set(['browser_control', 'generate_image', 'generate_video', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
   'web_fetch', 'load_workspace_dependencies', 'todo_write', 'project_memory', 'create_goal', 'get_goal', 'update_goal', 'subagent', 'subagent_explorer', 'subagent_browser', 'list_agents',
   'interrupt_agent', 'send_message', 'job_kill', 'job_list', 'job_output',
-  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']);
+  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'propose_agent_configuration']);
 const deferred = name => optionalNative.has(name) || name.startsWith('mcp__') || name.startsWith('git_') || name === 'github_runtime_status' || /^subagent_(coder|planner|reviewer|tester)$/.test(name);
 // Basic delivery actions remain visible, but only when the scoped registry
 // permits them. Discovery and permission/execution ownership stay unchanged.
 const deliveryTools = new Set(['write', 'edit', 'browser_control', 'install_mcp_extension', 'install_skill']);
 for (const name of deliveryTools) optionalNative.add(name);
+// A thin configuration index makes deferred authoring discoverable without
+// publishing the proposal schema or occupying the per-turn discovery cache.
+const residentTools = new Set(['read_agent_catalog']);
 // Both prompt variants must retain the execution boundary before skill loading.
 const desktopTaskGuidance = 'Inspect a named application, window, or on-screen form via desktop MCP; clarify ambiguous targets. Consult the computer-use skill when available; do not substitute shell UI scripts or search unrelated files. Use current control receipts; request screenshots only for unresolved visual details. Shell status and titles alone cannot verify delivery.';
 // Real Ollama Cloud calls emitted null for optional nullable values and strings
@@ -131,7 +134,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   // Older headers contained the whole catalog. Only restore headers written
   // by discovery, otherwise reopening an old conversation reloads every tool.
   const selected = new Set(previous.some(tool => tool.name === 'search_mcp_tools')
-    ? previous.filter(tool => discoverable(tool.name)).slice(-16).map(tool => tool.name) : []);
+    ? previous.filter(tool => discoverable(tool.name) && !residentTools.has(tool.name)).slice(-16).map(tool => tool.name) : []);
   let namedFiles = [], fileProbe;
   let correctionName;
   const codeTools = ['read', 'write', 'edit', process.platform === 'win32' ? 'pwsh' : 'bash'];
@@ -152,6 +155,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // Harness owns scoped inventory and publication; bodies stay deferred.
   }
   function select(name) {
+    if (residentTools.has(name)) return;
     selected.delete(name);
     selected.add(name);
     if (selected.size > 16) selected.delete(selected.values().next().value);
@@ -377,7 +381,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     const hasNamedFiles = namedFiles.length > 0 && assembly.tools.some(tool => tool.name === 'read' && applicable('read'));
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
-    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' || !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) || (hasNamedFiles && inspectionTools.includes(tool.name))));
+    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' || residentTools.has(tool.name) || !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) || (hasNamedFiles && inspectionTools.includes(tool.name))));
     const servers = new Set(tools.filter(tool => tool.name.startsWith('mcp__')).map(tool => getMcpToolMetadata(ctx, agent, tool.name)?.extensionName).filter(Boolean));
     // Server guidance is separate from schemas upstream. Keep it with loaded
     // server tools, without mutating shared connection scopes or their registry.

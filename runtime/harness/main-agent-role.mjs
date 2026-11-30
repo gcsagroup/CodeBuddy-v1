@@ -1,8 +1,5 @@
 import { PERSONA_PREFIX_SECTION } from '@deepseek-ai/dsh-system-prompt';
-import { agentAllowsTool } from '../agent-profiles.mjs';
-import { bindMainAgentPolicy } from './agent-policy.mjs';
-import { MCP_RESOURCE_TOOL_NAMES } from '../mcp-settings.mjs';
-import { installRoleSkills } from './role-skills.mjs';
+import { installRoleCapabilities } from './role-capabilities.mjs';
 
 const collaboration = new Set(['subagent', 'subagent_explorer', 'subagent_browser', 'send_message', 'interrupt_agent', 'list_agents']);
 const identity = profile => profile ? `${profile.id}:${profile.revision}` : 'default';
@@ -11,7 +8,6 @@ const defaultPersona = 'You are CodeBuddy, an AI software engineering assistant 
 /** Native input identities select configuration; the native log owns admission. */
 export function installMainAgentRole(ctx, agent, capabilities, source, events = [], resourceServers = []) {
   let committed = source.baseline(), candidate, invalid;
-  let releaseMask, maskSignature;
   const offered = [];
   let hasCustomRoleHistory = Boolean(committed);
   for (const event of events) {
@@ -23,47 +19,16 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
     if (invalid) throw invalid;
     return candidate === undefined ? committed : candidate;
   };
-  const roleSkills = installRoleSkills(ctx, current);
-  let skillIdentity;
-  let updating = false;
-  const refresh = () => {
-    if (updating) return;
-    updating = true;
-    try {
-      const profile = current();
-      const nextSkillIdentity = identity(profile);
-      if (skillIdentity !== nextSkillIdentity) {
-        skillIdentity = nextSkillIdentity;
-        roleSkills.invalidate();
-      }
-      // Default/inherited roles have no tool mask. Restricted roles need names,
-      // not a deep copy of every schema on each registry notification.
-      const deny = !profile || profile.capabilities === 'inherit' ? []
-        : [...ctx.tools.view(capabilities).visible.keys()].filter(name => !collaboration.has(name) && !agentAllowsTool(profile, name)).sort();
-      const signature = JSON.stringify(deny);
-      if (signature === maskSignature) return;
-      const next = deny.length ? ctx.tools.restrict({ deny }) : undefined;
-      const previous = releaseMask;
-      releaseMask = next;
-      maskSignature = signature;
-      previous?.();
-    } finally { updating = false; }
-  };
+  const roleCapabilities = installRoleCapabilities(ctx, agent, capabilities, current, {
+    exemptTools: collaboration, valid: () => !invalid,
+  });
+  const { refresh } = roleCapabilities;
   const reset = () => {
     candidate = undefined;
     invalid = undefined;
     offered.length = 0;
     refresh();
   };
-  refresh();
-  ctx.effect(() => () => releaseMask?.(), 'CodeBuddy current role tool mask');
-  ctx.effect(() => bindMainAgentPolicy(agent, current), 'CodeBuddy main role skills');
-  ctx.tools.guard(exec => {
-    const profile = current();
-    if (profile && profile.capabilities !== 'inherit' && MCP_RESOURCE_TOOL_NAMES.includes(exec.name)
-        && !profile.mcpServers.includes(exec.arguments?.server)) return 'MCP service is not selected for the current agent';
-  });
-  ctx.on('tools/change', () => { if (!invalid) refresh(); }, { global: true });
   ctx.on('agent/inbox/claimed', ({ message }) => {
     if (message.source?.kind !== 'user' || !message.source.rpcId) return;
     try {
@@ -122,5 +87,5 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   });
   ctx.on('agent/status', ({ status }) => { if (status === 'idle') reset(); });
   ctx.on('agent/error', reset);
-  return { current, skillUnavailable: roleSkills.unavailable };
+  return { current, skillUnavailable: roleCapabilities.skillUnavailable };
 }

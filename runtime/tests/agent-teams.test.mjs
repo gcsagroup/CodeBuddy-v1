@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { openStore } from '../store.mjs';
 import { DEFAULT_AGENT_PRESETS } from '../agent-presets.mjs';
 import { DEFAULT_AGENT_TEAMS } from '../agent-team-presets.mjs';
-import { saveAgentTeamBatch, effectiveTeamSlot, assertTeamSources, agentTeamRequest } from '../agent-teams.mjs';
+import { saveAgentTeamBatch, effectiveTeamSlot, assertTeamSources, assertTeamConfigurationAvailable, agentTeamConfigurationChoice, agentTeamRequest } from '../agent-teams.mjs';
 import { agentAllowsTool, validateAgentProfile, saveAgentProfileInState, agentProfileRequest, createAgentSelection, bindAgentInput, agentInputConfiguration, sessionAgentConfiguration, currentAgentSelection, setSessionAgentMainOverride } from '../agent-profiles.mjs';
 import { teamAgentConfiguration, overrideAgentConfiguration, agentConfigurationMembers, agentConfigurationProfile } from '../agent-configurations.mjs';
 
@@ -45,6 +45,85 @@ test('teams keep independent adopted roles and positional overrides across edits
   const updated = (await f.save({ ...a, revision: team.revision, name: 'Edited A' })).teams[0];
   assert.equal(updated.main.profile.revision, 1, 'ordinary edits keep their adopted version');
   assert.equal(f.store.read(['agentTeams']).agentTeams.find(value => value.id === copied.id).name, copied.name);
+});
+
+test('two teams isolate model and Skill overrides while one edits and adopts a newer shared role', async t => {
+  const f = await fixture(t);
+  const { profiles: [source] } = await saveAgentTeamBatch(f.store, { operationId: randomUUID(), teams: [], profiles: [{
+    ...role, id: randomUUID(), revision: 0, name: 'Shared team role', capabilities: 'selected', skills: ['source-skill'],
+    inference: { model: { providerId: 'source', modelId: 'source-model' }, thinkingEffort: 'high' },
+  }] });
+  const overrides = (providerId, modelId, thinkingEffort, skill) => ({
+    inference: { model: { providerId, modelId }, thinkingEffort }, skills: [skill],
+  });
+  const aDraft = draft({ name: 'Team A', main: slot('main', source),
+    members: [slot('worker', source, overrides('team-a', 'a-model', 'low', 'a-skill'))] });
+  const bDraft = draft({ name: 'Team B', main: slot('main', source),
+    members: [slot('worker', source, overrides('team-b', 'b-model', 'high', 'b-skill'))] });
+  const { teams: [a, b] } = await saveAgentTeamBatch(f.store, { operationId: randomUUID(), teams: [aDraft, bDraft] });
+  const unchangedB = structuredClone(b), originalSource = structuredClone(source);
+  for (const [team, expected] of [[a, aDraft.members[0].overrides], [b, bDraft.members[0].overrides]]) {
+    const effective = effectiveTeamSlot(team.members[0]);
+    assert.deepEqual(team.members[0].profile, source);
+    assert.deepEqual(effective.inference, expected.inference);
+    assert.deepEqual(effective.skills, expected.skills);
+  }
+  const changedOverrides = overrides('team-a-edited', 'a-edited-model', 'none', 'a-edited-skill');
+  const editedDraft = { ...aDraft, revision: a.revision, members: [slot('worker', source, changedOverrides)] };
+  const edited = (await f.save(editedDraft)).teams[0];
+  assert.deepEqual(f.store.read(['agentTeams']).agentTeams.find(team => team.id === b.id), unchangedB);
+  assert.deepEqual(f.store.read(['agentProfiles']).agentProfiles, [originalSource], 'editing a team must not change the shared role');
+  let latest;
+  await f.store.update(state => { latest = saveAgentProfileInState(state, { ...source, prompt: 'SOURCE_REVISION_TWO',
+    skills: ['source-skill-v2'], inference: { model: { providerId: 'source-v2', modelId: 'source-model-v2' }, thinkingEffort: 'medium' } }); }, ['agentProfiles']);
+  const latestSource = structuredClone(latest);
+  const adopted = (await f.save({ ...editedDraft, revision: edited.revision,
+    members: [slot('worker', latest, changedOverrides)] })).teams[0];
+  assert.equal(adopted.main.profile.revision, source.revision, 'adopting one position must not update another position');
+  assert.deepEqual(adopted.members[0].profile, latestSource);
+  assert.deepEqual(effectiveTeamSlot(adopted.members[0]).inference, changedOverrides.inference);
+  assert.deepEqual(effectiveTeamSlot(adopted.members[0]).skills, changedOverrides.skills);
+  const reopened = await openStore(f.root), saved = reopened.read(['agentTeams', 'agentProfiles']);
+  assert.deepEqual(saved.agentTeams.find(team => team.id === a.id), adopted);
+  assert.deepEqual(saved.agentTeams.find(team => team.id === b.id), unchangedB, 'the other team keeps its entire adopted definition and overrides after restart');
+  assert.deepEqual(saved.agentProfiles, [latestSource], 'adopting a role revision must not write back team model or Skill overrides');
+});
+
+test('unavailable team sources identify the team, position and adopted role without changing error codes or hiding internal failures', async t => {
+  const f = await fixture(t);
+  const { profiles: [source] } = await saveAgentTeamBatch(f.store, { operationId: randomUUID(), teams: [],
+    profiles: [{ ...role, id: randomUUID(), revision: 0, name: 'Temporary member source' }] });
+  const input = draft({ members: [slot('worker', source)] }), team = (await f.save(input)).teams[0];
+  const configuration = teamAgentConfiguration(team), position = teamAgentConfiguration(team, { slotId: 'worker' });
+  const internalError = new Error('Unexpected source reader failure');
+  assert.throws(() => assertTeamSources({ get agentProfiles() { throw internalError; } }, team), error => {
+    assert.equal(error, internalError);
+    assert.equal(error.data, undefined);
+    return true;
+  });
+  await agentProfileRequest({ store: f.store }, 'delete', { id: source.id });
+  const context = { teamId: team.id, teamRevision: team.revision, slotId: 'worker', profileId: source.id, profileRevision: source.revision };
+  const missingSource = expected => error => {
+    assert.equal(error.code, -32602);
+    assert.equal(error.message, 'Agent no longer exists');
+    assert.deepEqual(error.data, expected);
+    return true;
+  };
+  const state = f.store.read(['agentTeams', 'agentProfiles']);
+  assert.throws(() => assertTeamSources(state, team), missingSource(context));
+  for (const slotId of [undefined, 'worker'])
+    assert.throws(() => agentTeamConfigurationChoice(state, { id: team.id, revision: team.revision, slotId }), missingSource(context));
+  for (const adopted of [configuration, position])
+    assert.throws(() => assertTeamConfigurationAvailable(f.store, adopted), missingSource(context));
+  await assert.rejects(f.save({ ...input, revision: team.revision }), missingSource(context));
+  assert.deepEqual(f.store.read(['agentTeams']).agentTeams, [team], 'source failure must preserve the adopted history snapshot');
+  await agentTeamRequest({ store: f.store }, 'delete', { id: team.id, expectedRevision: team.revision });
+  assert.throws(() => assertTeamConfigurationAvailable(f.store, configuration), error => {
+    assert.equal(error.code, -32602);
+    assert.equal(error.message, 'Team no longer exists');
+    assert.deepEqual(error.data, { teamId: team.id });
+    return true;
+  });
 });
 
 test('multi-object team saves are atomic, compare revisions, reject untrusted role snapshots and never revive deleted sources', async t => {

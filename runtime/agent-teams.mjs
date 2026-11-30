@@ -9,11 +9,20 @@ export { savedAgentTeam, effectiveTeamSlot, validateAgentOverrides, agentConfigu
 
 export function agentTeamChoiceFromState(state, id) {
   const value = DEFAULT_AGENT_TEAMS.find(team => team.id === id) ?? state.agentTeams?.find(team => team.id === id);
-  if (!value) throw invalid('Team no longer exists');
+  if (!value) throw invalid('Team no longer exists', { teamId: id });
   return savedAgentTeam(value);
 }
+function teamProfileChoiceFromState(state, team, slot, reference = slot.profile) {
+  try { return agentProfileChoiceFromState(state, reference.id); }
+  catch (error) {
+    if (error?.code === -32602) error.data = { ...error.data,
+      teamId: team.id, teamRevision: team.revision, slotId: slot.id,
+      profileId: reference.id, profileRevision: reference.revision };
+    throw error;
+  }
+}
 export function assertTeamSources(state, team) {
-  for (const slot of [team.main, ...team.members]) agentProfileChoiceFromState(state, slot.profile.id);
+  for (const slot of [team.main, ...team.members]) teamProfileChoiceFromState(state, team, slot);
 }
 export function agentTeamConfigurationChoice(state, input) {
   const team = agentTeamChoiceFromState(state, input.id);
@@ -21,8 +30,8 @@ export function agentTeamConfigurationChoice(state, input) {
   if (input.slotId === undefined) assertTeamSources(state, team);
   else {
     const slot = [team.main, ...team.members].find(slot => slot.id === input.slotId);
-    if (!slot) throw invalid('This team position is unavailable');
-    agentProfileChoiceFromState(state, slot.profile.id);
+    if (!slot) throw invalid('This team position is unavailable', { teamId: team.id, teamRevision: team.revision, slotId: input.slotId });
+    teamProfileChoiceFromState(state, team, slot);
   }
   return teamAgentConfiguration(team, { slotId: input.slotId });
 }
@@ -31,7 +40,7 @@ export function assertTeamConfigurationAvailable(store, configuration) {
   const state = store.read(['agentTeams', 'agentProfiles']);
   agentTeamChoiceFromState(state, configuration.team.id);
   const sources = configuration.kind === 'team-member' ? [configuration.slot] : [configuration.team.main, ...configuration.team.members];
-  for (const slot of sources) agentProfileChoiceFromState(state, slot.profile.id);
+  for (const slot of sources) teamProfileChoiceFromState(state, configuration.team, slot);
 }
 
 function saveTeamInState(state, draft) {
@@ -41,7 +50,7 @@ function saveTeamInState(state, draft) {
   if (index < 0 && state.retiredAgentIds?.teams?.includes(draft.id)) throw invalid('This team identity was deleted; create a new team ID');
   if (draft.revision !== (previous?.revision ?? 0)) throw invalid('Team changed or was deleted; refresh before saving');
   const adopt = slot => {
-    const latest = agentProfileChoiceFromState(state, slot.role.id);
+    const latest = teamProfileChoiceFromState(state, draft, slot, slot.role);
     let profile;
     if (slot.copyFrom) {
       const source = agentTeamChoiceFromState(state, slot.copyFrom.teamId);

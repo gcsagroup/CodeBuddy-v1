@@ -18,6 +18,9 @@ import {
   createSubagentConversationProjection,
   readSubagentConversation,
   subagentTurnEvent,
+  subagentRequestModelEvent,
+  type SubagentRequestModel,
+  type SubagentMemberSource,
 } from '../acp/subagentConversation';
 import { AppEvents } from '../constants/events';
 import type { Message } from '../types/message';
@@ -52,6 +55,8 @@ interface SubagentObservationSnapshot {
   messages: Message[];
   truncated: boolean;
   error?: string;
+  requestModel?: SubagentRequestModel;
+  memberSource?: SubagentMemberSource;
 }
 // null is a pending display read; a settled snapshot may have no native turn fact.
 type SubagentObservationValue = SubagentObservationSnapshot | null;
@@ -82,6 +87,8 @@ function SubagentObservation({
     let timer: ReturnType<typeof setTimeout>;
     let afterSeq = -1;
     let latest: ReturnType<typeof subagentTurnEvent>;
+    let requestModel: SubagentRequestModel | undefined;
+    let memberSource: SubagentMemberSource | undefined;
     let messages: Message[] = [];
     let truncated = false;
     let reading = false;
@@ -116,18 +123,22 @@ function SubagentObservation({
         if (page.events.length) messages = projection.append(page.events);
         truncated ||= page.events.some((event) => event.truncated);
         for (const event of page.events) latest = subagentTurnEvent(event) ?? latest;
+        for (const event of page.events) requestModel = subagentRequestModelEvent(event) ?? requestModel;
+        memberSource = page.memberSource;
         hasMore = page.hasMore;
         // Publish only the tail of a complete native read, not an old start in
         // the first page. These are display facts, never execution control.
         if (!hasMore) {
-          onChange(childSessionId, { turn: latest, messages, truncated });
+          onChange(childSessionId, { turn: latest, messages, truncated,
+            ...(requestModel ? { requestModel } : {}), ...(memberSource ? { memberSource } : {}) });
           // Optional root-history failure must not hide readable child content
           // or permanently lose file statistics. Retry on the normal interval.
           if (retryAttribution) afterSeq = -1;
         }
       } catch (error) {
         if (!disposed)
-          onChange(childSessionId, { turn: undefined, messages, truncated, error: String(error) });
+          onChange(childSessionId, { turn: undefined, messages, truncated, error: String(error),
+            ...(requestModel ? { requestModel } : {}), ...(memberSource ? { memberSource } : {}) });
       } finally {
         reading = false;
         if (!disposed)
@@ -275,6 +286,18 @@ interface SubagentCatalogSnapshot {
 
 const SubagentCatalogContext = createContext<SubagentCatalogSnapshot | undefined>(undefined);
 
+/** Reuse the sidebar's readonly observations; opening a menu performs no reads. */
+export function useObservedSubagentModels(sessionId: string | null) {
+  const cache = useContext(SubagentCatalogContext);
+  return useMemo(() => {
+    if (!sessionId || !cache?.enabled || cache.parentSessionId !== sessionId) return;
+    return (cache.children ?? []).filter(entry => ['one-shot', 'continuable'].includes(entry.mode)).map(entry => ({
+      id: entry.id, label: entry.label ?? entry.id, requestModel: cache.turns[entry.id]?.requestModel,
+      memberSource: cache.turns[entry.id]?.memberSource, stale: Boolean(cache.error || cache.turns[entry.id]?.error),
+    }));
+  }, [cache, sessionId]);
+}
+
 export function useConversationChangeMessages(sessionId: string | undefined, messages: Message[]) {
   const cache = useContext(SubagentCatalogContext);
   return useMemo(() => {
@@ -394,6 +417,8 @@ function SubagentCatalogCache({
           current.turn?.status === turn.turn?.status &&
           current.turn?.endedAt === turn.turn?.endedAt &&
           current.truncated === turn.truncated &&
+          JSON.stringify(current.requestModel) === JSON.stringify(turn.requestModel) &&
+          JSON.stringify(current.memberSource) === JSON.stringify(turn.memberSource) &&
           current.error === turn.error)
       )
         return previous;

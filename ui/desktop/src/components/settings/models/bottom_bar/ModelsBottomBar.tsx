@@ -28,6 +28,7 @@ import type { Message } from '../../../../types/message';
 import type Model from '../modelInterface';
 import { getModelDisplayName } from '../predefinedModelsUtils';
 import { useAgentModelScope } from '../../../custom-agents/useAgentModelScope';
+import { AgentModelOverview } from '../../../custom-agents/AgentModelOverview';
 
 const i18n = defineMessages({
   choose: { id: 'modelsBottomBar.selectOrChangeModel', defaultMessage: 'Select or change model' },
@@ -114,6 +115,7 @@ export default function ModelsBottomBar({
   setView,
   sessionModel,
   sessionProvider,
+  latestInference,
   onModelChanged,
   sessionLoaded,
   openRequest = 0,
@@ -126,11 +128,14 @@ export default function ModelsBottomBar({
     currentProvider: configProvider,
     changeModel,
   } = useModelAndProvider();
-  const { scope: agentScope, error: agentScopeError, isCurrent: isCurrentAgentScope } = useAgentModelScope(sessionId);
+  const [open, setOpen] = useState(false);
+  const { scope: agentScope, error: agentScopeError, isCurrent: isCurrentAgentScope } = useAgentModelScope(sessionId, true, open);
   const currentModel = agentScope?.scoped ? agentScope.inference?.model?.modelId ?? sessionModel ?? configModel : sessionModel ?? configModel;
   const currentProvider = agentScope?.scoped ? agentScope.inference?.model?.providerId ?? sessionProvider ?? configProvider : sessionProvider ?? configProvider;
+  const mainModelLabel = (model: string) => agentScope?.scoped
+    ? `${selectNativeText(intl.locale, 'Main agent model', '主智能体模型', '主智慧體模型')} · ${getModelDisplayName(model)}`
+    : getModelDisplayName(model);
   const loadingSession = Boolean(sessionId && !sessionLoaded) || !agentScope;
-  const [open, setOpen] = useState(false);
   useEffect(() => {
     if (openRequest > 0) setOpen(true);
   }, [openRequest]);
@@ -328,7 +333,7 @@ export default function ModelsBottomBar({
                 provider={currentProvider}
                 model={currentModel}
                 presentation="slider"
-                modelLabel={getModelDisplayName(currentModel)}
+                modelLabel={mainModelLabel(currentModel)}
                 onSelectModel={() => setOpen(true)}
                 modelMenuOpen={open}
                 disabled={!!switching || !agentScope}
@@ -340,7 +345,7 @@ export default function ModelsBottomBar({
                       <Bot className="size-4 shrink-0" aria-hidden="true" />
                     )}
                     <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden">
-                      {getModelDisplayName(currentModel)}
+                      {mainModelLabel(currentModel)}
                     </span>
                     {currentDisabled && <span title={disabledNotice} className="text-text-danger">{selectNativeText(intl.locale, 'Disabled', '已停用', '已停用')}</span>}
                   </>
@@ -387,6 +392,7 @@ export default function ModelsBottomBar({
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               {currentDisabled && <p role="status" className="p-2 text-xs text-text-danger">{disabledNotice}</p>}
               {agentScopeError && <p role="alert" className="p-2 text-xs text-text-danger">{agentScopeError}</p>}
+              {agentScope && <AgentModelOverview sessionId={sessionId} scope={agentScope} latestInference={latestInference} />}
               <div className="flex shrink-0 items-center gap-1">
                 <input
                   type="search"

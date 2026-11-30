@@ -6,6 +6,7 @@ import {
   readSubagentConversation,
   createSubagentConversationProjection,
   watchSubagentConversation,
+  subagentRequestModelEvent,
 } from './subagentConversation';
 vi.mock('./acpConnection', () => ({ getAcpControlClient: vi.fn() }));
 const extMethod = vi.fn();
@@ -22,6 +23,27 @@ const page = {
   hasMore: false,
   events: [],
 };
+it('keeps optional member provenance bounded and omits invalid provenance without losing readable history', async () => {
+  const source = { profileId: 'role', profileRevision: 1, profileName: 'Original role', memberName: 'Worker',
+    sourceKey: 'team:saved:1', slotId: 'worker', modelSource: 'slot', apiKey: 'not-a-public-field' };
+  extMethod.mockResolvedValueOnce({ ...page, memberSource: source });
+  const result = await readSubagentConversation('root', 'leaf', -1);
+  const { apiKey: _secret, ...expected } = source;
+  expect(result.memberSource).toEqual(expected);
+  extMethod.mockResolvedValueOnce({ ...page, memberSource: { ...source, profileRevision: 'broken' } });
+  expect(await readSubagentConversation('root', 'leaf', -1)).toEqual(page);
+  for (const modelSource of [{ toString: 'role' }, ['role']]) {
+    extMethod.mockResolvedValueOnce({ ...page, memberSource: { ...source, modelSource } });
+    expect(await readSubagentConversation('root', 'leaf', -1)).toEqual(page);
+  }
+});
+it('projects only native request display fields without turning them into turn or success state', () => {
+  const model = subagentRequestModelEvent({ type: 'request/header', seq: 7, data: { config: {
+    provider: 'runtime-connection', model: 'member-model', reasoningEffort: 'low', headers: { Authorization: 'private' }, endpoint: 'private' }, replayState: 'private' } });
+  expect(model).toEqual({ seq: 7, provider: 'runtime-connection', model: 'member-model', reasoningEffort: 'low' });
+  expect(subagentRequestModelEvent({ type: 'request/header', seq: 8, data: { config: { provider: 'p', model: {} } } })).toBeUndefined();
+  expect(subagentRequestModelEvent({ type: 'turn/end', seq: 9, data: {} })).toBeUndefined();
+});
 it('preserves the old direct-child request while binding explicit catalog ancestry', async () => {
   extMethod.mockResolvedValueOnce(page);
   await expect(readSubagentConversation('root', 'leaf', -1)).resolves.toEqual(page);

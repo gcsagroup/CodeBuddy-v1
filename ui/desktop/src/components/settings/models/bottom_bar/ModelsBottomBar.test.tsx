@@ -11,8 +11,8 @@ import {
 import type { ProviderDetails } from '../../../../types/providers';
 import ModelsBottomBar from './ModelsBottomBar';
 
-const mocks = vi.hoisted(() => ({ change: vi.fn(), navigate: vi.fn(), configModel: 'model-A' }));
-vi.mock('../../../custom-agents/useAgentModelScope', () => ({ useAgentModelScope: (sessionId: string | null) => ({ scope: { key: sessionId ?? 'global', scoped: false }, error: undefined, isCurrent: () => true }) }));
+const mocks = vi.hoisted(() => ({ change: vi.fn(), navigate: vi.fn(), configModel: 'model-A', scoped: false }));
+vi.mock('../../../custom-agents/useAgentModelScope', () => ({ useAgentModelScope: (sessionId: string | null) => ({ scope: { key: sessionId ?? 'global', scoped: mocks.scoped }, error: undefined, isCurrent: () => true }) }));
 vi.mock('../../../ModelAndProviderContext', () => ({
   useModelAndProvider: () => ({
     currentModel: mocks.configModel,
@@ -170,6 +170,7 @@ it('distinguishes a failure to read updated lists from a provider refusing the r
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.scoped = false;
   mocks.configModel = 'model-A';
   vi.mocked(acpListProviderDetails).mockResolvedValue([
     provider('p', ['model-A', 'model-B']),
@@ -184,6 +185,17 @@ beforeEach(() => {
   });
 });
 describe('direct model selection', () => {
+  it('labels an agent-scoped picker as the main model without changing the ordinary picker or a model selection', async () => {
+    mocks.scoped = true;
+    const user = userEvent.setup(); setup();
+    const trigger = await screen.findByRole('button', { name: 'Thinking effort: On' });
+    expect(trigger).toHaveTextContent('Main agent model · model-A');
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'Main agent model · model-A' }));
+    fireEvent.click(screen.getByText('Agent models and sources'));
+    expect(screen.getByText(/Members keep their independent model settings/)).toBeVisible();
+    expect(mocks.change).not.toHaveBeenCalled();
+  });
   it('keeps the model list focused and switches when thinking capabilities are unknown', async () => {
     vi.mocked(acpReadModelDisplaySettings).mockResolvedValue({
       thinking: { options: [], value: null, toggle: false, state: 'unknown' },

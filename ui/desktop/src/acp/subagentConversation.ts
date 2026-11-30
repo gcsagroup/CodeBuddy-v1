@@ -20,7 +20,24 @@ export interface SubagentConversationPage {
   throughSeq: number;
   hasMore: boolean;
   attributionUnavailable?: boolean;
+  memberSource?: SubagentMemberSource;
   events: SubagentConversationEvent[];
+}
+
+export interface SubagentMemberSource {
+  profileId: string;
+  profileRevision: number;
+  profileName: string;
+  memberName: string;
+  sourceKey?: string;
+  slotId?: string;
+  modelSource: 'slot' | 'role' | 'caller' | 'unknown';
+}
+export interface SubagentRequestModel {
+  seq: number;
+  provider: string;
+  model: string;
+  reasoningEffort?: string;
 }
 
 export interface SubagentViewUpdate {
@@ -160,13 +177,41 @@ export async function readSubagentConversation(
     !Array.isArray(value.events)
   )
     throw new Error('Invalid subagent conversation response');
-  return value;
+  const { memberSource: source, ...page } = value;
+  const memberSource = parseSubagentMemberSource(source);
+  return { ...page, ...(memberSource ? { memberSource } : {}) };
 }
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
+
+const displayString = (value: unknown, limit = 256): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= limit;
+function parseSubagentMemberSource(value: unknown): SubagentMemberSource | undefined {
+  const source = record(value);
+  if (!displayString(source.profileId) || !Number.isSafeInteger(source.profileRevision) || Number(source.profileRevision) < 1 ||
+      !displayString(source.profileName, 80) || !displayString(source.memberName, 80) ||
+      typeof source.modelSource !== 'string' || !['slot', 'role', 'caller', 'unknown'].includes(source.modelSource) ||
+      source.sourceKey !== undefined && !displayString(source.sourceKey, 512) ||
+      source.slotId !== undefined && !displayString(source.slotId, 64)) return;
+  return { profileId: source.profileId, profileRevision: Number(source.profileRevision),
+    profileName: source.profileName, memberName: source.memberName,
+    modelSource: source.modelSource as SubagentMemberSource['modelSource'],
+    ...(typeof source.sourceKey === 'string' ? { sourceKey: source.sourceKey } : {}),
+    ...(typeof source.slotId === 'string' ? { slotId: source.slotId } : {}) };
+}
+
+// This header records native request configuration, not HTTP delivery or success.
+export function subagentRequestModelEvent(event: SubagentConversationEvent): SubagentRequestModel | undefined {
+  if (event.type !== 'request/header' || !Number.isSafeInteger(event.seq) || event.seq < 0) return;
+  const config = record(record(event.data).config);
+  if (!displayString(config.provider) || !displayString(config.model) ||
+      config.reasoningEffort !== undefined && !displayString(config.reasoningEffort)) return;
+  return { seq: event.seq, provider: config.provider, model: config.model,
+    ...(typeof config.reasoningEffort === 'string' ? { reasoningEffort: config.reasoningEffort } : {}) };
+}
 
 export function subagentTurnEvent(event: SubagentConversationEvent) {
   if (event.type === 'turn/start') return { status: 'running' as const };

@@ -7,6 +7,7 @@ import {
   SubagentCatalogProvider,
   useConversationChangeMessages,
   usePreloadedSubagentConversation,
+  useObservedSubagentModels,
 } from './WorkspaceSubagents';
 import { readSubagentConversation } from '../acp/subagentConversation';
 import { AppEvents } from '../constants/events';
@@ -45,6 +46,43 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.useRealTimers());
+
+it('shares request model observations with menu consumers without extra reads and clears them on conversation change', async () => {
+  vi.mocked(readSubagentCatalog).mockResolvedValue({ ...root, children: [root.children[0]] });
+  vi.mocked(readSubagentConversation).mockResolvedValue({ sessionId: parent, childSessionId: 'review', throughSeq: 2, hasMore: false,
+    memberSource: { profileId: 'role', profileRevision: 1, profileName: 'Saved role', memberName: 'Reviewer', slotId: 'review', modelSource: 'caller' },
+    events: [{ seq: 1, type: 'request/header', data: { config: { provider: 'native-route', model: 'original-model' } } },
+      { seq: 2, type: 'turn/end', data: { reason: { kind: 'completed' } } }] });
+  function Models({ sessionId }: { sessionId: string }) {
+    const observations = useObservedSubagentModels(sessionId);
+    return <output data-testid="models">{JSON.stringify(observations)}</output>;
+  }
+  const tree = (id: string, show = false) => <SubagentCatalogProvider parentSessionId={id} active>
+    {show && <Models sessionId={id} />}
+  </SubagentCatalogProvider>;
+  const view = render(tree(parent), { wrapper: IntlTestWrapper }); await settle(); await settle();
+  const reads = vi.mocked(readSubagentConversation).mock.calls.length;
+  expect(reads).toBe(1);
+  view.rerender(tree(parent, true)); await settle();
+  expect(readSubagentConversation).toHaveBeenCalledTimes(reads);
+  expect(screen.getByTestId('models')).toHaveTextContent('original-model');
+  expect(screen.getByTestId('models')).toHaveTextContent('Saved role');
+  vi.mocked(readSubagentConversation).mockResolvedValue({ sessionId: parent, childSessionId: 'review', throughSeq: 2,
+    hasMore: false, events: [] });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  expect(screen.getByTestId('models')).toHaveTextContent('original-model');
+  expect(screen.getByTestId('models')).not.toHaveTextContent('Saved role');
+  vi.mocked(readSubagentConversation).mockResolvedValue({ sessionId: parent, childSessionId: 'review', throughSeq: 2,
+    hasMore: false, events: [], memberSource: { profileId: 'role', profileRevision: 1, profileName: 'Recovered original source',
+      memberName: 'Reviewer', slotId: 'review', modelSource: 'caller' } });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  expect(screen.getByTestId('models')).toHaveTextContent('Recovered original source');
+  vi.mocked(readSubagentCatalog).mockResolvedValue({ ...root, sessionId: 'other', children: [] });
+  view.rerender(tree('other', true));
+  expect(screen.getByTestId('models')).not.toHaveTextContent('original-model');
+  await settle();
+  expect(screen.getByTestId('models')).toHaveTextContent('[]');
+});
 
 it('switches readonly cache ownership without remounting the main chat subtree', async () => {
   vi.mocked(readSubagentCatalog).mockResolvedValue({ ...root, children: [] });

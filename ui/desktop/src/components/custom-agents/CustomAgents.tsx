@@ -11,6 +11,7 @@ import { agentRequest as request, type AgentProfile as Profile, type AgentPreset
 import { AgentAvatar, readAvatar } from './AgentAvatar';
 import { AgentConfigurationFields, AgentChoices as Choices, mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentTeams } from './AgentTeams';
+import { AgentDrafts } from './AgentDrafts';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 
 interface Choice { name: string; description?: string; title?: string; roleOnly?: boolean }
@@ -46,7 +47,8 @@ export function CustomAgents() {
   const avatarInput = useRef<HTMLInputElement>(null);
   const editorForm = useRef<globalThis.HTMLFormElement>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [tab, setTab] = useState<'agents' | 'teams'>('agents');
+  const [tab, setTab] = useState<'agents' | 'teams' | 'drafts'>('agents');
+  const [teamRefresh, setTeamRefresh] = useState(0);
   const [avatars, setAvatars] = useState<string[]>([]);
   const [showAllAvatars, setShowAllAvatars] = useState(false);
   const [catalog, setCatalog] = useState<Catalog>();
@@ -120,16 +122,17 @@ export function CustomAgents() {
         <WorkspacePageTitle icon={Bot} description="单独使用一个智能体，或组合成团队；成员按任务需要参与。">智能体与团队</WorkspacePageTitle>
         <div className="flex flex-wrap gap-2"><button className={buttonClass} onClick={() => navigate(returnPath)}><ArrowLeft size={16} />{sessionId ? '返回对话' : '返回新对话'}</button>{tab === 'agents' && !draft && <button className={buttonClass} disabled={!catalog || busy} onClick={() => { setDraft(blank()); setNotice(''); setError(''); }}><Plus size={16} />新建智能体</button>}</div>
       </header>
-      {!draft && <div className="flex gap-1 border-b border-border-primary" aria-label="配置类别">{(['agents', 'teams'] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} className={'px-4 py-2.5 text-sm ' + (tab === value ? 'border-b-2 border-text-primary font-medium' : 'text-text-secondary hover:text-text-primary')} onClick={() => setTab(value)}>{value === 'agents' ? '智能体' : '团队'}</button>)}</div>}
+      {!draft && <div className="flex gap-1 border-b border-border-primary" aria-label="配置类别">{(['agents', 'teams', 'drafts'] as const).map(value => <button key={value} type="button" aria-pressed={tab === value} className={'px-4 py-2.5 text-sm ' + (tab === value ? 'border-b-2 border-text-primary font-medium' : 'text-text-secondary hover:text-text-primary')} onClick={() => setTab(value)}>{value === 'agents' ? '智能体' : value === 'teams' ? '团队' : '待确认草稿'}</button>)}</div>}
       {error && <div role="alert" className="rounded-xl border border-red-400/40 p-4 text-sm">{error} <button className="ml-3 underline" onClick={() => void load()} disabled={busy}>重新加载</button></div>}
       {notice && <p role="status" className="flex items-center gap-2 text-sm"><Check size={16} />{notice}</p>}
       {busy && <p role="status" className="flex items-center gap-2 text-sm text-text-secondary"><Loader2 size={16} className="animate-spin" />正在处理…</p>}
       {legacy && <p className="text-sm text-text-secondary">这是旧工作区角色，请返回对话并在智能体菜单中转换后再应用；原有能力限制会保留。</p>}
-      {catalog && <div hidden={tab !== 'teams'}><AgentTeams key={sessionId ?? 'new-chat'} active={tab === 'teams'} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} sessionId={sessionId}
+      {catalog && <div hidden={tab !== 'drafts'}><AgentDrafts active={tab === 'drafts'} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} onRefresh={load} onSaved={() => { setTeamRefresh(value => value + 1); void load(); }} /></div>}
+      {catalog && <div hidden={tab !== 'teams'}><AgentTeams key={sessionId ?? 'new-chat'} active={tab === 'teams'} reloadToken={teamRefresh} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} sessionId={sessionId}
         target={target?.sessionId === sessionId ? target.selection : undefined} onReturn={() => navigate(returnPath)}
         onSingleUse={() => navigate(withWorkspaceMode('/', getWorkspaceModeFromPath(location.pathname)))}
         onCopyRole={profile => { setDraft({ ...profile, id: undefined, revision: undefined }); setTab('agents'); setNotice('这是本队配置的独立副本，保存不会修改原角色或团队。'); }} /></div>}
-      {tab === 'teams' ? null : draft && catalog ? <form ref={editorForm} onSubmit={e => { e.preventDefault(); void saveDraft(true); }} className="space-y-6 rounded-2xl border border-border-primary p-5 md:p-7">
+      {tab !== 'agents' ? null : draft && catalog ? <form ref={editorForm} onSubmit={e => { e.preventDefault(); void saveDraft(true); }} className="space-y-6 rounded-2xl border border-border-primary p-5 md:p-7">
         <fieldset disabled={busy} className="space-y-6">
           <div className="flex items-center justify-between"><h2 className="text-lg font-medium">{draft.id ? '编辑智能体' : '创建智能体'}</h2><button type="button" className={buttonClass} onClick={() => setDraft(undefined)}>取消</button></div>
           <div><p className="mb-2 text-sm font-medium">头像</p><div id="custom-agent-avatars" className="flex flex-wrap gap-2" role="group" aria-label="头像">

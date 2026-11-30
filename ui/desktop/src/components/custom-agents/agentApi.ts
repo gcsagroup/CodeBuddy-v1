@@ -21,6 +21,10 @@ export interface TeamSlotDraft {
   copyFrom?: { teamId: string; revision: number; slotId: string };
 }
 export interface AgentTeamDraft extends Omit<AgentTeam, 'main' | 'members'> { main: TeamSlotDraft; members: TeamSlotDraft[] }
+export interface AgentConfigurationDraft {
+  id: string; revision: number; status: 'pending' | 'applied' | 'discarded'; createdAt: string;
+  profiles: AgentProfile[]; teams: AgentTeamDraft[];
+}
 export type AgentConfiguration = {
   key: string; sourceKey: string; mainOverride?: AgentInference; mainRequest?: AgentInference;
 } & ({ kind: 'agent'; profile: AgentProfile | null } | { kind: 'team'; team: AgentTeam } | {

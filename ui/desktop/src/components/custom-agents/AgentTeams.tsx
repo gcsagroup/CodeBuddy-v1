@@ -34,13 +34,15 @@ function slotPreview(source: AgentProfile, slot: TeamSlotDraft): AgentProfile {
     ...(slot.overrides.capabilityModes ? { capabilityModes: { ...source.capabilityModes, ...slot.overrides.capabilityModes } } : {}) };
 }
 
-export function AgentTeams({ active, catalog, profiles, avatars, sessionId, target, onReturn, onSingleUse, onCopyRole }: {
+export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars, sessionId, target, onReturn, onSingleUse, onCopyRole }: {
   active: boolean;
+  reloadToken?: number;
   avatars: string[];
   catalog: AgentCatalog; profiles: AgentProfile[]; sessionId: string | null; target?: AgentSelection;
   onReturn: () => void; onSingleUse: () => void; onCopyRole: (profile: AgentProfile) => void;
 }) {
   const generation = useRef(0), inFlight = useRef(false), form = useRef<globalThis.HTMLFormElement>(null);
+  const loadedToken = useRef(reloadToken);
   const avatarInput = useRef<HTMLInputElement>(null);
   const draftScope = sessionId ?? 'new-chat';
   const operation = useRef<SaveOperation | undefined>(saveOperations.get(draftScope));
@@ -64,7 +66,7 @@ export function AgentTeams({ active, catalog, profiles, avatars, sessionId, targ
     } catch (cause) { if (current === generation.current) setError(cause instanceof Error ? cause.message : '团队加载失败，请重试。'); }
     finally { if (current === generation.current) setBusy(false); }
   }, []);
-  useEffect(() => { if (active && !loaded) void load(); }, [active, loaded, load]);
+  useEffect(() => { if (active && (!loaded || loadedToken.current !== reloadToken)) { loadedToken.current = reloadToken; void load(); } }, [active, loaded, load, reloadToken]);
   useEffect(() => () => { generation.current++; }, []);
   async function run(action: (current: number) => Promise<void>) {
     if (inFlight.current) return;

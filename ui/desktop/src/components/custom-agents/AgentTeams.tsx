@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type SetStateAction } from 'react';
-import { ArrowLeft, Check, ImagePlus, Loader2, Plus, Trash2, Users } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type SetStateAction } from 'react';
+import { ArrowLeft, Check, ChevronDown, ImagePlus, Loader2, Plus, Search, Trash2, Users } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { AgentAvatar, readAvatar } from './AgentAvatar';
 import { AgentConfigurationFields, AgentStringList, agentFieldClass } from './AgentConfigurationFields';
@@ -7,6 +7,8 @@ import { teamRequest, type AgentCatalog, type AgentProfile, type AgentSelection,
 import { setNextChatAgent } from '../../utils/nextChatAgent';
 import { AppEvents } from '../../constants/events';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
+import { AgentTeamCard } from './AgentTeamCard';
+import { AgentTeamDetails } from './AgentTeamDetails';
 
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
 type Editor = { draft: AgentTeamDraft; sources: Record<string, AgentProfile> };
@@ -57,6 +59,17 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
   };
   const [query, setQuery] = useState(''), [busy, setBusy] = useState(false), [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(''), [notice, setNotice] = useState(''), [deleteId, setDeleteId] = useState<string>();
+  const [view, setView] = useState<{ id: string }>();
+  const viewRef = useRef(view);
+  const activeRef = useRef(active);
+  useLayoutEffect(() => { viewRef.current = active ? view : undefined; activeRef.current = active; }, [active, view]);
+  const [newSlotId, setNewSlotId] = useState<string>();
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'mine' | 'preset'>('all');
+  const viewButtons = useRef(new Map<string, HTMLButtonElement>());
+  const editorHeading = useRef<globalThis.HTMLHeadingElement>(null), searchInput = useRef<HTMLInputElement>(null);
+  const editorOrigin = useRef<string | undefined>(undefined);
+  const editorId = editor?.draft.id;
+  useEffect(() => { if (editorId) editorHeading.current?.focus(); }, [editorId]);
   const load = useCallback(async () => {
     const current = ++generation.current;
     setBusy(true); setError('');
@@ -78,6 +91,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
   }
   async function apply(team: AgentTeam, current: number, slotId?: string) {
     if (current !== generation.current) return;
+    const originView = viewRef.current, originEditor = editorRef.current;
     if (slotId) {
       setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId });
       onSingleUse(); return;
@@ -87,7 +101,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
       const result = await teamRequest<{ selection: AgentSelection }>('select', { sessionId, id: team.id, revision: team.revision, expectedRevision: target.revision });
       notifyAgentSelectionReceipt(sessionId, target, result.selection);
     } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, ...(slotId ? { slotId } : {}) });
-    if (current === generation.current) onReturn();
+    if (current === generation.current && activeRef.current && viewRef.current === originView && editorRef.current === originEditor) onReturn();
   }
   async function save(alsoApply: boolean) {
     if (!editor) return;
@@ -135,10 +149,14 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
     const source = editor?.sources[slot.id];
     if (!source) return <p role="alert">角色来源缺失，请重新选择角色。</p>;
     const latest = profiles.find(profile => profile.id === slot.role.id), effective = slotPreview(source, slot);
-    return <section key={slot.id} className="space-y-3 border-t border-border-primary py-4" aria-label={main ? '主智能体位置' : `成员位置 ${effective.name}`}>
-      <div className="flex items-center justify-between gap-3"><h3 className="flex min-w-0 items-center gap-2 text-sm font-medium"><AgentAvatar avatar={effective.avatar} className="size-6 shrink-0" /><span className="truncate">{main ? '主智能体' : effective.name}</span></h3>
-        {!main && <button type="button" className={buttonClass} aria-label={`移除成员 ${effective.name}`} onClick={() => updateMetadata({ members: editor!.draft.members.filter(member => member.id !== slot.id) })}><Trash2 size={14} />移除</button>}
-      </div>
+    return <details key={slot.id} open={main || slot.id === newSlotId} className="codepro-disclosure group/position rounded-xl border border-border-primary" aria-label={main ? '主智能体位置' : `成员位置 ${effective.name}`}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary [&::-webkit-details-marker]:hidden">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary"><AgentAvatar avatar={effective.avatar} className="size-5" /></span>
+        <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-2 text-sm font-medium">{effective.name}{main && <span className="rounded bg-background-secondary px-1.5 py-0.5 text-xs font-normal">主智能体</span>}</span><span className="mt-1 block text-xs text-text-primary/80">{Object.keys(slot.overrides).length ? '已自定义' : '使用角色设置'}</span></span>
+        <ChevronDown className="size-4 shrink-0 text-text-primary/80 transition-transform duration-150 group-open/position:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+      </summary>
+      <div className="space-y-4 border-t border-border-primary px-4 py-4 sm:px-5">
+      {!main && <div className="flex justify-end"><button type="button" className={buttonVariants({ variant: 'ghost', size: 'sm' })} aria-label={`移除成员 ${effective.name}`} onClick={() => updateMetadata({ members: editor!.draft.members.filter(member => member.id !== slot.id) })}><Trash2 size={14} />移除成员</button></div>}
       <label className="block space-y-2 text-sm">{main ? '主智能体角色' : '成员角色'}<select className={agentFieldClass} value={slot.role.id} onChange={e => {
         const next = profiles.find(profile => profile.id === e.target.value);
         if (next) updateSlot(slot.id, { role: roleReference(next), overrides: {}, copyFrom: undefined }, next);
@@ -146,7 +164,8 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
         {!latest && <option value={slot.role.id}>{source.name}（已删除，需替换）</option>}
         {profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
       </select></label>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary"><span>已采用角色版本 {slot.role.revision}</span>{latest && latest.revision !== slot.role.revision && <button type="button" className="underline underline-offset-2" onClick={() => updateSlot(slot.id, { role: roleReference(latest), copyFrom: undefined }, latest)}>采用最新版本 {latest.revision}</button>}</div>
+      <div className="flex flex-wrap items-center gap-3 text-xs text-text-primary/80"><span>已采用角色版本 {slot.role.revision}</span>{latest && latest.revision !== slot.role.revision && <button type="button" className="underline underline-offset-2" onClick={() => updateSlot(slot.id, { role: roleReference(latest), copyFrom: undefined }, latest)}>采用最新版本 {latest.revision}</button>}</div>
+      <p className="text-xs leading-5 text-text-primary/80">更换角色会清除这个位置的本队设置；采用同一角色的新版本会保留本队设置。</p>
       <label className="block space-y-2 text-sm">本队分工<textarea className={agentFieldClass} maxLength={4000} rows={2} value={slot.duty} onChange={e => updateSlot(slot.id, { duty: e.target.value })} placeholder="说明这个位置负责什么，不会改变公共角色。" /></label>
       <details><summary className="cursor-pointer text-sm">本队设置{Object.keys(slot.overrides).length ? ' · 有覆盖' : ' · 使用角色设置'}</summary>
         <div className="mt-3 space-y-4 pl-3">
@@ -177,41 +196,54 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
           }}>{key === 'model' ? '恢复角色模型' : '恢复角色思考'}</button>)}</div>}
         </div>
       </details>
-    </section>;
+      </div>
+    </details>;
   }
   const matching = (values: AgentTeam[]) => values.filter(team => !query.trim() || `${team.name} ${team.description} ${team.tags.join(' ')}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
-  function renderTeams(values: AgentTeam[], preset: boolean) {
-    return <div className="divide-y divide-border-primary rounded-xl border border-border-primary">{values.map(team => <article key={team.id} className="space-y-3 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary"><AgentAvatar avatar={team.avatar} /></span><div className="min-w-0"><h3 className="break-words text-sm font-semibold">{team.name}</h3><p className="mt-1 line-clamp-2 text-sm text-text-secondary">{team.description}</p></div></div>
-        <button type="button" className={buttonClass} disabled={!canApply} aria-label={`使用团队 ${team.name}`} onClick={() => void run(current => apply(team, current))}>使用团队</button>
-      </div>
-      <p className="text-xs text-text-secondary">主智能体：{team.main.overrides.name ?? team.main.profile.name} · {team.members.length} 位可用成员 · 按需参与</p>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs"><button type="button" disabled={busy} onClick={() => { setEditor(teamEditor(team, preset)); setError(''); setNotice(''); }}>{preset ? '复制并自定义' : '编辑团队'}</button>
-        {!preset && <><button type="button" disabled={busy} onClick={() => setEditor(teamEditor(team, true))}>复制团队</button><button type="button" disabled={busy} aria-label={`删除团队 ${team.name}`} onClick={() => setDeleteId(team.id)}>删除</button></>}
-      </div>
-      <details><summary className="cursor-pointer text-xs text-text-secondary">查看成员与分工</summary><div className="mt-2 max-h-64 divide-y divide-border-primary overflow-y-auto">{[team.main, ...team.members].map(slot => <div key={slot.id} className="flex flex-wrap items-center gap-2 py-2 text-xs">
-        <AgentAvatar avatar={slot.overrides.avatar ?? slot.profile.avatar} className="size-5 shrink-0" /><span className="min-w-0 flex-1 break-words">{slot.overrides.name ?? slot.profile.name}{slot.id === team.main.id ? '（主智能体）' : ''}<span className="mt-1 block text-text-secondary">{slot.duty}</span></span>
-        <button type="button" disabled={!canApply} onClick={() => void run(current => apply(team, current, slot.id))}>单独使用</button><button type="button" disabled={busy} onClick={() => void run(async current => {
-          const result = await teamRequest<{ profile: AgentProfile }>('position', { id: team.id, revision: team.revision, slotId: slot.id });
-          if (current === generation.current) onCopyRole(result.profile);
-        })}>另存智能体</button>
-      </div>)}</div></details>
-      {deleteId === team.id && <div className="space-y-2 text-sm"><p>删除团队？角色和已有对话保留，新任务将不能再调用此团队。</p><div className="flex gap-4"><button type="button" disabled={busy} onClick={() => void run(async current => {
+  const viewed = [...teams, ...presets].find(team => team.id === view?.id);
+  const visibleTeams = matching([...(sourceFilter === 'preset' ? [] : teams), ...(sourceFilter === 'mine' ? [] : presets)]);
+  function startEditor(team: AgentTeam, copy: boolean) {
+    editorOrigin.current = team.id;
+    setEditor(teamEditor(team, copy)); setError(''); setNotice('');
+  }
+  function returnToList(id?: string) {
+    setEditor(undefined); setView(undefined);
+    requestAnimationFrame(() => (id && viewButtons.current.get(id) || searchInput.current)?.focus());
+  }
+  function copyRole(team: AgentTeam, slotId: string) {
+    const owner = viewRef.current;
+    if (!owner || owner.id !== team.id) return;
+    void run(async current => {
+      const result = await teamRequest<{ profile: AgentProfile }>('position', { id: team.id, revision: team.revision, slotId });
+      if (current === generation.current && viewRef.current === owner && !editorRef.current) onCopyRole(result.profile);
+    });
+  }
+  function renderTeams(values: AgentTeam[]) {
+    return <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{values.map(team => {
+      const preset = presets.some(item => item.id === team.id);
+      return <AgentTeamCard key={team.id} team={team} preset={preset} busy={busy} canApply={canApply}
+      onUse={() => void run(current => apply(team, current))} onView={() => setView({ id: team.id })}
+      viewRef={button => { if (button) viewButtons.current.set(team.id, button); else viewButtons.current.delete(team.id); }}
+      onEdit={() => startEditor(team, preset)}
+      onCopy={() => startEditor(team, true)} onDelete={() => setDeleteId(team.id)}
+      confirmation={deleteId === team.id && <div className="mt-3 space-y-3 border-t border-border-primary pt-3 text-sm"><p>删除团队？角色和已有对话保留，新任务将不能再调用此团队。</p><div className="flex flex-wrap gap-2"><button type="button" className={buttonClass} disabled={busy} onClick={() => void run(async current => {
         await teamRequest('delete', { id: team.id, expectedRevision: team.revision });
         window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
         if (current === generation.current) { setTeams(items => items.filter(item => item.id !== team.id)); setDeleteId(undefined); }
-      })}>确认删除</button><button type="button" onClick={() => setDeleteId(undefined)}>取消删除</button></div></div>}
-    </article>)}</div>;
+      })}>确认删除</button><button type="button" className={buttonClass} onClick={() => setDeleteId(undefined)}>取消删除</button></div></div>}
+    />; })}</div>;
   }
   return <section className="space-y-4" aria-label="智能体团队">
     {error && <p role="alert" className="text-sm text-text-danger">{error} <button type="button" disabled={busy} className="underline" onClick={() => void load()}>重新加载</button></p>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {operation.current && !operation.current.confirmed && !busy && <p role="status" className="text-sm">保存尚未确认，草稿已保留。<button type="button" className="ml-2 underline" onClick={() => void save(false)}>重试同一保存</button></p>}
     {busy && <p role="status" className="flex items-center gap-2 text-sm text-text-secondary"><Loader2 size={15} className="animate-spin" />正在处理…</p>}
-    {editor ? <form ref={form} className="space-y-5" onSubmit={event => { event.preventDefault(); void save(true); }}>
+    {editor ? <form ref={form} className="space-y-5" onInvalidCapture={event => {
+      let parent = event.target instanceof HTMLElement ? event.target.parentElement : null;
+      while (parent && parent !== form.current) { if (parent instanceof globalThis.HTMLDetailsElement) parent.open = true; parent = parent.parentElement; }
+    }} onSubmit={event => { event.preventDefault(); void save(true); }}>
       <fieldset disabled={busy || Boolean(operation.current && !operation.current.confirmed)} className="space-y-5">
-        <div className="flex items-center justify-between"><h2 className="text-base font-medium">{editor.draft.revision ? '编辑团队' : '创建团队'}</h2><button type="button" className={buttonClass} onClick={() => setEditor(undefined)}><ArrowLeft size={14} />返回团队列表</button></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 ref={editorHeading} tabIndex={-1} className="text-lg font-semibold outline-none">{editor.draft.revision ? '编辑团队' : '创建团队'}</h2><p className="mt-1 text-sm text-text-primary/80">选择角色、明确分工，再按需要调整每个位置的设置。</p></div><button type="button" className={buttonClass} onClick={() => returnToList(editorOrigin.current)}><ArrowLeft size={14} />取消编辑</button></div>
         <label className="block space-y-2 text-sm">团队名称<input required maxLength={80} className={agentFieldClass} value={editor.draft.name} onChange={e => updateMetadata({ name: e.target.value })} /></label>
         <div className="flex flex-wrap items-center gap-3"><AgentAvatar avatar={editor.draft.avatar} className="size-10 shrink-0" /><details><summary className="cursor-pointer text-sm">更换团队头像</summary><div className="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto" aria-label="团队头像">{avatars.map(avatar => <button key={avatar} type="button" aria-label={`团队头像 ${avatar.startsWith('data:') ? '自定义图片' : avatar}`} aria-pressed={editor.draft.avatar === avatar} className="flex size-10 items-center justify-center rounded-lg border border-border-primary hover:bg-background-secondary" onClick={() => updateMetadata({ avatar })}><AgentAvatar avatar={avatar} /></button>)}</div></details><button type="button" className={buttonClass} onClick={() => avatarInput.current?.click()}><ImagePlus size={15} />上传头像</button>
           <input ref={avatarInput} type="file" className="hidden" aria-label="团队头像图片文件" accept="image/png,image/jpeg,image/webp" onChange={event => {
@@ -226,19 +258,26 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
         <div className="flex items-center justify-between"><h2 className="text-base font-medium">团队成员（{editor.draft.members.length}）</h2><button type="button" disabled={!profiles.length || editor.draft.members.length >= 32} className={buttonClass} onClick={() => {
           const source = profiles[0], id = crypto.randomUUID();
           setEditor(value => value ? { draft: { ...value.draft, members: [...value.draft.members, { id, role: roleReference(source), duty: '', overrides: {} }] }, sources: { ...value.sources, [id]: source } } : value);
+          setNewSlotId(id);
         }}><Plus size={14} />添加成员</button></div>
         {editor.draft.members.map(slot => renderSlot(slot, false))}
         <p className="text-xs text-text-secondary">成员只在需要时启动，使用父对话允许的权限。修改公共角色不会自动替换团队已采用的版本。</p>
-        <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border-primary pt-4"><button type="button" className={buttonClass} onClick={() => { if (form.current?.reportValidity()) void save(false); }}>仅保存</button><button type="submit" disabled={!canApply} className={buttonClass}><Check size={15} />保存并应用</button></div>
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-border-primary bg-background-primary py-4"><span className="mr-auto text-xs leading-5 text-text-primary/80">仅保存不会切换当前对话。</span><button type="button" className={buttonClass} onClick={() => { if (form.current?.reportValidity()) void save(false); }}>仅保存</button><button type="submit" disabled={!canApply} className={buttonVariants({ size: 'sm' })}><Check size={15} />保存并应用</button></div>
       </fieldset>
-    </form> : <>
-      <div className="flex flex-wrap items-center justify-between gap-3"><label className="min-w-48 flex-1"><span className="sr-only">搜索团队</span><input type="search" placeholder="搜索团队" className={agentFieldClass} value={query} onChange={e => setQuery(e.target.value)} /></label><button type="button" className={buttonClass} disabled={!loaded || busy || !profiles.length} onClick={() => {
+    </form> : viewed ? <AgentTeamDetails team={viewed} preset={presets.some(team => team.id === viewed.id)} busy={busy} canApply={canApply}
+      onBack={() => returnToList(viewed.id)} onUse={() => void run(current => apply(viewed, current))}
+      onEdit={() => startEditor(viewed, presets.some(team => team.id === viewed.id))}
+      onSingleUse={slotId => void run(current => apply(viewed, current, slotId))} onCopyRole={slotId => copyRole(viewed, slotId)} /> : <>
+      <div className="flex flex-wrap items-center justify-between gap-3"><label className="relative min-w-48 flex-1"><span className="sr-only">搜索团队</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-primary/80" aria-hidden="true" /><input ref={searchInput} type="search" placeholder="搜索团队" className={`${agentFieldClass} pl-9`} value={query} onChange={e => setQuery(e.target.value)} /></label><button type="button" className={buttonVariants({ size: 'sm' })} disabled={!loaded || busy || !profiles.length} onClick={() => {
         const source = profiles[0];
+        editorOrigin.current = undefined;
         setEditor({ draft: { id: crypto.randomUUID(), revision: 0, name: '', avatar: source.avatar, description: '', instructions: '', tags: [], examples: [], main: { id: 'main', role: roleReference(source), duty: '', overrides: {} }, members: [] }, sources: { main: source } });
       }}><Plus size={15} />新建团队</button></div>
-      {matching(presets).length > 0 && <section className="space-y-3"><h2 className="text-base font-medium">默认团队</h2>{renderTeams(matching(presets), true)}</section>}
-      {matching(teams).length > 0 && <section className="space-y-3"><h2 className="text-base font-medium">我的团队</h2>{renderTeams(matching(teams), false)}</section>}
-      {loaded && !matching([...presets, ...teams]).length && <div className="py-12 text-center text-text-secondary"><Users size={28} className="mx-auto mb-3" /><p className="text-sm">{query ? '没有匹配的团队' : '选择已有智能体，组成你的第一个团队。'}</p></div>}
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="团队来源">{([
+        ['all', '全部团队', teams.length + presets.length], ['mine', '我的团队', teams.length], ['preset', '默认团队', presets.length],
+      ] as const).map(([value, label, count]) => <button key={value} type="button" aria-pressed={sourceFilter === value} className={`rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-text-primary ${sourceFilter === value ? 'bg-background-secondary font-medium' : 'text-text-primary/80 hover:bg-background-secondary/60'}`} onClick={() => setSourceFilter(value)}>{label}<span className="ml-1.5 text-xs tabular-nums text-text-primary/80">{count}</span></button>)}</div>
+      {visibleTeams.length > 0 && renderTeams(visibleTeams)}
+      {loaded && !visibleTeams.length && <div className="py-12 text-center text-text-primary/80"><Users size={28} className="mx-auto mb-3" /><p className="text-sm">{query ? '没有匹配的团队' : sourceFilter === 'mine' ? '还没有自定义团队，可新建团队或复制一个默认团队。' : '选择已有智能体，组成你的第一个团队。'}</p></div>}
     </>}
   </section>;
 }

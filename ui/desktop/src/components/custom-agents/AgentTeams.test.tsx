@@ -28,9 +28,28 @@ beforeEach(() => {
 });
 afterEach(() => setNextChatAgent(null));
 
+async function openEditor() {
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
+}
+
+it('keeps browsing read-only and restores focus to the same filtered team after editing', async () => {
+  mount();
+  const viewButton = await screen.findByRole('button', { name: /^查看团队 / });
+  fireEvent.change(screen.getByRole('searchbox', { name: '搜索团队' }), { target: { value: '测试' } });
+  fireEvent.click(viewButton);
+  expect(screen.getByRole('heading', { name: '测试团队' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
+  expect(screen.getByRole('heading', { name: '编辑团队' })).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: '取消编辑' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: /^查看团队 / })).toHaveFocus());
+  expect(screen.getByRole('searchbox', { name: '搜索团队' })).toHaveValue('测试');
+  expect(request.mock.calls.some(([method]) => /save-batch|\/select|\/position/.test(method))).toBe(false);
+});
+
 it('opens a team member in a new chat without changing the source conversation', async () => {
   const view = mount();
-  fireEvent.click(await screen.findByText('查看成员与分工'));
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getAllByRole('button', { name: '单独使用' })[1]);
   await waitFor(() => expect(view.props.onSingleUse).toHaveBeenCalledOnce());
   expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, slotId: 'review' });
@@ -38,12 +57,42 @@ it('opens a team member in a new chat without changing the source conversation',
   expect(view.props.onReturn).not.toHaveBeenCalled();
 });
 
+it('does not open a late member copy after leaving its team detail', async () => {
+  let finish!: (value: { profile: AgentProfile }) => void;
+  request.mockImplementation(async method => method.endsWith('/list') ? { teams: [team], presets: [] }
+    : new Promise(resolve => { finish = resolve; }));
+  const view = mount();
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getAllByRole('button', { name: '另存智能体' })[1]);
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  fireEvent.click(screen.getByRole('button', { name: '返回团队列表' }));
+  finish({ profile: role });
+  await waitFor(() => expect(screen.queryByText('正在处理…')).not.toBeInTheDocument());
+  expect(view.props.onCopyRole).not.toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: /^查看团队 / })).toBeVisible();
+});
+
+it('keeps a confirmed selection but does not redirect a different team view when its reply arrives', async () => {
+  let finish!: (value: { selection: { revision: number; profile: AgentProfile; legacy: boolean } }) => void;
+  request.mockImplementation(async method => method.endsWith('/list') ? { teams: [team], presets: [] }
+    : new Promise(resolve => { finish = resolve; }));
+  const view = mount();
+  fireEvent.click(await screen.findByRole('button', { name: /^使用团队 / }));
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  fireEvent.click(screen.getByRole('button', { name: /^查看团队 / }));
+  finish({ selection: { revision: 1, profile: role, legacy: false } });
+  await waitFor(() => expect(screen.queryByText('正在处理…')).not.toBeInTheDocument());
+  expect(view.props.onReturn).not.toHaveBeenCalled();
+  expect(request.mock.calls.filter(([method]) => method.endsWith('/select'))).toHaveLength(1);
+  expect(screen.getByRole('region', { name: '团队详情 测试团队' })).toBeVisible();
+});
+
 it('changes only the edited inference field and restores a capability category with its mode', async () => {
   const value: AgentTeam = { ...team, main: { ...team.main,
     profile: { ...role, inference: { model: { providerId: 'provider-a', modelId: 'model-a' }, thinkingEffort: 'high' } } } };
   request.mockImplementation(async method => method.endsWith('/list') ? { teams: [value], presets: [] } : { teams: [{ ...value, revision: 2 }] });
   mount(value);
-  fireEvent.click(await screen.findByRole('button', { name: '编辑团队' }));
+  await openEditor();
   fireEvent.click(screen.getAllByText(/本队设置/)[0]);
   fireEvent.click(screen.getAllByText(/模型与思考 ·/)[0]);
   await waitFor(() => expect(screen.getAllByRole('combobox', { name: '思考强度' })[0]).toHaveValue('high'));
@@ -70,7 +119,7 @@ it('retries an unknown save acknowledgement with the original payload even after
     return {};
   });
   const view = mount();
-  fireEvent.click(await screen.findByRole('button', { name: '编辑团队' }));
+  await openEditor();
   fireEvent.change(screen.getByRole('textbox', { name: '团队名称' }), { target: { value: '已修改' } });
   fireEvent.click(screen.getByRole('button', { name: '仅保存' }));
   expect(await screen.findByRole('button', { name: '重试同一保存' })).toBeEnabled();
@@ -90,7 +139,7 @@ it('retries applying a confirmed save without creating a second team revision', 
     return {};
   });
   const view = mount();
-  fireEvent.click(await screen.findByRole('button', { name: '编辑团队' }));
+  await openEditor();
   fireEvent.click(screen.getByRole('button', { name: '保存并应用' }));
   await screen.findByText('团队已保存，尚未应用。');
   fireEvent.click(screen.getByRole('button', { name: '保存并应用' }));
@@ -104,7 +153,7 @@ it('settles a successful save that arrives after navigation without resubmitting
   request.mockImplementation(async method => method.endsWith('/list') ? { teams: [team], presets: [] }
     : new Promise(resolve => { finish = resolve; }));
   const view = mount();
-  fireEvent.click(await screen.findByRole('button', { name: '编辑团队' }));
+  await openEditor();
   fireEvent.change(screen.getByRole('textbox', { name: '团队名称' }), { target: { value: '已确认的团队' } });
   fireEvent.click(screen.getByRole('button', { name: '仅保存' }));
   await waitFor(() => expect(finish).toBeTypeOf('function'));
@@ -122,7 +171,7 @@ it('restores only one capability category when different mode-only overrides coe
   const value = { ...team, main: { ...team.main, overrides: { capabilityModes: { skills: 'selected' as const, tools: 'selected' as const } } } };
   request.mockImplementation(async method => method.endsWith('/list') ? { teams: [value], presets: [] } : { teams: [{ ...value, revision: 2 }] });
   mount(value);
-  fireEvent.click(await screen.findByRole('button', { name: '编辑团队' }));
+  await openEditor();
   fireEvent.click(screen.getAllByText(/本队设置/)[0]);
   fireEvent.click(screen.getByRole('button', { name: '恢复技能' }));
   fireEvent.click(screen.getByRole('button', { name: '仅保存' }));

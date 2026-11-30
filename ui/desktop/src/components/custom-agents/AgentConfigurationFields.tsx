@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { RecipeModelSelector } from '../recipes/shared/RecipeModelSelector';
 import type { AgentProfile, AgentCatalog, AgentChoice, AgentEffort } from './agentApi';
 import { acpReadModelThinkingSettings } from '../../acp/providers';
+import { Brain, ChevronDown, Search, SlidersHorizontal } from 'lucide-react';
+import '../ui/disclosure.css';
 
-export const agentFieldClass = 'w-full rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-text-secondary';
+export const agentFieldClass = 'w-full min-w-0 rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-primary/70 focus:outline-none focus:ring-2 focus:ring-border-tertiary disabled:cursor-not-allowed disabled:opacity-50';
 
 export function AgentStringList({ value, onChange, label, maxLength = 20000 }: { value: string[]; onChange: (value: string[]) => void; label: string; maxLength?: number }) {
   const [text, setText] = useState(value.join('\n'));
@@ -28,15 +30,18 @@ export function mergeAgentProfileChange(profile: AgentProfile, change: Partial<A
 export function AgentChoices({ title, choices, selected, onChange }: {
   title: string; choices: AgentChoice[]; selected: string[]; onChange: (values: string[]) => void;
 }) {
+  const [query, setQuery] = useState('');
   const entries: AgentChoice[] = [...choices, ...selected.filter(name => !choices.some(c => c.name === name)).map(name => ({ name, description: '当前不可用；保留配置，不会自动替换' }))];
-  return <fieldset className="space-y-2 rounded-lg border border-border-primary p-3">
+  const visible = entries.filter(entry => `${entry.title ?? ''} ${entry.name} ${entry.description ?? ''}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  return <fieldset className="min-w-0 space-y-3 rounded-lg border border-border-primary p-3">
     <legend className="px-1 text-sm font-medium">{title}（{selected.length}）</legend>
-    <div className="flex gap-4 text-xs"><button type="button" onClick={() => onChange(choices.map(c => c.name))}>全选</button><button type="button" onClick={() => onChange([])}>清空</button></div>
-    <div className="max-h-48 space-y-1 overflow-y-auto">
+    <div className="flex flex-wrap items-center gap-3"><label className="relative min-w-36 flex-1"><span className="sr-only">搜索{title}</span><Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-text-primary/80" aria-hidden="true" /><input type="search" className={`${agentFieldClass} py-1.5 pl-8`} placeholder={`搜索${title}`} value={query} onChange={event => setQuery(event.target.value)} /></label><div className="flex shrink-0 gap-3 text-xs"><button type="button" className="rounded px-1 py-1 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary" onClick={() => onChange([...new Set([...selected, ...choices.map(c => c.name)])])}>全选</button><button type="button" className="rounded px-1 py-1 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary" onClick={() => onChange([])}>清空</button></div></div>
+    <div className="max-h-56 space-y-0.5 overflow-y-auto overscroll-contain">
       {!entries.length && <p className="text-sm text-text-secondary">暂无可用项，请先在工具箱中配置。</p>}
-      {entries.map(c => <label key={c.name} className="flex cursor-pointer items-start gap-2 rounded-md p-2 hover:bg-background-secondary">
-        <input type="checkbox" className="mt-1 shrink-0" checked={selected.includes(c.name)} onChange={e => onChange(e.target.checked ? [...selected, c.name] : selected.filter(n => n !== c.name))} />
-        <span className="min-w-0"><span className="block break-words text-sm">{c.title ?? c.name}</span>{!c.title && <span className="line-clamp-2 block text-xs text-text-secondary" title={c.description}>{c.description}</span>}</span>
+      {entries.length > 0 && !visible.length && <p className="px-2 py-4 text-sm text-text-primary/80">没有匹配项，已选内容仍保留。</p>}
+      {visible.map(c => <label key={c.name} className="flex cursor-pointer items-start gap-2.5 rounded-md p-2 hover:bg-background-secondary focus-within:bg-background-secondary">
+        <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-current" checked={selected.includes(c.name)} onChange={e => onChange(e.target.checked ? [...selected, c.name] : selected.filter(n => n !== c.name))} />
+        <span className="min-w-0"><span className="block break-words text-sm">{c.title ?? c.name}</span>{!c.title && <span className="line-clamp-2 block text-xs leading-5 text-text-primary/80" title={c.description}>{c.description}</span>}</span>
       </label>)}
     </div>
   </fieldset>;
@@ -60,10 +65,10 @@ export function AgentConfigurationFields({ profile, catalog, onChange, member = 
   const options: AgentEffort[] = provider && model ? thinking?.identity === modelIdentity ? thinking.options : [] : Object.keys(labels) as AgentEffort[];
   const selected = inference?.thinkingEffort;
   return <div className="space-y-4">
-    <details className="border-t border-border-primary pt-4">
-      <summary className="cursor-pointer text-sm font-medium">模型与思考{inference ? ' · 已单独配置' : ' · 沿用当前对话'}</summary>
-      <div className="mt-3 space-y-4">
-        {(!teamPosition || !inference) && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={inference !== undefined} onChange={e => onChange({ inference: e.target.checked ? { model: null, thinkingEffort: null } : undefined })} />单独配置模型与思考</label>}
+    <details className="codepro-disclosure group/config border-t border-border-primary pt-4">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-primary [&::-webkit-details-marker]:hidden"><Brain className="size-4 shrink-0 text-text-primary/80" aria-hidden="true" />模型与思考{inference ? ` · ${model || '沿用调用方'}` : ' · 沿用当前对话'}<ChevronDown className="ml-auto size-4 shrink-0 transition-transform duration-150 group-open/config:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></summary>
+      <div className="mt-4 space-y-4 rounded-lg bg-background-secondary/50 p-4">
+        {(!teamPosition || !inference) && <label className="flex items-center justify-between gap-3 text-sm"><span>单独配置模型与思考</span><input type="checkbox" className="size-4 shrink-0 accent-current" checked={inference !== undefined} onChange={e => onChange({ inference: e.target.checked ? { model: null, thinkingEffort: null } : undefined })} /></label>}
         {inference && <>
           <p className="text-xs text-text-secondary">留空时沿用调用方；固定模型需同时选择连接和模型。配置不会授予额外权限，实际使用时会检查模型能力。</p>
           <RecipeModelSelector selectedProvider={inference.model?.providerId} selectedModel={inference.model?.modelId}
@@ -78,14 +83,14 @@ export function AgentConfigurationFields({ profile, catalog, onChange, member = 
         </>}
       </div>
     </details>
-    <details className="border-t border-border-primary pt-4">
-      <summary className="cursor-pointer text-sm font-medium">技能与工具范围</summary>
-      <p className="mt-3 text-xs text-text-secondary">只能使用父对话已允许的能力。选择清单不会开启服务，也不会绕过审批；限定范围后，未勾选的项目不可用。</p>
-      <div className="mt-4 space-y-4">{(['skills', 'tools', 'mcpServers'] as const).map(key => {
+    <details className="codepro-disclosure group/config border-t border-border-primary pt-4">
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-text-primary [&::-webkit-details-marker]:hidden"><SlidersHorizontal className="size-4 shrink-0 text-text-primary/80" aria-hidden="true" />技能与工具范围<ChevronDown className="ml-auto size-4 shrink-0 transition-transform duration-150 group-open/config:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></summary>
+      <p className="mt-3 max-w-2xl text-xs leading-5 text-text-primary/80">默认沿用{member ? '父对话' : '当前对话'}的可用能力，也可缩小到所选范围。选择清单不会开启服务或改变审批。</p>
+      <div className="mt-4 divide-y divide-border-primary">{(['skills', 'tools', 'mcpServers'] as const).map(key => {
         const title = { skills: '技能', tools: '内置工具', mcpServers: 'MCP 服务' }[key];
         const mode = profile.capabilityModes?.[key] ?? (profile.capabilities === 'inherit' ? 'inherit' : 'selected');
-        return <div key={key} className="space-y-2">
-          <label className="flex flex-wrap items-center justify-between gap-2 text-sm">{title}范围<select aria-label={`${title}范围`} className="rounded-md border border-border-primary bg-background-primary px-2 py-1.5 text-sm" value={mode} onChange={e => onChange({ capabilityModes: { [key]: e.target.value as 'inherit' | 'selected' } })}><option value="inherit">沿用父对话</option><option value="selected">仅限所选</option></select></label>
+        return <div key={key} className="space-y-3 py-4 first:pt-0">
+          <label className="flex flex-wrap items-center justify-between gap-3 text-sm"><span className="font-medium">{title}范围</span><select aria-label={`${title}范围`} className="h-9 min-w-40 max-w-full rounded-lg border border-border-primary bg-background-primary px-3 text-sm focus:outline-none focus:ring-2 focus:ring-border-tertiary" value={mode} onChange={e => onChange({ capabilityModes: { [key]: e.target.value as 'inherit' | 'selected' } })}><option value="inherit">沿用{member ? '父对话' : '当前对话'}</option><option value="selected">仅限所选</option></select></label>
           {mode === 'selected' && <AgentChoices title={title} choices={catalog[key]} selected={profile[key]} onChange={values => onChange({ [key]: values })} />}
         </div>;
       })}</div>

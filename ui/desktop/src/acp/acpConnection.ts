@@ -289,6 +289,7 @@ function initializeAcpClient(client: GooseClient): Promise<InitializeResponse> {
       clientCapabilities: {
         elicitation: { form: {} },
         _meta: {
+          'codebuddy/orderedNotificationBatch': 1,
           goose: {
             mcpHostCapabilities: DEFAULT_GOOSE_MCP_HOST_CAPABILITIES,
             customNotifications: true,

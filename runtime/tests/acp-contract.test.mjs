@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import test from "node:test";
 import { createCompatServer } from "../server.mjs";
 import { Compat } from "../compat.mjs";
+import { openStore } from '../store.mjs';
 import { permissionDriver } from './fixtures/permission-driver.mjs';
 import { workspaceIdentity } from "../workspaces.mjs";
 import { build } from "../../ui/node_modules/esbuild/lib/main.js";
@@ -55,8 +56,11 @@ async function connect(baseUrl) {
   let sequence = 0;
   const pending = new Map();
   const notifications = [];
+  const frames = [];
   ws.addEventListener("message", (event) => {
-    const message = JSON.parse(String(event.data));
+    const frame = JSON.parse(String(event.data));
+    frames.push(frame);
+    for (const message of Array.isArray(frame) ? frame : [frame]) {
     if (Object.hasOwn(message, "id") && pending.has(message.id)) {
       const task = pending.get(message.id);
       pending.delete(message.id);
@@ -67,6 +71,7 @@ async function connect(baseUrl) {
         );
       else task.resolve(message.result);
     } else if (message.method) notifications.push(message);
+    }
   });
   ws.addEventListener("close", () => {
     for (const task of pending.values()) {
@@ -77,6 +82,7 @@ async function connect(baseUrl) {
   });
   return {
     notifications,
+    frames,
     request(method, params = {}) {
       const id = ++sequence;
       return new Promise((resolve, reject) => {
@@ -1232,11 +1238,12 @@ test("legacy saved transcripts replay in stored order without rewriting ids or t
   ];
   const state = {
     providers: [],
-    sessions: [{ id: sessionId, cwd: process.cwd(), updates: legacyUpdates }],
+    sessions: [{ id: sessionId, cwd: process.cwd(), projectFoldersSnapshot: null, updates: legacyUpdates }],
   };
   const before = JSON.stringify(state);
   const store = {
     read: () => structuredClone(state),
+    readSession: id => structuredClone(state.sessions.find(session => session.id === id)),
     update: () => {
       throw new Error("Replay must not mutate persisted history");
     },
@@ -1379,6 +1386,7 @@ test("legacy cross-turn assistant collisions replay as separate messages with st
       {
         id: sessionId,
         cwd: process.cwd(),
+        projectFoldersSnapshot: null,
         updates,
         usageUpdates: [10, 20].map((inputTokens) => ({
           sessionUpdate: "message_usage",
@@ -1392,6 +1400,7 @@ test("legacy cross-turn assistant collisions replay as separate messages with st
   const compat = new Compat(
     {
       read: () => structuredClone(state),
+      readSession: id => structuredClone(state.sessions.find(session => session.id === id)),
       update: () => {
         throw new Error("Replay must not mutate persisted history");
       },
@@ -1474,4 +1483,48 @@ test('canonical capacity resolves the selected model while inventory listing sta
   await client.request(ext('providers/config/save'),{providerId,fields:[{key:'contextWindow:contract-model',value:'65536'}]});
   assert.equal((await client.request(ext('providers/canonical-model-info'),{provider:providerId,model:'contract-model'})).modelInfo.contextLimit,65536);
   await assert.rejects(client.request(ext('providers/canonical-model-info'),{provider:providerId,model:'other-model'}),/Unknown model/);
+});
+
+test('negotiated ordered replay batches preserve legacy content and bounds before load response', async t => {
+  const dataDir = await mkdtemp(path.join(os.tmpdir(), 'codebuddy-replay-batch-'));
+  const store = await openStore(dataDir);
+  const history = Array.from({ length: 180 }, (_, i) => [
+    { sessionUpdate: 'tool_call', toolCallId: `tool-${i}`, title: 'read', status: 'in_progress' },
+    { sessionUpdate: 'tool_call_update', toolCallId: `tool-${i}`, status: 'completed',
+      content: [{ type: 'content', content: { type: 'text', text: i === 40 ? '完整结果'.repeat(100000) : `结果${i}`.repeat(i >= 100 ? 10000 : 1000) } }] },
+  ]).flat();
+  const now = new Date().toISOString();
+  await store.insertSession(() => ({ id: 'restore', type: 'user', title: 'Replay', cwd: dataDir,
+    createdAt: now, updatedAt: now, updates: history, usageUpdates: [], messageCount: history.length }));
+  const server = await createCompatServer({ dataDir, secret, driver: controlledDriver() });
+  const url = await server.listen(0, '127.0.0.1');
+  const clients = [];
+  t.after(async () => { clients.forEach(c => c.close()); await server.close(); await rm(dataDir, { recursive: true, force: true }); });
+  const projections = [];
+  for (const version of [undefined, 1, 2]) {
+    const client = await connect(url); clients.push(client);
+    await client.request('initialize', { protocolVersion: 1, clientCapabilities: { _meta: {
+      'codebuddy/orderedNotificationBatch': version, goose: { customNotifications: true },
+    } } });
+    client.frames.length = 0;
+    await client.request('session/load', { sessionId: 'restore', cwd: dataDir, mcpServers: [] });
+    const batches = client.frames.filter(Array.isArray);
+    assert.equal(batches.length > 0, version === 1);
+    if (version === 1) {
+      assert.ok(batches.some(batch => batch.length === 128), 'exercise the count limit');
+      assert.ok(batches.some(batch => batch.length < 128 && Buffer.byteLength(JSON.stringify(batch)) > 900000), 'exercise the byte limit');
+    }
+    for (const batch of batches) {
+      assert.ok(batch.length <= 128);
+      assert.ok(Buffer.byteLength(JSON.stringify(batch)) <= 1024 * 1024);
+      assert.ok(batch.every(message => !Object.hasOwn(message, 'id')));
+    }
+    assert.ok(client.frames.some(frame => !Array.isArray(frame) && Buffer.byteLength(JSON.stringify(frame)) > 1024 * 1024));
+    assert.ok(Object.hasOwn(client.frames.at(-1), 'result'), 'load completion follows all replay notifications');
+    const restored = updates(client, 'restore');
+    assert.deepEqual(restored.filter(u => u.sessionUpdate.startsWith('tool_call')), history);
+    projections.push(restored);
+  }
+  assert.deepEqual(projections[1], projections[0]);
+  assert.deepEqual(projections[2], projections[0]);
 });

@@ -1,4 +1,12 @@
 <!-- 2026-11-16 已批准：对话 sidebarPlacement 由 Compat 唯一写入，导航只消费；归属与 cwd 分离。目录切换沿用原有 Harness owner 和运行中拒绝规则。详见 docs/conversation-drag-drop.zh-CN.md。 -->
+## 2026-11-30 已批准：兼容的有序历史通知批次
+
+Compat 继续唯一投影正常会话恢复历史与完成边界；WebSocket 传输仅在客户端初始化声明 `codebuddy/orderedNotificationBatch: 1` 后，将同步回放区段的通知按原顺序组包。每批最多 128 条、1 MiB UTF-8；超大单条保持完整独立帧。请求、响应前先排空批次，桌面传输层拆包后交给同一 ACP SDK，不新增历史 writer、执行入口或持久化格式。未声明或未知版本继续逐帧发送；断连仍走原恢复错误路径，不把部分历史标记完成。详见 [协议说明](../../docs/ordered-history-batches.zh-CN.md)。
+
+繁體：只協商傳輸組包，Compat 仍持有歷史與完成邊界，舊版逐幀回退，不改資料或執行所有權。
+
+English: Negotiation changes transport framing only. Compat retains history projection and completion ownership; legacy peers use individual frames, with no persistence or execution changes.
+
 ## 2026-11-29 已批准：已有会话草稿持久化
 
 桌面主进程 `DraftStore` 继续唯一写入本机草稿，新增按会话 ID 哈希隔离的 `sessions` 目录；新任务窗口槽保持原路径，不迁移或修改聊天历史。会话输入框先恢复再编辑，失败阻止空值覆盖并允许重试。发送接收回执沿用现有 submission lifecycle；只有成功接收且草稿版本未改变才清除，失败或用户已输入新内容则保留。草稿不是已发送消息，不自动提交或恢复执行；旧版本忽略新增目录，回滚不删除草稿。

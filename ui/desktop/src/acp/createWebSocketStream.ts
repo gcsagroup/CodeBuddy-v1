@@ -77,7 +77,22 @@ export function createWebSocketStream(wsUrl: string): ClosableAcpStream {
       return;
     }
     try {
-      pushMessage(JSON.parse(event.data));
+      const message: unknown = JSON.parse(event.data);
+      if (Array.isArray(message)) {
+        // Ordered notification batches are negotiated during initialize. Keep
+        // the SDK stream identical to legacy individual-frame delivery.
+        if (!message.length || message.length > 128 || message.some((item) =>
+          !item || typeof item !== 'object' || Array.isArray(item) ||
+          item.jsonrpc !== '2.0' || typeof item.method !== 'string' || 'id' in item
+        )) {
+          closeWaiters('Invalid ACP notification batch');
+          ws.close();
+          return;
+        }
+        for (const item of message) pushMessage(item);
+      } else {
+        pushMessage(message);
+      }
     } catch {
       // Ignore malformed messages from the transport.
     }
@@ -109,10 +124,13 @@ export function createWebSocketStream(wsUrl: string): ClosableAcpStream {
   const readable = new window.ReadableStream({
     async pull(controller) {
       await waitForMessage();
+      const hadMessages = incoming.length > 0;
       while (incoming.length > 0) {
         controller.enqueue(incoming.shift());
       }
-      if (closed && incoming.length === 0) {
+      // Error only on a subsequent pull: erroring after enqueue discards the
+      // received response/receipts before the SDK has a chance to consume them.
+      if (closed && !hadMessages) {
         controller.error(transportError);
       }
     },

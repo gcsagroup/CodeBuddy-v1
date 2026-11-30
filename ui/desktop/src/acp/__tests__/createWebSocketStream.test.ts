@@ -58,6 +58,63 @@ function testRequest() {
 }
 
 describe('createWebSocketStream', () => {
+  it('preserves mixed legacy and ordered batch notifications, including complete large results, before closing', async () => {
+    const stream = createWebSocketStream('ws://localhost/acp');
+    const ws = latestWebSocket(); ws.open();
+    const reader = stream.readable.getReader();
+    const messages = Array.from({ length: 130 }, (_, i) => ({ jsonrpc: '2.0', method: 'session/update',
+      params: { index: i, result: i === 64 ? '完整工具结果'.repeat(100000) : `结果${i}` } }));
+    for (const packet of [messages.slice(0, 64), messages[64], messages.slice(65, 129), messages[129]])
+      ws.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(packet) }));
+    ws.close();
+    for (const expected of messages) expect((await reader.read()).value).toEqual(expected);
+    await expect(reader.read()).rejects.toBeInstanceOf(AcpTransportError);
+  });
+
+  it('does not turn a disconnected partial replay into successful SDK completion', async () => {
+    const received: unknown[] = [];
+    const stream = createWebSocketStream('ws://localhost/acp');
+    const connection = new ClientSideConnection(() => ({ sessionUpdate: (value: unknown) => { received.push(value); } }) as never, stream);
+    const ws = latestWebSocket(); ws.open();
+    const pending = connection.extMethod('session/load', { sessionId: 'old' });
+    const failed = expect(pending).rejects.toMatchObject({ dispatchState: 'unknown' });
+    await vi.waitFor(() => expect(ws.sent).toHaveLength(1));
+    const params = { sessionId: 'old', update: { sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: '完整内容' } } };
+    ws.dispatchEvent(new MessageEvent('message', { data: JSON.stringify([{ jsonrpc: '2.0', method: 'session/update', params }]) }));
+    ws.close();
+    await failed;
+    expect(received).toEqual([params]);
+    await connection.closed;
+  });
+
+  it('rejects an invalid batch without accepting its partial contents', async () => {
+    const stream = createWebSocketStream('ws://localhost/acp');
+    const ws = latestWebSocket(); ws.open();
+    const reader = stream.readable.getReader();
+    ws.dispatchEvent(new MessageEvent('message', { data: JSON.stringify([
+      { jsonrpc: '2.0', method: 'session/update', params: {} },
+      { jsonrpc: '2.0', id: 1, result: {} },
+    ]) }));
+    await expect(reader.read()).rejects.toThrow('Invalid ACP notification batch');
+  });
+  it('preserves every frame in a burst and drains received messages before disconnect', async () => {
+    const stream = createWebSocketStream('ws://localhost/acp');
+    const ws = latestWebSocket();
+    ws.open();
+    const reader = stream.readable.getReader();
+    const first = reader.read();
+    const messages = Array.from({ length: 3000 }, (_, index) => ({
+      jsonrpc: '2.0', method: 'session/update', params: { index, content: `result-${index}` },
+    }));
+    for (const message of messages)
+      ws.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(message) }));
+    ws.close();
+    const received = [(await first).value];
+    for (let index = 1; index < messages.length; index++) received.push((await reader.read()).value);
+    expect(received).toEqual(messages);
+    await expect(reader.read()).rejects.toMatchObject({ code: 'ACP_TRANSPORT_NOT_SENT' });
+  });
+
   beforeEach(() => {
     fakeWebSockets.length = 0;
     vi.stubGlobal('WebSocket', FakeWebSocket);
@@ -157,6 +214,22 @@ describe('createWebSocketStream', () => {
       dispatchState: 'unknown',
       message: 'ACP WebSocket connection lost',
     });
+  });
+
+  it('delivers a received response to the SDK even when the socket closes in the same burst', async () => {
+    const stream = createWebSocketStream('ws://localhost/acp');
+    const connection = new ClientSideConnection(() => ({}) as never, stream);
+    const ws = latestWebSocket();
+    ws.open();
+    const pending = connection.extMethod('test/complete', {});
+    await vi.waitFor(() => expect(ws.sent).toHaveLength(1));
+    const { id } = JSON.parse(ws.sent[0]);
+    ws.dispatchEvent(new MessageEvent('message', {
+      data: JSON.stringify({ jsonrpc: '2.0', id, result: { complete: true } }),
+    }));
+    ws.close();
+    await expect(pending).resolves.toEqual({ complete: true });
+    await connection.closed;
   });
 
   it('propagates not-sent when an ACP request loses the socket before dispatch', async () => {

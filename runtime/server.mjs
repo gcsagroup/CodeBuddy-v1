@@ -233,11 +233,40 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
       let connected = true;
       const pending = new Map();
       let initialized = false;
+      let orderedBatches = false;
+      let batching = false;
+      let batch = [], batchBytes = 2;
+      const flush = () => {
+        if (batch.length && ws.readyState === 1)
+          ws.send(batch.length === 1 ? batch[0] : `[${batch.join(',')}]`);
+        batch = []; batchBytes = 2;
+      };
       const send = (message) => {
+        flush();
         if (ws.readyState === 1) ws.send(JSON.stringify(message));
       };
       const connection = {
-        notify: (method, params) => send({ jsonrpc: "2.0", method, params }),
+        // Only synchronous replay sections opt in. No delayed flush may move a
+        // notification past a permission request or the session/load response.
+        batchNotifications: (emit) => {
+          if (!orderedBatches || batching) return emit();
+          batching = true;
+          try { return emit(); } finally { batching = false; flush(); }
+        },
+        notify: (method, params) => {
+          const message = { jsonrpc: '2.0', method, params };
+          if (!batching) return send(message);
+          const serialized = JSON.stringify(message);
+          const bytes = Buffer.byteLength(serialized);
+          if (batch.length >= 128 || batchBytes + bytes + 1 > 1024 * 1024) flush();
+          // A large tool result remains one complete legacy frame, never sliced.
+          if (bytes + 2 > 1024 * 1024) {
+            if (ws.readyState === 1) ws.send(serialized);
+          } else {
+            batchBytes += bytes + (batch.length ? 1 : 0);
+            batch.push(serialized);
+          }
+        },
         ask: (method, params, signal) =>
           new Promise((resolve, reject) => {
             if (!connected) return reject(clientDisconnectedError());
@@ -330,7 +359,10 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
               requestDrain.clear();
             }
           }
-          if (msg.method === "initialize") initialized = true;
+          if (msg.method === "initialize") {
+            initialized = true;
+            orderedBatches = msg.params?.clientCapabilities?._meta?.['codebuddy/orderedNotificationBatch'] === 1;
+          }
           if (Object.hasOwn(msg, "id"))
             send({ jsonrpc: "2.0", id: msg.id, result });
         } catch (error) {
@@ -349,6 +381,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
         }
       });
       ws.on("close", () => {
+        batch = [];
         connected = false;
         compat.disconnect(connection);
         for (const done of [...pending.values()])

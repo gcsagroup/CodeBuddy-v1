@@ -2069,27 +2069,31 @@ export class Compat {
         checkpoint("projectionMs");
         // Reset the renderer at the replay boundary after asynchronous validation.
         // Live updates already represented by this transcript must not be rendered twice.
-        connection.notify("session/update", {
-          sessionId: s.id,
-          update: { sessionUpdate: "session_info_update", _meta: { goose: { transcriptReplayStarted: true } } },
-        });
-        for (const update of replayTextChunks(transcript.updates)) {
-          connection.notify("session/update", { sessionId: s.id, update });
-          dispatchedUpdates++;
-        }
-        const reportTitles = new Map();
-        for (let update of transcript.usageUpdates) {
-          const data = update.status?.data;
-          if (data?.event === 'managed_turn_result' && data.outcome === 'completed' && !data.title && typeof data.sessionId === 'string') {
-            if (!reportTitles.has(data.sessionId))
-              reportTitles.set(data.sessionId, this.store.readSession(data.sessionId, { fields: ['title'] })?.title);
-            update = { ...update, status: { ...update.status, data: { ...data, title: reportTitles.get(data.sessionId) } } };
-          }
-          connection.notify("_goose/unstable/session/update", {
+        const emitReplay = () => {
+          connection.notify("session/update", {
             sessionId: s.id,
-            update,
+            update: { sessionUpdate: "session_info_update", _meta: { goose: { transcriptReplayStarted: true } } },
           });
-        }
+          for (const update of replayTextChunks(transcript.updates)) {
+            connection.notify("session/update", { sessionId: s.id, update });
+            dispatchedUpdates++;
+          }
+          const reportTitles = new Map();
+          for (let update of transcript.usageUpdates) {
+            const data = update.status?.data;
+            if (data?.event === 'managed_turn_result' && data.outcome === 'completed' && !data.title && typeof data.sessionId === 'string') {
+              if (!reportTitles.has(data.sessionId))
+                reportTitles.set(data.sessionId, this.store.readSession(data.sessionId, { fields: ['title'] })?.title);
+              update = { ...update, status: { ...update.status, data: { ...data, title: reportTitles.get(data.sessionId) } } };
+            }
+            connection.notify("_goose/unstable/session/update", {
+              sessionId: s.id,
+              update,
+            });
+          }
+        };
+        if (connection.batchNotifications) connection.batchNotifications(emitReplay);
+        else emitReplay();
         checkpoint("dispatchMs");
         const unfinished = unfinishedCompactions(transcript.usageUpdates);
         if (unfinished.length && !this.active.has(s.id) && !s.readonlyHistory) {

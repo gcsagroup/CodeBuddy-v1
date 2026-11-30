@@ -28,7 +28,7 @@ async function untilFile(file) {
   }
 }
 
-async function fixture(t, { onToolStart, onMainModelPrepare } = {}) {
+async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelResponse } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'codebuddy-role-member-')));
   const plans = new Map(), requests = [], notifications = [];
   const plan = actions => { const key = 'MEMBER_PLAN_' + randomUUID(); plans.set(key, actions); return key; };
@@ -47,6 +47,8 @@ async function fixture(t, { onToolStart, onMainModelPrepare } = {}) {
     const key = [...plans.keys()].find(candidate => messageText(body.messages[index] ?? { content: '' }).includes(candidate));
     const done = body.messages.slice(index + 1).filter(message => message.role === 'tool').length;
     const action = plans.get(key)?.[done];
+    await beforeModelResponse?.({ body, key, done, response: res });
+    if (res.destroyed) return;
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     const delta = action ? { role: 'assistant', tool_calls: [{ index: 0, id: randomUUID(), type: 'function',
       function: { name: action.name, arguments: JSON.stringify(action.arguments) } }] }
@@ -396,6 +398,80 @@ test('two positions of one saved role use separate native models and scopes, rej
   await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: left.childId, message: resumed } }]));
   assert.ok(actual(resumed).length && actual(resumed).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
   assert.deepEqual((await f.children(sessionId)).map(child => child.id).sort(), children.map(child => child.id).sort());
+});
+
+for (const outcome of ['complete', 'stop']) test(`ten team members share the native capacity and release it after ${outcome}`, { timeout: 60000 }, async t => {
+  const release = Promise.withResolvers(), tenArrived = Promise.withResolvers(), attemptsEnded = Promise.withResolvers();
+  const assignments = new Set(), arrived = new Set();
+  let parentPlan;
+  const f = await fixture(t, { beforeModelResponse: async ({ key, done, response }) => {
+    const child = assignments.has(key);
+    const lastParentStep = key === parentPlan && done >= 11;
+    if (!child && !lastParentStep) return;
+    if (child) { arrived.add(key); if (arrived.size === 10) tenArrived.resolve(); }
+    if (lastParentStep) attemptsEnded.resolve();
+    await Promise.race([release.promise, new Promise(resolve => response.once('close', resolve))]);
+  } });
+  const profile = await f.saveRole({ capabilities: 'inherit', inference: undefined });
+  const reference = { id: profile.id, revision: profile.revision };
+  const members = Array.from({ length: 11 }, (_, i) => ({ id: `worker_${i}`, role: reference, duty: `Independent check ${i}` }));
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), profiles: [], teams: [{
+    id: randomUUID(), revision: 0, name: 'Native capacity fixture', avatar: '🔬', main: { id: 'main', role: reference }, members,
+  }] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  const tasks = members.map(() => f.plan([]));
+  tasks.forEach(key => assignments.add(key));
+  parentPlan = f.plan(members.map((member, i) => ({ name: 'subagent', arguments: { member: member.id, prompt: tasks[i] } })));
+  const running = f.prompt(sessionId, parentPlan);
+  const abortWait = () => { release.resolve(); };
+  t.signal.addEventListener('abort', abortWait, { once: true });
+  try {
+    await Promise.race([
+      Promise.all([tenArrived.promise, attemptsEnded.promise]),
+      running.then(() => { throw new Error('The parent settled before all capacity assertions were ready'); }),
+      new Promise((_, reject) => t.signal.addEventListener('abort', () => reject(t.signal.reason), { once: true })),
+    ]);
+    const children = await f.children(sessionId);
+    assert.equal(children.length, 10, 'eleven valid positions must not publish eleven concurrent children');
+    assert.equal(arrived.size, 10);
+    assert.equal(arrived.has(tasks[10]), false, 'capacity rejection cannot start the overflow model request');
+    assert.equal(new Set(children.map(child => child.id)).size, 10);
+    assert.ok(children.every(child => agentMemberBinding(f.store, child.id).version === 2));
+    const liveHistories = await Promise.all(children.map(child => f.native.history(child.id)));
+    assert.ok(liveHistories.every(history => history.events.findLast(event => ['turn/start', 'turn/end'].includes(event.type))?.type === 'turn/start'),
+      'all ten turns must still be open at the same observation barrier');
+    const parentHistory = await f.native.history(f.host.driver.nativeSessionId(sessionId));
+    const results = parentHistory.events.filter(event => event.type === 'tool/result');
+    assert.match(JSON.stringify(results), /active child limit: 10/, 'the native capacity owner must produce the rejection');
+    if (outcome === 'stop') await f.request('session/cancel', { sessionId });
+    else release.resolve();
+    assert.equal((await running).stopReason, outcome === 'stop' ? 'cancelled' : 'end_turn');
+    const deadline = Date.now() + 15000;
+    let settled;
+    do {
+      const histories = await Promise.all(children.map(child => f.native.history(child.id)));
+      settled = histories.map(history => history.events.findLast(event => ['turn/start', 'turn/end'].includes(event.type)));
+      if (settled.every(event => event?.type === 'turn/end')) break;
+      if (Date.now() >= deadline) throw new Error('Native member turns did not settle after the parent finished');
+      await delay(20);
+    } while (true);
+    if (outcome === 'complete') assert.ok(settled.every(event => event.data.reason.kind === 'completed'));
+    else assert.ok(settled.every(event => event.data.reason.kind === 'aborted' && event.data.reason.reason?.kind === 'parent'),
+      'explicit parent Stop must cancel every still-open member turn through its native parent cause');
+    release.resolve();
+    const nextTask = f.plan([]);
+    await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { member: members[10].id, prompt: nextTask } }]));
+    const after = await f.children(sessionId);
+    assert.equal(after.length, 11, 'a later explicit request can use the released slot');
+    assert.ok(children.every(child => after.some(entry => entry.id === child.id)), 'settling must preserve the original continuable identities');
+    assert.ok(f.requests.some(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(nextTask))));
+  } finally {
+    t.signal.removeEventListener('abort', abortWait);
+    release.resolve();
+    await f.request('session/cancel', { sessionId });
+    await running.catch(() => {});
+  }
 });
 
 test('a retried native input keeps its originally bound identity and main model after a different role and manual model are selected', { timeout: 45000 }, async t => {

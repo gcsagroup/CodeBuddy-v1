@@ -32,7 +32,9 @@ export class InputQueue {
     this.clients = new Map();
     this.wakeups = new Map();
   }
-  read(id) { return this.store.readSession(id)?.inputQueue ?? empty(); }
+  // Polling must stay independent of transcript size. The store still returns
+  // a detached copy of the latest committed queue, not a cached queue snapshot.
+  read(id) { return this.store.readSession(id, { fields: ['inputQueue'] })?.inputQueue ?? empty(); }
   snapshot(id) {
     const q = this.read(id);
     const active = this.active(id);
@@ -46,7 +48,7 @@ export class InputQueue {
     return result;
   }
   async initialize() {
-    for (const session of this.store.read().sessions) {
+    for (const session of this.store.read(['sessions'], { sessionFields: ['id', 'inputQueue'] }).sessions) {
       if (!session.inputQueue) continue;
       await this.store.updateSession(session.id, s => {
         const q = s.inputQueue;
@@ -81,7 +83,7 @@ export class InputQueue {
     });
   }
   async request(id, command, connection) {
-    if (!this.store.readSession(id)) throw fail('Session not found');
+    if (!this.store.readSession(id, { fields: ['id'] })) throw fail('Session not found');
     if (connection) this.clients.set(id, connection);
     if (command.action === 'get') return this.serial(id, async () => {
       await this.reconcile(id); return { ...this.snapshot(id), commandApplied: Boolean(command.commandId && this.read(id).commands[command.commandId]) };

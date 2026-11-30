@@ -1672,7 +1672,7 @@ export class Compat {
       if (p.sessionId) connection.sessionIds.add(p.sessionId);
     }
     if (method === '_codebuddy/session/input-queue') {
-      const session = this.session(p.sessionId);
+      const session = this.session(p.sessionId, { fields: ['id', 'readonlyHistory', 'archivedAt'] });
       if (session.readonlyHistory || session.archivedAt) throw invalid('This conversation cannot accept queued input');
       return this.inputQueue.request(session.id, p, connection);
     }

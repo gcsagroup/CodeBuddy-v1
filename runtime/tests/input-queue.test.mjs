@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { openStore } from '../store.mjs';
 import { InputQueue } from '../input-queue.mjs';
+import { Compat } from '../compat.mjs';
 
 const item = (id, content = id) => ({ id, content, timestamp: 1, images: [], desktopGeneration: 'old' });
 async function fixture(t) {
@@ -43,6 +44,40 @@ async function until(check) {
     await new Promise(setImmediate);
   }
 }
+
+test('queue polling reads committed queue metadata without cloning transcript payloads', async t => {
+  const f = await fixture(t);
+  const history = [{ sessionUpdate: 'tool_call_update', toolCallId: 'old-tool',
+    content: [{ type: 'content', content: { type: 'text', text: '历史工具结果'.repeat(10000) } }] }];
+  await f.store.updateSession('s', s => { s.updates = history; });
+  const read = f.store.read.bind(f.store), readSession = f.store.readSession.bind(f.store);
+  f.store.read = (keys, options) => {
+    assert.ok(options?.sessionFields, 'startup must project queue metadata');
+    return read(keys, options);
+  };
+  f.store.readSession = (id, options) => {
+    assert.ok(options?.fields, 'queue polling must not clone the transcript');
+    assert.ok(!options.fields.includes('updates'));
+    return readSession(id, options);
+  };
+  await f.queue.initialize();
+  const host = { sessionMutations: new Map(), store: f.store, session: Compat.prototype.session, inputQueue: f.queue };
+  const get = () => Compat.prototype.request.call(host, '_codebuddy/session/input-queue', { sessionId: 's', action: 'get' });
+  assert.deepEqual((await get()).items, []);
+  await f.store.updateSession('s', s => { s.inputQueue = { version: 1, revision: 7, paused: true,
+    items: [{ ...item('pending'), state: 'pending' }], commands: {} }; });
+  const current = await get();
+  assert.equal(current.revision, 7);
+  assert.deepEqual(current.items.map(row => row.id), ['pending']);
+  current.items[0].content = 'caller mutation';
+  assert.equal((await get()).items[0].content, 'pending');
+  assert.deepEqual(readSession('s').updates, history);
+  await f.store.updateSession('s', s => { s.archivedAt = '2026-11-30'; });
+  await assert.rejects(get, /cannot accept queued input/);
+  await f.store.updateSession('s', s => { delete s.archivedAt; s.readonlyHistory = true; });
+  await assert.rejects(get, /cannot accept queued input/);
+  await assert.rejects(f.queue.request('missing', { action: 'get' }), /Session not found/);
+});
 
 test('steering wakes a queue worker waiting on the old run without cancellation or duplicate delivery', async t => {
   const f = await fixture(t), old = f.hold(), delivered = Promise.withResolvers();

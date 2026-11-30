@@ -132,7 +132,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
       if (alsoApply) {
         try { await apply(saved, current); }
         catch (cause) { if (current === generation.current) setNotice('团队已保存，尚未应用。'); throw cause; }
-      } else { setEditor(undefined); setNotice('团队已保存，可在聊天中选用。'); }
+      } else { setView({ id: saved.id }); setEditor(undefined); setNotice('团队已保存，可在聊天中选用。'); }
     });
   }
   const canApply = !busy && (!sessionId || Boolean(target && !target.legacy));

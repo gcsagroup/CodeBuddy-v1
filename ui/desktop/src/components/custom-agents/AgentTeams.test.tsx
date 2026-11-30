@@ -57,6 +57,21 @@ it('opens a team member in a new chat without changing the source conversation',
   expect(view.props.onReturn).not.toHaveBeenCalled();
 });
 
+it('shows the confirmed saved copy instead of returning to its source preset', async () => {
+  request.mockImplementation(async (method, payload) => method.endsWith('/list') ? { teams: [], presets: [team] }
+    : { teams: [{ ...team, id: payload.teams[0].id, name: payload.teams[0].name }] });
+  const view = mount();
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByRole('button', { name: '复制并自定义' }));
+  fireEvent.change(screen.getByRole('textbox', { name: '团队名称' }), { target: { value: '已保存的副本' } });
+  fireEvent.click(screen.getByRole('button', { name: '仅保存' }));
+  expect(await screen.findByRole('region', { name: '团队详情 已保存的副本' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '编辑团队' })).toBeEnabled();
+  expect(request.mock.calls.filter(([method]) => method.endsWith('/save-batch'))).toHaveLength(1);
+  expect(request.mock.calls.some(([method]) => method.endsWith('/select') || method === 'session/new')).toBe(false);
+  expect(view.props.onReturn).not.toHaveBeenCalled();
+});
+
 it('does not open a late member copy after leaving its team detail', async () => {
   let finish!: (value: { profile: AgentProfile }) => void;
   request.mockImplementation(async method => method.endsWith('/list') ? { teams: [team], presets: [] }

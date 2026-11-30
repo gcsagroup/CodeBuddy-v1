@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AgentTeams } from './AgentTeams';
+import { AgentRoleRevisionReview } from './AgentRoleRevisionReview';
 import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
 import type { AgentProfile, AgentTeam } from './agentApi';
 
@@ -17,8 +18,8 @@ const team: AgentTeam = { id: 'team-one', revision: 1, name: '测试团队', ava
   main: { id: 'main', profile: role, duty: '协调', overrides: {} }, members: [{ id: 'review', profile: role, duty: '审查', overrides: {} }] };
 const catalog = { skills: [], tools: [{ name: 'read' }, { name: 'write' }], mcpServers: [] };
 let sequence = 0;
-function mount(value = team, sessionId: string | null = `team-editor-${++sequence}`) {
-  const props = { active: true, profiles: [value.main.profile], avatars: ['app-logo'], catalog, sessionId,
+function mount(value = team, sessionId: string | null = `team-editor-${++sequence}`, profiles = [value.main.profile]) {
+  const props = { active: true, profiles, avatars: ['app-logo'], catalog, sessionId,
     target: { revision: 0, profile: null, legacy: false }, onReturn: vi.fn(), onSingleUse: vi.fn(), onCopyRole: vi.fn() };
   return { ...render(<AgentTeams {...props} />), props, remount: () => render(<AgentTeams {...props} />) };
 }
@@ -32,6 +33,45 @@ async function openEditor() {
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
 }
+
+it('shows a scope widening and explicit inference opt-in even when all role lists are unchanged', () => {
+  const old = { ...role, capabilities: undefined };
+  render(<AgentRoleRevisionReview adopted={old} latest={{ ...old, revision: 2, capabilities: 'inherit', inference: {} }} busy={false} onAdopt={vi.fn()} />);
+  fireEvent.click(screen.getByText('查看版本 1 → 2 的变更'));
+  const comparison = screen.getByRole('region', { name: '角色版本差异 开发角色' });
+  expect(comparison).toHaveTextContent('仅所选范围');
+  expect(comparison).toHaveTextContent('沿用调用方');
+  expect(comparison).toHaveTextContent('未启用独立设置');
+  expect(comparison).toHaveTextContent('已启用独立设置');
+  expect(comparison).not.toHaveTextContent('可见配置没有变化');
+});
+
+it('reviews a role revision before adopting it and preserves this position’s overrides until the team is saved', async () => {
+  const latest = { ...role, revision: 2, prompt: '新版公共指令', skills: ['new-skill'], inference: { model: { providerId: 'provider', modelId: 'new-model' } } };
+  const value = { ...team, main: { ...team.main, overrides: { prompt: '本队固定指令', inference: { thinkingEffort: 'low' as const } } } };
+  request.mockImplementation(async method => method.endsWith('/list') ? { teams: [value], presets: [] } : { teams: [{ ...value, revision: 2 }] });
+  mount(value, undefined, [latest]);
+  await openEditor();
+  const main = screen.getByRole('group', { name: '主智能体位置' });
+  expect(within(main).getByRole('button', { name: '采用版本 2' }).closest('details')).not.toHaveAttribute('open');
+  fireEvent.click(within(main).getByText('查看版本 1 → 2 的变更'));
+  const comparison = within(main).getByRole('region', { name: '角色版本差异 开发角色' });
+  expect(comparison).toHaveTextContent(role.prompt);
+  expect(comparison).toHaveTextContent(latest.prompt);
+  expect(comparison).toHaveTextContent('provider / new-model');
+  expect(comparison).toHaveTextContent('new-skill');
+  expect(comparison).toHaveTextContent('本队设置会保留');
+  expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(false);
+  fireEvent.click(within(comparison).getByRole('button', { name: '采用版本 2' }));
+  expect(within(main).getByText('已采用角色版本 2')).toBeVisible();
+  expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(false);
+  fireEvent.click(screen.getByRole('button', { name: '仅保存' }));
+  await waitFor(() => expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(true));
+  const saved = request.mock.calls.find(([method]) => method.endsWith('/save-batch'))![1].teams[0];
+  expect(saved.main.role).toEqual({ id: role.id, revision: 2 });
+  expect(saved.main.overrides).toEqual(value.main.overrides);
+  expect(saved.members[0].role).toEqual({ id: role.id, revision: 1 });
+});
 
 it('keeps browsing read-only and restores focus to the same filtered team after editing', async () => {
   mount();

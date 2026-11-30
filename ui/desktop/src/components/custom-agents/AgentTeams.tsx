@@ -9,6 +9,7 @@ import { AppEvents } from '../../constants/events';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AgentTeamCard } from './AgentTeamCard';
 import { AgentTeamDetails } from './AgentTeamDetails';
+import { AgentRoleRevisionReview } from './AgentRoleRevisionReview';
 
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
 type Editor = { draft: AgentTeamDraft; sources: Record<string, AgentProfile> };
@@ -166,7 +167,8 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
         {!latest && <option value={slot.role.id}>{source.name}（已删除，需替换）</option>}
         {profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
       </select></label>
-      <div className="flex flex-wrap items-center gap-3 text-xs text-text-primary/80"><span>已采用角色版本 {slot.role.revision}</span>{latest && latest.revision !== slot.role.revision && <button type="button" className="underline underline-offset-2" onClick={() => updateSlot(slot.id, { role: roleReference(latest), copyFrom: undefined }, latest)}>采用最新版本 {latest.revision}</button>}</div>
+      <p className="text-xs text-text-primary/80">已采用角色版本 {slot.role.revision}</p>
+      {latest && latest.revision !== slot.role.revision && <AgentRoleRevisionReview adopted={source} latest={latest} busy={busy} onAdopt={() => updateSlot(slot.id, { role: roleReference(latest), copyFrom: undefined }, latest)} />}
       <p className="text-xs leading-5 text-text-primary/80">更换角色会清除这个位置的本队设置；采用同一角色的新版本会保留本队设置。</p>
       <label className="block space-y-2 text-sm">本队分工<textarea className={agentFieldClass} maxLength={4000} rows={2} value={slot.duty} onChange={e => updateSlot(slot.id, { duty: e.target.value })} placeholder="说明这个位置负责什么，不会改变公共角色。" /></label>
       <details><summary className="cursor-pointer text-sm">本队设置{Object.keys(slot.overrides).length ? ' · 有覆盖' : ' · 使用角色设置'}</summary>

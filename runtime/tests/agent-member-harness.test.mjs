@@ -5,6 +5,8 @@ import { mkdtemp, realpath, readFile, writeFile, access, rm } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { openStore } from '../store.mjs';
 import { Compat } from '../compat.mjs';
@@ -355,6 +357,148 @@ test('host tool-rule revocation during the dispatch wait is rechecked independen
     messageText(message).includes('permission rule changed before dispatch'))));
 });
 
+test('a v2 member bound to another live parent is rejected inside native creation before its first request', { timeout: 45000 }, async t => {
+  const harnessRequire = createRequire(new URL('../harness/package.json', import.meta.url));
+  const { SubagentRuntime } = await import(pathToFileURL(harnessRequire.resolve('@deepseek-ai/dsh-subagent')).href);
+  const f = await fixture(t);
+  const profile = await f.saveRole({ capabilities: 'inherit', skills: [], tools: [] });
+  const reference = { id: profile.id, revision: profile.revision };
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Native parent verification', avatar: '🔬',
+    main: { id: 'main', role: reference }, members: [{ id: 'worker', role: reference }],
+  }] });
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  const { sessionId: otherSessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  await f.prompt(sessionId, f.plan([]));
+  await f.prompt(otherSessionId, f.plan([]));
+  const parentId = f.host.driver.nativeSessionId(sessionId), otherParentId = f.host.driver.nativeSessionId(otherSessionId);
+  await f.store.update(state => { state.toolPermissions = { write: 'always_allow' }; }, ['toolPermissions']);
+  const forbidden = join(f.root, 'wrong-parent-must-not-write.md');
+  const assignment = f.plan([{ name: 'write', arguments: { file_path: forbidden, content: 'forbidden' } }]);
+  const original = SubagentRuntime.prototype.startActivation;
+  let injected, originalCalls = 0, nativeFailure;
+  const mocked = t.mock.method(SubagentRuntime.prototype, 'startActivation', async function(spec) {
+    if (spec.request.parent.id === parentId && requiresAgentMemberBinding(spec.childId) && !injected) {
+      const parent = spec.request.parent, other = parent.ctx.agents.get(otherParentId);
+      assert.equal(parent.ctx.agents.get(parentId), parent);
+      assert.ok(other && other !== parent && other.id === otherParentId, 'the incorrect parent must be another actual live native root');
+      const binding = agentMemberBinding(f.store, spec.childId);
+      assert.equal(binding.version, 2);
+      assert.equal(binding.parentSessionId, parentId);
+      assert.equal(binding.sourceKey, `team:${team.id}:${team.revision}`);
+      assert.equal(binding.slotId, 'worker');
+      assert.ok(binding.inputId && binding.toolCallId);
+      injected = binding;
+      // Corrupt only this isolated durable binding after the real Host bind.
+      // The original native entry must discover the mismatch in agent/created.
+      await f.store.update(state => { state.agentMembers[spec.childId].parentSessionId = otherParentId; }, ['agentMembers']);
+      originalCalls++;
+      try { return await original.call(this, spec); }
+      catch (error) { nativeFailure = error; throw error; }
+    }
+    return original.call(this, spec);
+  });
+  try {
+    assert.equal((await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { member: 'worker', prompt: assignment } }]))).stopReason, 'end_turn');
+  } finally { mocked.mock.restore(); }
+  assert.equal(originalCalls, 1, 'the real native creation method must be entered after the binding injection');
+  assert.match(nativeFailure?.message ?? '', /The saved role member configuration binding is missing or invalid/);
+  const parentHistory = await f.native.history(parentId);
+  const call = parentHistory.events.find(event => event.type === 'tool/call' && event.data.callId === injected.toolCallId);
+  assert.equal(call?.data.name, 'subagent');
+  const result = parentHistory.events.find(event => event.type === 'tool/result' && event.data.message.toolCallId === injected.toolCallId)?.data.message;
+  assert.equal(result?.isError, true, JSON.stringify(result));
+  assert.match(JSON.stringify(result), /The saved role member configuration binding is missing or invalid/);
+  assert.equal(f.requests.filter(body => body.messages.some(message => message.role === 'user' && messageText(message).includes(assignment))).length, 0);
+  await assert.rejects(access(forbidden));
+  assert.deepEqual(await f.children(sessionId), []);
+  assert.deepEqual(await f.children(otherSessionId), []);
+  const allowed = join(f.root, 'valid-parent-write.md');
+  await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { member: 'worker',
+    prompt: f.plan([{ name: 'write', arguments: { file_path: allowed, content: 'valid original parent' } }]) } }]));
+  assert.equal(await readFile(allowed, 'utf8'), 'valid original parent');
+  const [valid] = await f.children(sessionId);
+  assert.ok(valid && valid.id !== injected.childId);
+  assert.equal(agentMemberBinding(f.store, valid.id).parentSessionId, parentId);
+  t.diagnostic(JSON.stringify({ boundary: 'native agent/created parent binding', parentId, otherParentId,
+    childId: injected.childId, callId: injected.toolCallId, resultError: true, reason: messageText(result), childRequests: 0, validChildId: valid.id }));
+});
+
+test('a v2 member loses an already approved Host grant during the dispatch wait without entering the tool body', { timeout: 45000 }, async t => {
+  let f, sessionId, revokedCall;
+  const recallBodies = [], questions = [];
+  f = await fixture(t, { onToolStart: async (call, native) => {
+    if (!call.roleMember || call.name !== 'project_memory') return;
+    assert.equal(revokedCall, undefined, 'only the intended member invocation may reach this dispatch boundary');
+    assert.equal(call.readOnly, false);
+    assert.equal(call.nativeCapability, false);
+    assert.equal(call.delegationControl, false);
+    assert.equal(call.signal.aborted, false);
+    assert.equal(call.sessionApproval?.isCurrent(), true);
+    assert.equal(f.host.toolGrant(call)?.allowed, true, 'the member must already be consuming the real root session grant');
+    const rules = structuredClone(f.store.read(['toolPermissions']).toolPermissions);
+    const parentId = f.host.driver.nativeSessionId(sessionId);
+    const before = await native.permissions(parentId);
+    assert.equal(before.sandboxMode, 'workspace-write');
+    await native.invalidateMcpServers(['projectmemory']);
+    assert.equal(call.sessionApproval.isCurrent(), false, 'invalidate the live approval identity without replacing or cancelling the tool');
+    assert.equal(f.host.toolGrant(call), undefined);
+    assert.deepEqual(f.store.read(['toolPermissions']).toolPermissions, rules);
+    assert.deepEqual(await native.permissions(parentId), before);
+    assert.equal(call.signal.aborted, false);
+    revokedCall = call;
+  } });
+  const profile = await f.saveRole({ capabilities: 'inherit', skills: [], tools: [] });
+  const reference = { id: profile.id, revision: profile.revision };
+  const { teams: [team] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Host grant boundary', avatar: '🔬',
+    main: { id: 'main', role: reference }, members: [{ id: 'worker', role: reference }],
+  }] });
+  ({ sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [], _meta: { enabledExtensions: ['developer', 'projectmemory'] } }));
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
+  await f.prompt(sessionId, f.plan([]));
+  const recall = f.host.memory.recall.bind(f.host.memory), query = 'ISOLATED_HOST_GRANT_RACE';
+  t.mock.method(f.host.memory, 'recall', async (cwd, currentQuery) => {
+    if (currentQuery === query) recallBodies.push(currentQuery);
+    return recall(cwd, currentQuery);
+  });
+  let approvedCall;
+  const session = f.host.session(sessionId), parentId = f.host.driver.nativeSessionId(sessionId);
+  const connection = { async ask(method, params) {
+    assert.equal(method, 'session/request_permission');
+    assert.ok(params.options.some(option => option.optionId === 'allow_always'));
+    questions.push(params);
+    return { outcome: { outcome: 'selected', optionId: 'allow_always' } };
+  } };
+  const rootResult = await f.native.callTool(parentId, 'project_memory', { action: 'recall', query }, {
+    onToolPolicy: call => { approvedCall = call; return f.host.toolPolicy(session, call, call.signal); },
+    onPermission: call => f.host.approveTool(session, call, connection, call.signal, true),
+  });
+  assert.equal(rootResult.isError, false, JSON.stringify(rootResult));
+  assert.equal(f.host.toolGrant(approvedCall)?.allowed, true);
+  assert.equal(questions.length, 1);
+  assert.deepEqual(recallBodies, [query], 'the actual registered Host body must execute in the approved root positive control');
+  assert.equal(f.store.read(['toolPermissions']).toolPermissions?.project_memory, undefined);
+  const task = f.plan([{ name: 'project_memory', arguments: { action: 'recall', query } }]);
+  assert.equal((await f.prompt(sessionId, f.plan([{ name: 'subagent', arguments: { member: 'worker', prompt: task } }]))).stopReason, 'end_turn');
+  assert.ok(revokedCall, 'the member must reach onToolStart with a valid grant before revocation');
+  const [child] = await f.children(sessionId);
+  assert.equal(agentMemberBinding(f.store, child.id).version, 2);
+  assert.equal(revokedCall.sessionId, child.id);
+  const history = await f.native.history(child.id);
+  const call = history.events.find(event => event.type === 'tool/call' && event.data.callId === revokedCall.id);
+  assert.equal(call?.data.name, 'project_memory');
+  const result = history.events.find(event => event.type === 'tool/result' && event.data.message.toolCallId === revokedCall.id)?.data.message;
+  assert.equal(result?.isError, true, JSON.stringify(result));
+  assert.match(JSON.stringify(result), /The original tool connection or approval binding is no longer current/);
+  assert.deepEqual(recallBodies, [query], 'the stale member invocation must never enter the same Host body');
+  assert.equal(questions.length, 1, 'the unattended member must not open a new approval RPC');
+  assert.equal(revokedCall.signal.aborted, false);
+  t.diagnostic(JSON.stringify({ boundary: 'final dispatch after Host grant revocation', parentId, childId: child.id,
+    callId: revokedCall.id, resultError: true, reason: messageText(result), approvedRootBodies: recallBodies.length, memberBodies: 0, approvalQuestions: questions.length }));
+});
+
 test('cold continuation with a missing saved-member binding fails without a replacement or model request', { timeout: 45000 }, async t => {
   const f = await fixture(t);
   const { profile, sessionId } = await f.createRole({ capabilities: 'inherit', skills: [], tools: [] });
@@ -469,6 +613,41 @@ test('two positions of one saved role use separate native models and scopes, rej
   await f.prompt(sessionId, f.plan([{ name: 'send_message', arguments: { agent_id: left.childId, message: resumed } }]));
   assert.ok(actual(resumed).length && actual(resumed).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
   assert.deepEqual((await f.children(sessionId)).map(child => child.id).sort(), children.map(child => child.id).sort());
+
+  const { teams: [otherTeam] } = await f.request('_codebuddy/teams/save-batch', { operationId: randomUUID(), teams: [{
+    id: randomUUID(), revision: 0, name: 'Same positions from another team', avatar: team.avatar, instructions: team.instructions,
+    main: { id: team.main.id, role: reference, duty: team.main.duty },
+    members: team.members.map(slot => ({ id: slot.id, role: reference, duty: slot.duty, overrides: slot.overrides })),
+  }] });
+  assert.deepEqual(otherTeam.members, team.members, 'only the team source changes; effective role, slot, tool and model inputs stay identical');
+  const current = await f.request('_codebuddy/agents/current', { sessionId });
+  await f.request('_codebuddy/teams/select', { sessionId, id: otherTeam.id, revision: otherTeam.revision, expectedRevision: current.selection.revision });
+  const foreignTask = f.plan([]), validTask = f.plan([]), historyStart = (await f.native.history(f.host.driver.nativeSessionId(sessionId))).events.length;
+  await f.prompt(sessionId, f.plan([
+    { name: 'send_message', arguments: { agent_id: left.childId, message: foreignTask } },
+    { name: 'subagent', arguments: { member: 'left', prompt: validTask } },
+  ]));
+  assert.equal(actual(foreignTask).length, 0, 'another team source cannot continue the original child even with identical effective settings');
+  const rejectedHistory = (await f.native.history(f.host.driver.nativeSessionId(sessionId))).events.slice(historyStart);
+  const foreignCall = rejectedHistory.find(event => event.type === 'tool/call' && event.data.name === 'send_message' &&
+    JSON.parse(event.data.arguments).message === foreignTask);
+  assert.ok(foreignCall, 'the actual native send_message entry must be attempted');
+  const foreignResult = rejectedHistory.find(event => event.type === 'tool/result' && event.data.message.toolCallId === foreignCall.data.callId)?.data.message;
+  assert.equal(foreignResult?.isError, true, JSON.stringify(foreignResult));
+  assert.match(JSON.stringify(foreignResult), /not a compatible member of the currently adopted team/);
+  const originalHistory = await f.native.history(left.childId);
+  assert.equal(originalHistory.events.some(event => event.type === 'user/message' && JSON.stringify(event.data).includes(foreignTask)), false);
+  const after = await f.children(sessionId), added = after.filter(child => !children.some(previous => previous.id === child.id));
+  assert.equal(added.length, 1);
+  const newBinding = agentMemberBinding(f.store, added[0].id);
+  assert.notEqual(newBinding.sourceKey, left.sourceKey);
+  assert.deepEqual(newBinding.profile, left.profile);
+  assert.deepEqual(newBinding.memberRequest, left.memberRequest);
+  assert.ok(actual(validTask).length && actual(validTask).every(body => body.model === 'member-model' && body.reasoning_effort === 'low'));
+  assert.deepEqual(after.filter(child => children.some(previous => previous.id === child.id)).map(child => child.id).sort(), children.map(child => child.id).sort());
+  t.diagnostic(JSON.stringify({ boundary: 'native team continuation directory', childId: left.childId,
+    callId: foreignCall.data.callId, originalSource: left.sourceKey, currentSource: newBinding.sourceKey,
+    resultError: true, reason: messageText(foreignResult), rejectedChildRequests: 0, validChildId: added[0].id }));
 });
 
 for (const outcome of ['complete', 'stop']) test(`ten team members share the native capacity and release it after ${outcome}`, { timeout: 60000 }, async t => {

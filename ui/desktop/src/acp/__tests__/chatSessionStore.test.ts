@@ -20,7 +20,48 @@ import {
   acpPermissionUserInputRequestId,
   acpChatSessionStore,
   useAcpChatSessionSnapshot,
+  subscribeToAcpChatSession,
 } from '../chatSessionStore';
+
+it.each(['complete', 'failed'] as const)('publishes intact replay at the %s boundary while permissions stay immediate', (outcome) => {
+  const id = `replay-publication-${outcome}`;
+  const listener = vi.fn();
+  const unsubscribe = subscribeToAcpChatSession(id, listener);
+  try {
+    acpChatSessionActions.startSessionLoad(id);
+    listener.mockClear();
+    const apply = (update: SessionNotification['update']) =>
+      acpChatSessionActions.applyAcpSessionNotification({ sessionId: id, update });
+    apply({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'Historical question' } });
+    apply({ sessionUpdate: 'tool_call', toolCallId: 'old-tool', title: 'Read', status: 'in_progress' });
+    apply({ sessionUpdate: 'tool_call_update', toolCallId: 'old-tool', status: 'completed',
+      content: [{ type: 'content', content: { type: 'text', text: '完整工具结果'.repeat(1000) } }] });
+    acpChatSessionActions.applyAcpGooseSessionNotification({ sessionId: id, update: {
+      sessionUpdate: 'usage_update', used: 800, contextLimit: 128_000,
+      accumulatedInputTokens: 70_000, accumulatedOutputTokens: 2_000,
+    } });
+    const restored = acpChatSessionStore.getSnapshot(id)!.messages;
+    expect(JSON.stringify(restored)).toContain('完整工具结果'.repeat(1000));
+    expect(listener).not.toHaveBeenCalled();
+    acpChatSessionActions.applyPermissionRequest(permissionRequest(id, 'live-permission'));
+    expect(listener).toHaveBeenCalledTimes(1);
+    listener.mockClear();
+    const beforeBoundary = acpChatSessionStore.getSnapshot(id)!.messages;
+    const final = outcome === 'complete'
+      ? acpChatSessionActions.finishSessionLoad(id, session(id))
+      : acpChatSessionActions.failSessionLoad(id, 'Disconnected during replay');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(final.messages).toEqual(beforeBoundary);
+    expect(final.chatState).not.toBe(ChatState.LoadingConversation);
+    if (outcome === 'failed') expect(final.sessionLoadError).toBe('Disconnected during replay');
+    listener.mockClear();
+    apply({ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'Live follow-up' } });
+    expect(listener).toHaveBeenCalledTimes(1);
+  } finally {
+    unsubscribe();
+    acpChatSessionActions.deleteSnapshot(id);
+  }
+});
 
 it('keeps the last valid speed across request boundaries in its own chat', () => {
   const first = 'speed-first';

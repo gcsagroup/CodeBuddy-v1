@@ -379,12 +379,7 @@ describe('processes between public replies', () => {
     expect(screen.queryByText('A public stage update.')).not.toBeInTheDocument();
   });
 
-  it('keeps one live permission outside collapsed history and removes it on cancellation without needing a tool receipt', async () => {
-    const permission = requestAcpPermission({
-      sessionId: 'between-replies',
-      toolCall: { toolCallId: 'first', title: 'developer__read', status: 'pending' },
-      options: [{ optionId: 'allow_once', name: 'Allow once', kind: 'allow_once' }],
-    });
+  it('reveals a newly arriving live permission outside collapsed history and removes it on cancellation without needing a tool receipt', async () => {
     const records = [
       user,
       assistant('pending-tool', [thought('Check a file.'), request('first')]),
@@ -402,6 +397,15 @@ describe('processes between public replies', () => {
       ]),
     ];
     const view = render(show(records, true), { wrapper: IntlTestWrapper });
+    expect(view.container.querySelector('[data-process-approval]')).toBeNull();
+    let permission!: ReturnType<typeof requestAcpPermission>;
+    act(() => {
+      permission = requestAcpPermission({
+        sessionId: 'between-replies',
+        toolCall: { toolCallId: 'first', title: 'developer__read', status: 'pending' },
+        options: [{ optionId: 'allow_once', name: 'Allow once', kind: 'allow_once' }],
+      });
+    });
     const group = view.container.querySelector('[data-process-group]')!;
     const header = group.querySelector('.codepro-group-heading')!.closest('button')!;
     expect(header).toHaveAttribute('aria-expanded', 'false');

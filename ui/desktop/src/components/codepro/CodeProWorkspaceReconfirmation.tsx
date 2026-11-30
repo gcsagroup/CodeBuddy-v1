@@ -12,6 +12,7 @@ interface CodeProWorkspaceReconfirmationProps {
   error: string | null;
   onConfirm: (candidate: CodeProWorkspaceInspection) => void;
   onCancel: () => void;
+  onBusyChange?: (busy: boolean) => void;
   inspectWorkspace?: (input: {
     prompt: string;
     selectedWorkingDir: string;
@@ -41,6 +42,7 @@ export function CodeProWorkspaceReconfirmation({
   error,
   onConfirm,
   onCancel,
+  onBusyChange,
   inspectWorkspace = inspectCodeProWorkspace,
 }: CodeProWorkspaceReconfirmationProps) {
   const intl = useIntl();
@@ -49,6 +51,10 @@ export function CodeProWorkspaceReconfirmation({
   const [inspectionAttempt, setInspectionAttempt] = useState(0);
   const onConfirmRef = useRef(onConfirm);
   onConfirmRef.current = onConfirm;
+
+  useEffect(() => {
+    onBusyChange?.(inspecting || confirming);
+  }, [inspecting, confirming, onBusyChange]);
 
   useEffect(() => {
     let active = true;

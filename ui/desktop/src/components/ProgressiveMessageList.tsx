@@ -40,6 +40,7 @@ import { computerToolOutcome } from './computerToolOutcome';
 import { computerActionTargets } from './computerActionTargets';
 import {
   isAcpPermissionRequestPending,
+  sessionHasPendingPermission,
   subscribeAcpPermissionRequests,
 } from '../acp/permissionRequests';
 import { isPlanTool, isProgressTool, presentedToolCall } from './codepro/CodeProToolContent';
@@ -513,6 +514,28 @@ function TurnProcessHistory({
   );
 }
 
+// Transcript arrays are immutable published snapshots. Nested turn renderers
+// share these facts instead of rescanning the full transcript for each turn.
+const sourceToolFacts = new WeakMap<Message[], {
+  requests: ReturnType<typeof getToolRequests>;
+  requestIds: Set<string>;
+  approvals: Set<string>;
+}>();
+
+function toolFactsFor(messages: Message[]) {
+  let facts = sourceToolFacts.get(messages);
+  if (!facts) {
+    const requests = messages.flatMap(getToolRequests);
+    facts = {
+      requests,
+      requestIds: new Set(requests.map((request) => request.id)),
+      approvals: getPendingToolConfirmationIds(messages),
+    };
+    sourceToolFacts.set(messages, facts);
+  }
+  return facts;
+}
+
 function ProgressiveMessageListContent({
   messages,
   mainConversation,
@@ -584,13 +607,16 @@ function ProgressiveMessageListContent({
   const livePermissionKey = useSyncExternalStore(
     subscribeAcpPermissionRequests,
     useCallback(
-      () =>
-        JSON.stringify(
-          sourceMessages
-            .flatMap(getToolRequests)
+      () => {
+        // Most restored turns have no live approval. Avoid scanning the entire
+        // transcript in every historical block, while still consulting the owner.
+        if (!sessionHasPendingPermission(chat.sessionId)) return '[]';
+        return JSON.stringify(
+          toolFactsFor(sourceMessages).requests
             .filter((request) => isAcpPermissionRequestPending(chat.sessionId, request.id))
             .map((request) => request.id)
-        ),
+        );
+      },
       [sourceMessages, chat.sessionId]
     )
   );
@@ -930,7 +956,7 @@ function ProgressiveMessageListContent({
           return projected;
         });
       });
-    const approvals = getPendingToolConfirmationIds(sourceMessages);
+    const { approvals, requestIds } = toolFactsFor(sourceMessages);
     const mediaJobs =
       !foldTurns && !renderRange
         ? collectMediaJobs(sourceMessages, messages.slice(renderStartIndex, renderEndIndex))
@@ -943,9 +969,6 @@ function ProgressiveMessageListContent({
         <MediaTaskRows jobs={[job]} sessionId={chat.sessionId} readOnly={readOnly} detailsOnly />
       );
     };
-    const requestIds = new Set(
-      sourceMessages.flatMap(getToolRequests).map((request) => request.id)
-    );
     const lifecycleNotification = (item: Message) => {
       const notification = getSystemNotification(item);
       return notification && parseSubagentLifecycle(notification.data) ? notification : undefined;

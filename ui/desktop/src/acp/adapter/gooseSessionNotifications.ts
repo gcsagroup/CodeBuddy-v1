@@ -549,7 +549,7 @@ function applyMessageUsage(
     };
     if (incompleteIndex >= 0) state.messages.splice(incompleteIndex, 0, message);
     else state.messages.push(message);
-    return messagesChange(state, message, true);
+    return messagesChange(state, message);
   }
 
   // Only legacy receipts with no identity may use the last provider message.

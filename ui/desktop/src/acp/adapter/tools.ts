@@ -3,7 +3,7 @@ import type {
   ToolCall,
   ToolCallUpdate,
 } from '@agentclientprotocol/sdk';
-import type { Message, ToolResponseMessageContent } from '../../types/message';
+import type { Message, ToolRequestMessageContent, ToolResponseMessageContent } from '../../types/message';
 import type { ContentBlock as GooseContentBlock } from '../../types/message';
 import { findMessageForChunk } from './messages';
 import { toolAuditReceiptFromMeta } from './toolAudit';
@@ -21,18 +21,41 @@ import {
   type ToolIdentity,
 } from './shared';
 
+interface ToolOwners {
+  messages: Message[];
+  scanned: number;
+  requests: Map<string, { message: Message; request: ToolRequestMessageContent }>;
+  responses: Map<string, { message: Message; response: ToolResponseMessageContent }>;
+}
+
+const toolOwners = new WeakMap<AdapterState, ToolOwners>();
+
+function ownersFor(state: AdapterState): ToolOwners {
+  let owners = toolOwners.get(state);
+  // Replacement (insertion, elicitation edits or identity merging) invalidates
+  // owner references. Ordinary append-only replay scans only newly added rows.
+  if (!owners || owners.messages !== state.messages || owners.scanned > state.messages.length) {
+    owners = { messages: state.messages, scanned: 0, requests: new Map(), responses: new Map() };
+    toolOwners.set(state, owners);
+  }
+  while (owners.scanned < state.messages.length) {
+    const message = state.messages[owners.scanned++];
+    for (const content of message.content) {
+      if (content.type === 'toolRequest' && !owners.requests.has(content.id))
+        owners.requests.set(content.id, { message, request: content });
+      if (content.type === 'toolResponse' && !owners.responses.has(content.id))
+        owners.responses.set(content.id, { message, response: content });
+    }
+  }
+  return owners;
+}
+
 export function applyToolCall(state: AdapterState, update: ToolCall): AcpChatStateChange[] {
-  if (
-    state.messages.some((message) =>
-      message.content.some(
-        (content) => content.type === 'toolRequest' && content.id === update.toolCallId
-      )
-    )
-  ) {
-    mergeToolCallSnapshot(state, update, true);
+  if (ownersFor(state).requests.has(update.toolCallId)) {
+    const changed = mergeToolCallSnapshot(state, update, true);
     if (update.status === 'completed' || update.status === 'failed')
       return applyInitialToolResult(state, update);
-    return messagesChange(state);
+    return messagesChange(state, changed ? [changed] : []);
   }
   const gooseMeta = getGooseMessageMeta(update);
   const identity = toolIdentity(update);
@@ -53,7 +76,7 @@ export function applyToolCall(state: AdapterState, update: ToolCall): AcpChatSta
   if (isolated) state.messages.push(message);
   const metadata = toolRequestMetadata(update, identity);
 
-  message.content.push({
+  const request: ToolRequestMessageContent = {
     type: 'toolRequest',
     id: update.toolCallId,
     toolCall: {
@@ -65,11 +88,13 @@ export function applyToolCall(state: AdapterState, update: ToolCall): AcpChatSta
     },
     ...(metadata ? { metadata } : {}),
     ...(update._meta ? { _meta: update._meta } : {}),
-  });
+  };
+  message.content.push(request);
+  ownersFor(state).requests.set(update.toolCallId, { message, request });
 
   return update.status === 'completed' || update.status === 'failed'
     ? applyInitialToolResult(state, update)
-    : messagesChange(state);
+    : messagesChange(state, message);
 }
 
 function applyInitialToolResult(state: AdapterState, update: ToolCall): AcpChatStateChange[] {
@@ -93,7 +118,7 @@ export function applyToolCallUpdate(
   if (update.status !== 'completed' && update.status !== 'failed') {
     const notificationChange = toolNotificationChange(update);
     return [
-      ...(requestChanged ? messagesChange(state) : []),
+      ...(requestChanged ? messagesChange(state, requestChanged) : []),
       ...(notificationChange ? [notificationChange] : []),
     ];
   }
@@ -141,6 +166,7 @@ export function applyToolCallUpdate(
             },
     ...(Object.keys(metadata).length > 0 ? { metadata } : {}),
   };
+  const mayRebind = previous && !message.id && gooseMeta.messageId;
   if (previous) {
     message.content = message.content.map((content) =>
       content === previous.response ? response : content
@@ -149,28 +175,30 @@ export function applyToolCallUpdate(
   } else {
     message.content.push(response);
   }
+  if (mayRebind) toolOwners.delete(state);
+  else ownersFor(state).responses.set(update.toolCallId, { message, response });
 
-  return messagesChange(state);
+  // Identity rebinding can merge/remove owners; retain the full snapshot path
+  // there. Ordinary receipts change only their request and result messages.
+  return messagesChange(
+    state,
+    mayRebind ? undefined : [message, ...(requestChanged ? [requestChanged] : [])]
+  );
 }
 
 function mergeToolCallSnapshot(
   state: AdapterState,
   update: ToolCall | ToolCallUpdate,
   bindAssistantIdentity = false
-): boolean {
-  const owner = state.messages.find((message) =>
-    message.content.some(
-      (content) => content.type === 'toolRequest' && content.id === update.toolCallId
-    )
-  );
-  const request = owner?.content.find(
-    (content) => content.type === 'toolRequest' && content.id === update.toolCallId
-  );
+): Message | undefined {
+  const found = ownersFor(state).requests.get(update.toolCallId);
+  const owner = found?.message;
+  const request = found?.request;
   if (!request || request.type !== 'toolRequest' || request.toolCall.status !== 'success') {
-    return false;
+    return undefined;
   }
   if (!isRecord(request.toolCall.value)) {
-    return false;
+    return undefined;
   }
   // Previous React snapshots share nested values. Replace, never mutate them
   // while a streamed argument snapshot is arriving.
@@ -205,7 +233,7 @@ function mergeToolCallSnapshot(
     changed = true;
   }
   if (changed) request.toolCall = { ...request.toolCall, value: toolValue };
-  return changed;
+  return changed ? owner : undefined;
 }
 
 function getOrCreateAssistantMessageForUpdate(
@@ -256,14 +284,7 @@ function findToolResponse(
   state: AdapterState,
   toolCallId: string
 ): { message: Message; response: ToolResponseMessageContent } | undefined {
-  for (const message of state.messages) {
-    const response = message.content.find(
-      (content): content is ToolResponseMessageContent =>
-        content.type === 'toolResponse' && content.id === toolCallId
-    );
-    if (response) return { message, response };
-  }
-  return undefined;
+  return ownersFor(state).responses.get(toolCallId);
 }
 
 function bindToolResponseIdentity(

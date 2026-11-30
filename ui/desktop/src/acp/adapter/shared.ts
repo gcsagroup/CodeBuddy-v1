@@ -42,35 +42,25 @@ export const DEFAULT_VISIBLE_MESSAGE_METADATA: Message['metadata'] = {
   agentVisible: true,
 };
 
-const publishedMessages = new WeakMap<AdapterState, Message[]>();
+const publishedMessages = new WeakMap<AdapterState, Map<Message, Message>>();
 
 // The adapter still owns mutable input. Publish isolated snapshots, retaining
-// unchanged messages for a known single-message change. Only a caller that
-// inserted exactly one message may supply the insertion hint.
+// unchanged owners when the caller knows every changed message. Unknown or
+// merged changes retain the conservative full-copy path.
 export function messagesChange(
   state: AdapterState,
-  changed?: Message,
-  inserted = false
+  changed?: Message | Message[]
 ): AcpChatStateChange[] {
   const previous = publishedMessages.get(state);
-  const index = changed ? state.messages.indexOf(changed) : -1;
-  let messages: Message[];
-  if (
-    inserted &&
-    previous &&
-    previous.length + 1 === state.messages.length &&
-    index >= 0 &&
-    changed
-  ) {
-    messages = previous.slice();
-    messages.splice(index, 0, cloneMessage(changed));
-  } else if (previous && previous.length === state.messages.length && index >= 0 && changed) {
-    messages = previous.slice();
-    messages[index] = cloneMessage(changed);
-  } else {
-    messages = state.messages.map(cloneMessage);
-  }
-  publishedMessages.set(state, messages);
+  const dirty = changed ? new Set(Array.isArray(changed) ? changed : [changed]) : undefined;
+  const next = new Map<Message, Message>();
+  const messages = state.messages.map((message) => {
+    const copy = dirty && !dirty.has(message) ? previous?.get(message) : undefined;
+    const published = copy ?? cloneMessage(message);
+    next.set(message, published);
+    return published;
+  });
+  publishedMessages.set(state, next);
   return [{ type: 'messages', messages }];
 }
 

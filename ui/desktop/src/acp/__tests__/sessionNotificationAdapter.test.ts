@@ -9,6 +9,60 @@ import {
 
 const SESSION_ID = 'session-1';
 
+it('updates both tool owners without recopying unrelated history or mutating old snapshots', () => {
+  const adapter = createAcpSessionNotificationAdapter();
+  const publish = (update: SessionNotification['update']) => {
+    const change = adapter.apply(acpUpdate(update)).find((c) => c.type === 'messages');
+    if (!change || change.type !== 'messages') throw new Error('Expected messages');
+    return change.messages;
+  };
+  const first = publish({
+    sessionUpdate: 'user_message_chunk',
+    messageId: 'u',
+    content: { type: 'text', text: 'question' },
+  });
+  const pending = publish({
+    sessionUpdate: 'tool_call',
+    toolCallId: 'call',
+    title: 'read',
+    status: 'pending',
+    rawInput: { path: 'old' },
+  });
+  const before = JSON.stringify(pending);
+  const completed = publish({
+    sessionUpdate: 'tool_call_update',
+    toolCallId: 'call',
+    status: 'completed',
+    rawInput: { path: 'new' },
+    content: [{ type: 'content', content: { type: 'text', text: 'result' } }],
+  });
+  expect(completed[0]).toBe(first[0]);
+  expect(completed[1]).not.toBe(pending[1]);
+  expect(JSON.stringify(pending)).toBe(before);
+  expect(completed.flatMap((m) => m.content).filter((c) => c.type === 'toolResponse')).toHaveLength(1);
+  expect(completed[1].content[0]).toMatchObject({
+    toolCall: { value: { arguments: { path: 'new' } } },
+    metadata: { status: 'completed' },
+  });
+  // Seeded restoration and a later anchored insertion replace owner arrays.
+  // The lookup cache must still update the existing receipt, never duplicate it.
+  const restored = createAcpSessionNotificationAdapter(completed);
+  restored.apply(acpUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'call',
+    status: 'completed', rawOutput: 'first restored result' }));
+  restored.apply(acpUpdate({ sessionUpdate: 'user_message_chunk', messageId: 'inserted',
+    content: { type: 'text', text: 'follow-up' },
+    _meta: { goose: { presentation: { afterMessageId: 'u' } } } }));
+  restored.apply(acpUpdate({ sessionUpdate: 'tool_call_update', toolCallId: 'call',
+    status: 'failed', rawOutput: 'updated result' }));
+  const receipts = restored.getMessages().flatMap((m) => m.content)
+    .filter((c) => c.type === 'toolResponse');
+  expect(receipts).toHaveLength(1);
+  expect(receipts[0]).toMatchObject({ id: 'call', toolResult: { status: 'error' },
+    metadata: { rawOutput: 'updated result' } });
+  expect(completed.flatMap((m) => m.content).find((c) => c.type === 'toolResponse'))
+    .toMatchObject({ toolResult: { status: 'success' } });
+});
+
 it('retains immutable history across append, anchored insertion and a later thought delta', () => {
   const adapter = createAcpSessionNotificationAdapter();
   const publish = (update: SessionNotification['update']) => {

@@ -293,12 +293,23 @@ async function reconfirmCodeProWorkspace(
       releaseWorkspaceLease,
       confirmWorkspace: (input) => window.electron.confirmCodeProWorkspace(input),
       loadSession: async (sessionId, options) => {
-        const { sessionInfo, meta } = await acpLoadSession(sessionId, options);
-        window.dispatchEvent(
-          new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })
-        );
-        acpChatSessionActions.finishSessionLoad(sessionId, sessionInfoToSession(sessionInfo, meta));
-        restoreAcpPermissionRequestsForSession(sessionId);
+        // Reconfirmation ended the first load in Idle. Restore the replay
+        // boundary before ACP delivers history, or old chunks look like live
+        // updates and repeatedly render a partially restored conversation.
+        ensureSessionLoadTiming(sessionId);
+        acpChatSessionActions.startSessionLoad(sessionId);
+        try {
+          const { sessionInfo, meta } = await acpLoadSession(sessionId, options);
+          window.dispatchEvent(
+            new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })
+          );
+          acpChatSessionActions.finishSessionLoad(sessionId, sessionInfoToSession(sessionInfo, meta));
+          restoreAcpPermissionRequestsForSession(sessionId);
+        } catch (error) {
+          acpChatSessionActions.failSessionLoad(sessionId, errorMessage(error));
+          finishSessionLoadTiming(sessionId, 'failed');
+          throw error;
+        }
       },
     }
   );

@@ -363,6 +363,7 @@ describe('acpChatSessionController.loadSession', () => {
 });
 
 describe('acpChatSessionController.reconfirmCodeProWorkspace', () => {
+  beforeEach(() => vi.clearAllMocks());
   it('runs the fresh-lease resume contract and finishes the same session load', async () => {
     const candidate = {
       requestedPath: 'D:\\Projects\\Ledger',
@@ -376,7 +377,13 @@ describe('acpChatSessionController.reconfirmCodeProWorkspace', () => {
       suggestedProjectId: 'ledger-a1b2c3d4e5f6',
       error: null,
     };
-    vi.mocked(acpLoadSession).mockResolvedValue(mockLoadResult());
+    vi.mocked(acpLoadSession).mockImplementation(async () => {
+      // Reconfirmation previously left the store idle while every historical
+      // chunk was delivered as a live update, crashing long customer histories.
+      expect(acpChatSessionActions.startSessionLoad).toHaveBeenCalledWith(SESSION_ID);
+      expect(acpChatSessionActions.finishSessionLoad).not.toHaveBeenCalled();
+      return mockLoadResult();
+    });
     vi.mocked(sessionInfoToSession).mockReturnValue(loadedSession());
     vi.mocked(resumeCodeProSession).mockImplementation(async (input, dependencies) => {
       await dependencies.loadSession(input.sessionId, {
@@ -405,6 +412,20 @@ describe('acpChatSessionController.reconfirmCodeProWorkspace', () => {
       SESSION_ID,
       loadedSession()
     );
+  });
+
+  it('exits replay and preserves the load failure when a confirmed workspace cannot restore', async () => {
+    vi.mocked(resumeCodeProSession).mockImplementation(async (input, dependencies) => {
+      await dependencies.loadSession(input.sessionId, { cwd: 'D:\\Projects\\Ledger', workspaceLeaseId: 'fresh-lease' });
+    });
+    vi.mocked(acpLoadSession).mockRejectedValueOnce(new Error('Restore connection lost'));
+    await expect(acpChatSessionController.reconfirmCodeProWorkspace(
+      { sessionId: SESSION_ID, workingDir: 'D:\\Projects\\Ledger' },
+      {} as Parameters<typeof acpChatSessionController.reconfirmCodeProWorkspace>[1]
+    )).rejects.toThrow('Restore connection lost');
+    expect(acpChatSessionActions.failSessionLoad).toHaveBeenCalledWith(SESSION_ID, 'Restore connection lost');
+    expect(acpChatSessionActions.finishSessionLoad).not.toHaveBeenCalled();
+    expect(restoreAcpPermissionRequestsForSession).not.toHaveBeenCalled();
   });
 });
 

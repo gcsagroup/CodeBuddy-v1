@@ -222,12 +222,14 @@ export default function BaseChat({
   );
   const presentedHistory = elicitationPresentation.history;
   const [workspaceReconfirmationPending, setWorkspaceReconfirmationPending] = useState(false);
+  const [workspaceInspecting, setWorkspaceInspecting] = useState(true);
   const [workspaceReconfirmationError, setWorkspaceReconfirmationError] = useState<string | null>(
     null
   );
 
   useEffect(() => {
     setWorkspaceReconfirmationPending(false);
+    setWorkspaceInspecting(true);
     setWorkspaceReconfirmationError(null);
   }, [workspaceReconfirmation?.sessionId, workspaceReconfirmation?.workingDir]);
 
@@ -525,7 +527,9 @@ export default function BaseChat({
 
   const [readyHistorySessionId, setReadyHistorySessionId] = useState<string>();
   const historyFrames = useRef<{ first?: number; second?: number }>({});
-  const loadingHistory = chatState === ChatState.LoadingConversation || !!workspaceReconfirmation;
+  const loadingHistory =
+    chatState === ChatState.LoadingConversation ||
+    (!!workspaceReconfirmation && (workspaceInspecting || workspaceReconfirmationPending));
   const hasHistory = messages.length > 0;
 
   useLayoutEffect(() => {
@@ -566,7 +570,9 @@ export default function BaseChat({
     },
     [sessionId, isActiveSession, loadingHistory, readyHistorySessionId]
   );
-  const showHistoryLoading = loadingHistory || (hasHistory && readyHistorySessionId !== sessionId);
+  const showHistoryLoading =
+    loadingHistory ||
+    (!workspaceReconfirmation && hasHistory && readyHistorySessionId !== sessionId);
 
   useLayoutEffect(() => {
     // Cached conversations remain mounted under display:none. Their old scroll
@@ -756,6 +762,7 @@ export default function BaseChat({
             <CodeProWorkspaceReconfirmation
               request={workspaceReconfirmation}
               confirming={workspaceReconfirmationPending}
+              onBusyChange={setWorkspaceInspecting}
               error={workspaceReconfirmationError}
               onConfirm={handleWorkspaceReconfirmation}
               onCancel={() => setView('chat')}
@@ -1034,6 +1041,7 @@ export default function BaseChat({
               />
             )}
             <div
+              hidden={!!workspaceReconfirmation && !loadingHistory}
               className={cn(
                 'relative z-10 mx-4 mb-1',
                 !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'

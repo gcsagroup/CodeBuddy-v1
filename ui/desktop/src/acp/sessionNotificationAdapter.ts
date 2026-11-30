@@ -50,7 +50,7 @@ export function createAcpSessionNotificationAdapter(
     addPendingLocalSteerMessage(message) {
       const pending = cloneMessage(message);
       state.messages.push(pending);
-      return messagesChange(state, pending, true);
+      return messagesChange(state, pending);
     },
     apply(notification) {
       return applyAcpSessionNotification(state, notification);

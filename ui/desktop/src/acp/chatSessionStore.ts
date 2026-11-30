@@ -819,7 +819,12 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       )
         entry.chatState = ChatState.Idle;
     }
-    const snapshot = notify(notification.sessionId, entry);
+    // History is hidden until the load boundary. Keep replay state current for
+    // direct readers, without waking every UI subscriber for each receipt.
+    // Completion/failure and interactive permission actions still publish.
+    const snapshot = entry.sessionReplayActive
+      ? snapshotFromEntry(entry)
+      : notify(notification.sessionId, entry);
     if (replayStarted !== undefined) recordSessionReplay(notification.sessionId, replayStarted);
     return snapshot;
   };
@@ -911,7 +916,9 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       }
       const changes = entry.adapter.applyGoose(notification, entry.sessionReplayActive);
       applyChatStateChanges(entry, changes);
-      return notify(notification.sessionId, entry);
+      return entry.sessionReplayActive
+        ? snapshotFromEntry(entry)
+        : notify(notification.sessionId, entry);
     };
 
   const applyPermissionRequest: AcpChatSessionActions['applyPermissionRequest'] = (request) => {
@@ -1091,7 +1098,9 @@ function applyChatStateChanges(entry: StoreEntry, changes: AcpChatStateChange[])
   for (const change of changes) {
     switch (change.type) {
       case 'messages':
-        entry.messages = clonePublishedMessages(change.messages);
+        // The adapter publishes isolated immutable messages. Keep that snapshot
+        // internally; snapshotFromEntry still isolates the external readers.
+        entry.messages = change.messages;
         retainPendingLocalSteerMessageIds(entry);
         break;
       case 'tokenState':

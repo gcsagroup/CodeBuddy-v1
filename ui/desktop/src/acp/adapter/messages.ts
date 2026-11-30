@@ -87,7 +87,7 @@ export function applyContentChunk(
     };
     if (role === 'user') state.messages = insertPresentedUserMessage(state.messages, message);
     else state.messages.push(message);
-    return messagesChange(state, message, true);
+    return messagesChange(state, message);
   }
 }
 
@@ -119,7 +119,7 @@ export function applyThoughtChunk(
       metadata: { ...DEFAULT_VISIBLE_MESSAGE_METADATA },
     };
     state.messages.push(message);
-    return messagesChange(state, message, true);
+    return messagesChange(state, message);
   }
 
   return messagesChange(state, existing);

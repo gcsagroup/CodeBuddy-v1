@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "編集したメッセージで新しいセッションを作成"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "全文を表示"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "折りたたむ"
+  },
   "userMessage.pending": {
     "defaultMessage": "送信待ち"
   },

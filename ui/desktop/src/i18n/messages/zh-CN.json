@@ -9653,6 +9653,12 @@
   "userMessage.pending": {
     "defaultMessage": "待发送"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "展开全文"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "收起"
+  },
   "userMessage.removeEditedImage": {
     "defaultMessage": "从本次重发中移除第 {number} 张图片"
   },

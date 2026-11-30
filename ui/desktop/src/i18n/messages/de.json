@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Eine neue Sitzung mit der bearbeiteten Nachricht erstellen"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Vollständige Nachricht anzeigen"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Nachricht einklappen"
+  },
   "userMessage.pending": {
     "defaultMessage": "Wartet auf Versand"
   },

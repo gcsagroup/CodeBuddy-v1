@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Criar uma nova sessão com a mensagem editada"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Mostrar mensagem completa"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Recolher mensagem"
+  },
   "userMessage.pending": {
     "defaultMessage": "Aguardando envio"
   },

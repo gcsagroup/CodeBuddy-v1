@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Düzenlenen mesajla yeni bir oturum oluşturun"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Mesajın tamamını göster"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Mesajı daralt"
+  },
   "userMessage.pending": {
     "defaultMessage": "Gönderilmeyi bekliyor"
   },

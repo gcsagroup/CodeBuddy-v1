@@ -9650,6 +9650,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "以編輯後的訊息建立新的工作階段"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "展開全文"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "收起"
+  },
   "userMessage.pending": {
     "defaultMessage": "待傳送"
   },

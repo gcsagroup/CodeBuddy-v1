@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "편집한 메시지로 새 세션 만들기"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "메시지 전체 보기"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "메시지 접기"
+  },
   "userMessage.pending": {
     "defaultMessage": "전송 대기 중"
   },

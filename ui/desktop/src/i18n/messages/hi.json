@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "संपादित संदेश के साथ एक नया सत्र बनाएं"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "पूरा संदेश दिखाएँ"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "संदेश समेटें"
+  },
   "userMessage.pending": {
     "defaultMessage": "भेजे जाने की प्रतीक्षा में"
   },

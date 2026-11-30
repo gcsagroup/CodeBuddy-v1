@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Buat sesi baru dengan pesan yang diedit"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Tampilkan pesan lengkap"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Ciutkan pesan"
+  },
   "userMessage.pending": {
     "defaultMessage": "Menunggu dikirim"
   },

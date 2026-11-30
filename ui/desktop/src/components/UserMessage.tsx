@@ -2,7 +2,7 @@ import { Clock3, ChevronDown, X } from 'lucide-react';
 import { nativeScheduleMessages } from './schedule/nativeScheduleMessages';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ImagePreview from './ImagePreview';
-import MarkdownContent from './MarkdownContent';
+import { MessageTextPreview } from './MessageTextPreview';
 import { getTextAndImageContent, type Message } from '../types/message';
 import MessageCopyLink from './MessageCopyLink';
 import { formatMessageTimestamp } from '../utils/timeUtils';
@@ -282,24 +282,21 @@ export default function UserMessage({
         ) : (
           // Normal message display
           <div className="message flex justify-end w-full">
-            <div className="flex-col max-w-[85%] w-fit">
+            <div className="flex-col min-w-0 max-w-[85%] w-fit">
               <div className="flex flex-col group">
                 {textContent.trim() && (
                   <div
                     className={
                       isLargeText(textContent)
                         ? 'flex min-w-0 text-text-primary'
-                        : 'flex bg-text-primary text-background-primary rounded-xl py-2.5 px-4'
+                        : 'flex min-w-0 bg-text-primary text-background-primary rounded-xl py-2.5 px-4'
                     }
                   >
-                    <div>
+                    <div className="min-w-0 max-w-full">
                       {isLargeText(textContent) ? (
                         <PastedTextPreview text={textContent} />
                       ) : (
-                        <MarkdownContent
-                          content={textContent}
-                          className="!text-inherit prose-a:!text-inherit prose-headings:!text-inherit prose-strong:!text-inherit prose-em:!text-inherit prose-li:!text-inherit prose-p:!text-inherit user-message"
-                        />
+                        <MessageTextPreview content={textContent} />
                       )}
                     </div>
                   </div>

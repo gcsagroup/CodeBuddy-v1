@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Создать новый сеанс с измененным сообщением"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Показать сообщение полностью"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Свернуть сообщение"
+  },
   "userMessage.pending": {
     "defaultMessage": "Ожидает отправки"
   },

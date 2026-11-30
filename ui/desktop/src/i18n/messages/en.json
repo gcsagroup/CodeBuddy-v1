@@ -9770,6 +9770,9 @@
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "Cancel editing"
   },
+  "userMessage.collapseText": {
+    "defaultMessage": "Collapse message"
+  },
   "userMessage.editAriaLabel": {
     "defaultMessage": "Edit message content"
   },
@@ -9799,6 +9802,9 @@
   },
   "userMessage.emptyError": {
     "defaultMessage": "Message cannot be empty"
+  },
+  "userMessage.expandText": {
+    "defaultMessage": "Show full message"
   },
   "userMessage.forkSession": {
     "defaultMessage": "Fork Session"

@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Tạo một phiên làm việc mới với tin nhắn đã chỉnh sửa"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Hiển thị toàn bộ tin nhắn"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Thu gọn tin nhắn"
+  },
   "userMessage.pending": {
     "defaultMessage": "Đang chờ gửi"
   },

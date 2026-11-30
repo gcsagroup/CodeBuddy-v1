@@ -9407,6 +9407,12 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Cipta sesi baharu dengan mesej yang disunting"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Tunjukkan mesej penuh"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Runtuhkan mesej"
+  },
   "userMessage.pending": {
     "defaultMessage": "Menunggu untuk dihantar"
   },

@@ -3,7 +3,7 @@ import { buttonVariants } from '../ui/button';
 import { AppEvents } from '../../constants/events';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bot, Plus, ArrowLeft, Check, Loader2, Trash2, ImagePlus } from 'lucide-react';
+import { Bot, Plus, ArrowLeft, Check, Loader2, Trash2, ImagePlus, Search } from 'lucide-react';
 import { setNextChatAgent } from '../../utils/nextChatAgent';
 import { getWorkspaceModeFromPath, withWorkspaceMode, type ViewOptions } from '../../utils/navigationUtils';
 import { agentRequest as request, type AgentProfile as Profile, type AgentPreset, type AgentSelection } from './agentApi';
@@ -60,6 +60,7 @@ export function CustomAgents() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [agentQuery, setAgentQuery] = useState('');
   const [deleteId, setDeleteId] = useState<string>();
   const targetReady = !sessionId || target?.sessionId === sessionId;
   const legacy = Boolean(sessionId && target?.sessionId === sessionId && target.selection.legacy);
@@ -116,6 +117,10 @@ export function CustomAgents() {
     });
   }
   function update<K extends keyof Profile>(key: K, value: Profile[K]) { setDraft(d => d ? { ...d, [key]: value } : d); }
+  const matches = (profile: Profile, description = profile.prompt, tags: string[] = []) =>
+    `${profile.name} ${description} ${tags.join(' ')}`.toLocaleLowerCase().includes(agentQuery.trim().toLocaleLowerCase());
+  const visiblePresets = (catalog?.presets ?? []).filter(preset => matches(preset.profile, preset.description, preset.tags));
+  const visibleProfiles = profiles.filter(profile => matches(profile));
   return <main className="h-full overflow-y-auto bg-background-primary text-text-primary">
     <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-8">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border-primary pb-4">
@@ -156,9 +161,10 @@ export function CustomAgents() {
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border-primary pt-5"><p className="text-xs text-text-secondary">仅保存不会改变已有对话；保存并应用会回到来源对话。</p><div className="flex gap-3"><button type="button" className="text-sm text-text-secondary hover:text-text-primary" onClick={() => { if (editorForm.current?.reportValidity()) void saveDraft(false); }}>仅保存</button><button type="submit" disabled={!targetReady || legacy} className={buttonClass}><Check size={16} />保存并应用</button></div></div>
         </fieldset>
       </form> : <>
-        {!!catalog?.presets?.length && <section aria-labelledby="agent-presets-heading" className="space-y-4">
-          <div><h2 id="agent-presets-heading" className="text-base font-medium">默认模板</h2><p className="mt-1 text-sm text-text-secondary">直接应用即可使用，也可自定义后保存。配套技能会随角色加载，模型与权限沿用当前对话。</p></div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{catalog.presets.map(preset => <AgentCard key={preset.key}
+        <label className="relative block"><span className="sr-only">搜索智能体</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-primary/80" aria-hidden="true" /><input type="search" value={agentQuery} onChange={event => setAgentQuery(event.target.value)} placeholder="搜索名称、用途或标签" className={`${fieldClass} pl-9`} /></label>
+        {!!visiblePresets.length && <section aria-labelledby="agent-presets-heading" className="space-y-4">
+          <div><h2 id="agent-presets-heading" className="text-base font-medium">默认模板</h2><p className="mt-1 text-sm text-text-secondary">直接应用即可使用，也可自定义后保存。配套技能按需读取，未指定模型时沿用当前对话，权限仍受当前对话约束。</p></div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{visiblePresets.map(preset => <AgentCard key={preset.key}
             profile={preset.profile} description={preset.description} tags={preset.tags}
             applyLabel={applyLabel} applyAriaLabel={`${applyLabel} ${preset.profile.name}`} disabled={busy || !targetReady || legacy}
             onApply={() => void run(current => applyProfile(preset.profile, current))}>
@@ -166,8 +172,9 @@ export function CustomAgents() {
           </AgentCard>)}</div>
         </section>}
         {!busy && catalog && !profiles.length && !catalog.presets?.length && <div className="rounded-2xl border border-dashed border-border-primary px-6 py-16 text-center"><Bot className="mx-auto mb-4 text-text-secondary" size={40} /><h2 className="text-lg font-medium">创建你的第一个智能体</h2><p className="mt-2 text-sm text-text-secondary">写作、研究、设计或开发，为不同工作准备专属搭档。</p></div>}
-        {!!profiles.length && <h2 className="pt-2 text-base font-medium">我的智能体</h2>}
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{profiles.map(profile => <AgentCard key={profile.id}
+        {!busy && catalog && Boolean(profiles.length || catalog.presets?.length) && !visiblePresets.length && !visibleProfiles.length && <p role="status" className="py-12 text-center text-sm text-text-primary/80">没有匹配的智能体，请调整搜索内容。</p>}
+        {!!visibleProfiles.length && <h2 className="pt-2 text-base font-medium">我的智能体</h2>}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{visibleProfiles.map(profile => <AgentCard key={profile.id}
           profile={profile} description={profile.prompt} tags={[profile.capabilities === 'inherit' ? '自定义智能体' : '保留原有能力限制']}
           applyLabel={applyLabel} applyAriaLabel={`${applyLabel} ${profile.name}`} disabled={busy || !targetReady || legacy} onApply={() => void run(current => applyProfile(profile, current))}
           confirmation={deleteId === profile.id && <div className="space-y-3 border-t border-border-primary pt-3 text-sm"><p>删除此智能体？已有对话及已选角色版本会保留。</p><div className="flex gap-4"><button disabled={busy} onClick={() => void run(async () => { await request('delete', { id: profile.id }); window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED)); setProfiles(items => items.filter(p => p.id !== profile.id)); setDeleteId(undefined); })}>确认删除</button><button onClick={() => setDeleteId(undefined)}>取消删除</button></div></div>}>

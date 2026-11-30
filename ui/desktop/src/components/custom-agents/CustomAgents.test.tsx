@@ -49,6 +49,26 @@ it('selects a role for a new task without creating a workspace or a conversation
   expect(request).not.toHaveBeenCalledWith('_codebuddy/agents/create-workspace', expect.anything());
 });
 
+it('searches both saved agents and preset tags without changing selection, and retains its filter after editing', async () => {
+  request.mockImplementation(async method => method.endsWith('/list') ? { profiles: [profile], avatars: ['📚'] }
+    : method.endsWith('/catalog') ? { ...catalog, presets: [preset] } : {});
+  render(<CustomAgents />);
+  expect(await screen.findByRole('heading', { name: '写作搭档' })).toBeVisible();
+  const search = screen.getByRole('searchbox', { name: '搜索智能体' });
+  fireEvent.change(search, { target: { value: '交互实现' } });
+  expect(screen.getByRole('heading', { name: '前端开发工程师' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: '写作搭档' })).toBeNull();
+  fireEvent.change(search, { target: { value: '写作' } });
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  expect(screen.getByRole('searchbox', { name: '搜索智能体' })).toHaveValue('写作');
+  expect(screen.getByRole('heading', { name: '写作搭档' })).toBeVisible();
+  fireEvent.change(screen.getByRole('searchbox', { name: '搜索智能体' }), { target: { value: '无匹配项' } });
+  expect(screen.getByRole('status')).toHaveTextContent('没有匹配的智能体');
+  expect(request.mock.calls.every(([method]) => ['_codebuddy/agents/list', '_codebuddy/agents/catalog'].includes(method))).toBe(true);
+  expect(getNextChatAgent()).toBeNull();
+});
+
 it.each([null, 'source-chat'])('returns a team example as an editable draft to its target %s without sending it', async sessionId => {
   route.search = sessionId ? `?sessionId=${sessionId}` : '';
   const team = { id: 'example-team', revision: 1, name: '示例团队', avatar: 'app-logo', description: '配合核对', instructions: '', tags: [], examples: ['核对当前项目。'],

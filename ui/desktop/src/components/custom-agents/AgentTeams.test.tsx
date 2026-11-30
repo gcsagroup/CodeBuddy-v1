@@ -17,7 +17,7 @@ const team: AgentTeam = { id: 'team-one', revision: 1, name: '测试团队', ava
   main: { id: 'main', profile: role, duty: '协调', overrides: {} }, members: [{ id: 'review', profile: role, duty: '审查', overrides: {} }] };
 const catalog = { skills: [], tools: [{ name: 'read' }, { name: 'write' }], mcpServers: [] };
 let sequence = 0;
-function mount(value = team, sessionId = `team-editor-${++sequence}`) {
+function mount(value = team, sessionId: string | null = `team-editor-${++sequence}`) {
   const props = { active: true, profiles: [value.main.profile], avatars: ['app-logo'], catalog, sessionId,
     target: { revision: 0, profile: null, legacy: false }, onReturn: vi.fn(), onSingleUse: vi.fn(), onCopyRole: vi.fn() };
   return { ...render(<AgentTeams {...props} />), props, remount: () => render(<AgentTeams {...props} />) };
@@ -70,6 +70,31 @@ it('shows the confirmed saved copy instead of returning to its source preset', a
   expect(request.mock.calls.filter(([method]) => method.endsWith('/save-batch'))).toHaveLength(1);
   expect(request.mock.calls.some(([method]) => method.endsWith('/select') || method === 'session/new')).toBe(false);
   expect(view.props.onReturn).not.toHaveBeenCalled();
+});
+
+it('selects the team for an example draft without creating or submitting a conversation', async () => {
+  const value = { ...team, examples: ['核对当前项目的边界。'] };
+  request.mockResolvedValue({ teams: [value], presets: [] });
+  const view = mount(value, null);
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByText('示例任务（1）'));
+  fireEvent.click(screen.getByRole('button', { name: '使用团队并填入示例：核对当前项目的边界。' }));
+  await waitFor(() => expect(view.props.onReturn).toHaveBeenCalledWith(value.examples[0]));
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
+
+it('keeps an example in its detail when selecting the source chat fails', async () => {
+  const value = { ...team, examples: ['只读检查。'] };
+  request.mockImplementation(async method => method.endsWith('/list') ? { teams: [value], presets: [] } : Promise.reject(Error('Source chat changed')));
+  const view = mount(value);
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByText('示例任务（1）'));
+  fireEvent.click(screen.getByRole('button', { name: '使用团队并填入示例：只读检查。' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Source chat changed');
+  expect(view.props.onReturn).not.toHaveBeenCalled();
+  expect(screen.getByRole('region', { name: '团队详情 测试团队' })).toBeVisible();
+  expect(getNextChatAgent()).toBeNull();
 });
 
 it('does not open a late member copy after leaving its team detail', async () => {

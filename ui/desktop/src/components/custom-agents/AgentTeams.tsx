@@ -41,7 +41,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
   reloadToken?: number;
   avatars: string[];
   catalog: AgentCatalog; profiles: AgentProfile[]; sessionId: string | null; target?: AgentSelection;
-  onReturn: () => void; onSingleUse: () => void; onCopyRole: (profile: AgentProfile) => void;
+  onReturn: (example?: string) => void; onSingleUse: () => void; onCopyRole: (profile: AgentProfile) => void;
 }) {
   const generation = useRef(0), inFlight = useRef(false), form = useRef<globalThis.HTMLFormElement>(null);
   const loadedToken = useRef(reloadToken);
@@ -89,7 +89,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
     catch (cause) { if (current === generation.current) setError(cause instanceof Error ? cause.message : '操作失败，请重试。'); }
     finally { inFlight.current = false; if (current === generation.current) setBusy(false); }
   }
-  async function apply(team: AgentTeam, current: number, slotId?: string) {
+  async function apply(team: AgentTeam, current: number, slotId?: string, example?: string) {
     if (current !== generation.current) return;
     const originView = viewRef.current, originEditor = editorRef.current;
     if (slotId) {
@@ -101,7 +101,9 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
       const result = await teamRequest<{ selection: AgentSelection }>('select', { sessionId, id: team.id, revision: team.revision, expectedRevision: target.revision });
       notifyAgentSelectionReceipt(sessionId, target, result.selection);
     } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, ...(slotId ? { slotId } : {}) });
-    if (current === generation.current && activeRef.current && viewRef.current === originView && editorRef.current === originEditor) onReturn();
+    if (current === generation.current && activeRef.current && viewRef.current === originView && editorRef.current === originEditor) {
+      if (example === undefined) onReturn(); else onReturn(example);
+    }
   }
   async function save(alsoApply: boolean) {
     if (!editor) return;
@@ -266,6 +268,7 @@ export function AgentTeams({ active, reloadToken = 0, catalog, profiles, avatars
       </fieldset>
     </form> : viewed ? <AgentTeamDetails team={viewed} preset={presets.some(team => team.id === viewed.id)} busy={busy} canApply={canApply}
       onBack={() => returnToList(viewed.id)} onUse={() => void run(current => apply(viewed, current))}
+      onUseExample={example => void run(current => apply(viewed, current, undefined, example))}
       onEdit={() => startEditor(viewed, presets.some(team => team.id === viewed.id))}
       onSingleUse={slotId => void run(current => apply(viewed, current, slotId))} onCopyRole={slotId => copyRole(viewed, slotId)} /> : <>
       <div className="flex flex-wrap items-center justify-between gap-3"><label className="relative min-w-48 flex-1"><span className="sr-only">搜索团队</span><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-primary/80" aria-hidden="true" /><input ref={searchInput} type="search" placeholder="搜索团队" className={`${agentFieldClass} pl-9`} value={query} onChange={e => setQuery(e.target.value)} /></label><button type="button" className={buttonVariants({ size: 'sm' })} disabled={!loaded || busy || !profiles.length} onClick={() => {

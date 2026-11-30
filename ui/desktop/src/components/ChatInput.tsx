@@ -351,7 +351,7 @@ function ChatInputContent({
   onNextChatExtensionDraftChange,
 }: ChatInputProps) {
   const [startingValue] = useState(
-    () => initialValue || (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).text ?? '') : '')
+    () => (!draftDelivery && initialValue) || (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).text ?? '') : '')
   );
   const [_value, setValue] = useState(startingValue);
   const [displayValue, setDisplayValue] = useState(
@@ -565,6 +565,9 @@ function ChatInputContent({
   const timeoutRefsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   useEffect(() => {
+    // Route deliveries append to the owned draft; their legacy initial seed
+    // must not replace that draft or clear its attachments as the route changes.
+    if (draftDelivery) { previousInitialValue.current = initialValue; return; }
     if (newTaskDraftKey && previousInitialValue.current === initialValue) return;
     previousInitialValue.current = initialValue;
     setValue(initialValue);
@@ -573,7 +576,7 @@ function ChatInputContent({
     setHistoryIndex(-1);
     setIsInGlobalHistory(false);
     setHasUserTyped(false);
-  }, [initialValue, newTaskDraftKey, restoreDraft]);
+  }, [initialValue, newTaskDraftKey, restoreDraft, draftDelivery]);
 
   useEffect(() => {
     if (!draftDelivery || consumedDraftDelivery.current === draftDelivery.id) return;
@@ -633,14 +636,14 @@ function ChatInputContent({
   // Handle recipe prompt updates
   useEffect(() => {
     // If recipe is accepted and we have an initial prompt, and no messages yet, and we haven't set it before
-    if (recipeAccepted && initialPrompt && messages.length === 0) {
+    if (!draftDelivery && recipeAccepted && initialPrompt && messages.length === 0) {
       restoreDraft(initialPrompt);
       setValue(initialPrompt);
       setTimeout(() => {
         textAreaRef.current?.focus();
       }, 0);
     }
-  }, [recipeAccepted, initialPrompt, messages.length, textAreaRef, restoreDraft]);
+  }, [recipeAccepted, initialPrompt, messages.length, textAreaRef, restoreDraft, draftDelivery]);
 
   const [isComposing, setIsComposing] = useState(false);
   const [historyIndex, setHistoryIndex] = useState(-1);

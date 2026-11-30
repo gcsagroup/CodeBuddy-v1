@@ -48,6 +48,24 @@ it('selects a role for a new task without creating a workspace or a conversation
   expect(getNextChatAgent()).toBe('saved');
   expect(request).not.toHaveBeenCalledWith('_codebuddy/agents/create-workspace', expect.anything());
 });
+
+it.each([null, 'source-chat'])('returns a team example as an editable draft to its target %s without sending it', async sessionId => {
+  route.search = sessionId ? `?sessionId=${sessionId}` : '';
+  const team = { id: 'example-team', revision: 1, name: '示例团队', avatar: 'app-logo', description: '配合核对', instructions: '', tags: [], examples: ['核对当前项目。'],
+    main: { id: 'main', profile, duty: '协调', overrides: {} }, members: [] };
+  request.mockImplementation(async method => method === '_codebuddy/teams/list' ? { teams: [team], presets: [] }
+    : method.endsWith('/list') ? { profiles: [], avatars: ['📚'] }
+      : method.endsWith('/catalog') ? catalog : { selection: { revision: 1, profile: null, legacy: false } });
+  render(<CustomAgents />);
+  fireEvent.click(await screen.findByRole('button', { name: '团队' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByText('示例任务（1）'));
+  fireEvent.click(screen.getByRole('button', { name: '使用团队并填入示例：核对当前项目。' }));
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith(`/codepro/pair${sessionId ? `?resumeSessionId=${sessionId}` : ''}`, {
+    state: { initialMessage: { msg: '核对当前项目。', images: [] }, draftOnly: true, noAutoSubmit: true },
+  }));
+  expect(request.mock.calls.some(([method]) => method === 'session/new' || method.endsWith('/save'))).toBe(false);
+});
 it('does not offer a model binding in the property form and preserves drafts on failure', async () => {
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));

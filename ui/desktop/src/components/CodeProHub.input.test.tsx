@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { startCodeProSession } from '../codepro/startCodeProSession';
 import { CodeProHub } from './codepro/CodeProHub';
-import { clearNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
+import { clearNewTaskDraft, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/preferences', () => ({
   readPreferences: vi.fn(async () => ({ revision: 1, values: [{ key: 'gooseMode', value: 'workspace-write', isMutable: true }] })),
@@ -185,6 +185,22 @@ describe('CodeProHub real composer setup', () => {
     view.unmount();
     render(<CodeProHub />, { wrapper: IntlTestWrapper });
     expect(screen.getByTestId('chat-input')).toHaveValue('retry my task');
+  });
+
+  it('appends an incoming example once and keeps unsent text and attachments without starting a session', () => {
+    const images = [{ id: 'example-image', dataUrl: 'data:image/png;base64,YQ==', isLoading: false }];
+    const files = [{ id: 'example-file', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];
+    updateNewTaskDraft('codepro', { text: '已有需求', images, files });
+    const launchIntent = { draftOnly: true, noAutoSubmit: true, initialMessage: { msg: '团队示例任务', images: [] } };
+    const view = render(<CodeProHub launchIntent={launchIntent} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('已有需求\n团队示例任务');
+    expect(screen.getByText('notes.txt')).toBeVisible();
+    expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+    view.rerender(<CodeProHub launchIntent={launchIntent} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue('已有需求\n团队示例任务');
+    expect(readNewTaskDraft('codepro')).toMatchObject({ text: '已有需求\n团队示例任务', images, files });
+    expect(startCodeProSession).not.toHaveBeenCalled();
+    expect(window.electron.inspectCodeProWorkspace).not.toHaveBeenCalled();
   });
 
   it('keeps a selected skill editable without allocating a workspace until Send', async () => {

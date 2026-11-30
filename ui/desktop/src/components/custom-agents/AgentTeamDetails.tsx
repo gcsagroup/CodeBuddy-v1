@@ -1,4 +1,4 @@
-import { ArrowLeft, Copy, Pencil } from 'lucide-react';
+import { ArrowLeft, Copy, MessageSquarePlus, Pencil } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { AgentAvatar } from './AgentAvatar';
 import type { AgentProfile, AgentTeam, TeamSlot } from './agentApi';
@@ -10,9 +10,10 @@ function effectiveProfile(slot: TeamSlot): AgentProfile {
     inference: { ...slot.profile.inference, ...slot.overrides.inference } };
 }
 
-export function AgentTeamDetails({ team, preset, busy, canApply, onBack, onUse, onEdit, onSingleUse, onCopyRole }: {
+export function AgentTeamDetails({ team, preset, busy, canApply, onBack, onUse, onUseExample, onEdit, onSingleUse, onCopyRole }: {
   team: AgentTeam; preset: boolean; busy: boolean; canApply: boolean;
   onBack: () => void; onUse: () => void; onEdit: () => void;
+  onUseExample: (text: string) => void;
   onSingleUse: (slotId: string) => void; onCopyRole: (slotId: string) => void;
 }) {
   const heading = useRef<globalThis.HTMLHeadingElement>(null);
@@ -38,7 +39,7 @@ export function AgentTeamDetails({ team, preset, busy, canApply, onBack, onUse, 
         </article>;
       })}</div>
     </section>
-    {team.examples.length > 0 && <details className="codepro-disclosure border-t border-border-primary pt-4"><summary className="cursor-pointer text-sm font-medium">示例任务（{team.examples.length}）</summary><ul className="mt-3 space-y-2">{team.examples.map((example, index) => <li key={index} className="break-words rounded-lg bg-background-secondary/70 px-4 py-3 text-sm leading-6">{example}</li>)}</ul></details>}
+    {team.examples.length > 0 && <details className="codepro-disclosure border-t border-border-primary pt-4"><summary className="cursor-pointer text-sm font-medium">示例任务（{team.examples.length}）</summary><p className="mt-3 text-xs text-text-primary/80">填入后可编辑，不会自动发送。</p><ul className="mt-3 space-y-2">{team.examples.map((example, index) => <li key={index}><button type="button" className="flex w-full items-start gap-3 rounded-lg bg-background-secondary/70 px-4 py-3 text-left text-sm leading-6 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary disabled:opacity-50" aria-label={`使用团队并填入示例：${example}`} title="使用此团队并填入草稿，不会自动发送" disabled={!canApply} onClick={() => onUseExample(example)}><span className="min-w-0 flex-1 break-words"><span className="block">{example}</span><span className="mt-1 block text-xs text-text-primary/80">使用团队并填入草稿</span></span><MessageSquarePlus className="mt-1 size-4 shrink-0" aria-hidden="true" /></button></li>)}</ul></details>}
     <details className="border-t border-border-primary pt-4"><summary className="cursor-pointer text-sm font-medium">协作指令</summary><p className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-text-primary/75">{team.instructions || '未设置额外协作指令。'}</p></details>
   </section>;
 }

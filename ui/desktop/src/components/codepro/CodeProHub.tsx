@@ -170,7 +170,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   const [isInspecting, setIsInspecting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [setupError, setSetupError] = useState<CodeProSetupMessageKey | null>(null);
-  const [draftMessage, setDraftMessage] = useState(launchIntent?.initialMessage?.msg ?? '');
+  const [draftMessage, setDraftMessage] = useState(launchIntent?.draftOnly ? '' : launchIntent?.initialMessage?.msg ?? '');
   const [pendingMessage, setPendingMessage] = useState<Message>();
   useEffect(() => {
     setPendingMessage(undefined);
@@ -497,6 +497,8 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
             chatState={ChatState.Idle}
             onStop={() => {}}
             initialValue={draftMessage}
+            draftDelivery={launchIntent?.draftOnly && typeof launchIntent.initialMessage?.msg === 'string'
+              ? { id: location.key, text: launchIntent.initialMessage.msg } : undefined}
             newTaskDraftKey="codepro"
             setView={setView}
             totalTokens={0}

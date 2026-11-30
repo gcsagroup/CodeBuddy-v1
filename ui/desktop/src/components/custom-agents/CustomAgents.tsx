@@ -129,7 +129,12 @@ export function CustomAgents() {
       {legacy && <p className="text-sm text-text-secondary">这是旧工作区角色，请返回对话并在智能体菜单中转换后再应用；原有能力限制会保留。</p>}
       {catalog && <div hidden={tab !== 'drafts'}><AgentDrafts active={tab === 'drafts'} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} onRefresh={load} onSaved={() => { setTeamRefresh(value => value + 1); void load(); }} /></div>}
       {catalog && <div hidden={tab !== 'teams'}><AgentTeams key={sessionId ?? 'new-chat'} active={tab === 'teams'} reloadToken={teamRefresh} catalog={catalog} profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]} avatars={avatars} sessionId={sessionId}
-        target={target?.sessionId === sessionId ? target.selection : undefined} onReturn={() => navigate(returnPath)}
+        target={target?.sessionId === sessionId ? target.selection : undefined} onReturn={example => {
+          if (example === undefined) navigate(returnPath);
+          else navigate(withWorkspaceMode(`/pair${sessionId ? `?resumeSessionId=${encodeURIComponent(sessionId)}` : ''}`, getWorkspaceModeFromPath(location.pathname)), {
+            state: { initialMessage: { msg: example, images: [] }, draftOnly: true, noAutoSubmit: true },
+          });
+        }}
         onSingleUse={() => navigate(withWorkspaceMode('/', getWorkspaceModeFromPath(location.pathname)))}
         onCopyRole={profile => { setDraft({ ...profile, id: undefined, revision: undefined }); setTab('agents'); setNotice('这是本队配置的独立副本，保存不会修改原角色或团队。'); }} /></div>}
       {tab !== 'agents' ? null : draft && catalog ? <form ref={editorForm} onSubmit={e => { e.preventDefault(); void saveDraft(true); }} className="space-y-6 rounded-2xl border border-border-primary p-5 md:p-7">

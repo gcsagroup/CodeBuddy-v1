@@ -39,6 +39,26 @@ test('compact receipts distinguish unfinished processes and preserve the previou
   assert.equal(facts(executionReceiptContext({ log: second }, [], { boundaryOnly: true, queuedWhileBusy: true })).inputOrigin, 'queued-while-busy');
 });
 
+test('interactive boundary follows queued input and new turns without replaying closed tool receipts', () => {
+  const previous = call('first', {});
+  let reads = 0;
+  const observed = { type: previous.type, get data() { reads++; return previous.data; } };
+  const log = [turn(1), observed, result('first', true), turn(1, 'turn/end'), turn(2)];
+  const context = (queuedWhileBusy = false) => executionReceiptContext({ log }, [], { boundaryOnly: true, queuedWhileBusy });
+  const plain = context();
+  const firstReads = reads;
+  assert.ok(firstReads > 0);
+  log.push(call('second', {}), result('second'));
+  assert.equal(context(), plain);
+  assert.equal(reads, firstReads);
+  assert.equal(facts(context(true)).inputOrigin, 'queued-while-busy');
+  assert.equal(context(), plain);
+  assert.deepEqual(facts(executionReceiptContext({ log })).currentTurn.tools.recent.map(r => r.callId), ['second']);
+  log.push(turn(2, 'turn/end'), turn(3));
+  assert.deepEqual(facts(context()).previousTurn.tools.recent.map(r => r.callId), ['second']);
+  assert.equal(context(), executionReceiptContext({ log: structuredClone(log) }, [], { boundaryOnly: true }));
+});
+
 test('interactive shell outputs carry real exit codes without rewriting the request prefix', { timeout: 60000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'codebuddy-inline-receipt-'));
   await writeFile(join(root, 'entry.txt'), 'fixture');
@@ -58,8 +78,15 @@ test('interactive shell outputs carry real exit codes without rewriting the requ
     emit(delta, null); emit({}, i > 2 ? 'stop' : 'tool_calls'); res.end('data: [DONE]\n\n');
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  const driver = await createHarnessDriver({ dataDir: join(root, 'state'), cwd: root });
-  t.after(async () => { await driver.close(); server.closeAllConnections(); await new Promise(r => server.close(r)); });
+  let driver;
+  t.after(async () => {
+    try { await driver?.close(); }
+    finally {
+      server.closeAllConnections();
+      await new Promise(r => server.close(r));
+    }
+  });
+  driver = await createHarnessDriver({ dataDir: join(root, 'state'), cwd: root });
   const { sessionId } = await driver.createSession({ cwd: root, provider: { id: 'fixture',
     baseUrl: 'http://127.0.0.1:' + server.address().port + '/v1', contextWindow: 65536 }, model: 'fixture',
     options: { mainAgentRole: { baseline: () => null, input: () => null } } });
@@ -133,7 +160,13 @@ test('native requests see empty current receipts before work and real receipts a
     } catch (e) { errors.push(e); res.destroy(e); }
   });
   await new Promise(r => server.listen(0, '127.0.0.1', r));
-  t.after(async () => { await driver?.close(); server.closeAllConnections(); await new Promise(r => server.close(r)); });
+  t.after(async () => {
+    try { await driver?.close(); }
+    finally {
+      server.closeAllConnections();
+      await new Promise(r => server.close(r));
+    }
+  });
   driver = await createHarnessDriver({ dataDir: join(root, 'state'), cwd: root });
   const { sessionId } = await driver.createSession({ provider: { id: 'fixture', baseUrl: `http://127.0.0.1:${server.address().port}/v1`, apiKey: 'fixture', contextWindow: 65536 }, model: 'fixture' });
   await driver.prompt(sessionId, 'Read the existing file once.', { onPermission: () => true });

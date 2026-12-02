@@ -41,6 +41,7 @@ import {
   Tray,
 } from 'electron';
 import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
+import { createRequire } from 'node:module';
 import { showCompletionPopup } from './completionPopupMain';
 import { previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
 import { Buffer } from 'node:buffer';
@@ -77,7 +78,6 @@ import windowStateKeeper from 'electron-window-state';
 import { configureTray, setAutoDownloadDisabled } from './utils/autoUpdater';
 import './utils/recipeHash';
 import type { GooseApp } from './types/apps';
-import installExtension, { REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 import { BLOCKED_PROTOCOLS, WEB_PROTOCOLS } from './utils/urlSecurity';
 import { buildCSP } from './utils/csp';
 import distro from '../codebuddy.distro.json';
@@ -1196,6 +1196,14 @@ interface CreateChatOptions {
   recipeParameters?: Record<string, string>;
 }
 
+async function installReactDevTools(session: Session) {
+  // Only the development app has this package. Keep its downloader out of the main bundle.
+  const devRequire = createRequire(path.join(app.getAppPath(), 'package.json'));
+  const { installExtension, REACT_DEVELOPER_TOOLS } = devRequire('electron-devtools-installer') as
+    typeof import('electron-devtools-installer');
+  return installExtension(REACT_DEVELOPER_TOOLS, { loadExtensionOptions: { allowFileAccess: true }, session });
+}
+
 const createChat = async (
   app: App,
   options: CreateChatOptions = {}
@@ -1546,10 +1554,7 @@ const createChat = async (
   }
 
   if (!app.isPackaged && !harnessPreview && getSettings().networkAccessAllowed === true) {
-    installExtension(REACT_DEVELOPER_TOOLS, {
-      loadExtensionOptions: { allowFileAccess: true },
-      session: mainWindow.webContents.session,
-    })
+    installReactDevTools(mainWindow.webContents.session)
       .then(() => log.info('added react dev tools'))
       .catch((err) => log.info('failed to install react dev tools:', err));
   }

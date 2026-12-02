@@ -8,7 +8,7 @@ import { compareVersions, validateStrict } from 'compare-versions';
 import { z } from 'zod';
 import type { UpdateArtifact, UpdateChannel } from './types';
 
-export const UPDATE_REPOSITORY = 'erjinyi-bool/CodeBuddy-v1';
+export const UPDATE_REPOSITORY = 'gcsagroup/CodeBuddy-v1';
 const API = `https://api.github.com/repos/${UPDATE_REPOSITORY}`;
 const assetSchema = z.object({
   id: z.number().int().positive(),

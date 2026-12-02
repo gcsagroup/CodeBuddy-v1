@@ -2,7 +2,7 @@
 
 [简体中文](updates.zh-CN.md) · [繁體中文](updates.zh-TW.md)
 
-Manually install an update-enabled build (this delivery targets 1.43.14; 1.43.12 is an internal upgrade fixture only). Version 1.43.9 disabled updates and requires this one-time bootstrap. Connect your own GitHub account with read access to private repository `erjinyi-bool/CodeBuddy-v1`. In general settings, select stable or preview, check, download, then restart to update. Stable excludes prereleases. Save files, finish running tasks and close terminals first. Updates retain the installation location, data directory, chats, settings and workspaces; do not delete user data beforehand.
+Windows users on 1.43.20 or 1.43.21 need to install 1.43.22 over their existing installation once from GitHub Releases. The old update URL returns HTTP 301 after the repository transfer. Connect your GitHub account in settings to check releases from `gcsagroup/CodeBuddy-v1`. In general settings, select stable or preview, check, download, then restart to update. Stable excludes prereleases. Save files, finish running tasks and close terminals first. Updates retain the installation location, data directory, chats, settings and workspaces; do not delete user data beforehand.
 
 The Electron main process uses the existing GitHub CLI credential transiently. It never embeds credentials in packages, manifests, logs or renderer state and does not use MCP tokens. Recheck after switching accounts. Downloads can be retried; resume and automatic downgrade are not supported in this first release.
 

@@ -51,6 +51,7 @@ function source(
     async () => ({ login: options.login || 'colleague', token: 'private-fixture-token' }),
     async (url) => {
       if (url.endsWith('/user')) return json({ login: 'colleague' });
+      expect(url).toMatch(/^https:\/\/api\.github\.com\/repos\/gcsagroup\/CodeBuddy-v1\//);
       if (url.includes('/releases?')) return json(options.releases || [release]);
       if (url.endsWith('/assets/5')) return json(manifest);
       if (url.endsWith('/releases/4'))
@@ -143,7 +144,7 @@ describe('private GitHub update release contract', () => {
       .mockResolvedValueOnce(new Response('file'));
     vi.stubGlobal('fetch', request);
     await githubRequest(
-      'https://api.github.com/repos/erjinyi-bool/CodeBuddy-v1/releases/assets/1',
+      'https://api.github.com/repos/gcsagroup/CodeBuddy-v1/releases/assets/1',
       'secret',
       signal(),
       true

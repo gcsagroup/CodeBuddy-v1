@@ -32,7 +32,7 @@ import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
 import { formatMessageTimestamp } from '../../utils/timeUtils';
 import { MainPanelLayout } from '../Layout/MainPanelLayout';
-import { groupSessionsByDate, sessionActivityAt, type DateGroup } from '../../utils/dateUtils';
+import { groupSessionsByDate, sessionActivityAt } from '../../utils/dateUtils';
 import { errorMessage } from '../../utils/conversionUtils';
 import { Skeleton } from '../ui/skeleton';
 import { toast } from 'react-toastify';
@@ -539,7 +539,6 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
     const intl = useIntl();
     const [sessions, setSessions] = useState<SessionListItem[]>([]);
     const [isPrefetchingSessions, setIsPrefetchingSessions] = useState(false);
-    const [dateGroups, setDateGroups] = useState<DateGroup[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [showSkeleton, setShowSkeleton] = useState(true);
     const [showContent, setShowContent] = useState(false);
@@ -608,11 +607,17 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
     const hasManagementFilter =
       historyView !== 'active' || projectFilter !== 'all' || dateFilter !== 'all';
 
+    const dateGroups = useMemo(
+      () => historyView === 'archived' ? [] : groupSessionsByDate(visibleSessions, intl.locale),
+      [historyView, visibleSessions, intl.locale]
+    );
+
     const visibleDateGroups = useMemo(() => {
       return dateGroups.slice(0, visibleGroupsCount);
     }, [dateGroups, visibleGroupsCount]);
 
     const archiveGroups = useMemo(() => {
+      if (historyView !== 'archived') return [];
       const groups = new Map<string, SessionListItem[]>();
       for (const session of visibleSessions) {
         const entries = groups.get(session.workingDir) ?? [];
@@ -620,7 +625,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
         groups.set(session.workingDir, entries);
       }
       return Array.from(groups, ([path, items]) => ({ path, sessions: items }));
-    }, [visibleSessions]);
+    }, [historyView, visibleSessions]);
 
     const previousSearchTermRef = useRef('');
     useEffect(() => {
@@ -768,21 +773,6 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
       }
       return () => void 0;
     }, [isLoading, showSkeleton]);
-
-    // Memoize date groups calculation to prevent unnecessary recalculations
-    const memoizedDateGroups = useMemo(() => {
-      if (visibleSessions.length > 0) {
-        return groupSessionsByDate(visibleSessions);
-      }
-      return [];
-    }, [visibleSessions]);
-
-    // Update date groups when filtered sessions change
-    useEffect(() => {
-      startTransition(() => {
-        setDateGroups(memoizedDateGroups);
-      });
-    }, [memoizedDateGroups]);
 
     // Handle immediate search input (updates search term for debouncing).
     const handleSearch = useCallback((term: string) => {

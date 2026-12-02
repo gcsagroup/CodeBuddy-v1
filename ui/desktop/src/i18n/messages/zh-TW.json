@@ -6015,6 +6015,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "我們收集的內容："
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "待下載"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "待重新啟動"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "自動檢查更新"
+  },
   "productUpdate.available": {
     "defaultMessage": "發現新版本 {version}。"
   },

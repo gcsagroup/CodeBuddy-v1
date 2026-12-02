@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Button } from '../../ui/button';
 import { defineMessages, useIntl } from '../../../i18n';
 import type { UpdateChannel, UpdateState } from '../../../update/types';
+import { subscribeProductUpdates } from '../../../update/subscribe';
 
 const messages = defineMessages({
+  automatic: { id: 'productUpdate.automatic', defaultMessage: 'Automatically check for updates' },
   check: { id: 'productUpdate.check', defaultMessage: 'Check for updates' },
   download: { id: 'productUpdate.download', defaultMessage: 'Download update' },
   install: { id: 'productUpdate.install', defaultMessage: 'Restart and update' },
@@ -48,24 +50,16 @@ export default function UpdateSection() {
     currentVersion: window.electron.getVersion(),
   });
   const [checked, setChecked] = useState(false);
+  const [automatic, setAutomatic] = useState<boolean | undefined>();
   const [localError, setLocalError] = useState('');
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
   useEffect(() => {
     let mounted = true;
-    let received = false;
-    const unsubscribe = window.electron.onUpdaterEvent((event) => {
-      if (event.event !== 'state' || !mounted) return;
-      received = true;
-      setState(event.data as UpdateState);
-    });
-    void window.electron
-      .getUpdateState()
-      .then((value) => {
-        if (mounted && !received && value) setState(value);
-      })
-      .catch(() => {
-        if (mounted) setLocalError(intl.formatMessage(messages.failed));
-      });
+    const failed = () => { if (mounted) setLocalError(intl.formatMessage(messages.failed)); };
+    const unsubscribe = subscribeProductUpdates(setState, failed);
+    void window.electron.getSetting('automaticUpdateChecks').then(value => {
+      if (mounted) setAutomatic(value !== false);
+    }).catch(failed);
     return () => {
       mounted = false;
       unsubscribe?.();
@@ -98,6 +92,16 @@ export default function UpdateSection() {
   return (
     <div className="space-y-3 py-4">
       <p>{intl.formatMessage(messages.version, { version: state.currentVersion })}</p>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={automatic === true} disabled={automatic === undefined}
+          onChange={async event => {
+            const enabled = event.target.checked;
+            setAutomatic(undefined);
+            try { await window.electron.setSetting('automaticUpdateChecks', enabled); setAutomatic(enabled); }
+            catch { setAutomatic(!enabled); setLocalError(intl.formatMessage(messages.failed)); }
+          }} />
+        {intl.formatMessage(messages.automatic)}
+      </label>
       <label className="flex items-center gap-3 text-sm">
         {intl.formatMessage(messages.channel)}
         <select

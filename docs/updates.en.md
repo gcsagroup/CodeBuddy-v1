@@ -27,3 +27,5 @@ The Windows helper acknowledges startup and installation handoff before the appl
 Install GitHub CLI and sign in with a personal account that can read the repository. The Windows helper uses system PowerShell modules to avoid conflicts with inherited PowerShell 7 module paths. It validates the installer before the application exits, and checks it again before installation.
 
 Starting with 1.43.14, the default channel is preview, including prereleases. Users can still select stable explicitly. The renderer, main process and calls without an explicit channel use the same default.
+
+The installed app checks the selected channel one minute after startup and every six hours thereafter, with network consent and a connected GitHub account. Automatic checks can be disabled in General settings. When a compatible release is available, a highlighted Download update button appears beside Settings. Click it to download directly. The button shows progress, then Ready to restart opens the update controls. Choose Later at restart confirmation to keep working with the download ready. An ordinary quit does not install the update.

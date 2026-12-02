@@ -6128,6 +6128,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "What we collect:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Download update"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Ready to restart"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Automatically check for updates"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

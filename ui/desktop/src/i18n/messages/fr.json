@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Ce que nous collectons :"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Télécharger"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Redémarrage requis"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Rechercher automatiquement les mises à jour"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

@@ -51,6 +51,8 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
   });
   try {
     expect(controller.state.channel).toBe('preview');
+    await controller.checkInBackground(() => false);
+    expect(source.check).not.toHaveBeenCalled();
     const pending = controller.check(controller.state.channel);
     await controller.check('stable');
     expect(source.check).toHaveBeenCalledOnce();
@@ -61,6 +63,8 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
     expect(source.download).not.toHaveBeenCalled();
     await controller.download();
     expect(controller.state.phase).toBe('ready');
+    await controller.checkInBackground(() => true);
+    expect(source.check).toHaveBeenCalledOnce();
     await controller.install();
     expect(controller.state).toMatchObject({ phase: 'ready', error: undefined });
     await controller.install();
@@ -74,4 +78,26 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+it('silently discovers releases and gives manual channel changes precedence', async () => {
+  const source = new GitHubReleaseSource(async () => ({ login: 'tester', token: 'fixture' }));
+  const emit = vi.fn(), install = vi.fn();
+  const controller = new UpdateController({ version:'1.43.22', channel:'stable', platform:'win32', arch:'x64', directory:'unused', source, emit, install });
+  const candidate: UpdateCandidate = {version:'1.43.23',tag:'codebuddy-1.43.23',releaseId:10,assetId:11,login:'tester',notes:'test',
+    artifact:{platform:'win32',arch:'x64',name:'update.exe',size:1,sha256:'a'.repeat(64)}};
+  const check=vi.spyOn(source,'check').mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(candidate);
+  const download=vi.spyOn(source,'download');
+  await controller.checkInBackground(()=>true);
+  expect(emit).not.toHaveBeenCalled();
+  await controller.checkInBackground(()=>true);
+  expect(controller.state).toMatchObject({channel:'stable',phase:'available',version:'1.43.23'});
+  let resolve!: (value:UpdateCandidate)=>void;
+  check.mockReturnValueOnce(new Promise(done=>{resolve=done;})).mockResolvedValueOnce(undefined);
+  const slow=controller.checkInBackground(()=>true);
+  await controller.check('preview');
+  resolve(candidate);
+  await slow;
+  expect(controller.state).toMatchObject({channel:'preview',phase:'idle',version:undefined});
+  expect(download).not.toHaveBeenCalled(); expect(install).not.toHaveBeenCalled();
 });

@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Những gì chúng tôi thu thập:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Tải bản cập nhật"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Chờ khởi động lại"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Tự động kiểm tra bản cập nhật"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

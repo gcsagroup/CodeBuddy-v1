@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "수집하는 항목:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "업데이트 다운로드"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "재시작 대기"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "자동으로 업데이트 확인"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

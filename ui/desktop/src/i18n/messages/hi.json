@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "हम क्या एकत्र करते हैं:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "अपडेट डाउनलोड करें"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "रीस्टार्ट के लिए तैयार"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "अपडेट अपने आप जाँचें"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

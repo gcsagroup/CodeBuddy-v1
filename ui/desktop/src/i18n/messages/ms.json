@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Apa yang kami kumpul:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Muat turun kemas kini"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Sedia dimulakan semula"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Semak kemas kini secara automatik"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

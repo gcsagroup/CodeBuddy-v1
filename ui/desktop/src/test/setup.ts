@@ -87,6 +87,8 @@ Object.defineProperty(window, 'electron', {
   value: {
     platform: 'darwin',
     requestNetworkAccess: vi.fn(async () => true),
+    onUpdaterEvent: vi.fn(() => () => undefined),
+    getUpdateState: vi.fn(async () => ({phase: 'idle', channel: 'preview', currentVersion: '1.0.0'})),
     getSetting: vi.fn((key: string) => Promise.resolve(mockSettings[key])),
     setSetting: vi.fn((key: string, value: unknown) => {
       mockSettings[key] = value;

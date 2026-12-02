@@ -3,10 +3,10 @@ const hooks = vi.hoisted(() => ({
   install: undefined as undefined | (() => Promise<void | false>),
   dialog: vi.fn(), stop: vi.fn(), reserve: vi.fn(), release: vi.fn(),
   prepare: vi.fn(), commit: vi.fn(), cancel: vi.fn(), stage: vi.fn(), macInstall: vi.fn(),
-  quit: vi.fn(), relaunch: vi.fn(),
+  quit: vi.fn(), relaunch: vi.fn(), background: vi.fn(), on: vi.fn(),
 }));
 vi.mock('electron', () => ({
-  app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: vi.fn(), quit: hooks.quit, relaunch: hooks.relaunch },
+  app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: hooks.on, quit: hooks.quit, relaunch: hooks.relaunch },
   autoUpdater: { on: vi.fn() }, BrowserWindow: { getAllWindows: () => [] },
   dialog: { showMessageBox: hooks.dialog }, ipcMain: { handle: vi.fn() },
 }));
@@ -18,24 +18,41 @@ vi.mock('../github/githubCliAuth', () => ({ githubUpdateCredential: vi.fn() }));
 vi.mock('../utils/logger', () => ({ default: { warn: vi.fn() } }));
 vi.mock('./githubRelease', () => ({ GitHubReleaseSource: class {} }));
 vi.mock('./controller', () => ({ UpdateController: class {
+  checkInBackground = hooks.background;
+  cancel = vi.fn();
   constructor(options: { install: () => Promise<void | false> }) { hooks.install = options.install; }
 } }));
 vi.mock('./nativeInstall', () => ({
   previousInstallError: () => undefined,
   prepareWindowsInstall: hooks.prepare,
-  MacUpdateInstaller: class { stage = hooks.stage; install = hooks.macInstall; },
+  MacUpdateInstaller: class { stage = hooks.stage; install = hooks.macInstall; close = vi.fn(); },
 }));
 import { registerProductUpdates } from './main';
 const platform = process.platform;
 beforeEach(() => {
+  Object.defineProperty(process, 'platform', { value: 'win32' });
   vi.resetAllMocks();
   hooks.dialog.mockResolvedValue({ response: 1 });
   hooks.stop.mockResolvedValue(undefined);
   hooks.reserve.mockReturnValue(hooks.release);
   hooks.prepare.mockResolvedValue({ commit: hooks.commit, cancel: hooks.cancel });
-  registerProductUpdates({ requestNetworkAccess: async () => true, closeForUpdate: hooks.stop, hasTerminals: () => true, reserveTerminals: hooks.reserve });
+  vi.useFakeTimers();
+  registerProductUpdates({ requestNetworkAccess: async () => true, preferredChannel: () => 'preview', rememberChannel: vi.fn(),
+    backgroundChecksAllowed: () => false, taskActivity: async () => 'busy',
+    closeForUpdate: hooks.stop, hasTerminals: () => true, reserveTerminals: hooks.reserve });
 });
-afterEach(() => Object.defineProperty(process, 'platform', { value: platform }));
+afterEach(() => { vi.useRealTimers(); Object.defineProperty(process, 'platform', { value: platform }); });
+it('defers scheduled checks until after startup, repeats and stops on quit', async () => {
+  await vi.advanceTimersByTimeAsync(59999);
+  expect(hooks.background).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(hooks.background).toHaveBeenCalledOnce();
+  await vi.advanceTimersByTimeAsync(6 * 3600000);
+  expect(hooks.background).toHaveBeenCalledTimes(2);
+  hooks.on.mock.calls.find(([event]) => event === 'will-quit')![1]();
+  await vi.advanceTimersByTimeAsync(6 * 3600000);
+  expect(hooks.background).toHaveBeenCalledTimes(2);
+});
 for (const target of ['win32', 'darwin']) {
   it(`${target}: Later leaves tasks/terminals untouched; confirmed update waits for saving`, async () => {
     Object.defineProperty(process, 'platform', { value: target });
@@ -45,6 +62,7 @@ for (const target of ['win32', 'darwin']) {
     expect(hooks.reserve).not.toHaveBeenCalled();
     expect(hooks.dialog.mock.calls[0][0]).toMatchObject({ defaultId: 0, cancelId: 0 });
     expect(hooks.dialog.mock.calls[0][0].detail).toContain('当前有打开的终端');
+    expect(hooks.dialog.mock.calls[0][0].message).toContain('有任务正在运行');
     let saved!: () => void;
     hooks.stop.mockReturnValueOnce(new Promise<void>(resolve => { saved = resolve; }));
     const installing = hooks.install!();

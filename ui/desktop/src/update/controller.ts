@@ -6,9 +6,11 @@ export class UpdateController {
   private candidate?: UpdateCandidate;
   private file?: string;
   private operation?: AbortController;
+  private background?: AbortController;
   constructor(
     private options: {
       version: string;
+      channel?: UpdateChannel;
       platform: string;
       arch: string;
       directory: string;
@@ -21,7 +23,7 @@ export class UpdateController {
     this.state = {
       phase: options.initialError ? 'error' : 'idle',
       currentVersion: options.version,
-      channel: 'preview',
+      channel: options.channel ?? 'preview',
       error: options.initialError,
     };
   }
@@ -29,9 +31,28 @@ export class UpdateController {
     this.state = { ...this.state, ...patch };
     this.options.emit(this.state);
   }
+  async checkInBackground(allowed: () => boolean) {
+    if (!allowed() || this.operation || this.background || !['idle', 'available'].includes(this.state.phase)) return;
+    const operation = new AbortController();
+    this.background = operation;
+    try {
+      const candidate = await this.options.source.check(this.options.version, this.state.channel,
+        this.options.platform, this.options.arch, AbortSignal.any([operation.signal, AbortSignal.timeout(90000)]));
+      if (!operation.signal.aborted && allowed()) {
+        this.candidate = candidate;
+        if (candidate || this.state.phase === 'available')
+          this.publish({ phase: candidate ? 'available' : 'idle', version: candidate?.version, notes: candidate?.notes });
+      }
+    } catch {
+      // Offline or signed out: a manual check still reports its own error.
+    } finally {
+      this.background = undefined;
+    }
+  }
   async check(channel: UpdateChannel) {
     if (this.operation || this.state.phase === 'installing') return;
     if (channel !== 'stable' && channel !== 'preview') throw new Error('Invalid update channel');
+    this.background?.abort();
     this.candidate = undefined;
     this.file = undefined;
     const operation = new AbortController();
@@ -65,6 +86,7 @@ export class UpdateController {
   }
   async download() {
     if (this.operation || !this.candidate || this.state.phase === 'installing') return;
+    this.background?.abort();
     const operation = new AbortController();
     this.operation = operation;
     this.publish({ phase: 'downloading', percent: 0, error: undefined });
@@ -90,6 +112,7 @@ export class UpdateController {
     }
   }
   cancel() {
+    this.background?.abort();
     this.operation?.abort();
   }
   async install() {

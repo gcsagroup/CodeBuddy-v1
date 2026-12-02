@@ -2334,6 +2334,7 @@ ipcMain.handle('get-setting', (_event, key: SettingKey) => {
 // Valid setting keys for runtime validation
 const validSettingKeys: Set<string> = new Set([
   'showMenuBarIcon',
+  'automaticUpdateChecks',
   'showDockIcon',
   'enableWakelock',
   'enableNotifications',
@@ -2378,6 +2379,7 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
     console.error(`Invalid language setting rejected: ${String(value)}`);
     return;
   }
+  if (key === 'automaticUpdateChecks' && typeof value !== 'boolean') throw new Error('Invalid update setting');
 
   if (key === 'windowZoom' || key === 'textSize' || key === 'codeFontSize' || key === 'uiFont') return saveTypography(key, value);
   if (key === 'followUpMode' && value !== 'queue' && value !== 'steer') throw new Error('Invalid follow-up mode');
@@ -2907,6 +2909,16 @@ async function appMain() {
 
   registerProductUpdates({
     requestNetworkAccess,
+    backgroundChecksAllowed: () => {
+      const settings = getSettings();
+      return settings.networkAccessAllowed === true && settings.automaticUpdateChecks !== false;
+    },
+    preferredChannel: () => getSettings().productUpdateChannel === 'stable' ? 'stable' : 'preview',
+    rememberChannel: channel => {
+      if (getSettings().productUpdateChannel !== channel)
+        updateSettings(settings => { settings.productUpdateChannel = channel; });
+    },
+    taskActivity: runtimeTaskActivity,
     hasTerminals: hasWorkspaceTerminals,
     reserveTerminals: reserveWorkspaceUpdate,
     closeForUpdate: async () => {
@@ -3802,11 +3814,9 @@ let harnessQuitFinished = false;
 let quitPending = false;
 let restartAfterQuit = false;
 
-async function confirmTaskExit(): Promise<boolean> {
+async function runtimeTaskActivity(): Promise<'busy' | 'idle' | 'unknown'> {
   const url = packagedHarnessService?.url ?? (harnessPreview ? process.env.CODEBUDDY_EXTERNAL_BACKEND_URL : undefined);
-  if (!url) return true;
-  let busy: boolean;
-  let unknown = false;
+  if (!url) return 'idle';
   try {
     const response = await net.fetch(new URL('/status', url).href, {
       headers: { 'X-Secret-Key': process.env.CODEBUDDY_SERVER__SECRET_KEY ?? '' },
@@ -3815,12 +3825,15 @@ async function confirmTaskExit(): Promise<boolean> {
     if (!response.ok) throw new Error('Runtime status unavailable');
     const status = await response.json();
     if (typeof status.hasActiveTasks !== 'boolean') throw new Error('Missing runtime activity');
-    busy = status.hasActiveTasks;
+    return status.hasActiveTasks ? 'busy' : 'idle';
   } catch {
-    busy = true;
-    unknown = true;
+    return 'unknown';
   }
-  if (!busy) return true;
+}
+async function confirmTaskExit(): Promise<boolean> {
+  const activity = await runtimeTaskActivity();
+  if (activity === 'idle') return true;
+  const unknown = activity === 'unknown';
   const choice = dialog.showMessageBoxSync({
     type: 'warning', title: 'CodeBuddy',
     message: unknown

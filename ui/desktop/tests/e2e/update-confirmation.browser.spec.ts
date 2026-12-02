@@ -7,7 +7,8 @@ import { tmpdir } from 'node:os';
 test('downloaded update explains interruption, stays ready after Later and shows saving progress', async () => {
   const cache = await mkdtemp(resolve(tmpdir(), 'codebuddy-update-vite-'));
   const server = await createServer({ configFile: resolve('vite.renderer.config.mts'), cacheDir: cache,
-    server: { host: '127.0.0.1', port: 0, hmr: false } });
+    optimizeDeps: { entries: ['tests/browser-fixtures/update-confirmation.html'] },
+    server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
   const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
   try {
     await server.listen();
@@ -23,6 +24,21 @@ test('downloaded update explains interruption, stays ready after Later and shows
     await page.getByRole('button', { name: '重启并更新', exact: true }).click();
     await expect(page.getByRole('status')).toContainText('停止任务并保存记录');
     await expect(page.getByRole('button', { name: '检查更新', exact: true })).toBeDisabled();
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/update-confirmation.html?available');
+    const sidebar = page.locator('aside');
+    await expect(sidebar.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '下载更新', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: '检查更新' }).click();
+    const badge = sidebar.getByRole('button', { name: /待下载.*1\.43\.18/ });
+    await expect(badge).toBeVisible();
+    expect(await badge.evaluate(el => window.getComputedStyle(el).boxShadow)).not.toBe('none');
+    await page.screenshot({ path: test.info().outputPath('sidebar-download.png') });
+    await badge.click();
+    await expect(sidebar.getByText('50%')).toBeVisible();
+    const restart = sidebar.getByRole('button', { name: /待重启/ });
+    await restart.click();
+    await expect(page.locator('main')).toBeFocused();
+    await expect(page.getByRole('button', { name: '重启并更新', exact: true })).toBeEnabled();
     expect(errors).toEqual([]);
   } finally {
     await browser.close(); await server.close();

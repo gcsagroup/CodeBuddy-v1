@@ -5,25 +5,37 @@ import zhCN from '../../src/i18n/messages/zh-CN.json';
 import '../../src/styles/main.css';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import type { UpdateState } from '../../src/update/types';
+import { SidebarUpdateAction } from '../../src/components/Layout/SidebarUpdateAction';
+import UpdateSection from '../../src/components/settings/app/UpdateSection';
+
 applyThemeTokens('light');
-let callback: (event: { event: string; data: UpdateState }) => void;
-let attempts = 0;
+type Listener = (event: { event: string; data: UpdateState }) => void;
+const listeners = new Set<Listener>();
 const ready: UpdateState = { phase: 'ready', channel: 'preview', currentVersion: '1.43.17', version: '1.43.18' };
+let state: UpdateState = window.location.search === '?available' ? { ...ready, phase: 'idle', version: undefined } : ready;
+let attempts = 0;
+function publish(next: UpdateState) {
+  state = next;
+  for (const listener of listeners) listener({ event: 'state', data: next });
+  return state;
+}
 Object.assign(window, { electron: {
   getVersion: () => ready.currentVersion,
-  getUpdateState: async () => ready,
-  onUpdaterEvent: (fn: typeof callback) => { callback = fn; return () => {}; },
-  installUpdate: async () => {
-    if (++attempts === 1) return ready;
-    const installing: UpdateState = { ...ready, phase: 'installing' };
-    callback({ event: 'state', data: installing });
-    return installing;
+  getSetting: async () => true,
+  getUpdateState: async () => state,
+  onUpdaterEvent: (fn: Listener) => { listeners.add(fn); return () => listeners.delete(fn); },
+  requestNetworkAccess: async () => true,
+  checkForUpdates: async () => publish({ ...ready, phase: 'available' }),
+  downloadUpdate: async () => {
+    publish({ ...ready, phase: 'downloading', percent: 50 });
+    await new Promise(resolve => setTimeout(resolve, 600));
+    return publish(ready);
   },
+  installUpdate: async () => ++attempts === 1 ? ready : publish({ ...ready, phase: 'installing' }),
 } });
-import('../../src/components/settings/app/UpdateSection').then(({ default: UpdateSection }) => {
-  createRoot(document.getElementById('root')!).render(
-    <IntlProvider locale="zh-CN" messages={Object.fromEntries(Object.entries(zhCN).map(([k, v]) => [k, v.defaultMessage]))}>
-      <main className="max-w-2xl mx-auto p-6"><h1>CodeBuddy 更新</h1><UpdateSection /></main>
-    </IntlProvider>
-  );
-});
+createRoot(document.getElementById('root')!).render(
+  <IntlProvider locale="zh-CN" messages={Object.fromEntries(Object.entries(zhCN).map(([k, v]) => [k, v.defaultMessage]))}>
+    <aside><SidebarUpdateAction openUpdate={() => document.querySelector('main')?.focus()} /></aside>
+    <main tabIndex={-1} className="max-w-2xl mx-auto p-6"><h1>CodeBuddy 更新</h1><UpdateSection /></main>
+  </IntlProvider>
+);

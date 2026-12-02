@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Что мы собираем:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Скачать обновление"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Ожидает перезапуска"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Автоматически проверять обновления"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

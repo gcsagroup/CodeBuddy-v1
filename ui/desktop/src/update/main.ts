@@ -12,6 +12,10 @@ import log from '../utils/logger';
 
 export function registerProductUpdates(options: {
   requestNetworkAccess: (event: IpcMainInvokeEvent) => Promise<boolean>;
+  backgroundChecksAllowed: () => boolean;
+  preferredChannel: () => UpdateChannel;
+  rememberChannel: (channel: UpdateChannel) => void;
+  taskActivity: () => Promise<'idle' | 'busy' | 'unknown'>;
   closeForUpdate: () => Promise<void>;
   hasTerminals: () => boolean;
   reserveTerminals: () => () => void;
@@ -38,6 +42,7 @@ export function registerProductUpdates(options: {
       .catch(() => undefined);
   const controller = new UpdateController({
     version: app.getVersion(),
+    channel: options.preferredChannel(),
     platform: process.platform,
     arch: process.arch,
     directory,
@@ -53,10 +58,12 @@ export function registerProductUpdates(options: {
         throw new Error('当前平台尚未支持自动更新。');
       const t = (en: string, cn: string, tw: string) =>
         selectNativeText(app.getLocale(), en, cn, tw);
+      const activity = await options.taskActivity();
       const answer = await dialog.showMessageBox({
         type: 'warning',
         title: 'CodeBuddy',
-        message: t(
+        message: activity === 'busy' ? t('A task is running. Stop it and update?', '有任务正在运行，要停止任务并更新吗？', '有工作正在執行，要停止工作並更新嗎？') :
+          activity === 'unknown' ? t('Task status is unavailable. Restart and update?', '无法确认任务状态，仍要重启并更新吗？', '無法確認工作狀態，仍要重新啟動並更新嗎？') : t(
           'Restart and update CodeBuddy?',
           '重启并更新 CodeBuddy？',
           '重新啟動並更新 CodeBuddy？'
@@ -118,9 +125,17 @@ export function registerProductUpdates(options: {
       return undefined;
     },
   });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const automaticCheck = () => {
+    timer = setTimeout(automaticCheck, 6 * 60 * 60 * 1000);
+    void controller.checkInBackground(options.backgroundChecksAllowed);
+  };
+  if (app.isPackaged && ['win32', 'darwin'].includes(process.platform))
+    timer = setTimeout(automaticCheck, 60000);
   ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = 'preview') => {
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.check(channel);
+    if (channel === controller.state.channel) options.rememberChannel(channel);
     return controller.state;
   });
   ipcMain.handle('download-update', async event => {
@@ -138,6 +153,7 @@ export function registerProductUpdates(options: {
   ipcMain.handle('is-using-github-fallback', () => false);
   ipcMain.handle('get-auto-download-disabled', () => true);
   app.on('will-quit', () => {
+    clearTimeout(timer);
     controller.cancel();
     mac.close();
   });

@@ -5894,6 +5894,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "収集する内容:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "更新をダウンロード"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "再起動待ち"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "アップデートを自動的に確認する"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },

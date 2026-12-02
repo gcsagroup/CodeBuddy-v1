@@ -11,7 +11,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   Object.assign(window.electron, { showSaveDialog: save, writeFile: write });
   save.mockResolvedValue({ canceled: false, filePath: 'C:/fixture/export.zip' });
-  request.mockResolvedValue({ data: btoa('PK\u0000\u00ff'), skills: 1, tools: 2 });
+  request.mockResolvedValue({ data: window.btoa('PK\u0000\u00ff'), skills: 1, tools: 2 });
   write.mockResolvedValue(true);
 });
 afterEach(cleanup);

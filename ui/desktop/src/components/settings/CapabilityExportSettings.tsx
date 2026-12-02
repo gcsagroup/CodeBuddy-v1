@@ -28,7 +28,7 @@ export default function CapabilityExportSettings() {
         skills: number;
         tools: number;
       };
-      const data = Uint8Array.from(atob(result.data), (character) => character.charCodeAt(0));
+      const data = Uint8Array.from(window.atob(result.data), (character) => character.charCodeAt(0));
       if (!(await window.electron.writeFile(destination.filePath, data))) {
         throw Error(t('Could not save the export file', '无法保存导出文件', '無法儲存匯出檔案'));
       }

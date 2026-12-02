@@ -1,4 +1,3 @@
-import sharp from 'sharp';
 import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -7,6 +6,8 @@ export async function inspectImage(file, { columns = 1, rows = 1 } = {}) {
   const info = await stat(file);
   if (!info.isFile() || info.size > 64 * 1024 * 1024) throw Error('Image must be a file under 64 MiB');
   const bytes = await readFile(file);
+  // Desktop startup registers this tool but does not inspect any pixels.
+  const { default: sharp } = await import('sharp');
   const metadata = await sharp(bytes, { limitInputPixels: 64 * 1024 * 1024 }).metadata();
   const { data, info: raw } = await sharp(bytes, { animated: true, limitInputPixels: 64 * 1024 * 1024 }).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   const pageHeight = metadata.pageHeight ?? raw.height;

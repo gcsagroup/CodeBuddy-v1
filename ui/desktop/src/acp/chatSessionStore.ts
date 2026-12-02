@@ -184,9 +184,30 @@ interface AcpChatSessionStoreInternal extends AcpChatSessionStore, AcpChatSessio
 function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
   const sessionsById = new Map<string, StoreEntry>();
   const listenersBySessionId = new Map<string, Set<SnapshotListener>>();
+  const trimIdleHistory = (keep?: string) => {
+    const idle = [...sessionsById].filter(([id, entry]) =>
+      id !== keep && !listenersBySessionId.has(id) && entry.session &&
+      entry.chatState === ChatState.Idle && !entry.sessionReplayActive &&
+      !entry.activePromptAttemptId && !entry.promptRequestId && !entry.activeRunId &&
+      !entry.pendingCancelPromptAttemptId && !entry.workspaceReconfirmation &&
+      !entry.pendingUserInputRequestIds.size && !entry.pendingLocalSteerMessageIds.size &&
+      !entry.liveToolCallIds.size
+    );
+    // Keep execution and observed chats pinned. Only reloadable idle histories
+    // count against the small renderer cache; canonical history stays on disk.
+    let messages = idle.reduce((total, [, entry]) => total + entry.messages.length, 0);
+    while (idle.length > 8 || messages > 20_000) {
+      const [id, entry] = idle.shift()!;
+      messages -= entry.messages.length;
+      sessionsById.delete(id);
+      petObservations.delete(id);
+      petLiveSessions.delete(id);
+    }
+  };
 
   const getSnapshot: AcpChatSessionStore['getSnapshot'] = (sessionId) => {
     const entry = sessionsById.get(sessionId);
+    if (entry) { sessionsById.delete(sessionId); sessionsById.set(sessionId, entry); }
     return entry ? snapshotFromEntry(entry) : undefined;
   };
 
@@ -213,6 +234,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       currentListeners.delete(listener);
       if (currentListeners.size === 0) {
         listenersBySessionId.delete(sessionId);
+        trimIdleHistory();
       }
     };
   };
@@ -233,6 +255,8 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
   const getOrCreateEntry = (sessionId: string): StoreEntry => {
     const existing = sessionsById.get(sessionId);
     if (existing) {
+      sessionsById.delete(sessionId);
+      sessionsById.set(sessionId, existing);
       return existing;
     }
 
@@ -296,6 +320,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
         listener(snapshot);
       }
     }
+    trimIdleHistory(sessionId);
     return snapshot;
   };
 
@@ -1481,6 +1506,10 @@ function confirmedLocalSteerTextByMessageId(entry: StoreEntry): Map<string, stri
 }
 
 function snapshotFromEntry(entry: StoreEntry): AcpChatSessionSnapshot {
+  // Notification callers usually discard the return value during replay. Keep
+  // the immutable publication captured here, and copy only when a reader asks.
+  const messages = entry.messages;
+  let published: Message[] | undefined;
   const chatState = entry.sessionReplayActive
     ? ChatState.LoadingConversation
     : entry.compactionLifecycle?.status === 'started' &&
@@ -1490,7 +1519,7 @@ function snapshotFromEntry(entry: StoreEntry): AcpChatSessionSnapshot {
       : entry.chatState;
   return {
     session: entry.session,
-    messages: clonePublishedMessages(entry.messages),
+    get messages() { return published ??= clonePublishedMessages(messages); },
     tokenState: { ...entry.tokenState },
     notifications: [...entry.notifications],
     progressMessage: entry.progressMessage,
@@ -1532,15 +1561,23 @@ function cloneMessages(messages: Message[]): Message[] {
 }
 
 const publishedMessageCopies = new WeakMap<Message, Message>();
+const publishedMessageLists = new WeakMap<Message[], Message[]>();
 function clonePublishedMessages(messages: Message[]): Message[] {
-  return messages.map((message) => {
-    let copy = publishedMessageCopies.get(message);
-    if (!copy) {
-      copy = cloneMessage(message);
-      publishedMessageCopies.set(message, copy);
-    }
-    return copy;
-  });
+  let copies = publishedMessageLists.get(messages);
+  if (!copies) {
+    copies = messages.map((message) => {
+      let copy = publishedMessageCopies.get(message);
+      if (!copy) {
+        copy = cloneMessage(message);
+        publishedMessageCopies.set(message, copy);
+      }
+      return copy;
+    });
+    publishedMessageLists.set(messages, copies);
+  }
+  // Entry message lists are replaced on edits. Readers still own their array,
+  // so sorting or splicing one snapshot cannot corrupt later publications.
+  return copies.slice();
 }
 
 function terminalizeCodeProActivities(

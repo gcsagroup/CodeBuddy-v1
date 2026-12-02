@@ -11,7 +11,7 @@ vi.mock('../../../acp/acpConnection', () => ({
   getAcpControlClient: async () => ({ extMethod: request }),
 }));
 const m = { id: 'auto-image', label: 'Auto', modes: ['text_to_image'] };
-const v = { id: 'auto-video', label: 'Auto video', modes: ['image_to_video'] };
+const v = { id: 'auto-video', label: 'Image edit', modes: ['image_to_image'] };
 const state: Registry = {
   revision: 2,
   defaults: {
@@ -41,18 +41,44 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 it('keeps existing selections on refresh and saves a discovered model only after the user checks it', async () => {
-  const existing = { ...state.services[0], type: 'ark' as const, url: 'https://ark.cn-beijing.volces.com/api/v3' };
+  const existing = {
+    ...state.services[0],
+    type: 'ark' as const,
+    url: 'https://ark.cn-beijing.volces.com/api/v3',
+  };
   request.mockResolvedValueOnce({ models: [{ ...v, id: 'new-version', label: 'New version' }] });
-  render(<MediaServiceForm choice="ark" existing={existing} state={state} onBack={vi.fn()} onSaved={vi.fn()} />, { wrapper: IntlTestWrapper });
-  fireEvent.click(screen.getByRole('button', { name: t('Refresh official models', '刷新官方模型', '重新整理官方模型') }));
+  render(
+    <MediaServiceForm
+      choice="ark"
+      existing={existing}
+      state={state}
+      onBack={vi.fn()}
+      onSaved={vi.fn()}
+    />,
+    { wrapper: IntlTestWrapper }
+  );
+  fireEvent.click(
+    screen.getByRole('button', {
+      name: t('Refresh official models', '刷新官方模型', '重新整理官方模型'),
+    })
+  );
   const newModel = await screen.findByRole('checkbox', { name: /New version/ });
   expect(newModel).not.toBeChecked();
-  expect(screen.getByRole('checkbox', { name: /^Auto video/ })).toBeChecked();
+  expect(screen.getByRole('checkbox', { name: /^Image edit/ })).toBeChecked();
   expect(request).toHaveBeenCalledTimes(1);
   fireEvent.click(newModel);
   fireEvent.click(screen.getByText(t('Save configuration', '保存配置', '儲存設定')));
-  await waitFor(() => expect(request).toHaveBeenLastCalledWith('_codebuddy/media/settings/save',
-    expect.objectContaining({ models: expect.arrayContaining([expect.objectContaining({id: m.id}), expect.objectContaining({id: 'new-version'})]) })));
+  await waitFor(() =>
+    expect(request).toHaveBeenLastCalledWith(
+      '_codebuddy/media/settings/save',
+      expect.objectContaining({
+        models: expect.arrayContaining([
+          expect.objectContaining({ id: m.id }),
+          expect.objectContaining({ id: 'new-version' }),
+        ]),
+      })
+    )
+  );
 });
 afterEach(() => localStorage.removeItem('media-test:legacy'));
 it('keeps the migrated defaults and submits a custom image connection only on save', async () => {
@@ -101,7 +127,7 @@ it.each(['completed', 'failed', 'cancelled'])(
     localStorage.setItem('media-test:legacy', JSON.stringify(record));
     const service = {
       ...state.services[0],
-      models: [m, { ...v, modes: ['text_to_video', 'image_to_video'] }],
+      models: [m, { ...v, modes: ['text_to_image', 'image_to_image'] }],
     };
     request.mockResolvedValueOnce({
       jobId: record.jobId,
@@ -118,7 +144,7 @@ it.each(['completed', 'failed', 'cancelled'])(
     expect(model).toBeEnabled();
     expect(task).toBeEnabled();
     fireEvent.change(model, { target: { value: v.id } });
-    fireEvent.change(task, { target: { value: 'image_to_video' } });
+    fireEvent.change(task, { target: { value: 'image_to_image' } });
     expect(screen.getByRole('status')).toHaveTextContent(m.label);
     if (status === 'completed')
       expect(screen.getByText(t('Open result', '打开结果', '開啟結果'))).toBeEnabled();
@@ -133,8 +159,8 @@ it.each(['completed', 'failed', 'cancelled'])(
       expect(request).toHaveBeenLastCalledWith('_codebuddy/media/settings/test', {
         service: service.id,
         model: v.id,
-        mode: 'image_to_video',
-        kind: 'video',
+        mode: 'image_to_image',
+        kind: 'image',
         jobId: expect.any(String),
         confirmCharge: true,
       })
@@ -144,3 +170,47 @@ it.each(['completed', 'failed', 'cancelled'])(
     expect(task).toBeDisabled();
   }
 );
+
+it('does not offer a video default or a video-only provider', async () => {
+  render(<ImageGenerationSettings />, { wrapper: IntlTestWrapper });
+  fireEvent.click(await screen.findByText(t('Add service', '添加服务', '新增服務')));
+  expect(
+    screen.queryByText(t('Default video model', '默认视频模型', '預設影片模型'))
+  ).not.toBeInTheDocument();
+  expect(screen.queryByText('fal')).not.toBeInTheDocument();
+});
+
+it('preserves the submission error across missing-receipt polling and reopening', async () => {
+  localStorage.removeItem('media-test:legacy');
+  request.mockRejectedValueOnce(Error('ComfyUI connection timed out'))
+    .mockRejectedValue(Error('ENOENT: missing job record'));
+  const view = render(<MediaServiceTest service={state.services[0]} />, { wrapper: IntlTestWrapper });
+  fireEvent.click(screen.getByText(t('Confirm and generate', '确认生成', '確認生成')));
+  expect(await screen.findByRole('alert')).toHaveTextContent('ComfyUI connection timed out');
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+  expect(screen.getByRole('alert')).not.toHaveTextContent('ENOENT');
+  expect(screen.queryByText(t('Confirm and generate', '确认生成', '確認生成'))).not.toBeInTheDocument();
+  view.unmount();
+  render(<MediaServiceTest service={state.services[0]} />, { wrapper: IntlTestWrapper });
+  expect(screen.getByRole('alert')).toHaveTextContent('ComfyUI connection timed out');
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+  expect(screen.getByRole('alert')).not.toHaveTextContent('ENOENT');
+  localStorage.removeItem('media-test:legacy');
+});
+
+it('reconciles an uncertain submission with a real completed receipt without resubmitting', async () => {
+  localStorage.setItem('media-test:legacy', JSON.stringify({
+    model: m.id, mode: m.modes[0], kind: 'image', jobId: 'uncertain', submissionError: 'Connection lost',
+  }));
+  request.mockResolvedValue({ status: 'completed', jobId: 'uncertain', file: 'saved.png' });
+  render(<MediaServiceTest service={state.services[0]} />, { wrapper: IntlTestWrapper });
+  expect(screen.getByRole('alert')).toHaveTextContent('Connection lost');
+  expect(await screen.findByText(t('Open result', '打开结果', '開啟結果'))).toBeEnabled();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalledWith('_codebuddy/media/settings/test-status', {
+    model: m.id, mode: m.modes[0], kind: 'image', jobId: 'uncertain', service: 'legacy',
+  });
+  expect(JSON.parse(localStorage.getItem('media-test:legacy')!)).not.toHaveProperty('submissionError');
+  localStorage.removeItem('media-test:legacy');
+});

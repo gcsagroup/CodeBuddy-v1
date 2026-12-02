@@ -230,7 +230,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:action-guidance', order: 103, interpolate: false,
-    text: 'Read named files together. Implement the contract and run its checks. Cover gaps with minimal cases derived from requirements; avoid extra requirements or duplicate suites. Inspect failing assertions before edits. Reuse valid receipts; recheck affected behavior after changes.',
+      text: 'Use known runtime context; probe paths, versions or file existence only when uncertainty blocks the next action. Batch independent reads and checks. Implement the requested contract and verify saved outputs with the smallest complete checks. Reuse passing receipts for unchanged artifacts and conditions; further reads or checks need a specific unresolved requirement, failure or change. Do not rewrite equivalent output for incidental formatting. Report results once required checks pass.',
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:progress-updates', order: 104, interpolate: false,
@@ -459,14 +459,23 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     return active.onUserQuestions({ ...request, ...(request.wait ? { wait: { ...request.wait, remainingMs } } : {}) });
   });
   function userQuestions(session) {
-    const snapshot = ctx.sessionProjections.stateOf(session, 'userQuestions')?.questions ?? { active: [], settled: [] };
     const run = runs.get(session.id);
+    const empty = { nativeSessionId: session.id, active: [], settled: [] };
+    if (!run || run.cancelRequested) return empty;
+    const snapshot = ctx.sessionProjections.stateOf(session, 'userQuestions')?.questions;
+    if (!snapshot || (!snapshot.active.length && !snapshot.settled.length)) return empty;
     const boundary = session.log.findLast(event => event.type === 'turn/start' || event.type === 'turn/end');
     // Product reply window: only questions of the still-running native turn.
     // Native history is retained; finishing/stopping never manufactures answers.
-    const calls = run && !run.cancelRequested && boundary?.type === 'turn/start'
-      ? new Set(session.log.slice(boundary.seq + 1).flatMap(event => event.type === 'tool/call' ? [event.data.callId]
-        : event.type === 'tool/ptc-dispatch' ? [event.data.subCallId] : [])) : new Set();
+    if (boundary?.type !== 'turn/start') return empty;
+    const questions = new Set([...snapshot.active, ...snapshot.settled].map(question => question.callId));
+    const calls = new Set();
+    for (let index = session.log.length - 1; index > boundary.seq && questions.size; index--) {
+      const event = session.log[index];
+      const id = event.type === 'tool/call' ? event.data.callId : event.type === 'tool/ptc-dispatch' ? event.data.subCallId : undefined;
+      if (questions.delete(id)) calls.add(id);
+    }
+    if (!calls.size) return empty;
     return { nativeSessionId: session.id, ...structuredClone({
       active: snapshot.active.filter(q => calls.has(q.callId)),
       settled: snapshot.settled.filter(q => calls.has(q.callId)),
@@ -623,10 +632,13 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     await applySessionOptions(agent.id, capabilities, agent);
   });
   ctx.on('agent/disposed', ({ agent }) => {
-    if (agent.session.header.origin !== 'subagent') return;
     sessionSettings.delete(agent.id);
     sessionScopes.delete(agent.id);
     extensionStates.delete(agent.id);
+    contextSources.delete(agent.id);
+    streamingMeters.delete(agent.id);
+    childOwners.delete(agent.id);
+    scriptLookups.delete(agent);
   });
   async function permissionCall(exec, active) {
     if (MCP_RESOURCE_TOOL_NAMES.includes(exec.name) && typeof exec.arguments?.server === 'string')
@@ -930,6 +942,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (!run) return;
     if (event.type === 'turn/start')
       scriptLookups.set(agent, { run });
+    if (event.type === 'turn/end') scriptLookups.delete(agent);
     if (session.id === run.sessionId && event.type === 'turn/start') {
       if (run.queuedWhileBusy && session.log.filter(e => e.type === 'turn/start').length > 1)
         run.supplementReceived = true;
@@ -1187,7 +1200,10 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   }
   function configureSession(sessionId, options = {}) {
     const work = (configurationQueues.get(sessionId) ?? Promise.resolve()).then(() => applySessionOptions(sessionId, options));
-    configurationQueues.set(sessionId, work.catch(() => {}));
+    const settled = work.catch(() => {}).finally(() => {
+      if (configurationQueues.get(sessionId) === settled) configurationQueues.delete(sessionId);
+    });
+    configurationQueues.set(sessionId, settled);
     return work;
   }
   async function releaseStdioConnections(agent) {
@@ -1846,6 +1862,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
             if (pending.length) await ctx.sessions.flush(agent.session);
           }
         } finally {
+          const agent = ctx.agents.get(sessionId);
+          if (agent && scriptLookups.get(agent)?.run === run) scriptLookups.delete(agent);
           runs.delete(sessionId);
           signal?.removeEventListener('abort', cancel);
         }
@@ -1958,6 +1976,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       return ctx.skills.list({ cwd: ctx.workingDirectory.get(agent.session), scope: agent });
     },
     skillCatalog(cwd) { return ctx.get('codebuddySkillCatalog').inventory(cwd); },
+    registerSharedSkill(file) { return ctx.get('codebuddySkillCatalog').registerSharedSkill(file); },
     setSharedSkillEnabled(cwd, file, version, enabled) {
       return ctx.get('codebuddySkillCatalog').setEnabled(cwd, file, version, enabled);
     },
@@ -2121,7 +2140,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     },
     assertNativeSessionIdle(sessionId) {
       const agent = ctx.agents.get(sessionId);
-      if (runs.has(sessionId) || (agent && agent.status !== 'idle') || [...directCalls.values()].some(call => call.sessionId === sessionId) || ctx.jobs.list(sessionId).some(job => ['running', 'stopping'].includes(job.status))) throw new Error('Wait for active session operations and background jobs before releasing capabilities');
+      if (runs.has(sessionId) || maintenanceRuns.has(sessionId) || configurationQueues.has(sessionId) || (agent && agent.status !== 'idle') || [...directCalls.values()].some(call => call.sessionId === sessionId) || ctx.jobs.list(sessionId).some(job => ['running', 'stopping'].includes(job.status))) throw new Error('Wait for active session operations and background jobs before releasing capabilities');
+      ctx.sessionController.assertReleaseIdle(sessionId);
     },
     async releaseNativeSessionCapabilities(sessionId) {
       driver.assertNativeSessionIdle(sessionId);
@@ -2130,6 +2150,10 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       if (agent) await releaseStdioConnections(agent);
       if (agent) { builtinApprovals.delete(agent); builtinBusinessApprovals.delete(agent); webApprovals.delete(agent); approvalOwners.delete(agent); }
       sessionScopes.delete(sessionId); sessionSettings.delete(sessionId); extensionStates.delete(sessionId);
+    },
+    async releaseDeletedNativeSession(sessionId) {
+      driver.assertNativeSessionIdle(sessionId);
+      await ctx.sessionController.releaseIdle(sessionId);
     },
     async rename(sessionId, title) { return ctx.sessionController.rename({ sessionId, title }); },
     async generateTitle(sessionId, input, signal) {

@@ -16,6 +16,7 @@
 
 import {
   Fragment,
+  memo,
   useCallback,
   useContext,
   useEffect,
@@ -223,9 +224,9 @@ interface ProgressiveMessageListProps {
   onNavigationReady?: (element: HTMLElement) => void;
 }
 
-export default function ProgressiveMessageList(props: ProgressiveMessageListProps) {
+export default memo(function ProgressiveMessageList(props: ProgressiveMessageListProps) {
   return <OrderedMessageList key={props.chat.sessionId} {...props} />;
-}
+});
 
 function EarlierHistorySentinel({ onLoad }: { onLoad: (element: HTMLDivElement) => void }) {
   const target = useRef<HTMLDivElement>(null);
@@ -248,7 +249,41 @@ function EarlierHistorySentinel({ onLoad }: { onLoad: (element: HTMLDivElement) 
   return <div ref={target} data-history-sentinel aria-hidden="true" className="h-px" />;
 }
 
+function HistoryTurnBody({ defer, reveal, children }: {
+  defer: boolean;
+  reveal: boolean;
+  children: React.ReactNode;
+}) {
+  const placeholder = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(!defer);
+  useEffect(() => {
+    if (mounted || reveal) return;
+    if (!defer || typeof IntersectionObserver === 'undefined') {
+      setMounted(true);
+      return;
+    }
+    const element = placeholder.current;
+    if (!element) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting)) setMounted(true);
+    }, { root: element.closest('[data-radix-scroll-area-viewport]'), rootMargin: '200px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [defer, mounted, reveal]);
+  // Keep mounted disclosures and selections when the reader scrolls away.
+  return mounted || reveal || !defer ? children : <div ref={placeholder} aria-hidden="true" className="min-h-[75vh]" />;
+}
+
 function OrderedMessageList(props: ProgressiveMessageListProps) {
+  // React development measures retain native memory even when the transcript
+  // stays unchanged. Bound the buffer on commits, including cached reactivation;
+  // transcript-length intervals miss both that path and long single turns.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (window.performance.getEntriesByType('measure').length < 10_000) return;
+    window.performance.clearMeasures();
+    window.performance.clearMarks();
+  });
   const navigationRoot = useRef<HTMLDivElement>(null);
   const navigatedRequest = useRef<number | undefined>(undefined);
   const [visibleLimit, setVisibleLimit] = useState(props.maxVisibleMessages ?? 40);
@@ -404,7 +439,9 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
   );
   const historyMessageCount = props.messages.length;
   const historySessionId = props.chat.sessionId;
-  const onHistoryRendered = props.onHistoryRendered;
+  // Completion/navigation callbacks belong to this committed list, not each
+  // historical body. Changing them must not rebuild unchanged message cards.
+  const { onHistoryRendered, navigationTarget, onNavigationReady, ...contentProps } = props;
   useLayoutEffect(() => {
     if (historyMessageCount > 0 && !presentation.pending) {
       onHistoryRendered?.(historySessionId);
@@ -412,7 +449,6 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
   }, [historyMessageCount, historySessionId, onHistoryRendered, presentation.pending]);
   // ScrollArea exposes its handle in a parent layout effect. Navigate only after
   // that commit, when both the historical anchor and the scroll handle exist.
-  const { navigationTarget, onNavigationReady } = props;
   useEffect(() => {
     const target = navigationTarget;
     if (!target || navigatedRequest.current === target.request) return;
@@ -438,7 +474,8 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
         />
       )}
       <ProgressiveMessageListContent
-        {...props}
+        {...contentProps}
+        navigationMessageId={navigationIndex >= 0 && windowed ? navigationTarget?.messageId : undefined}
         messages={props.renderMessage ? props.messages : presentation.messages}
         sourceMessages={props.messages}
         sharedToolResponses={responses}
@@ -536,7 +573,7 @@ function toolFactsFor(messages: Message[]) {
   return facts;
 }
 
-function ProgressiveMessageListContent({
+const ProgressiveMessageListContent = memo(function ProgressiveMessageListContent({
   messages,
   mainConversation,
   currentModel,
@@ -568,6 +605,7 @@ function ProgressiveMessageListContent({
   foldTurns = true,
   workspaceRoot,
   renderRange,
+  navigationMessageId,
   sourceMessages = messages,
   presentationPending = false,
   sharedToolResponses,
@@ -579,6 +617,7 @@ function ProgressiveMessageListContent({
   windowWorkHistory = false,
   footer,
 }: ProgressiveMessageListProps & {
+  navigationMessageId?: string;
   renderRange?: readonly [number, number];
   sourceMessages?: Message[];
   presentationPending?: boolean;
@@ -595,7 +634,7 @@ function ProgressiveMessageListContent({
     usage?: import('../types/message').MessageUsage;
     created?: number;
   };
-}) {
+}): React.ReactNode {
   const intl = useIntl();
   const mediaSnapshot = useMediaJobs(readOnly ? '' : chat.sessionId);
   const [renderedCount, setRenderedCount] = useState(() => {
@@ -788,16 +827,6 @@ function ProgressiveMessageListContent({
       }
     };
   }, []);
-
-  // React's development build records a measure for many component renders. Long-running
-  // tool chains can otherwise retain hundreds of thousands of entries and exhaust Chromium.
-  useEffect(() => {
-    if (!import.meta.env.DEV || messages.length === 0 || messages.length % 20 !== 0) {
-      return;
-    }
-    window.performance.clearMeasures();
-    window.performance.clearMarks();
-  }, [messages.length]);
 
   // Detect tool call chains
   const toolCallChains = useMemo(() => identifyConsecutiveToolCalls(messages), [messages]);
@@ -2105,84 +2134,90 @@ function ProgressiveMessageListContent({
                 data-chat-turn-id={turn[0]?.id}
                 className={mainConversation ? 'main-conversation-turn mb-6' : 'mb-6'}
               >
-                {renderSlice(turn, 0, userEnd, streaming, pending, settled)}
-                {mainConversation && (hasProcess || lastReplyIndex >= 0 || streaming) && (
-                  <MainConversationAuthor
-                    model={
-                      turn.find((m) => getResolvedModel(m))?.metadata.inference?.resolvedModel ??
-                      source.metadata.inference?.requestedModel ??
-                      (streaming ? currentModel : null)
-                    }
-                  />
-                )}
-                <div className={mainConversation ? 'pl-9' : 'contents'}>
-                  <TurnProcessHistory
-                    settled={!continued && settled && hasHistory}
-                    label={processLabel}
-                    showTime={timedEnd || liveTime || turnCancelling}
-                    storageKey={`turn-process-${chat.sessionId}-${turn[0]?.id ?? start}`}
-                  >
-                    {renderSlice(
-                      turn,
-                      userEnd,
-                      historyEnd,
-                      streaming && !settled,
-                      pending && !settled,
-                      settled,
-                      !continued && answerIndex >= 0 ? [answerIndex, 0, answerStart] : undefined,
-                      { hidden: settled || streaming || pending, messageIndex, usage },
-                      true
-                    )}
-                  </TurnProcessHistory>
-                  <AnswerFilesProvider
-                    sessionId={chat.sessionId}
-                    turnId={turn[0]?.id ?? String(start)}
-                    files={conversationChanges.find((change) => change.id === turn[0]?.id)?.files}
-                  >
-                    {renderSlice(
-                      turn,
-                      answerFrom,
-                      turn.length,
-                      streaming,
-                      pending,
-                      settled,
-                      !continued && answerIndex >= 0
-                        ? [answerIndex, answerStart, turn[answerIndex].content.length]
-                        : undefined,
-                      {
-                        usage,
-                        created: completedAt,
-                        messageIndex,
-                        hidden: continued && (streaming || pending),
+                <HistoryTurnBody
+                  defer={!!navigationMessageId && navigationMessageId !== turn[0]?.id &&
+                    (starts[turnIndex + 1] ?? messages.length) <= messages.length - maxVisibleMessages}
+                  reveal={searchActive || livePermissions.size > 0}
+                >
+                  {renderSlice(turn, 0, userEnd, streaming, pending, settled)}
+                  {mainConversation && (hasProcess || lastReplyIndex >= 0 || streaming) && (
+                    <MainConversationAuthor
+                      model={
+                        turn.find((m) => getResolvedModel(m))?.metadata.inference?.resolvedModel ??
+                        source.metadata.inference?.requestedModel ??
+                        (streaming ? currentModel : null)
                       }
-                    )}
-                  </AnswerFilesProvider>
-                  {terminal?.status === 'completed' &&
-                    !continued &&
-                    turn[0]?.role === 'user' &&
-                    turn.some((m) => getToolRequests(m).length > 0) && (
-                      <AnswerWorkspaceLinks
-                        sessionId={chat.sessionId}
-                        request={turn[0].content
-                          .flatMap((part) => (part.type === 'text' ? [part.text] : []))
-                          .join('\n')}
-                        answer={
-                          turn[answerIndex]?.content
-                            .flatMap((part) => (part.type === 'text' ? [part.text] : []))
-                            .join('\n') ?? ''
-                        }
-                      />
-                    )}
-                  <MediaTaskCards jobs={turnMedia} sessionId={chat.sessionId} readOnly={readOnly} />
-                  {(hasTerminalBoundary || (hasAnswerBoundary && answerMessageId && !pending)) && (
-                    <CodeProConversationFiles
-                      messages={turn}
-                      sourceChanges={conversationChanges}
-                      sessionId={chat.sessionId}
-                      workspaceRoot={workspaceRoot}
                     />
                   )}
-                </div>
+                  <div className={mainConversation ? 'pl-9' : 'contents'}>
+                    <TurnProcessHistory
+                      settled={!continued && settled && hasHistory}
+                      label={processLabel}
+                      showTime={timedEnd || liveTime || turnCancelling}
+                      storageKey={`turn-process-${chat.sessionId}-${turn[0]?.id ?? start}`}
+                    >
+                      {renderSlice(
+                        turn,
+                        userEnd,
+                        historyEnd,
+                        streaming && !settled,
+                        pending && !settled,
+                        settled,
+                        !continued && answerIndex >= 0 ? [answerIndex, 0, answerStart] : undefined,
+                        { hidden: settled || streaming || pending, messageIndex, usage },
+                        true
+                      )}
+                    </TurnProcessHistory>
+                    <AnswerFilesProvider
+                      sessionId={chat.sessionId}
+                      turnId={turn[0]?.id ?? String(start)}
+                      files={conversationChanges.find((change) => change.id === turn[0]?.id)?.files}
+                    >
+                      {renderSlice(
+                        turn,
+                        answerFrom,
+                        turn.length,
+                        streaming,
+                        pending,
+                        settled,
+                        !continued && answerIndex >= 0
+                          ? [answerIndex, answerStart, turn[answerIndex].content.length]
+                          : undefined,
+                        {
+                          usage,
+                          created: completedAt,
+                          messageIndex,
+                          hidden: continued && (streaming || pending),
+                        }
+                      )}
+                    </AnswerFilesProvider>
+                    {terminal?.status === 'completed' &&
+                      !continued &&
+                      turn[0]?.role === 'user' &&
+                      turn.some((m) => getToolRequests(m).length > 0) && (
+                        <AnswerWorkspaceLinks
+                          sessionId={chat.sessionId}
+                          request={turn[0].content
+                            .flatMap((part) => (part.type === 'text' ? [part.text] : []))
+                            .join('\n')}
+                          answer={
+                            turn[answerIndex]?.content
+                              .flatMap((part) => (part.type === 'text' ? [part.text] : []))
+                              .join('\n') ?? ''
+                          }
+                        />
+                      )}
+                    <MediaTaskCards jobs={turnMedia} sessionId={chat.sessionId} readOnly={readOnly} />
+                    {(hasTerminalBoundary || (hasAnswerBoundary && answerMessageId && !pending)) && (
+                      <CodeProConversationFiles
+                        messages={turn}
+                        sourceChanges={conversationChanges}
+                        sessionId={chat.sessionId}
+                        workspaceRoot={workspaceRoot}
+                      />
+                    )}
+                  </div>
+                </HistoryTurnBody>
               </section>
               {reportRows}
             </DeliveredMediaScope>
@@ -2230,4 +2265,4 @@ function ProgressiveMessageListContent({
       )}
     </>
   );
-}
+});

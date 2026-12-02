@@ -7841,6 +7841,9 @@
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
   },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "스킬 및 도구 가져오기"
+  },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"
   },

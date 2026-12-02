@@ -7,7 +7,7 @@ export const inject = ['skills'];
 
 const descriptions = {
   'systematic-debugging': 'Investigate software bugs, failing tests, and unexpected behavior. Reproduce the symptom and trace its cause before changing code. 排查故障、测试失败和异常行为。',
-  'verification-before-completion': 'Before reporting a change finished or a bug fixed, run relevant checks and inspect fresh evidence for each claim. 在交付改动或报告修复前验证实际结果。',
+  'verification-before-completion': 'Verify changed behavior before claiming completion; reuse valid checks for the current artifact. 交付前验证改动；复用当前版本仍有效的检查回执。',
 };
 
 export function apply(ctx) {

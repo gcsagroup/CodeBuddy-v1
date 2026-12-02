@@ -453,7 +453,7 @@ it('keeps workspace revalidation errors and retry controls visible without enabl
   expect(await screen.findByRole('alert')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Compose message', hidden: true })).toBeDisabled();
-  expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   await waitFor(() => expect(inspect).toHaveBeenCalledTimes(2));
@@ -461,7 +461,7 @@ it('keeps workspace revalidation errors and retry controls visible without enabl
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
-it('keeps loading feedback through delayed rendering instead of releasing it after two arbitrary frames', () => {
+it('waits for the committed list but never waits for background animation frames', () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   try {
     fixture.loading = true;
@@ -486,9 +486,6 @@ it('keeps loading feedback through delayed rendering instead of releasing it aft
     act(() => vi.advanceTimersToNextFrame());
     expect(screen.getByTestId('conversation-loading')).toBeVisible();
     act(() => fixture.historyRendered?.());
-    act(() => vi.advanceTimersToNextFrame());
-    expect(screen.getByTestId('conversation-loading')).toBeVisible();
-    act(() => vi.advanceTimersToNextFrame());
     expect(screen.queryByTestId('conversation-loading')).toBeNull();
     expect(view.container.querySelector('.chat-history-enter')).toBeNull();
   } finally {
@@ -565,11 +562,8 @@ it('positions loaded history at the latest message before revealing it', () => {
     viewport.scrollTop = 8500;
   });
   act(() => fixture.historyRendered?.());
-  act(() => vi.advanceTimersToNextFrame());
   expect(viewport.scrollTop).toBe(8500);
   expect(covered[0]).toBe(true);
-  expect(screen.getByTestId('conversation-loading')).toBeVisible();
-  act(() => vi.advanceTimersToNextFrame());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 9000, behavior: 'auto' });
 });
@@ -586,9 +580,6 @@ it('opens a cached conversation at the tail without overriding subsequent manual
   viewport.scrollTo = vi.fn(() => { viewport.scrollTop = 11500; });
   viewport.scrollTop = 0;
   view.rerender(tree(true));
-  expect(screen.getByTestId('conversation-loading')).toBeVisible();
-  act(() => vi.advanceTimersToNextFrame());
-  act(() => vi.advanceTimersToNextFrame());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   expect(viewport.scrollTop).toBe(11500);
   expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 12000, behavior: 'auto' });

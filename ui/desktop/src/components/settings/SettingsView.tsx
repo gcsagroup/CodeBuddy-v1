@@ -1,3 +1,4 @@
+import CapabilityImportSettings from './CapabilityImportSettings';
 import './settings-layout.css';
 import PetSettings from '../../pets/PetSettings';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -34,6 +35,7 @@ import {
 } from './settingsNavigation';
 
 const i18n = defineMessages({
+  pageImport: { id: 'settingsCenter.pageImport', defaultMessage: 'Import and export' },
   pagePets: { id: 'settingsCenter.pagePets', defaultMessage: 'Virtual pets' },
   title: {
     id: 'settingsView.title',
@@ -99,6 +101,7 @@ const settingsGroups: Array<{
 ];
 
 const pageMessages: Record<SettingsPageId, (typeof i18n)[keyof typeof i18n]> = {
+  imports: i18n.pageImport,
   pets: i18n.pagePets,
   app: i18n.pageApp,
   keyboard: i18n.pageKeyboard,
@@ -113,6 +116,8 @@ function SettingsPageIcon({ page }: { page: SettingsPageId }) {
   const className = 'h-4 w-4 shrink-0';
 
   switch (page) {
+    case 'imports':
+      return <AppWindow className={className} />;
     case 'pets':
       return <PawPrint className={className} />;
     case 'app':
@@ -215,6 +220,8 @@ export default function SettingsView({
 
   const activeContent = (() => {
     switch (activePage) {
+      case 'imports':
+        return <CapabilityImportSettings onManage={setView} />;
       case 'pets':
         return <PetSettings />;
       case 'models':

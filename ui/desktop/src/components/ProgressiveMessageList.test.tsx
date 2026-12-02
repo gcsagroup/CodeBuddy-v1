@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { ActivityEvent } from '../types/activityEvent';
@@ -53,6 +54,37 @@ function message(index: number): Message {
     metadata: { userVisible: true, agentVisible: true },
   };
 }
+
+it('notifies a newly active history observer without rebuilding unchanged message bodies', () => {
+  const renderMessage = vi.fn((item: Message) => <p>{item.id}</p>);
+  const firstObserver = vi.fn();
+  const nextObserver = vi.fn();
+  const props = {
+    messages: [message(1)],
+    chat: { sessionId: 'history-observer' },
+    isUserMessage: (item: Message) => item.role === 'user',
+    renderMessage,
+  };
+  function History() {
+    const [active, setActive] = useState(false);
+    const [messages, setMessages] = useState(props.messages);
+    return <>
+      <button onClick={() => setActive(true)}>Activate history</button>
+      <button onClick={() => setMessages([message(2)])}>Receive message</button>
+      <ProgressiveMessageList {...props} messages={messages}
+        onHistoryRendered={active ? nextObserver : firstObserver} />
+    </>;
+  }
+  render(<History />, { wrapper: IntlTestWrapper });
+  expect(firstObserver).toHaveBeenCalledWith('history-observer');
+  const rendered = renderMessage.mock.calls.length;
+  fireEvent.click(screen.getByRole('button', { name: 'Activate history' }));
+  expect(nextObserver).toHaveBeenCalledWith('history-observer');
+  expect(renderMessage).toHaveBeenCalledTimes(rendered);
+  fireEvent.click(screen.getByRole('button', { name: 'Receive message' }));
+  expect(screen.getByText('message-2')).toBeVisible();
+  expect(screen.queryByText('message-1')).toBeNull();
+});
 
 function activity(overrides: Partial<ActivityEvent>): ActivityEvent {
   return {
@@ -1740,7 +1772,7 @@ describe('ProgressiveMessageList retention window', () => {
     expect(compactGroups()[0].querySelectorAll('.goose-message-tool')).toHaveLength(25);
   });
 
-  it('loads older history on scroll without a load-more button', () => {
+  it.each([12, 40])('loads older history from a %i-message window without a load-more button', (limit) => {
     const intersections: IntersectionObserverCallback[] = [];
     vi.stubGlobal(
       'IntersectionObserver',
@@ -1759,6 +1791,7 @@ describe('ProgressiveMessageList retention window', () => {
         <ProgressiveMessageList
           messages={messages}
           chat={{ sessionId: 'long-session' }}
+          maxVisibleMessages={limit}
           isUserMessage={() => false}
           batchSize={100}
           showLoadingThreshold={0}
@@ -1768,9 +1801,9 @@ describe('ProgressiveMessageList retention window', () => {
     );
     const { rerender } = render(list(true), { wrapper: IntlTestWrapper });
 
-    expect(screen.getAllByTestId('rendered-message')).toHaveLength(40);
-    expect(screen.queryByText('message-59')).not.toBeInTheDocument();
-    expect(screen.getByText('message-60')).toBeInTheDocument();
+    expect(screen.getAllByTestId('rendered-message')).toHaveLength(limit);
+    expect(screen.queryByText(`message-${99 - limit}`)).not.toBeInTheDocument();
+    expect(screen.getByText(`message-${100 - limit}`)).toBeInTheDocument();
     expect(screen.getByText('message-99')).toBeInTheDocument();
     expect(intersections).toHaveLength(0);
     rerender(list(false));
@@ -1793,22 +1826,27 @@ describe('ProgressiveMessageList retention window', () => {
     expect(screen.getByText('message-0')).toBeInTheDocument();
   });
 
-  it('clears development performance entries at bounded message intervals', () => {
-    const clearMeasures = vi.spyOn(window.performance, 'clearMeasures');
-    const clearMarks = vi.spyOn(window.performance, 'clearMarks');
-
-    render(
-      <ProgressiveMessageList
-        messages={Array.from({ length: 20 }, (_, index) => message(index))}
-        chat={{ sessionId: 'performance-session' }}
-        isUserMessage={() => false}
-        renderMessage={(item) => <div>{item.id}</div>}
-      />,
-      { wrapper: IntlTestWrapper }
-    );
-
-    expect(clearMeasures).toHaveBeenCalledOnce();
-    expect(clearMarks).toHaveBeenCalledOnce();
+  it.each([true, false])('bounds retained render measures on cached reactivation only in development (%s)', (development) => {
+    vi.stubEnv('DEV', development);
+    window.performance.clearMeasures();
+    const props = {
+      messages: [message(1)],
+      chat: { sessionId: 'performance-session' },
+      isUserMessage: () => false,
+      renderMessage: (item: Message) => <div>{item.id}</div>,
+    };
+    try {
+      const view = render(<ProgressiveMessageList {...props} />, { wrapper: IntlTestWrapper });
+      // Reopening an unchanged transcript previously accumulated tens of
+      // thousands of native entries without hitting a message-count interval.
+      for (let i = 0; i < 12_000; i++) window.performance.measure('cached-history-render');
+      view.rerender(<ProgressiveMessageList {...props} onHistoryRendered={() => {}} />);
+      expect(window.performance.getEntriesByType('measure').length).toBe(development ? 0 : 12_000);
+      expect(screen.getByText('message-1')).toBeVisible();
+    } finally {
+      window.performance.clearMeasures();
+      vi.unstubAllEnvs();
+    }
   });
 });
 
@@ -2195,4 +2233,43 @@ it('reveals an unmounted historical turn for timeline navigation without droppin
     <ProgressiveMessageList {...props} navigationTarget={{ messageId: 'message-0', request: 2 }} />
   );
   await waitFor(() => expect(ready).toHaveBeenCalledTimes(2));
+});
+
+it('loads intermediate turn bodies on intersection after a distant jump and exposes them during search', async () => {
+  const observed = new Map<HTMLElement, (entries: Partial<IntersectionObserverEntry>[]) => void>();
+  vi.stubGlobal('IntersectionObserver', class {
+    target?: HTMLElement;
+    constructor(private callback: (entries: Partial<IntersectionObserverEntry>[]) => void) {}
+    observe(element: HTMLElement) { this.target = element; observed.set(element, this.callback); }
+    disconnect() { if (this.target) observed.delete(this.target); }
+    unobserve(element: HTMLElement) { observed.delete(element); }
+  });
+  try {
+    const props = {
+      messages: Array.from({ length: 70 }, (_, index) => ({
+        ...message(index), role: index % 2 ? ('assistant' as const) : ('user' as const),
+      })),
+      chat: { sessionId: 'deferred-turns' }, isUserMessage: (m: Message) => m.role === 'user',
+      maxVisibleMessages: 4,
+    };
+    const view = render(<ProgressiveMessageList {...props} />, { wrapper: IntlTestWrapper });
+    const target = { messageId: 'message-0', request: 1 };
+    view.rerender(<ProgressiveMessageList {...props} navigationTarget={target} />);
+    expect(screen.getByText('message 0')).toBeVisible();
+    expect(screen.getByText('message 69')).toBeVisible();
+    expect(screen.queryByText('message 30')).toBeNull();
+    const placeholder = view.container.querySelector<HTMLElement>('[data-chat-turn-id="message-30"] > [aria-hidden]')!;
+    expect(observed.has(placeholder)).toBe(true);
+    act(() => observed.get(placeholder)!([{ isIntersecting: true }]));
+    expect(screen.getByText('message 30')).toBeVisible();
+    view.rerender(<ProgressiveMessageList {...props} navigationTarget={target} searchActive />);
+    expect(screen.getByText('message 40')).toBeVisible();
+    view.rerender(<ProgressiveMessageList {...props} navigationTarget={target} />);
+    expect(screen.queryByText('message 40')).toBeNull();
+    expect(screen.getByText('message 30')).toBeVisible();
+    view.unmount();
+    expect(observed.size).toBe(0);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

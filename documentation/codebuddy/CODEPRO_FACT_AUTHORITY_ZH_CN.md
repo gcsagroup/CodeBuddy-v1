@@ -1,4 +1,21 @@
+## 2026-12-01 已批准：已删除会话的原生句柄回收
+
+用户批准方案 A。原生 API Session owner 保留 create/resume/fork 得到的 AgentHandle，并沿原生 dispose 释放；子任务 owner 使用原有 materializations 记录准备期，检查活动子任务、排队输入与 jobs 后调用原有 drainDescendants。Compat 只在已接受删除的现有清理链末端请求回收，失败沿用持久化删除 journal 重试。不得直接删除原生注册表，不为回收恢复已删除会话，不改变 ACP、权限、历史持久化、普通空闲会话策略或官方执行循环。源码 hash 锁定及撤除边界见 runtime/harness/PROVENANCE.json；设计见 docs/deleted-session-retention-proposal-2026-12-01.zh-CN.md。
+
+繁體：原生 owner 保存並釋放原來的句柄；子任務準備、活動工作與排隊輸入受到保護，刪除清理沿用既有 journal，不改協議與歷史。English: Native owners retain and release their original handles; pending child preparation, active work, queued input and jobs remain protected. Existing deletion journaling owns retries; wire contracts and durable history are unchanged.
 <!-- 2026-11-16 已批准：对话 sidebarPlacement 由 Compat 唯一写入，导航只消费；归属与 cwd 分离。目录切换沿用原有 Harness owner 和运行中拒绝规则。详见 docs/conversation-drag-drop.zh-CN.md。 -->
+## 2026-11-30 用户授权：移除视频生成与通话，导入外部能力
+
+本批仅实施用户原需求第 2、3 项（含后来补充的 Claude Code），不合并智能体。Compat 不再注册视频生成工具，媒体设置仅暴露图片能力；旧媒体文件与历史保留。电话专用页面和 `/voice-call` 服务移除，语音输入和独立朗读保留；本节覆盖下方电话功能的运行说明。
+
+`CapabilityImport` 仅持有有期限、绑定连接的扫描快照及格式映射，不持有执行授权。Codex/Claude 的配置源只读。技能复制仍经 `LibraryService` 的预览、身份校验和原子写入，导入副本初始禁止模型及用户调用；共享文件登记在原 `SkillCatalog` 的 `shared-skills.json` 可选 `files` 列表，启用仍使用既有版本核对与确认流程。共享登记和启用串行更新同一政策；旧政策无 `files` 时保持原行为。MCP 使用 `RuntimeSettings` 加密存储，初始关闭，禁止导入覆盖同名配置；现有连接、工具选择、权限与 Harness 执行 owner 不变。不迁移登录状态，不静默丢弃不支持的权限字段。
+
+繁體：僅實作第 2、3 項；匯入來源唯讀，技能與 MCP 預設停用，既有設定、目錄與 Harness 仍持有各自事實。
+
+English: Only items 2 and 3 are implemented. Sources are read-only; imports start disabled. Existing library, catalog, settings and Harness owners retain their responsibilities.
+
+实现与验证记录见 [说明](../../docs/capability-import-and-removal.zh-CN.md)。本节说明授权与所有权，不代表真实模型验收已通过。
+
 ## 2026-11-30 已批准：兼容的有序历史通知批次
 
 Compat 继续唯一投影正常会话恢复历史与完成边界；WebSocket 传输仅在客户端初始化声明 `codebuddy/orderedNotificationBatch: 1` 后，将同步回放区段的通知按原顺序组包。每批最多 128 条、1 MiB UTF-8；超大单条保持完整独立帧。请求、响应前先排空批次，桌面传输层拆包后交给同一 ACP SDK，不新增历史 writer、执行入口或持久化格式。未声明或未知版本继续逐帧发送；断连仍走原恢复错误路径，不把部分历史标记完成。详见 [协议说明](../../docs/ordered-history-batches.zh-CN.md)。

@@ -14,7 +14,6 @@ const { createCronScheduleRecord, parseCronInput } =
 const require = createRequire(
   new URL("../ui/desktop/package.json", import.meta.url),
 );
-const YAML = require("yaml");
 const prefix = "_goose/unstable/schedules/";
 const actions = new Set([
   "list",
@@ -220,7 +219,7 @@ export class ScheduleService {
     await mkdir(this.recipeRoot, { recursive: true });
     const file = path.join(this.recipeRoot, `${digest(id)}.yaml`);
     const temporary = `${file}.${randomUUID()}.tmp`;
-    await writeFile(temporary, YAML.stringify(recipe), {
+    await writeFile(temporary, require("yaml").stringify(recipe), {
       flag: "wx",
       mode: 0o600,
     });

@@ -2,11 +2,12 @@
    1. TAILWIND IMPORTS & CONFIG
    ═══════════════════════════════════════════════════════════ */
 
-@import 'tailwindcss';
+/* Only UI sources contribute classes; local transcripts and fixtures do not. */
+@import 'tailwindcss' source(none);
 @import 'tw-animate-css';
 @plugin '@tailwindcss/typography';
 
-@source '../../index.html';
+@source '../../*.html';
 @source '../**/*.{js,ts,jsx,tsx}';
 
 @custom-variant dark (&:where(.dark, .dark *));

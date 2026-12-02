@@ -1,4 +1,5 @@
 {
+  "settingsCenter.pageImport": {"defaultMessage": "匯入與匯出"},
   "alertBox.compactNow": {
     "defaultMessage": "立即壓縮"
   },
@@ -5154,10 +5155,10 @@
     "defaultMessage": "管理本機、區域網路和自架服務的模型連線。"
   },
   "modelsAndRuntime.generation": {
-    "defaultMessage": "圖片與影片生成"
+    "defaultMessage": "圖片生成"
   },
   "modelsAndRuntime.generationDescription": {
-    "defaultMessage": "設定生成圖片和影片所用的服務。"
+    "defaultMessage": "設定用於生成圖片的服務。"
   },
   "modelsAndRuntime.inDevelopment": {
     "defaultMessage": "開發中"

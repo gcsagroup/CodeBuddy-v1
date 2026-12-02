@@ -656,6 +656,8 @@ export async function registerDesktopPet(options: {
     drag = null;
   });
   syncWindow();
+  // Windows may already have subscribed while the asset registry was loading.
+  broadcast();
 }
 
 function creationPrompt(directory: string) {

@@ -152,6 +152,12 @@ describe('bundled pet registry and saved selection', () => {
       value
     ) as Promise<PetSnapshot>;
 
+  it('publishes the initial snapshot to windows that opened before registry readiness', async () => {
+    await start();
+    expect(host.handlers.has('desktop-pet')).toBe(true);
+    expect(host.sender.send).toHaveBeenCalledWith('pet-changed', await request({ action: 'get' }));
+  });
+
   it('keeps the system awake while any task is working with the pet hidden', async () => {
     const working = vi.fn();
     await start(working);

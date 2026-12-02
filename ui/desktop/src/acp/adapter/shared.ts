@@ -42,7 +42,22 @@ export const DEFAULT_VISIBLE_MESSAGE_METADATA: Message['metadata'] = {
   agentVisible: true,
 };
 
-const publishedMessages = new WeakMap<AdapterState, Map<Message, Message>>();
+type PublishedMessages = {
+  source: Message[];
+  messages: Message[];
+  positions: Map<Message, number>;
+  identities: Map<Message, Message['id']>;
+  byId: Map<string, Message[]>;
+};
+const publishedMessages = new WeakMap<AdapterState, PublishedMessages>();
+
+export function findMessageById(state: AdapterState, id: string, role?: Message['role']): Message | undefined {
+  const previous = publishedMessages.get(state);
+  if (previous?.source === state.messages && previous.messages.length === state.messages.length) {
+    return previous.byId.get(id)?.find(message => !role || message.role === role);
+  }
+  return state.messages.find(message => message.id === id && (!role || message.role === role));
+}
 
 // The adapter still owns mutable input. Publish isolated snapshots, retaining
 // unchanged owners when the caller knows every changed message. Unknown or
@@ -51,16 +66,54 @@ export function messagesChange(
   state: AdapterState,
   changed?: Message | Message[]
 ): AcpChatStateChange[] {
-  const previous = publishedMessages.get(state);
-  const dirty = changed ? new Set(Array.isArray(changed) ? changed : [changed]) : undefined;
-  const next = new Map<Message, Message>();
-  const messages = state.messages.map((message) => {
-    const copy = dirty && !dirty.has(message) ? previous?.get(message) : undefined;
-    const published = copy ?? cloneMessage(message);
-    next.set(message, published);
-    return published;
-  });
-  publishedMessages.set(state, next);
+  let previous = publishedMessages.get(state);
+  const dirty = changed ? (Array.isArray(changed) ? changed : [changed]) : undefined;
+  // Adapter owners replace the source array on insertion/removal/reordering.
+  // Appends and edits update only their owners; each published list remains
+  // isolated, without walking every historical message on every stream chunk.
+  const incremental = previous && dirty && previous.source === state.messages &&
+    previous.messages.length <= state.messages.length && dirty.every(message => {
+      const index = previous!.positions.get(message);
+      return index === undefined || (state.messages[index] === message &&
+        previous!.identities.get(message) === message.id);
+    });
+  let messages: Message[];
+  if (incremental && previous) {
+    messages = previous.messages.slice();
+    for (let i = messages.length; i < state.messages.length; i++) {
+      const message = state.messages[i];
+      previous.positions.set(message, i);
+      previous.identities.set(message, message.id);
+      if (message.id) {
+        const owners = previous.byId.get(message.id) ?? [];
+        owners.push(message);
+        previous.byId.set(message.id, owners);
+      }
+      messages.push(cloneMessage(message));
+    }
+    for (const message of dirty!) {
+      const index = previous.positions.get(message);
+      if (index !== undefined) messages[index] = cloneMessage(message);
+    }
+    previous.messages = messages;
+  } else {
+    const old = previous;
+    previous = { source: state.messages, messages: [], positions: new Map(), identities: new Map(), byId: new Map() };
+    messages = state.messages.map((message, index) => {
+      previous!.positions.set(message, index);
+      previous!.identities.set(message, message.id);
+      if (message.id) {
+        const owners = previous!.byId.get(message.id) ?? [];
+        owners.push(message);
+        previous!.byId.set(message.id, owners);
+      }
+      const oldIndex = old?.positions.get(message);
+      return dirty && !dirty.includes(message) && oldIndex !== undefined
+        ? old!.messages[oldIndex] : cloneMessage(message);
+    });
+    previous.messages = messages;
+    publishedMessages.set(state, previous);
+  }
   return [{ type: 'messages', messages }];
 }
 

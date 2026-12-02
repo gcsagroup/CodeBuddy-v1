@@ -7841,6 +7841,9 @@
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
   },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "Importar habilidades e ferramentas"
+  },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"
   },

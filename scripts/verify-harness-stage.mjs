@@ -27,7 +27,8 @@ try {
   assert.equal(computer.isError, false, JSON.stringify(computer));
   assert.match(JSON.stringify(computer), /mcp__qwen_computer__get_app_state/);
   const shell = await driver.callTool(native.sessionId, process.platform === 'win32' ? 'pwsh' : 'bash', {
-    description: 'Verify bundled native subprocess runner', command: process.platform === 'win32' ? 'Write-Output HARNESS_PACKAGED_SHELL_OK' : "printf '%s\\n' HARNESS_PACKAGED_SHELL_OK",
+    // A display label is optional; verify the actual packaged executor too.
+    command: process.platform === 'win32' ? 'Write-Output HARNESS_PACKAGED_SHELL_OK' : "printf '%s\\n' HARNESS_PACKAGED_SHELL_OK",
   }, { onPermission: () => true });
   assert.equal(shell.isError, false, JSON.stringify(shell));
   assert.match(JSON.stringify(shell), /HARNESS_PACKAGED_SHELL_OK/);

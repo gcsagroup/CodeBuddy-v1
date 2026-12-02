@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
+import { patchIdleDescendantRelease } from './session-release-patch.mjs';
 
 // Schedule metadata can reach this entry before the lazy execution driver.
 // Subagent modules also import the LLM service, so budget seams must load first.
 await import('./tool-error-contract.mjs');
 
 // DSH 0.2.1-alpha.2 mandates a manual report in addition to native settlement.
-// Patch only its two model-facing statements, retaining the original module
-// identities and every lifecycle implementation. Never write into node_modules.
+// Keep module identities and native settlement. The approved idle descendant
+// release addition delegates to the existing drain. Never write node_modules.
 // Remove when upstream exposes an automatic-final-report contract.
 const patches = [
   {
@@ -37,7 +38,8 @@ for (const patch of patches) {
       if (Buffer.from(loaded.source).toString('utf8') !== source)
         throw new Error(`Native source changed during return-contract loading: ${patch.name}`);
       applied = true;
-      return { ...loaded, source: source.replace(patch.previous, patch.replacement) };
+      const transformed = source.replace(patch.previous, patch.replacement);
+      return { ...loaded, source: patch.name === '@deepseek-ai/dsh-subagent' ? patchIdleDescendantRelease(transformed) : transformed };
     },
   });
   try {

@@ -33,6 +33,7 @@ vi.mock('react-router-dom', () => ({
 vi.mock('../../acp/nativeSchedules', () => ({
   useNativeSchedules: () => ({ records: [{ id: 'task-a', sessionId: 'a' }] }),
 }));
+vi.mock('../../acp/sessions', () => ({ acpListSessions: async () => ({ sessions: [] }) }));
 vi.mock('../../contexts/ChatContext', () => ({
   useChatContext: () => ({ setChat: state.setChat }),
 }));
@@ -107,7 +108,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('keeps one navigation action beside the sidebar rather than duplicating it in the window header', async () => {
+it('keeps one conversation search action beside the expanded sidebar and opens its dialog', async () => {
   vi.stubGlobal('appConfig', { get: (key: string) => key === 'WINDOW_TITLEBAR_OVERLAY' });
   state.setNav.mockClear();
   render(
@@ -117,11 +118,14 @@ it('keeps one navigation action beside the sidebar rather than duplicating it in
     </>,
     { wrapper: IntlTestWrapper }
   );
-  const toggle = await screen.findByRole('button', { name: 'Collapse navigation' });
+  const toggle = await screen.findByRole('button', { name: 'Search conversations' });
   expect(screen.getByTestId('titlebar-slot')).not.toContainElement(toggle);
-  expect(screen.getAllByRole('button', { name: 'Collapse navigation' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Search conversations' })).toHaveLength(1);
+  state.setNav.mockClear();
   fireEvent.click(toggle);
-  expect(state.setNav).toHaveBeenCalledWith(false);
+  expect(await screen.findByRole('dialog')).toBeVisible();
+  expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect(state.setNav).not.toHaveBeenCalled();
 });
 
 it('hands the first file click to the ordinary workspace without retaining hidden save effects', async () => {

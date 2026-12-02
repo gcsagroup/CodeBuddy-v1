@@ -135,14 +135,15 @@ export function observeModelTransport(ctx, publish, onStreamingOutput) {
     });
     scope.report = report;
     return (async function* () {
-      report('start', { contextSizes: requestContextSizes(options) });
-      const iterator = context.run(scope, () => next()[Symbol.asyncIterator]());
+      let iterator;
       let first = false, exhausted = false, failureCode, finishKind;
       let textDeltaChars = 0, reasoningDeltaChars = 0, toolCallBlocks = 0, toolArgumentChars = 0;
       let usage;
       let lastContentMs, finishMs, usageMs, consumerWaitMs = 0;
       const seen = new Set();
       try {
+        report('start', { contextSizes: requestContextSizes(options) });
+        iterator = context.run(scope, () => next()[Symbol.asyncIterator]());
         while (true) {
           const result = await context.run(scope, () => iterator.next());
           if (result.done) { exhausted = true; return; }
@@ -183,10 +184,15 @@ export function observeModelTransport(ctx, publish, onStreamingOutput) {
         for (const code of codesOf(error)) scope.transportCodes.add(code);
         throw error;
       } finally {
-        try { if (!exhausted) await context.run(scope, () => iterator.return?.()); }
-        finally { report('end', { textDeltaChars, reasoningDeltaChars, toolArgumentChars, toolCallBlocks,
-          lastContentMs, finishMs, usageMs, consumerWaitMs: Math.round(consumerWaitMs),
-          ...(usage ? { usage } : {}), ...(finishKind ? { finishKind } : {}), ...(failureCode ? { failureCode } : {}), cancelled: Boolean(options.signal?.aborted) }); }
+        try { if (!exhausted && iterator) await context.run(scope, () => iterator.return?.()); }
+        finally {
+          // Pooled sockets and other async resources can outlive the request.
+          // Remove their link to the reporter, which closes over the prompt.
+          scope.report = undefined;
+          report('end', { textDeltaChars, reasoningDeltaChars, toolArgumentChars, toolCallBlocks,
+            lastContentMs, finishMs, usageMs, consumerWaitMs: Math.round(consumerWaitMs),
+            ...(usage ? { usage } : {}), ...(finishKind ? { finishKind } : {}), ...(failureCode ? { failureCode } : {}), cancelled: Boolean(options.signal?.aborted) });
+        }
       }
     })();
   });

@@ -636,13 +636,17 @@ export const Navigation: React.FC<NavigationProps> = ({
       waitingForInitial = false;
       setPetTasks((value as PetSnapshot).tasks ?? []);
     };
-    window.electron.on('pet-changed', receive);
+    const unsubscribePet = window.electron.on('pet-changed', receive);
     void window.electron.desktopPet({ action: 'get' }).then(value => {
       if (waitingForInitial) receive(null, value);
+    }).catch(error => {
+      // The packaged window can open before the optional pet registry. Keep
+      // local session status until its existing pet-changed event arrives.
+      console.warn('Initial pet task snapshot unavailable', error);
     });
     return () => {
       waitingForInitial = false;
-      window.electron.off('pet-changed', receive);
+      unsubscribePet?.();
     };
   }, []);
 

@@ -1,3 +1,5 @@
+import { CapabilityImport } from './capability-import.mjs';
+import { exportCapabilities } from './capability-export.mjs';
 import { webAuditTool } from './web-audit-tool.mjs';
 import { InputQueue } from './input-queue.mjs';
 import { ModelInventory } from './model-inventory.mjs';
@@ -86,7 +88,6 @@ import { LibraryService } from "./library.mjs";
 import { desktopPetTool, PET_TOOL_NAME } from "./desktop-pet-tool.mjs";
 import { browserTool } from './browser-tool.mjs';
 import { comfyuiTool, IMAGE_TOOL_NAME } from "./comfyui-tool.mjs";
-import { comfyuiVideoTool, VIDEO_TOOL_NAME } from "./comfyui-video-tool.mjs";
 import { mediaSettings, mediaOptions, inspectMediaWorkflows, refreshMediaModels, testMediaService } from './media-services.mjs';
 import {
   sealSessionExtensions,
@@ -366,6 +367,7 @@ export class Compat {
       await this.schedules?.stopSessionSchedules(record.id);
       if (this.nativeScheduling)
         await this.driver.nativeScheduleRequest('stop-session', { sessionId: record.nativeSessionId });
+      await this.driver.releaseDeletedNativeSession?.(record.nativeSessionId);
     });
     this.connections = new Set();
     this.desktop = new DesktopCoordinator({ notify: state => {
@@ -993,7 +995,6 @@ export class Compat {
     resolvedExtensions.assertCurrent(s);
     const petEnabled = Boolean(process.env.CODEBUDDY_PET_DIRECTORY) && await toolEnabled(s, this.settings, PET_TOOL_NAME, resolvedExtensions);
     const imageEnabled = await toolEnabled(s, this.settings, IMAGE_TOOL_NAME, resolvedExtensions);
-    const videoEnabled = await toolEnabled(s, this.settings, VIDEO_TOOL_NAME, resolvedExtensions);
     const enabledDevelopmentTools = [];
     for (const tool of developmentTools({ cwd: s.cwd, dataDir: this.store.directory })) {
       if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledDevelopmentTools.push(tool);
@@ -1136,7 +1137,6 @@ export class Compat {
           },
         })] : []),
         ...(imageEnabled ? [comfyuiTool({ cwd: s.cwd, dataDir: this.store.directory, sessionId: s.id, ...mediaOptions(this.store,'image') })] : []),
-        ...(videoEnabled ? [comfyuiVideoTool({ cwd: s.cwd, dataDir: this.store.directory, sessionId: s.id, ...mediaOptions(this.store,'video') })] : []),
         ...(petEnabled ? [desktopPetTool({ cwd: s.cwd })] : []),
         ...(extensions.some((e) => e.configKey === "projectmemory")
           ? this.memory.tools(s)
@@ -1497,6 +1497,9 @@ export class Compat {
       for (let attempt = 0; ; attempt++) {
         try { return await this.initializeSession(unpublished ? s : this.session(s.id), { unpublished }); }
         catch (error) {
+          // Async preparation may resume after deletion; report the session
+          // owner's terminal fact instead of a downstream missing-scope error.
+          if (!unpublished) this.assertSessionAvailable(s.id);
           if (!isExtensionSnapshotChanged(error) || attempt >= 4) throw error;
           // The desktop registers bundled capabilities on mount. No prompt or
           // tool has started yet: prepare once more from its committed settings.
@@ -1596,6 +1599,7 @@ export class Compat {
       );
       if (capability.imageInput === "supported")
         provider.inputModalities = ["text", "image"];
+      if (!unpublished) this.assertSessionAvailable(s.id);
       const options = await measure('optionsMs', () => this.sessionOptions(s, { extensions, tools, model: { provider, model: routing.main.model } }));
       const current = unpublished ? s : this.assertSessionAvailable(s.id);
       if (
@@ -1705,7 +1709,7 @@ export class Compat {
       // still runs in the native session when the selected role is applied.
       const managed = await this.library.skillRequest('list', {}, connection);
       const native = await this.driver.listTools?.() ?? [];
-      const names = [...new Set([...native.map(t => t.name), 'browser_control', IMAGE_TOOL_NAME, VIDEO_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
+      const names = [...new Set([...native.map(t => t.name), 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
       return {
         skills: [...managed.skills.filter(s => s.enabled).map(s => ({ name: s.name, description: s.description })),
           ...DEFAULT_AGENT_SKILLS.map(s => ({ name: s.name, description: s.description, title: s.title, sourceUrl: s.sourceUrl, roleOnly: true }))],
@@ -1713,6 +1717,13 @@ export class Compat {
         tools: names.filter(name => name !== 'skill').map(name => ({ name, description: native.find(t => t.name === name)?.description ?? name })),
         mcpServers: extensions.filter(e => e.enabled && !['developer', 'git', 'projectmemory'].includes(extensionName(e.extension))).map(e => ({ name: extensionName(e.extension), description: e.extension.description ?? extensionName(e.extension) })),
       };
+    }
+    if (method.startsWith('_codebuddy/capabilities/')) {
+      if (method === '_codebuddy/capabilities/export') return exportCapabilities(this, p);
+      this.capabilityImport ??= new CapabilityImport({ library: this.library, settings: this.settings });
+      if (method === '_codebuddy/capabilities/scan') return this.capabilityImport.scan(p, connection);
+      if (method === '_codebuddy/capabilities/import') return this.capabilityImport.apply(p, connection);
+      throw invalid('Unknown capability import operation');
     }
     if (method.startsWith('_codebuddy/agents/')) return agentProfileRequest(this, method.slice('_codebuddy/agents/'.length), p, connection);
     if (method.startsWith('_codebuddy/media/settings/')) {
@@ -1734,14 +1745,13 @@ export class Compat {
       const session = this.session(p.sessionId, { fields: ['id', 'cwd'] });
       const options = { cwd: session.cwd, dataDir: this.store.directory, sessionId: session.id };
       if (p.operation === 'cancel') {
-        if (!['image', 'video'].includes(p.kind)) throw invalid('Choose an image or video job');
+        if (p.kind !== 'image') throw invalid('Only image generation jobs are supported');
         requireString(p.job_id, 'job_id');
-        const tool = p.kind === 'image' ? comfyuiTool({...options,...mediaOptions(this.store,'image')})
-          : comfyuiVideoTool({...options,...mediaOptions(this.store,'video')});
+        const tool = comfyuiTool({...options,...mediaOptions(this.store,'image')});
         return tool.execute({ operation: 'cancel', job_id: p.job_id });
       }
-      const [images, videos] = await Promise.all([comfyuiTool({...options,...mediaOptions(this.store,'image')}).jobs(), comfyuiVideoTool({...options,...mediaOptions(this.store,'video')}).jobs()]);
-      return { sessionId: session.id, jobs: [...images, ...videos].sort((a, b) => b.created_at.localeCompare(a.created_at)) };
+      const images = await comfyuiTool({...options,...mediaOptions(this.store,'image')}).jobs();
+      return { sessionId: session.id, jobs: images.sort((a, b) => b.created_at.localeCompare(a.created_at)) };
     }
     if (method === "initialize") {
       this.businessApprovalClients ??= new WeakMap();
@@ -2013,11 +2023,19 @@ export class Compat {
           if (update.sessionUpdate !== "tool_call_update" || !update.content?.some(part => part.type === "content" && part.content?.type === "image" && part.content.attachment)) continue;
           const key = JSON.stringify(update.content);
           if (imageRepairs.has(key)) continue;
-          imageRepairs.set(key, await Promise.all(update.content.map(async part =>
+          imageRepairs.set(key, update.content);
+        }
+        // Independent attachment reads do not need to serialize an entire
+        // image-heavy transcript. Bound I/O while retaining the replay barrier.
+        const pendingImages = [...imageRepairs.entries()].values();
+        if (imageRepairs.size) await Promise.all(Array.from({ length: Math.min(4, imageRepairs.size) }, async () => {
+          for (const [key, content] of pendingImages) {
+            imageRepairs.set(key, await Promise.all(content.map(async part =>
             part.type === "content" && part.content?.type === "image"
               ? { ...part, content: (await toolDisplayBlocks([part.content], this.driver))[0] }
               : part)));
-        }
+          }
+        }));
         // Preview reads can yield while a live turn publishes or finalizes.
         // Capture its current high water mark only after I/O, then keep reset
         // and replay synchronous so old history cannot interleave with live data.
@@ -2148,20 +2166,23 @@ export class Compat {
             const history = await this.driver.history(s.id);
             const end = history.events.findLast(e => e.type === 'turn/start' || e.type === 'turn/end');
             const source = history.events.findLast(e => e.type === 'user/message' && e.data.source?.kind === 'user')?.data.source.rpcId;
-            const latestUser = this.session(s.id, { fields: ['updates'] }).updates?.findLast(u => u.sessionUpdate === 'user_message_chunk');
-            if (end?.type === 'turn/end' && end.data.reason.kind === 'interrupted' && source &&
-                latestUser?.messageId === source && !this.active.has(s.id)) {
-              const turnId = `native:${s.nativeSessionId ?? s.id}:${end.data.turn}`;
-              interruptionData = {
-                schema_version: 1, session_id: s.id, run_id: turnId,
-                terminal_message_id: `terminal:${turnId}`, source_user_message_id: source,
-                status: 'interrupted', stop_reason: 'process_interrupted',
-                visible_text_available: transcript.updates.slice(transcript.updates.findLastIndex(u =>
-                  u.sessionUpdate === 'user_message_chunk')).some(u => u.sessionUpdate === 'agent_message_chunk'),
-                tool_action_count: history.events.filter(e => e.type === 'tool/call' && e.data.turn === end.data.turn).length,
-                copy_artifact_ref: null, finished_at: new Date(end.time).toISOString(),
-                checkpoint_id: null, retry_strategy: 'not_available',
-              };
+            if (end?.type === 'turn/end' && end.data.reason.kind === 'interrupted' && source && !this.active.has(s.id)) {
+              // Native inspection can yield. Re-read the request only when its
+              // interrupted end needs reconciliation, not for every normal load.
+              const latestUser = this.session(s.id, { fields: ['updates'] }).updates?.findLast(u => u.sessionUpdate === 'user_message_chunk');
+              if (latestUser?.messageId === source) {
+                const turnId = `native:${s.nativeSessionId ?? s.id}:${end.data.turn}`;
+                interruptionData = {
+                  schema_version: 1, session_id: s.id, run_id: turnId,
+                  terminal_message_id: `terminal:${turnId}`, source_user_message_id: source,
+                  status: 'interrupted', stop_reason: 'process_interrupted',
+                  visible_text_available: transcript.updates.slice(transcript.updates.findLastIndex(u =>
+                    u.sessionUpdate === 'user_message_chunk')).some(u => u.sessionUpdate === 'agent_message_chunk'),
+                  tool_action_count: history.events.filter(e => e.type === 'tool/call' && e.data.turn === end.data.turn).length,
+                  copy_artifact_ref: null, finished_at: new Date(end.time).toISOString(),
+                  checkpoint_id: null, retry_strategy: 'not_available',
+                };
+              }
             }
           } catch (error) {
             // Optional recovery explanation must not hide otherwise readable history.
@@ -2260,13 +2281,12 @@ export class Compat {
         // cancellation releases tool waits; per-job receipts own remote state.
         const session = this.session(p.sessionId);
         const options = { cwd: session.cwd, dataDir: this.store.directory, sessionId: session.id };
-        await Promise.allSettled(['image', 'video'].map(async kind => {
-          const tool = kind === 'image' ? comfyuiTool({...options,...mediaOptions(this.store,kind)})
-            : comfyuiVideoTool({...options,...mediaOptions(this.store,kind)});
+        await Promise.allSettled([ (async () => {
+          const tool = comfyuiTool({...options,...mediaOptions(this.store,'image')});
           const jobs = await tool.jobs();
           await Promise.allSettled(jobs.filter(job => !['completed', 'failed', 'cancelled'].includes(job.status))
             .map(job => tool.execute({ operation: 'cancel', job_id: job.job_id })));
-        }));
+        })() ]);
       }
       return {};
     }
@@ -3879,7 +3899,7 @@ export class Compat {
             saved.updatedAt = new Date().toISOString();
           });
         if (!promptError && result?.stopReason === 'end_turn') await nameFirstTurn(this, s, users, updates, controller.signal, titleProposal);
-        const saved = this.session(s.id);
+        const saved = this.session(s.id, { fields: ['title', 'updatedAt'] });
         connection.notify("session/update", {
           sessionId: s.id,
           update: {

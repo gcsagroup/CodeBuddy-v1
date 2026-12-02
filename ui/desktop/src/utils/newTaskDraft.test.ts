@@ -4,7 +4,10 @@ import {
   readNewTaskDraft,
   updateNewTaskDraft,
   clearNewTaskDraft,
+  getDraftRevision,
   hasDraftStorageError,
+  loadSessionDraft,
+  retainSessionDraft,
 } from './newTaskDraft';
 
 describe('draft persistence boundary', () => {
@@ -53,5 +56,83 @@ describe('draft persistence boundary', () => {
     updateNewTaskDraft('codepro', { files: [] });
     await Promise.resolve();
     expect(hasDraftStorageError()).toBe(false);
+  });
+
+  it('keeps edits if draft storage is unavailable and still releases clean restored drafts', async () => {
+    const noIpc = 'session:temporary-without-ipc';
+    const release = retainSessionDraft(noIpc);
+    updateNewTaskDraft(noIpc, { text: 'unsaved local text' });
+    release();
+    const noStore = 'session:temporary-after-restore-failure';
+    window.electron.newTaskDraft = async request => {
+      if (request.action !== 'read' || !request.key) throw new Error('storage unavailable');
+      return { [request.key]: { text: request.key } };
+    };
+    await initializeNewTaskDrafts();
+    const releaseSecond = retainSessionDraft(noStore);
+    updateNewTaskDraft(noStore, { text: 'unsaved text after restore failure' });
+    releaseSecond();
+    try {
+      for (let i = 0; i < 16; i++) await loadSessionDraft(`session:readable-draft-${i}`);
+      expect(readNewTaskDraft('session:readable-draft-0')).toEqual({});
+      expect(readNewTaskDraft(noIpc).text).toBe('unsaved local text');
+      expect(readNewTaskDraft(noStore).text).toBe('unsaved text after restore failure');
+      window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+      await initializeNewTaskDrafts();
+      retainSessionDraft(noStore)();
+      for (let i = 0; i < 16; i++) await loadSessionDraft(`session:restored-draft-${i}`);
+      expect(readNewTaskDraft(noStore).text).toBe('unsaved text after restore failure');
+    } finally {
+      window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+      await initializeNewTaskDrafts();
+      clearNewTaskDraft(noIpc);
+      clearNewTaskDraft(noStore);
+    }
+  });
+
+  it('releases old drafts, keeps held revisions and unfinished writes, and restores evicted attachments', async () => {
+    const pinned = 'session:pending-accept';
+    const pending = 'session:pending-save';
+    const large = 'session:large-attachment';
+    let finishWrite!: () => void;
+    const write = new Promise<object>(resolve => { finishWrite = () => resolve({}); });
+    const dataUrl = 'data:image/png;base64,' + 'A'.repeat(5 * 1024 * 1024);
+    window.electron.newTaskDraft = async request => {
+      if (request.action === 'update' && request.key === pending) return write;
+      if (request.action !== 'read' || !request.key) return {};
+      return { [request.key]: { text: request.key, ...(request.key === large
+        ? { images: [{ id: 'image', dataUrl, isLoading: false }] }
+        : {}) } };
+    };
+    await initializeNewTaskDrafts();
+    const release = retainSessionDraft(pinned);
+    try {
+      await loadSessionDraft(pinned);
+      updateNewTaskDraft(pinned, { text: 'keep this revision' });
+      const revision = getDraftRevision(pinned);
+      updateNewTaskDraft(pending, { text: 'save in progress' });
+      const old = 'session:closed-first';
+      await loadSessionDraft(old);
+      for (let i = 0; i < 24; i++) await loadSessionDraft(`session:idle-${i}`);
+      expect(readNewTaskDraft(old)).toEqual({});
+      expect(readNewTaskDraft('session:idle-23').text).toBe('session:idle-23');
+      expect(readNewTaskDraft(pending).text).toBe('save in progress');
+      expect(getDraftRevision(pinned)).toBe(revision);
+      const closeLarge = retainSessionDraft(large);
+      await loadSessionDraft(large);
+      expect(readNewTaskDraft(large).images?.[0].dataUrl).toBe(dataUrl);
+      closeLarge();
+      expect(readNewTaskDraft(large)).toEqual({});
+      expect(readNewTaskDraft('session:idle-23').text).toBe('session:idle-23');
+      const reopen = retainSessionDraft(large);
+      await loadSessionDraft(large);
+      expect(readNewTaskDraft(large).images?.[0].dataUrl).toBe(dataUrl);
+      reopen();
+      expect(readNewTaskDraft(pinned).text).toBe('keep this revision');
+    } finally {
+      finishWrite();
+      await write;
+      release();
+    }
   });
 });

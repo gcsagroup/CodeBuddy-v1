@@ -44,7 +44,6 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { ContentBlock } from '../types/message';
 import { parseToolAuditReceipt } from '../acp/adapter/toolAudit';
 
-import McpAppRenderer from './McpApps/McpAppRenderer';
 import ToolApprovalButtons from './ToolApprovalButtons';
 import BusinessApprovalScope from './BusinessApprovalScope';
 import { ToolApprovalTarget } from './ToolCallConfirmation';
@@ -55,6 +54,8 @@ import ProjectMemoryApprovalSummary, {
   filterProjectMemoryApprovalActions,
   parseProjectMemoryApproval,
 } from './ProjectMemoryApprovalSummary';
+
+const McpAppRenderer = React.lazy(() => import('./McpApps/McpAppRenderer'));
 
 type LoadingStatus = ExecutionLoadingStatus | 'unknown' | 'cancelled' | 'pending';
 
@@ -346,15 +347,17 @@ function McpAppWrapper({
 
   return (
     <div className="mt-3">
-      <McpAppRenderer
-        resourceUri={resourceUri}
-        toolInput={toolInput}
-        toolResult={toolResult}
-        extensionName={extensionName}
-        toolName={toolName}
-        sessionId={sessionId}
-        append={append}
-      />
+      <React.Suspense fallback={null}>
+        <McpAppRenderer
+          resourceUri={resourceUri}
+          toolInput={toolInput}
+          toolResult={toolResult}
+          extensionName={extensionName}
+          toolName={toolName}
+          sessionId={sessionId}
+          append={append}
+        />
+      </React.Suspense>
     </div>
   );
 }

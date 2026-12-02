@@ -75,7 +75,7 @@ export class RuntimeSettings {
     assertCurrent();
     return { configured, entries, assertCurrent };
   }
-  async saveExtension(p, replacing = false, { installingSessionId, signal } = {}) {
+  async saveExtension(p, replacing = false, { installingSessionId, signal, requireNew = false } = {}) {
     const extension = structuredClone(p.extension);
     if (!extension || !['builtin', 'platform', 'mcp'].includes(extension.type)) throw invalid('Invalid extension type');
     const key = configKey(extension);
@@ -94,6 +94,7 @@ export class RuntimeSettings {
     const protectedValue = extension.type === 'mcp' ? await protectSecret(JSON.stringify(extension)) : undefined;
     const changed = await this.store.update(async state => {
       const index = state.extensions.findIndex(x => x.configKey === (replacing ? p.configKey : key));
+      if (requireNew && index >= 0) throw invalid('Extension name already exists; no configuration overwritten');
       if (installingSessionId) {
         signal.throwIfAborted();
         if (index >= 0) throw invalid('Extension name already exists');
@@ -119,7 +120,7 @@ export class RuntimeSettings {
         ...(protectedValue ? { protected: protectedValue } : { extension }) };
       if (index < 0) state.extensions.push(entry); else state.extensions[index] = entry;
       return true;
-    });
+    }, installingSessionId ? ['extensions', 'retiredExtensions', 'sessions'] : ['extensions', 'retiredExtensions'], { skipUnchanged: true });
     if (changed) {
       this.extensionRevision += 1;
       this.decodedExtensions.clear();

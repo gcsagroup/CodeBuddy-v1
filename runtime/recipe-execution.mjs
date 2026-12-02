@@ -7,7 +7,6 @@ import {
 } from "../ui/sdk/dist/generated/zod.gen.js";
 
 const require = createRequire(import.meta.url);
-const nunjucks = require("nunjucks");
 const invalid = (reason, message = reason) =>
   Object.assign(new Error(message), { code: -32602, data: { reason } });
 const unsupported = (feature) =>
@@ -100,6 +99,7 @@ function validName(name) {
 // syntax subset reaches its compiler: scalar values, bounded loops and pure
 // filters. No member access, calls, loaders, globals, imports or extensions.
 function validateTemplate(source, values) {
+  const nunjucks = require("nunjucks");
   const root = nunjucks.parser.parse(text(source, "Recipe template"));
   let count = 0;
   let loopCount = 0;
@@ -278,6 +278,7 @@ export function renderRecipeTemplate(source, values) {
   }
   try {
     validateTemplate(source, input);
+    const nunjucks = require("nunjucks");
     const environment = new nunjucks.Environment([], {
       autoescape: false,
       throwOnUndefined: true,

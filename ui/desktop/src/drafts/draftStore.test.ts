@@ -163,6 +163,19 @@ describe('persistent new-task drafts', () => {
     expect(() => store.request(1, { action: 'clear', key: '../outside' } as never)).toThrow();
   });
 
+  it('applies a queued correction after a rejected restore and keeps the other draft', async () => {
+    await store.request(1, { action: 'update', key: 'code', patch: { text: 'other mode' } });
+    await store.request(1, { action: 'update', key: 'codepro', patch: { text: 'old', images: [] } });
+    await writeFile(path.join(root, 'drafts/window-1/codepro/text.json'), 'invalid json');
+
+    const failedRestore = store.request(1, { action: 'read' });
+    const correction = store.request(1, { action: 'update', key: 'codepro', patch: { text: 'new' } });
+    const correctedRestore = store.request(1, { action: 'read' });
+    await expect(failedRestore).rejects.toBeInstanceOf(SyntaxError);
+    await correction;
+    expect(await correctedRestore).toMatchObject({ code: { text: 'other mode' }, codepro: { text: 'new', images: [] } });
+  });
+
   it('restores interrupted previews as an actionable error instead of an endless spinner', async () => {
     await store.request(1, {
       action: 'update',

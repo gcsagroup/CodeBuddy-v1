@@ -547,7 +547,9 @@ function applyMessageUsage(
         ...(isSessionReplay && incompleteIndex < 0 ? { usageUnattributed: true as const } : {}),
       },
     };
-    if (incompleteIndex >= 0) state.messages.splice(incompleteIndex, 0, message);
+    if (incompleteIndex >= 0) state.messages = [
+      ...state.messages.slice(0, incompleteIndex), message, ...state.messages.slice(incompleteIndex),
+    ];
     else state.messages.push(message);
     return messagesChange(state, message);
   }

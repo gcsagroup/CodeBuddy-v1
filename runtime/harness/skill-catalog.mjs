@@ -30,6 +30,7 @@ export class SkillCatalog {
     this.policyFile = join(config.dshHome, "shared-skills.json");
     this.cache = new Map();
     this.tail = Promise.resolve();
+    this.policyTail = Promise.resolve();
     this.messages = [];
     const metadataContext = {
       get: () => undefined,
@@ -45,7 +46,7 @@ export class SkillCatalog {
     });
   }
 
-  async roots(cwd) {
+  async roots(cwd, policy) {
     const roots = await this.reader.roots(cwd);
     if (cwd && this.config.managedWorkspaceRoot) {
       const container = this.config.managedWorkspaceRoot;
@@ -64,6 +65,14 @@ export class SkillCatalog {
       }
     }
     roots.push({ path: this.sharedRoot, source: "shared", rank: 600 });
+    const imported = new Map();
+    for (const file of policy.files ?? []) {
+      const root = dirname(dirname(file));
+      if (!imported.has(root)) imported.set(root, []);
+      imported.get(root).push(file);
+    }
+    for (const [path, onlyFiles] of imported)
+      roots.push({ path, onlyFiles, source: 'shared', rank: 601 });
     const seen = new Set();
     const result = [];
     for (const root of roots.sort((a, b) => a.rank - b.rank)) {
@@ -86,7 +95,8 @@ export class SkillCatalog {
       if (
         data.version !== 1 ||
         !data.enabled ||
-        typeof data.enabled !== "object"
+        typeof data.enabled !== "object" ||
+        (data.files !== undefined && (!Array.isArray(data.files) || data.files.some(file => typeof file !== 'string' || !isAbsolute(file))))
       )
         throw new Error("Invalid shared skill preferences");
       return data;
@@ -104,8 +114,8 @@ export class SkillCatalog {
   }
 
   async scan(cwd) {
-    const roots = await this.roots(cwd);
     const policy = await this.policy();
+    const roots = await this.roots(cwd, policy);
     const files = [];
     const diagnostics = [];
     for (const root of roots) {
@@ -121,34 +131,40 @@ export class SkillCatalog {
         diagnostics.push(`${root.path}: skill directory exceeds 2000 entries`);
         continue;
       }
-      for (const entry of entries.sort((a, b) =>
-        a.name.localeCompare(b.name),
-      )) {
-        if (root.skipSystem && entry.name === ".system") continue;
-        const entryPath = join(root.path, entry.name);
-        try {
-          const info = await stat(entryPath);
-          const file = info.isDirectory()
-            ? join(entryPath, "SKILL.md")
-            : entry.name.endsWith(".md")
-              ? entryPath
-              : undefined;
-          if (!file) continue;
-          const meta = await stat(file);
-          if (!meta.isFile()) continue;
-          if (meta.size > 1_048_576) {
-            diagnostics.push(`${file}: SKILL.md exceeds 1 MiB`);
-            continue;
+      entries.sort((a, b) => a.name.localeCompare(b.name));
+      // Bound outstanding reads and keep rank/name order for deduplication,
+      // even when later files finish first.
+      for (let offset = 0; offset < entries.length; offset += 8) {
+        const findings = await Promise.all(entries.slice(offset, offset + 8).map(async entry => {
+          if (root.skipSystem && entry.name === ".system") return;
+          const entryPath = join(root.path, entry.name);
+          try {
+            const directory = entry.isSymbolicLink() ? (await stat(entryPath)).isDirectory() : entry.isDirectory();
+            const file = directory
+              ? join(entryPath, "SKILL.md")
+              : entry.name.endsWith(".md")
+                ? entryPath
+                : undefined;
+            if (!file) return;
+            if (root.onlyFiles && !root.onlyFiles.some(allowed => key(allowed) === key(file))) return;
+            const meta = await stat(file);
+            if (!meta.isFile()) return;
+            if (meta.size > 1_048_576)
+              return { diagnostic: `${file}: SKILL.md exceeds 1 MiB` };
+            return { file: {
+              root,
+              file,
+              identity: key(await realpath(file)),
+              stamp: `${meta.size}:${meta.mtimeMs}:${meta.ctimeMs}`,
+            } };
+          } catch (error) {
+            if (!absent(error))
+              return { diagnostic: `${entryPath}: ${error.code ?? error.message}` };
           }
-          files.push({
-            root,
-            file,
-            identity: key(await realpath(file)),
-            stamp: `${meta.size}:${meta.mtimeMs}:${meta.ctimeMs}`,
-          });
-        } catch (error) {
-          if (!absent(error))
-            diagnostics.push(`${entryPath}: ${error.code ?? error.message}`);
+        }));
+        for (const finding of findings) {
+          if (finding?.file) files.push(finding.file);
+          if (finding?.diagnostic) diagnostics.push(finding.diagnostic);
         }
       }
     }
@@ -243,7 +259,13 @@ export class SkillCatalog {
     );
   }
 
-  async setEnabled(cwd, file, expectedVersion, enabled) {
+  setEnabled(cwd, file, expectedVersion, enabled) {
+    const work = this.policyTail.then(() => this.setEnabledNow(cwd, file, expectedVersion, enabled));
+    this.policyTail = work.catch(() => {});
+    return work;
+  }
+
+  async setEnabledNow(cwd, file, expectedVersion, enabled) {
     const snapshot = await this.inventory(cwd);
     const candidate = snapshot.candidates.find(
       (item) => item.source === "shared" && item.path === file,
@@ -258,6 +280,25 @@ export class SkillCatalog {
     await rename(temporary, this.policyFile);
     this.cache.clear();
     this.control.invalidate();
+  }
+
+  registerSharedSkill(file) {
+    const work = this.policyTail.then(async () => {
+      const canonical = await realpath(file);
+      if (!canonical.endsWith(sep + 'SKILL.md')) throw new Error('Select a SKILL.md file');
+      const policy = await this.policy();
+      policy.files ??= [];
+      if (policy.files.some(existing => key(existing) === key(canonical))) return;
+      policy.files.push(canonical);
+      await mkdir(dirname(this.policyFile), { recursive: true });
+      const temporary = this.policyFile + '.' + randomUUID() + '.tmp';
+      await writeFile(temporary, JSON.stringify(policy, null, 2));
+      await rename(temporary, this.policyFile);
+      this.cache.clear();
+      this.control.invalidate();
+    });
+    this.policyTail = work.catch(() => {});
+    return work;
   }
 
   version(candidate) {

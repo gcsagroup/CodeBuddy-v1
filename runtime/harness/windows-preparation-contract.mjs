@@ -2,15 +2,18 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { patchSteeringPwsh } from './steering-patch.mjs';
+import { shellDescriptionPatches } from './sdk-budget/shell-description-patch.mjs';
 
 // Keep preparation settlement and error attribution with the native job.
 // Its job view carries text, so retain the original startup promise until the
 // foreground waiter has classified the outcome.
 if (process.platform === 'win32') {
   const entry = import.meta.resolve('@deepseek-ai/dsh-tool-pwsh');
-  const source = readFileSync(new URL(entry), 'utf8');
+  let source = readFileSync(new URL(entry), 'utf8');
+  const nativeSource = source;
   if (createHash('sha256').update(source).digest('hex') !== '2b71dff5421f95cf445f1a6f97e660e3ebaed187a77b4c0dddb493caf3ce00b1')
     throw new Error('Review the pinned PowerShell preparation-timeout receipt contract.');
+  source = shellDescriptionPatches.find(patch => patch.name.endsWith('-pwsh')).transform(source);
   const start = source.indexOf('await stop("timed out during preparation");');
   const end = source.indexOf('\n\t\t\tif (view.status === "running"', start);
   const branch = source.slice(start, end);
@@ -45,7 +48,7 @@ if (process.platform === 'win32') {
   const hook = registerHooks({ load(url, context, next) {
     const result = next(url, context);
     if (url !== entry) return result;
-    if (Buffer.from(result.source).toString('utf8') !== source)
+    if (Buffer.from(result.source).toString('utf8') !== nativeSource)
       throw new Error('Native PowerShell changed while installing its preparation receipt.');
     applied = true;
     return { ...result, source: replacement };

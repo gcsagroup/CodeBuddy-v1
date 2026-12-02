@@ -1,120 +1,23 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+description: Verify changes with relevant checks and inspect their actual results before claiming completion. Reuse valid evidence for the current artifact.
 ---
 
 # Verification Before Completion
 
-## Overview
+Match every completion claim to observed evidence for the current artifact.
 
-**Core principle:** Evidence before claims, always.
+1. Identify the checks that demonstrate the requested behavior and affected boundaries. Use the project's documented commands and required gates.
+2. Run the smallest complete set of relevant checks. Inspect exit codes, failures and actual outputs; a command starting is not a pass.
+3. Fix failures caused by the change, then rerun affected checks. Broaden validation only for changed shared behavior, new evidence or project requirements.
+4. Report what changed, what passed, and any unverified behavior or blocker. Passing tests do not prove requirements they do not cover.
 
-**Violating the letter of this rule is violating the spirit of this rule.**
+Evidence remains usable while the tested source, artifact, configuration and relevant environment are unchanged. Reuse those receipts within the task; do not rerun a successful check solely to repeat a status or final answer. Changes after a check invalidate the affected evidence. Old results for another revision and an Agent's self-report are not verification.
 
-## The Iron Law
+- Bug fixes: reproduce the reported symptom and check the corrected behavior and relevant edge cases. Add regression coverage for real defects and important contracts.
+- Tests, lint and builds prove different properties. Run each required gate; do not substitute one for another.
+- User-visible behavior: perform the required real product interaction. Compilation or component tests alone cannot establish product acceptance.
+- Delegated work: inspect the changes and verify relevant results before incorporating them.
+- External or environmental failures: report their actual scope; do not silently skip them or relabel them as product failures.
 
-```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
-
-If you haven't run the verification command in this message, you cannot claim it passes.
-
-## The Gate Function
-
-```
-BEFORE claiming any status or expressing satisfaction:
-
-1. IDENTIFY: What command proves this claim?
-2. RUN: Execute the FULL command (fresh, complete)
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
-
-Skip any step = lying, not verifying
-```
-
-## Common Failures
-
-| Claim | Requires | Not Sufficient |
-|-------|----------|----------------|
-| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
-| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
-| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
-| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
-| Regression test works | Red-green cycle verified | Test passes once |
-| Agent completed | VCS diff shows changes | Agent reports "success" |
-| Requirements met | Line-by-line checklist | Tests passing |
-
-## Red Flags - STOP
-
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
-- Trusting agent success reports
-- Relying on partial verification
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
-
-## Rationalization Prevention
-
-| Excuse | Reality |
-|--------|---------|
-| "Should work now" | RUN the verification |
-| "I'm confident" | Confidence ≠ evidence |
-| "Just this once" | No exceptions |
-| "Linter passed" | Linter ≠ compiler |
-| "Agent said success" | Verify independently |
-| "I'm tired" | Exhaustion ≠ excuse |
-| "Partial check is enough" | Partial proves nothing |
-| "Different words so rule doesn't apply" | Spirit over letter |
-
-## Key Patterns
-
-**Tests:**
-```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
-❌ "Should pass now" / "Looks correct"
-```
-
-**Regression tests (TDD Red-Green):**
-```
-✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
-❌ "I've written a regression test" (without red-green verification)
-```
-
-**Build:**
-```
-✅ [Run build] [See: exit 0] "Build passes"
-❌ "Linter passed" (linter doesn't check compilation)
-```
-
-**Requirements:**
-```
-✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
-❌ "Tests pass, phase complete"
-```
-
-**Agent delegation:**
-```
-✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
-❌ Trust agent report
-```
-
-## When To Apply
-
-**ALWAYS before:**
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
-
-**Rule applies to:**
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
+Do not claim completion based on confidence, expected output, a previous artifact, or a partial check. Do not repeat full suites, rebuild unchanged artifacts, or revert working changes merely to manufacture more evidence. Follow explicit project requirements when they demand additional verification.

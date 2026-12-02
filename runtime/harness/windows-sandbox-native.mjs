@@ -24,6 +24,8 @@ export default class NativeWindowsSandboxProvider extends LocalSandboxProvider {
   constructor(ctx, config) {
     super(ctx, config);
     this.workspaceIdentities = new Map();
+    this.labelAssembly = undefined;
+    ctx.effect(() => () => { this.labelAssembly = undefined; });
   }
 
   async checkWorkspaceIdentity(root) {
@@ -128,6 +130,7 @@ export default class NativeWindowsSandboxProvider extends LocalSandboxProvider {
     const control = await mkdtemp(join(tmpdir(), 'codebuddy-label-control-'));
     const cancelFile = join(control, 'cancel');
     const resultFile = join(control, 'result.json');
+    const assemblyFile = join(control, 'labels.dll');
     // Cancellation is cooperative inside the helper: killing PowerShell in
     // the middle of an object's temporary DACL edit skips its finally block.
     const cancel = () => { void writeFile(cancelFile, '').catch(() => {}); };
@@ -137,15 +140,24 @@ export default class NativeWindowsSandboxProvider extends LocalSandboxProvider {
     try {
       if (Date.now() >= (this.preparationDeadline ?? Infinity) - 2000)
         throw new Error('Existing-file label preparation deadline expired. The user command was not started.');
+      // Reuse code, never permission results. Keep the bytes with the existing
+      // provider owner, and materialize only in this call's disposable control
+      // directory; no shared on-disk cache can become a stale executable input.
+      const assembly = this.labelAssembly;
+      if (assembly) await writeFile(assemblyFile, assembly);
+      const loadHelper = assembly
+        ? 'Add-Type -LiteralPath $env:CODEBUDDY_LABEL_ASSEMBLY; '
+        : '[void](Add-Type -LiteralPath $env:CODEBUDDY_LABEL_HELPER -OutputAssembly $env:CODEBUDDY_LABEL_ASSEMBLY -PassThru); ';
       const budget = Math.max(1, (this.preparationDeadline ?? Date.now() + 120000) - Date.now() - 2000);
       await run(join(system, 'WindowsPowerShell', 'v1.0', 'powershell.exe'),
         ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command',
-          "$ErrorActionPreference='Stop'; Add-Type -Path $env:CODEBUDDY_LABEL_HELPER; $result=[WorkspaceLabelAccess]::PrepareExistingBounded($env:CODEBUDDY_LABEL_ROOT, [int]$env:CODEBUDDY_LABEL_BUDGET, $env:CODEBUDDY_LABEL_CANCEL); [IO.File]::WriteAllText($env:CODEBUDDY_LABEL_RESULT, ($result | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))"],
+          "$ErrorActionPreference='Stop'; " + loadHelper + "$result=[WorkspaceLabelAccess]::PrepareExistingBounded($env:CODEBUDDY_LABEL_ROOT, [int]$env:CODEBUDDY_LABEL_BUDGET, $env:CODEBUDDY_LABEL_CANCEL); [IO.File]::WriteAllText($env:CODEBUDDY_LABEL_RESULT, ($result | ConvertTo-Json -Compress), [Text.UTF8Encoding]::new($false))"],
         // Keep the process fallback beyond the parent's preparation deadline and
         // 2s cooperative cleanup window; it must not preempt DACL restoration.
         { cwd: system, windowsHide: true, timeout: 123000, maxBuffer: 16384,
           env: { ...process.env, PSModulePath: join(system, 'WindowsPowerShell', 'v1.0', 'Modules'),
             CODEBUDDY_LABEL_ROOT: root, CODEBUDDY_LABEL_HELPER: helper,
+            CODEBUDDY_LABEL_ASSEMBLY: assemblyFile,
             CODEBUDDY_LABEL_RESULT: resultFile,
             CODEBUDDY_LABEL_BUDGET: String(budget), CODEBUDDY_LABEL_CANCEL: cancelFile } });
       signal?.throwIfAborted();
@@ -153,6 +165,7 @@ export default class NativeWindowsSandboxProvider extends LocalSandboxProvider {
       const result = JSON.parse(await readFile(resultFile, 'utf8'));
       if (!['complete', 'partial'].includes(result.Status)) throw new Error(
         `Existing-file label preparation ${result.Status}; visited ${result.Visited} objects, labelled ${result.Changed}. The user command was not started.`);
+      if (!assembly) this.labelAssembly = await readFile(assemblyFile);
       return result;
     } catch (error) {
       signal?.throwIfAborted();

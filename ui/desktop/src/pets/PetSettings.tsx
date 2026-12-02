@@ -21,8 +21,8 @@ export default function PetSettings() {
       .then(setSnapshot)
       .catch((e) => setError(String(e)));
     const changed = (_event: unknown, value: unknown) => setSnapshot(value as PetSnapshot);
-    window.electron.on('pet-changed', changed);
-    return () => window.electron.off('pet-changed', changed);
+    const unsubscribePet = window.electron.on('pet-changed', changed);
+    return () => unsubscribePet?.();
   }, []);
   const action = async (request: Parameters<typeof window.electron.desktopPet>[0]) => {
     setBusy(true);

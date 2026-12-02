@@ -130,11 +130,12 @@ test('Compat acknowledges a large deletion before blocked resource cleanup, reje
   const { root, store } = await fixture();
   const keepFile = path.join(root, 'user-work.txt'); await writeFile(keepFile, 'keep this');
   const entered = Promise.withResolvers(), release = Promise.withResolvers();
-  let checks = 0;
+  let checks = 0, nativeReleases = 0;
   const driver = {
     async assertNativeSessionIdle(id) { assert.equal(id, 'native-large'); checks++; },
     async withConversationLock(_id, action) { return action(); },
     async releaseNativeSessionCapabilities(id) { assert.equal(id, 'native-large'); entered.resolve(); await release.promise; },
+    async releaseDeletedNativeSession(id) { assert.equal(id, 'native-large'); nativeReleases++; },
   };
   const compat = new Compat(store, driver);
   t.after(async () => { release.resolve(); await compat.sessionDeletions.close(); });
@@ -146,7 +147,9 @@ test('Compat acknowledges a large deletion before blocked resource cleanup, reje
   await compat.request('session/delete', { sessionId: 'large' });
   assert.equal(checks, 1, 'duplicate request does not rerun admission');
   assert.equal(store.pendingSessionDeletions().length, 1);
+  assert.equal(nativeReleases, 0, 'native ownership stays live until preceding cleanup settles');
   release.resolve(); await compat.sessionDeletions.settle('large');
+  assert.equal(nativeReleases, 1);
   assert.deepEqual(store.pendingSessionDeletions(), []);
   assert.equal(await readFile(keepFile, 'utf8'), 'keep this');
 });

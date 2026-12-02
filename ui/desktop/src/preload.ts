@@ -165,7 +165,7 @@ type ElectronAPI = {
   getBinaryPath: (binaryName: string) => Promise<string>;
   readFile: (directory: string) => Promise<FileResponse>;
   readWorkspaceFile: (workspaceRoot: string, filePath: string) => Promise<FileResponse>;
-  writeFile: (directory: string, content: string) => Promise<boolean>;
+  writeFile: (directory: string, content: string | Uint8Array) => Promise<boolean>;
   ensureDirectory: (dirPath: string) => Promise<boolean>;
   listFiles: (dirPath: string, extension?: string) => Promise<string[]>;
   getAllowedExtensions: () => Promise<string[]>;
@@ -299,7 +299,7 @@ const electronAPI: ElectronAPI = {
   readFile: (filePath: string) => ipcRenderer.invoke('read-file', filePath),
   readWorkspaceFile: (workspaceRoot: string, filePath: string) =>
     ipcRenderer.invoke('read-workspace-file', workspaceRoot, filePath),
-  writeFile: (filePath: string, content: string) =>
+  writeFile: (filePath: string, content: string | Uint8Array) =>
     ipcRenderer.invoke('write-file', filePath, content),
   ensureDirectory: (dirPath: string) => ipcRenderer.invoke('ensure-directory', dirPath),
   listFiles: (dirPath: string, extension?: string) =>

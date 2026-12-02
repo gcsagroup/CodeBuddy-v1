@@ -645,6 +645,38 @@ describe('App Component - Brand New State', () => {
     }
   });
 
+  it('releases bridge subscriptions across repeated navigation and unmount', async () => {
+    const listeners = new Map<string, Set<(...args: unknown[]) => void>>();
+    const subscription = vi.spyOn(mockElectron, 'on').mockImplementation((channel, listener) => {
+      const entries = listeners.get(channel) ?? new Set<(...args: unknown[]) => void>();
+      // contextBridge registers a proxy; a later off(channel, original) cannot
+      // reliably identify it. Only the preload-owned disposer removes it.
+      const proxy = (...args: unknown[]) => listener(...args);
+      entries.add(proxy);
+      listeners.set(channel, entries);
+      return () => { entries.delete(proxy); };
+    });
+    let unmount: (() => void) | undefined;
+    try {
+      const view = render(<AppInner />, { wrapper: AppInnerTestWrapper });
+      unmount = view.unmount;
+      await waitFor(() => expect(mockElectron.reactReady).toHaveBeenCalled());
+      for (const pathname of ['/codepro/pair', '/codepro/history', '/codepro/pair', '/codepro/history']) {
+        mockLocationPath = pathname;
+        view.rerender(<AppInner />);
+        for (const channel of ['pet-open-session', 'pet-pause-session', 'pet-create-session', 'set-initial-message']) {
+          expect(listeners.get(channel)?.size, channel).toBe(1);
+        }
+      }
+      view.unmount();
+      unmount = undefined;
+      for (const [channel, entries] of listeners) expect(entries.size, channel).toBe(0);
+    } finally {
+      unmount?.();
+      subscription.mockRestore();
+    }
+  });
+
   it.each(['/codepro', '/codepro/settings', '/pair'])(
     'opens the exact pet task through the router from %s and clears stale route state',
     async (pathname) => {

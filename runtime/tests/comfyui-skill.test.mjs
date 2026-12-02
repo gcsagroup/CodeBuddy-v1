@@ -36,7 +36,7 @@ test('Harness accepts scalar workflow controls and rejects composite values befo
 test('media skill revelation respects masked tools, provider identity and agent scope', async () => {
   const hooks = new Map(), catalog = [{ name: 'generate_image', parameters: { type: 'object' } }];
   const agent = { id: 'observer', session: { requestHeader: () => undefined } };
-  const ctx = { tools: { schemas: () => catalog, register() {}, get() {} }, systemPrompt: { section() {} }, on: (event, hook) => hooks.set(event, hook) };
+  const ctx = { tools: { view: () => ({ visible: new Map(catalog.map(t => [t.name, t])) }), schemas: () => catalog, register() {}, get() {} }, systemPrompt: { section() {} }, on: (event, hook) => hooks.set(event, hook) };
   installToolDiscovery(ctx, agent);
   const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: catalog }));
   const loaded = { value: { name: 'comfyui', provider: 'codebuddy-comfyui-skill' } };
@@ -67,7 +67,7 @@ test('official Harness lists and model-loads the bundled ComfyUI skill, reveals 
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const driver = await createHarnessDriver({ dataDir: path.join(root, 'state'), cwd: root });
   t.after(async () => { await driver.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(root, { recursive: true, force: true }); });
-  const tool = comfyuiVideoTool({ cwd: root, dataDir: root, sessionId: 'fixture', baseUrl: 'http://fixture', fetchImpl: async url => {
+  const tool = comfyuiTool({ cwd: root, dataDir: root, sessionId: 'fixture', baseUrl: 'http://fixture', fetchImpl: async url => {
     serviceCalls++; return savedFixtureResponse(url) ?? Response.json({});
   } });
   const { sessionId } = await driver.createSession({ cwd: root, provider: { id: 'fixture', baseUrl: `http://127.0.0.1:${server.address().port}`, contextWindow: 65536 }, model: 'fixture', options: { tools: [tool] } });
@@ -76,23 +76,23 @@ test('official Harness lists and model-loads the bundled ComfyUI skill, reveals 
   await driver.prompt(sessionId, '请加载 ComfyUI 技能说明，暂不生成视频；读完说明即可回复。', { onPermission: () => true });
   assert.equal(requests.length, 2);
   assert.ok(requests[0].tools.some(t => t.function.name === 'skill'));
-  assert.ok(!requests[0].tools.some(t => t.function.name === 'generate_video'));
-  assert.ok(requests[1].tools.some(t => t.function.name === 'generate_video'));
-  assert.ok(!requests[1].tools.some(t => t.function.name === 'generate_image'));
+  assert.ok(!requests[0].tools.some(t => t.function.name === 'generate_image'));
+  assert.ok(requests[1].tools.some(t => t.function.name === 'generate_image'));
+  assert.ok(!requests[1].tools.some(t => t.function.name === 'generate_video'));
   assert.equal(serviceCalls, 0, 'loading guidance must not submit generation or contact ComfyUI');
   const referencePath = fileURLToPath(new URL('../harness/skills/comfyui/references/requests.json', import.meta.url));
   const reference = await driver.callTool(sessionId, 'read', { file_path: referencePath }, { onPermission: () => true });
   assert.equal(reference.isError, false, 'the native read tool must reach bundled skill references');
   assert.equal(serviceCalls, 0, 'reading a reference must not contact ComfyUI');
-  const denied = await driver.callTool(sessionId, 'generate_video', { operation: 'generate', mode: 'text_to_video', prompt: 'test' }, { onPermission: () => false });
+  const denied = await driver.callTool(sessionId, 'generate_image', { operation: 'generate', mode: 'text_to_image', prompt: 'test' }, { onPermission: () => false });
   assert.equal(denied.isError, true); assert.equal(serviceCalls, 0);
-  const inspected = await driver.callTool(sessionId, 'generate_video', { operation: 'inspect', mode: 'text_to_video' }, { onPermission: () => true });
+  const inspected = await driver.callTool(sessionId, 'generate_image', { operation: 'inspect', mode: 'text_to_image' }, { onPermission: () => true });
   assert.equal(inspected.isError, false); assert.ok(serviceCalls > 0);
 });
 
 test('published skill request examples pass real tool binding, upload and single-submission paths for all five modes', async t => {
   const examples = JSON.parse(await readFile(new URL('../harness/skills/comfyui/references/requests.json', import.meta.url), 'utf8'));
-  assert.deepEqual(examples.map(example => example.inspect.mode).sort(), ['image_to_image', 'image_to_video', 'reference_to_video', 'text_to_image', 'text_to_video']);
+  assert.deepEqual(examples.map(example => example.inspect.mode).sort(), ['image_to_image', 'text_to_image']);
   const root = await mkdtemp(path.join(os.tmpdir(), 'codebuddy-comfy-examples-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const png = await readFile(new URL('../../ui/desktop/src/pets/assets/red-panda/sprites.png', import.meta.url));

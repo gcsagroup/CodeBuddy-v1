@@ -46,7 +46,8 @@ export interface WorkbenchState {
 const sessions = new Map<string, WorkbenchState>();
 export const scopeKey = (scope: PanelScope) => JSON.stringify([scope.sessionId, scope.root]);
 export function readWorkbench(key: string): WorkbenchState {
-  return sessions.get(key) ?? { tabs: [], active: 'start' };
+  const state = sessions.get(key) ?? { tabs: [], active: 'start' };
+  return state.active === 'voice-call' ? { ...state, active: 'start' } : state;
 }
 export function saveWorkbench(key: string, state: WorkbenchState) {
   sessions.set(key, state);

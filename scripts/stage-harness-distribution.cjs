@@ -5,6 +5,18 @@ const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 const { dependencyClosure, commonJsImports, profilePackageNames } = require('./harness-dependencies.cjs');
 const { validateTypeScriptPayload } = require('./prepare-typescript-runtime.cjs');
+// Runtime adapters explicitly resolve these packages through the UI manifests.
+const uiRuntimeDependencies = [['yaml', 'ui/desktop'], ['smol-toml', 'ui/desktop'], ['zod', 'ui/sdk']];
+
+async function copyUiRuntimeDependencies(repoRoot, destination) {
+  for (const [name, base] of uiRuntimeDependencies) {
+    for (const directory of dependencyClosure([name], path.join(repoRoot, base))) {
+      const relative = path.relative(repoRoot, directory);
+      if (!relative.startsWith('ui' + path.sep)) throw new Error(`UI runtime dependency is outside ui: ${directory}`);
+      await fs.cp(directory, path.join(destination, relative), { recursive: true, dereference: true });
+    }
+  }
+}
 
 function distributionTarget(platform = process.platform, arch = process.arch) {
   if (platform === 'win32' && arch === 'x64') return { node: 'node.exe', office: 'win-x64' };
@@ -150,7 +162,9 @@ async function stageHarness(repoRoot, destination, options = {}) {
   // validation, for example). These are part of the shipped runtime too.
   for (const entry of (await fs.readdir(runtime, { withFileTypes: true })).filter(entry => entry.isFile() && entry.name.endsWith('.mjs'))) {
     const source = await fs.readFile(path.join(runtime, entry.name), 'utf8');
-    for (const name of commonJsImports(source, typescript)) roots.add(name);
+    for (const name of commonJsImports(source, typescript)) {
+      if (!uiRuntimeDependencies.some(([dependency]) => dependency === name)) roots.add(name);
+    }
     const [imports] = parse(source);
     for (const specifier of imports.map(item => item.n).filter(name => name?.startsWith('.'))) {
       const resolved = path.resolve(runtime, specifier);
@@ -194,10 +208,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   }
   await copy(path.join(repoRoot, 'ui/sdk/dist/generated/zod.gen.js'), path.join(destination, 'ui/sdk/dist/generated/zod.gen.js'));
   await fs.writeFile(path.join(destination, 'ui/sdk/package.json'), '{"type":"module"}\n');
-  for (const [name, base] of [['yaml', 'ui/desktop'], ['zod', 'ui/sdk']]) {
-    const require = createRequire(path.join(repoRoot, base, 'package.json'));
-    await copy(path.dirname(require.resolve(`${name}/package.json`)), path.join(destination, 'ui/node_modules', name));
-  }
+  await copyUiRuntimeDependencies(repoRoot, destination);
   await copy(path.join(repoRoot, 'ui/desktop/package.json'), path.join(destination, 'ui/desktop/package.json'));
   const files = [];
   async function record(dir) {
@@ -212,7 +223,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await fs.writeFile(path.join(destination, 'manifest.json'), JSON.stringify({ schemaVersion: 1, engine: 'deepseek-harness', nodeVersion: process.versions.node, createdAt: new Date().toISOString(), sourceDigest, runtimeDependencies: [...roots].sort(), adapterDependencies, files }, null, 2));
   return { destination, sourceDigest, files: files.length };
 }
-module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, stageWindowsToolRuntime };
+module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, stageWindowsToolRuntime, copyUiRuntimeDependencies };
 if (require.main === module) {
   stageHarness(path.resolve(__dirname, '..'), path.resolve(process.argv[2])).then(result => console.log(JSON.stringify(result))).catch(error => { console.error(error); process.exitCode = 1; });
 }

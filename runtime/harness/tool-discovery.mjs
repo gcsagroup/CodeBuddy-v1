@@ -5,7 +5,7 @@ import { isModelInvocable } from '@deepseek-ai/dsh-skill';
 
 // Optional adapter capabilities share Harness's registry and logged assembly.
 // The canonical registry, authorization, execution and inventory stay unchanged.
-const optionalNative = new Set(['browser_control', 'generate_image', 'generate_video', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
+const optionalNative = new Set(['browser_control', 'generate_image', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
   'web_fetch', 'load_workspace_dependencies', 'todo_write', 'project_memory', 'create_goal', 'get_goal', 'update_goal', 'subagent', 'subagent_explorer', 'subagent_browser', 'list_agents',
   'interrupt_agent', 'send_message', 'job_kill', 'job_list', 'job_output',
   'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']);
@@ -189,47 +189,56 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   // without another model round-trip. Registry masks and execution gates remain
   // authoritative; merely inspecting the skill catalog never enables tools.
   ctx.on('tools/result', (exec, result) => {
-    if (exec.agent.id === agent.id) {
-      const code = result.error?.info?.code;
-      if (code === 'UNKNOWN_TOOL') {
-        const matches = available().filter(tool => tool.name.toLowerCase() === exec.name.toLowerCase());
-        // Suggest a unique spelling from the scoped registry, never dispatch it.
-        correctionName = matches.length === 1 ? matches[0].name : undefined;
-        if (correctionName) select(correctionName);
-      } else if (code === 'INVALID_ARGS' && available().some(t => t.name === exec.name)) correctionName = exec.name;
-      else if (!result.isError && exec.name === correctionName) correctionName = undefined;
+    if (exec.agent.id !== agent.id) return;
+    // This synchronous receipt needs names only. The native scoped view applies
+    // registry masks without deep-copying every tool's JSON schema.
+    const visible = ctx.tools.view(agent).visible;
+    const names = [...visible.keys()].filter(name => discoverable(name) && applicable(name));
+    const code = result.error?.info?.code;
+    if (code === 'UNKNOWN_TOOL') {
+      const matches = names.filter(name => name.toLowerCase() === exec.name.toLowerCase());
+      correctionName = matches.length === 1 ? matches[0] : undefined;
+      if (correctionName) select(correctionName);
+    } else if (code === 'INVALID_ARGS' && names.includes(exec.name)) correctionName = exec.name;
+    else if (!result.isError && exec.name === correctionName) correctionName = undefined;
+    if (names.includes(exec.name)) select(exec.name);
+    // Once the model successfully uses a native file tool, offer the scoped
+    // file-tool family rather than requiring a discovery-only continuation.
+    // Schema visibility neither selects an action nor grants write permission.
+    const fileWorkflow = ['read', 'write', 'edit'].includes(exec.name);
+    const verificationWorkflow = fileWorkflow ||
+      (exec.name === 'skill' && result.value?.provider === 'codebuddy-superpowers-skills' &&
+        ['verification-before-completion', 'systematic-debugging'].includes(result.value?.name));
+    if (!result.isError && verificationWorkflow &&
+        visible.has(exec.name) && applicable(exec.name)) {
+      const continuation = fileWorkflow ? codeTools : inspectionTools;
+      for (const name of names) if (continuation.includes(name)) select(name);
     }
-    // A model can name a registered deferred tool without first discovering it.
-    // After its result (including validation failure), expose the real schema so
-    // the next request can correct its arguments instead of guessing repeatedly.
-    // This neither retries the action nor changes the registry/execution gates.
-    if (exec.agent.id === agent.id && available().some(tool => tool.name === exec.name)) {
-      select(exec.name);
-    }
-    if (exec.agent.id === agent.id && !result.isError && result.value?.kind === 'activation' &&
+    if (!result.isError && result.value?.kind === 'activation' &&
         typeof result.value.subagentId === 'string' && ['subagent', 'subagent_explorer', 'subagent_browser'].includes(exec.name)) {
-      for (const tool of available()) if (tool.name === 'send_message' || tool.name === 'list_agents') {
-        select(tool.name);
+      for (const name of names) if (name === 'send_message' || name === 'list_agents') {
+        select(name);
       }
     }
-    if (exec.agent.id === agent.id && exec.name === 'skill' && !result.isError &&
+    if (exec.name === 'skill' && !result.isError &&
         result.value?.provider === 'dsh-office') {
-      for (const tool of available()) if (['read', 'write', 'edit', 'load_workspace_dependencies', process.platform === 'win32' ? 'pwsh' : 'bash'].includes(tool.name)) select(tool.name);
+      for (const name of names) if (['read', 'write', 'edit', 'load_workspace_dependencies', process.platform === 'win32' ? 'pwsh' : 'bash'].includes(name)) select(name);
       return;
     }
-    if (exec.agent.id === agent.id && exec.name === 'skill' && !result.isError &&
+    if (exec.name === 'skill' && !result.isError &&
         result.value?.name === 'comfyui' && result.value?.provider === 'codebuddy-comfyui-skill') {
-      for (const tool of available()) if (['generate_image', 'generate_video'].includes(tool.name)) select(tool.name);
+      for (const name of names) if (['generate_image'].includes(name)) select(name);
       return;
     }
-    if (exec.agent.id !== agent.id || exec.name !== 'skill' || result.isError ||
+    if (exec.name !== 'skill' || result.isError ||
         result.value?.name !== 'computer-use' || result.value?.provider !== 'codebuddy-computer-skill') return;
     computerSkillLoaded = true;
-    for (const tool of available()) if (desktopEntryTools.has(tool.name)) select(tool.name);
+    for (const name of names) if (desktopEntryTools.has(name)) select(name);
   });
   // Restricted observers/reviewers must keep their exact tool boundary.
   if (!available().length && !pendingMcpServers(agent).length) return;
   ctx.systemPrompt.section({ name: 'codebuddy:tool-call-correction', order: 101, interpolate: false, text: () => {
+    if (!correctionName) return '';
     const tool = available().find(t => t.name === correctionName);
     if (!tool) return '';
     return 'The previous tool call was rejected. Use this exact case-sensitive name and its current schema; do not repeat successful actions: ' + JSON.stringify({ name: tool.name, required: tool.parameters?.required ?? [] });
@@ -411,7 +420,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       !['working-directory:current', 'sandbox:policy', 'approval:policy'].includes(context.name)) : assembly.contexts;
     return { ...assembly, ...(contexts ? { contexts } : {}), ...(sections ? { sections } : {}), tools: tools.map(tool => {
       if (hasNamedFiles && tool.name === 'search_mcp_tools')
-        return project({ ...tool, description: 'User-mentioned files present in the working directory: ' + JSON.stringify(namedFiles) + '. Read the needed files together using their relative paths. Use visible tools directly; search only for missing capabilities.' });
+        return project({ ...tool, description: 'Files found in the workspace: ' + JSON.stringify(namedFiles) + '. Search missing tools; load by exact name.' });
       return project(tool);
     }) };
   }, compact ? { prepend: true } : {});

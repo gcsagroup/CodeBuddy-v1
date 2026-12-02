@@ -543,11 +543,13 @@ test('media polling lists scoped jobs without copying conversation history', asy
   try {
     const result = await client.request('_codebuddy/media/jobs', { sessionId });
     assert.equal(result.sessionId, sessionId);
-    assert.deepEqual(result.jobs.map(({ job_id, kind }) => [job_id, kind]), [[videoId, 'video'], [imageId, 'image']]);
+    assert.deepEqual(result.jobs.map(({ job_id, kind }) => [job_id, kind]), [[imageId, 'image']]);
     assert.equal(copiedHistory, false, 'polling media jobs must not deep-copy a populated chat transcript');
   } finally {
     probe.mock.restore();
   }
+  await assert.rejects(client.request('_codebuddy/media/jobs', { sessionId, operation: 'cancel', kind: 'video', job_id: videoId }), /Only image/);
+  assert.equal(JSON.parse(await readFile(path.join(dataDir, 'video-jobs', Buffer.from(sessionId).toString('hex'), videoId + '.json'), 'utf8')).status, 'completed', 'retired video jobs remain preserved on disk');
 });
 
 test('chat stop cancels only its unfinished media and preview cancellation stays session scoped', async t => {

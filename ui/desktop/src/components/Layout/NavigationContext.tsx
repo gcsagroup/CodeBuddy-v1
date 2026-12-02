@@ -58,9 +58,9 @@ export const NavigationProvider: React.FC<NavigationProviderProps> = ({ children
     const handleToggleNavigation = () => {
       setIsNavExpanded(!isNavExpandedRef.current);
     };
-    window.electron.on('toggle-navigation', handleToggleNavigation);
+    const unsubscribeNavigation = window.electron.on('toggle-navigation', handleToggleNavigation);
     return () => {
-      window.electron.off('toggle-navigation', handleToggleNavigation);
+      unsubscribeNavigation?.();
     };
   }, [setIsNavExpanded]);
 

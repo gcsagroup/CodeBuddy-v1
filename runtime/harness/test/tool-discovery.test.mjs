@@ -55,6 +55,44 @@ test('interactive discovery defers schemas while preserving native skill summary
   assert.deepEqual((await search.execute({ names: ['write'] })).tools.map(t => t.name), ['write']);
 });
 
+test('completed file operations offer scoped continuation schemas without execution or permission changes', async () => {
+  const hooks = new Map(), agent = { id: 'owner', session: { log: [], requestHeader() {} } };
+  const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
+  const catalog = ['read', 'write', 'edit', shell, 'browser_control', 'skill'].map(name => ({ name }));
+  let search, shellAllowed = true, readAllowed = false, schemaCopies = 0;
+  installToolDiscovery({ tools: { view: () => ({ visible: new Map(catalog.map(t => [t.name, t])) }), schemas: () => { schemaCopies++; return catalog; }, register: t => { search = t; }, get: () => search },
+    systemPrompt: { section() {} }, on: (n, h) => hooks.set(n, h) }, agent, undefined,
+    name => (name !== 'read' || readAllowed) && (name !== shell || shellAllowed), true);
+  const shown = async () => (await hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: [...catalog, search] }))).tools.map(t => t.name);
+  const reset = () => hooks.get('session/event')(agent.session, { type: 'turn/end' });
+  const result = (name, value, owner = agent) => hooks.get('tools/result')({ name, agent: owner }, value);
+  const beforeReceipt = schemaCopies;
+  result('write', { isError: true });
+  assert.equal(schemaCopies, beforeReceipt, 'a receipt needs no schema copies');
+  assert.equal((await shown()).includes(shell), false, 'failed or denied writes do not imply a completed editing workflow');
+  reset();
+  result('edit', { isError: false }, { id: 'another-agent' });
+  assert.deepEqual(await shown(), ['skill', 'search_mcp_tools']);
+  for (const name of ['write', 'edit']) {
+    reset(); result(name, { isError: false });
+    assert.deepEqual(await shown(), ['write', 'edit', shell, 'skill', 'search_mcp_tools']);
+    shellAllowed = false;
+    assert.deepEqual(await shown(), ['write', 'edit', 'skill', 'search_mcp_tools'], 'the current role mask still wins after selection');
+    shellAllowed = true;
+  }
+  reset();
+  assert.deepEqual(await shown(), ['skill', 'search_mcp_tools'], 'completed-turn schemas do not accumulate across unrelated turns');
+  result('skill', { value: { provider: 'other-provider', name: 'verification-before-completion' } });
+  assert.equal((await shown()).includes(shell), false);
+  result('skill', { value: { provider: 'codebuddy-superpowers-skills', name: 'verification-before-completion' } });
+  assert.deepEqual(await shown(), [shell, 'skill', 'search_mcp_tools']);
+  reset(); readAllowed = true;
+  result('read', { isError: true });
+  assert.deepEqual(await shown(), ['read', 'skill', 'search_mcp_tools']);
+  result('read', { isError: false });
+  assert.deepEqual(await shown(), ['read', 'write', 'edit', shell, 'skill', 'search_mcp_tools']);
+});
+
 test('a named local file offers scoped coding tools without executing or exposing other capabilities', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'discovery-path-'));
   await writeFile(path.join(root, 'entry.ts'), 'export {}');
@@ -62,10 +100,11 @@ test('a named local file offers scoped coding tools without executing or exposin
   const catalog = ['read','edit','write','bash','pwsh'].map(name => ({name}));
   let search;
   installToolDiscovery({systemPrompt:{section(){}},
-    tools:{schemas:()=>catalog,register:t=>{search=t},get:()=>search}, on:(n,h)=>hooks.set(n,h)},
+    tools:{view: () => ({ visible: new Map(catalog.map(t => [t.name, t])) }), schemas:()=>catalog,register:t=>{search=t},get:()=>search}, on:(n,h)=>hooks.set(n,h)},
     agent, undefined, n=>n!=='write', true, ()=>root);
   const claim=text=>hooks.get('agent/inbox/claimed')({agent,message:{source:{kind:'user'},content:[{type:'text',text}]}});
-  const shown=async()=>(await hooks.get('system-prompt/assemble')({}, {}, async()=>({tools:[...catalog,search]}))).tools.map(t=>t.name);
+  const schemas=async()=>(await hooks.get('system-prompt/assemble')({}, {}, async()=>({tools:[...catalog,search]}))).tools;
+  const shown=async()=>(await schemas()).map(t=>t.name);
   await claim('Does missing.ts exist?');
   assert.deepEqual(await shown(), ['search_mcp_tools']);
   await mkdir(path.join(root,'nested'));
@@ -78,10 +117,16 @@ test('a named local file offers scoped coding tools without executing or exposin
   await claim('Explain entry.ts without changing it.');
   const offered = ['read',process.platform==='win32'?'pwsh':'bash','search_mcp_tools'];
   assert.deepEqual(await shown(), offered);
+  const discovery = (await schemas()).find(tool => tool.name === 'search_mcp_tools');
+  assert.match(discovery.description, /entry\.ts/);
+  assert.match(discovery.description, /exact name/i);
+  assert.doesNotMatch(discovery.description, /\bread\b/i, 'a location hint does not instruct the model to read again');
   hooks.get('tools/result')({agent,name:'read'},{isError:true});
   assert.deepEqual(await shown(), offered);
   hooks.get('tools/result')({agent,name:'read'},{isError:false});
-  assert.deepEqual(await shown(), ['read',process.platform==='win32'?'pwsh':'bash','search_mcp_tools']);
+  assert.deepEqual(await shown(), ['read','edit',process.platform==='win32'?'pwsh':'bash','search_mcp_tools'],
+    'successful file inspection offers the family while the denied write schema stays hidden');
+  assert.equal(await readFile(path.join(root,'entry.ts'),'utf8'), 'export {}');
   hooks.get('session/event')(agent.session,{type:'turn/end'});
   assert.deepEqual(await shown(), ['search_mcp_tools']);
 });
@@ -219,7 +264,7 @@ test('wrong tool casing and missing arguments recover without replaying or grant
   res.writeHead(200,{'content-type':'text/event-stream'});
   const emit=(delta,finish_reason=null)=>res.write(`data: ${JSON.stringify({id:'schema-repair',object:'chat.completion.chunk',created:1,model:request.model,choices:[{index:0,delta,finish_reason}]})}\n\n`);
   if(results.length<3){
-   const args={command:'echo DISCOVERY_SCHEMA_OK >> proof.txt',...(results.length===2?{description:'Write the isolated regression marker once'}:{})};
+   const args=results.length===1?{description:'Missing execution command'}:{command:'echo DISCOVERY_SCHEMA_OK >> proof.txt'};
    emit({tool_calls:[{index:0,id:'shell-'+results.length,type:'function',function:{name:results.length===0?shell.toUpperCase():shell,arguments:JSON.stringify(args)}}]});emit({},'tool_calls');
   }else{emit({content:'done'});emit({},'stop');}
   res.end('data: [DONE]\n\n');
@@ -238,7 +283,8 @@ test('wrong tool casing and missing arguments recover without replaying or grant
   const turns=requests.slice(start);
   assert.equal(turns[0].tools.some(tool=>tool.function.name===shell),false);
   const schema=turns[2].tools.find(tool=>tool.function.name===shell)?.function.parameters;
-  assert.ok(schema?.required.includes('description'),'validation failure must reveal the canonical required field on the next request');
+  assert.ok(schema?.required.includes('command'),'validation failure must reveal the execution field on the next request');
+  assert.equal(schema?.required.includes('description'),false,'a missing UI label must not reject a valid command');
   if (allow) {
     assert.match(JSON.stringify(turns[1].messages), /previous tool call was rejected/);
     assert.match(JSON.stringify(turns[2].messages), /previous tool call was rejected/);
@@ -253,7 +299,7 @@ test('Office selection reveals only scoped prerequisites; spelling hints never e
   const hooks = new Map(), sections = new Map(); let search;
   let catalog = ['skill','read','write','edit','pwsh','bash','load_workspace_dependencies','generate_image'].map(name=>({name,parameters:{type:'object'}}));
   const agent={id:'owner',session:{log:[],requestHeader(){}}};
-  installToolDiscovery({tools:{schemas:()=>catalog,register:t=>{search=t},get:()=>search},
+  installToolDiscovery({tools:{view: () => ({ visible: new Map(catalog.map(t => [t.name, t])) }), schemas:()=>catalog,register:t=>{search=t},get:()=>search},
     systemPrompt:{section:s=>sections.set(s.name,s)},on:(n,h)=>hooks.set(n,h)},agent,undefined,n=>n!=='write',true);
   const result=(name,value,isError=false)=>hooks.get('tools/result')({agent,name},{isError,value});
   const names=async()=>(await hooks.get('system-prompt/assemble')({}, {},async()=>({tools:[...catalog,search]}))).tools.map(t=>t.name);
@@ -274,7 +320,7 @@ test('Office selection reveals only scoped prerequisites; spelling hints never e
 
 test('result-driven discovery respects agent and registry boundaries', async()=>{
  let catalog=[{name:'bash',parameters:{type:'object'}}];const hooks=new Map();
- const ctx={tools:{schemas:()=>catalog,get(){},register(){}},systemPrompt:{section(){}},on(name,hook){hooks.set(name,hook);}};
+ const ctx={tools:{view: () => ({ visible: new Map(catalog.map(t => [t.name, t])) }), schemas:()=>catalog,get(){},register(){}},systemPrompt:{section(){}},on(name,hook){hooks.set(name,hook);}};
  const agent={id:'owner',session:{requestHeader:()=>undefined}};
  installToolDiscovery(ctx,agent);
  const assemble=()=>hooks.get('system-prompt/assemble')({}, {}, async()=>({tools:catalog}));

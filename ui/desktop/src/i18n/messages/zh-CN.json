@@ -1,4 +1,5 @@
 {
+  "settingsCenter.pageImport": {"defaultMessage": "导入与导出"},
   "alertBox.compactNow": {
     "defaultMessage": "立即压缩"
   },
@@ -5154,10 +5155,10 @@
     "defaultMessage": "管理本机、局域网和自建服务的模型连接。"
   },
   "modelsAndRuntime.generation": {
-    "defaultMessage": "图片与视频生成"
+    "defaultMessage": "图片生成"
   },
   "modelsAndRuntime.generationDescription": {
-    "defaultMessage": "配置生成图片和视频所用的服务。"
+    "defaultMessage": "配置用于生成图片的服务。"
   },
   "modelsAndRuntime.inDevelopment": {
     "defaultMessage": "开发中"

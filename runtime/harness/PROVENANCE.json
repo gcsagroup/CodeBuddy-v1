@@ -24,6 +24,14 @@
     "testCommand": "node --test test/driver.test.mjs"
   },
   "compatibilityPatches": {
+    "deletedSessionRelease": {
+      "approved": "2026-12-01: user approved option A; original native owners retain and release their AgentHandles",
+      "adapter": "session-release-contract.mjs, session-release-patch.mjs and subagent-return-contract.mjs",
+      "upstream": "@deepseek-ai/dsh-api-session-controller 0.2.1-alpha.2 SHA256 d2a460ebb593c46eff54758470092bed50be249e9d0dde10275d216c088a6e8b; @deepseek-ai/dsh-subagent SHA256 09da454106ce761ac44137366a03c9fbe485a4d21f23d1aa117b2e38f82150fa",
+      "scope": "API Session owner retains create/resume/fork handles; internal idle release uses native handle.dispose. Subagent owner protects pending starts through its existing materializations set and delegates idle child teardown to native drainDescendants. No ACP method, persisted event, permissions, or agent loop replacement. Existing durable deletion cleanup retries failures. Live work, queued input and owned jobs are protected.",
+      "removal": "Review exact source seams on SDK upgrades; remove when upstream provides equivalent owner-controlled idle release and preparation tracking.",
+      "verification": "runtime/tests/native-session-release.test.mjs; runtime/tests/session-deletion.test.mjs; actual ACP deletion fixture and product acceptance recorded separately."
+    },
     "readOnlyNavigationBootstrap": {
       "approved": "2026-11-28: restore trusted read-only facts after checking prepared language-service execution",
       "adapter": "../assets/code_navigation_runtime.py via ../assets/code-navigation.py; fixed host developmentTools definition",
@@ -86,6 +94,7 @@
         "@deepseek-ai/dsh-llm-retry/lib/index.js": "cbb99f1c5038e4a9167aedf333343cb3e3adfb5c9f45a37ef7562b024429d050"
       },
       "deploymentCounting": "Discovered vLLM chat routes share Pi's pinned wire serializer with a same-deployment /tokenize request. A validated count and deployment limit constrain the final wire cap. Estimated fallback remains available. Server-confirmed summary overflow also shortens at native balanced boundaries. Measured local exhaustion permits up to eight strictly improving regions within one recovery.",
+      "transportLoading": "2026-12-01: exact counting keeps the original Pi serializer eager and checked, but its OpenAI HTTP client import occurs inside the existing client constructor when a stream starts. No network, serializer, model budget, permission or recovery contract is changed. The first stream pays any uncached client load; later streams reuse the native module. request-fit-contract.test.mjs verifies no HTTP client during metadata/counting, identical counted and sent payloads, and shared client identity.",
       "piHelperSha256": {
         "api/openai-completions.js": "5a79cc5aa41dee180692695e65771720d1ea556e9a978649dc2040278be51753",
         "api/simple-options.js": "9b3cc0ae6daa86fdc050bc0cb0f3f986401e64ccddbde6757183c9f8ad411be2",

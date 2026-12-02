@@ -4,7 +4,6 @@ import {
   Boxes,
   Braces,
   Cloud,
-  Film,
   Image as ImageIcon,
   Network,
   Plus,
@@ -39,7 +38,7 @@ const icons = {
   fal: Boxes,
   custom: Settings2,
 };
-const choices: Choice[] = ['bailian', 'ark', 'comfy', 'openai', 'fal', 'custom'];
+const choices: Choice[] = ['bailian', 'ark', 'comfy', 'openai', 'custom'];
 type View = 'choose' | 'edit' | 'manage' | 'remove' | 'test';
 export default function ImageGenerationSettings() {
   const [state, setState] = useState<Registry | null>(null),
@@ -95,41 +94,29 @@ export default function ImageGenerationSettings() {
   return (
     <section className="space-y-5 text-text-primary">
       <header className="space-y-1">
-        <h3 className="runtime-title">
-          {t('Image and video generation', '图片与视频生成', '圖片與影片生成')}
-        </h3>
+        <h3 className="runtime-title">{t('Image generation', '图片生成', '圖片生成')}</h3>
         <p className="text-sm leading-relaxed text-text-secondary">
           {t(
-            'Choose the services used by image and video requests in chat. Your chat model is selected separately.',
-            '在这里选择对话中生图和生成视频的服务。聊天继续使用你在对话中选择的模型。',
-            '在此選擇對話中生圖和生成影片的服務。聊天繼續使用你在對話中選擇的模型。'
+            'Choose the services used by image requests in chat. Your chat model is selected separately.',
+            '在这里选择对话中生图的服务。聊天继续使用你在对话中选择的模型。',
+            '在此選擇對話中生圖的服務。聊天繼續使用你在對話中選擇的模型。'
           )}
         </p>
       </header>
       {state && (
         <>
           <div className="grid gap-3 @min-[36rem]:grid-cols-2">
-            {(['image', 'video'] as Kind[]).map((kind) => {
-              const label =
-                kind === 'image'
-                  ? t('Default image model', '默认图片模型', '預設圖片模型')
-                  : t('Default video model', '默认视频模型', '預設影片模型');
+            {(['image'] as Kind[]).map((kind) => {
+              const label = t('Default image model', '默认图片模型', '預設圖片模型');
               const selected = state.defaults[kind];
               return (
                 <div key={kind} className="min-w-0 rounded-xl border border-border-subtle">
                   <div aria-hidden="true" className={'h-16 overflow-hidden rounded-t-xl'}>
-                    <img
-                      src={landscape}
-                      alt=""
-                      className={
-                        'h-full w-full object-cover ' +
-                        (kind === 'video' ? 'object-bottom' : 'object-top')
-                      }
-                    />
+                    <img src={landscape} alt="" className="h-full w-full object-cover object-top" />
                   </div>
                   <label className="block space-y-2 p-3 text-sm font-medium">
                     <span className="flex items-center gap-2">
-                      {kind === 'image' ? <ImageIcon size={16} /> : <Film size={16} />} {label}
+                      <ImageIcon size={16} /> {label}
                     </span>
                     <SearchableSelect
                       className={field}
@@ -189,9 +176,9 @@ export default function ImageGenerationSettings() {
             {state.services.length === 0 && (
               <p className="rounded-xl bg-background-secondary px-4 py-4 text-sm text-text-secondary">
                 {t(
-                  'Add a service to choose a default image or video model.',
-                  '添加生成服务后，就可以选择默认的图片或视频模型。',
-                  '新增生成服務後，即可選擇預設的圖片或影片模型。'
+                  'Add a service to choose a default image model.',
+                  '添加生成服务后，就可以选择默认的图片模型。',
+                  '新增生成服務後，即可選擇預設的圖片模型。'
                 )}
               </p>
             )}
@@ -296,7 +283,11 @@ export default function ImageGenerationSettings() {
                 </div>
               ))}
               <div className="flex flex-wrap gap-2">
-                <button className={primary} onClick={() => setView('test')}>
+                <button
+                  className={primary}
+                  disabled={!service.models.length}
+                  onClick={() => setView('test')}
+                >
                   {t('Generation test', '生成测试', '生成測試')}
                 </button>
                 <button className={button} onClick={() => setView('edit')}>

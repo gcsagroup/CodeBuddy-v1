@@ -5268,10 +5268,10 @@
     "defaultMessage": "Manage local, LAN and self-hosted model connections."
   },
   "modelsAndRuntime.generation": {
-    "defaultMessage": "Image and video generation"
+    "defaultMessage": "Image generation"
   },
   "modelsAndRuntime.generationDescription": {
-    "defaultMessage": "Configure the service used to generate images and videos."
+    "defaultMessage": "Configure the service used to generate images."
   },
   "modelsAndRuntime.inDevelopment": {
     "defaultMessage": "In development"
@@ -8161,6 +8161,9 @@
   },
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
+  },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "Import and export"
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"

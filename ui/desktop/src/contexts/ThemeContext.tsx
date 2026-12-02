@@ -133,9 +133,9 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
       }
     };
 
-    window.electron.on('theme-changed', handleThemeChanged);
+    const unsubscribeTheme = window.electron.on('theme-changed', handleThemeChanged);
     return () => {
-      window.electron.off('theme-changed', handleThemeChanged);
+      unsubscribeTheme?.();
     };
   }, []);
 

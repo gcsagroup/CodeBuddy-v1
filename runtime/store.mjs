@@ -122,7 +122,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     if (elapsed >= 50) report({ operation: 'read', at_ms: Date.now(), elapsed_ms: elapsed, roots: keys ?? null });
     return result;
   };
-  const update = (fn, keys, { sessionId, insertingSession, pruningSessions, skipUnchanged } = {}) => {
+  const update = (fn, keys, { sessionId, sessionField, insertingSession, pruningSessions, skipUnchanged } = {}) => {
     const queuedAt = Date.now(), queued = performance.now();
     // A scoped draft never exposes unchanged history to its writer. All
     // updates still share the same queue and atomically replace one snapshot.
@@ -141,8 +141,13 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
         const base = liveState();
         const index = sessionId === undefined ? -1 : base.sessions.findIndex(session => session.id === sessionId);
         if (sessionId !== undefined && index === -1) throw new Error(`Transcript session is missing: ${sessionId}`);
+        // Recovery can change one field in many sessions before serving any
+        // client. Keep unrelated transcripts out of that transaction's draft.
+        const originals = sessionField === undefined ? undefined
+          : base.sessions.filter(session => Object.hasOwn(session, sessionField));
         const draft = insertingSession || pruningSessions ? undefined : structuredClone(sessionId !== undefined ? base.sessions[index]
-          : roots === undefined ? base : Object.fromEntries(roots.map(key => [key, base[key]])));
+          : originals ? { sessions: originals.map(session => ({ id: session.id, [sessionField]: session[sessionField] })) }
+            : roots === undefined ? base : Object.fromEntries(roots.map(key => [key, base[key]])));
         measure('clone_ms');
         const value = await fn(draft);
         const next = roots === undefined ? draft : { ...base };
@@ -158,6 +163,20 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
           // reference may mutate the committed session behind the byte cache.
           const committedSession = structuredClone(draft);
           next.sessions = base.sessions.map((session, i) => i === index ? committedSession : session);
+        } else if (originals) {
+          if (!Array.isArray(draft.sessions) || draft.sessions.length !== originals.length || Object.keys(draft).length !== 1)
+            throw new TypeError('Store batch changed its session scope');
+          const replacements = new Map();
+          for (const [i, original] of originals.entries()) {
+            const row = draft.sessions[i];
+            if (row?.id !== original.id || !Object.hasOwn(row, sessionField) ||
+                Object.keys(row).some(key => key !== 'id' && key !== sessionField))
+              throw new TypeError('Store batch changed its session scope');
+            if (!isDeepStrictEqual(row[sessionField], original[sessionField]))
+              replacements.set(original.id, { ...original, [sessionField]: structuredClone(row[sessionField]) });
+          }
+          if (!replacements.size) return value;
+          next.sessions = base.sessions.map(session => replacements.get(session.id) ?? session);
         } else if (roots !== undefined) {
           if (Object.keys(draft).some(key => !roots.includes(key)))
             throw new TypeError('Store update wrote outside its selected roots');
@@ -297,7 +316,12 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       return snapshot(session === undefined || fields === undefined ? session
         : Object.fromEntries(fields.map(key => [key, session[key]])), ['sessions']);
     },
-    update: (fn, keys, { skipUnchanged = false } = {}) => update(fn, keys, { skipUnchanged }),
+    update: (fn, keys, { skipUnchanged = false, sessionField } = {}) => {
+      if (sessionField !== undefined && (typeof sessionField !== 'string' || !sessionField ||
+          sessionField === 'id' || keys?.length !== 1 || keys[0] !== 'sessions'))
+        return Promise.reject(new TypeError('A batch requires one existing session field'));
+      return update(fn, keys, { skipUnchanged, sessionField });
+    },
     // Session projection joins the same commit queue; it cannot see or mutate
     // other conversations, and still replaces the same complete JSON snapshot.
     // Keep the former options argument compatible; all commits are now durable.

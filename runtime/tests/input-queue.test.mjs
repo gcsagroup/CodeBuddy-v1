@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rename, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -45,6 +45,49 @@ async function until(check) {
   }
 }
 
+test('startup recovers every saved queue in one durable write and preserves unrelated history', async t => {
+  const temp = await realpath(tmpdir());
+  const root = await mkdtemp(join(temp, 'codebuddy-queue-startup-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  let attempts = 0;
+  let failWrite = false;
+  const store = await openStore(root, { replaceFile: async (from, to) => {
+    attempts++;
+    if (failWrite) throw Object.assign(new Error('fixture volume full'), { code: 'ENOSPC' });
+    await rename(from, to);
+  } });
+  const history = [{ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: '历史'.repeat(100_000) } }];
+  await store.update(({ sessions }) => {
+    sessions.push(
+      { id: 'first', updates: history, inputQueue: { revision: 3, paused: false, commands: {}, selection: { ids: ['p'] },
+        items: [{ ...item('p'), state: 'pending', deliveryTarget: 'next-step', targetRunId: 'previous-run' }] } },
+      { id: 'second', updates: history, inputQueue: { revision: 5, paused: false, commands: {},
+        items: [{ ...item('a'), state: 'admitted' }, { ...item('c'), state: 'consumed' }] } },
+      { id: 'other', updates: history },
+    );
+  }, ['sessions']);
+  const before = store.read(['sessions']).sessions;
+  const unchangedVersion = store.sessionVersion('other');
+  const queue = new InputQueue(store, {});
+  attempts = 0;
+  failWrite = true;
+  await assert.rejects(queue.initialize(), { code: 'ENOSPC' });
+  assert.equal(attempts, 1);
+  assert.deepEqual(store.read(['sessions']).sessions, before);
+  assert.deepEqual((await openStore(root)).read(['sessions']).sessions, before);
+  attempts = 0;
+  failWrite = false;
+  await queue.initialize();
+  assert.equal(attempts, 1);
+  const saved = (await openStore(root)).read(['sessions']).sessions;
+  assert.deepEqual(saved[0].inputQueue, { revision: 4, paused: true, commands: {}, items: [{ ...item('p'), state: 'pending' }] });
+  assert.equal(saved[1].inputQueue.revision, 6);
+  assert.deepEqual(saved[1].inputQueue.items.map(row => row.state), ['uncertain', 'consumed']);
+  assert.deepEqual(saved.map(row => row.updates), before.map(row => row.updates));
+  assert.deepEqual(saved[2], before[2]);
+  assert.equal(store.sessionVersion('other'), unchangedVersion);
+});
+
 test('queue polling reads committed queue metadata without cloning transcript payloads', async t => {
   const f = await fixture(t);
   const history = [{ sessionUpdate: 'tool_call_update', toolCallId: 'old-tool',
@@ -77,6 +120,31 @@ test('queue polling reads committed queue metadata without cloning transcript pa
   await f.store.updateSession('s', s => { delete s.archivedAt; s.readonlyHistory = true; });
   await assert.rejects(get, /cannot accept queued input/);
   await assert.rejects(f.queue.request('missing', { action: 'get' }), /Session not found/);
+});
+
+test('settled queue operations release their snapshots without disturbing later operations', async t => {
+  const { queue, store } = await fixture(t);
+  const first = Promise.withResolvers();
+  const firstResult = queue.serial('s', () => first.promise);
+  const second = Promise.withResolvers();
+  const secondResult = queue.serial('s', () => second.promise);
+  first.reject(new Error('first operation failed'));
+  await assert.rejects(firstResult, /first operation failed/);
+  assert.equal(queue.tails.size, 1, 'settling the older failure keeps the newer operation in line');
+
+  let reached = false;
+  const thirdResult = queue.serial('s', () => { reached = true; });
+  await Promise.resolve();
+  assert.equal(reached, false);
+  second.resolve('result remains available to the caller');
+  assert.equal(await secondResult, 'result remains available to the caller');
+  await thirdResult;
+
+  const ids = Array.from({ length: 128 }, (_, i) => `polling-${i}`);
+  await store.update(({ sessions }) => sessions.push(...ids.map(id => ({ id, updates: [] }))));
+  const snapshots = await Promise.all(ids.map(id => queue.request(id, { action: 'get' })));
+  assert.ok(snapshots.every(snapshot => snapshot.revision === 0 && !snapshot.items.length));
+  assert.equal(queue.tails.size, 0, 'idle queues do not retain fulfilled snapshots');
 });
 
 test('steering wakes a queue worker waiting on the old run without cancellation or duplicate delivery', async t => {

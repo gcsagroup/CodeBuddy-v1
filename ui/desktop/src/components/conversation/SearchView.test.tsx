@@ -10,7 +10,9 @@ beforeEach(() => {
   commands.clear();
   vi.mocked(window.electron.on).mockImplementation((event, callback) => {
     if (!commands.has(event)) commands.set(event, new Set());
-    commands.get(event)!.add(callback);
+    const proxy: FindHandler = (...args) => callback(...args);
+    commands.get(event)!.add(proxy);
+    return () => { commands.get(event)?.delete(proxy); };
   });
   vi.mocked(window.electron.off).mockImplementation((event, callback) => {
     commands.get(event)?.delete(callback);
@@ -35,6 +37,16 @@ function Chats({ firstActive }: { firstActive: boolean }) {
 }
 
 describe('find command scope', () => {
+  it('releases bridge listeners when changing the active chat and unmounting', () => {
+    const view = render(<Chats firstActive />, { wrapper: IntlTestWrapper });
+    for (const firstActive of [false, true, false, true]) {
+      view.rerender(<Chats firstActive={firstActive} />);
+      for (const [event, callbacks] of commands) expect(callbacks.size, event).toBe(1);
+    }
+    view.unmount();
+    for (const [event, callbacks] of commands) expect(callbacks.size, event).toBe(0);
+  });
+
   it('pauses a hidden chat query and searches the latest typed term on return', async () => {
     const onSearch = vi.fn();
     const onQueryActiveChange = vi.fn();

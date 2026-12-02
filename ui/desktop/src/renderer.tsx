@@ -13,11 +13,6 @@ import { TypographyProvider } from './contexts/TypographyContext';
 // Apply theme tokens to :root before first paint.
 applyThemeTokens();
 
-const App = lazy(async () => {
-  const [app] = await Promise.all([import('./App'), initializeNewTaskDrafts()]);
-  return app;
-});
-
 let warnedFallbackLocale = false;
 function handleIntlError(err: { code: string; message?: string }) {
   if (err.code === 'MISSING_TRANSLATION' && currentLocale !== currentMessageLocale) {
@@ -40,7 +35,13 @@ function handleIntlError(err: { code: string; message?: string }) {
     ReactDOM.createRoot(document.getElementById('root')!).render(<ThemeProvider><DesktopPet /></ThemeProvider>);
     return;
   }
-  const messages = await loadMessages(currentMessageLocale);
+  const catalog = loadMessages(currentMessageLocale);
+  const appReady = Promise.all([import('./App'), initializeNewTaskDrafts()]).then(([app]) => app);
+  // React observes this promise when the localized shell renders. A rejection
+  // before the catalog arrives still belongs to its existing error boundary.
+  void appReady.catch(() => undefined);
+  const App = lazy(() => appReady);
+  const messages = await catalog;
 
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>

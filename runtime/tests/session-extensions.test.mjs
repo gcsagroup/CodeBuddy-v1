@@ -15,6 +15,32 @@ import {
 } from "../session-extensions.mjs";
 import { recipeExtensions } from "../recipe-execution.mjs";
 
+test('desktop extension sync avoids rewriting unchanged switches and keeps chat history out of registry mutations', async t => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'extension-sync-history-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const timings = [], changes = [];
+  const store = await openStore(directory, { onTiming: event => timings.push(event) });
+  const history = { id: 'saved', updates: [{ content: { type: 'text', text: 'saved message' } }] };
+  await store.update(state => {
+    state.sessions.push(history);
+    state.extensions.push({ configKey: 'tom', enabled: false, extension: { type: 'platform', name: 'tom' } });
+  });
+  const settings = new RuntimeSettings(store, { changed: event => changes.push(event) });
+  timings.length = 0;
+  const enable = () => settings.request('config/extensions/set-enabled', { configKey: 'tom', enabled: true });
+  await Promise.all([enable(), enable()]);
+  await settings.request('config/extensions/remove', { configKey: 'tom' });
+  assert.deepEqual(timings.filter(e => e.operation === 'commit').map(e => [e.roots, e.committed]), [
+    [['extensions'], true], [['extensions'], false], [['extensions', 'retiredExtensions'], true],
+  ]);
+  assert.deepEqual(changes.map(change => change.extensionConfigKeys), [['tom'], ['tom']]);
+  const restored = await openStore(directory);
+  assert.deepEqual(restored.readSession('saved'), history);
+  const registry = restored.read(['extensions', 'retiredExtensions']);
+  assert.ok(!registry.extensions.some(entry => entry.configKey === 'tom'));
+  assert.ok(registry.retiredExtensions.includes('tom'));
+});
+
 test('new toolbox services reach following sessions while custom selections require explicit addition', async t => {
   const directory = await mkdtemp(path.join(tmpdir(), 'toolbox-live-selection-'));
   t.after(() => rm(directory, { recursive: true, force: true }));

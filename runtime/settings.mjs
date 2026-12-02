@@ -136,19 +136,20 @@ export class RuntimeSettings {
       case 'config/extensions/remove':
       case 'config/extensions/set-enabled': {
         requireString(p.configKey, 'configKey');
-        if (name.endsWith('set-enabled') && typeof p.enabled !== 'boolean') throw invalid('enabled must be boolean');
+        const removing = name === 'config/extensions/remove';
+        if (!removing && typeof p.enabled !== 'boolean') throw invalid('enabled must be boolean');
         const changed = await this.store.update(state => {
           const entry = state.extensions.find(e => e.configKey === p.configKey);
           if (!entry) throw invalid('Unknown extension');
-          if (name.endsWith('set-enabled') && entry.enabled === p.enabled) return false;
-          if (name.endsWith('remove')) {
+          if (!removing && entry.enabled === p.enabled) return false;
+          if (removing) {
             state.extensions = state.extensions.filter(e => e !== entry);
             state.retiredExtensions ??= [];
             if (!state.retiredExtensions.includes(p.configKey)) state.retiredExtensions.push(p.configKey);
           }
           else entry.enabled = p.enabled;
           return true;
-        });
+        }, removing ? ['extensions', 'retiredExtensions'] : ['extensions'], { skipUnchanged: true });
         if (changed) {
           this.extensionRevision += 1;
           this.decodedExtensions.clear();

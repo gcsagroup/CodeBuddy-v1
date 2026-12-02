@@ -174,15 +174,18 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
     (async () => {
       // Load config
       const configResponse = await acpReadAllConfig();
+      if (disposed) return;
       setConfig(configResponse.config);
       setBlockedMutationKeys(configResponse.blockedMutationKeys);
 
       // Load providers
       try {
         const providersData = await acpListProviderDetails();
+        if (disposed) return;
         providersListRef.current = providersData;
         setProvidersList(providersData);
       } catch (error) {
+        if (disposed) return;
         console.error('Failed to load providers:', error);
         setProvidersList([]);
       }
@@ -190,6 +193,8 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
       // Load extensions
       try {
         const extensionsResponse = await getConfiguredExtensions();
+        // Once mutations begin, finish reconciling the bundled capabilities.
+        if (disposed) return;
         let extensions = extensionsResponse.extensions;
         const newGitHubConnection = !extensions.some(
           (entry) => (entry.configKey ?? entry.name) === 'github_official'
@@ -220,7 +225,9 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           addConfigExtension
         );
         // Reload extensions after sync
+        if (disposed) return;
         const refreshedResponse = await getConfiguredExtensions();
+        if (disposed) return;
         extensions = refreshedResponse.extensions;
 
         setExtensionsList(extensions);

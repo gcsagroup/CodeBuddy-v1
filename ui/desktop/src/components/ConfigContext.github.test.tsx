@@ -1,9 +1,13 @@
 import type { IpcRendererEvent } from 'electron';
+import { StrictMode } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { ConfigProvider, useConfig } from './ConfigContext';
 import { getConfiguredExtensions } from '../acp/extensions';
 import { connectGitHubMcp } from '../acp/diagnostics';
+import { acpListProviderDetails } from '../acp/providers';
+import { syncBundledExtensions } from './settings/extensions';
+import { enableManagedCapabilities } from './settings/extensions/managed-capabilities';
 vi.mock('../acp/config', () => ({
   acpReadAllConfig: vi.fn(async () => ({ config: {}, blockedMutationKeys: [] })),
 }));
@@ -78,6 +82,24 @@ it('keeps first launch usable without a GitHub login', async () => {
   await screen.findByText('ready');
   await act(async () => undefined);
   expect(connectGitHubMcp).not.toHaveBeenCalled();
+});
+it('initializes providers and bundled extensions once across the StrictMode remount', async () => {
+  render(<StrictMode><ConfigProvider><Ready /></ConfigProvider></StrictMode>);
+  await screen.findByText('ready');
+  expect(syncBundledExtensions).toHaveBeenCalledTimes(1);
+  expect(acpListProviderDetails).toHaveBeenCalledTimes(1);
+});
+
+it('finishes an in-flight bundled sync after unmount without starting the account probe', async () => {
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  vi.mocked(syncBundledExtensions).mockImplementationOnce(() => gate);
+  const view = mount();
+  await waitFor(() => expect(syncBundledExtensions).toHaveBeenCalledOnce());
+  view.unmount();
+  await act(async () => { release(); });
+  expect(enableManagedCapabilities).toHaveBeenCalledOnce();
+  expect(window.electron.githubCliStatus).not.toHaveBeenCalled();
 });
 it.each([false, true])(
   'preserves an existing enabled=%s connection without reading its account',

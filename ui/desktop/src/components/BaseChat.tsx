@@ -530,58 +530,57 @@ export default function BaseChat({
     setView('chat');
   };
 
-  const [readyHistorySessionId, setReadyHistorySessionId] = useState<string>();
-  const [committedHistorySessionId, setCommittedHistorySessionId] = useState<string>();
   const loadingHistory =
     chatState === ChatState.LoadingConversation ||
     (!!workspaceReconfirmation && (workspaceInspecting || workspaceReconfirmationPending));
   const hasHistory = messages.length > 0;
-
-  useLayoutEffect(() => {
-    if (!isActiveSession || loadingHistory) {
-      setReadyHistorySessionId(undefined);
-      setCommittedHistorySessionId(undefined);
-    } else if (!hasHistory) setReadyHistorySessionId(sessionId);
-  }, [sessionId, isActiveSession, loadingHistory, hasHistory]);
+  // A callback from a previous activation must never reveal the current chat.
+  const historyCommit = useMemo(() => ({
+    sessionId,
+    active: isActiveSession && !loadingHistory,
+    rendered: false,
+    positionAtTail: undefined as (() => void) | undefined,
+  }), [sessionId, isActiveSession, loadingHistory]);
+  const [readyHistory, setReadyHistory] = useState<typeof historyCommit>();
+  const bindHistoryViewport = useCallback((handle: ScrollAreaHandle | null) => {
+    scrollRef.current = handle;
+    // On an error-view recovery the list commits before its ScrollArea handle
+    // is rebound, even if this activation's parent effect is already installed.
+    if (handle && historyCommit.rendered) historyCommit.positionAtTail?.();
+  }, [historyCommit]);
 
   const handleHistoryRendered = useCallback(
     (renderedSessionId: string) => {
-      if (
-        !isActiveSession ||
-        loadingHistory ||
-        renderedSessionId !== sessionId
-      )
-        return;
+      if (!historyCommit.active || renderedSessionId !== historyCommit.sessionId) return;
       // Only the target list's committed DOM can release the loading boundary.
-      traceSessionLoad(sessionId, 'history_dom_committed');
-      setCommittedHistorySessionId(sessionId);
+      traceSessionLoad(renderedSessionId, 'history_dom_committed');
+      historyCommit.rendered = true;
+      historyCommit.positionAtTail?.();
     },
-    [sessionId, isActiveSession, loadingHistory]
+    [historyCommit]
   );
   useLayoutEffect(() => {
-    if (
-      !isActiveSession ||
-      loadingHistory ||
-      !hasHistory ||
-      committedHistorySessionId !== sessionId ||
-      readyHistorySessionId === sessionId
-    ) return;
-    // The committed list is positioned while still covered, including cached
-    // reactivation. A second scroll after revealing it would force layout again.
-    scrollRef.current?.scrollToBottom();
-    setReadyHistorySessionId(sessionId);
-  }, [
-    sessionId,
-    isActiveSession,
-    loadingHistory,
-    hasHistory,
-    committedHistorySessionId,
-    readyHistorySessionId,
-  ]);
+    if (!historyCommit.active || readyHistory === historyCommit) return;
+    if (!hasHistory) {
+      setReadyHistory(historyCommit);
+      return;
+    }
+    // Child layout effects can confirm the list before the parent ScrollArea
+    // attaches its handle, or later when an ordered tool presentation settles.
+    const positionAtTail = () => {
+      if (!scrollRef.current) return;
+      historyCommit.positionAtTail = undefined;
+      scrollRef.current.scrollToBottom();
+      setReadyHistory(historyCommit);
+    };
+    historyCommit.positionAtTail = positionAtTail;
+    if (historyCommit.rendered) positionAtTail();
+    return () => { historyCommit.positionAtTail = undefined; };
+  }, [hasHistory, historyCommit, readyHistory]);
 
   const showHistoryLoading =
     loadingHistory ||
-    (!workspaceReconfirmation && hasHistory && readyHistorySessionId !== sessionId);
+    (!workspaceReconfirmation && hasHistory && readyHistory !== historyCommit);
 
   useLayoutEffect(() => {
     if (isActiveSession && sessionLoaded && !showHistoryLoading)
@@ -778,7 +777,7 @@ export default function BaseChat({
           )}
 
           <ScrollArea
-            ref={scrollRef}
+            ref={bindHistoryViewport}
             className={`flex-1 min-h-0 relative ${conversationLayout ? 'pr-1 pb-2 pt-1' : contentClassName}`}
             autoScroll={isActiveSession && !showHistoryLoading}
             onBottomChange={setAtLatest}

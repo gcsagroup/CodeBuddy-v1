@@ -104,6 +104,23 @@ async function stageWindowsToolRuntime(runtime, destination) {
   await fs.copyFile(path.join(python, 'LICENSE.txt'), path.join(tools, 'licenses/python-windows-LICENSE.txt'));
 }
 
+async function copyRuntimeDependency(runtime, directory, destination) {
+  const relative = path.relative(runtime, directory);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
+  const target = path.join(destination, 'runtime', relative);
+  let upstreamTests;
+  if (process.platform === 'win32' && relative === path.join('harness/node_modules/@mixmark-io/domino')) {
+    const pkg = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
+    // Turndown uses this version's lib/ parser; test/ is its upstream Mocha corpus.
+    if (pkg.name === '@mixmark-io/domino' && pkg.version === '2.2.0') upstreamTests = path.join(directory, 'test');
+  }
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
+    file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
+    file !== upstreamTests && !file.endsWith('.map') && !file.endsWith('.d.ts') });
+  return target;
+}
+
 async function stageHarness(repoRoot, destination, options = {}) {
   const target = distributionTarget();
   if (Number(process.versions.node.split('.')[0]) < 24)
@@ -178,13 +195,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   for (const name of profilePackageNames(profileEntries(destination, destination, destination), path.join(harness, 'node_modules'))) roots.add(name);
   const adapterDependencies = Object.keys(JSON.parse(await fs.readFile(path.join(runtime, 'package.json'), 'utf8')).dependencies ?? {});
   for (const directory of new Set([...dependencyClosure(roots, harness), ...dependencyClosure(adapterDependencies, runtime)])) {
-    const relative = path.relative(runtime, directory);
-    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
-    const target = path.join(destination, 'runtime', relative);
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
-      file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
-      !file.endsWith('.map') && !file.endsWith('.d.ts') });
+    const target = await copyRuntimeDependency(runtime, directory, destination);
     if (process.platform === 'darwin' && JSON.parse(await fs.readFile(path.join(target, 'package.json'), 'utf8')).name === 'node-pty') {
       // Harness runs under standalone Node, separately from Electron's PTY.
       // Repair only the staged helper's execute bit before hashing/signing.
@@ -223,7 +234,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await fs.writeFile(path.join(destination, 'manifest.json'), JSON.stringify({ schemaVersion: 1, engine: 'deepseek-harness', nodeVersion: process.versions.node, createdAt: new Date().toISOString(), sourceDigest, runtimeDependencies: [...roots].sort(), adapterDependencies, files }, null, 2));
   return { destination, sourceDigest, files: files.length };
 }
-module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, stageWindowsToolRuntime, copyUiRuntimeDependencies };
+module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, copyRuntimeDependency, stageWindowsToolRuntime, copyUiRuntimeDependencies };
 if (require.main === module) {
   stageHarness(path.resolve(__dirname, '..'), path.resolve(process.argv[2])).then(result => console.log(JSON.stringify(result))).catch(error => { console.error(error); process.exitCode = 1; });
 }

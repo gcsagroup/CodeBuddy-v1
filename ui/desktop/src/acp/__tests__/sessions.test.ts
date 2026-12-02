@@ -290,25 +290,24 @@ describe('ACP sessions', () => {
     );
   });
 
-  it('passes a fresh workspace lease and authoritative cwd when resuming CodePro', async () => {
+  it.each([true, false])('loads the confirmed workspace directly (inline metadata=%s)', async (inline) => {
     const codeProSession = sessionInfo({
       cwd: 'D:\\CodePro\\Ledger',
       _meta: { sessionType: 'code_pro' },
     });
     const client = {
       goose: {
-        sessionInfo_unstable: vi
-          .fn()
-          .mockResolvedValueOnce({ session: codeProSession })
-          .mockResolvedValueOnce({ session: codeProSession }),
+        sessionInfo_unstable: vi.fn().mockResolvedValue({ session: codeProSession }),
       },
-      loadSession: vi.fn().mockResolvedValue({}),
+      loadSession: vi.fn().mockResolvedValue(
+        inline ? { _meta: { sessionInfo: codeProSession } } : {}
+      ),
     };
     vi.mocked(getAcpClient).mockResolvedValue(
       client as unknown as Awaited<ReturnType<typeof getAcpClient>>
     );
 
-    await acpLoadSession('session-1', {
+    const result = await acpLoadSession('session-1', {
       cwd: 'D:\\CodePro\\Ledger',
       workspaceLeaseId: 'fresh-lease',
     });
@@ -319,6 +318,38 @@ describe('ACP sessions', () => {
       mcpServers: [],
       _meta: { workspaceLeaseId: 'fresh-lease' },
     });
+    expect(result.sessionInfo).toBe(codeProSession);
+    expect(client.goose.sessionInfo_unstable).toHaveBeenCalledTimes(inline ? 0 : 1);
+    if (!inline) {
+      expect(client.goose.sessionInfo_unstable).toHaveBeenCalledAfter(client.loadSession);
+    }
+  });
+
+  it('uses the saved working directory if a confirmed resume also needs reconfirmation', async () => {
+    const client = {
+      goose: {
+        sessionInfo_unstable: vi.fn().mockResolvedValue({ session: sessionInfo({ cwd: '/saved' }) }),
+      },
+      loadSession: vi.fn().mockRejectedValue(new Error('invalid directory path')),
+    };
+    vi.mocked(getAcpClient).mockResolvedValue(
+      client as unknown as Awaited<ReturnType<typeof getAcpClient>>
+    );
+    await expect(acpLoadSession('session-1', { cwd: '/confirmed', workspaceLeaseId: 'fresh' }))
+      .rejects.toMatchObject({ request: { sessionId: 'session-1', workingDir: '/saved' } });
+  });
+
+  it('preserves the load rejection if recovery metadata becomes unavailable', async () => {
+    const rejection = new Error('invalid directory path');
+    const client = {
+      goose: { sessionInfo_unstable: vi.fn().mockRejectedValue(new Error('Connection closed')) },
+      loadSession: vi.fn().mockRejectedValue(rejection),
+    };
+    vi.mocked(getAcpClient).mockResolvedValue(
+      client as unknown as Awaited<ReturnType<typeof getAcpClient>>
+    );
+    await expect(acpLoadSession('session-1', { cwd: '/confirmed', workspaceLeaseId: 'fresh' }))
+      .rejects.toBe(rejection);
   });
 
   describe.each(['code_pro', 'scheduled'] as const)('%s workspace recovery', (sessionType) => {

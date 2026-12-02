@@ -32,17 +32,26 @@ it('shows five recommendations, searches all profiles and keeps creation at the 
 });
 
 it('selects and cancels the main role in the same conversation using Host revisions', async () => {
+  let selection = { revision: 0, profile: null as typeof profile | null, legacy: false };
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/list')) return { profiles: [profile] };
+    if (method.endsWith('/select')) {
+      expect(input.expectedRevision).toBe(selection.revision);
+      selection = { revision: selection.revision + 1, profile: input.id ? profile : null, legacy: false };
+    }
+    return { selection, pending: true };
+  });
   render(<AgentSelector sessionId="conversation-a" busy openRequest={1} />);
   await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
   expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument();
   await screen.findByRole('menuitemradio', { name: '后端助手' });
-  request.mockResolvedValueOnce({ selection: { revision: 1, profile, legacy: false }, pending: true });
   fireEvent.click(screen.getByRole('menuitemradio', { name: '后端助手' }));
   await waitFor(() => expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手'));
   expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'conversation-a', id: 'backend', expectedRevision: 0 });
   expect(screen.getByLabelText('自定义智能体')).toHaveAttribute('title', '后端助手');
   expect(screen.queryByText('下轮生效')).not.toBeInTheDocument();
-  request.mockResolvedValueOnce({ selection: { revision: 2, profile: null, legacy: false }, pending: true });
+  await act(async () => { window.dispatchEvent(new Event('focus')); });
+  expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手');
   fireEvent.pointerDown(screen.getByLabelText('自定义智能体'), { button: 0, ctrlKey: false });
   fireEvent.click(await screen.findByRole('menuitemradio', { name: '默认助手' }));
   await waitFor(() => expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument());

@@ -1,16 +1,56 @@
+<div align="center">
+
+<img src="../../ui/desktop/src/images/icon-512.png" alt="CodeBuddy" width="72" />
+
 # CodeBuddy
 
 [简体中文](../../README.md) · 繁體中文 · [English](GITHUB_OVERVIEW_EN.md)
 
-CodeBuddy 是用於專案開發、文件處理、工具呼叫與結果驗證的桌面 AI 助手。Agent 執行引擎負責 Agent 執行、子 Agent、權限及上下文壓縮；Electron/TypeScript 提供桌面，Rust 僅用於獨立 MCP 工具。
+</div>
 
-文件更新：**2026-11-23**。最新已發布版本為 **1.43.20 預覽版**，提供 Windows x64 與 macOS Apple Silicon 安裝包。[下載安裝包](https://github.com/gcsagroup/CodeBuddy-v1/releases/tag/codebuddy-1.43.20-preview-20261122)。主分支另含後續識圖預設策略調整；原始碼更新不代表安裝包已重新發布。
+在桌面上用 AI 處理專案檔案：閱讀程式碼、編輯文件、執行測試，再回到同一段對話核對變更與結果。
 
-本批包含長對話效能、執行中匯出、MCP/技能刷新、新聊天草稿、工具箱分組及瀏覽器互動改進，相關自動化與瀏覽器/Electron 檢查共 689 項通過。範圍及未覆蓋項見[本批更新](../../docs/updates-20261120.zh-TW.md)，不代表所有流程、平台或安裝包均通過。
+**[下載 Windows x64 · 1.43.23 預覽版](https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.23-preview-20261202/CodeBuddy-1.43.23-windows-x64.exe)** · **[下載 macOS Apple Silicon · 1.43.20 預覽版](https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.20-preview-20261122/CodeBuddy-1.43.20-macos-arm64.dmg)** · [所有版本](https://github.com/gcsagroup/CodeBuddy-v1/releases)
 
-[文件索引](../../docs/README.zh-TW.md) · [安全說明](../../docs/security.zh-TW.md) · [貢獻指南](../../docs/contributing.zh-TW.md) · [問題回報](https://github.com/erjinyi-bool/CodeBuddy-v1/issues)
+[從一件小工作開始](#從一件小工作開始) · [從原始碼啟動](#原始碼啟動) · [文件](../../docs/README.zh-TW.md)
+
+![新工作輸入框中的週報需求，以及已選用的資料分析師角色](../../docs/assets/readme/workspace.png)
+
+選用資料分析師後，用三筆範例工單草擬週報。圖中是送出前的草稿，畫面取自 Windows 1.43.23 原始碼預覽版，使用簡體中文介面。
+
+## 從一件小工作開始
+
+1. 在設定中連接模型。若使用本機模型，請先啟動服務。
+2. 開啟新工作，選擇專案資料夾或預設工作區。第一次打開陌生的程式碼倉庫時，可以先送出：
+
+   > 只讀取目前專案，列出啟動入口、測試指令，以及支持這個判斷的檔案路徑。
+
+3. 開啟回覆提到的檔案核對。需要修改時，在同一段對話指定範圍，請助手執行對應的測試。
+
+已安裝 Windows 1.43.22？可在一般設定的預覽頻道檢查更新。從 1.43.23 起，偵測到相容新版後，設定旁會出現「待下載」。 [應用程式內更新](../../docs/updates.zh-TW.md)
+
+## 工作區裡的兩個入口
+
+### 依工作選擇助手
+
+在自訂智慧體頁面找到資料分析師，點選立即使用，就會回到上圖的新工作。角色沿用對話的模型與權限。
+
+![六個預設角色，包括開發工程師、產品經理與資料分析師](../../docs/assets/readme/agents.png)
+
+### 選擇工作需要的工具
+
+在工具箱依內建能力、技能或外部 MCP 篩選。卡片分別顯示啟用與驗證狀態。例如，處理 PDF 前可先查看 PDF 與網頁檔案工具。
+
+<details>
+<summary>查看工具箱截圖</summary>
+
+![工具箱中的開發工具、專案記憶及 PDF 與網頁檔案卡片](../../docs/assets/readme/toolbox.png)
+
+</details>
 
 ## 原始碼啟動
+
+桌面採用 Electron 與 TypeScript。官方 DeepSeek Harness 負責智慧體執行、權限與上下文壓縮，Rust 用於獨立 MCP 工具。[執行環境說明](../../runtime/harness/README.zh-TW.md)
 
 準備 Git、Node.js 24.x、`ui/package.json` 指定的 pnpm 與既有專案依賴。建構獨立原生工具還需要 `rust-toolchain.toml` 指定的 Rust、Visual Studio C++ Build Tools、Windows SDK 與 LLVM/Clang。
 
@@ -28,7 +68,7 @@ CodeBuddy 是用於專案開發、文件處理、工具呼叫與結果驗證的�
 node scripts/build-harness-windows.cjs --installer=inno
 ```
 
-安裝程式為 `ui/desktop/out/make/inno.windows/x64/CodeBuddy-Setup.exe`，使用既有 Inno Setup 6.7+ 與簡體中文語言檔，詳見[建構說明](../../README.md)。舊 Squirrel 相容入口仍可使用 `--installer=squirrel`。預設資料目錄為 `~/.CodeBuddy`，啟動不會自動匯入或覆寫舊資料目錄。
+安裝程式預設寫入 `ui/desktop/out/make/inno.windows/x64/CodeBuddy-Setup.exe`。若該檔案已存在，新安裝檔與建置紀錄會寫入同層的 `build-*` 子目錄。建置使用既有 Inno Setup 6.7+ 與簡體中文語言檔，詳見[建構說明](../../README.md)。舊 Squirrel 相容入口仍可使用 `--installer=squirrel`。預設資料目錄為 `~/.CodeBuddy`，啟動不會自動匯入或覆寫舊資料目錄。
 
 安裝頁在進度條上方直接顯示目前操作與元件，內部路徑及檔案細節保留在診斷日誌，不提供展開詳情面板。詳見[安裝器介面說明](../../docs/windows-installer-ui.zh-TW.md)。
 
@@ -58,3 +98,5 @@ Windows 暫存從已準備的 Python 載荷複製正式版 `vcruntime140.dll` �
 在 `ui/desktop` 執行 `corepack pnpm run typecheck`、`corepack pnpm run test:run` 與 `corepack pnpm run lint:check`。執行服務整合測試位於 `runtime/tests` 及 `runtime/harness/test`。
 
 Windows 檢查不代表 macOS 或長時間生產專案驗收通過。完整證據與待驗項目見[交付及驗收紀錄](../../docs/reconstruction)；歷史版本名稱和結果維持原始紀錄。第三方授權、版權及來源紀錄保留，包括 `runtime/harness/PROVENANCE.json`。
+
+[文件索引](../../docs/README.zh-TW.md) · [安全說明](../../docs/security.zh-TW.md) · [貢獻指南](../../docs/contributing.zh-TW.md) · [Issues](https://github.com/gcsagroup/CodeBuddy-v1/issues)

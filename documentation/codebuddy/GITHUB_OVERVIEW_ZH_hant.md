@@ -76,13 +76,7 @@
 
 ## 🧱 技術架構
 
-```mermaid
-flowchart LR
-    A[桌面應用<br/>Electron + TypeScript] --> B[Agent 執行引擎]
-    B --> C[MCP 工具<br/>Rust]
-    B --> D[你的模型]
-    B --> E[專案資料夾]
-```
+<p align="center"><a href="../../docs/assets/readme/architecture-zh-tw.svg"><img src="../../docs/assets/readme/architecture-zh-tw.svg" width="820" alt="桌面透過 ACP 與執行環境交換訊息。Harness 呼叫設定的模型，透過工具讀寫專案檔案、執行指令或呼叫 MCP 服務。" /></a></p>
 
 ## 📚 文件導覽
 

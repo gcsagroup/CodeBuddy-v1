@@ -76,13 +76,7 @@
 
 ## 🧱 技术架构
 
-```mermaid
-flowchart LR
-    A[桌面应用<br/>Electron + TypeScript] --> B[Agent 执行引擎]
-    B --> C[MCP 工具<br/>Rust]
-    B --> D[你的模型]
-    B --> E[项目文件夹]
-```
+<p align="center"><a href="docs/assets/readme/architecture-zh-cn.svg"><img src="docs/assets/readme/architecture-zh-cn.svg" width="820" alt="桌面通过 ACP 与运行时交换消息。Harness 调用配置的模型，并通过工具读写项目文件、运行命令或调用 MCP 服务。" /></a></p>
 
 ## 📚 文档导航
 

@@ -76,13 +76,7 @@
 
 ## 🧱 Architecture
 
-```mermaid
-flowchart LR
-    A[Desktop app<br/>Electron + TypeScript] --> B[Agent execution engine]
-    B --> C[MCP tools<br/>Rust]
-    B --> D[Your model]
-    B --> E[Project folder]
-```
+<p align="center"><a href="../../docs/assets/readme/architecture-en.svg"><img src="../../docs/assets/readme/architecture-en.svg" width="820" alt="The desktop exchanges ACP messages with the runtime. Harness calls the configured model and uses tools to edit project files, run commands, or call MCP services." /></a></p>
 
 ## 📚 Documentation
 

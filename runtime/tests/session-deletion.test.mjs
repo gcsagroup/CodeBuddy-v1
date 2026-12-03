@@ -161,3 +161,32 @@ test('running tasks fail admission before any deletion record is written', async
   assert.ok(store.readSession('large'));
   assert.deepEqual(store.pendingSessionDeletions(), []);
 });
+
+test('accepted deletion prunes only its v3 adoption metadata after successful resource cleanup', async t => {
+  const { root, store } = await fixture();
+  const bindings = {
+    orphan: { version: 3, adoptionSessionId: 'large', childId: 'orphan' },
+    nested: { version: 3, adoptionSessionId: 'large', parentSessionId: 'orphan', childId: 'nested' },
+    sibling: { version: 3, adoptionSessionId: 'keep', childId: 'sibling' },
+    legacy: { version: 2, adoptionSessionId: 'large', childId: 'legacy' },
+    unrelatedInvalid: null,
+  };
+  await store.update(state => { state.agentMembers = bindings; }, ['agentMembers']);
+  const failed = Promise.withResolvers();
+  const compat = new Compat(store, { async withConversationLock(_id, action) { return action(); },
+    async releaseNativeSessionCapabilities() { throw new Error('fixture cleanup unavailable'); } });
+  compat.sessionDeletions.onError = () => failed.resolve();
+  t.after(() => compat.sessionDeletions.close());
+  await compat.request('session/delete', { sessionId: 'large' });
+  await failed.promise;
+  assert.deepEqual(store.read(['agentMembers']).agentMembers, bindings);
+  assert.equal(store.pendingSessionDeletions().length, 1);
+  await compat.sessionDeletions.close();
+  const restoredStore = await openStore(root);
+  const restarted = new Compat(restoredStore, { async releaseNativeSessionCapabilities() {} });
+  t.after(() => restarted.sessionDeletions.close());
+  restarted.sessionDeletions.resume();
+  await restarted.sessionDeletions.settle('large');
+  assert.deepEqual(restoredStore.read(['agentMembers']).agentMembers, { sibling: bindings.sibling, legacy: bindings.legacy, unrelatedInvalid: null });
+  assert.deepEqual(restoredStore.pendingSessionDeletions(), []);
+});

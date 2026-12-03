@@ -10,6 +10,7 @@ import { createHarnessDriver } from '../index.mjs';
 import { replyToNoActionReview } from './review-fixture.mjs';
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem';
 import { DEFAULT_AGENT_SKILLS } from '../../agent-presets.mjs';
+import { DEFAULT_SUBAGENT_LIMITS } from '../../subagent-limits.mjs';
 import { createConversationDriver } from '../../conversation-driver.mjs';
 import { listSubagentCatalog, readSubagentConversation } from '../../subagent-conversations.mjs';
 import sharp from 'sharp';
@@ -588,7 +589,9 @@ test('subagent file execution uses native permissions and parent waits for its a
   assert.equal(approvals.length, approvalCount, 'Catalog inspection must not dispatch a tool');
 });
 
-test('native three sibling catalogs and conversations stay read-only at capacity three', { timeout: 15000 }, async () => {
+test('native three sibling catalogs and conversations stay read-only at capacity three', { timeout: 15000 }, async t => {
+  await driver.configureSubagentLimits({ maxDepth: 1, maxActiveSubagents: 3 });
+  t.after(() => driver.configureSubagentLimits(DEFAULT_SUBAGENT_LIMITS));
   const created = await session(), approvals = [], events = [];
   siblingFixture = { started: new Set(), ready: Promise.withResolvers(), release: Promise.withResolvers() };
   const refused = Promise.withResolvers();
@@ -687,7 +690,9 @@ test('generic subagent inherits the actual parent model and effort despite obsol
   assert.ok(events.some(event => event.type === 'tool_result' && event.name === 'subagent' && event.structuredContent?.subagentId === started.childSessionId));
 });
 
-test('obsolete per-session concurrency settings cannot narrow or widen the native Host cap', async () => {
+test('obsolete per-session concurrency settings cannot narrow or widen the native Host cap', async t => {
+  await driver.configureSubagentLimits({ maxDepth: 1, maxActiveSubagents: 3 });
+  t.after(() => driver.configureSubagentLimits(DEFAULT_SUBAGENT_LIMITS));
   const one = await session({ maxParallelSubagents: 1, maxParallelCoders: 1 });
   capacityFixture = Promise.withResolvers();
   const first = [];

@@ -30,7 +30,7 @@ test('default templates are read-only catalog entries and become independent pro
   const f = await fixture(t);
   const before = f.store.read(['agentProfiles']);
   const catalog = await f.request('catalog');
-  assert.equal(catalog.presets.length, 6);
+  assert.equal(catalog.presets.length, 9);
   assert.deepEqual(f.store.read(['agentProfiles']), before, 'viewing default templates must not seed user data');
   for (const preset of catalog.presets) {
     assert.equal(preset.profile.capabilities, 'inherit');
@@ -46,7 +46,7 @@ test('default templates are read-only catalog entries and become independent pro
   assert.deepEqual(first.skills, catalog.presets[0].profile.skills);
   await f.request('delete', { id: first.id });
   const again = await f.request('catalog');
-  assert.equal(again.presets.length, 6);
+  assert.equal(again.presets.length, 9);
   assert.deepEqual((await f.request('list')).profiles.map(p => p.id), [second.id], 'deleted copies are not regenerated');
 });
 

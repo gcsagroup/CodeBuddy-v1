@@ -3,11 +3,13 @@ import { setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy';
 import { setApprovalPolicy } from '@deepseek-ai/dsh-user-approval';
 import { workspaceIdentity } from '../workspaces.mjs';
 import { installRoleCapabilities } from './role-capabilities.mjs';
-import { agentConfigurationMembers } from '../agent-configurations.mjs';
+import { agentConfigurationMembers, withAgentCatalog } from '../agent-configurations.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { parentAgentOptionsForDelegation } from '@deepseek-ai/dsh-subagent';
+import { AGENT_COLLABORATION_TOOLS } from '../agent-profile-schema.mjs';
 
 const modes = new Set(['read-only', 'workspace-write', 'danger-full-access']);
+const collaboration = new Set(AGENT_COLLABORATION_TOOLS);
 export const MEMBER_DELEGATION_TOOLS = ['subagent', 'subagent_fork', 'subagent_explorer', 'subagent_browser'];
 const approvalOf = (ctx, session) => ctx.approval.overrideOf(session) ?? ctx.approval.config.policy ?? 'ask';
 export function nativeModelRequest(route) {
@@ -23,6 +25,13 @@ export function teamDelegationReason(parent, configuration, source, name, args) 
   try {
     const binding = name === 'send_message' ? source?.read(args.agent_id) : undefined;
     if (binding && typeof binding.then === 'function') throw new Error('The member directory cannot be synchronously confirmed');
+    if (binding?.version === 3) {
+      if (binding.parentSessionId !== parent.id) return 'This member belongs to a different native parent';
+      source.assertReference(binding);
+      return;
+    }
+    if (configuration?.catalog && (name !== 'send_message' || binding?.version !== 2)) return;
+    if (configuration?.catalog) configuration = withAgentCatalog(configuration, undefined);
     if (!configuration || configuration.kind === 'agent') return binding?.version === 2
       ? 'This child belongs to a team configuration. Select a compatible team before submitting new work.' : undefined;
     source.assertAvailable(configuration);
@@ -40,23 +49,41 @@ export function teamDelegationReason(parent, configuration, source, name, args) 
   } catch (error) { return error.message; }
 }
 
-function memberPolicies(ctx, agent, binding) {
+function memberPolicies(ctx, agent, binding, source) {
   const parent = ctx.agents.get(binding.parentSessionId);
   if (!parent || agent.session.header.origin !== 'subagent' ||
       agent.session.header.parentSession !== parent.id || !ctx.agents.isOwnedBy(agent.id, parent))
     throw new Error('The saved member does not have its original live native parent');
   const own = ctx.sandboxPolicy.resolve({ session: agent.session });
-  const inherited = ctx.sandboxPolicy.resolve({ session: parent.session });
-  if (!modes.has(own.mode) || !modes.has(inherited.mode) || !['ask', 'never'].includes(approvalOf(ctx, parent.session)))
-    throw new Error('The current native permission policy is not supported for this member');
-  if (workspaceIdentity(own.workspaceRoot) !== workspaceIdentity(inherited.workspaceRoot))
-    throw new Error('The member workspace permission root no longer matches its parent');
+  let inherited;
+  const visited = new Set([agent.id]);
+  for (let current = parent; current;) {
+    if (visited.has(current.id)) throw new Error('The member native lineage contains a cycle');
+    visited.add(current.id);
+    const policy = ctx.sandboxPolicy.resolve({ session: current.session });
+    if (!modes.has(own.mode) || !modes.has(policy.mode) || !['ask', 'never'].includes(approvalOf(ctx, current.session)))
+      throw new Error('The current native permission policy is not supported for this member');
+    if (workspaceIdentity(own.workspaceRoot) !== workspaceIdentity(policy.workspaceRoot))
+      throw new Error('The member workspace permission root no longer matches its parent');
+    if (!inherited || WIDER_MODES[policy.mode]?.includes(inherited.mode)) inherited = policy;
+    if (binding.version !== 3) break;
+    if (current.id === binding.adoptionNativeSessionId) {
+      if (typeof source?.assertReference !== 'function') throw new Error('The member library reference cannot be verified');
+      source.assertReference(binding);
+      return { own, inherited };
+    }
+    const ancestor = ctx.agents.get(current.session.header.parentSession);
+    if (!ancestor || !ctx.agents.isOwnedBy(current.id, ancestor))
+      throw new Error('The member original native root is unavailable');
+    current = ancestor;
+  }
+  if (binding.version === 3) throw new Error('The member original native root was not verified');
   return { own, inherited };
 }
 
-export function memberPermissionReason(ctx, agent, binding) {
+export function memberPermissionReason(ctx, agent, binding, source) {
   try {
-    const { own, inherited } = memberPolicies(ctx, agent, binding);
+    const { own, inherited } = memberPolicies(ctx, agent, binding, source);
     if (approvalOf(ctx, agent.session) !== 'never') return 'A saved member cannot request its own approval';
     if (WIDER_MODES[inherited.mode]?.includes(own.mode))
       return 'The parent permission changed. This member must settle and synchronize before continuing.';
@@ -65,8 +92,8 @@ export function memberPermissionReason(ctx, agent, binding) {
 
 // Narrow native standing policy before creation or a later model step. Already
 // dispatched background jobs retain their own lifecycle; this is no rollback.
-export async function synchronizeMemberPermissions(ctx, agent, binding) {
-  const { own, inherited } = memberPolicies(ctx, agent, binding);
+export async function synchronizeMemberPermissions(ctx, agent, binding, source) {
+  const { own, inherited } = memberPolicies(ctx, agent, binding, source);
   let changed = false;
   if (WIDER_MODES[inherited.mode]?.includes(own.mode)) {
     setSandboxMode(agent.session, inherited.mode);
@@ -78,19 +105,21 @@ export async function synchronizeMemberPermissions(ctx, agent, binding) {
   }
   if (changed && !await ctx.sessions.flush(agent.session))
     throw new Error('The member permission update was not durably confirmed');
-  const reason = memberPermissionReason(ctx, agent, binding);
+  const reason = memberPermissionReason(ctx, agent, binding, source);
   if (reason) throw new Error(reason);
 }
 
-export function installMemberRole(ctx, agent, capabilities, binding, permissionContext) {
-  const role = installRoleCapabilities(ctx, agent, capabilities, () => binding.profile, { enforceCalls: true });
-  ctx.tools.restrict({ deny: MEMBER_DELEGATION_TOOLS.filter(name => ctx.tools.get(name)) });
+export function installMemberRole(ctx, agent, capabilities, binding, permissionContext, source) {
+  const role = installRoleCapabilities(ctx, agent, capabilities, () => binding.profile, {
+    enforceCalls: true, ...(binding.version === 3 ? { exemptTools: collaboration } : {}),
+  });
+  if (binding.version !== 3) ctx.tools.restrict({ deny: MEMBER_DELEGATION_TOOLS.filter(name => ctx.tools.get(name)) });
   ctx.on('agent/pre-step', async (input, next) => {
-    if (input.agent === agent) await synchronizeMemberPermissions(permissionContext, agent, binding);
+    if (input.agent === agent) await synchronizeMemberPermissions(permissionContext, agent, binding, source);
     return next();
   });
-  ctx.tools.guard(exec => MEMBER_DELEGATION_TOOLS.includes(exec.name)
+  ctx.tools.guard(exec => binding.version !== 3 && MEMBER_DELEGATION_TOOLS.includes(exec.name)
     ? 'Further delegation is unavailable in this member configuration'
-    : memberPermissionReason(permissionContext, agent, binding));
+    : memberPermissionReason(permissionContext, agent, binding, source));
   return role;
 }

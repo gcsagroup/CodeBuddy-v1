@@ -8,7 +8,7 @@ import { openStore } from '../store.mjs';
 import { DEFAULT_AGENT_PRESETS } from '../agent-presets.mjs';
 import { DEFAULT_AGENT_TEAMS } from '../agent-team-presets.mjs';
 import { saveAgentTeamBatch, effectiveTeamSlot, assertTeamSources, assertTeamConfigurationAvailable, agentTeamConfigurationChoice, agentTeamRequest } from '../agent-teams.mjs';
-import { agentAllowsTool, validateAgentProfile, saveAgentProfileInState, agentProfileRequest, createAgentSelection, bindAgentInput, agentInputConfiguration, sessionAgentConfiguration, currentAgentSelection, setSessionAgentMainOverride } from '../agent-profiles.mjs';
+import { agentAllowsTool, validateAgentProfile, saveAgentProfileInState, agentProfileRequest, createAgentSelection, createAgentConfigurationSelection, bindAgentInput, agentInputConfiguration, sessionAgentConfiguration, currentAgentSelection, setSessionAgentMainOverride } from '../agent-profiles.mjs';
 import { teamAgentConfiguration, overrideAgentConfiguration, agentConfigurationMembers, agentConfigurationProfile } from '../agent-configurations.mjs';
 
 const role = DEFAULT_AGENT_PRESETS[0].profile;
@@ -160,6 +160,61 @@ test('read-only default teams reuse shipped profiles without seeding the library
   assert.deepEqual(f.store.read(['agentProfiles']).agentProfiles, undefined);
 });
 
+test('coding team positions remain independent editable roles and QA can execute scoped verification', async t => {
+  const f = await fixture(t), team = DEFAULT_AGENT_TEAMS[0];
+  const main = DEFAULT_AGENT_PRESETS.find(item => item.key === 'delivery-coordinator')?.profile;
+  const architect = DEFAULT_AGENT_PRESETS.find(item => item.key === 'software-architect')?.profile;
+  const qa = DEFAULT_AGENT_PRESETS.find(item => item.key === 'qa-engineer')?.profile;
+  assert.ok(main && architect && qa, 'coding responsibilities must also exist as standalone agents');
+  assert.equal(team.main.profile.id, main.id);
+  assert.ok(team.members.some(position => position.profile.id === architect.id));
+  const qaSlot = team.members.find(position => position.profile.id === qa.id);
+  assert.ok(qaSlot);
+  const qaProfile = effectiveTeamSlot(qaSlot);
+  for (const tool of ['read', 'write', process.platform === 'win32' ? 'pwsh' : 'bash'])
+    assert.equal(agentAllowsTool(qaProfile, tool), true, 'QA needs native verification tools within the parent permission ceiling');
+  assert.equal(agentAllowsTool(qaProfile, 'subagent'), true, 'a default QA position keeps ordinary session capabilities; native limits still apply');
+  const positions = structuredClone([team.main, ...team.members]);
+  const overrides = position => ({ name: `${position.profile.name} 自定义`, prompt: `Independent instructions for ${position.id}`,
+    inference: { model: { providerId: `provider-${position.id}`, modelId: `model-${position.id}` }, thinkingEffort: 'low' },
+    capabilityModes: { skills: 'selected', tools: 'selected', mcpServers: 'selected' },
+    skills: [], tools: ['read'], mcpServers: [] });
+  const position = item => ({ ...slot(item.id, item.profile, { ...item.overrides, ...overrides(item) }), duty: item.duty });
+  const copied = (await f.save(draft({ main: position(team.main), members: team.members.map(position), instructions: team.instructions }))).teams[0];
+  for (const adopted of [copied.main, ...copied.members]) {
+    const standalone = teamAgentConfiguration(copied, { slotId: adopted.id });
+    assert.deepEqual(agentConfigurationMembers(standalone), []);
+    const effective = agentConfigurationProfile(standalone);
+    assert.deepEqual(effective.inference, overrides(adopted).inference);
+    assert.ok(effective.prompt.startsWith(overrides(adopted).prompt));
+    assert.equal(agentAllowsTool(effective, 'read'), true);
+    assert.equal(agentAllowsTool(effective, 'write'), false);
+  }
+  assert.deepEqual([team.main, ...team.members], positions, 'editing a copied team must preserve the shipped profiles');
+  assert.equal(f.store.read(['agentProfiles']).agentProfiles, undefined);
+});
+
+test('a saved coding team keeps its original roles until the updated preset is explicitly selected', async t => {
+  const f = await fixture(t), current = DEFAULT_AGENT_TEAMS[0];
+  assert.ok(current.revision > 1, 'changing the shipped team requires a new revision');
+  const older = { ...current, revision: 1, instructions: 'SAVED_CODING_INSTRUCTIONS',
+    main: { id: 'coordinator', profile: role, duty: 'Saved engineering lead', overrides: {} },
+    members: [{ id: 'frontend', profile: DEFAULT_AGENT_PRESETS.find(item => item.key === 'frontend-developer').profile,
+      duty: 'Saved frontend work', overrides: {} }] };
+  const captured = teamAgentConfiguration(older), id = randomUUID();
+  await f.store.insertSession(() => ({ id, cwd: f.root, agentSelection: createAgentConfigurationSelection(captured) }));
+  await bindAgentInput(f.store, id, 'saved-input');
+  const host = { store: f.store, session: id => f.store.readSession(id), driver: { agentInputIds: async () => [] } };
+  assertTeamConfigurationAvailable(f.store, captured);
+  assert.deepEqual(sessionAgentConfiguration((await openStore(f.root)).readSession(id)), captured);
+  await agentTeamRequest(host, 'select', { sessionId: id, id: current.id, revision: current.revision, expectedRevision: 1 });
+  await bindAgentInput(f.store, id, 'new-input');
+  const restored = (await openStore(f.root)).readSession(id);
+  assert.deepEqual(agentInputConfiguration(restored, 'saved-input'), captured);
+  assert.equal(agentInputConfiguration(restored, 'new-input').team.revision, current.revision);
+  assert.equal(sessionAgentConfiguration(restored).team.main.profile.id, current.main.profile.id);
+});
+
 test('independent capability selections keep empty lists restrictive without changing legacy roles or granting execution', () => {
   const legacy = validateAgentProfile(role);
   assert.equal(agentAllowsTool(legacy, 'write'), true);
@@ -213,13 +268,13 @@ test('team selection lazily preserves v1 input snapshots and binds full immutabl
 });
 
 test('using one team position keeps its effective responsibility and drops the team member directory', () => {
-  const team = DEFAULT_AGENT_TEAMS[0];
+  const team = DEFAULT_AGENT_TEAMS[1];
   const configuration = teamAgentConfiguration(team, { slotId: 'review' });
   assert.equal(configuration.kind, 'team-member');
   assert.equal(configuration.team.members, undefined);
   assert.deepEqual(agentConfigurationMembers(configuration), []);
   assert.ok(agentConfigurationProfile(configuration).prompt.includes(team.members.find(slot => slot.id === 'review').duty));
-  assert.equal(agentAllowsTool(agentConfigurationProfile(configuration), 'write'), false);
+  assert.equal(agentAllowsTool(agentConfigurationProfile(configuration), 'write'), true, 'a role duty is not a hidden authorization boundary');
 });
 
 test('reselecting the same team keeps this chat model override until an explicit reset or a different source is selected', async t => {

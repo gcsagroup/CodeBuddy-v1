@@ -95,20 +95,24 @@ export function setSessionAgentMainOverride(session, mainOverride) {
 
 // This is input configuration, not a second execution journal. Admission and
 // completion remain in the native Inbox/log; its rpcId identifies this snapshot.
-export async function bindAgentInput(store, sessionId, requestId, { profile, configuration } = {}) {
+export async function bindAgentInput(store, sessionId, requestId, { profile, configuration, baselineInputIds = [] } = {}) {
   if (typeof requestId !== 'string' || !requestId || requestId.length > 200) throw invalid('Invalid native input identity');
   return store.updateSession(sessionId, session => {
     session.agentInputs ??= {};
     // Record even ordinary in-flight inputs: the first role selection can
     // happen while that input is still preparing, before native Inbox sees it.
-    if (!session.agentSelection) {
+    if (!session.agentSelection && !(configuration?.catalog && !session.agentProfile)) {
       const baseline = session.agentProfile ?? null;
       session.agentInputs = { ...session.agentInputs, [requestId]: profileKey(baseline) };
       return baseline;
     }
+    if (!session.agentSelection) {
+      session.agentSelection = createAgentConfigurationSelection(roleAgentConfiguration(null));
+      session.agentInputs = { ...Object.fromEntries(baselineInputIds.map(id => [id, 'default'])), ...session.agentInputs };
+    }
     const selected = sessionAgentSelection(session);
     if (Object.hasOwn(session.agentInputs, requestId)) return agentInputProfile(session, requestId);
-    if (session.agentSelection.version === 2 || configuration?.mainRequest || configuration?.mainOverride || configuration?.kind !== undefined && configuration.kind !== 'agent') {
+    if (session.agentSelection.version === 2 || configuration?.catalog || configuration?.mainRequest || configuration?.mainOverride || configuration?.kind !== undefined && configuration.kind !== 'agent') {
       session.agentSelection = promoteAgentSelection(session.agentSelection);
       const adopted = configuration !== undefined ? savedAgentConfiguration(configuration)
         : profile !== undefined ? roleAgentConfiguration(profile) : sessionAgentConfiguration(session);

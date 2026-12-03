@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { agentMemberBinding } from './agent-members.mjs';
+import { agentMemberBinding, agentMemberAdoption } from './agent-members.mjs';
 import { agentInputConfiguration } from './agent-profiles.mjs';
 import { agentConfigurationMembers, savedAgentConfiguration, roleAgentConfiguration } from './agent-configurations.mjs';
 
@@ -68,11 +68,27 @@ export function createConversationDriver(driver, store) {
     let binding;
     try { binding = agentMemberBinding(store, childId); }
     catch { return; } // Optional configuration attribution cannot hide native history.
-    if (!binding || binding.parentSessionId !== parentId) return;
+    if (!binding?.profile || binding.parentSessionId !== parentId) return;
     const profile = binding.sourceProfile ?? binding.profile;
     const source = { profileId: profile.id, profileRevision: profile.revision, profileName: profile.name,
       memberName: binding.profile.name, modelSource: 'unknown',
       ...(binding.version === 2 ? { sourceKey: binding.sourceKey, slotId: binding.slotId } : {}) };
+    if (binding.version === 3) {
+      try {
+        const adopted = agentMemberAdoption(store, binding);
+        if (binding.slotId !== undefined) {
+          source.slotId = binding.slotId;
+          source.sourceKey = adopted.sourceKey;
+          const slot = adopted.team.members.find(item => item.id === binding.slotId);
+          if (Object.hasOwn(slot.overrides.inference ?? {}, 'model')) {
+            source.modelSource = slot.overrides.inference.model === null ? 'caller' : 'slot';
+            return source;
+          }
+        }
+        source.modelSource = profile.inference?.model ? 'role' : 'caller';
+      } catch { /* Optional source metadata never hides the native transcript. */ }
+      return source;
+    }
     try {
       const id = nativeId(rootId) === parentId ? rootId : productIds().get(parentId);
       if (!id) return source;

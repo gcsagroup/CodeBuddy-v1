@@ -9,8 +9,9 @@ import { MAIN_CONVERSATION, ensureMainConversation, workspaceMemoryTool } from '
 import { MANAGED_APPROVAL, MANAGED_CHAT, managementTools, inspectMainWorkspace, managedTurnBrief } from './main-management.mjs';
 import { nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from './session-titles.mjs';
 import { agentProfileRequest, workspaceAgent, agentAllowsTool, bindAgentInput, agentInputProfile, agentBaselineProfile, sessionAgentSelection, sessionAgentConfiguration, agentInputConfiguration, agentBaselineConfiguration, setSessionAgentMainOverride, agentProfileChoice, createAgentSelection, createAgentConfigurationSelection, validateAgentInference } from './agent-profiles.mjs';
-import { agentConfigurationProfile, agentConfigurationMembers, withAgentMainRequest, agentConfigurationPreferenceKey, roleAgentConfiguration, overrideAgentConfiguration } from './agent-configurations.mjs';
-import { agentMemberBinding, bindAgentMember } from './agent-members.mjs';
+import { agentConfigurationProfile, agentConfigurationMembers, withAgentMainRequest, agentConfigurationPreferenceKey, roleAgentConfiguration, overrideAgentConfiguration, withAgentCatalog } from './agent-configurations.mjs';
+import { captureAgentCatalog } from './agent-catalog.mjs';
+import { agentMemberBinding, bindAgentMember, agentMemberAdoption, assertAgentMemberAdoptionReference, pruneAgentMemberAdoptions } from './agent-members.mjs';
 import { DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from './agent-presets.mjs';
 import { agentTeamRequest, assertTeamConfigurationAvailable, agentTeamConfigurationChoice } from './agent-teams.mjs';
 import { agentDraftTools, AGENT_DRAFT_TOOL_NAMES } from './agent-draft-tools.mjs';
@@ -371,6 +372,7 @@ export class Compat {
       await this.schedules?.stopSessionSchedules(record.id);
       if (this.nativeScheduling)
         await this.driver.nativeScheduleRequest('stop-session', { sessionId: record.nativeSessionId });
+      await pruneAgentMemberAdoptions(this.store, record.id);
     });
     this.connections = new Set();
     this.desktop = new DesktopCoordinator({ notify: state => {
@@ -1094,14 +1096,34 @@ export class Compat {
         profiles: inputId => { const configuration = memberConfiguration(inputId); return configuration?.kind === 'agent' ? agentConfigurationMembers(configuration).map(member => member.profile) : []; },
         requirePolicyGuard: true,
         read: childId => agentMemberBinding(this.store, childId),
+        adoption: binding => agentMemberAdoption(this.store, binding),
+        assertReference: binding => assertAgentMemberAdoptionReference(this.store, binding),
         assertAvailable: configuration => assertTeamConfigurationAvailable(this.store, configuration),
-        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId, slotId, adoptionKey, memberRequest }) => {
+        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId, slotId, adoptionKey, memberRequest, creationThinkingPreference }) => {
           const session = this.store.readSession(s.id, { fields: ['id', 'nativeSessionId', 'agentInputs'] });
-          if (!session || (session.nativeSessionId ?? session.id) !== parentSessionId ||
-              !Object.hasOwn(session.agentInputs ?? {}, inputId))
+          if (!session || !Object.hasOwn(session.agentInputs ?? {}, inputId))
             throw invalid('The original native input for this member is no longer available');
-          const configuration = memberConfiguration(inputId);
+          const rootNativeId = session.nativeSessionId ?? session.id;
+          const parentBinding = parentSessionId === rootNativeId ? undefined : agentMemberBinding(this.store, parentSessionId);
+          if (parentSessionId !== rootNativeId && (parentBinding?.version !== 3 ||
+              parentBinding.adoptionSessionId !== s.id || parentBinding.rootInputId !== inputId || parentBinding.adoptionKey !== adoptionKey))
+            throw invalid('The calling native parent has no compatible library adoption');
+          const configuration = parentBinding ? agentMemberAdoption(this.store, parentBinding) : memberConfiguration(inputId);
           if (configuration.key !== adoptionKey) throw invalid('The member adoption no longer matches its original input');
+          if (configuration.catalog) {
+            if (slotId !== undefined && profileId !== undefined) throw invalid('Choose one library agent or team position');
+            const position = slotId === undefined ? undefined : configuration.kind === 'team' &&
+              agentConfigurationMembers(configuration).find(member => member.id === slotId);
+            const profile = position?.profile ?? (profileId === undefined ? null :
+              configuration.catalog.profiles.find(entry => entry.profile.id === profileId)?.profile);
+            if (slotId !== undefined && !position || profileId !== undefined && !profile)
+              throw invalid('This role is not in the adopted library or team');
+            return bindAgentMember(this.store, { childId, parentSessionId, rootInputId: inputId, toolCallId,
+              adoptionSessionId: s.id, adoptionNativeSessionId: rootNativeId, adoptionKey, profile,
+              ...(position ? { slotId, sourceProfile: position.sourceProfile } : {}), memberRequest,
+              ...(creationThinkingPreference === undefined ? {} : { creationThinkingPreference }) });
+          }
+          if (parentSessionId !== rootNativeId) throw invalid('Legacy members require their original root parent');
           const position = agentConfigurationMembers(configuration).find(member => member.id === (slotId ?? profileId));
           if (!position || configuration.kind !== 'agent' && slotId === undefined) throw invalid('This agent is not in the adopted member catalog');
           assertTeamConfigurationAvailable(this.store, configuration);
@@ -1173,6 +1195,7 @@ export class Compat {
       ...(this.thinking.get(s.id) != null
         ? { thinkingEffort: this.thinking.get(s.id) }
         : {}),
+      ...(prepared.thinkingPreference === undefined ? {} : { thinkingPreference: prepared.thinkingPreference }),
       ...(preferences.autoCompactThreshold != null
         ? { autoCompactThreshold: preferences.autoCompactThreshold }
         : {}),
@@ -1734,10 +1757,8 @@ export class Compat {
       ]);
       if (s.type === "code_pro") this.routing.set(s.id, routing);
       const route = this.routing.get(s.id)?.main;
-      const main = applyModelThinking(
-        routing.main.provider,
-        s.agentInference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort),
-      );
+      const thinkingPreference = s.agentInference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort);
+      const main = applyModelThinking(routing.main.provider, thinkingPreference);
       const provider = main.provider;
       this.thinking.set(s.id, main.thinkingEffort);
       const capability = await this.settings.request(
@@ -1749,7 +1770,7 @@ export class Compat {
       );
       if (capability.imageInput === "supported")
         provider.inputModalities = ["text", "image"];
-      const options = await measure('optionsMs', () => this.sessionOptions(s, { extensions, tools, model: { provider, model: routing.main.model } }));
+      const options = await measure('optionsMs', () => this.sessionOptions(s, { extensions, tools, thinkingPreference, model: { provider, model: routing.main.model } }));
       const current = unpublished ? s : this.assertSessionAvailable(s.id);
       if (
         (current.nativeSessionId ?? current.id) !==
@@ -3332,10 +3353,14 @@ export class Compat {
     let capturedConfiguration;
     if (!nativeObservationToken) {
       const recorded = inputIds.filter(id => Object.hasOwn(s.agentInputs ?? {}, id)).map(id => agentInputConfiguration(s, id));
-      capturedConfiguration = recorded[0] ?? sessionAgentConfiguration(s);
+      const hasUnbound = inputIds.some(id => !Object.hasOwn(s.agentInputs ?? {}, id));
+      const current = sessionAgentConfiguration(s);
+      const fresh = hasUnbound && !sessionAgentSelection(s).legacy
+        ? withAgentCatalog(current, captureAgentCatalog(this.store.read(['agentProfiles']))) : current;
+      capturedConfiguration = recorded[0] ?? fresh;
       if (recorded.some(configuration => configuration.key !== capturedConfiguration.key) ||
-          inputIds.some(id => !Object.hasOwn(s.agentInputs ?? {}, id)) &&
-          agentConfigurationPreferenceKey(capturedConfiguration) !== agentConfigurationPreferenceKey(sessionAgentConfiguration(s)))
+          hasUnbound && (agentConfigurationPreferenceKey(capturedConfiguration) !== agentConfigurationPreferenceKey(current) ||
+            recorded.length && withAgentMainRequest(capturedConfiguration, undefined).key !== withAgentMainRequest(fresh, undefined).key))
         throw invalid('Queued inputs have different saved agent configurations; send them separately');
     }
     const planMode = p._meta?.['codebuddy/plan'];
@@ -3528,7 +3553,13 @@ export class Compat {
         controller.signal.throwIfAborted();
       }
       if (!nativeObservationToken) {
-        await Promise.all(inputIds.map(id => bindAgentInput(this.store, s.id, id, { profile: promptEntry.agentProfile, configuration: promptEntry.agentConfiguration })));
+        // Native history owns old input identities. Record that baseline before
+        // the first optional directory adoption makes the v2 lookup explicit.
+        const baselineInputIds = !s.agentSelection && !s.agentProfile && promptEntry.agentConfiguration?.catalog
+          ? await this.driver.agentInputIds?.(s.id) ?? [] : [];
+        await Promise.all(inputIds.map(id => bindAgentInput(this.store, s.id, id, {
+          profile: promptEntry.agentProfile, configuration: promptEntry.agentConfiguration, baselineInputIds,
+        })));
         const saved = this.session(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
         const adopted = inputIds.map(id => agentInputConfiguration(saved, id));
         if (adopted.some(configuration => configuration.key !== adopted[0].key)) throw invalid('Different saved agent configurations cannot share one native step');

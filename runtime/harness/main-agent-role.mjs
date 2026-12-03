@@ -2,8 +2,9 @@ import { PERSONA_PREFIX_SECTION } from '@deepseek-ai/dsh-system-prompt';
 import { installRoleCapabilities } from './role-capabilities.mjs';
 import { agentCapabilityMode } from '../agent-profiles.mjs';
 import { agentProfileKey, agentConfigurationProfile } from '../agent-configurations.mjs';
+import { AGENT_COLLABORATION_TOOLS } from '../agent-profile-schema.mjs';
 
-const collaboration = new Set(['subagent', 'subagent_explorer', 'subagent_browser', 'send_message', 'interrupt_agent', 'list_agents']);
+const collaboration = new Set(AGENT_COLLABORATION_TOOLS);
 const defaultPersona = 'You are CodeBuddy, an AI software engineering assistant working in the current workspace.';
 
 /** Native input identities select configuration; the native log owns admission. */
@@ -33,7 +34,7 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   };
   const roleCapabilities = installRoleCapabilities(ctx, agent, capabilities, current, {
     exemptTools: collaboration, valid: () => !invalid, identity: () => configuration().key,
-    additionalDeny: () => configuration().kind === 'agent' ? [] : ['subagent_explorer', 'subagent_browser', 'subagent_fork'],
+    additionalDeny: () => configuration().catalog || configuration().kind === 'agent' ? [] : ['subagent_explorer', 'subagent_browser', 'subagent_fork'],
   });
   const { refresh } = roleCapabilities;
   const reset = () => {

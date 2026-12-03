@@ -2,6 +2,7 @@ import { bindAgentPolicy } from './agent-policy.mjs';
 import { installImageContextProjection } from './image-context.mjs';
 import { mcpDiagnostic } from './mcp-diagnostics.mjs';
 import { agentAllowsTool } from '../agent-profiles.mjs';
+import { AGENT_COLLABORATION_TOOLS } from '../agent-profile-schema.mjs';
 import { DEFAULT_AGENT_SKILLS } from '../agent-presets.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -315,6 +316,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   // Native control remains confined to direct ownership by SubagentService.
   // These definitions never grant the child's file or command permissions.
   const nativeSubagent = ctx.tools.get('subagent');
+  const nativeSubagentFork = ctx.tools.get('subagent_fork');
   const templateDefinitions = installSubagentTemplates(ctx, nativeSubagent, { generic: false });
   const delegationDefinitions = new WeakSet(templateDefinitions);
   for (const name of ['subagent', 'send_message', 'interrupt_agent', 'list_agents']) {
@@ -419,8 +421,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     const settings = settingsFor(parent);
     let effort = profile.inference?.thinkingEffort;
     if (profile.inference && Object.hasOwn(profile.inference, 'thinkingEffort') && effort === null) {
-      effort = mainAgentRoles.get(parent)?.configuration().mainRequest?.thinkingEffort;
-      if (effort == null) throw new Error('The actual caller reasoning preference is unavailable for explicit inheritance');
+      effort = callerThinkingPreference(parent);
+      if (effort == null && profile.inference?.model) throw new Error('The actual caller reasoning preference is unavailable for explicit inheritance');
     }
     let selected = await settings.agentMemberSource.resolveModel(profile);
     signal.throwIfAborted();
@@ -441,6 +443,22 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     const configured = await configureProvider(thinking.provider, selected.model);
     signal.throwIfAborted();
     return { ...configured, reasoningEffort: thinking.thinkingEffort };
+  }
+  function callerThinkingPreference(parent) {
+    const adopted = mainAgentRoles.get(parent)?.configuration().mainRequest?.thinkingEffort;
+    if (adopted != null) return adopted;
+    const binding = memberBindings.get(parent);
+    if (binding?.version === 3) return binding.creationThinkingPreference;
+    // This value comes from the Host adapter, not a model-specific native id.
+    return parent.session.header.origin !== 'subagent' ? settingsFor(parent)?.thinkingPreference : undefined;
+  }
+  function creationThinkingPreference(profile, parent, selected) {
+    const own = profile?.inference?.thinkingEffort;
+    if (own !== undefined && own !== null) return own;
+    const caller = callerThinkingPreference(parent);
+    if (own === null) return caller;
+    const route = nativeCallerRequest(parent);
+    return selected && (selected.provider !== route.provider || selected.model !== route.model) ? 'default' : caller;
   }
   // Resolve against the executing Agent, including children and sessions that
   // share a standing MCP connection. Routing never belongs to the connection.
@@ -652,9 +670,10 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (roleMember && (!member || member.childId !== agent.id || member.parentSessionId !== parent.id))
       throw new Error('The saved role member configuration binding is missing or invalid');
     if (member) {
-      if (member.version === 2 && !isDeepStrictEqual(member.memberRequest, nativeModelRequest(agent.options)))
+      if (member.version >= 2 && !isDeepStrictEqual(member.memberRequest, nativeModelRequest(agent.options)))
         throw new Error('The native member model no longer matches its original configuration');
-      await synchronizeMemberPermissions(ctx, agent, member);
+      if (member.version === 3) inherited.agentMemberSource.adoption(member);
+      await synchronizeMemberPermissions(ctx, agent, member, inherited.agentMemberSource);
       memberBindings.set(agent, member);
     }
     // Spawn intentionally creates a flat upstream scope. Install this host's
@@ -665,17 +684,20 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // never substitute the template's new model into that descriptor.
     if (!providers.has(agent.options.provider) && inherited.restoreSubagentProvider) {
       const context = agent.session.requestContext();
+      const memberThinkingEffort = member?.version === 3 ? member.creationThinkingPreference : member?.profile?.inference?.thinkingEffort;
       const recorded = context?.provider === agent.options.provider && context.model === agent.options.model
         ? { contextWindow: context.contextWindow, reasoningEffort: agent.options.reasoningEffort,
-            ...(member?.profile.inference?.thinkingEffort != null ? { memberThinkingEffort: member.profile.inference.thinkingEffort } : {}) } : undefined;
+            ...(memberThinkingEffort == null ? {} : { memberThinkingEffort }) } : undefined;
       const provider = await inherited.restoreSubagentProvider(agent.options.model,
         candidate => nativeProviderRoute(candidate, agent.options.model) === agent.options.provider, recorded);
       if (!provider || nativeProviderRoute(provider, agent.options.model) !== agent.options.provider)
         throw new Error('The original subagent model connection is unavailable; its model was not changed.');
       await configureProvider(provider, agent.options.model);
     }
-    const { thinkingEffort: _parentEffort, mainAgentRole: _mainAgentRole, ...capabilities } = inherited;
-    await applySessionOptions(agent.id, { ...capabilities, ...(member ? { agentMember: member } : {}) }, agent);
+    const { thinkingEffort: _parentEffort, thinkingPreference: _parentPreference, mainAgentRole: _mainAgentRole,
+      agentMember: _parentMember, agentMemberConfiguration: _parentMemberConfiguration, ...capabilities } = inherited;
+    await applySessionOptions(agent.id, { ...capabilities, ...(member ? { agentMember: member,
+      ...(member.version === 3 ? { agentMemberConfiguration: inherited.agentMemberSource.adoption(member) } : {}) } : {}) }, agent);
   });
   ctx.on('agent/disposed', ({ agent }) => {
     if (agent.session.header.origin !== 'subagent') return;
@@ -849,7 +871,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         let reason = check?.();
         if (reason !== undefined && typeof reason !== 'string')
           throw new Error('The current host tool policy returned an invalid dispatch check');
-        reason ??= memberPermissionReason(ctx, exec.agent, member);
+        reason ??= memberPermissionReason(ctx, exec.agent, member, settingsFor(exec.agent)?.agentMemberSource);
         if (reason) throw new Error(reason);
         exec.signal.throwIfAborted();
       }
@@ -1651,14 +1673,33 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         // loop after scopes exist; the bridge publishes actual readiness later.
         await synchronizeMcp(mcpServers);
         if (shared) console.info('[Harness MCP reuse]', JSON.stringify({ sessionId, reused: shared.reused, servers: shared.statuses.length }));
-        if (agent.session.header.origin !== 'subagent') {
+        const toolApplicable = name => {
+          if (settings.showTool && agent.session.header.origin !== 'subagent' && !settings.showTool(name)) return false;
+          if (AGENT_COLLABORATION_TOOLS.includes(name) && mainAgentRoles.get(agent)?.current()?.delegation === false) return false;
+          if (name === 'exit_plan_mode') {
+            const mode = ctx.planMode.get(agent);
+            return mode.pending ?? mode.active;
+          }
+          if (['subagent', 'subagent_fork', 'subagent_explorer', 'subagent_browser', 'subagent_coder', 'subagent_planner', 'subagent_reviewer', 'subagent_tester'].includes(name)) {
+            const maxDepth = ctx.subagents.resolveMaxDepth();
+            return maxDepth === undefined || delegationDepthOf(agent) < maxDepth;
+          }
+          if (name === 'list_agent_library') return Boolean(settings.agentMemberConfiguration?.catalog || mainAgentRoles.get(agent)?.configuration().catalog);
+          return true;
+        };
+        if (agent.session.header.origin !== 'subagent' || settings.agentMember?.version === 3) {
           for (const definition of installSubagentTemplates(scoped, nativeSubagent, {
             models: subagentModels, custom: subagentTemplates, allow: settings.toolFilter?.allow, deny: settings.toolFilter?.deny,
             memberSource: settings.agentMemberSource ? { ...settings.agentMemberSource,
-              current: () => runFor(agent)?.nativeToken ? undefined : mainAgentRoles.get(agent)?.configuration(),
-            } : undefined, prepareMember: prepareMemberModel, agent,
-            inputId: parent => { const run = runFor(parent); return run?.nativeToken ? undefined : run?.requestId; },
-          })) delegationDefinitions.add(definition);
+              current: () => settings.agentMemberConfiguration ?? (runFor(agent)?.nativeToken ? undefined : mainAgentRoles.get(agent)?.configuration()),
+            } : undefined, prepareMember: prepareMemberModel, agent, forkBase: nativeSubagentFork,
+            thinkingPreference: creationThinkingPreference, registrationFilter, applicable: toolApplicable,
+            inputId: parent => memberBindings.get(parent)?.version === 3 ? memberBindings.get(parent).rootInputId
+              : runFor(parent)?.nativeToken ? undefined : runFor(parent)?.requestId,
+          })) {
+            delegationDefinitions.add(definition);
+            if (definition.name === 'list_agent_library') readOnlyDefinitions.add(definition);
+          }
         }
         if (settings.toolFilter || agent.session.header.origin === 'subagent') restrictSessionTools(scoped, {
           ...settings.toolFilter,
@@ -1682,20 +1723,10 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           }
           finally { observation[Symbol.dispose](); }
         }
-        if (settings.agentMember) installMemberRole(scoped, agent, capabilities.key, settings.agentMember, ctx);
+        if (settings.agentMember) installMemberRole(scoped, agent, capabilities.key, settings.agentMember, ctx, settings.agentMemberSource);
         const discovery = childFilter?.allow?.length === 0 ? undefined
-          : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, name => {
-            if (settings.showTool && agent.session.header.origin !== 'subagent' && !settings.showTool(name)) return false;
-            if (name === 'exit_plan_mode') {
-              const mode = ctx.planMode.get(agent);
-              return mode.pending ?? mode.active;
-            }
-            if (['subagent', 'subagent_explorer', 'subagent_browser', 'subagent_coder', 'subagent_planner', 'subagent_reviewer', 'subagent_tester'].includes(name)) {
-              const maxDepth = ctx.subagents.resolveMaxDepth();
-              return maxDepth === undefined || delegationDepthOf(agent) < maxDepth;
-            }
-            return true;
-          }, Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session));
+          : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, toolApplicable,
+            Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session));
         if (discovery) {
           readOnlyDefinitions.add(discovery);
           // Loading tool schemas is internal plumbing, not a project operation.

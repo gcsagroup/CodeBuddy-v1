@@ -94,6 +94,7 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
     entry('subagent-spawn', 'dsh-subagent-spawn-in-process'),
     entry('subagent-fork', 'dsh-subagent-fork-in-process'),
     entry('tool-subagent', 'dsh-tool-subagent', { provider: 'spawn' }),
+    entry('tool-subagent-fork', 'dsh-tool-subagent', { provider: 'fork', toolName: 'subagent_fork' }),
     entry('tool-subagent-control', 'dsh-tool-subagent-control'),
     entry('tool-list-agents', 'dsh-tool-subagent-control/list-agents'),
     // Small minified sources must be readable without a shell. Keep DSH's

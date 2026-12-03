@@ -63,9 +63,11 @@ export function savedAgentProfile(input) {
 // This is an availability policy, not a filesystem sandbox. Native permissions
 // remain an independent upper bound, including for shell and filesystem tools.
 export const agentCapabilityMode = (profile, field) => profile?.capabilityModes?.[field] ?? (profile?.capabilities === 'inherit' ? 'inherit' : 'selected');
+export const AGENT_COLLABORATION_TOOLS = Object.freeze(['subagent', 'subagent_fork', 'subagent_explorer', 'subagent_browser',
+  'list_agent_library', 'send_message', 'list_agents', 'interrupt_agent']);
 export function agentAllowsTool(profile, name) {
   if (!profile) return true;
-  if (profile.delegation === false && ['subagent', 'subagent_fork', 'subagent_explorer', 'subagent_browser', 'send_message', 'list_agents', 'interrupt_agent'].includes(name)) return false;
+  if (profile.delegation === false && AGENT_COLLABORATION_TOOLS.includes(name)) return false;
   // Discovery only reveals already admitted schemas; it is the transport for
   // deferred tools, not an additional executable capability.
   if (name === 'search_mcp_tools') return agentCapabilityMode(profile, 'tools') === 'inherit' || agentCapabilityMode(profile, 'mcpServers') === 'inherit' || profile.tools.length > 0 || profile.mcpServers.length > 0;

@@ -12,7 +12,7 @@
 
 ## 开发入口
 
-- [安装、依赖、启动、构建与测试](../README.md)
+- [安装、依赖、启动、构建与测试](development.zh-CN.md)
 - [模块职责与事实权威](../documentation/codebuddy/CODEPRO_FACT_AUTHORITY_ZH_CN.md)
 - [Harness 适配说明](../runtime/harness/README.zh-CN.md)
 - [脚本入口](../scripts/README.md)

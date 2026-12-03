@@ -12,7 +12,7 @@ The agent runtime owns execution, Electron/TypeScript provides the desktop, and 
 
 ## Development
 
-- [Installation, dependencies, launch, builds and tests](../documentation/codebuddy/GITHUB_OVERVIEW_EN.md)
+- [Installation, dependencies, launch, builds and tests](development.en.md)
 - [Module responsibilities and fact authority](../documentation/codebuddy/CODEPRO_FACT_AUTHORITY_ZH_CN.md)
 - [Harness adapter](../runtime/harness/README.en.md)
 - [Script entry points](../scripts/README.md)

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="174" height="48" viewBox="0 0 174 48">
+  <rect x=".5" y=".5" width="173" height="47" rx="9" fill="#172943" stroke="#60758e"/>
+  <path fill="#8fcfff" d="M15 15h8v8h-8zm10 0h8v8h-8zM15 25h8v8h-8zm10 0h8v8h-8z"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#fff">
+    <text x="46" y="22" font-size="15" font-weight="600">Windows</text>
+    <text x="46" y="38" font-size="12" fill="#c2d6ec">x64 · 1.43.23</text>
+  </g>
+  <path d="M151 17v12m-4-4 4 4 4-4m-10 8h12" fill="none" stroke="#c2d6ec" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

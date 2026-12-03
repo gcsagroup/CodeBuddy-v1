@@ -1,8 +1,9 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { defineMessages, useIntl } from '../../../i18n';
 import { errorMessage } from '../../../utils/conversionUtils';
 import { Check } from '../../icons';
 import { Button } from '../../ui/button';
+import { RuleFileImport } from './RuleFileImport';
 
 const i18n = defineMessages({
   errorReading: {
@@ -93,6 +94,7 @@ export interface InstructionFileEditorActions {
 }
 
 interface InstructionFileEditorProps {
+  allowRuleImport?: boolean;
   beforeEditor?: ReactNode;
   className?: string;
   directory: string;
@@ -102,6 +104,7 @@ interface InstructionFileEditorProps {
 }
 
 export const InstructionFileEditor = ({
+  allowRuleImport = false,
   beforeEditor,
   className,
   directory,
@@ -119,11 +122,14 @@ export const InstructionFileEditor = ({
   const [instructionFileReadError, setInstructionFileReadError] = useState('');
   const [legacySource, setLegacySource] = useState<{ name: string; content: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const saving = useRef(false);
 
   useEffect(() => {
     const fetchInstructionFile = async () => {
+      setIsLoading(true);
       try {
         setInstructionFilePath(agentsFilePath);
         setInstructionFile('');
@@ -159,13 +165,17 @@ export const InstructionFileEditor = ({
         }
       } catch {
         setInstructionFileReadError(intl.formatMessage(i18n.failedToAccess));
+      } finally {
+        setIsLoading(false);
       }
     };
 
     if (directory) void fetchInstructionFile();
   }, [agentsFilePath, directory, intl]);
 
-  const saveFile = async () => {
+  const persistFile = async (text: string): Promise<boolean> => {
+    if (saving.current || isLoading || instructionFileReadError) return false;
+    saving.current = true;
     setIsSaving(true);
     setSaveSuccess(false);
     setSaveError('');
@@ -173,30 +183,37 @@ export const InstructionFileEditor = ({
       const current = await readInstructionFile(instructionFilePath);
       if (current.error && !isMissingFileError(current.error)) {
         setSaveError(intl.formatMessage(i18n.failedToAccess));
-        return;
+        return false;
       }
       if (
         current.found !== loadedInstructionFileFound ||
         (current.found && current.file !== loadedInstructionFile)
       ) {
         setSaveError(intl.formatMessage(i18n.conflictDetected));
-        return;
+        return false;
       }
-      const saved = await window.electron.writeFile(instructionFilePath, instructionFile);
+      const saved = await window.electron.writeFile(instructionFilePath, text);
       if (!saved) {
         setSaveError(intl.formatMessage(i18n.failedToSave));
-        return;
+        return false;
       }
       setSaveSuccess(true);
       setInstructionFileFound(true);
-      setLoadedInstructionFile(instructionFile);
+      setInstructionFile(text);
+      setLoadedInstructionFile(text);
       setLoadedInstructionFileFound(true);
       setTimeout(() => setSaveSuccess(false), 3000);
+      return true;
     } catch {
       setSaveError(intl.formatMessage(i18n.failedToSave));
+      return false;
     } finally {
       setIsSaving(false);
+      saving.current = false;
     }
+  };
+  const saveFile = async () => {
+    await persistFile(instructionFile);
   };
 
   return (
@@ -215,6 +232,34 @@ export const InstructionFileEditor = ({
           ) : (
             <div className="space-y-2">
               <FileInfo filePath={instructionFilePath} found={instructionFileFound} />
+              {allowRuleImport && (
+                <RuleFileImport
+                  key={instructionFilePath}
+                  disabled={isSaving || isLoading}
+                  currentText={instructionFile}
+                  onImport={(text) => {
+                    const present = instructionFile
+                      .replace(/\r\n/g, '\n')
+                      .includes(text.replace(/\r\n/g, '\n').trim());
+                    return persistFile(
+                      present
+                        ? instructionFile
+                        : instructionFile
+                          ? `${instructionFile}\n\n${text}`
+                          : text
+                    );
+                  }}
+                  onAppend={(text) => {
+                    setInstructionFile((current) =>
+                      current
+                        ? `${current}${current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'}${text}`
+                        : text
+                    );
+                    setSaveSuccess(false);
+                    setSaveError('');
+                  }}
+                />
+              )}
               {legacySource && !instructionFileFound && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3">
                   <div className="text-sm">
@@ -235,6 +280,7 @@ export const InstructionFileEditor = ({
                 </div>
               )}
               <textarea
+                disabled={isSaving || isLoading}
                 value={instructionFile}
                 className={`w-full border rounded-md p-2 text-sm resize-y bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-blue-500 ${textareaClassName}`}
                 onChange={(event) => setInstructionFile(event.target.value)}

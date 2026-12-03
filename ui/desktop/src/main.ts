@@ -14,6 +14,7 @@ import { startHarnessService } from './harnessService';
 import { showMacUninstall } from './storage/macosUninstall';
 import { locationFile, readDataRoot, assertNoMigration } from '../../../runtime/storage-management.cjs';
 import { readFileResponse } from './storage/readFileResponse';
+import { discoverRuleFiles } from './storage/discoverRuleFiles';
 import { registerPastedTextOpen } from './pastedTextMain';
 import {
   registerWorkspacePanel,
@@ -2724,6 +2725,7 @@ ipcMain.handle('check-ollama', async () => {
 });
 
 ipcMain.handle('read-file', async (_event, filePath) => readFileResponse(expandTilde(filePath)));
+ipcMain.handle('discover-rule-files', () => discoverRuleFiles());
 
 registerPastedTextOpen();
 registerWorkspacePanel({

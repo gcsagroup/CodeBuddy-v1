@@ -49,6 +49,7 @@ export const GlobalInstructionsSection = () => {
       <CardContent>
         {typeof homeDirectory === 'string' && homeDirectory.trim() ? (
           <InstructionFileEditor
+            allowRuleImport
             directory={homeDirectory}
             placeholder={intl.formatMessage(i18n.placeholder)}
             textareaClassName="min-h-56 max-h-[55vh] font-mono leading-relaxed"

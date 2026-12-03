@@ -163,6 +163,7 @@ type ElectronAPI = {
     error?: string;
   } | null>;
   getBinaryPath: (binaryName: string) => Promise<string>;
+  discoverRuleFiles: () => Promise<import('./types/ruleImport').DiscoveredRuleFile[]>;
   readFile: (directory: string) => Promise<FileResponse>;
   readWorkspaceFile: (workspaceRoot: string, filePath: string) => Promise<FileResponse>;
   writeFile: (directory: string, content: string | Uint8Array) => Promise<boolean>;
@@ -297,6 +298,7 @@ const electronAPI: ElectronAPI = {
   selectImportSessionFile: () => ipcRenderer.invoke('select-import-session-file'),
   getBinaryPath: (binaryName: string) => ipcRenderer.invoke('get-binary-path', binaryName),
   readFile: (filePath: string) => ipcRenderer.invoke('read-file', filePath),
+  discoverRuleFiles: () => ipcRenderer.invoke('discover-rule-files'),
   readWorkspaceFile: (workspaceRoot: string, filePath: string) =>
     ipcRenderer.invoke('read-workspace-file', workspaceRoot, filePath),
   writeFile: (filePath: string, content: string | Uint8Array) =>

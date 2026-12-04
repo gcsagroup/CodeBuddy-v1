@@ -335,7 +335,7 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
           ? [content.length === message.content.length ? message : { ...message, content }]
           : [];
       });
-      return groupCompactionFailures(presented).filter(
+      const visible = groupCompactionFailures(presented).filter(
         (message) =>
           !message.content.every((content) => {
             if (
@@ -353,6 +353,19 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
             );
           })
       );
+      // Internal-only discovery can be the first row of a reused native turn.
+      // Keep its display boundary on the first surviving row, without making
+      // a new transcript record or deriving a turn from prose.
+      if (turn[0]?.metadata.nativeTurn?.start && visible[0] && visible[0] !== turn[0]) {
+        visible[0] = {
+          ...visible[0],
+          metadata: {
+            ...visible[0].metadata,
+            nativeTurn: { ...turn[0].metadata.nativeTurn, start: true },
+          },
+        };
+      }
+      return visible;
     });
   }, [props.messages, props.renderMessage, props.chat.sessionId]);
   let startIndex =
@@ -1886,7 +1899,8 @@ function ProgressiveMessageListContent({
             : items;
           if (!turn.length) return <Fragment key={items[0].id ?? start}>{reportRows}</Fragment>;
           const latest = turnIndex === starts.length - 1;
-          const streaming = isStreamingMessage && latest;
+          const streaming =
+            isStreamingMessage && latest && turn[0]?.metadata.nativeTurn?.ended !== true;
           // Queued presentation can outlive transport streaming. It belongs to
           // the latest turn's tail, never to already rendered historical prose.
           const pending = presentationPending && latest;

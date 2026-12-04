@@ -40,6 +40,11 @@ export const subagentsMessages = defineMessages({
     defaultMessage: 'Status unknown · {count}',
   },
   noRunning: { id: 'workspaceSubagents.noRunning', defaultMessage: 'No subagents running' },
+  workingOne: { id: 'workspaceSubagents.workingOne', defaultMessage: '{name} is working' },
+  workingMany: {
+    id: 'workspaceSubagents.workingMany',
+    defaultMessage: '{name} and others are working',
+  },
   stale: {
     id: 'workspaceSubagents.stale',
     defaultMessage:
@@ -123,22 +128,34 @@ function SubagentObservation({
         if (page.events.length) messages = projection.append(page.events);
         truncated ||= page.events.some((event) => event.truncated);
         for (const event of page.events) latest = subagentTurnEvent(event) ?? latest;
-        for (const event of page.events) requestModel = subagentRequestModelEvent(event) ?? requestModel;
+        for (const event of page.events)
+          requestModel = subagentRequestModelEvent(event) ?? requestModel;
         memberSource = page.memberSource;
         hasMore = page.hasMore;
         // Publish only the tail of a complete native read, not an old start in
         // the first page. These are display facts, never execution control.
         if (!hasMore) {
-          onChange(childSessionId, { turn: latest, messages, truncated,
-            ...(requestModel ? { requestModel } : {}), ...(memberSource ? { memberSource } : {}) });
+          onChange(childSessionId, {
+            turn: latest,
+            messages,
+            truncated,
+            ...(requestModel ? { requestModel } : {}),
+            ...(memberSource ? { memberSource } : {}),
+          });
           // Optional root-history failure must not hide readable child content
           // or permanently lose file statistics. Retry on the normal interval.
           if (retryAttribution) afterSeq = -1;
         }
       } catch (error) {
         if (!disposed)
-          onChange(childSessionId, { turn: undefined, messages, truncated, error: String(error),
-            ...(requestModel ? { requestModel } : {}), ...(memberSource ? { memberSource } : {}) });
+          onChange(childSessionId, {
+            turn: undefined,
+            messages,
+            truncated,
+            error: String(error),
+            ...(requestModel ? { requestModel } : {}),
+            ...(memberSource ? { memberSource } : {}),
+          });
       } finally {
         reading = false;
         if (!disposed)
@@ -286,15 +303,67 @@ interface SubagentCatalogSnapshot {
 
 const SubagentCatalogContext = createContext<SubagentCatalogSnapshot | undefined>(undefined);
 
+/** Shares the existing completed catalog reads; this entry never starts another observer. */
+export function RunningSubagents({ sessionId }: { sessionId: string }) {
+  const intl = useIntl();
+  const cache = useContext(SubagentCatalogContext);
+  if (!cache?.enabled || cache.parentSessionId !== sessionId || cache.error) return null;
+  const running = (cache.children ?? []).filter((entry) => {
+    const snapshot = cache.turns[entry.id];
+    return (
+      (entry.mode === 'one-shot' || entry.mode === 'continuable') &&
+      !snapshot?.error &&
+      snapshot?.turn?.status === 'running'
+    );
+  });
+  const first = running[0];
+  if (!first) return null;
+  const nameOf = (entry: SubagentCatalogEntry) =>
+    formatSubagentLabel(
+      intl,
+      cache.turns[entry.id]?.memberSource?.memberName || entry.label?.trim() || entry.id
+    );
+  const name = nameOf(first);
+  const label = intl.formatMessage(
+    running.length > 1 ? subagentsMessages.workingMany : subagentsMessages.workingOne,
+    { name }
+  );
+  return (
+    <button
+      type="button"
+      className="codepro-running-subagents flex min-w-0 max-w-full items-center gap-2 rounded-md px-1 text-sm text-text-primary hover:bg-background-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
+      title={running.map(nameOf).join('\n')}
+      onClick={() =>
+        openSubagentConversation({
+          parentSessionId: sessionId,
+          childSessionId: first.id,
+          title: name,
+          revealLatest: true,
+        })
+      }
+    >
+      <span className="inline-grid size-6 shrink-0 place-items-center">
+        <SubagentAvatar sessionId={first.id} />
+      </span>
+      <span className="min-w-0 truncate">{label}</span>
+    </button>
+  );
+}
+
 /** Reuse the sidebar's readonly observations; opening a menu performs no reads. */
 export function useObservedSubagentModels(sessionId: string | null) {
   const cache = useContext(SubagentCatalogContext);
   return useMemo(() => {
     if (!sessionId || !cache?.enabled || cache.parentSessionId !== sessionId) return;
-    return (cache.children ?? []).filter(entry => ['one-shot', 'continuable'].includes(entry.mode)).map(entry => ({
-      id: entry.id, label: entry.label ?? entry.id, requestModel: cache.turns[entry.id]?.requestModel,
-      memberSource: cache.turns[entry.id]?.memberSource, stale: Boolean(cache.error || cache.turns[entry.id]?.error),
-    }));
+    return (cache.children ?? [])
+      .filter((entry) => ['one-shot', 'continuable'].includes(entry.mode))
+      .map((entry) => ({
+        id: entry.id,
+        label: entry.label ?? entry.id,
+        requestModel: cache.turns[entry.id]?.requestModel,
+        memberSource: cache.turns[entry.id]?.memberSource,
+        stale: Boolean(cache.error || cache.turns[entry.id]?.error),
+      }));
   }, [cache, sessionId]);
 }
 
@@ -561,7 +630,11 @@ export function WorkspaceSubagents({
   loadOnDemand?: boolean;
 }) {
   const snapshot = useContext(SubagentCatalogContext);
-  if (!snapshot || snapshot.parentSessionId !== parentSessionId || (loadOnDemand && !snapshot.enabled))
+  if (
+    !snapshot ||
+    snapshot.parentSessionId !== parentSessionId ||
+    (loadOnDemand && !snapshot.enabled)
+  )
     return (
       <SubagentCatalogProvider key={parentSessionId} parentSessionId={parentSessionId}>
         <WorkspaceSubagents parentSessionId={parentSessionId} />

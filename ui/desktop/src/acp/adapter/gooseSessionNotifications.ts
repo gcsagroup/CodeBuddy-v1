@@ -415,6 +415,19 @@ function upsertTurnTerminal(
     });
   }
 
+  // Replay supplies terminals after the text history. A continued request may
+  // already reference this exact receipt; keep the old stop before that input,
+  // including when replay refreshes an existing receipt rather than adding it.
+  const continuationIndex = state.messages.findIndex(
+    (item) => item.role === 'user' &&
+      item.metadata.presentation?.afterMessageId === record.terminal_message_id
+  );
+  const terminalIndex = state.messages.findIndex((item) => item.id === record.terminal_message_id);
+  if (continuationIndex >= 0 && terminalIndex > continuationIndex) {
+    const [terminal] = state.messages.splice(terminalIndex, 1);
+    state.messages.splice(continuationIndex, 0, terminal);
+  }
+
   return messagesChange(state);
 }
 

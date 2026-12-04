@@ -239,3 +239,38 @@
   background-color: var(--color-background-secondary);
   color: var(--color-text-primary);
 }
+
+/* Both activity entries share the same line; child progress never adds a row. */
+.codepro-chat-activity-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  column-gap: 0.75rem;
+}
+
+.codepro-chat-activity-bar:empty {
+  display: none;
+}
+
+.codepro-chat-activity-bar > :only-child {
+  grid-column: 1 / -1;
+}
+
+.codepro-running-subagents {
+  justify-self: end;
+  min-height: 2.25rem;
+  line-height: 1.5rem;
+  transition: background-color 140ms ease-out, opacity 160ms ease-out;
+}
+
+@starting-style {
+  .codepro-running-subagents {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codepro-running-subagents {
+    transition: none;
+  }
+}

@@ -1194,6 +1194,32 @@ it('opens only this parent child in the existing panel and reuses its tab', asyn
   expect(screen.queryByText('child-conversation:child-1')).not.toBeInTheDocument();
   expect(invoke.mock.calls.length).toBe(before);
 });
+it('leaves an already visible child untouched and only expands a closed panel', async () => {
+  const id = globalThis.crypto.randomUUID();
+  const expand = vi.fn();
+  const tree = (expanded: boolean) => <WorkspacePanelContent scope={{ sessionId: id, root: 'D:/fixture' }}
+    expanded={expanded} width={560} onExpandedChange={expand} />;
+  const view = render(tree(true), { wrapper: IntlTestWrapper });
+  const open = () => fireEvent(window, new CustomEvent('codebuddy:open-subagent-conversation', {
+    detail: { parentSessionId: id, childSessionId: 'working-child', title: 'Reviewer', revealLatest: true },
+  }));
+  open();
+  expect(screen.getByText('child-conversation:working-child')).toBeVisible();
+  expect(expand).not.toHaveBeenCalled();
+  const save = vi.spyOn(Storage.prototype, 'setItem');
+  try {
+    const before = screen.getByText('child-conversation:working-child');
+    open();
+    expect(screen.getByText('child-conversation:working-child')).toBe(before);
+    expect(save).not.toHaveBeenCalled();
+    expect(expand).not.toHaveBeenCalled();
+    view.rerender(tree(false));
+    open();
+    expect(expand).toHaveBeenCalledExactlyOnceWith(true);
+    view.rerender(tree(true));
+    expect(screen.getAllByRole('tab', { name: 'Reviewer' })).toHaveLength(1);
+  } finally { save.mockRestore(); }
+});
 it('removes Git and review launchers while keeping files and conversation changes', () => {
   panel();
   expect(screen.queryByRole('tab', { name: 'Git and review' })).toBeNull();

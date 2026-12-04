@@ -10,6 +10,7 @@ export interface SubagentConversationTarget {
   childSessionId: string;
   title: string;
   ancestorSessionIds?: string[];
+  revealLatest?: boolean;
 }
 
 export function openSubagentConversation(target: SubagentConversationTarget): void {

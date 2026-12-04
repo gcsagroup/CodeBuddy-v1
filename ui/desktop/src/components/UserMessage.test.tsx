@@ -56,6 +56,27 @@ describe('UserMessage', () => {
     } finally { height.mockRestore(); visible.mockRestore(); }
   });
 
+  it('keeps the collapse control available while the viewport is still transitioning', async () => {
+    const user = userEvent.setup();
+    const resized: Array<() => void> = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resized.push(callback); } observe() {} disconnect() {} });
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(600);
+    const visible = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('codepro-disclosure-preview') ? 600 : 192;
+    });
+    try {
+      const view = render(<UserMessage message={{ ...message, content: [{ type: 'text', text: 'A long handoff.\n'.repeat(30) }] }} />, { wrapper: IntlTestWrapper });
+      for (let index = 0; index < 3; index += 1) {
+        await user.click(screen.getByRole('button', { name: 'Show full message' }));
+        expect(view.container.querySelector('[inert]')).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Collapse message' }));
+        act(() => resized.forEach(callback => callback()));
+        expect(screen.getByRole('button', { name: 'Show full message' })).toHaveAttribute('aria-expanded', 'false');
+        expect(view.container.querySelector('[inert]')).not.toBeNull();
+      }
+    } finally { height.mockRestore(); visible.mockRestore(); }
+  });
+
   it('bounds sent text and hover preview while preserving the complete resend', async () => {
     const user = userEvent.setup();
     const text = '{"nested":"中文🙂"}\n'.repeat(24000);

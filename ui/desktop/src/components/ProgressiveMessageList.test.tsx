@@ -10,6 +10,7 @@ import { CodeProPlanDock } from './codepro/CodeProPlanDock';
 import { applyGooseSessionNotification } from '../acp/adapter/gooseSessionNotifications';
 import type { AdapterState } from '../acp/adapter/shared';
 import { createAcpSessionNotificationAdapter } from '../acp/sessionNotificationAdapter';
+import { createSubagentConversationProjection } from '../acp/subagentConversation';
 import {
   cancelAcpPermissionRequestsForSession,
   requestAcpPermission,
@@ -19,6 +20,58 @@ import {
 beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.clear();
+});
+
+it('shows child actions once after native turn completion and preserves earlier completed actions during reuse', async () => {
+  const child = createSubagentConversationProjection('native-child');
+  child.append([
+    { seq: 0, type: 'turn/start', data: { turn: 1 } },
+    { seq: 1, type: 'user/message', data: { id: 'first-task', content: [{ type: 'text', text: 'Review imports' }] } },
+    { seq: 2, type: 'assistant/message', data: { message: { id: 'progress', content: [{ type: 'text', text: 'Checking files' }] } } },
+    { seq: 3, type: 'assistant/message', data: { message: { id: 'answer', content: [{ type: 'text', text: 'Checked the imports' }] } } },
+  ]);
+  const show = () => <ScrollFollowingContext.Provider value={false}><ProgressiveMessageList messages={child.messages} chat={{ sessionId: 'native-child' }}
+    sessionType="code_pro" readOnly isUserMessage={(message) => message.role === 'user'}
+    isStreamingMessage={child.status === 'running'} /></ScrollFollowingContext.Provider>;
+  const actions = () => document.querySelectorAll('.codepro-message-actions');
+  const view = render(show(), { wrapper: IntlTestWrapper });
+  await screen.findByText('Checked the imports');
+  expect(actions()).toHaveLength(0);
+  child.append([{ seq: 4, type: 'turn/end', data: { reason: { kind: 'completed' } } }]);
+  view.rerender(show());
+  await waitFor(() => expect(actions()).toHaveLength(1));
+  child.append([{ seq: 5, type: 'turn/start', data: { turn: 2 } }]);
+  view.rerender(show());
+  expect(actions()).toHaveLength(1);
+  child.stream({ type: 'start', attemptId: 'reuse-request', turn: 2, step: 1 });
+  view.rerender(show());
+  expect(actions()).toHaveLength(1);
+  child.stream({ type: 'chunk', attemptId: 'reuse-request', chunk: { type: 'text-delta', text: 'Rechecking live' } });
+  view.rerender(show());
+  await waitFor(() => expect(document.body.textContent).toContain('Rechecking live'));
+  expect(actions()).toHaveLength(1);
+  child.stream({ type: 'end', attemptId: 'reuse-request' });
+  child.append([
+    { seq: 6, type: 'assistant/message', data: { message: { id: 'rechecking', content: [{ type: 'text', text: 'Checking exports too' }] } } },
+  ]);
+  expect(child.messages.map(message => message.id)).toContain('rechecking');
+  view.rerender(show());
+  await waitFor(() => expect(document.body.textContent).toContain('Checking exports too'));
+  expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(2);
+  expect(actions()).toHaveLength(1);
+  child.append([{ seq: 7, type: 'turn/end', data: { reason: { kind: 'interrupted' } } }]);
+  view.rerender(show());
+  await waitFor(() => expect(actions()).toHaveLength(2));
+  child.append([
+    { seq: 8, type: 'turn/start', data: { turn: 3 } },
+    { seq: 9, type: 'tool/call', data: { callId: 'status-read', name: 'list_agents', arguments: {} } },
+    { seq: 10, type: 'tool/result', data: { message: { toolCallId: 'status-read', content: [{ type: 'text', text: '[]' }] } } },
+    { seq: 11, type: 'assistant/message', data: { message: { id: 'after-discovery', content: [{ type: 'text', text: 'Reviewing after internal discovery' }] } } },
+  ]);
+  view.rerender(show());
+  await waitFor(() => expect(document.body.textContent).toContain('Reviewing after internal discovery'));
+  expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(3);
+  expect(actions()).toHaveLength(2);
 });
 function compactGroups() {
   return screen
@@ -216,6 +269,42 @@ it('keeps repeated continuations in the original reply with one action footer af
   await waitFor(() => expect(screen.getAllByRole('button', { name: /Retry/i })).toHaveLength(1));
   expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(1);
   for (const index of [2, 4, 6]) expect(screen.getByText(`message ${index}`)).toBeVisible();
+});
+
+it('restores a delayed historical stop before the resumed answer instead of after completion', async () => {
+  const adapter = createAcpSessionNotificationAdapter();
+  const text = (id: string, role: 'user' | 'assistant', content: string, continuation = false) =>
+    adapter.apply({ sessionId: 'cold-restore', update: {
+      sessionUpdate: role === 'user' ? 'user_message_chunk' : 'agent_message_chunk',
+      messageId: id, content: { type: 'text', text: content },
+      _meta: { goose: { messageId: id, ...(continuation
+        ? { presentation: { afterMessageId: 'old-stop', continuation: true } } : {}) } },
+    } });
+  text('original', 'user', 'Build the CSV importer');
+  text('partial', 'assistant', 'The first files have been written');
+  text('resume', 'user', 'Internal resume instruction', true);
+  text('final', 'assistant', 'All 51 tests passed');
+  const terminal = {
+    schema_version: 1, session_id: 'cold-restore', run_id: 'same-run',
+    terminal_message_id: 'old-stop', source_user_message_id: 'original',
+    status: 'interrupted', user_requested_stop: true, checkpoint_id: null,
+    retry_strategy: 'not_available', visible_text_available: true,
+    tool_action_count: 1, copy_artifact_ref: null, finished_at: '2026-12-03T00:00:00Z',
+  };
+  adapter.applyGoose({ sessionId: 'cold-restore', update: { sessionUpdate: 'status_message',
+    status: { type: 'progress', message: 'Stopped', data: terminal } } }, true);
+  adapter.applyGoose({ sessionId: 'cold-restore', update: { sessionUpdate: 'status_message',
+    status: { type: 'progress', message: 'Completed', data: { ...terminal,
+      terminal_message_id: 'completed', source_user_message_id: 'resume', status: 'completed',
+      user_requested_stop: false, finished_at: '2026-12-03T00:01:00Z' } } } }, true);
+  render(<ProgressiveMessageList messages={adapter.getMessages()} chat={{ sessionId: 'cold-restore' }}
+    sessionType="code_pro" isUserMessage={(m) => m.role === 'user'} />, { wrapper: IntlTestWrapper });
+  const final = await screen.findByText('All 51 tests passed');
+  const stopped = screen.getByRole('status');
+  expect(stopped).toHaveTextContent('Stopped');
+  expect(stopped.compareDocumentPosition(final) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.queryByText('Internal resume instruction')).not.toBeInTheDocument();
+  expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(1);
 });
 
 it('keeps an explicit follow-up separate from the preceding continued reply', async () => {

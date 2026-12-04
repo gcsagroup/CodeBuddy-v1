@@ -8,6 +8,7 @@ import {
   useConversationChangeMessages,
   usePreloadedSubagentConversation,
   useObservedSubagentModels,
+  RunningSubagents,
 } from './WorkspaceSubagents';
 import { readSubagentConversation } from '../acp/subagentConversation';
 import { AppEvents } from '../constants/events';
@@ -46,6 +47,51 @@ beforeEach(() => {
   });
 });
 afterEach(() => vi.useRealTimers());
+
+it('shows exact running members in the composer entry from shared observations and hides stale or foreign results', async () => {
+  vi.mocked(readSubagentCatalog).mockResolvedValue({ ...root, children: [root.children[0],
+    { ...root.children[0], id: 'engineer', label: 'Implementation' }, root.children[1]] });
+  vi.mocked(readSubagentConversation).mockImplementation(async (_parent, child) => ({
+    sessionId: parent, childSessionId: child, hasMore: false, throughSeq: 1,
+    memberSource: { profileId: 'role', profileRevision: 1, profileName: 'Saved role',
+      memberName: child === 'review' ? 'Reviewer' : 'Engineer', modelSource: 'caller' },
+    events: [{ seq: 1, type: 'turn/start', data: { turn: 1 } }],
+  }));
+  const open = vi.fn();
+  window.addEventListener('codebuddy:open-subagent-conversation', open);
+  try {
+    const tree = (id: string) => <SubagentCatalogProvider parentSessionId={parent} active>
+      <RunningSubagents sessionId={id} />
+    </SubagentCatalogProvider>;
+    const view = render(tree(parent), { wrapper: IntlTestWrapper });
+    expect(screen.queryByRole('button')).toBeNull();
+    await settle(); await settle();
+    const entry = screen.getByRole('button', { name: 'Reviewer and others are working' });
+    expect(entry).toHaveAttribute('type', 'button');
+    expect(entry).toHaveAttribute('title', 'Reviewer\nEngineer');
+    expect(entry.querySelector('[data-subagent-avatar]')).toHaveAttribute('data-subagent-avatar', 'review');
+    expect(entry.querySelector('.animate-spin')).toBeNull();
+    expect(readSubagentConversation).toHaveBeenCalledTimes(2);
+    fireEvent.click(entry);
+    expect(open.mock.calls[0][0].detail).toEqual({ parentSessionId: parent,
+      childSessionId: 'review', title: 'Reviewer', revealLatest: true });
+    expect(readSubagentConversation).toHaveBeenCalledTimes(2);
+    vi.mocked(readSubagentConversation).mockImplementation(async (_parent, child) => {
+      if (child === 'review') throw Error('Unavailable');
+      return { sessionId: parent, childSessionId: child, hasMore: false, throughSeq: 1, events: [],
+        memberSource: { profileId: 'role', profileRevision: 1, profileName: 'Saved role',
+          memberName: 'Engineer', modelSource: 'caller' } };
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+    expect(screen.getByRole('button', { name: 'Engineer is working' })).toBeVisible();
+    const engineer = screen.getByRole('button', { name: 'Engineer is working' });
+    expect(engineer.querySelector('[data-subagent-avatar]')).toHaveAttribute('data-subagent-avatar', 'engineer');
+    fireEvent.click(engineer);
+    expect(open.mock.calls[open.mock.calls.length - 1][0].detail.childSessionId).toBe('engineer');
+    view.rerender(tree('foreign'));
+    expect(screen.queryByRole('button')).toBeNull();
+  } finally { window.removeEventListener('codebuddy:open-subagent-conversation', open); }
+});
 
 it('shares request model observations with menu consumers without extra reads and clears them on conversation change', async () => {
   vi.mocked(readSubagentCatalog).mockResolvedValue({ ...root, children: [root.children[0]] });

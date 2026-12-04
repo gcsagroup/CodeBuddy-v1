@@ -234,6 +234,8 @@ export type MessageMetadata = {
   resumedRequestId?: string;
   inference?: InferenceMetadata | null;
   steer?: boolean;
+  // Read-only native transcript projection; never an execution or persistence fact.
+  nativeTurn?: { start: boolean; ended: boolean };
   usage?: MessageUsage | null;
   // Replay-only presentation fact: the receipt has no matching source message.
   usageUnattributed?: true;
@@ -536,6 +538,7 @@ export function hasCompletedToolCalls(message: Message): boolean {
  * arrive as ordinary user messages and start a new display/change ledger turn.
  */
 export function isConversationTurnStart(message: Message): boolean {
+  if (message.metadata.nativeTurn) return message.metadata.nativeTurn.start;
   return (
     message.role === 'user' &&
     message.metadata.userVisible &&

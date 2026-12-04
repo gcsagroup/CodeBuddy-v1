@@ -240,6 +240,85 @@ async function settle() {
   await page.waitForTimeout(400);
 }
 
+test('long user message stays under the pointer on every expand and collapse frame', async () => {
+  const errors: string[] = [];
+  const onError = (error: Error) => errors.push(error.message);
+  page.on('pageerror', onError);
+  await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/message-preview.html`);
+  const bubble = page.getByTestId('long-user-message');
+  const button = bubble.locator('button[aria-expanded]');
+  await button.waitFor();
+  await settle();
+  for (let repeat = 0; repeat < 4; repeat++) {
+    const before = (await button.boundingBox())!;
+    await bubble.evaluate(element => {
+      const viewport = element.closest('[data-radix-scroll-area-viewport]')!;
+      const button = element.querySelector('button[aria-expanded]')!;
+      const samples: Array<{ top: number; height: number; scrollTop: number; viewportTop: number; viewportBottom: number }> = [];
+      Object.assign(window, { messagePreviewSamples: samples });
+      const sample = () => {
+        const bounds = viewport.getBoundingClientRect();
+        samples.push({ top: button.getBoundingClientRect().top,
+          height: element.getBoundingClientRect().height, scrollTop: viewport.scrollTop,
+          viewportTop: bounds.top, viewportBottom: bounds.bottom });
+      };
+      // Observe after the component's ResizeObserver has compensated layout,
+      // before paint. A RAF read can itself force layout before that delivery.
+      const observer = new ResizeObserver(sample);
+      observer.observe(element);
+      sample();
+      setTimeout(() => { sample(); observer.disconnect(); }, 450);
+    });
+    await page.mouse.click(before.x + before.width / 2, before.y + before.height / 2);
+    await page.waitForTimeout(500);
+    const samples = await page.evaluate(() => (window as unknown as {
+      messagePreviewSamples: Array<{ top: number; height: number; scrollTop: number; viewportTop: number; viewportBottom: number }>
+    }).messagePreviewSamples);
+    const drift = Math.max(...samples.map(frame => Math.abs(frame.top - before.y)));
+    await writeFile(test.info().outputPath(`message-preview-frames-${repeat}.json`), JSON.stringify({ repeat, before, drift, samples }, null, 2));
+    expect(drift, JSON.stringify({ repeat, before, samples })).toBeLessThanOrEqual(2);
+    expect(new Set(samples.map(frame => Math.round(frame.height))).size).toBeGreaterThan(3);
+  }
+  page.off('pageerror', onError);
+  expect(errors).toEqual([]);
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`long user message preserves keyboard focus and rapid reversal (${reducedMotion})`, async () => {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/message-preview.html`);
+    const bubble = page.getByTestId('long-user-message');
+    const button = bubble.locator('button[aria-expanded]');
+    await button.waitFor();
+    await settle();
+    await button.focus();
+    const before = (await button.boundingBox())!;
+    await button.press('Enter');
+    await settle();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(button).toBeFocused();
+    expect(Math.abs((await button.boundingBox())!.y - before.y)).toBeLessThanOrEqual(2);
+    await button.press('Space');
+    await page.waitForTimeout(50);
+    await button.press('Enter');
+    await settle();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(button).toBeFocused();
+    expect(Math.abs((await button.boundingBox())!.y - before.y)).toBeLessThanOrEqual(2);
+    await button.press('Space');
+    await settle();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toBeFocused();
+    if (reducedMotion === 'reduce') {
+      const duration = await bubble.locator('.codepro-disclosure-preview').evaluate(
+        element => Number.parseFloat(getComputedStyle(element).transitionDuration)
+      );
+      expect(duration).toBeLessThanOrEqual(0.001);
+    }
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  });
+}
+
 async function openFixture() {
   await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html`);
   await page.getByText('Earlier conversation', { exact: true }).waitFor();

@@ -20,6 +20,7 @@ import ChatInput from './ChatInput';
 import { useRouteDraftDelivery } from '../hooks/useRouteDraftDelivery';
 import { SessionPermissionSummary } from './SessionPermissionSummary';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
+import { RunningSubagents } from '../workspace-panel/WorkspaceSubagents';
 import { currentWorkStage } from './codepro/currentWorkStage';
 import { ScrollArea, ScrollAreaHandle } from './ui/scroll-area';
 import { useFileDrop } from '../hooks/useFileDrop';
@@ -32,7 +33,6 @@ import { cn } from '../utils';
 import { useChatSession } from '../hooks/useChatSession';
 import { acpDeleteSession, acpUpdateWorkingDir } from '../acp/sessions';
 import { useNavigation } from '../hooks/useNavigation';
-import { RecipeHeader } from './RecipeHeader';
 import { RecipeWarningModal } from './ui/RecipeWarningModal';
 import { scanRecipe } from '../recipe';
 import type { Recipe } from '../recipe';
@@ -382,19 +382,6 @@ export default function BaseChat({
   );
 
   const recipe = session?.recipe as Recipe | null | undefined;
-  const [recipeHeaderElement, setRecipeHeaderElement] = useState<HTMLDivElement | null>(null);
-  const [recipeHeaderHeight, setRecipeHeaderHeight] = useState(0);
-  useLayoutEffect(() => {
-    if (!recipeHeaderElement) {
-      setRecipeHeaderHeight(0);
-      return;
-    }
-    const measure = () => setRecipeHeaderHeight(recipeHeaderElement.getBoundingClientRect().height);
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(recipeHeaderElement);
-    return () => observer.disconnect();
-  }, [recipeHeaderElement]);
 
   const handleUserSubmissionAccepted = useCallback(() => scrollRef.current?.scrollToBottom(), []);
 
@@ -794,9 +781,6 @@ export default function BaseChat({
             onDragOver={handleDragOver}
             data-drop-zone="true"
             data-conversation-scroll=""
-            style={
-              { '--conversation-sticky-header-height': `${recipeHeaderHeight}px` } as React.CSSProperties
-            }
             data-more-below={!atLatest}
             paddingX={6}
             paddingY={0}
@@ -812,15 +796,6 @@ export default function BaseChat({
                   </div>
                 </article>
               )}
-            {recipe?.title && (
-              <div
-                ref={setRecipeHeaderElement}
-                className="sticky top-0 z-10 bg-background-primary px-0 -mx-6 mb-6 pt-6"
-              >
-                <RecipeHeader title={recipe.title} />
-              </div>
-            )}
-
             {recipe && !readonlyHistory && (
               <div className={hasStartedUsingRecipe ? 'mb-6' : ''}>
                 <RecipeActivities
@@ -956,13 +931,14 @@ export default function BaseChat({
             </div>
           )}
 
-          {conversationLayout
-            ? !acpRecovering &&
+          {conversationLayout ? (
+            <div data-chat-activity-bar className="codepro-chat-activity-bar mx-4">
+              {!acpRecovering &&
               !showHistoryLoading &&
               !cancelling &&
               !(promptActivity && !loadingHistory && !readonlyHistory && workStatus.advice) &&
               chatState !== ChatState.Idle && (
-                <div className={cn('mx-4', workStatus.source === 'question' &&
+                <div className={cn('min-w-0', workStatus.source === 'question' &&
                   elicitationPresentation.requests.some(
                     (request) => request.data.actionType === 'elicitation' && !request.data.continued
                   ) && 'sr-only')}>
@@ -986,8 +962,13 @@ export default function BaseChat({
                       </p>
                     )}
                 </div>
-              )
-            : location.pathname.startsWith('/codepro') && (
+              )}
+              {!readonlyHistory && !loadingHistory && !showHistoryLoading &&
+                !workspaceReconfirmation && !acpRecovering && !cancelling && (
+                  <RunningSubagents sessionId={sessionId} />
+                )}
+            </div>
+          ) : location.pathname.startsWith('/codepro') && (
                 <CodeProStepSummary sessionId={sessionId} />
               )}
 

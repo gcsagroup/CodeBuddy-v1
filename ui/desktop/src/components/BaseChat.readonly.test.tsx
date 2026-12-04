@@ -27,6 +27,7 @@ const fixture = vi.hoisted(() => ({
   history: undefined as Message[] | undefined,
   pending: undefined as ((sessionId: string, message: Message | undefined) => void) | undefined,
   autoRender: true,
+  runningChild: false,
   historyRendered: undefined as (() => void) | undefined,
   workspace: undefined as { sessionId: string; workingDir: string } | undefined,
   reconfirm: vi.fn(),
@@ -88,11 +89,36 @@ vi.mock('./ChatInput', () => ({
     onDraftDelivered?: (id: string) => void;
   }) => {
     fixture.pending = onPendingMessageChange;
-    return <><textarea ref={inputRef} aria-label="Compose message" disabled={queueProcessingBlocked} data-model-open={externalModelOpenRequest ?? 0} data-initial-value={initialValue} data-draft-text={draftDelivery?.text} />{draftDelivery && <button onClick={() => onDraftDelivered?.(draftDelivery.id)}>Confirm draft receipt</button>}</>;
+    return (
+      <>
+        <textarea
+          ref={inputRef}
+          aria-label="Compose message"
+          disabled={queueProcessingBlocked}
+          data-model-open={externalModelOpenRequest ?? 0}
+          data-initial-value={initialValue}
+          data-draft-text={draftDelivery?.text}
+        />
+        {draftDelivery && (
+          <button onClick={() => onDraftDelivered?.(draftDelivery.id)}>
+            Confirm draft receipt
+          </button>
+        )}
+      </>
+    );
   },
 }));
 vi.mock('../hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('./codepro/CodeProPlanDock', () => ({ CodeProPlanDock: () => null }));
+vi.mock('../workspace-panel/WorkspaceSubagents', async (original) => ({
+  ...(await original<typeof import('../workspace-panel/WorkspaceSubagents')>()),
+  RunningSubagents: () =>
+    fixture.runningChild ? (
+      <button type="button" data-testid="fixture-running-child">
+        Reviewer is working
+      </button>
+    ) : null,
+}));
 vi.mock('./ProgressiveMessageList', () => ({
   default: function MockMessageList({
     onMessageUpdate,
@@ -127,11 +153,22 @@ vi.mock('./ProgressiveMessageList', () => ({
 }));
 
 beforeEach(() => {
-  Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, writable: true, value: vi.fn() });
+  Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(),
+  });
   fixture.title = 'Saved history';
   fixture.recipe = undefined;
   fixture.global = false;
-  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  );
   fixture.activeToolCallIds = [];
   fixture.readonly = true;
   fixture.loading = false;
@@ -145,6 +182,7 @@ beforeEach(() => {
   fixture.history = undefined;
   fixture.pending = undefined;
   fixture.autoRender = true;
+  fixture.runningChild = false;
   fixture.historyRendered = undefined;
   fixture.workspace = undefined;
   fixture.reconfirm.mockReset();
@@ -153,7 +191,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.useRealTimers(); vi.unstubAllGlobals();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   if (originalScrollTo) Object.defineProperty(HTMLElement.prototype, 'scrollTo', originalScrollTo);
   else Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo');
 });
@@ -164,17 +203,35 @@ it('keeps a long conversation heading intact instead of cutting it at 28 charact
   expect(screen.getByRole('heading', { name: fixture.title })).toHaveTextContent(fixture.title);
 });
 
+it('places the main activity and child entry in one shared row outside the composer', async () => {
+  fixture.readonly = false;
+  fixture.busy = true;
+  fixture.runningChild = true;
+  show();
+  await waitFor(() => expect(screen.queryByTestId('conversation-loading')).toBeNull());
+  const activity = screen.getByTestId('loading-indicator');
+  const entry = screen.getByTestId('fixture-running-child');
+  const row = entry.closest('[data-chat-activity-bar]');
+  expect(row).not.toBeNull();
+  expect(activity.closest('[data-chat-activity-bar]')).toBe(row);
+  expect(row).not.toContainElement(screen.getByRole('textbox', { name: 'Compose message' }));
+});
+
 it('introduces the empty main conversation without submitting a message', () => {
   fixture.global = true;
   fixture.readonly = false;
   fixture.history = [];
   show({ startAgent: false });
   expect(screen.getByRole('article')).toHaveTextContent('CodeBuddy');
-  expect(screen.getByRole('heading', { name: 'Hi, I’m CodeBuddy, your project assistant.' })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { name: 'Hi, I’m CodeBuddy, your project assistant.' })
+  ).toBeVisible();
   expect(screen.queryByRole('button', { name: /Project progress/i })).not.toBeInTheDocument();
   expect(screen.getByText(/adjust permissions for a single chat/)).toBeVisible();
   expect(screen.getByText(/Can you check my project’s progress/)).toBeVisible();
-  expect(screen.queryByRole('heading', { name: "I'm CodeBuddy. Let's work together." })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: "I'm CodeBuddy. Let's work together." })
+  ).not.toBeInTheDocument();
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
@@ -182,10 +239,12 @@ it.each([
   { global: false, loading: false, history: [] },
   { global: true, loading: true, history: [] },
   { global: true, loading: false, history: undefined },
-])('hides the main introduction for other chats, replay and existing history %#', overrides => {
+])('hides the main introduction for other chats, replay and existing history %#', (overrides) => {
   Object.assign(fixture, overrides, { readonly: false });
   show({ startAgent: false });
-  expect(screen.queryByRole('heading', { name: 'Hi, I’m CodeBuddy, your project assistant.' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'Hi, I’m CodeBuddy, your project assistant.' })
+  ).not.toBeInTheDocument();
 });
 
 it('moves the actual footer from A through model output to B and resets its action clock', () => {
@@ -236,22 +295,39 @@ it('moves the actual footer from A through model output to B and resets its acti
 it('run advice waits for cancellation before opening model selection and never resubmits', () => {
   fixture.readonly = false;
   fixture.state = 'thinking';
-  fixture.activity = { promptAttemptId: 'a', sourceUserMessageId: 'u', startedAt: Date.now(),
-    execution: { phase: 'model', childCount: 0, consecutiveToolFailures: 3 } };
-  const tree = (id = 'imported') => <MemoryRouter><BaseChat sessionId={id} isActiveSession suppressEmptyState setChat={vi.fn()} /></MemoryRouter>;
+  fixture.activity = {
+    promptAttemptId: 'a',
+    sourceUserMessageId: 'u',
+    startedAt: Date.now(),
+    execution: { phase: 'model', childCount: 0, consecutiveToolFailures: 3 },
+  };
+  const tree = (id = 'imported') => (
+    <MemoryRouter>
+      <BaseChat sessionId={id} isActiveSession suppressEmptyState setChat={vi.fn()} />
+    </MemoryRouter>
+  );
   const view = render(tree(), { wrapper: IntlTestWrapper });
   expect(screen.queryByTestId('loading-indicator')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Stop and choose a model' }));
   expect(fixture.stop).toHaveBeenCalledTimes(1);
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-model-open', '0');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-model-open',
+    '0'
+  );
   fixture.cancelling = true;
   view.rerender(tree());
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-model-open', '0');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-model-open',
+    '0'
+  );
   fixture.cancelling = false;
   fixture.state = 'idle';
   fixture.activity = undefined;
   view.rerender(tree());
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-model-open', '1');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-model-open',
+    '1'
+  );
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
@@ -268,51 +344,125 @@ it('settling a turn does not steal focus from the model picker', () => {
     search.focus();
     act(() => vi.advanceTimersByTime(150));
     expect(search).toHaveFocus();
-  } finally { picker.remove(); }
+  } finally {
+    picker.remove();
+  }
 });
 
 it('a pending advice action cannot open the model picker in another chat', () => {
   fixture.readonly = false;
   fixture.state = 'thinking';
-  fixture.activity = { promptAttemptId: 'a', sourceUserMessageId: 'u', startedAt: Date.now(),
-    execution: { phase: 'model', childCount: 0, responseRetries: 3 } };
-  const tree = (id: string) => <MemoryRouter><BaseChat sessionId={id} isActiveSession suppressEmptyState setChat={vi.fn()} /></MemoryRouter>;
+  fixture.activity = {
+    promptAttemptId: 'a',
+    sourceUserMessageId: 'u',
+    startedAt: Date.now(),
+    execution: { phase: 'model', childCount: 0, responseRetries: 3 },
+  };
+  const tree = (id: string) => (
+    <MemoryRouter>
+      <BaseChat sessionId={id} isActiveSession suppressEmptyState setChat={vi.fn()} />
+    </MemoryRouter>
+  );
   const view = render(tree('imported'), { wrapper: IntlTestWrapper });
   fireEvent.click(screen.getByRole('button', { name: 'Stop and choose a model' }));
   fixture.state = 'idle';
   fixture.activity = undefined;
   view.rerender(tree('another'));
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-model-open', '0');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-model-open',
+    '0'
+  );
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
 it('keeps a consumed draft route from seeding the stale initial message in an empty resumed conversation', async () => {
-  fixture.readonly = false; fixture.history = [];
+  fixture.readonly = false;
+  fixture.history = [];
   const initialMessage = { msg: 'incoming example', images: [] };
-  render(<MemoryRouter initialEntries={[{ pathname: '/codepro/pair', search: '?resumeSessionId=imported',
-    state: { draftOnly: true, noAutoSubmit: true, initialMessage } }]}>
-    <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} initialMessage={initialMessage} noAutoSubmit />
-  </MemoryRouter>, { wrapper: IntlTestWrapper });
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-draft-text', 'incoming example');
+  render(
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: '/codepro/pair',
+          search: '?resumeSessionId=imported',
+          state: { draftOnly: true, noAutoSubmit: true, initialMessage },
+        },
+      ]}
+    >
+      <BaseChat
+        sessionId="imported"
+        isActiveSession
+        suppressEmptyState
+        setChat={vi.fn()}
+        initialMessage={initialMessage}
+        noAutoSubmit
+      />
+    </MemoryRouter>,
+    { wrapper: IntlTestWrapper }
+  );
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-initial-value',
+    ''
+  );
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-draft-text',
+    'incoming example'
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Confirm draft receipt' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text'));
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
+  await waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute(
+      'data-draft-text'
+    )
+  );
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-initial-value',
+    ''
+  );
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
 it('does not re-seed the hidden empty chat after a consumed draft leaves its route', async () => {
-  fixture.readonly = false; fixture.history = [];
-  render(<MemoryRouter initialEntries={[{ pathname: '/codepro/pair', search: '?resumeSessionId=imported',
-    state: { draftOnly: true, noAutoSubmit: true, initialMessage: { msg: 'incoming example', images: [] } } }]}>
-    <Link to="/codepro/settings">Settings</Link>
-    <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} noAutoSubmit />
-  </MemoryRouter>, { wrapper: IntlTestWrapper });
+  fixture.readonly = false;
+  fixture.history = [];
+  render(
+    <MemoryRouter
+      initialEntries={[
+        {
+          pathname: '/codepro/pair',
+          search: '?resumeSessionId=imported',
+          state: {
+            draftOnly: true,
+            noAutoSubmit: true,
+            initialMessage: { msg: 'incoming example', images: [] },
+          },
+        },
+      ]}
+    >
+      <Link to="/codepro/settings">Settings</Link>
+      <BaseChat
+        sessionId="imported"
+        isActiveSession
+        suppressEmptyState
+        setChat={vi.fn()}
+        noAutoSubmit
+      />
+    </MemoryRouter>,
+    { wrapper: IntlTestWrapper }
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Confirm draft receipt' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text'));
+  await waitFor(() =>
+    expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute(
+      'data-draft-text'
+    )
+  );
   fireEvent.click(screen.getByRole('link', { name: 'Settings' }));
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute('data-initial-value', '');
-  expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute('data-draft-text');
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).toHaveAttribute(
+    'data-initial-value',
+    ''
+  );
+  expect(screen.getByRole('textbox', { name: 'Compose message' })).not.toHaveAttribute(
+    'data-draft-text'
+  );
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
@@ -489,7 +639,9 @@ it('keeps workspace revalidation errors and retry controls visible without enabl
   expect(await screen.findByRole('alert')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Compose message', hidden: true })).toBeDisabled();
-  expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull();
+  await waitFor(() =>
+    expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull()
+  );
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   await waitFor(() => expect(inspect).toHaveBeenCalledTimes(2));
@@ -615,11 +767,24 @@ it('opens a cached conversation at the tail without overriding subsequent manual
   const view = show();
   act(() => vi.advanceTimersToNextFrame());
   act(() => vi.advanceTimersToNextFrame());
-  const viewport = view.container.querySelector<HTMLDivElement>('[data-radix-scroll-area-viewport]')!;
-  const tree = (active: boolean) => <MemoryRouter><BaseChat sessionId="imported" isActiveSession={active} suppressEmptyState setChat={vi.fn()} /></MemoryRouter>;
+  const viewport = view.container.querySelector<HTMLDivElement>(
+    '[data-radix-scroll-area-viewport]'
+  )!;
+  const tree = (active: boolean) => (
+    <MemoryRouter>
+      <BaseChat
+        sessionId="imported"
+        isActiveSession={active}
+        suppressEmptyState
+        setChat={vi.fn()}
+      />
+    </MemoryRouter>
+  );
   view.rerender(tree(false));
   Object.defineProperty(viewport, 'scrollHeight', { configurable: true, value: 12000 });
-  viewport.scrollTo = vi.fn(() => { viewport.scrollTop = 11500; });
+  viewport.scrollTo = vi.fn(() => {
+    viewport.scrollTop = 11500;
+  });
   viewport.scrollTop = 0;
   view.rerender(tree(true));
   expect(screen.getByTestId('conversation-loading')).toBeVisible();
@@ -631,7 +796,15 @@ it('opens a cached conversation at the tail without overriding subsequent manual
   vi.mocked(viewport.scrollTo).mockClear();
   fireEvent.wheel(viewport, { deltaY: -200 });
   viewport.scrollTop = 7000;
-  fixture.history = [{ id: 'new', role: 'assistant', created: 2, content: [{ type: 'text', text: 'New output' }], metadata: { userVisible: true, agentVisible: true } }];
+  fixture.history = [
+    {
+      id: 'new',
+      role: 'assistant',
+      created: 2,
+      content: [{ type: 'text', text: 'New output' }],
+      metadata: { userVisible: true, agentVisible: true },
+    },
+  ];
   view.rerender(tree(true));
   act(() => vi.advanceTimersToNextFrame());
   expect(viewport.scrollTop).toBe(7000);
@@ -727,42 +900,24 @@ it.each(['keyboard', 'menu'] as const)(
   }
 );
 
-it('reserves the measured recipe header height for thought titles and clears it when removed', () => {
+it('keeps recipe history without an extra title banner or sticky thought inset', () => {
   fixture.recipe = { title: 'Recipe inset fixture' };
   const recipeAcceptance = window.electron.hasAcceptedRecipeBefore;
   window.electron.hasAcceptedRecipeBefore = vi.fn().mockResolvedValue(true);
-  let headerHeight = 92;
-  let notifyHeaderResize: (() => void) | undefined;
-  const getBounds = HTMLElement.prototype.getBoundingClientRect;
-  const bounds = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    return this.classList.contains('sticky')
-      ? new DOMRect(0, 0, 400, headerHeight)
-      : getBounds.call(this);
-  });
-  vi.stubGlobal('ResizeObserver', class {
-    constructor(private callback: globalThis.ResizeObserverCallback) {}
-    observe(element: globalThis.Element) {
-      if (element.classList.contains('sticky'))
-        notifyHeaderResize = () => this.callback([], this as unknown as ResizeObserver);
-    }
-    unobserve() {}
-    disconnect() {}
-  });
   try {
     const view = show();
     const scroll = view.container.querySelector<HTMLElement>('[data-conversation-scroll]')!;
-    expect(scroll.style.getPropertyValue('--conversation-sticky-header-height')).toBe('92px');
-    act(() => { headerHeight = 128; notifyHeaderResize?.(); });
-    expect(scroll.style.getPropertyValue('--conversation-sticky-header-height')).toBe('128px');
+    expect(screen.queryByText('Recipe inset fixture')).not.toBeInTheDocument();
+    expect(scroll.style.getPropertyValue('--conversation-sticky-header-height')).toBe('');
+    expect(screen.getByText('Saved answer')).toBeVisible();
     fixture.recipe = undefined;
     view.rerender(
       <MemoryRouter>
         <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} />
       </MemoryRouter>
     );
-    expect(scroll.style.getPropertyValue('--conversation-sticky-header-height')).toBe('0px');
+    expect(scroll.style.getPropertyValue('--conversation-sticky-header-height')).toBe('');
   } finally {
-    bounds.mockRestore();
     window.electron.hasAcceptedRecipeBefore = recipeAcceptance;
   }
 });

@@ -29,6 +29,8 @@ it('explains unsupported thinking in the model menu instead of presenting Off', 
   expect(await screen.findByText('This model does not support adjustable thinking.')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Recheck model capabilities' })).toBeVisible();
   expect(screen.queryByText('Off')).not.toBeInTheDocument();
+  expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+  expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
 });
 
 function deferred<T>() {

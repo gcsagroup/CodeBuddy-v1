@@ -162,19 +162,21 @@ describe('ModelsAndRuntimeSettings', () => {
     expect(screen.getByTestId('custom-provider-grid')).toHaveTextContent('unfinished-custom');
     fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Subagents' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Project exploration' }));
-    expect(screen.getByRole('combobox', { name: 'Model' })).not.toHaveTextContent(
-      'unfinished-custom'
-    );
+    await waitFor(() => expect(screen.getByLabelText('Maximum parallel subagents')).toHaveValue(3));
+    expect(screen.queryByRole('combobox', { name: 'Model' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Project exploration' })).not.toBeInTheDocument();
   });
 
-  it('replaces the local download console with agent model configuration', () => {
+  it('keeps only runtime limits in the subagent settings page', async () => {
     render(<ModelsAndRuntimeSettings setView={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Subagents' }));
-
+    await waitFor(() => expect(screen.getByLabelText('Maximum parallel subagents')).toHaveValue(3));
     expect(screen.queryByText('Model console')).not.toBeInTheDocument();
     expect(screen.queryByText('Built-in local model management')).not.toBeInTheDocument();
-    expect(screen.getByText('Subagent templates and models')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Runtime limits' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add subagent' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Project exploration' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Web research' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Configure agent models' })
     ).not.toBeInTheDocument();
@@ -185,7 +187,7 @@ describe('ModelsAndRuntimeSettings', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Subagents' }));
 
     expect(screen.queryByText('local-runtime-console')).not.toBeInTheDocument();
-    expect(screen.getByText('Subagent templates and models')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Runtime limits' })).toBeInTheDocument();
   });
 
   it.each([false, true])(
@@ -221,31 +223,22 @@ describe('ModelsAndRuntimeSettings', () => {
     }
   );
 
-  it('returns one level at a time and reenters the subagent list after returning to the menu', async () => {
+  it('returns directly to the menu and preserves unsaved limits when revisiting', async () => {
     render(<ModelsAndRuntimeSettings setView={vi.fn()} />);
     expect(acpReadConfig).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Subagents' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Add subagent' }));
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Review draft' } });
-    expect(screen.queryByRole('button', { name: 'Back to menu' })).not.toBeInTheDocument();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to List' }));
-    expect(screen.getByLabelText('Name')).toHaveValue('Review draft');
-    expect(acpUpsertConfig).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to List' }));
-    expect(screen.getByRole('button', { name: 'Add subagent' })).toBeVisible();
+    await waitFor(() => expect(screen.getByLabelText('Maximum recursion depth')).toHaveValue(1));
+    fireEvent.change(screen.getByLabelText('Maximum recursion depth'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
-    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Maximum recursion depth')).not.toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Models and connections' }));
     await screen.findByTestId('custom-provider-grid');
     fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Subagents' }));
-    expect(screen.getByRole('button', { name: 'Add subagent' })).toBeVisible();
-    expect(screen.queryByLabelText('Name')).not.toBeInTheDocument();
-    expect(acpReadConfig).toHaveBeenCalledTimes(2);
+    expect(screen.getByLabelText('Maximum recursion depth')).toHaveValue(2);
+    expect(screen.queryByRole('button', { name: 'Add subagent' })).not.toBeInTheDocument();
+    expect(acpReadConfig).toHaveBeenCalledExactlyOnceWith('subagentLimits', false);
     expect(acpUpsertConfig).not.toHaveBeenCalled();
-    confirm.mockRestore();
   });
 
   it.each(['menu', 'category'])(

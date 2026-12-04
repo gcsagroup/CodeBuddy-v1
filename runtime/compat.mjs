@@ -10,8 +10,13 @@ import { createSessionConnection } from './session-connection.mjs';
 import { MAIN_CONVERSATION, ensureMainConversation, workspaceMemoryTool } from './main-conversation.mjs';
 import { MANAGED_APPROVAL, MANAGED_CHAT, managementTools, inspectMainWorkspace, managedTurnBrief } from './main-management.mjs';
 import { nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from './session-titles.mjs';
-import { agentProfileRequest, workspaceAgent, agentAllowsTool, bindAgentInput, agentInputProfile, agentBaselineProfile, sessionAgentSelection, agentProfileChoice, createAgentSelection } from './agent-profiles.mjs';
+import { agentProfileRequest, workspaceAgent, agentAllowsTool, bindAgentInput, agentInputProfile, agentBaselineProfile, sessionAgentSelection, sessionAgentConfiguration, agentInputConfiguration, agentBaselineConfiguration, setSessionAgentMainOverride, agentProfileChoice, createAgentSelection, createAgentConfigurationSelection, validateAgentInference } from './agent-profiles.mjs';
+import { agentConfigurationProfile, agentConfigurationMembers, withAgentMainRequest, agentConfigurationPreferenceKey, roleAgentConfiguration, overrideAgentConfiguration, withAgentCatalog } from './agent-configurations.mjs';
+import { captureAgentCatalog } from './agent-catalog.mjs';
+import { agentMemberBinding, bindAgentMember, agentMemberAdoption, assertAgentMemberAdoptionReference, pruneAgentMemberAdoptions } from './agent-members.mjs';
 import { DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from './agent-presets.mjs';
+import { agentTeamRequest, assertTeamConfigurationAvailable, agentTeamConfigurationChoice } from './agent-teams.mjs';
+import { agentDraftTools, AGENT_DRAFT_TOOL_NAMES } from './agent-draft-tools.mjs';
 import { desktopControlPresentation, matchesDesktopCancel } from './desktop-control.mjs';
 import { DesktopCoordinator } from './desktop-coordinator.mjs';
 import { closeMediaStreams } from './comfyui-live.mjs';
@@ -20,6 +25,7 @@ import { MCP_RESOURCE_TOOL_NAMES } from './mcp-settings.mjs';
 import { questionForm, questionAnswer, questionNotification } from './user-questions.mjs';
 import { parseGoalRequest } from './goal-request.mjs';
 import { createHash, randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from 'node:util';
 import path from "node:path";
 import { mkdir } from "node:fs/promises";
 import { contextUpdates, unfinishedCompactions, recoveredCompactionUpdates, publicErrorUpdate } from "./context-updates.mjs";
@@ -60,7 +66,7 @@ import { prepareRecipe } from "./recipe-execution.mjs";
 import { ScheduleService } from "./schedules.mjs";
 import { workspaceIdentity } from "./workspaces.mjs";
 import { harnessPrompt } from "./prompt-content.mjs";
-import { applyModelThinking, modelThinkingPreference } from "./model-settings.mjs";
+import { applyModelThinking, modelThinkingPreference, resolveModelChoice } from "./model-settings.mjs";
 import { DEFAULT_CONTEXT_WINDOW } from './model-defaults.mjs';
 import { initialPermissionPreset, permissionPresets } from './permission-presets.mjs';
 import { mcpSessionApprovalScope, businessPresentationForClient } from './tool-session-approval.mjs';
@@ -368,6 +374,7 @@ export class Compat {
       if (this.nativeScheduling)
         await this.driver.nativeScheduleRequest('stop-session', { sessionId: record.nativeSessionId });
       await this.driver.releaseDeletedNativeSession?.(record.nativeSessionId);
+      await pruneAgentMemberAdoptions(this.store, record.id);
     });
     this.connections = new Set();
     this.desktop = new DesktopCoordinator({ notify: state => {
@@ -869,6 +876,41 @@ export class Compat {
       throw invalid("Configure the current session model first");
     return { provider: await driverProvider(provider, s.modelId), model: s.modelId };
   }
+  async adoptAgentInference(s, configuration) {
+    if (sessionAgentSelection(s).legacy) return;
+    const inference = configuration.mainRequest ?? agentConfigurationProfile(configuration)?.inference;
+    const selected = inference?.model ?? { providerId: s.providerId, modelId: s.modelId };
+    const effort = inference?.thinkingEffort;
+    const nextInference = effort == null ? undefined : { thinkingEffort: effort };
+    if (selected.providerId === s.providerId && selected.modelId === s.modelId && isDeepStrictEqual(s.agentInference, nextInference)) return;
+    const revision = this.configurationRevision, active = this.active.get(s.id);
+    const prepared = await this.sessionModel({ ...s, ...selected });
+    if (effort != null) applyModelThinking(prepared.provider, effort);
+    active?.controller.signal.throwIfAborted();
+    if (revision !== this.configurationRevision) throw extensionSnapshotChanged('Model settings changed while adopting the agent configuration');
+    await this.store.updateSession(s.id, saved => {
+      if (this.active.get(s.id) !== active || saved.cwd !== s.cwd || (saved.nativeSessionId ?? saved.id) !== (s.nativeSessionId ?? s.id))
+        throw invalid('The conversation changed while adopting its main model');
+      Object.assign(saved, selected);
+      if (nextInference === undefined) delete saved.agentInference; else saved.agentInference = nextInference;
+    }, { durable: true });
+    Object.assign(s, selected);
+    if (nextInference === undefined) delete s.agentInference; else s.agentInference = nextInference;
+    this.initialized.delete(s.id);
+  }
+  async prepareAgentConfiguration(s, configuration) {
+    if (sessionAgentSelection(s).legacy || configuration.mainRequest ||
+        configuration.kind === 'agent' && !configuration.profile?.inference) return configuration;
+    const inference = agentConfigurationProfile(configuration)?.inference;
+    const model = inference?.model ?? { providerId: s.providerId, modelId: s.modelId };
+    const revision = this.configurationRevision;
+    const prepared = await this.sessionModel({ ...s, ...model });
+    const effort = inference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ??
+      modelThinkingPreference(prepared.provider, this.provider(model.providerId).thinkingEfforts?.[model.modelId], this.store.read(['preferences']).preferences.gooseThinkingEffort);
+    applyModelThinking(prepared.provider, effort);
+    if (revision !== this.configurationRevision) throw extensionSnapshotChanged('Model settings changed while preparing the input configuration');
+    return withAgentMainRequest(configuration, { model, thinkingEffort: effort });
+  }
   info(s, state = this.store.read(['schedules', 'codeproRuns'], { runSessionId: s.id, runFields: ['sessionId', 'runId'] })) {
     // Scheduled origin is a UI contract, independent of the native execution
     // mode. Older sessions can recover it from the persisted schedule history.
@@ -951,6 +993,26 @@ export class Compat {
       mcpRequestMetadata: serverName => serverName === "commonqueries" && extensions.some(e => isBuiltinMcp(e.extension) && e.extension.name === "commonqueries") ? commonQueryMetadata(this.store) : undefined,
     };
   }
+  async agentDraftCatalog(cwd) {
+    const [managed, native, extensionSnapshot] = await Promise.all([
+      this.library?.catalog(cwd), this.driver.listTools?.(), this.settings.extensionSnapshot(),
+    ]);
+    extensionSnapshot.assertCurrent();
+    const state = this.store.read(['agentProfiles', 'providers']);
+    const summary = value => ({ name: value.name, description: typeof value.description === 'string' ? value.description.slice(0, 512) : '' });
+    return {
+      agents: [...DEFAULT_AGENT_PRESETS.map(item => item.profile), ...(state.agentProfiles ?? [])]
+        .map(profile => ({ id: profile.id, revision: profile.revision, name: profile.name })),
+      skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(summary)],
+      tools: [...new Set([...(native ?? []).map(tool => tool.name), ...AGENT_DRAFT_TOOL_NAMES, ...GIT_TOOL_NAMES, 'code_navigation', 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory'])]
+        .filter(name => name !== 'skill').map(name => summary({ name, description: native?.find(tool => tool.name === name)?.description })),
+      mcpServers: extensionSnapshot.entries.filter(item => !['developer', 'git', 'projectmemory'].includes(extensionName(item.extension)))
+        .map(item => summary({ name: extensionName(item.extension), description: item.extension.description })),
+      models: state.providers.map(provider => ({ providerId: provider.id, name: provider.displayName ?? provider.id,
+        modelIds: (provider.models ?? []).filter(model => typeof model === 'string') })),
+    };
+  }
+
   async sessionOptions(s, prepared = {}) {
     const state = this.store.read(["preferences", "prompts", "config", "providers"]);
     const instructions = Object.values(s.instructions ?? {});
@@ -999,6 +1061,10 @@ export class Compat {
     for (const tool of developmentTools({ cwd: s.cwd, dataDir: this.store.directory })) {
       if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledDevelopmentTools.push(tool);
     }
+    const enabledAgentDraftTools = [];
+    if (!s.scheduleId) for (const tool of agentDraftTools({ session: s, store: this.store,
+      catalog: () => this.agentDraftCatalog(s.cwd),
+    })) if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledAgentDraftTools.push(tool);
     const browserEnabled = await toolEnabled(s, this.settings, 'browser_control', resolvedExtensions);
     const installTools = !s.agentProfile && !s.scheduleId && this.library ? chatInstallTools({
       session: s, library: this.library, settings: this.settings,
@@ -1019,11 +1085,80 @@ export class Compat {
       if (await toolEnabled(s, this.settings, tool.name, resolvedExtensions)) enabledInstallTools.push(tool);
     // Host tools are registered in the session scope below. Harness's native
     // allow list only accepts globally registered tools, not scoped additions.
+    const memberConfiguration = inputId => {
+      if (!inputId) return undefined;
+      const saved = this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
+      return agentInputConfiguration(saved, inputId);
+    };
     return {
       agentProfile: s.agentProfile,
+      agentMemberSource: {
+        configuration: memberConfiguration,
+        profiles: inputId => { const configuration = memberConfiguration(inputId); return configuration?.kind === 'agent' ? agentConfigurationMembers(configuration).map(member => member.profile) : []; },
+        requirePolicyGuard: true,
+        read: childId => agentMemberBinding(this.store, childId),
+        adoption: binding => agentMemberAdoption(this.store, binding),
+        assertReference: binding => assertAgentMemberAdoptionReference(this.store, binding),
+        assertAvailable: configuration => assertTeamConfigurationAvailable(this.store, configuration),
+        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId, slotId, adoptionKey, memberRequest, creationThinkingPreference }) => {
+          const session = this.store.readSession(s.id, { fields: ['id', 'nativeSessionId', 'agentInputs'] });
+          if (!session || !Object.hasOwn(session.agentInputs ?? {}, inputId))
+            throw invalid('The original native input for this member is no longer available');
+          const rootNativeId = session.nativeSessionId ?? session.id;
+          const parentBinding = parentSessionId === rootNativeId ? undefined : agentMemberBinding(this.store, parentSessionId);
+          if (parentSessionId !== rootNativeId && (parentBinding?.version !== 3 ||
+              parentBinding.adoptionSessionId !== s.id || parentBinding.rootInputId !== inputId || parentBinding.adoptionKey !== adoptionKey))
+            throw invalid('The calling native parent has no compatible library adoption');
+          const configuration = parentBinding ? agentMemberAdoption(this.store, parentBinding) : memberConfiguration(inputId);
+          if (configuration.key !== adoptionKey) throw invalid('The member adoption no longer matches its original input');
+          if (configuration.catalog) {
+            if (slotId !== undefined && profileId !== undefined) throw invalid('Choose one library agent or team position');
+            const position = slotId === undefined ? undefined : configuration.kind === 'team' &&
+              agentConfigurationMembers(configuration).find(member => member.id === slotId);
+            const profile = position?.profile ?? (profileId === undefined ? null :
+              configuration.catalog.profiles.find(entry => entry.profile.id === profileId)?.profile);
+            if (slotId !== undefined && !position || profileId !== undefined && !profile)
+              throw invalid('This role is not in the adopted library or team');
+            return bindAgentMember(this.store, { childId, parentSessionId, rootInputId: inputId, toolCallId,
+              adoptionSessionId: s.id, adoptionNativeSessionId: rootNativeId, adoptionKey, profile,
+              ...(position ? { slotId, sourceProfile: position.sourceProfile } : {}), memberRequest,
+              ...(creationThinkingPreference === undefined ? {} : { creationThinkingPreference }) });
+          }
+          if (parentSessionId !== rootNativeId) throw invalid('Legacy members require their original root parent');
+          const position = agentConfigurationMembers(configuration).find(member => member.id === (slotId ?? profileId));
+          if (!position || configuration.kind !== 'agent' && slotId === undefined) throw invalid('This agent is not in the adopted member catalog');
+          assertTeamConfigurationAvailable(this.store, configuration);
+          agentProfileChoice(this.store, position.sourceProfile.id);
+          return bindAgentMember(this.store, { childId, parentSessionId, inputId, toolCallId, profile: position.profile,
+            ...(configuration.kind === 'agent' ? {} : { adoptionKey: configuration.key, sourceKey: configuration.sourceKey,
+              slotId: position.id, sourceProfile: position.sourceProfile, memberRequest }) });
+        },
+        resolveModel: profile => resolveModelChoice(profile.inference?.model, this.store.read(['providers']).providers,
+          (providerId, modelId) => this.settings.request('model-capabilities/resolve', { providerId, modelId }), profile.name),
+      },
       mainAgentRole: {
         baseline: () => agentBaselineProfile(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection'] })),
         input: requestId => agentInputProfile(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] }), requestId),
+        baselineConfiguration: () => agentBaselineConfiguration(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection'] })),
+        inputConfiguration: requestId => agentInputConfiguration(this.store.readSession(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] }), requestId),
+        prepareModel: async (configuration, { signal } = {}) => {
+          const request = configuration.mainRequest;
+          if (!request) throw invalid('The adopted main model request is missing');
+          const revision = this.configurationRevision, state = this.store.read(['providers', 'config']);
+          const assertCurrent = () => {
+            if (revision !== this.configurationRevision || !isDeepStrictEqual(state.providers, this.store.read(['providers']).providers))
+              throw extensionSnapshotChanged('Model connections changed while using the adopted configuration');
+          };
+          signal?.throwIfAborted();
+          const prepared = await this.sessionModel({ ...s, ...request.model });
+          const thinking = applyModelThinking(prepared.provider, request.thinkingEffort);
+          const capability = await this.settings.request('model-capabilities/resolve', request.model);
+          signal?.throwIfAborted();
+          assertCurrent();
+          if (capability.imageInput === 'supported') thinking.provider.inputModalities = ['text', 'image'];
+          return { provider: thinking.provider, model: request.model.modelId, thinkingEffort: thinking.thinkingEffort, assertCurrent,
+            compactionFallbacks: resolveCompactionFallbacks(state.config, state.providers, { provider: thinking.provider, model: request.model.modelId }) };
+        },
       },
       initialPermissionPreset: initialPermissionPreset(s, preferences),
       conversationLocale: this.clientLocales.get(s.id),
@@ -1061,6 +1196,7 @@ export class Compat {
       ...(this.thinking.get(s.id) != null
         ? { thinkingEffort: this.thinking.get(s.id) }
         : {}),
+      ...(prepared.thinkingPreference === undefined ? {} : { thinkingPreference: prepared.thinkingPreference }),
       ...(preferences.autoCompactThreshold != null
         ? { autoCompactThreshold: preferences.autoCompactThreshold }
         : {}),
@@ -1093,9 +1229,19 @@ export class Compat {
             const withCapabilities = value => capability.imageInput === 'supported' ? { ...value, inputModalities: ['text', 'image'] } : value;
             const selected = withCapabilities(candidate);
             if (matches(selected)) return selected;
+            // A saved role records the requested control. Native effort names
+            // can be transport slots (minimal may mean wire none), so do not
+            // infer the original request from that slot during cold recovery.
+            const requestedEffort = recorded?.memberThinkingEffort ?? (recorded?.controlBase ? s.agentInference?.thinkingEffort : undefined);
+            if (requestedEffort != null) {
+              try {
+                const pinned = withCapabilities(applyModelThinking(candidate, requestedEffort).provider);
+                if (matches(pinned)) return recorded?.controlBase ? withCapabilities(candidate) : pinned;
+              } catch { /* Only the complete original route is acceptable. */ }
+            }
             try {
               const inherited = withCapabilities(applyModelThinking(candidate, modelThinkingPreference(candidate, provider.thinkingEfforts?.[model], this.store.read(['preferences']).preferences.gooseThinkingEffort)).provider);
-              if (matches(inherited)) return inherited;
+              if (matches(inherited)) return recorded?.controlBase ? withCapabilities(candidate) : inherited;
             } catch { /* A stale preference cannot prevent an exact historical route from restoring. */ }
             // Pre-migration children retain their recorded native route. This
             // candidate is accepted only when its complete connection identity matches.
@@ -1108,15 +1254,15 @@ export class Compat {
                 const fallback = { ...base, contextWindow: recorded.contextWindow, contextSource: 'fallback' };
                 if (matches(fallback)) return fallback;
                 try {
-                  const pinned = applyModelThinking(fallback, recorded.reasoningEffort === 'off' ? 'none' : recorded.reasoningEffort).provider;
-                  if (matches(pinned)) return pinned;
+                  const pinned = applyModelThinking(fallback, requestedEffort ?? (recorded.reasoningEffort === 'off' ? 'none' : recorded.reasoningEffort)).provider;
+                  if (matches(pinned)) return recorded?.controlBase ? fallback : pinned;
                   const selected = withCapabilities(pinned);
-                  if (matches(selected)) return selected;
+                  if (matches(selected)) return recorded?.controlBase ? withCapabilities(fallback) : selected;
                 } catch { /* Incompatible historical capability is not a replacement connection. */ }
               }
             }
             const historical = withCapabilities(applyModelThinking(legacy, this.store.read(['preferences']).preferences.gooseThinkingEffort).provider);
-            if (matches(historical)) return historical;
+            if (matches(historical)) return recorded?.controlBase ? withCapabilities(legacy) : historical;
           }
           catch { /* A different or unavailable connection cannot replace this native route. */ }
         }
@@ -1125,6 +1271,7 @@ export class Compat {
       tools: [
         ...enabledInstallTools,
         ...enabledDevelopmentTools,
+        ...enabledAgentDraftTools,
         ...(await toolEnabled(s, this.settings, 'web_audit', resolvedExtensions) ? [webAuditTool({ cwd: s.cwd })] : []),
         ...(s.globalConversation ? managementTools(this, s) : []),
         ...(s.globalConversation && this.driver.memory ? [workspaceMemoryTool(this, s)] : []),
@@ -1229,6 +1376,35 @@ export class Compat {
   }
   async toolPolicy(s, tool, signal = tool.signal) {
     const extensions = {};
+    const allow = () => {
+      if (!tool.roleMember) return { kind: 'allow' };
+      const snapshot = extensions.snapshot;
+      if (!snapshot || !this.settings.extensionSnapshot)
+        return { kind: 'deny', reason: 'The current tool configuration cannot be verified for this member.' };
+      const session = this.store.readSession(s.id, { fields: [...toolPolicySessionFields, 'nativeSessionId'] });
+      const nativeId = session?.nativeSessionId ?? session?.id;
+      const rules = this.store.read(['toolPermissions']).toolPermissions ?? {};
+      const publicName = publicToolName(tool.name), publicRule = rules[publicName], internalRule = rules[tool.name];
+      const permission = publicRule ?? internalRule;
+      const grantRequired = permission !== 'always_allow' && !tool.nativeCapability && !tool.readOnly &&
+        !tool.delegationControl && tool.sandboxMode !== 'danger-full-access';
+      const turn = this.active.get(s.id);
+      return { kind: 'allow', assertCurrent: () => {
+        const current = this.store.readSession(s.id, { fields: [...toolPolicySessionFields, 'nativeSessionId'] });
+        const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
+        if (!current || (current.nativeSessionId ?? current.id) !== nativeId || this.active.get(s.id) !== turn)
+          return 'The original conversation is no longer current for this tool call.';
+        if (permissions[publicName] !== publicRule || permissions[tool.name] !== internalRule ||
+            publicRule === 'never_allow' || internalRule === 'never_allow')
+          return 'The tool permission rule changed before dispatch.';
+        if (tool.sessionApproval && !tool.sessionApproval.isCurrent())
+          return 'The original tool connection or approval binding is no longer current.';
+        try { snapshot.assertCurrent(current); }
+        catch { return 'The tool selection or connection changed before dispatch.'; }
+        if (grantRequired && !this.toolGrant(tool)?.allowed && !this.businessGrant(tool)?.allowed)
+          return 'This tool call no longer has an applicable approval.';
+      } };
+    };
     const denied = () => !this.store.readSession(s.id, { fields: ['id'] }) ||
       this.store.read(['toolPermissions']).toolPermissions?.[publicToolName(tool.name)] === 'never_allow' ||
       this.store.read(['toolPermissions']).toolPermissions?.[tool.name] === 'never_allow' ||
@@ -1269,14 +1445,14 @@ export class Compat {
     if ((isChatInstallProposal(tool.name) || tool.name === 'manage_workspace') && !safety.requiresApproval)
       return tool.delegated || !this.active.get(s.id)?.connection?.ask || this.active.get(s.id)?.connection?.background
         ? { kind: 'deny', reason: 'Installation requires the foreground root chat.' }
-        : { kind: 'allow' };
+        : allow();
     const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
     const permission = permissions[publicToolName(tool.name)] ?? permissions[tool.name];
     if (safety.requiresApproval || permission === 'ask_before')
       return { kind: 'ask', reason: safety.explanation ?? 'The configured tool rule requires approval.' };
     if (this.toolGrant(tool)?.allowed || this.businessGrant(tool)?.allowed || permission === 'always_allow' ||
       tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
-      return { kind: 'allow' };
+      return allow();
     // Remote MCP and host capabilities do not acquire file-sandbox protection
     // merely by being exposed as tools. Ask through DSH's canonical pipeline.
     return { kind: 'ask', reason: 'This operation runs outside the native file and command sandbox.' };
@@ -1340,7 +1516,7 @@ export class Compat {
       if (policy.permission !== 'ask_before') return true;
     }
     const toolGrant = this.toolGrant(tool), businessGrant = this.businessGrant(tool);
-    const reusable = Boolean(toolGrant && !tool.supplementReview && !safety.requiresApproval && currentPolicy().permission !== 'ask_before');
+    const reusable = Boolean(toolGrant && !safety.requiresApproval && currentPolicy().permission !== 'ask_before');
     if (reusable && (toolGrant?.allowed || businessGrant?.allowed)) return true;
     const businessPresentation = reusable && businessGrant && !directToolCall
       ? businessPresentationForClient(approval.business.presentation, this.businessApprovalClients?.get(connection)) : undefined;
@@ -1387,10 +1563,6 @@ export class Compat {
                     {
                       type: "content",
                       content: { type: "text", text: [
-                        ...(tool.supplementReview ? [
-                          '补充指令后的操作需逐次确认。请核对精确参数和已有回执，拒绝重复操作或允许本次新增操作。 / Review each operation after supplemental input; previous effects are not rolled back.',
-                          JSON.stringify({ previousReceipts: tool.supplementReview.receipts }),
-                        ] : []),
                         ...(safety.requiresApproval ? [safety.explanation] : []),
                         ...(approval?.group === 'web_read' ? [reusable
                           ? '允许本会话匿名读取公开网页；不包括登录、提交、携带凭据或访问内网。'
@@ -1584,10 +1756,8 @@ export class Compat {
       ]);
       if (s.type === "code_pro") this.routing.set(s.id, routing);
       const route = this.routing.get(s.id)?.main;
-      const main = applyModelThinking(
-        routing.main.provider,
-        s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort),
-      );
+      const thinkingPreference = s.agentInference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort);
+      const main = applyModelThinking(routing.main.provider, thinkingPreference);
       const provider = main.provider;
       this.thinking.set(s.id, main.thinkingEffort);
       const capability = await this.settings.request(
@@ -1600,7 +1770,7 @@ export class Compat {
       if (capability.imageInput === "supported")
         provider.inputModalities = ["text", "image"];
       if (!unpublished) this.assertSessionAvailable(s.id);
-      const options = await measure('optionsMs', () => this.sessionOptions(s, { extensions, tools, model: { provider, model: routing.main.model } }));
+      const options = await measure('optionsMs', () => this.sessionOptions(s, { extensions, tools, thinkingPreference, model: { provider, model: routing.main.model } }));
       const current = unpublished ? s : this.assertSessionAvailable(s.id);
       if (
         (current.nativeSessionId ?? current.id) !==
@@ -1709,7 +1879,7 @@ export class Compat {
       // still runs in the native session when the selected role is applied.
       const managed = await this.library.skillRequest('list', {}, connection);
       const native = await this.driver.listTools?.() ?? [];
-      const names = [...new Set([...native.map(t => t.name), 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
+      const names = [...new Set([...native.map(t => t.name), ...AGENT_DRAFT_TOOL_NAMES, 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
       return {
         skills: [...managed.skills.filter(s => s.enabled).map(s => ({ name: s.name, description: s.description })),
           ...DEFAULT_AGENT_SKILLS.map(s => ({ name: s.name, description: s.description, title: s.title, sourceUrl: s.sourceUrl, roleOnly: true }))],
@@ -1726,6 +1896,7 @@ export class Compat {
       throw invalid('Unknown capability import operation');
     }
     if (method.startsWith('_codebuddy/agents/')) return agentProfileRequest(this, method.slice('_codebuddy/agents/'.length), p, connection);
+    if (method.startsWith('_codebuddy/teams/')) return agentTeamRequest(this, method.slice('_codebuddy/teams/'.length), p);
     if (method.startsWith('_codebuddy/media/settings/')) {
       const op=method.slice('_codebuddy/media/settings/'.length);
       if(op==='workflows')return inspectMediaWorkflows(this.store,p);
@@ -1878,7 +2049,24 @@ export class Compat {
           messageCount: 0,
           updates: [],
         };
-        if (Object.hasOwn(p._meta ?? {}, 'customAgentId')) {
+        if (Object.hasOwn(p._meta ?? {}, 'customAgentChoice')) {
+          const choice = p._meta.customAgentChoice;
+          if (Object.hasOwn(p._meta, 'customAgentId') || !choice || !['agent', 'team'].includes(choice.kind) ||
+              Object.keys(choice).some(key => !['kind', 'id', 'revision', 'slotId', 'mainOverride'].includes(key)))
+            throw invalid('Invalid new conversation agent choice');
+          let configuration;
+          if (choice.kind === 'agent') {
+            const profile = agentProfileChoice(this.store, choice.id);
+            if (profile?.revision !== choice.revision || choice.slotId !== undefined || !profile.inference)
+              throw invalid('Agent changed; refresh before using this model configuration');
+            configuration = roleAgentConfiguration(profile, { mainOverride: validateAgentInference(choice.mainOverride) });
+          } else {
+            configuration = agentTeamConfigurationChoice(this.store.read(['agentTeams', 'agentProfiles']), choice);
+            if (choice.mainOverride) configuration = overrideAgentConfiguration(configuration, validateAgentInference(choice.mainOverride));
+          }
+          s.agentSelection = createAgentConfigurationSelection(configuration, agentProfile ?? null);
+          s.agentInputs = {};
+        } else if (Object.hasOwn(p._meta ?? {}, 'customAgentId')) {
           const profile = agentProfileChoice(this.store, p._meta.customAgentId);
           s.agentSelection = createAgentSelection(profile, agentProfile ?? null);
           s.agentInputs = {};
@@ -2339,7 +2527,7 @@ export class Compat {
       });
     }
     if (method === "session/set_config_option") {
-      const s = this.session(p.sessionId, { fields: ['id', 'providerId', 'modelId'] });
+      const s = this.session(p.sessionId, { fields: ['id', 'providerId', 'modelId', 'agentSelection', 'agentProfile'] });
       if (this.active.has(s.id))
         throw invalid("Stop the current turn before changing its model", { code: 'SESSION_BUSY' });
       let selection;
@@ -2367,9 +2555,24 @@ export class Compat {
       if (provider.enabled === false) throw invalid('当前厂商已停用，请选择其他厂商或重新启用。', { code: 'provider_disabled' });
       if (!provider.models.includes(selection.modelId))
         throw invalid("Unknown model");
-      await this.store.updateSession(s.id, saved =>
-        Object.assign(saved, { providerId: provider.id, modelId: selection.modelId }),
-      );
+      const configuration = sessionAgentConfiguration(s);
+      const expected = selection.expectedAgentSelection;
+      if (expected !== undefined && (!expected || typeof expected !== 'object' || Array.isArray(expected) ||
+          !Number.isSafeInteger(expected.revision) || typeof expected.sourceKey !== 'string' ||
+          Object.keys(expected).some(key => !['revision', 'sourceKey'].includes(key)))) throw invalid('Invalid agent selection expectation');
+      const assertSelection = saved => {
+        if (expected && (sessionAgentSelection(saved).revision !== expected.revision || sessionAgentConfiguration(saved).sourceKey !== expected.sourceKey))
+          throw invalid('Agent selection changed; reopen the model menu before applying');
+      };
+      assertSelection(s);
+      await this.store.updateSession(s.id, saved => {
+        if (this.active.has(s.id)) throw invalid('Stop the current turn before changing its model', { code: 'SESSION_BUSY' });
+        if (sessionAgentConfiguration(saved).key !== configuration.key) throw invalid('Agent selection changed; refresh before changing its model');
+        assertSelection(saved);
+        setSessionAgentMainOverride(saved, { ...configuration.mainOverride, model: { providerId: provider.id, modelId: selection.modelId },
+          ...(selection.thinkingEffort === undefined ? {} : { thinkingEffort: selection.thinkingEffort }) });
+        Object.assign(saved, { providerId: provider.id, modelId: selection.modelId });
+      });
       this.initialized.delete(s.id);
       return { configOptions: this.options(this.session(s.id, { fields: ['providerId', 'modelId'] })) };
     }
@@ -2885,8 +3088,9 @@ export class Compat {
             const prepared = await this.prepareModelContent(s, content, active.controller.signal);
             if (this.active.get(s.id) !== active || active.controller.signal.aborted)
               throw Object.assign(invalid('Run ended before the input could be added'), { harnessCode: 'PROMPT_IDLE' });
-            await bindAgentInput(this.store, s.id, messageId, { profile: Object.hasOwn(active, 'agentProfile')
-              ? active.agentProfile : await this.driver.mainAgentProfile?.(s.id) ?? null });
+            const configuration = active.agentConfiguration ?? await this.driver.mainAgentConfiguration?.(s.id);
+            await bindAgentInput(this.store, s.id, messageId, { configuration,
+              profile: Object.hasOwn(active, 'agentProfile') ? active.agentProfile : await this.driver.mainAgentProfile?.(s.id) ?? null });
             return prepared.content;
           },
         });
@@ -3159,6 +3363,22 @@ export class Compat {
     if (this.closing) throw invalid('Runtime is shutting down');
     const receivedAtMs = Date.now();
     const s = this.session(p.sessionId);
+    const userId = p._meta?.['codeagentpro/source-message-id'] ?? randomUUID();
+    if (typeof userId !== 'string' || !userId || userId.length > 200) throw invalid('Invalid native input identity');
+    const inputIds = queueBatch?.map(item => item.id) ?? [userId];
+    let capturedConfiguration;
+    if (!nativeObservationToken) {
+      const recorded = inputIds.filter(id => Object.hasOwn(s.agentInputs ?? {}, id)).map(id => agentInputConfiguration(s, id));
+      const hasUnbound = inputIds.some(id => !Object.hasOwn(s.agentInputs ?? {}, id));
+      const current = sessionAgentConfiguration(s);
+      const fresh = hasUnbound && !sessionAgentSelection(s).legacy
+        ? withAgentCatalog(current, captureAgentCatalog(this.store.read(['agentProfiles']))) : current;
+      capturedConfiguration = recorded[0] ?? fresh;
+      if (recorded.some(configuration => configuration.key !== capturedConfiguration.key) ||
+          hasUnbound && (agentConfigurationPreferenceKey(capturedConfiguration) !== agentConfigurationPreferenceKey(current) ||
+            recorded.length && withAgentMainRequest(capturedConfiguration, undefined).key !== withAgentMainRequest(fresh, undefined).key))
+        throw invalid('Queued inputs have different saved agent configurations; send them separately');
+    }
     const planMode = p._meta?.['codebuddy/plan'];
     if (planMode !== undefined && typeof planMode !== 'boolean') throw invalid('Plan mode must be boolean');
     const goalRequest = parseGoalRequest(p._meta?.['codebuddy/goal']);
@@ -3208,7 +3428,7 @@ export class Compat {
       resumedRequestId: s.globalConversation && typeof p._meta?.['codebuddy/resumed-request-id'] === 'string'
         ? p._meta['codebuddy/resumed-request-id'] : undefined,
       permissionOverride: s.permissionOverride,
-      ...(!nativeObservationToken ? { agentProfile: sessionAgentSelection(s).profile } : {}),
+      ...(!nativeObservationToken ? { agentProfile: agentConfigurationProfile(capturedConfiguration), agentConfiguration: capturedConfiguration } : {}),
       nativeAttached: Promise.withResolvers(),
       controller,
       connection,
@@ -3275,7 +3495,6 @@ export class Compat {
       (unstable ? usageUpdates : updates).push(update);
       connection.notify((unstable ? prefix : '') + "session/update", { sessionId: s.id, update });
     };
-    const userId = p._meta?.["codeagentpro/source-message-id"] ?? randomUUID();
     // Persist only a display anchor. Native admission, cancellation and input
     // ordering remain owned by Harness and do not consume this metadata.
     const afterMessageId = p._meta?.['codebuddy/message-presentation']?.afterMessageId;
@@ -3344,11 +3563,33 @@ export class Compat {
       // Capability preparation does not consume this input. Overlap its I/O
       // with the durable role binding, but settle both before admission or
       // cleanup so a late initializer cannot race a retry after a save failure.
-      const preparation = await Promise.allSettled([
-        nativeObservationToken ? undefined : Promise.all((queueBatch?.map(item => item.id) ?? [userId]).map(id => bindAgentInput(this.store, s.id, id, { profile: promptEntry.agentProfile }))),
-        this.ensureSession(s),
-      ]);
-      for (const step of preparation) if (step.status === 'rejected') throw step.reason;
+      if (promptEntry.agentConfiguration && !manualCompact) {
+        assertTeamConfigurationAvailable(this.store, promptEntry.agentConfiguration);
+        promptEntry.agentConfiguration = await this.prepareAgentConfiguration(s, promptEntry.agentConfiguration);
+        controller.signal.throwIfAborted();
+      }
+      if (!nativeObservationToken) {
+        // Native history owns old input identities. Record that baseline before
+        // the first optional directory adoption makes the v2 lookup explicit.
+        const baselineInputIds = !s.agentSelection && !s.agentProfile && promptEntry.agentConfiguration?.catalog
+          ? await this.driver.agentInputIds?.(s.id) ?? [] : [];
+        await Promise.all(inputIds.map(id => bindAgentInput(this.store, s.id, id, {
+          profile: promptEntry.agentProfile, configuration: promptEntry.agentConfiguration, baselineInputIds,
+        })));
+        const saved = this.session(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
+        const adopted = inputIds.map(id => agentInputConfiguration(saved, id));
+        if (adopted.some(configuration => configuration.key !== adopted[0].key)) throw invalid('Different saved agent configurations cannot share one native step');
+        promptEntry.agentConfiguration = adopted[0];
+        promptEntry.agentProfile = agentConfigurationProfile(adopted[0]);
+      }
+      if (promptEntry.agentConfiguration && !manualCompact) {
+        const beforeModel = [s.providerId, s.modelId];
+        await this.adoptAgentInference(s, promptEntry.agentConfiguration);
+        if (!isDeepStrictEqual(beforeModel, [s.providerId, s.modelId])) connection.notify('session/update', {
+          sessionId: s.id, update: { sessionUpdate: 'config_option_update', configOptions: this.options(s) },
+        });
+      }
+      await this.ensureSession(s);
       trace('session_ready');
       if (s.permissionOverride) await this.permissionModes(s);
       controller.signal.throwIfAborted();

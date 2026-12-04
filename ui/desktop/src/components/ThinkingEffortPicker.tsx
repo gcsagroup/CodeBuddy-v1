@@ -20,6 +20,7 @@ import {
   type ModelDisplaySettings,
 } from '../acp/providers';
 import type { ModelThinkingSettings, ThinkingEffort } from '../types/providers';
+import { updateAgentModelDraft } from './custom-agents/agentModelScope';
 
 const i18n = defineMessages({
   default: { id: 'thinkingEffortPicker.default', defaultMessage: 'Service default' },
@@ -600,6 +601,7 @@ function ThinkingEffortMenu({
 }
 
 export function ModelThinkingMenu({
+  agentScope,
   deferUntilSubmit = false,
   provider,
   model,
@@ -617,6 +619,7 @@ export function ModelThinkingMenu({
   modelMenuOpen = false,
   disabled,
 }: {
+  agentScope?: import('./custom-agents/agentModelScope').AgentModelScope;
   deferUntilSubmit?: boolean;
   provider: string | null;
   model: string | null;
@@ -635,7 +638,8 @@ export function ModelThinkingMenu({
   disabled?: boolean;
 }) {
   const intl = useIntl();
-  const identity = JSON.stringify([provider, model]);
+  const identity = JSON.stringify([provider, model, agentScope?.key]);
+  const draftScope = agentScope?.scoped ? agentScope.draftKey : undefined;
   const [capabilityOpen, setCapabilityOpen] = useState(false);
   const openingModelList = useRef(false);
   const [loaded, setLoaded] = useState<{
@@ -669,9 +673,9 @@ export function ModelThinkingMenu({
     let latestEffort: ThinkingEffort | undefined;
     const onEffortChanged = (event: Event) => {
       const changed = (
-        event as CustomEvent<{ provider: string; model: string; effort: ThinkingEffort }>
+        event as CustomEvent<{ provider: string; model: string; effort: ThinkingEffort; scope?: string }>
       ).detail;
-      if (changed.provider !== provider || changed.model !== model) return;
+      if (changed.provider !== provider || changed.model !== model || changed.scope !== draftScope) return;
       const effort = changed.effort;
       latestEffort = effort;
       setLoaded((previous) =>
@@ -715,13 +719,15 @@ export function ModelThinkingMenu({
       window.removeEventListener('codebuddy:thinking-effort-changed', onEffortChanged);
       if (current.current === identity) current.current = '';
     };
-  }, [provider, model, identity, initialSettings, readSettings, refreshAttempt]);
+  }, [provider, model, identity, initialSettings, readSettings, refreshAttempt, draftScope]);
   const details = loaded?.identity === identity ? loaded.details : null;
   const draft =
-    deferUntilSubmit && provider && model ? readThinkingDraft(provider, model) : undefined;
+    deferUntilSubmit && provider && model ? readThinkingDraft(provider, model, draftScope) : undefined;
+  const configuredEffort = agentScope?.scoped ? agentScope.inference?.thinkingEffort : undefined;
+  const preferred = draft ?? (configuredEffort === 'none' ? 'off' : configuredEffort);
   const settings =
-    details?.thinking && draft && details.thinking.options.includes(draft)
-      ? { ...details.thinking, value: draft }
+    details?.thinking && preferred && details.thinking.options.includes(preferred)
+      ? { ...details.thinking, value: preferred }
       : details?.thinking;
   const unresolved = settings?.options.length === 0 && details?.contextSource === 'fallback';
   if (!provider || !model) return null;
@@ -821,7 +827,8 @@ export function ModelThinkingMenu({
             onSavingChange?.(true);
             try {
               try {
-                if (deferUntilSubmit) stageThinkingEffort(provider, model, value);
+                if (agentScope?.scoped && agentScope.draft) updateAgentModelDraft(agentScope, { thinkingEffort: value === 'off' ? 'none' : value });
+                else if (deferUntilSubmit) stageThinkingEffort(provider, model, value, draftScope);
                 else await acpSaveThinkingEffort(value, provider, model);
               } catch (failure) {
                 if (current.current === identity) setError(true);

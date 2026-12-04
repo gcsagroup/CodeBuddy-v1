@@ -1,6 +1,30 @@
-import { invalid } from './providers.mjs';
+import { invalid, driverProvider } from './providers.mjs';
 
 export const THINKING_EFFORTS = Object.freeze(['default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
+
+export function validateModelChoice(selection, providers, label) {
+  if (selection == null) return null;
+  if (typeof selection !== 'object' || Array.isArray(selection) ||
+      Object.keys(selection).some(key => !['providerId', 'modelId'].includes(key)) ||
+      ['providerId', 'modelId'].some(key => typeof selection[key] !== 'string' || !selection[key].trim() || selection[key].length > 256))
+    throw invalid(`Invalid ${label} model selection`);
+  const normalized = { providerId: selection.providerId.trim(), modelId: selection.modelId.trim() };
+  if (providers && !providers.some(provider => provider.id === normalized.providerId))
+    throw invalid(`The selected ${label} provider is unavailable`);
+  return normalized;
+}
+
+export async function resolveModelChoice(selected, providers, resolveCapability, label) {
+  if (!selected) return null;
+  const provider = providers.find(candidate => candidate.id === selected.providerId);
+  if (!provider) return { error: `The selected ${label} model connection is unavailable. Update subagent settings.` };
+  try {
+    const configured = await driverProvider(provider, selected.modelId);
+    const capability = await resolveCapability?.(selected.providerId, selected.modelId);
+    if (capability?.imageInput === 'supported') configured.inputModalities = ['text', 'image'];
+    return { provider: configured, model: selected.modelId };
+  } catch { return { error: `The selected ${label} model connection could not be loaded. Update subagent settings.` }; }
+}
 
 export function modelThinkingPreference(profile, saved, legacy) {
   const fallback = profile.reasoningEfforts && Object.hasOwn(profile.reasoningEfforts, profile.thinkingDefault)

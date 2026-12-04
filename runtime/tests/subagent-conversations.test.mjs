@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, dirname, basename } from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { Compat } from '../compat.mjs';
 import { followSubagentConversation, readSubagentConversation, subagentLifecycleUpdate } from '../subagent-conversations.mjs';
 import { createConversationDriver } from '../conversation-driver.mjs';
+import { openStore } from '../store.mjs';
+import { DEFAULT_AGENT_PRESETS } from '../agent-presets.mjs';
+import { saveAgentProfileInState, createAgentSelection, createAgentConfigurationSelection, bindAgentInput, agentProfileRequest } from '../agent-profiles.mjs';
+import { saveAgentTeamBatch } from '../agent-teams.mjs';
+import { teamAgentConfiguration, roleAgentConfiguration, agentConfigurationMembers } from '../agent-configurations.mjs';
+import { bindAgentMember, createAgentMemberId } from '../agent-members.mjs';
 
 const method = '_goose/unstable/subagent/conversation/get';
 const event = (seq, type, data) => ({ seq, time: 1792060000000 + seq, type, data });
@@ -131,6 +141,133 @@ test('only public child-owned messages and actual terminal facts cross the bridg
   assert.deepEqual(result.events.at(-1).data, { reason: { kind: 'aborted' }, turn: 1 });
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE_/);
   assert.equal(JSON.stringify(f.history), before, 'Projection must not mutate the native history');
+});
+
+test('request configuration projection is bounded, incremental and excludes inherited headers and private request fields', async () => {
+  const header = config => ({ header: { config: { ...config, apiKey: 'PRIVATE_KEY', endpoint: 'PRIVATE_ENDPOINT',
+    headers: { Authorization: 'PRIVATE_AUTH' } }, tools: ['PRIVATE_TOOLS'], adapterDefaults: 'PRIVATE_DEFAULTS' },
+    replayState: 'PRIVATE_REPLAY', turn: 3, step: 4 });
+  const f = fixture([
+    event(0, 'request/header', header({ provider: 'PRIVATE_PARENT', model: 'PRIVATE_PARENT_MODEL' })),
+    event(1, 'request/header', header({ provider: 'native-route', model: 'member-model', reasoningEffort: 'low' })),
+    event(2, 'request/header', header({ provider: 'p'.repeat(300), model: 'm'.repeat(300), reasoningEffort: 'e'.repeat(100) })),
+    event(3, 'request/header', header({ provider: 'native-route', model: 'new-model', reasoningEffort: { secret: 'PRIVATE_BAD_EFFORT' } })),
+    event(4, 'request/header', header({ provider: 'native-route', model: null })),
+    event(5, 'assistant/message', { message: assistant('reply', 'Existing conversation stays readable') }),
+  ], 1);
+  const page = await f.request();
+  assert.deepEqual(page.events.map(item => item.seq), [1, 2, 3, 5]);
+  assert.deepEqual(page.events[0].data, { config: { provider: 'native-route', model: 'member-model', reasoningEffort: 'low' } });
+  assert.equal(page.events[1].data.config.provider.length, 256);
+  assert.equal(page.events[1].data.config.model.length, 256);
+  assert.equal(page.events[1].data.config.reasoningEffort.length, 64);
+  assert.equal(page.events[1].truncated, true);
+  assert.deepEqual(page.events[2].data, { config: { provider: 'native-route', model: 'new-model' } });
+  assert.doesNotMatch(JSON.stringify(page), /PRIVATE_|completed|running/);
+  assert.deepEqual((await f.request({ afterSeq: 2 })).events.map(item => item.seq), [3, 5]);
+  assert.deepEqual(f.reads, ['child-native', 'child-native'], 'projection must reuse each already-required native read');
+});
+
+test('member source projection uses original adopted snapshots after library deletion without model or history side effects', async t => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'codebuddy-member-source-view-'))), store = await openStore(root);
+  t.after(async () => { assert.equal(dirname(root), await realpath(tmpdir())); assert.ok(basename(root).startsWith('codebuddy-member-source-view-')); await rm(root, { recursive: true, force: true }); });
+  let fixed, inherited;
+  await store.update(state => {
+    const base = { ...DEFAULT_AGENT_PRESETS[0].profile, id: undefined, revision: undefined, name: 'Original public role' };
+    fixed = saveAgentProfileInState(state, { ...base, inference: { model: { providerId: 'saved', modelId: 'same-model' } } });
+    inherited = saveAgentProfileInState(state, { ...base, name: 'Original inherited role', inference: { model: null } });
+  }, ['agentProfiles']);
+  const cases = [], calls = [], bindingReads = [], inputReads = [];
+  for (const [name, profile, overrides, expected] of [
+    ['same-value position override', fixed, { name: 'Team member name', inference: { model: fixed.inference.model } }, 'slot'],
+    ['position explicitly inherits', fixed, { inference: { model: null } }, 'caller'],
+    ['adopted role model', fixed, {}, 'role'],
+    ['adopted role inherits', inherited, {}, 'caller'],
+    ['legacy saved member', fixed, null, 'role'],
+  ]) {
+    const sessionId = randomUUID(), nativeParent = randomUUID(), childId = createAgentMemberId(), inputId = randomUUID();
+    let configuration;
+    if (overrides === null) configuration = roleAgentConfiguration(profile);
+    else {
+      const { teams: [team] } = await saveAgentTeamBatch(store, { operationId: randomUUID(), teams: [{
+        id: randomUUID(), revision: 0, name, avatar: profile.avatar,
+        main: { id: 'main', role: { id: profile.id, revision: profile.revision } },
+        members: [{ id: 'worker', role: { id: profile.id, revision: profile.revision }, overrides }],
+      }] });
+      configuration = teamAgentConfiguration(team);
+    }
+    await store.insertSession(() => ({ id: sessionId, nativeSessionId: nativeParent, cwd: root,
+      agentSelection: overrides === null ? createAgentSelection(profile) : createAgentConfigurationSelection(configuration) }));
+    await bindAgentInput(store, sessionId, inputId);
+    await store.updateSession(sessionId, saved => {
+      saved.agentInputs['unrelated-old-input'] = 'unrelated-configuration';
+      const entries = saved.agentSelection.version === 1 ? saved.agentSelection.profiles : saved.agentSelection.configurations;
+      entries['unrelated-configuration'] = {
+        prompt: 'PRIVATE_UNRELATED_HISTORY'.repeat(1000), avatar: 'PRIVATE_UNRELATED_PNG'.repeat(1000),
+      };
+    });
+    const member = agentConfigurationMembers(configuration)[0];
+    await bindAgentMember(store, { childId, parentSessionId: nativeParent, inputId, toolCallId: randomUUID(), profile: member.profile,
+      ...(overrides === null ? {} : { adoptionKey: configuration.key, sourceKey: configuration.sourceKey, slotId: member.id,
+        sourceProfile: member.sourceProfile, memberRequest: { provider: 'native-route', model: 'actual-member-model' } }) });
+    cases.push({ name, sessionId, nativeParent, childId, inputId, profile, configuration, member, expected });
+  }
+  await agentProfileRequest({ store }, 'save', { profile: { ...fixed, name: 'Latest renamed role', prompt: 'PRIVATE_LATEST_PROMPT' } });
+  await agentProfileRequest({ store }, 'delete', { id: fixed.id });
+  await agentProfileRequest({ store }, 'delete', { id: inherited.id });
+  const before = store.read();
+  const driver = createConversationDriver({
+    async listSubagentChildren(id) { calls.push(['catalog', id]); return cases.filter(item => item.nativeParent === id).map(item => ({ id: item.childId, createdAt: 1, mode: 'continuable', label: item.name })); },
+    async history(id) { calls.push(['history', id]); const item = cases.find(item => item.childId === id); assert.ok(item);
+      return { meta: { id, origin: 'subagent', parentSession: item.nativeParent }, inheritedEventCount: 0,
+        events: [event(0, 'request/header', { header: { config: { provider: 'native-route', model: 'actual-member-model' } } })] }; },
+    prompt() { assert.fail('Displaying member source must not run a model'); },
+  }, {
+    read(keys, options) { assert.ok(!keys.includes('agentProfiles') && !keys.includes('agentMembers'), 'source display must not clone the member bucket or consult the latest role library'); return store.read(keys, options); },
+    readAgentMember(id) { bindingReads.push(id); return store.readAgentMember(id); },
+    readSessionAgentInput(id, inputId) { inputReads.push([id, inputId]); return store.readSessionAgentInput(id, inputId); },
+    readSession(id, options) { assert.ok(options.fields?.every(field => ['id', 'nativeSessionId'].includes(field)), 'source display must not clone the session configuration or input maps'); return store.readSession(id, options); },
+  });
+  const read = item => readSubagentConversation({ id: item.sessionId }, { childSessionId: item.childId, ancestorSessionIds: [] }, driver);
+  for (const item of cases) {
+    const page = await read(item);
+    assert.deepEqual(page.memberSource, { profileId: item.profile.id, profileRevision: item.profile.revision,
+      profileName: item.profile.name, memberName: item.member.profile.name, modelSource: item.expected,
+      ...(item.configuration.kind === 'team' ? { sourceKey: item.configuration.sourceKey, slotId: 'worker' } : {}) }, item.name);
+    assert.equal(page.events[0].data.config.model, 'actual-member-model');
+    assert.doesNotMatch(JSON.stringify(page), /PRIVATE_|prompt|adoptionKey|memberRequest/);
+  }
+  assert.deepEqual(calls, cases.flatMap(item => [['catalog', item.nativeParent], ['history', item.childId]]));
+  assert.deepEqual(bindingReads, cases.map(item => item.childId), 'each source projection point-reads only its own binding');
+  assert.deepEqual(inputReads, cases.map(item => [item.sessionId, item.inputId]), 'each source projection point-reads only its original input and definition');
+  assert.deepEqual(store.read(), before, 'read projection must not write a product state or revive a deleted source');
+  const original = cases[0];
+  const legacyStoreDriver = createConversationDriver({}, { read: keys => store.read(keys), readSession: (id, options) => store.readSession(id, options) });
+  assert.equal(legacyStoreDriver.subagentMemberSource(original.sessionId, original.childId, original.nativeParent).modelSource, 'slot',
+    'old read-only Store embeddings retain their compatibility path');
+  await store.updateSession(original.sessionId, saved => {
+    saved.agentSelection.configurations['wrong-original-key'] = saved.agentSelection.configurations[saved.agentInputs[original.inputId]];
+    saved.agentInputs[original.inputId] = 'wrong-original-key';
+  });
+  assert.equal((await read(original)).memberSource.modelSource, 'unknown', 'a valid definition under a mismatched original key is not a trusted adoption');
+  await store.updateSession(original.sessionId, saved => { delete saved.agentInputs[original.inputId]; });
+  assert.equal((await read(original)).memberSource.modelSource, 'unknown', 'missing original input cannot be replaced by current configuration');
+  await store.update(state => { state.agentMembers[original.childId].parentSessionId = randomUUID(); }, ['agentMembers']);
+  assert.equal((await read(original)).memberSource, undefined, 'a binding for another native parent cannot provide attribution');
+  await store.update(state => { state.agentMembers[original.childId] = { version: 99 }; }, ['agentMembers']);
+  assert.equal((await read(original)).memberSource, undefined, 'malformed optional binding cannot hide readable history');
+  await store.update(state => { delete state.agentMembers[original.childId]; }, ['agentMembers']);
+  assert.equal((await read(original)).memberSource, undefined);
+});
+
+test('optional member attribution is never read before mandatory native ownership and history validation', async () => {
+  const f = fixture();
+  f.driver.subagentMemberSource = () => assert.fail('Unverified native history cannot request optional member attribution');
+  f.history.meta.parentSession = 'another-parent';
+  await assert.rejects(f.request(), /does not belong/);
+  const failure = new Error('Native history could not be read');
+  f.driver.nativeHistory = async () => { throw failure; };
+  await assert.rejects(f.request(), error => error === failure);
 });
 
 test('preserves native file display receipts without exposing opaque metadata or clipping executable arguments', async () => {
@@ -267,6 +404,27 @@ function catalogFixture() {
     conversation: extra => compat.request(method, { sessionId: 'parent-product', childSessionId: 'grandchild', ...extra }),
   };
 }
+
+test('native following shares the bounded request configuration projection without inheriting parent headers', async () => {
+  const f = catalogFixture(), controller = new AbortController(), updates = [];
+  const history = f.histories.get('child-native');
+  const header = (seq, model) => event(seq, 'request/header', { header: { config: {
+    provider: 'native-route', model, reasoningEffort: 'none', baseUrl: 'PRIVATE_URL', headers: 'PRIVATE_AUTH',
+  }, replayState: 'PRIVATE_REPLAY' } });
+  history.inheritedEventCount = 1;
+  history.events = [header(0, 'PRIVATE_PARENT_MODEL'), header(1, 'child-model')];
+  f.rawDriver.followSubagent = async function* () {
+    yield { type: 'snapshot', header: history.meta, records: history.events.map(event => ({ type: 'event', event })) };
+    yield { type: 'event', event: header(2, 'next-child-model') };
+  };
+  await followSubagentConversation(f.state.sessions[0], { childSessionId: 'child-native', ancestorSessionIds: [] }, f.driver, controller.signal, value => updates.push(value));
+  assert.deepEqual(updates.flatMap(update => update.events ?? []).map(item => [item.seq, item.data]), [
+    [1, { config: { provider: 'native-route', model: 'child-model', reasoningEffort: 'none' } }],
+    [2, { config: { provider: 'native-route', model: 'next-child-model', reasoningEffort: 'none' } }],
+  ]);
+  assert.doesNotMatch(JSON.stringify(updates), /PRIVATE_/);
+  assert.deepEqual(f.calls, [['catalog', 'parent-native'], ['history', 'child-native']]);
+});
 
 test('native following exposes full delegation, reasoning and live text without leaking provider state or acquiring execution', async () => {
   const f = catalogFixture(), controller = new AbortController(), updates = [];

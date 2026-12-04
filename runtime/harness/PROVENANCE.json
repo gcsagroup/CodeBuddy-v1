@@ -23,6 +23,20 @@
     "model": "controlled loopback HTTP fixture; no user endpoint or credentials read",
     "testCommand": "node --test test/driver.test.mjs"
   },
+  "hostExtensions": {
+    "agentConfigurationDrafts": {
+      "implementation": ["../agent-draft-schema.mjs", "../agent-draft-tools.mjs", "../agent-teams.mjs", "agent-draft-origin.mjs", "driver.mjs", "../compat.mjs"],
+      "scope": "Two root-only Host tools expose sanitized local configuration metadata and prepare new-object candidates. Public native inspection identifies the current own tool call; sessions.flush precedes the Store reference. Human save, selection and execution remain separate operations. Candidate apply shares the existing configuration batch transaction and receipt owner; no model call, dependency installation or MCP connection is used for catalog discovery.",
+      "storage": "agentConfigurationDrafts is pending/applied/discarded configuration workflow state with stable Host-assigned identities and native call provenance, not execution, approval, membership or completion state. Human confirmation is independent of the originating turn cancellation. Successful operation receipts are checked before current catalog reads and again inside the Store transaction.",
+      "limits": "One candidate creates one role or one team with up to eight new roles; it cannot update existing public identities. Unknown structured execution fields are rejected. Existing role references require explicit revisions. Exact MCP tool availability is not probed; configured service references are checked. Product profile remains native tool mode; PTC origin handling has source and synthetic coverage, not a real PTC product run."
+    },
+    "savedRoleMembers": {
+      "implementation": ["../agent-members.mjs", "../agent-configurations.mjs", "../agent-profile-schema.mjs", "../agent-team-schema.mjs", "../agent-teams.mjs", "main-agent-role.mjs", "main-agent-model.mjs", "member-role.mjs", "role-capabilities.mjs", "subagent-templates.mjs", "driver.mjs", "../compat.mjs"],
+      "scope": "Existing adopted role profiles and immutable team positions create continuable children through native activation. Team directories, positional overrides, optional model/effort and scoped Skill/tool limits are Host configuration; native child IDs, ownership, descriptors, admission, result delivery, jobs and cancellation remain upstream. New bound members narrow standing sandbox policy at creation/cold recovery/pre-step; final dispatch rechecks current host policy and native parent ceiling after waits. Legacy children retain creation snapshots. Native schedule observation creates no synthetic user rpc binding or new member catalog. Opt-in main configurations freeze the logical model request per input; the public native model selector runs before assembly snapshots so request, switch notices, scheduled continuations and existing compaction consumers agree.",
+      "storage": "agentSelection v2 and original rpcId-to-configuration bindings extend the existing selection owner lazily. agentTeams, atomic save-operation receipts and retired IDs are configuration-library state. agentMembers v2 records immutable source/position provenance and the declared native member request, never execution/approval/completion facts. No native package, dependency or loader transform is added.",
+      "limits": "No nested team delegation, peer messaging, shared task board or replacement execution loop. Narrowing does not roll back already-dispatched jobs. Continuation requires the original native owner, compatible adopted source/position and declared model request; exact original connection reconstruction is required on cold recovery. Team management and desktop acceptance are tracked separately in the implementation record; backend checks do not prove the UI."
+    }
+  },
   "compatibilityPatches": {
     "deletedSessionRelease": {
       "approved": "2026-12-01: user approved option A; original native owners retain and release their AgentHandles",

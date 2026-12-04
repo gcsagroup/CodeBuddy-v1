@@ -17,6 +17,7 @@ import {
   acpListProviderDetails,
   acpReadModelThinkingSettings,
   acpSaveThinkingEffort,
+  readThinkingDraft,
 } from '../../../../acp/providers';
 import { useModelAndProvider } from '../../../ModelAndProviderContext';
 import type { View } from '../../../../utils/navigationUtils';
@@ -31,6 +32,8 @@ import {
 import { ThinkingEffortPicker } from '../../../ThinkingEffortPicker';
 import { trackModelChanged } from '../../../../utils/analytics';
 import { applyCodeProDefaultModelTransaction } from '../../../../acp/codeproModelRouting';
+import { useAgentModelScope } from '../../../custom-agents/useAgentModelScope';
+import type { AgentModelScope } from '../../../custom-agents/agentModelScope';
 
 const i18n = defineMessages({
   thinkingEffortOff: {
@@ -259,6 +262,7 @@ type SwitchModelModalProps = {
   sessionModel?: string | null;
   sessionProvider?: string | null;
   applyToAllAgents?: boolean;
+  useNewChatDraft?: boolean;
 };
 export const SwitchModelModal = ({
   sessionId,
@@ -271,6 +275,7 @@ export const SwitchModelModal = ({
   sessionModel,
   sessionProvider,
   applyToAllAgents = false,
+  useNewChatDraft = false,
 }: SwitchModelModalProps) => {
   const intl = useIntl();
 
@@ -279,9 +284,10 @@ export const SwitchModelModal = ({
     currentModel: configModel,
     currentProvider: configProvider,
   } = useModelAndProvider();
+  const { scope: agentScope, error: agentScopeError, isCurrent: isCurrentAgentScope } = useAgentModelScope(sessionId, useNewChatDraft);
   // Use session-specific model/provider if available, otherwise fall back to config defaults
-  const currentModel = sessionModel ?? configModel;
-  const currentProvider = sessionProvider ?? configProvider;
+  const currentModel = agentScope?.scoped ? agentScope.inference?.model?.modelId ?? sessionModel ?? configModel : sessionModel ?? configModel;
+  const currentProvider = agentScope?.scoped ? agentScope.inference?.model?.providerId ?? sessionProvider ?? configProvider : sessionProvider ?? configProvider;
   const [providerOptions, setProviderOptions] = useState<{ value: string; label: string }[]>([]);
   type ModelOption = {
     value: string;
@@ -316,6 +322,9 @@ export const SwitchModelModal = ({
   const fetchedProviders = useRef<Set<string>>(new Set());
   const reasoningRequestId = useRef(0);
   const [thinkingEffort, setThinkingEffort] = useState<ThinkingEffort | null>(null);
+  const thinkingEffortDirty = useRef(false);
+  const formScope = useRef<AgentModelScope | undefined>(undefined);
+  const [formIdentity, setFormIdentity] = useState<string>();
   const [thinkingEffortStatus, setThinkingEffortStatus] = useState<
     'loading' | 'ready' | 'unavailable'
   >('loading');
@@ -337,6 +346,14 @@ export const SwitchModelModal = ({
   const [modelThinking, setModelThinking] = useState<
     (ModelThinkingSettings & { identity: string }) | null
   >(null);
+  useEffect(() => {
+    if (!agentScope || submitInFlight.current || formScope.current?.key === agentScope.key) return;
+    formScope.current = agentScope; setFormIdentity(agentScope.key);
+    reasoningRequestId.current++; thinkingEffortDirty.current = false;
+    setProvider(initialProvider || currentProvider || null);
+    setModel(initialProvider && initialModel || (initialProvider && initialProvider !== currentProvider ? '' : currentModel || ''));
+    setThinkingPending(null); setModelThinking(null); setThinkingEffort(null); setSubmissionError(null);
+  }, [agentScope, initialProvider, initialModel, currentProvider, currentModel, isSubmitting]);
 
   const modelReasoning = selectedModelReasoning ?? selectedPredefinedModel?.reasoning;
   const showThinkingControl =
@@ -354,7 +371,12 @@ export const SwitchModelModal = ({
           if (requestId === reasoningRequestId.current) {
             setModelThinking({ ...settings, identity: JSON.stringify([providerName, modelName]) });
             setSelectedModelReasoning(settings.options.length > 0);
-            setThinkingEffort(settings.value);
+            if (!thinkingEffortDirty.current) {
+              const scope = formScope.current;
+              const staged = scope?.scoped ? readThinkingDraft(providerName, modelName, scope.draftKey) : undefined;
+              const configured = scope?.scoped ? scope.inference?.thinkingEffort : undefined;
+              setThinkingEffort(staged ?? (configured === 'none' ? 'off' : configured) ?? settings.value);
+            }
             setThinkingEffortStatus('ready');
           }
         })
@@ -385,7 +407,7 @@ export const SwitchModelModal = ({
     }, 400);
 
     return () => clearTimeout(timeout);
-  }, [model, provider, modelOptions, resolveSelectedModelReasoning]);
+  }, [model, provider, modelOptions, resolveSelectedModelReasoning, formIdentity]);
 
   // Validate form data
   const validateForm = useCallback(() => {
@@ -442,7 +464,9 @@ export const SwitchModelModal = ({
   };
 
   const handleSubmit = async () => {
-    if (submitInFlight.current || closeReported.current || successReported.current) return;
+    if (submitInFlight.current || closeReported.current || successReported.current || !agentScope || formIdentity !== agentScope.key) return;
+    const requestedScope = formScope.current;
+    if (!requestedScope || !isCurrentAgentScope(requestedScope)) return;
     setAttemptedSubmit(true);
     setSubmissionError(null);
     const isFormValid = validateForm();
@@ -494,7 +518,7 @@ export const SwitchModelModal = ({
           };
 
           if (showThinkingControl) {
-            selectedEffort = thinkingEffort ?? modelThinking?.value ?? null;
+            selectedEffort = requestedScope.scoped && !thinkingEffortDirty.current ? null : thinkingEffort ?? modelThinking?.value ?? null;
             modelObj = {
               ...modelObj,
               request_params: {
@@ -508,14 +532,15 @@ export const SwitchModelModal = ({
           const onError = (message: string) => {
             modelChangeError = message;
           };
-          const transaction = applyToAllAgents
+          if (!isCurrentAgentScope(requestedScope)) return;
+          const transaction = applyToAllAgents && !requestedScope.scoped
             ? await applyCodeProDefaultModelTransaction(() =>
-                changeModel(sessionId, modelObj, { updateDefaults: true, onError })
+                changeModel(sessionId, modelObj, { updateDefaults: true, onError, agentScope: requestedScope })
               )
             : null;
           const success = transaction
             ? transaction.status === 'applied'
-            : await changeModel(sessionId, modelObj, { onError });
+            : await changeModel(sessionId, modelObj, { onError, agentScope: requestedScope });
           if (!isCurrentSession()) return;
           if (transaction?.status === 'superseded') return;
           if (!success) {
@@ -523,7 +548,7 @@ export const SwitchModelModal = ({
             return;
           }
 
-          if (selectedEffort !== null) {
+          if (selectedEffort !== null && !agentScope.scoped) {
             setThinkingPending({
               sessionId: requestedSessionId,
               provider: modelObj.provider || '',
@@ -534,7 +559,7 @@ export const SwitchModelModal = ({
           }
         }
 
-        if (selectedEffort !== null) {
+        if (selectedEffort !== null && !agentScope.scoped) {
           try {
             await acpSaveThinkingEffort(selectedEffort, modelObj.provider, modelObj.name);
           } catch {
@@ -850,6 +875,7 @@ export const SwitchModelModal = ({
           settings={{ ...modelThinking, value: thinkingEffort }}
           onChange={(value) => {
             if (submitInFlight.current) return;
+            thinkingEffortDirty.current = true;
             setThinkingEffort(value);
             setThinkingEffortStatus('ready');
             setSubmissionError(null);
@@ -1085,6 +1111,8 @@ export const SwitchModelModal = ({
           )}
         </div>
 
+        {agentScope?.scoped && <p className="text-xs text-text-secondary">模型与思考仅用于这个智能体配置，不会修改全局默认或其他团队成员。</p>}
+        {agentScopeError && <p role="alert" className="text-sm text-text-danger">{agentScopeError}</p>}
         {submissionError && (
           <div role="alert" className="text-red-500 text-sm">
             {submissionError}
@@ -1099,7 +1127,7 @@ export const SwitchModelModal = ({
             <Button
               onClick={handleSubmit}
               disabled={
-                !isValid ||
+                !isValid || !agentScope || formIdentity !== agentScope.key ||
                 isSubmitting ||
                 (showThinkingControl && thinkingEffortStatus !== 'ready')
               }

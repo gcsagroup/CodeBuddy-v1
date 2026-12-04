@@ -29,6 +29,90 @@ test('run projections exclude unrelated event payloads and remain detached', asy
   assert.deepEqual(store.read(['codeproRuns'], { runSessionId: 'b', runId: 'new' }).codeproRuns, []);
 });
 
+test('member point reads clone only their detached record and observe committed updates and removal', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-member-point-read-'));
+  t.after(async () => {
+    assert.equal(path.dirname(root), path.resolve(tmpdir()));
+    assert.ok(path.basename(root).startsWith('codebuddy-member-point-read-'));
+    await rm(root, { recursive: true, force: true });
+  });
+  const store = await openStore(root);
+  await store.update(state => { state.agentMembers = {
+    current: { childId: 'current', profile: { prompt: 'saved' } },
+    unrelated: { childId: 'unrelated', profile: { prompt: 'unrelated attachment payload'.repeat(1000) } },
+  }; }, ['agentMembers']);
+  const cloned = [], clone = globalThis.structuredClone;
+  const tracking = t.mock.method(globalThis, 'structuredClone', value => { cloned.push(value); return clone(value); });
+  let snapshot;
+  try { snapshot = store.readAgentMember('current'); }
+  finally { tracking.mock.restore(); }
+  assert.deepEqual(cloned.map(value => value?.childId), ['current'], 'reading one member must not clone the global bucket or unrelated payload');
+  snapshot.profile.prompt = 'outside mutation';
+  assert.equal(store.readAgentMember('current').profile.prompt, 'saved');
+  assert.equal(store.readAgentMember('missing'), undefined);
+  assert.equal(store.readAgentMember('toString'), undefined);
+  const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  const writing = store.update(async state => {
+    state.agentMembers.current.profile.prompt = 'committed';
+    entered.resolve(); await release.promise;
+  }, ['agentMembers']);
+  await entered.promise;
+  assert.equal(store.readAgentMember('current').profile.prompt, 'saved');
+  release.resolve(); await writing;
+  assert.equal(store.readAgentMember('current').profile.prompt, 'committed');
+  assert.equal((await openStore(root)).readAgentMember('current').profile.prompt, 'committed');
+  await store.update(state => { delete state.agentMembers.current; }, ['agentMembers']);
+  assert.equal(store.readAgentMember('current'), undefined);
+  assert.equal(store.readAgentMember('unrelated').childId, 'unrelated');
+});
+
+test('session input point reads detach one original definition without cloning other inputs, configurations or transcript payloads', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-agent-input-point-read-'));
+  t.after(async () => {
+    assert.equal(path.dirname(root), path.resolve(tmpdir()));
+    assert.ok(path.basename(root).startsWith('codebuddy-agent-input-point-read-'));
+    await rm(root, { recursive: true, force: true });
+  });
+  const store = await openStore(root), definition = { key: 'original-config', profile: { prompt: 'original definition' } };
+  await store.update(state => { state.sessions = [{ id: 'current', nativeSessionId: 'native-parent',
+    updates: [{ text: 'UNRELATED_TRANSCRIPT'.repeat(1000) }],
+    agentInputs: { wanted: 'original-config', unrelated: 'unrelated-config' },
+    agentSelection: { version: 2, selected: 'unrelated-config', baseline: 'unrelated-config', configurations: {
+      'original-config': definition, 'unrelated-config': { prompt: 'UNRELATED_PROMPT'.repeat(1000), avatar: 'UNRELATED_PNG'.repeat(1000) },
+    } },
+  }, { id: 'legacy', agentInputs: { wanted: 'original-role', empty: 'default' },
+    agentSelection: { version: 1, profiles: { 'original-role': { prompt: 'original role' }, default: null } } }]; });
+  const cloned = [], clone = globalThis.structuredClone;
+  const tracking = t.mock.method(globalThis, 'structuredClone', value => { cloned.push(value); return clone(value); });
+  let input;
+  try { input = store.readSessionAgentInput('current', 'wanted'); }
+  finally { tracking.mock.restore(); }
+  const expected = { id: 'current', nativeSessionId: 'native-parent', version: 2, key: 'original-config', definition };
+  assert.deepEqual(cloned, [expected], 'the actual clone input must contain exactly one input key and original definition');
+  assert.doesNotMatch(JSON.stringify(cloned), /UNRELATED_|selected|baseline|agentInputs|configurations/);
+  input.definition.profile.prompt = 'outside mutation';
+  input.key = 'outside mutation';
+  assert.deepEqual(store.readSessionAgentInput('current', 'wanted'), expected);
+  assert.equal(store.readSessionAgentInput('missing', 'wanted'), undefined);
+  assert.equal(store.readSessionAgentInput('current', 'toString').key, undefined);
+  assert.equal(store.readSessionAgentInput('current', 'missing').definition, undefined);
+  assert.deepEqual(store.readSessionAgentInput('legacy', 'wanted'), {
+    id: 'legacy', nativeSessionId: undefined, version: 1, key: 'original-role', definition: { prompt: 'original role' },
+  });
+  assert.equal(store.readSessionAgentInput('legacy', 'empty').definition, null, 'raw storage must preserve an explicit null profile');
+  const entered = Promise.withResolvers(), release = Promise.withResolvers();
+  const writing = store.updateSession('current', async session => {
+    session.agentSelection.configurations['original-config'].profile.prompt = 'committed definition';
+    entered.resolve(); await release.promise;
+  });
+  await entered.promise;
+  assert.equal(store.readSessionAgentInput('current', 'wanted').definition.profile.prompt, 'original definition');
+  release.resolve(); await writing;
+  assert.equal((await openStore(root)).readSessionAgentInput('current', 'wanted').definition.profile.prompt, 'committed definition');
+  await store.acceptSessionDeletion('current');
+  assert.equal(store.readSessionAgentInput('current', 'wanted'), undefined);
+});
+
 test('a disk flush failure cannot replace the last valid snapshot or publish a configuration change', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-store-flush-'));
   const store = await openStore(root);

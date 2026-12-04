@@ -18,6 +18,9 @@ import { getAcpClient } from './acpConnection';
 import { readPreferences, savePreferences } from './preferences';
 
 import { requireNetworkAccess } from '../utils/networkAccess';
+import { readAgentModelScope } from '../components/custom-agents/agentModelScope';
+import { AppEvents } from '../constants/events';
+import { patchAcpSessionProviderModel } from './sessionModelMetadata';
 
 export type { CanonicalModelInfoDto, ProviderSecretDto };
 
@@ -346,16 +349,26 @@ export async function acpSaveThinkingEffort(
 // Composer changes are drafts. Persist through the existing settings owner only
 // when a user submits a prompt, never while another turn is running.
 const thinkingDrafts = new Map<string, ThinkingEffort>();
-const thinkingDraftKey = (provider: string, model: string) => JSON.stringify([provider, model]);
-function notifyThinkingEffort(provider: string, model: string, effort: ThinkingEffort) {
-  window.dispatchEvent(new CustomEvent('codebuddy:thinking-effort-changed', { detail: { provider, model, effort } }));
+const thinkingDraftKey = (provider: string, model: string, scope?: string) => JSON.stringify([provider, model, ...(scope ? [scope] : [])]);
+function notifyThinkingEffort(provider: string, model: string, effort: ThinkingEffort, scope?: string) {
+  window.dispatchEvent(new CustomEvent('codebuddy:thinking-effort-changed', { detail: { provider, model, effort, ...(scope ? { scope } : {}) } }));
 }
-export function readThinkingDraft(provider: string, model: string) {
-  return thinkingDrafts.get(thinkingDraftKey(provider, model));
+export function readThinkingDraft(provider: string, model: string, scope?: string) {
+  return thinkingDrafts.get(thinkingDraftKey(provider, model, scope));
 }
-export function stageThinkingEffort(provider: string, model: string, effort: ThinkingEffort) {
-  thinkingDrafts.set(thinkingDraftKey(provider, model), effort);
-  notifyThinkingEffort(provider, model, effort);
+export function stageThinkingEffort(provider: string, model: string, effort: ThinkingEffort, scope?: string) {
+  thinkingDrafts.set(thinkingDraftKey(provider, model, scope), effort);
+  notifyThinkingEffort(provider, model, effort, scope);
+}
+export function consumeThinkingDraft(provider: string, model: string, effort: ThinkingEffort, scope?: string) {
+  const key = thinkingDraftKey(provider, model, scope);
+  if (thinkingDrafts.get(key) === effort) thinkingDrafts.delete(key);
+}
+export function discardScopedThinkingDrafts(scope: string) {
+  for (const key of thinkingDrafts.keys()) {
+    const parts: unknown = JSON.parse(key);
+    if (Array.isArray(parts) && parts[2] === scope) thinkingDrafts.delete(key);
+  }
 }
 export async function applyThinkingDraft(provider: string, model: string) {
   const key = thinkingDraftKey(provider, model);
@@ -365,13 +378,25 @@ export async function applyThinkingDraft(provider: string, model: string) {
   // A later edit made during the request belongs to the next prompt.
   if (thinkingDrafts.get(key) === effort) thinkingDrafts.delete(key);
 }
+export async function applySessionThinkingDraft(sessionId: string, visibleProvider: string, visibleModel: string) {
+  if (!thinkingDrafts.size) return;
+  const scope = await readAgentModelScope(sessionId);
+  if (!scope.scoped) return applyThinkingDraft(visibleProvider, visibleModel);
+  const provider = scope.inference?.model?.providerId ?? visibleProvider, model = scope.inference?.model?.modelId ?? visibleModel;
+  const key = thinkingDraftKey(provider, model, scope.draftKey), effort = thinkingDrafts.get(key);
+  if (effort === undefined) return;
+  const applied = await acpSetSessionProviderModel(sessionId, provider, model, effort, scope.expected);
+  patchAcpSessionProviderModel(sessionId, applied);
+  if (thinkingDrafts.get(key) === effort) thinkingDrafts.delete(key);
+  window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+}
 
 export type AppliedSessionProviderModel = {
   providerId?: string;
   modelId?: string;
 };
 
-function extractAppliedSessionProviderModel(configOptions: unknown): AppliedSessionProviderModel {
+export function extractAppliedSessionProviderModel(configOptions: unknown): AppliedSessionProviderModel {
   if (!Array.isArray(configOptions)) {
     return {};
   }
@@ -425,7 +450,8 @@ export async function acpSetSessionProviderModel(
   sessionId: string,
   providerId: string,
   modelId?: string | null,
-  thinkingEffort?: ThinkingEffort | null
+  thinkingEffort?: ThinkingEffort | null,
+  expectedAgentSelection?: { revision: number; sourceKey: string }
 ): Promise<AppliedSessionProviderModel> {
   const client = await getAcpClient();
   const response = await client.setSessionConfigOption({
@@ -434,7 +460,8 @@ export async function acpSetSessionProviderModel(
     value: JSON.stringify({
       providerId,
       modelId: modelId ?? null,
-      thinkingEffort: thinkingEffort ?? null,
+      ...(thinkingEffort === undefined ? {} : { thinkingEffort: thinkingEffort === 'off' ? 'none' : thinkingEffort }),
+      ...(expectedAgentSelection ? { expectedAgentSelection } : {}),
     }),
   });
 

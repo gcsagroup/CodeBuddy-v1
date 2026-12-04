@@ -17,6 +17,9 @@ import { applyCodeProDefaultModelTransaction } from '../../../../acp/codeproMode
 const contextMocks = vi.hoisted(() => ({
   changeModel: vi.fn(),
 }));
+vi.mock('../../../custom-agents/useAgentModelScope', () => ({ useAgentModelScope: (sessionId: string | null) => ({
+  scope: { key: sessionId ?? 'global', scoped: false }, error: undefined, isCurrent: () => true,
+}) }));
 
 vi.mock('../../../ModelAndProviderContext', () => ({
   useModelAndProvider: () => ({
@@ -36,6 +39,7 @@ vi.mock('../../../../acp/providers', () => ({
       toggle: false,
     }),
   acpSaveThinkingEffort: vi.fn().mockResolvedValue(undefined),
+  readThinkingDraft: vi.fn().mockReturnValue(undefined),
 }));
 
 vi.mock('../modelInterface', () => ({
@@ -190,7 +194,7 @@ describe('SwitchModelModal', () => {
       expect(contextMocks.changeModel).toHaveBeenCalledWith(
         null,
         expect.objectContaining({ provider: enabledProvider.name, name: 'ollama-dev' }),
-        { onError: expect.any(Function) }
+        { onError: expect.any(Function), agentScope: { key: 'global', scoped: false } }
       )
     );
   });
@@ -237,7 +241,7 @@ describe('SwitchModelModal', () => {
         expect(contextMocks.changeModel).toHaveBeenCalledWith(
           null,
           expect.objectContaining({ provider: gateway.name, name: selected }),
-          { onError: expect.any(Function) }
+          { onError: expect.any(Function), agentScope: { key: 'global', scoped: false } }
         )
       );
     }
@@ -475,7 +479,7 @@ describe('SwitchModelModal', () => {
     expect(contextMocks.changeModel).toHaveBeenCalledWith(
       'session-1',
       expect.objectContaining({ name: 'reasoner' }),
-      { onError: expect.any(Function) }
+      { onError: expect.any(Function), agentScope: { key: 'session-1', scoped: false } }
     );
 
     rerenderSession('session-2');
@@ -487,7 +491,7 @@ describe('SwitchModelModal', () => {
       2,
       'session-2',
       expect.objectContaining({ name: 'reasoner' }),
-      { onError: expect.any(Function) }
+      { onError: expect.any(Function), agentScope: { key: 'session-2', scoped: false } }
     );
     expect(acpSaveThinkingEffort).toHaveBeenNthCalledWith(
       2,
@@ -600,7 +604,7 @@ describe('SwitchModelModal', () => {
       2,
       'session-2',
       expect.objectContaining({ name: 'reasoner' }),
-      { onError: expect.any(Function) }
+      { onError: expect.any(Function), agentScope: { key: 'session-2', scoped: false } }
     );
     expect(acpSaveThinkingEffort).toHaveBeenCalledTimes(1);
     expect(onModelSelected).toHaveBeenCalledTimes(1);
@@ -671,7 +675,7 @@ describe('SwitchModelModal', () => {
     expect(contextMocks.changeModel).toHaveBeenCalledWith(
       'session-1',
       expect.objectContaining({ name: 'reasoner', provider: enabledProvider.name }),
-      { updateDefaults: true, onError: expect.any(Function) }
+      { updateDefaults: true, onError: expect.any(Function), agentScope: { key: 'session-1', scoped: false } }
     );
   });
 });

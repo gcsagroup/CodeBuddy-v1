@@ -11,7 +11,8 @@ import {
 import type { ProviderDetails } from '../../../../types/providers';
 import ModelsBottomBar from './ModelsBottomBar';
 
-const mocks = vi.hoisted(() => ({ change: vi.fn(), navigate: vi.fn(), configModel: 'model-A' }));
+const mocks = vi.hoisted(() => ({ change: vi.fn(), navigate: vi.fn(), configModel: 'model-A', scoped: false }));
+vi.mock('../../../custom-agents/useAgentModelScope', () => ({ useAgentModelScope: (sessionId: string | null) => ({ scope: { key: sessionId ?? 'global', scoped: mocks.scoped }, error: undefined, isCurrent: () => true }) }));
 vi.mock('../../../ModelAndProviderContext', () => ({
   useModelAndProvider: () => ({
     currentModel: mocks.configModel,
@@ -169,6 +170,7 @@ it('distinguishes a failure to read updated lists from a provider refusing the r
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.scoped = false;
   mocks.configModel = 'model-A';
   vi.mocked(acpListProviderDetails).mockResolvedValue([
     provider('p', ['model-A', 'model-B']),
@@ -183,6 +185,18 @@ beforeEach(() => {
   });
 });
 describe('direct model selection', () => {
+  it('shows only the model name in an agent-scoped picker while retaining its scope settings', async () => {
+    mocks.scoped = true;
+    const user = userEvent.setup(); setup();
+    const trigger = await screen.findByRole('button', { name: 'Thinking effort: On' });
+    expect(trigger).toHaveTextContent('model-A');
+    expect(trigger).not.toHaveTextContent('Main agent model');
+    await user.click(trigger);
+    await user.click(screen.getByRole('button', { name: 'model-A' }));
+    fireEvent.click(screen.getByText('Agent models and sources'));
+    expect(screen.getByText(/Members keep their independent model settings/)).toBeVisible();
+    expect(mocks.change).not.toHaveBeenCalled();
+  });
   it('keeps the model list focused and switches when thinking capabilities are unknown', async () => {
     vi.mocked(acpReadModelDisplaySettings).mockResolvedValue({
       thinking: { options: [], value: null, toggle: false, state: 'unknown' },

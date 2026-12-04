@@ -19,6 +19,64 @@ describe('UserMessage', () => {
     metadata: { agentVisible: true, userVisible: true },
   };
 
+  it('collapses rendered overflow in either chat width while copying and editing the complete original', async () => {
+    const user = userEvent.setup(), text = 'A long agent handoff with C:\\project\\nested-path\\file.md.\n'.repeat(18);
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(600);
+    const visible = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(192);
+    const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+    try {
+      const view = render(<UserMessage message={{ ...message, content: [{ type: 'text', text }] }} />, { wrapper: IntlTestWrapper });
+      const expand = screen.getByRole('button', { name: 'Show full message' });
+      expect(expand).toHaveAttribute('aria-expanded', 'false');
+      expect(view.container.querySelector('[inert]')).not.toBeNull();
+      await user.click(expand);
+      expect(screen.getByRole('button', { name: 'Collapse message' })).toHaveAttribute('aria-expanded', 'true');
+      expect(view.container.querySelector('[inert]')).toBeNull();
+      await user.click(screen.getByRole('button', { name: 'Copy' }));
+      expect(copy).toHaveBeenCalledWith(text);
+      await user.click(screen.getByRole('button', { name: 'Collapse message' }));
+      await user.click(screen.getByRole('button', { name: /Edit message:/ }));
+      expect(screen.getByRole('textbox', { name: 'Edit message content' })).toHaveValue(text);
+    } finally { height.mockRestore(); visible.mockRestore(); copy.mockRestore(); }
+  });
+
+  it('leaves fitting text alone and remeasures when the same message is shown in a narrow panel', async () => {
+    let narrow = false;
+    const resized: Array<() => void> = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resized.push(callback); } observe() {} disconnect() {} });
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(() => narrow ? 400 : 24);
+    const visible = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(192);
+    try {
+      render(<UserMessage message={message} readOnly />, { wrapper: IntlTestWrapper });
+      expect(screen.queryByRole('button', { name: 'Show full message' })).toBeNull();
+      act(() => { narrow = true; resized.forEach(callback => callback()); });
+      expect(screen.getByRole('button', { name: 'Show full message' })).toBeVisible();
+      act(() => { narrow = false; resized.forEach(callback => callback()); });
+      expect(screen.queryByRole('button', { name: 'Show full message' })).toBeNull();
+    } finally { height.mockRestore(); visible.mockRestore(); }
+  });
+
+  it('keeps the collapse control available while the viewport is still transitioning', async () => {
+    const user = userEvent.setup();
+    const resized: Array<() => void> = [];
+    vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resized.push(callback); } observe() {} disconnect() {} });
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(600);
+    const visible = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains('codepro-disclosure-preview') ? 600 : 192;
+    });
+    try {
+      const view = render(<UserMessage message={{ ...message, content: [{ type: 'text', text: 'A long handoff.\n'.repeat(30) }] }} />, { wrapper: IntlTestWrapper });
+      for (let index = 0; index < 3; index += 1) {
+        await user.click(screen.getByRole('button', { name: 'Show full message' }));
+        expect(view.container.querySelector('[inert]')).toBeNull();
+        await user.click(screen.getByRole('button', { name: 'Collapse message' }));
+        act(() => resized.forEach(callback => callback()));
+        expect(screen.getByRole('button', { name: 'Show full message' })).toHaveAttribute('aria-expanded', 'false');
+        expect(view.container.querySelector('[inert]')).not.toBeNull();
+      }
+    } finally { height.mockRestore(); visible.mockRestore(); }
+  });
+
   it('bounds sent text and hover preview while preserving the complete resend', async () => {
     const user = userEvent.setup();
     const text = '{"nested":"中文🙂"}\n'.repeat(24000);

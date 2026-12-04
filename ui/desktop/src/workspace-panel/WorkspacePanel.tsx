@@ -291,6 +291,7 @@ export function WorkspacePanelContent({
   expandPanel.current = onExpandedChange;
   const reducedMotion = useReducedMotion();
   const [contentMounted, setContentMounted] = useState(expanded);
+  const [childReveal, setChildReveal] = useState<{ id: string; request: number }>();
   useEffect(() => {
     if (expanded) setContentMounted(true);
   }, [expanded]);
@@ -476,14 +477,17 @@ export function WorkspacePanelContent({
       const target = (event as CustomEvent<SubagentConversationTarget>).detail;
       if (!target || target.parentSessionId !== scope.sessionId || !target.childSessionId) return;
       const id = `subagent:${target.childSessionId}`;
+      if (expanded && latest.current.active === id) return;
+      const { revealLatest, ...conversation } = target;
+      if (revealLatest) setChildReveal((previous) => ({ id, request: (previous?.request ?? 0) + 1 }));
       update((s) => ({
         ...s,
         tabs: s.tabs.some((tab) => tab.id === id)
           ? s.tabs
-          : [...s.tabs, { id, kind: 'subagent', ...target }],
+          : [...s.tabs, { id, kind: 'subagent', ...conversation }],
         active: id,
       }));
-      onExpandedChange(true);
+      if (!expanded) onExpandedChange(true);
     };
     window.addEventListener(OPEN_SUBAGENT_CONVERSATION, open);
     const openCatalog = (event: Event) => {
@@ -497,7 +501,7 @@ export function WorkspacePanelContent({
       window.removeEventListener(OPEN_SUBAGENT_CONVERSATION, open);
       window.removeEventListener(OPEN_SUBAGENT_CATALOG, openCatalog);
     };
-  }, [scope.sessionId, update, onExpandedChange]);
+  }, [scope.sessionId, update, onExpandedChange, expanded]);
   const fileView =
     state.active === 'files' || selected?.kind === 'file' || selected?.kind === 'file-info';
   useEffect(() => {
@@ -1661,6 +1665,7 @@ export function WorkspacePanelContent({
           ) : selected?.kind === 'subagent' ? (
             <WorkspaceSubagent
               key={selected.id}
+              revealLatestRequest={childReveal?.id === selected.id ? childReveal.request : undefined}
               parentSessionId={selected.parentSessionId}
               childSessionId={selected.childSessionId}
               title={formatSubagentLabel(intl, selected.title)}

@@ -12,6 +12,7 @@ import type { ModelDisplaySettings } from '../acp/providers';
 const transport = vi.hoisted(() => ({ save: vi.fn(), prompt: vi.fn() }));
 vi.mock('../acp/acpConnection', () => ({
   getAcpClient: async () => ({ goose: { providersConfigSave_unstable: transport.save } }),
+  getAcpControlClient: async () => ({ extMethod: async () => ({ selection: { revision: 0, profile: null, legacy: false } }) }),
   isAcpRecovering: () => false,
 }));
 vi.mock('../acp/prompt', async original => ({

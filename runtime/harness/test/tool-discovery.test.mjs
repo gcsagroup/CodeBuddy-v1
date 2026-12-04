@@ -93,6 +93,48 @@ test('completed file operations offer scoped continuation schemas without execut
   assert.deepEqual(await shown(), ['read', 'write', 'edit', shell, 'skill', 'search_mcp_tools']);
 });
 
+for (const compact of [false, true]) test(`agent authoring keeps only its thin scoped catalog resident (compact=${compact})`, async () => {
+  const hooks = new Map(), agent = { id: 'owner', session: { log: [{ type: 'turn/start' }], requestHeader: () => ({
+    tools: [{ name: 'search_mcp_tools' }, { name: 'read_agent_catalog' }],
+  }) } };
+  let allowed = true, registered = true, search;
+  const catalog = [{ name: 'read_agent_catalog', parameters: { type: 'object', properties: {} } },
+    { name: 'propose_agent_configuration', parameters: { type: 'object', properties: { proposal: { type: 'string' } } } },
+    ...Array.from({ length: 1000 }, (_, i) => ({ name: `mcp__catalog__tool_${i}` }))];
+  const current = () => registered ? catalog : catalog.filter(tool => tool.name !== 'read_agent_catalog');
+  installToolDiscovery({ tools: { view: () => ({ visible: new Map(current().map(tool => [tool.name, tool])) }), schemas: current, register: tool => { search = tool; }, get: () => search },
+    systemPrompt: { section() {} }, on: (name, hook) => hooks.set(name, hook) }, agent, undefined,
+    name => allowed || name !== 'read_agent_catalog', compact);
+  const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: [...current(), search],
+    sections: [{ name: 'codebuddy:behavior', text: 'Task guidance' }], contexts: [{ name: 'working-directory:current' }] }));
+  const initial = await assemble();
+  assert.deepEqual(initial.tools.map(tool => tool.name), ['read_agent_catalog', 'search_mcp_tools']);
+  if (compact) {
+    assert.deepEqual(initial.sections, [], 'restoring the resident entry cannot retain optional behavior guidance');
+    assert.deepEqual(initial.contexts, []);
+  }
+  hooks.get('tools/result')({ agent, name: 'read_agent_catalog' }, { isError: false });
+  assert.deepEqual((await assemble()).sections, initial.sections, 'reading metadata cannot occupy the selection cache');
+  const proposal = await search.execute({ names: ['propose_agent_configuration'] });
+  assert.equal(proposal.discoveryOnly, true);
+  assert.deepEqual(proposal.tools.map(tool => tool.name), ['propose_agent_configuration']);
+  assert.ok((await assemble()).tools.some(tool => tool.name === 'propose_agent_configuration'));
+  for (let i = 0; i < 17; i++) await search.execute({ names: [`mcp__catalog__tool_${i}`] });
+  const loaded = (await assemble()).tools.map(tool => tool.name);
+  assert.ok(loaded.includes('read_agent_catalog'), 'the resident index survives cache eviction');
+  assert.ok(!loaded.includes('mcp__catalog__tool_0'));
+  assert.equal(loaded.filter(name => name.startsWith('mcp__')).length, 16);
+  if (compact) {
+    hooks.get('session/event')(agent.session, { type: 'turn/end' });
+    assert.deepEqual((await assemble()).tools.map(tool => tool.name), ['read_agent_catalog', 'search_mcp_tools']);
+    assert.deepEqual((await assemble()).sections, []);
+  }
+  allowed = false;
+  assert.ok(!(await assemble()).tools.some(tool => tool.name === 'read_agent_catalog'), 'the role applicability owner may remove the entry');
+  allowed = true; registered = false;
+  assert.ok(!(await assemble()).tools.some(tool => tool.name === 'read_agent_catalog'), 'discovery must not add an absent root-only tool to a child registry');
+});
+
 test('a named local file offers scoped coding tools without executing or exposing other capabilities', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'discovery-path-'));
   await writeFile(path.join(root, 'entry.ts'), 'export {}');
@@ -247,10 +289,10 @@ test('first provider request can inspect a supplied workspace filename without a
   const session=await driver.createSession({cwd:root,provider:{id:'fixture',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:65536},
     model:'fixture',options:{mainAgentRole:{baseline:()=>null,input:()=>null}}});
   await driver.prompt(session.sessionId,'Compare 1.0.0 to 2.0.0, 3.3.1, 4.3.1 and 5.0.0 in package/api.ts',{onPermission:()=>true});
-  assert.deepEqual(names?.sort(), ['read','skill',process.platform==='win32'?'pwsh':'bash','search_mcp_tools'].sort());
+  assert.deepEqual(names?.sort(), ['read','skill',process.platform==='win32'?'pwsh':'bash','search_mcp_tools','subagent'].sort());
   names = undefined;
   await driver.prompt(session.sessionId,'Hello',{onPermission:()=>true});
-  assert.deepEqual(names.sort(),['search_mcp_tools','skill']);
+  assert.deepEqual(names.sort(),['search_mcp_tools','skill','subagent']);
 });
 
 test('wrong tool casing and missing arguments recover without replaying or granting execution', {timeout:60000}, async t => {
@@ -427,6 +469,106 @@ test('delivery tools are present in the first request only when the scoped regis
  assert.deepEqual((await assemble()).tools.map(t => t.name), ['read', 'write', 'edit', 'browser_control']);
  catalog = catalog.filter(t => !['write', 'browser_control'].includes(t.name));
  assert.deepEqual((await assemble()).tools.map(t => t.name), ['read', 'edit']);
+});
+
+for (const compact of [false, true]) test(`existing native children keep continuation tools visible across turn reset (compact=${compact})`, async () => {
+  const hooks = new Map(), agent = { id: 'parent', session: { log: [], requestHeader: () => undefined } };
+  let children = [], allowed = true, readable = true, canCreate = true;
+  const catalog = ['subagent', 'send_message', 'list_agents', 'interrupt_agent'].map(name => ({ name }));
+  installToolDiscovery({
+    tools: { schemas: () => catalog, get() {}, register() {} }, systemPrompt: { section() {} },
+    on(name, hook) { hooks.set(name, hook); },
+    sessionProjections: { snapshot(session, names) {
+      assert.equal(session, agent.session);
+      assert.deepEqual(names, ['subagentCatalog']);
+      if (!readable) throw new Error('Native observation unavailable');
+      return { values: { subagentCatalog: children } };
+    } },
+  }, agent, undefined, name => (canCreate || name !== 'subagent') && (allowed || name !== 'send_message'), compact);
+  const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({
+    tools: catalog, sections: [{ name: 'codebuddy:subagent-reuse', text: 'Reuse the original child identity.' }],
+  }));
+  const creation = compact ? ['subagent'] : [];
+  assert.deepEqual((await assemble()).tools.map(t => t.name), creation);
+  children = [{ id: 'original', mode: 'continuable' }];
+  const recovery = await assemble();
+  assert.deepEqual(recovery.tools.map(t => t.name), [...creation, 'send_message', 'list_agents'],
+    'The first recovery request must expose continuation without creating a replacement');
+  assert.equal(recovery.sections.length, 1);
+  canCreate = false;
+  assert.deepEqual((await assemble()).tools.map(t => t.name), ['send_message', 'list_agents'],
+    'depth exhaustion removes creation without hiding existing-child controls');
+  canCreate = true;
+  if (compact) hooks.get('session/event')(agent.session, { type: 'turn/end' });
+  assert.deepEqual((await assemble()).tools.map(t => t.name), [...creation, 'send_message', 'list_agents']);
+  allowed = false;
+  assert.deepEqual((await assemble()).tools.map(t => t.name), [...creation, 'list_agents'], 'Discovery cannot widen the scoped registry');
+  children = [{ id: 'one-shot', mode: 'one-shot' }];
+  assert.deepEqual((await assemble()).tools.map(t => t.name), creation);
+  readable = false;
+  assert.deepEqual((await assemble()).tools.map(t => t.name), creation, 'Unavailable native facts cannot fabricate a resumable child');
+});
+
+test('automatic continuation schemas leave the sixteen explicit selections intact after a header roundtrip', async () => {
+  const names = Array.from({ length: 16 }, (_, i) => `mcp__fixture__tool_${i}`);
+  const catalog = [...names, 'send_message', 'list_agents'].map(name => ({ name }));
+  const children = [{ id: 'original', mode: 'continuable' }];
+  function install(previous) {
+    let hook, search;
+    const agent = { session: { requestHeader: () => previous } };
+    installToolDiscovery({ tools: { schemas: () => catalog, get: () => search, register(t) { search = t; } },
+      systemPrompt: { section() {} }, on(name, callback) { if (name === 'system-prompt/assemble') hook = callback; },
+      sessionProjections: { snapshot: () => ({ values: { subagentCatalog: children } }) },
+    }, agent);
+    return { search: () => search, assemble: () => hook({}, {}, async () => ({ tools: [...catalog, search] })) };
+  }
+  const initial = install();
+  for (const name of names) await initial.search().execute({ names: [name] });
+  const header = await initial.assemble();
+  assert.deepEqual(header.tools.filter(t => names.includes(t.name)).map(t => t.name), names);
+  const restored = install({ tools: header.tools });
+  assert.deepEqual((await restored.assemble()).tools.filter(t => names.includes(t.name)).map(t => t.name), names,
+    'Automatically displayed continuation tools cannot evict explicitly discovered schemas during cold recovery');
+  children.length = 0;
+  const childReporter = install({ tools: [{ name: 'search_mcp_tools' }, { name: 'send_message' }] });
+  assert.ok((await childReporter.assemble()).tools.some(t => t.name === 'send_message'),
+    'A child with no children of its own keeps its explicitly selected parent-message tool');
+});
+
+test('compact delegation entries survive cache eviction and recovery without reviving unavailable tools', async () => {
+  const selectedNames = Array.from({ length: 16 }, (_, i) => `mcp__direct_fixture__${i}`);
+  let admissible = true, registered = true;
+  const catalog = [...selectedNames, 'subagent', 'list_agent_library', 'subagent_browser'].map(name => ({ name }));
+  function install(previous) {
+    const hooks = new Map(); let search;
+    const scoped = () => registered ? catalog : catalog.filter(tool => tool.name !== 'subagent');
+    const agent = { id: 'root', session: { log: [{ type: 'turn/start' }], requestHeader: () => previous } };
+    installToolDiscovery({ tools: { schemas: scoped, get: () => search, register(tool) { search = tool; } },
+      systemPrompt: { section() {} }, on(name, hook) { hooks.set(name, hook); } },
+    agent, undefined, name => admissible || name !== 'subagent', true);
+    return { search: () => search, reset: () => hooks.get('session/event')(agent.session, { type: 'turn/end' }),
+      assemble: () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: [...scoped(), search],
+        sections: [{ name: 'tool:subagent', text: 'Upstream purpose supplied by the assembly.' }] })) };
+  }
+  const initial = install();
+  assert.deepEqual((await initial.assemble()).tools.map(tool => tool.name), ['subagent', 'list_agent_library', 'search_mcp_tools']);
+  for (const name of selectedNames) await initial.search().execute({ names: [name] });
+  await initial.search().execute({ names: ['subagent', 'list_agent_library'] });
+  const header = await initial.assemble();
+  assert.deepEqual(header.tools.filter(tool => selectedNames.includes(tool.name)).map(tool => tool.name), selectedNames);
+  assert.equal(header.sections.length, 1, 'retain a purpose section only when the assembly actually supplies it');
+  const restored = install({ tools: header.tools });
+  assert.deepEqual((await restored.assemble()).tools.filter(tool => selectedNames.includes(tool.name)).map(tool => tool.name), selectedNames);
+  admissible = false;
+  const narrowed = install({ tools: header.tools });
+  assert.deepEqual((await narrowed.assemble()).tools.map(tool => tool.name), [...selectedNames, 'search_mcp_tools']);
+  assert.deepEqual((await narrowed.assemble()).sections, []);
+  admissible = true; registered = false;
+  assert.ok(!(await initial.assemble()).tools.some(tool => tool.name === 'subagent'));
+  assert.ok(!(await initial.assemble()).tools.some(tool => tool.name === 'list_agent_library'));
+  registered = true;
+  restored.reset();
+  assert.deepEqual((await restored.assemble()).tools.map(tool => tool.name), ['subagent', 'list_agent_library', 'search_mcp_tools']);
 });
 
 test('legacy full-catalog headers are not restored as selected tools', async () => {

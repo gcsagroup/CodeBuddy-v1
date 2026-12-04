@@ -4,8 +4,8 @@ import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem';
 import { BUNDLED_SKILL_RANK } from '@deepseek-ai/dsh-skill';
 import { DEFAULT_AGENT_SKILLS } from '../agent-presets.mjs';
 
-// Register on the main Agent's native scope. The same registry still owns
-// discovery, invocation, caching and disposal; children do not gain this mount.
+// Register on the explicitly selected Agent scope. The native registry still
+// owns discovery, invocation, caching and disposal; other scopes gain no mount.
 export function installRoleSkills(ctx, current) {
   let invalidate;
   const loads = new Map();

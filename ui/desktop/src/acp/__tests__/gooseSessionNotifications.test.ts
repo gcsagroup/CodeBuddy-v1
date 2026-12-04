@@ -322,6 +322,59 @@ describe('applyGooseSessionNotification', () => {
   });
 
   describe('turn terminal status', () => {
+    it.each([false, true])('keeps a delayed stop before its anchored continuation (existing=%s)', (seeded) => {
+      const stopped = {
+        schema_version: 1,
+        session_id: SESSION_ID,
+        run_id: 'reused-run',
+        terminal_message_id: 'old-stop',
+        source_user_message_id: 'original-user',
+        status: 'interrupted',
+        user_requested_stop: true,
+        checkpoint_id: null,
+        retry_strategy: 'not_available',
+        visible_text_available: true,
+        tool_action_count: 1,
+        copy_artifact_ref: null,
+        finished_at: '2026-12-03T00:00:00Z',
+      } as const;
+      const stopMessage: Message = {
+        ...message('old-stop', 'assistant'),
+        content: [{ type: 'systemNotification', notificationType: 'turnTerminal',
+          msg: 'Stopped', data: stopped }],
+        metadata: { userVisible: true, agentVisible: false },
+      };
+      const continuation: Message = {
+        ...message('resume-user', 'user'),
+        metadata: { userVisible: false, agentVisible: true,
+          presentation: { afterMessageId: 'old-stop', continuation: true } },
+      };
+      const state: AdapterState = {
+        messages: [message('original-user', 'user'), message('partial-answer', 'assistant'),
+          ...(seeded ? [stopMessage] : []), continuation, message('final-answer', 'assistant')],
+        localSteerTextByMessageId: new Map(),
+      };
+      const replayStop = () => applyGooseSessionNotification(state, gooseUpdate({
+        sessionUpdate: 'status_message',
+        status: { type: 'progress', message: 'Stopped', data: stopped },
+      }), true);
+      const first = expectOnlyMessagesChange(replayStop());
+      const firstSnapshot = JSON.stringify(first);
+      replayStop();
+      // A later completed request can share the same run, but never the source.
+      applyGooseSessionNotification(state, gooseUpdate({
+        sessionUpdate: 'status_message', status: { type: 'progress', message: 'Completed',
+          data: { ...stopped, terminal_message_id: 'final-terminal', source_user_message_id: 'resume-user',
+            status: 'completed', user_requested_stop: false, finished_at: '2026-12-03T00:01:00Z' } },
+      }), true);
+      expect(state.messages.map((item) => item.id)).toEqual([
+        'original-user', 'partial-answer', 'old-stop', 'resume-user', 'final-answer', 'final-terminal',
+      ]);
+      expect(getTurnTerminalRecord(state.messages[2])).toMatchObject(stopped);
+      expect(getTurnTerminalRecord(state.messages[5])).toMatchObject({ status: 'completed', source_user_message_id: 'resume-user' });
+      expect(JSON.stringify(first)).toBe(firstSnapshot);
+    });
+
     it('merges a persisted checkpoint terminal into its assistant report', () => {
       const state: AdapterState = {
         messages: [

@@ -3,10 +3,33 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { AgentSelector } from './AgentSelector';
 import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
 import { AppEvents } from '../../constants/events';
+import { readThinkingDraft, stageThinkingEffort } from '../../acp/providers';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../acp/acpConnection', () => ({ getAcpControlClient: async () => ({ extMethod: request }) }));
 const profile = { id: 'backend', revision: 1, name: '后端助手', avatar: '🤖', providerId: '', modelId: '', prompt: '检查实际结果', skills: [], tools: [], mcpServers: [] };
+
+it('consumes a confirmed reset for its source chat even after navigation discards that menu view', async () => {
+  const sourceKey = 'backend:1', draftScope = JSON.stringify(['source-chat', sourceKey]);
+  const configured = { ...profile, inference: { thinkingEffort: 'low' } };
+  const configuration = { kind: 'agent', profile: configured, key: 'adopted', sourceKey, mainOverride: { thinkingEffort: 'low' } };
+  let finish!: (value: unknown) => void;
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/list')) return { profiles: [configured] };
+    if (method.endsWith('/select')) return new Promise(resolve => { finish = resolve; });
+    return { selection: input.sessionId === 'source-chat' ? { revision: 3, profile: configured, legacy: false, configuration } : { revision: 0, profile: null, legacy: false } };
+  });
+  stageThinkingEffort('p', 'm', 'high', draftScope);
+  const view = render(<AgentSelector sessionId="source-chat" busy={false} openRequest={1} />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: '恢复配置中的模型与思考' }));
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  view.rerender(<AgentSelector sessionId="other-chat" busy={false} />);
+  await waitFor(() => expect(request).toHaveBeenCalledWith('_codebuddy/agents/current', { sessionId: 'other-chat' }));
+  finish({ selection: { revision: 4, profile: configured, legacy: false, configuration: { ...configuration, mainOverride: undefined } }, pending: true });
+  await waitFor(() => expect(readThinkingDraft('p', 'm', draftScope)).toBeUndefined());
+  expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'source-chat', id: 'backend', expectedRevision: 3, resetMainOverride: true });
+  expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument();
+});
 beforeEach(() => {
   request.mockReset(); localStorage.removeItem('codebuddy:recent-agents'); setNextChatAgent(null);
   request.mockImplementation(async (method: string) => method.endsWith('/list') ? { profiles: [profile] }

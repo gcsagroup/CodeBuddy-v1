@@ -23,7 +23,7 @@ const i18n = defineMessages({
   subagents: { id: 'modelsAndRuntime.subagents', defaultMessage: 'Subagents' },
   subagentsDescription: {
     id: 'modelsAndRuntime.subagentsDescription',
-    defaultMessage: 'Create reusable agents with a name, model and prompt.',
+    defaultMessage: 'Adjust parallel subagents and recursion depth.',
   },
   vision: { id: 'modelsAndRuntime.vision', defaultMessage: 'Image understanding' },
   visionDescription: {
@@ -102,7 +102,6 @@ export default function ModelsAndRuntimeSettings({
   useEffect(() => {
     onDirtyChange?.(subagentDirty || compactionDirty || speechDirty);
   }, [subagentDirty, compactionDirty, speechDirty, onDirtyChange]);
-  const [subagentEditing, setSubagentEditing] = useState(false);
   const [providers, setProviders] = useState<ProviderDetails[]>([]);
   const [connectionsLoading, setConnectionsLoading] = useState(true);
   const [connectionsFailed, setConnectionsFailed] = useState(false);
@@ -237,15 +236,12 @@ export default function ModelsAndRuntimeSettings({
             id: 'subagents',
             keepAlive: true,
             dirty: subagentDirty,
-            hideBack: subagentEditing,
             title: intl.formatMessage(i18n.subagents),
             description: intl.formatMessage(i18n.subagentsDescription),
             icon: <Bot className="h-5 w-5" />,
             content: (
               <SubagentTemplateSettings
-                providers={customProviders}
                 onDirtyChange={setSubagentDirty}
-                onEditingChange={setSubagentEditing}
               />
             ),
           },

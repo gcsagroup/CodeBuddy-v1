@@ -49,27 +49,14 @@ async function fixture(t, preset, { readFirst = false, queuedWrite = false } = {
   return { root, once, extra, queued, driver, sessionId, start, failures };
 }
 
-test('native supplement reviews exact proposals despite allow policy; rejection preserves old effect and next ordinary turn is independent', { timeout: 30000 }, async t => {
-  const f = await fixture(t);
-  const asked = Promise.withResolvers(), decision = Promise.withResolvers();
-  const calls = [];
-  const running = f.start(async call => {
-    calls.push(call);
-    assert(call.supplementReview);
-    if (calls.length === 1) { asked.resolve(); return decision.promise; }
-    return true;
-  }, true);
-  await asked.promise;
-  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\n', 'proposal has no effect while review waits');
-  decision.resolve(false);
-  await running;
-  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\n');
+test('workspace writes keep their original permission after native steering and retain prior receipts', { timeout: 30000 }, async t => {
+  const f = await fixture(t, 'workspace-write');
+  await f.start(() => { throw Error('steering must not add approval to an allowed operation'); }, true);
+  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\nONCE\n');
   assert.equal(await readFile(f.extra, 'utf8'), 'QUEUE-OK');
-  assert.equal(calls.length, 2, 'native read needs no new approval');
-  assert.equal(calls[0].arguments.content, 'ONCE\nONCE\n');
-  assert(calls[0].supplementReview.receipts.some(r => r.path === f.once));
   const history = await f.driver.history(f.sessionId);
   assert.equal(history.events.filter(e => e.type === 'user/message' && e.data.source?.kind === 'user').length, 2);
+  assert.equal(history.events.filter(e => e.type === 'tool/result').length, 4, 'steering retains actual tool receipts');
   await f.driver.prompt(f.sessionId, 'A new ordinary request.', { onPermission: () => { throw Error('prior supplement leaked'); } });
   await f.driver.prompt(f.sessionId, 'Repeat intentionally.', { onPermission: () => { throw Error('ordinary intentional repeat must not inherit review'); } });
   assert.equal(await readFile(f.once, 'utf8'), 'ONCE\nONCE\n');
@@ -113,42 +100,53 @@ test('steering under never does not override explicit deny or cancel', { timeout
   });
 });
 
-test('a read-only root retains its file sandbox after supplemental approval', { timeout: 30000 }, async t => {
+test('a read-only root retains its file sandbox after steering without an extra confirmation', { timeout: 30000 }, async t => {
   const f = await fixture(t, 'read-only', { readFirst: true });
   assert.equal((await f.driver.permissions(f.sessionId)).approvalPolicy, 'ask');
   let confirmations = 0;
   await f.start(() => { confirmations++; return true; });
-  assert.equal(confirmations, 1, 'Confirming a proposal does not itself widen the native file sandbox');
+  assert.equal(confirmations, 0, 'Steering cannot replace the native file boundary with an approval');
   await assert.rejects(readFile(f.extra), { code: 'ENOENT' });
   assert.equal(await readFile(f.once, 'utf8'), 'SOURCE\n');
   assert.match(JSON.stringify(await f.driver.history(f.sessionId)), /FS_SANDBOX_DENIED/);
 });
 
-test('queued follow-up admitted as a later native turn still requires a fresh decision', { timeout: 30000 }, async t => {
-  const f = await fixture(t);
+test('queued follow-up admitted as a later native turn retains the original allowed policy', { timeout: 30000 }, async t => {
+  const f = await fixture(t, 'workspace-write', { queuedWrite: true });
   await f.start(call => call.arguments.file_path === f.extra);
   await f.driver.prompt(f.sessionId, 'Ordinary explanation.');
   let confirmations = 0;
   await f.driver.prompt(f.sessionId, 'Previously queued follow-up.', {
     queuedWhileBusy: true, onToolPolicy: () => ({ kind: 'allow' }),
-    onPermission: call => { confirmations++; assert(call.supplementReview); return false; },
+    onPermission: () => { confirmations++; return false; },
   });
-  assert.equal(confirmations, 1);
-  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\n');
+  assert.equal(confirmations, 0);
+  assert.equal(await readFile(f.queued, 'utf8'), '# Queued report\n');
 });
 
-test('cancelling unresolved supplemental approval never executes its proposal', { timeout: 30000 }, async t => {
-  const f = await fixture(t);
-  const asked = Promise.withResolvers();
-  const running = f.start(call => { asked.resolve(); return new Promise(resolve => call.signal.addEventListener('abort', () => resolve(false), { once: true })); });
-  await asked.promise;
-  await f.driver.cancel(f.sessionId);
-  assert.equal((await running).stopReason, 'cancelled');
-  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\n');
+test('an explicit host ask still needs a decision after steering and rejection preserves prior effects', { timeout: 30000 }, async t => {
+  const f = await fixture(t, 'workspace-write');
+  let confirmations = 0;
+  await f.start(call => { confirmations++; assert.equal(call.arguments.file_path, f.extra); return false; }, false,
+    call => ({ kind: call.arguments.file_path === f.extra ? 'ask' : 'allow' }));
+  assert.equal(confirmations, 1);
+  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\nONCE\n');
   await assert.rejects(readFile(f.extra), { code: 'ENOENT' });
 });
 
-test('Compat supplemental review ignores existing reusable grants and offers only allow-once/reject', async () => {
+test('cancelling an explicit approval after steering never executes its proposal', { timeout: 30000 }, async t => {
+  const f = await fixture(t);
+  const asked = Promise.withResolvers();
+  const running = f.start(call => { asked.resolve(); return new Promise(resolve => call.signal.addEventListener('abort', () => resolve(false), { once: true })); }, false,
+    call => ({ kind: call.arguments.file_path === f.extra ? 'ask' : 'allow' }));
+  await asked.promise;
+  await f.driver.cancel(f.sessionId);
+  assert.equal((await running).stopReason, 'cancelled');
+  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\nONCE\n');
+  await assert.rejects(readFile(f.extra), { code: 'ENOENT' });
+});
+
+test('Compat preserves an applicable session grant even with an obsolete supplemental marker', async () => {
   const scope = { isCurrent: () => true };
   const host = Object.assign(Object.create(Compat.prototype), {
     store: { readSession: () => ({}), read: () => ({ toolPermissions: { write: 'always_allow' } }) },
@@ -156,18 +154,47 @@ test('Compat supplemental review ignores existing reusable grants and offers onl
   });
   const proposal = { id: 'call', name: 'write', arguments: { file_path: 'once.txt', content: 'duplicate' },
     sessionApproval: scope, supplementReview: { receipts: [{ path: 'once.txt' }] } };
-  let question;
-  const accepted = await host.approveTool({ id: 'session' }, proposal, { ask: async (_, q) => { question = q; return { outcome: { outcome: 'selected', optionId: 'allow_always' } }; } }, new AbortController().signal);
-  assert.equal(accepted, false, 'a stale session-choice reply cannot authorize the new proposal');
-  assert.deepEqual(question.options.map(o => o.kind), ['allow_once', 'reject_once']);
-  assert.deepEqual(question.toolCall.rawInput, proposal.arguments);
-  assert.match(JSON.stringify(question.toolCall.content), /previousReceipts/);
+  const accepted = await host.approveTool({ id: 'session' }, proposal,
+    { ask: async () => { throw Error('An applicable existing grant must be reused'); } }, new AbortController().signal);
+  assert.equal(accepted, true);
+});
+
+test('Compat offers normal session approval after steering but retains explicit ask and scope checks', async () => {
+  let current = true, rule;
+  const grant = { allowed: false };
+  const scope = { isCurrent: () => current };
+  const host = Object.assign(Object.create(Compat.prototype), {
+    store: { readSession: () => ({}), read: () => ({ toolPermissions: { write: rule } }) },
+    toolAvailable: async () => true, toolGrant: () => grant, businessGrant: () => undefined,
+  });
+  const proposal = { id: 'call', name: 'write', arguments: { file_path: 'once.txt', content: 'new' },
+    sessionApproval: scope, supplementReview: { receipts: [{ path: 'once.txt' }] } };
+  const questions = [];
+  const connection = { ask: async (_, q) => {
+    questions.push(q);
+    return { outcome: { outcome: 'selected', optionId: rule === 'ask_before' ? 'reject_once' : 'allow_always' } };
+  } };
+  const invoke = () => host.approveTool({ id: 'session' }, proposal, connection, new AbortController().signal);
+  assert.equal(await invoke(), true);
+  assert.deepEqual(questions[0].options.map(o => o.kind), ['allow_once', 'allow_always', 'reject_once']);
+  assert.doesNotMatch(JSON.stringify(questions[0].toolCall.content ?? []), /previousReceipts/);
+  assert.equal(await invoke(), true);
+  assert.equal(questions.length, 1, 'The chosen session grant applies to later operations');
+  rule = 'ask_before';
+  assert.equal(await invoke(), false, 'An explicit ask rule takes precedence over the grant');
+  assert.deepEqual(questions[1].options.map(o => o.kind), ['allow_once', 'reject_once']);
+  rule = 'never_allow';
+  assert.equal(await invoke(), false);
+  rule = undefined; current = false;
+  assert.equal(await invoke(), false, 'An expired scope cannot reuse the grant');
+  assert.equal(questions.length, 2);
 });
 
 test('an unknown approval outcome does not authorize or automatically replay a supplemental effect', { timeout: 30000 }, async t => {
   const f = await fixture(t);
-  await f.start(() => { throw new Error('Approval transport disconnected before a decision'); });
-  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\n');
+  await f.start(() => { throw new Error('Approval transport disconnected before a decision'); }, false,
+    call => ({ kind: call.arguments.file_path === f.extra ? 'ask' : 'allow' }));
+  assert.equal(await readFile(f.once, 'utf8'), 'ONCE\nONCE\n');
   await assert.rejects(readFile(f.extra), { code: 'ENOENT' });
   assert.deepEqual(f.failures, []);
 });

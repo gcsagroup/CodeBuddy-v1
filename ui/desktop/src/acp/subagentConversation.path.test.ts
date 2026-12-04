@@ -1,11 +1,13 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { SessionNotification } from '@agentclientprotocol/sdk';
+import { isConversationTurnStart } from '../types/message';
 import { getAcpControlClient } from './acpConnection';
 import {
   applySubagentViewNotification,
   readSubagentConversation,
   createSubagentConversationProjection,
   watchSubagentConversation,
+  subagentRequestModelEvent,
 } from './subagentConversation';
 vi.mock('./acpConnection', () => ({ getAcpControlClient: vi.fn() }));
 const extMethod = vi.fn();
@@ -22,6 +24,98 @@ const page = {
   hasMore: false,
   events: [],
 };
+it('groups child history by native turns including reuse without a new user message', () => {
+  const projection = createSubagentConversationProjection('child');
+  projection.append([
+    { seq: 0, type: 'turn/start', data: { turn: 1 } },
+    {
+      seq: 1,
+      type: 'user/message',
+      data: { id: 'task', content: [{ type: 'text', text: 'Review' }] },
+    },
+    {
+      seq: 2,
+      type: 'assistant/message',
+      data: { message: { id: 'first', content: [{ type: 'text', text: 'Checking' }] } },
+    },
+    {
+      seq: 3,
+      type: 'user/message',
+      data: { id: 'supplement', content: [{ type: 'text', text: 'Also check imports' }] },
+    },
+    {
+      seq: 4,
+      type: 'assistant/message',
+      data: { message: { id: 'done', content: [{ type: 'text', text: 'Done' }] } },
+    },
+    { seq: 5, type: 'turn/end', data: { reason: { kind: 'completed' } } },
+    { seq: 6, type: 'turn/start', data: { turn: 2 } },
+    {
+      seq: 7,
+      type: 'assistant/message',
+      data: { message: { id: 'reused', content: [{ type: 'text', text: 'Rechecking' }] } },
+    },
+  ]);
+  expect(projection.messages.filter(isConversationTurnStart).map((message) => message.id)).toEqual([
+    'task',
+    'reused',
+  ]);
+});
+it('keeps optional member provenance bounded and omits invalid provenance without losing readable history', async () => {
+  const source = {
+    profileId: 'role',
+    profileRevision: 1,
+    profileName: 'Original role',
+    memberName: 'Worker',
+    sourceKey: 'team:saved:1',
+    slotId: 'worker',
+    modelSource: 'slot',
+    apiKey: 'not-a-public-field',
+  };
+  extMethod.mockResolvedValueOnce({ ...page, memberSource: source });
+  const result = await readSubagentConversation('root', 'leaf', -1);
+  const { apiKey: _secret, ...expected } = source;
+  expect(result.memberSource).toEqual(expected);
+  extMethod.mockResolvedValueOnce({
+    ...page,
+    memberSource: { ...source, profileRevision: 'broken' },
+  });
+  expect(await readSubagentConversation('root', 'leaf', -1)).toEqual(page);
+  for (const modelSource of [{ toString: 'role' }, ['role']]) {
+    extMethod.mockResolvedValueOnce({ ...page, memberSource: { ...source, modelSource } });
+    expect(await readSubagentConversation('root', 'leaf', -1)).toEqual(page);
+  }
+});
+it('projects only native request display fields without turning them into turn or success state', () => {
+  const model = subagentRequestModelEvent({
+    type: 'request/header',
+    seq: 7,
+    data: {
+      config: {
+        provider: 'runtime-connection',
+        model: 'member-model',
+        reasoningEffort: 'low',
+        headers: { Authorization: 'private' },
+        endpoint: 'private',
+      },
+      replayState: 'private',
+    },
+  });
+  expect(model).toEqual({
+    seq: 7,
+    provider: 'runtime-connection',
+    model: 'member-model',
+    reasoningEffort: 'low',
+  });
+  expect(
+    subagentRequestModelEvent({
+      type: 'request/header',
+      seq: 8,
+      data: { config: { provider: 'p', model: {} } },
+    })
+  ).toBeUndefined();
+  expect(subagentRequestModelEvent({ type: 'turn/end', seq: 9, data: {} })).toBeUndefined();
+});
 it('preserves the old direct-child request while binding explicit catalog ancestry', async () => {
   extMethod.mockResolvedValueOnce(page);
   await expect(readSubagentConversation('root', 'leaf', -1)).resolves.toEqual(page);

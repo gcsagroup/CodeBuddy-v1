@@ -1,4 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
+import { agentMemberBinding, agentMemberAdoption } from './agent-members.mjs';
+import { agentInputConfiguration } from './agent-profiles.mjs';
+import { agentConfigurationMembers, savedAgentConfiguration, roleAgentConfiguration } from './agent-configurations.mjs';
 
 /** Keep product identities stable while official immutable forks own model history. */
 export function createConversationDriver(driver, store) {
@@ -60,6 +64,63 @@ export function createConversationDriver(driver, store) {
     sessionFields: ['id', 'nativeSessionId'],
   }).sessions.map(session => [session.nativeSessionId ?? session.id, session.id]));
   const productId = actual => productIds().get(actual) ?? actual;
+  function subagentMemberSource(rootId, childId, parentId) {
+    let binding;
+    try { binding = agentMemberBinding(store, childId); }
+    catch { return; } // Optional configuration attribution cannot hide native history.
+    if (!binding?.profile || binding.parentSessionId !== parentId) return;
+    const profile = binding.sourceProfile ?? binding.profile;
+    const source = { profileId: profile.id, profileRevision: profile.revision, profileName: profile.name,
+      memberName: binding.profile.name, modelSource: 'unknown',
+      ...(binding.version === 2 ? { sourceKey: binding.sourceKey, slotId: binding.slotId } : {}) };
+    if (binding.version === 3) {
+      try {
+        const adopted = agentMemberAdoption(store, binding);
+        if (binding.slotId !== undefined) {
+          source.slotId = binding.slotId;
+          source.sourceKey = adopted.sourceKey;
+          const slot = adopted.team.members.find(item => item.id === binding.slotId);
+          if (Object.hasOwn(slot.overrides.inference ?? {}, 'model')) {
+            source.modelSource = slot.overrides.inference.model === null ? 'caller' : 'slot';
+            return source;
+          }
+        }
+        source.modelSource = profile.inference?.model ? 'role' : 'caller';
+      } catch { /* Optional source metadata never hides the native transcript. */ }
+      return source;
+    }
+    try {
+      const id = nativeId(rootId) === parentId ? rootId : productIds().get(parentId);
+      if (!id) return source;
+      let configuration;
+      if (typeof store.readSessionAgentInput === 'function') {
+        const input = store.readSessionAgentInput(id, binding.inputId);
+        if (!input || (input.nativeSessionId ?? input.id) !== parentId || typeof input.key !== 'string') return source;
+        configuration = input.version === 2 ? savedAgentConfiguration(input.definition)
+          : input.version === 1 ? roleAgentConfiguration(input.definition) : undefined;
+        if (!configuration || configuration.key !== input.key) return source;
+      } else {
+        // Compatibility for old Store embeddings; openStore uses the point read.
+        const fields = ['id', 'nativeSessionId', 'agentProfile', 'agentSelection', 'agentInputs'];
+        const session = store.readSession ? store.readSession(id, { fields })
+          : store.read(['sessions'], { sessionFields: fields }).sessions.find(session => session.id === id);
+        if (!session || (session.nativeSessionId ?? session.id) !== parentId || !Object.hasOwn(session.agentInputs ?? {}, binding.inputId)) return source;
+        configuration = agentInputConfiguration(session, binding.inputId);
+      }
+      const member = agentConfigurationMembers(configuration).find(member => member.id === (binding.slotId ?? binding.profile.id));
+      if (!member || !isDeepStrictEqual(member.profile, binding.profile) || !isDeepStrictEqual(member.sourceProfile, profile)) return source;
+      if (binding.version === 2) {
+        if (configuration.kind !== 'team' || configuration.key !== binding.adoptionKey || configuration.sourceKey !== binding.sourceKey) return source;
+        const slot = configuration.team.members.find(slot => slot.id === binding.slotId);
+        if (Object.hasOwn(slot.overrides.inference ?? {}, 'model')) {
+          source.modelSource = slot.overrides.inference.model === null ? 'caller' : 'slot';
+          return source;
+        }
+      } else if (configuration.kind !== 'agent') return source;
+      source.modelSource = profile.inference?.model ? 'role' : 'caller';
+    } catch { /* Missing or invalid adopted snapshots leave only the recorded source identity. */ }
+    return source;
+  }
   const methods = {
     startNativeSchedules(options) {
       return driver.startNativeSchedules({
@@ -97,6 +158,7 @@ export function createConversationDriver(driver, store) {
     contextUsage(id) { const actual = nativeId(id); return driver.contextUsage(actual).then(value => project(value, actual, id)); },
     steer(id, content, options) { return driver.steer(nativeId(id), content, options); },
     mainAgentProfile(id) { return driver.mainAgentProfile?.(nativeId(id)) ?? null; },
+    mainAgentConfiguration(id) { return driver.mainAgentConfiguration?.(nativeId(id)); },
     mainAgentUnavailable(id, profile) { return driver.mainAgentUnavailable?.(nativeId(id), profile) ?? []; },
     agentInputIds(id, options) { return driver.agentInputIds?.(nativeId(id), options) ?? []; },
     questions(id) { return driver.questions?.(nativeId(id)) ?? { active: [], settled: [] }; },
@@ -121,6 +183,7 @@ export function createConversationDriver(driver, store) {
     exportSessionLog(id) { return driver.exportSessionLog(nativeId(id)); },
     // Subagent browsing resolves the product root once; child addresses are native.
     nativeHistory(id) { return driver.history(id); },
+    subagentMemberSource,
     listSubagentChildren(id, signal) { return driver.listSubagentChildren(id, signal); },
     // A native fork is not a published product session until Editing commits it.
     fork(id, options) { return driver.fork(nativeId(id), options); },

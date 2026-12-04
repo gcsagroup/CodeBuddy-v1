@@ -34,7 +34,7 @@ import type { RequestBudget } from '../types/chat';
 import { ChatState } from '../types/chatState';
 import debounce from 'lodash/debounce';
 import { LocalMessageStorage } from '../utils/localMessageStorage';
-import { getDraftRevision, readNewTaskDraft, retainSessionDraft, updateNewTaskDraft, type NewTaskDraftKey } from '../utils/newTaskDraft';
+import { getDraftRevision, readNewTaskDraft, retainSessionDraft, updateNewTaskDraft, waitForDraftTextPersistence, type NewTaskDraftKey } from '../utils/newTaskDraft';
 import { DirSwitcher } from './bottom_menu/DirSwitcher';
 import ModelsBottomBar from './settings/models/bottom_bar/ModelsBottomBar';
 import { ComposerStats } from './ComposerStats';
@@ -242,6 +242,7 @@ interface ChatInputProps {
   commandHistory?: string[];
   initialValue?: string;
   draftDelivery?: { id: string; text: string };
+  onDraftDelivered?: (id: string) => void;
   newTaskDraftKey?: NewTaskDraftKey;
   droppedFiles?: DroppedFile[];
   onFilesProcessed?: () => void;
@@ -318,6 +319,7 @@ function ChatInputContent({
   initialValue = '',
   newTaskDraftKey,
   draftDelivery,
+  onDraftDelivered,
   droppedFiles = [],
   onFilesProcessed,
   setView,
@@ -350,8 +352,12 @@ function ChatInputContent({
   nextChatExtensionDraft,
   onNextChatExtensionDraftChange,
 }: ChatInputProps) {
+  // A hydrated session draft, including an intentional empty text, owns the
+  // composer. Recipe/default prompts only seed a previously unused composer.
+  const [restoredSessionText] = useState(() => newTaskDraftKey?.startsWith('session:')
+    ? readNewTaskDraft(newTaskDraftKey).text : undefined);
   const [startingValue] = useState(
-    () => initialValue || (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).text ?? '') : '')
+    () => restoredSessionText ?? ((!draftDelivery && initialValue) || (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).text ?? '') : ''))
   );
   const [_value, setValue] = useState(startingValue);
   const [displayValue, setDisplayValue] = useState(
@@ -369,6 +375,7 @@ function ChatInputContent({
   const compactText = useCompactTextInput(displayValue);
   const previousInitialValue = useRef(initialValue);
   const consumedDraftDelivery = useRef<string | undefined>(undefined);
+  const [deliveredDraftId, setDeliveredDraftId] = useState<string>();
   useEffect(() => {
     if (newTaskDraftKey) updateNewTaskDraft(newTaskDraftKey, { text: draftText });
   }, [draftText, newTaskDraftKey]);
@@ -565,6 +572,11 @@ function ChatInputContent({
   const timeoutRefsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   useEffect(() => {
+    // Route deliveries append to the owned draft; their legacy initial seed
+    // must not replace that draft or clear its attachments as the route changes.
+    if (draftDelivery || consumedDraftDelivery.current || restoredSessionText !== undefined) {
+      previousInitialValue.current = initialValue; return;
+    }
     if (newTaskDraftKey && previousInitialValue.current === initialValue) return;
     previousInitialValue.current = initialValue;
     setValue(initialValue);
@@ -573,15 +585,25 @@ function ChatInputContent({
     setHistoryIndex(-1);
     setIsInGlobalHistory(false);
     setHasUserTyped(false);
-  }, [initialValue, newTaskDraftKey, restoreDraft]);
+  }, [initialValue, newTaskDraftKey, restoreDraft, draftDelivery, restoredSessionText]);
 
   useEffect(() => {
     if (!draftDelivery || consumedDraftDelivery.current === draftDelivery.id) return;
     consumedDraftDelivery.current = draftDelivery.id;
     inputRevisionRef.current += 1;
     setDisplayValue((previous) => [previous, draftDelivery.text].filter(Boolean).join('\n'));
+    setDeliveredDraftId(draftDelivery.id);
     textAreaRef.current?.focus();
   }, [draftDelivery, textAreaRef]);
+
+  useEffect(() => {
+    if (!deliveredDraftId || deliveredDraftId !== draftDelivery?.id || !newTaskDraftKey || !onDraftDelivered) return;
+    let current = true;
+    void waitForDraftTextPersistence(newTaskDraftKey).then(saved => {
+      if (current && saved) onDraftDelivered(deliveredDraftId);
+    });
+    return () => { current = false; };
+  }, [deliveredDraftId, draftDelivery?.id, draftText, newTaskDraftKey, onDraftDelivered]);
 
   useEffect(() => {
     if (!sessionId || sessionLoaded === false || chatState === ChatState.LoadingConversation)
@@ -633,14 +655,14 @@ function ChatInputContent({
   // Handle recipe prompt updates
   useEffect(() => {
     // If recipe is accepted and we have an initial prompt, and no messages yet, and we haven't set it before
-    if (recipeAccepted && initialPrompt && messages.length === 0) {
+    if (!draftDelivery && !consumedDraftDelivery.current && restoredSessionText === undefined && recipeAccepted && initialPrompt && messages.length === 0) {
       restoreDraft(initialPrompt);
       setValue(initialPrompt);
       setTimeout(() => {
         textAreaRef.current?.focus();
       }, 0);
     }
-  }, [recipeAccepted, initialPrompt, messages.length, textAreaRef, restoreDraft]);
+  }, [recipeAccepted, initialPrompt, messages.length, textAreaRef, restoreDraft, draftDelivery, restoredSessionText]);
 
   const [isComposing, setIsComposing] = useState(false);
   const [historyIndex, setHistoryIndex] = useState(-1);

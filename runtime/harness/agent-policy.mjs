@@ -1,6 +1,7 @@
 import { scopeChainOf } from '@deepseek-ai/dsh-scope';
 import SkillRegistry from '@deepseek-ai/dsh-skill';
 import { officeWorkflow } from './office-workflow.mjs';
+import { agentCapabilityMode } from '../agent-profiles.mjs';
 const policies = new WeakMap();
 const mainPolicies = new WeakMap();
 export function bindAgentPolicy(scope, policy) {
@@ -8,7 +9,7 @@ export function bindAgentPolicy(scope, policy) {
 }
 export function agentPolicyFor(scope) {
   return scopeChainOf(scope).flatMap(key => [policies.get(key), mainPolicies.get(key)?.()])
-    .filter(policy => policy && policy.capabilities !== 'inherit');
+    .filter(policy => policy && agentCapabilityMode(policy, 'skills') !== 'inherit');
 }
 export function bindMainAgentPolicy(scope, policy) {
   mainPolicies.set(scope, policy);

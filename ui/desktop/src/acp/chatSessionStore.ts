@@ -1273,6 +1273,7 @@ function shouldIgnoreAcpNotificationForSealedTurn(
 
   if (
     notification.update.sessionUpdate === 'usage_update' ||
+    notification.update.sessionUpdate === 'config_option_update' ||
     notification.update.sessionUpdate === 'current_mode_update'
   ) {
     return false;

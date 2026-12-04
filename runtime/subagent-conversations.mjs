@@ -182,7 +182,14 @@ function publicEvent(event, parentInputs = []) {
   if (!record(event) || !integer(event.seq) || !record(event.data)) return;
   const source = event.data, clipping = { truncated: false };
   let data;
-  if (event.type === 'user/message') {
+  if (event.type === 'request/header') {
+    const config = source.header?.config;
+    if (!record(config)) return;
+    const provider = bounded(config.provider, 256, clipping), model = bounded(config.model, 256, clipping);
+    if (!provider || !model) return;
+    const reasoningEffort = bounded(config.reasoningEffort, 64, clipping);
+    data = { config: { provider, model, ...(reasoningEffort === undefined ? {} : { reasoningEffort }) } };
+  } else if (event.type === 'user/message') {
     // Native user events also carry injected AGENTS/skills/context. Those are not a child conversation.
     if (!['user', 'agent-message'].includes(source.source?.kind) ||
         (source.source.form !== undefined && source.source.form !== 'relay')) return;
@@ -223,7 +230,7 @@ function publicEvent(event, parentInputs = []) {
     }
   } else return;
   if (!data) return;
-  if (event.type !== 'user/message') {
+  if (event.type !== 'user/message' && event.type !== 'request/header') {
     for (const key of ['turn', 'step']) if (integer(source[key])) data[key] = source[key];
   }
   const projected = { seq: event.seq, type: event.type, data };
@@ -255,8 +262,11 @@ export async function readSubagentConversation(parent, params, driver) {
   if (!Array.isArray(history.events) || !integer(history.inheritedEventCount) || history.inheritedEventCount > history.events.length)
     throw invalid('Subagent history boundary is unavailable');
   if (afterSeq >= history.events.length) throw invalid('afterSeq is ahead of the subagent history');
+  const memberSource = typeof driver.subagentMemberSource === 'function'
+    ? driver.subagentMemberSource(parent.id, childSessionId, nativeParent) : undefined;
+  assertCurrent();
   let index = Math.max(afterSeq + 1, history.inheritedEventCount);
-  let throughSeq = index - 1, scanned = 0, bytes = 0;
+  let throughSeq = index - 1, scanned = 0, bytes = memberSource ? Buffer.byteLength(JSON.stringify({ memberSource })) : 0;
   let parentInputs = [], attributionUnavailable = false;
   if (!path.length && history.events.slice(index, index + MAX_SCANNED_EVENTS).some(event => event.type === 'tool/call' && ['write', 'edit'].includes(event.data?.name))) {
     let owner;
@@ -293,6 +303,7 @@ export async function readSubagentConversation(parent, params, driver) {
     sessionId: parent.id, childSessionId,
     ...(params.ancestorSessionIds === undefined ? {} : { ancestorSessionIds: path }),
     ...(attributionUnavailable ? { attributionUnavailable: true } : {}),
+    ...(memberSource ? { memberSource } : {}),
     throughSeq, hasMore: index < history.events.length, events,
   };
 }

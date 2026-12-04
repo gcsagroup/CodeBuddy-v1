@@ -7,6 +7,47 @@ import { ScrollLayoutAnchorContext } from './scroll-follow-context';
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('compensates a moving bottom disclosure control in the current frame and can reverse before settling', () => {
+  const frames = new Map<number, FrameRequestCallback>();
+  let serial = 0;
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(++serial, callback);
+    return serial;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  const flush = () => act(() => {
+    const pending = [...frames.values()];
+    frames.clear();
+    pending.forEach(callback => callback(performance.now()));
+  });
+  const ref = createRef<ScrollAreaHandle>();
+  const view = render(<ScrollArea ref={ref} autoScroll><button aria-expanded="true">Collapse long message</button></ScrollArea>);
+  const viewport = ref.current!.viewportRef.current!;
+  Object.defineProperty(viewport, 'clientHeight', { value: 500 });
+  Object.defineProperty(viewport, 'scrollHeight', { value: 1500 });
+  viewport.scrollTop = 1000;
+  flush();
+  const rect = (top: number) => ({ top, bottom: top + 24, left: 0, right: 300, width: 300, height: 24, x: 0, y: top, toJSON() {} });
+  vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(rect(0));
+  const button = view.getByText('Collapse long message');
+  let position = 1260;
+  vi.spyOn(button, 'getBoundingClientRect').mockImplementation(() => rect(position - viewport.scrollTop));
+  fireEvent.click(button);
+  position = 560;
+  flush();
+  expect(button.getBoundingClientRect().top).toBe(260);
+  expect(viewport.scrollTop).toBe(300);
+  fireEvent.click(button);
+  position = 1260;
+  flush();
+  expect(button.getBoundingClientRect().top).toBe(260);
+  expect(viewport.scrollTop).toBe(1000);
+  flush(); flush();
+  expect(frames.size).toBe(0);
+  view.unmount();
+});
+
 it('follows the latest floor after fast content or viewport growth, without leaving an idle animation', () => {
   const frames = new Map<number, FrameRequestCallback>();
   let nextFrame = 0;

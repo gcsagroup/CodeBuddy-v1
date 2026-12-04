@@ -20,7 +20,24 @@ export interface SubagentConversationPage {
   throughSeq: number;
   hasMore: boolean;
   attributionUnavailable?: boolean;
+  memberSource?: SubagentMemberSource;
   events: SubagentConversationEvent[];
+}
+
+export interface SubagentMemberSource {
+  profileId: string;
+  profileRevision: number;
+  profileName: string;
+  memberName: string;
+  sourceKey?: string;
+  slotId?: string;
+  modelSource: 'slot' | 'role' | 'caller' | 'unknown';
+}
+export interface SubagentRequestModel {
+  seq: number;
+  provider: string;
+  model: string;
+  reasoningEffort?: string;
 }
 
 export interface SubagentViewUpdate {
@@ -160,13 +177,64 @@ export async function readSubagentConversation(
     !Array.isArray(value.events)
   )
     throw new Error('Invalid subagent conversation response');
-  return value;
+  const { memberSource: source, ...page } = value;
+  const memberSource = parseSubagentMemberSource(source);
+  return { ...page, ...(memberSource ? { memberSource } : {}) };
 }
 
 const record = (value: unknown): Record<string, unknown> =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
+
+const displayString = (value: unknown, limit = 256): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= limit;
+function parseSubagentMemberSource(value: unknown): SubagentMemberSource | undefined {
+  const source = record(value);
+  if (
+    !displayString(source.profileId) ||
+    !Number.isSafeInteger(source.profileRevision) ||
+    Number(source.profileRevision) < 1 ||
+    !displayString(source.profileName, 80) ||
+    !displayString(source.memberName, 80) ||
+    typeof source.modelSource !== 'string' ||
+    !['slot', 'role', 'caller', 'unknown'].includes(source.modelSource) ||
+    (source.sourceKey !== undefined && !displayString(source.sourceKey, 512)) ||
+    (source.slotId !== undefined && !displayString(source.slotId, 64))
+  )
+    return;
+  return {
+    profileId: source.profileId,
+    profileRevision: Number(source.profileRevision),
+    profileName: source.profileName,
+    memberName: source.memberName,
+    modelSource: source.modelSource as SubagentMemberSource['modelSource'],
+    ...(typeof source.sourceKey === 'string' ? { sourceKey: source.sourceKey } : {}),
+    ...(typeof source.slotId === 'string' ? { slotId: source.slotId } : {}),
+  };
+}
+
+// This header records native request configuration, not HTTP delivery or success.
+export function subagentRequestModelEvent(
+  event: SubagentConversationEvent
+): SubagentRequestModel | undefined {
+  if (event.type !== 'request/header' || !Number.isSafeInteger(event.seq) || event.seq < 0) return;
+  const config = record(record(event.data).config);
+  if (
+    !displayString(config.provider) ||
+    !displayString(config.model) ||
+    (config.reasoningEffort !== undefined && !displayString(config.reasoningEffort))
+  )
+    return;
+  return {
+    seq: event.seq,
+    provider: config.provider,
+    model: config.model,
+    ...(typeof config.reasoningEffort === 'string'
+      ? { reasoningEffort: config.reasoningEffort }
+      : {}),
+  };
+}
 
 export function subagentTurnEvent(event: SubagentConversationEvent) {
   if (event.type === 'turn/start') return { status: 'running' as const };
@@ -219,7 +287,17 @@ export function createSubagentConversationProjection(sessionId: string) {
     | 'blocked'
     | undefined;
   const parentInputs = new Map<string, string>();
-  const apply = (update: SessionNotification['update']) => adapter.apply({ sessionId, update });
+  let nativeTurn: number | undefined;
+  const messageTurns = new Map<string, number | undefined>();
+  const endedTurns = new Set<number>();
+  const apply = (update: SessionNotification['update']) => {
+    for (const change of adapter.apply({ sessionId, update })) {
+      if (change.type !== 'messages') continue;
+      for (const message of change.messages) {
+        if (message.id && !messageTurns.has(message.id)) messageTurns.set(message.id, nativeTurn);
+      }
+    }
+  };
   return {
     append(events: SubagentConversationEvent[], realtime = false): Message[] {
       for (const event of events) {
@@ -248,9 +326,12 @@ export function createSubagentConversationProjection(sessionId: string) {
         const meta = { goose: { messageId: id, created } };
         const turn = subagentTurnEvent(event);
         if (turn) status = turn.status;
+        if (event.type === 'turn/start') nativeTurn = event.seq;
         if (event.type === 'turn/end') {
+          if (nativeTurn !== undefined && turn?.status) endedTurns.add(nativeTurn);
           activity = undefined;
           pendingTool = undefined;
+          live = undefined;
         }
         if (event.type === 'user/message' || event.type === 'assistant/message') {
           for (const item of Array.isArray(message.content) ? message.content : []) {
@@ -339,17 +420,28 @@ export function createSubagentConversationProjection(sessionId: string) {
           });
         }
       }
-      messages = adapter.getMessages().map((message) => ({
-        ...message,
-        content: message.content.map((entry) =>
-          entry.type === 'toolRequest' && parentInputs.has(entry.id)
-            ? {
-                ...entry,
-                metadata: { ...entry.metadata, parentUserMessageId: parentInputs.get(entry.id)! },
-              }
-            : entry
-        ),
-      }));
+      let previousTurn: number | undefined;
+      messages = adapter.getMessages().map((message) => {
+        const turn = message.id ? messageTurns.get(message.id) : undefined;
+        const native = turn !== undefined
+          ? { start: turn !== previousTurn, ended: endedTurns.has(turn) } : undefined;
+        previousTurn = turn;
+        return {
+          ...message,
+          metadata: {
+            ...message.metadata,
+            ...(native ? { nativeTurn: native } : {}),
+          },
+          content: message.content.map((entry) =>
+            entry.type === 'toolRequest' && parentInputs.has(entry.id)
+              ? {
+                  ...entry,
+                  metadata: { ...entry.metadata, parentUserMessageId: parentInputs.get(entry.id)! },
+                }
+              : entry
+          ),
+        };
+      });
       return this.messages;
     },
     stream(frame: NonNullable<SubagentViewUpdate['frame']>) {
@@ -409,7 +501,21 @@ export function createSubagentConversationProjection(sessionId: string) {
       return this.messages;
     },
     get messages(): Message[] {
-      return live ? [...messages, ...live.adapter.getMessages()] : messages;
+      if (!live) return messages;
+      const lastId = messages[messages.length - 1]?.id;
+      const previousTurn = lastId ? messageTurns.get(lastId) : undefined;
+      return [
+        ...messages,
+        ...live.adapter.getMessages().map((message, index) => ({
+          ...message,
+          metadata: {
+            ...message.metadata,
+            ...(nativeTurn !== undefined
+              ? { nativeTurn: { start: index === 0 && nativeTurn !== previousTurn, ended: false } }
+              : {}),
+          },
+        })),
+      ];
     },
     get streaming() {
       return live !== undefined;

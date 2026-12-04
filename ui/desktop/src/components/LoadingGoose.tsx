@@ -1,5 +1,5 @@
 import GooseLogo from './GooseLogo';
-import { CircleStop, FileSearch, Layers3, Link2, ListChecks, ListTree, Settings2, UsersRound } from 'lucide-react';
+import { Bot, CircleStop, FileSearch, Layers3, Link2, ListChecks, Settings2, UsersRound } from 'lucide-react';
 import AnimatedIcons from './AnimatedIcons';
 import ConversationSpinner from './ConversationSpinner';
 import { ToolActivityIcon } from './ToolActivityIcon';
@@ -121,7 +121,7 @@ function workStatusIcon(source: WorkStatusSource, toolName?: string): React.Reac
     case 'check':
       return <ListChecks className={neutralIcon} aria-hidden="true" />;
     case 'stage':
-      return <ListTree className={neutralIcon} aria-hidden="true" />;
+      return <Bot className={neutralIcon} aria-hidden="true" />;
     case 'preparing':
       return <Settings2 className="size-4 shrink-0 text-text-secondary motion-safe:animate-spin [animation-duration:4s]" aria-hidden="true" />;
     case 'connecting':

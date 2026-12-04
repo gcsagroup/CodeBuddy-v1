@@ -26,7 +26,9 @@ async function fixture(t) {
   const compat = new Compat(store, { close: async () => {} });
   await compat.initialize();
   t.after(() => compat.close());
-  const restore = (await compat.sessionOptions({ id: randomUUID(), cwd: directory }, {
+  const session = { id: randomUUID(), cwd: directory };
+  await store.insertSession(() => session);
+  const restore = (await compat.sessionOptions(session, {
     tools: [], extensions: { selected: [], configured: [], mcpServers: [], assertCurrent() {} },
   })).restoreSubagentProvider;
   let recovered = false, clock = Date.now(), driver;

@@ -19,7 +19,7 @@ import type { ToolboxItem } from '../types/toolbox';
 import * as conversion from '../utils/conversionUtils';
 import { ATTACH_WORKSPACE_IMAGE } from '../workspace-panel/workspaceFilePanel';
 import { conversationMention } from './conversationMention';
-import { initializeNewTaskDrafts, readNewTaskDraft } from '../utils/newTaskDraft';
+import { clearNewTaskDraft, initializeNewTaskDrafts, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/inputQueue', () => ({ inputQueueRequest: vi.fn(async () => ({ version: 1, revision: 0, paused: false, activeRunId: null, items: [], selection: null })) }));
 
@@ -220,6 +220,49 @@ describe('large pasted drafts', () => {
     expect(screen.getByTestId('chat-input')).toHaveValue('existing draft\nUse sync-skill:');
     expect(handleSubmit).not.toHaveBeenCalled();
     expect(localStorage.getItem('queued-messages-skill-draft')).toBeNull();
+  });
+  it.each(['cold', 'warm'] as const)('keeps an incoming %s resumed draft from replacing text or attachments through its initial-value channel', mode => {
+    const key = `session:example-${mode}` as const;
+    const images = [{ id: 'example-image', dataUrl: 'data:image/png;base64,YQ==', isLoading: false }];
+    const files = [{ id: 'example-file', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];
+    updateNewTaskDraft(key, { text: '原有草稿', images, files });
+    const handleSubmit = vi.fn();
+    const props = { sessionId: `example-${mode}`, newTaskDraftKey: key, handleSubmit, onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
+    const incoming = { initialValue: '团队示例', initialPrompt: '团队示例', recipeAccepted: true,
+      draftDelivery: { id: 'example-route', text: '团队示例' } };
+    const view = render(<ChatInput {...props} {...(mode === 'cold' ? incoming : {})} />, { wrapper: IntlTestWrapper });
+    try {
+      if (mode === 'warm') view.rerender(<ChatInput {...props} {...incoming} />);
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+      expect(screen.getByText('notes.txt')).toBeVisible();
+      view.rerender(<ChatInput {...props} {...incoming} />);
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      const recipeSeed = { initialValue: '原有配方提示', initialPrompt: '原有配方提示', recipeAccepted: true };
+      view.rerender(<ChatInput {...props} {...recipeSeed} />);
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+      view.unmount();
+      const restored = render(<ChatInput {...props} {...recipeSeed} />, { wrapper: IntlTestWrapper });
+      expect(screen.getByTestId('chat-input')).toHaveValue('原有草稿\n团队示例');
+      expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+      expect(screen.getByText('notes.txt')).toBeVisible();
+      restored.unmount();
+      expect(handleSubmit).not.toHaveBeenCalled();
+      expect(readNewTaskDraft(key)).toMatchObject({ text: '原有草稿\n团队示例', images, files });
+    } finally { view.unmount(); clearNewTaskDraft(key); }
+  });
+  it.each([undefined, ''] as const)('seeds a recipe only when no saved session text exists (%s)', stored => {
+    const key = `session:recipe-seed-${stored === undefined ? 'new' : 'cleared'}` as const;
+    clearNewTaskDraft(key);
+    if (stored !== undefined) updateNewTaskDraft(key, { text: stored });
+    const handleSubmit = vi.fn();
+    const view = render(<ChatInput sessionId="recipe-seed" newTaskDraftKey={key} handleSubmit={handleSubmit} setView={vi.fn()}
+      chatState={ChatState.Idle} initialValue="配方默认提示" initialPrompt="配方默认提示" recipeAccepted />, { wrapper: IntlTestWrapper });
+    try {
+      expect(screen.getByTestId('chat-input')).toHaveValue(stored ?? '配方默认提示');
+      expect(handleSubmit).not.toHaveBeenCalled();
+    } finally { view.unmount(); clearNewTaskDraft(key); }
   });
   it('adds every selected file as a separate attachment without replacing typed text', async () => {
     const submit = vi.fn((_input: UserInput, lifecycle?: MessageSubmissionLifecycle) => lifecycle?.onAccepted());

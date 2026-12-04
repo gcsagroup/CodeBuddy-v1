@@ -1,0 +1,835 @@
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type SetStateAction,
+} from 'react';
+import { Loader2, Pencil, Plus, Search, Users } from 'lucide-react';
+import { buttonVariants } from '../ui/button';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { readAvatar } from './AgentAvatar';
+import { useAgentText } from './agentMessages';
+import { agentFieldClass, mergeAgentProfileChange } from './AgentConfigurationFields';
+import {
+  teamRequest,
+  agentRequest,
+  type AgentCatalog,
+  type AgentProfile,
+  type AgentSelection,
+  type AgentTeam,
+  type AgentTeamDraft,
+  type TeamSlot,
+  type TeamSlotDraft,
+} from './agentApi';
+import { setNextChatAgent } from '../../utils/nextChatAgent';
+import { AppEvents } from '../../constants/events';
+import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
+import { AgentTeamCard } from './AgentTeamCard';
+import { AgentTeamDetails } from './AgentTeamDetails';
+import { AgentTeamEditor, teamEditorTargetKey, type TeamEditorTarget } from './AgentTeamEditor';
+import { AgentRolePicker } from './AgentRolePicker';
+import { useTeamText } from './teamMessages';
+import './agentTeams.css';
+
+type Editor = {
+  draft: AgentTeamDraft;
+  sources: Record<string, AgentProfile>;
+  initialContent: string;
+  originId?: string;
+};
+type SaveOperation = { content: string; id: string; draft: AgentTeamDraft; confirmed?: AgentTeam };
+// Window-local drafts and save receipts survive route changes, never representing an executing team.
+const editorDrafts = new Map<string, Editor>();
+const saveOperations = new Map<string, SaveOperation>();
+const roleReference = (profile: AgentProfile) => {
+  if (!profile.id || !profile.revision)
+    throw new Error('Role must be saved before joining a team.');
+  return { id: profile.id, revision: profile.revision };
+};
+function teamEditor(team: AgentTeam, copy = false): Editor {
+  const slots = [team.main, ...team.members];
+  const position = (slot: TeamSlot): TeamSlotDraft => ({
+    id: slot.id,
+    role: roleReference(slot.profile),
+    duty: slot.duty,
+    overrides: structuredClone(slot.overrides),
+    ...(copy ? { copyFrom: { teamId: team.id, revision: team.revision, slotId: slot.id } } : {}),
+  });
+  const draft = {
+    ...structuredClone(team),
+    id: copy ? crypto.randomUUID() : team.id,
+    revision: copy ? 0 : team.revision,
+    main: position(team.main),
+    members: team.members.map(position),
+  };
+  return {
+    draft,
+    initialContent: JSON.stringify(draft),
+    originId: team.id,
+    sources: Object.fromEntries(slots.map((slot) => [slot.id, structuredClone(slot.profile)])),
+  };
+}
+
+function confirmedSave(operation: SaveOperation | undefined, draft: AgentTeamDraft) {
+  if (!operation?.confirmed) return undefined;
+  const content = JSON.stringify(draft);
+  return operation.content === content ||
+    JSON.stringify(teamEditor(operation.confirmed).draft) === content
+    ? operation.confirmed
+    : undefined;
+}
+
+export function AgentTeams({
+  active,
+  reloadToken = 0,
+  catalog,
+  profiles,
+  avatars,
+  sessionId,
+  target,
+  onReturn,
+  onSingleUse,
+  onCopyRole,
+  onSelectionConfirmed,
+}: {
+  active: boolean;
+  reloadToken?: number;
+  avatars: string[];
+  catalog: AgentCatalog;
+  profiles: AgentProfile[];
+  sessionId: string | null;
+  target?: AgentSelection;
+  onReturn: (example?: string) => void;
+  onSingleUse: () => void;
+  onCopyRole: (profile: AgentProfile) => void;
+  onSelectionConfirmed?: (selection: AgentSelection) => void;
+}) {
+  const t = useTeamText();
+  const agentText = useAgentText();
+  const generation = useRef(0),
+    inFlight = useRef(false),
+    form = useRef<globalThis.HTMLFormElement>(null);
+  const loadedToken = useRef(reloadToken),
+    draftScope = sessionId ?? 'new-chat';
+  const operation = useRef<SaveOperation | undefined>(saveOperations.get(draftScope));
+  const [teams, setTeams] = useState<AgentTeam[]>([]),
+    [presets, setPresets] = useState<AgentTeam[]>([]);
+  const [editor, setEditorState] = useState<Editor | undefined>(() => editorDrafts.get(draftScope));
+  const editorRef = useRef(editor);
+  const setEditor = (update: SetStateAction<Editor | undefined>) => {
+    const next = typeof update === 'function' ? update(editorRef.current) : update;
+    editorRef.current = next;
+    if (next) editorDrafts.set(draftScope, next);
+    else {
+      editorDrafts.delete(draftScope);
+      saveOperations.delete(draftScope);
+      operation.current = undefined;
+    }
+    setEditorState(next);
+  };
+  const [editing, setEditing] = useState(Boolean(editor)),
+    editingRef = useRef(editing);
+  const showEditor = (value: boolean) => {
+    editingRef.current = value;
+    setEditing(value);
+  };
+  const [editTarget, setEditTarget] = useState<TeamEditorTarget>({ kind: 'team' });
+  const focusField = useRef<'name' | 'prompt' | undefined>(undefined);
+  const [picker, setPicker] = useState<'lead' | 'member'>();
+  const pickerOrigin = useRef<
+    { element: HTMLElement | null; view: typeof view; editor?: Editor } | undefined
+  >(undefined);
+  const [discardAction, setDiscardAction] = useState<() => void>();
+  const [query, setQuery] = useState(''),
+    [busy, setBusy] = useState(false),
+    [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [deleteTarget, setDeleteTarget] = useState<Pick<AgentTeam, 'id' | 'revision'>>();
+  const [view, setView] = useState<{ id: string; slotId?: string }>();
+  const viewRef = useRef(view),
+    activeRef = useRef(active);
+  useLayoutEffect(() => {
+    viewRef.current = active ? view : undefined;
+    activeRef.current = active;
+  }, [active, view]);
+  useEffect(() => {
+    if (!active) {
+      setPicker(undefined);
+      setDiscardAction(undefined);
+      setDeleteTarget(undefined);
+    }
+  }, [active]);
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'mine' | 'preset'>('all');
+  const viewButtons = useRef(new Map<string, HTMLButtonElement>()),
+    detailHeading = useRef<globalThis.HTMLHeadingElement>(null),
+    selectNeedsRefresh = useRef(false),
+    searchInput = useRef<HTMLInputElement>(null);
+  const editorId = editor?.draft.id,
+    targetKey = teamEditorTargetKey(editTarget);
+  useEffect(() => {
+    if (!active || !editing) return;
+    const frame = requestAnimationFrame(() => {
+      const field = focusField.current;
+      focusField.current = undefined;
+      const element = field
+        ? form.current?.querySelector<HTMLElement>(`[data-focus-field="${field}"]`)
+        : form.current?.querySelector<HTMLElement>(
+            '.agent-team-editor-content [data-editor-heading]'
+          );
+      element?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, editing, editorId, targetKey]);
+  const load = useCallback(async () => {
+    const current = ++generation.current;
+    setBusy(true);
+    setError('');
+    try {
+      const result = await teamRequest<{ teams: AgentTeam[]; presets: AgentTeam[] }>('list');
+      if (current === generation.current) {
+        setTeams(result.teams);
+        setPresets(result.presets);
+        setLoaded(true);
+      }
+    } catch (cause) {
+      if (current === generation.current)
+        setError(cause instanceof Error ? cause.message : t('loadFailed'));
+    } finally {
+      if (current === generation.current) setBusy(false);
+    }
+  }, [t]);
+  useEffect(() => {
+    if (active && (!loaded || loadedToken.current !== reloadToken)) {
+      loadedToken.current = reloadToken;
+      void load();
+    }
+  }, [active, loaded, load, reloadToken]);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    []
+  );
+  async function run(action: (current: number) => Promise<void>) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    const current = generation.current;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      await action(current);
+    } catch (cause) {
+      if (current === generation.current)
+        setError(cause instanceof Error ? cause.message : t('actionFailed'));
+    } finally {
+      inFlight.current = false;
+      if (current === generation.current) setBusy(false);
+    }
+  }
+  async function apply(team: AgentTeam, current: number, slotId?: string, example?: string) {
+    if (current !== generation.current) return;
+    const originView = viewRef.current,
+      originEditor = editorRef.current,
+      originEditing = editingRef.current;
+    if (slotId) {
+      setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId });
+      onSingleUse();
+      return;
+    }
+    if (sessionId) {
+      if (!target || target.legacy) throw new Error(t('readChat'));
+      let selection = target;
+      if (selectNeedsRefresh.current) {
+        const fresh = await agentRequest<{ selection: AgentSelection }>('current', { sessionId });
+        if (current !== generation.current) return;
+        selection = fresh.selection;
+        onSelectionConfirmed?.(selection);
+        if (selection.legacy) throw new Error(t('readChat'));
+      }
+      const result = await teamRequest<{ selection: AgentSelection }>('select', {
+        sessionId,
+        id: team.id,
+        revision: team.revision,
+        expectedRevision: selection.revision,
+      }).catch((cause) => {
+        selectNeedsRefresh.current = true;
+        throw cause;
+      });
+      selectNeedsRefresh.current = false;
+      notifyAgentSelectionReceipt(sessionId, selection, result.selection);
+      onSelectionConfirmed?.(result.selection);
+    } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision });
+    if (
+      current === generation.current &&
+      activeRef.current &&
+      viewRef.current === originView &&
+      editorRef.current === originEditor &&
+      editingRef.current === originEditing
+    ) {
+      if (example === undefined) onReturn();
+      else onReturn(example);
+    }
+  }
+  function validateDraft(pending: Editor) {
+    let invalid: { target: TeamEditorTarget; field?: 'name' | 'prompt' } | undefined;
+    if (!pending.draft.name.trim()) invalid = { target: { kind: 'team' }, field: 'name' };
+    for (const slot of [pending.draft.main, ...pending.draft.members]) {
+      if (invalid) break;
+      const source = pending.sources[slot.id];
+      if (!source) invalid = { target: { kind: 'slot', id: slot.id } };
+      else {
+        const profile = mergeAgentProfileChange(source, slot.overrides);
+        if (!profile.name.trim())
+          invalid = { target: { kind: 'slot', id: slot.id }, field: 'name' };
+        else if (!profile.prompt.trim())
+          invalid = { target: { kind: 'slot', id: slot.id }, field: 'prompt' };
+      }
+    }
+    if (!invalid) return true;
+    setError(t(invalid.field ? 'required' : 'missingSource'));
+    focusField.current = invalid.field;
+    setEditTarget(invalid.target);
+    if (teamEditorTargetKey(invalid.target) === targetKey)
+      form.current?.querySelector<HTMLElement>(`[data-focus-field="${invalid.field}"]`)?.focus();
+    return false;
+  }
+  async function save(alsoApply: boolean) {
+    const pending = editorRef.current;
+    if (!pending || !validateDraft(pending)) return;
+    const originView = viewRef.current,
+      originEditing = editingRef.current;
+    await run(async (current) => {
+      const content = JSON.stringify(pending.draft),
+        prior = operation.current;
+      let saved = confirmedSave(prior, pending.draft);
+      if (!saved) {
+        if (prior && !prior.confirmed && prior.content !== content)
+          throw new Error(t('saveFrozen'));
+        if (!prior || prior.confirmed || prior.content !== content) {
+          operation.current = {
+            content,
+            id: crypto.randomUUID(),
+            draft: structuredClone(pending.draft),
+          };
+          saveOperations.set(draftScope, operation.current);
+        }
+        const saveOperation = operation.current!;
+        try {
+          const result = await teamRequest<{ teams: AgentTeam[] }>('save-batch', {
+            operationId: saveOperation.id,
+            profiles: [],
+            teams: [saveOperation.draft],
+          });
+          saved = result.teams[0];
+          saveOperation.confirmed = saved;
+        } catch (cause) {
+          const rejected =
+            cause && typeof cause === 'object' && 'code' in cause && cause.code === -32602;
+          if (rejected) {
+            operation.current = undefined;
+            saveOperations.delete(draftScope);
+          }
+          throw cause;
+        }
+      }
+      window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+      if (current !== generation.current) return;
+      setTeams((items) => [...items.filter((team) => team.id !== saved.id), saved]);
+      // Settle the receipt even when hidden, but never redirect a different view.
+      if (editorRef.current !== pending) return;
+      const unchangedView = viewRef.current === originView && editingRef.current === originEditing;
+      setEditor(teamEditor(saved));
+      if (alsoApply && unchangedView && activeRef.current) {
+        try {
+          await apply(saved, current);
+        } catch (cause) {
+          if (current === generation.current) setNotice(t('savedNotSelected'));
+          throw cause;
+        }
+      } else if (!alsoApply && unchangedView && activeRef.current) {
+        setView({ id: saved.id });
+        showEditor(false);
+        setEditor(undefined);
+        setNotice(t('saved'));
+      }
+    });
+  }
+  const canApply = !busy && (!sessionId || Boolean(target && !target.legacy));
+  const frozen = Boolean(operation.current && !operation.current.confirmed);
+  const dirty = Boolean(
+    editor && (!editor.draft.revision || JSON.stringify(editor.draft) !== editor.initialContent)
+  );
+  function updateMetadata(change: Partial<AgentTeamDraft>) {
+    setEditor((value) => (value ? { ...value, draft: { ...value.draft, ...change } } : value));
+  }
+  function updateSlot(id: string, change: Partial<TeamSlotDraft>, source?: AgentProfile) {
+    setEditor((value) => {
+      if (!value) return value;
+      const patch = (slot: TeamSlotDraft) => (slot.id === id ? { ...slot, ...change } : slot);
+      return {
+        ...value,
+        sources: source ? { ...value.sources, [id]: structuredClone(source) } : value.sources,
+        draft: {
+          ...value.draft,
+          main: patch(value.draft.main),
+          members: value.draft.members.map(patch),
+        },
+      };
+    });
+  }
+  function replaceDraft(action: () => void) {
+    if (frozen) {
+      setError(t('saveFrozen'));
+      return;
+    }
+    if (editor && dirty) {
+      setDiscardAction(() => action);
+      return;
+    }
+    setEditor(undefined);
+    action();
+  }
+  function startEditor(team: AgentTeam, copy = false, slotId?: string) {
+    const open = () => {
+      const next = teamEditor(team, copy);
+      if (copy && !presets.some((preset) => preset.id === team.id))
+        next.draft.name = t('savedCopy', { name: team.name.slice(0, 72) });
+      setEditor(next);
+      setEditTarget(slotId ? { kind: 'slot', id: slotId } : { kind: 'team' });
+      showEditor(true);
+      setError('');
+      setNotice('');
+    };
+    if (!copy && editor?.draft.id === team.id) {
+      setEditTarget(slotId ? { kind: 'slot', id: slotId } : { kind: 'team' });
+      showEditor(true);
+    } else replaceDraft(open);
+  }
+  function returnToList(id?: string) {
+    showEditor(false);
+    setView(undefined);
+    requestAnimationFrame(() =>
+      ((id && viewButtons.current.get(id)) || searchInput.current)?.focus()
+    );
+  }
+  function backFromEditor() {
+    if (!editor?.originId) {
+      returnToList();
+      return;
+    }
+    showEditor(false);
+    setView({
+      id: editor.originId,
+      slotId: editTarget.kind === 'slot' ? editTarget.id : undefined,
+    });
+  }
+  function cancelEditor() {
+    replaceDraft(() => {
+      const origin = editor?.originId;
+      showEditor(false);
+      if (origin)
+        setView({ id: origin, slotId: editTarget.kind === 'slot' ? editTarget.id : undefined });
+      else returnToList();
+    });
+  }
+  function chooseRole(source: AgentProfile) {
+    if (picker === 'lead') {
+      const draft: AgentTeamDraft = {
+        id: crypto.randomUUID(),
+        revision: 0,
+        name: '',
+        avatar: source.avatar,
+        description: '',
+        instructions: '',
+        tags: [],
+        examples: [],
+        main: { id: 'main', role: roleReference(source), duty: '', overrides: {} },
+        members: [],
+      };
+      setEditor({
+        draft,
+        initialContent: JSON.stringify(draft),
+        sources: { main: structuredClone(source) },
+      });
+      setEditTarget({ kind: 'team' });
+      showEditor(true);
+    } else {
+      const id = crypto.randomUUID();
+      setEditor((value) =>
+        value
+          ? {
+              ...value,
+              draft: {
+                ...value.draft,
+                members: [
+                  ...value.draft.members,
+                  { id, role: roleReference(source), duty: '', overrides: {} },
+                ],
+              },
+              sources: { ...value.sources, [id]: structuredClone(source) },
+            }
+          : value
+      );
+      setEditTarget({ kind: 'slot', id });
+    }
+    setPicker(undefined);
+  }
+  function openPicker(kind: 'lead' | 'member', element = document.activeElement) {
+    pickerOrigin.current = {
+      element: element instanceof HTMLElement ? element : null,
+      view: viewRef.current,
+      editor: editorRef.current,
+    };
+    setPicker(kind);
+  }
+  function closePicker() {
+    const owner = pickerOrigin.current;
+    setPicker(undefined);
+    requestAnimationFrame(() => {
+      if (
+        owner?.element?.isConnected &&
+        activeRef.current &&
+        owner.view === viewRef.current &&
+        owner.editor === editorRef.current
+      )
+        owner.element.focus();
+    });
+  }
+  function uploadAvatar(file: File, slotId?: string) {
+    const owner = editorRef.current;
+    void run(async (current) => {
+      const avatar = await readAvatar(file, {
+        invalid: agentText('avatarHint'),
+        processing: agentText('actionFailed'),
+      });
+      if (current !== generation.current || editorRef.current !== owner || !owner) return;
+      if (slotId) {
+        const slot = [owner.draft.main, ...owner.draft.members].find((item) => item.id === slotId);
+        if (slot) updateSlot(slotId, { overrides: { ...slot.overrides, avatar } });
+      } else updateMetadata({ avatar });
+    });
+  }
+  function copyRole(team: AgentTeam, slotId: string) {
+    const owner = viewRef.current;
+    if (!owner || owner.id !== team.id) return;
+    void run(async (current) => {
+      const result = await teamRequest<{ profile: AgentProfile }>('position', {
+        id: team.id,
+        revision: team.revision,
+        slotId,
+      });
+      if (
+        current === generation.current &&
+        viewRef.current === owner &&
+        !editingRef.current &&
+        activeRef.current
+      )
+        onCopyRole(result.profile);
+    });
+  }
+  const matching = (values: AgentTeam[]) =>
+    values.filter(
+      (team) =>
+        !query.trim() ||
+        `${team.name} ${team.description} ${team.tags.join(' ')}`
+          .toLocaleLowerCase()
+          .includes(query.trim().toLocaleLowerCase())
+    );
+  const viewed = [...teams, ...presets].find((team) => team.id === view?.id);
+  const detailOpen = active && !editing && Boolean(viewed);
+  const visibleTeams = matching([
+    ...(sourceFilter === 'preset' ? [] : teams),
+    ...(sourceFilter === 'mine' ? [] : presets),
+  ]);
+  return (
+    <section
+      hidden={!active}
+      className="agent-team-surface min-w-0 space-y-5"
+      aria-label={t('title')}
+    >
+      {error && !detailOpen && !deleteTarget && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-text-danger">
+          <span>{error}</span>
+          {!loaded && (
+            <button type="button" disabled={busy} className="underline" onClick={() => void load()}>
+              {t('retry')}
+            </button>
+          )}
+        </div>
+      )}
+      {notice && !detailOpen && (
+        <p role="status" className="text-sm text-text-secondary">
+          {notice}
+        </p>
+      )}
+      {busy && !detailOpen && (
+        <p role="status" className="flex items-center gap-2 text-sm text-text-secondary">
+          <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+          {t('loading')}
+        </p>
+      )}
+      {frozen && (
+        <div className="space-y-2 rounded-lg border border-border-primary p-3">
+          <p className="text-sm">{t('unknownSave')}</p>
+          <button
+            type="button"
+            disabled={busy}
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+            onClick={() => void save(false)}
+          >
+            {t('retrySave')}
+          </button>
+        </div>
+      )}
+      {editing && editor ? (
+        <AgentTeamEditor
+          draft={editor.draft}
+          sources={editor.sources}
+          target={editTarget}
+          profiles={profiles}
+          avatars={avatars}
+          catalog={catalog}
+          formRef={form}
+          busy={busy}
+          frozen={frozen}
+          dirty={dirty}
+          onTarget={setEditTarget}
+          onMetadata={updateMetadata}
+          onSlot={updateSlot}
+          onUpload={uploadAvatar}
+          onAddMember={() => openPicker('member')}
+          onRemoveMember={(id) => {
+            updateMetadata({ members: editor.draft.members.filter((member) => member.id !== id) });
+            setEditTarget({ kind: 'team' });
+          }}
+          onBack={backFromEditor}
+          onCancel={cancelEditor}
+          onSave={() => void save(false)}
+        />
+      ) : (
+        <>
+          {viewed && (
+            <AgentTeamDetails
+              key={viewed.id}
+              team={viewed}
+              headingRef={detailHeading}
+              profiles={profiles}
+              preset={presets.some((team) => team.id === viewed.id)}
+              busy={busy}
+              canApply={canApply}
+              active={active}
+              slotId={view?.slotId}
+              hasDraft={editor?.originId === viewed.id}
+              onResume={() => showEditor(true)}
+              onViewSlot={(slotId) => setView({ id: viewed.id, slotId })}
+              feedback={
+                <>
+                  {error && (
+                    <p role="alert" className="mb-4 text-sm text-text-danger">
+                      {error}
+                    </p>
+                  )}
+                  {notice && (
+                    <p role="status" className="mb-4 text-sm text-text-secondary">
+                      {notice}
+                    </p>
+                  )}
+                  {busy && (
+                    <p role="status" className="mb-4 text-sm text-text-secondary">
+                      {t('loading')}
+                    </p>
+                  )}
+                  {frozen && <p className="mb-4 text-sm text-text-secondary">{t('unknownSave')}</p>}
+                </>
+              }
+              onBack={() => returnToList(viewed.id)}
+              onUse={() => void run((current) => apply(viewed, current))}
+              onCopy={() => startEditor(viewed, true)}
+              onDelete={() => {
+                setError('');
+                setDeleteTarget({ id: viewed.id, revision: viewed.revision });
+              }}
+              onUseExample={(example) =>
+                void run((current) => apply(viewed, current, undefined, example))
+              }
+              onEdit={() =>
+                startEditor(
+                  viewed,
+                  presets.some((team) => team.id === viewed.id)
+                )
+              }
+              onEditSlot={(slotId) =>
+                startEditor(
+                  viewed,
+                  presets.some((team) => team.id === viewed.id),
+                  slotId
+                )
+              }
+              onSingleUse={(slotId) => void run((current) => apply(viewed, current, slotId))}
+              onCopyRole={(slotId) => copyRole(viewed, slotId)}
+            />
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <label className="relative min-w-48 flex-1">
+              <span className="sr-only">{t('search')}</span>
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
+                aria-hidden="true"
+              />
+              <input
+                ref={searchInput}
+                type="search"
+                placeholder={t('search')}
+                className={`${agentFieldClass} pl-9`}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <button
+              type="button"
+              className={buttonVariants({ size: 'sm' })}
+              disabled={!loaded || busy || !profiles.length}
+              onClick={() => {
+                if (editor && (dirty || frozen)) {
+                  showEditor(true);
+                  return;
+                }
+                const trigger = document.activeElement;
+                replaceDraft(() => openPicker('lead', trigger));
+              }}
+            >
+              {editor && (dirty || frozen) ? (
+                <Pencil className="size-4" />
+              ) : (
+                <Plus className="size-4" />
+              )}
+              {t(editor && (dirty || frozen) ? 'resumeDraft' : 'create')}
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1" role="group" aria-label={t('sourceFilter')}>
+            {(
+              [
+                ['all', 'all', teams.length + presets.length],
+                ['mine', 'mine', teams.length],
+                ['preset', 'defaults', presets.length],
+              ] as const
+            ).map(([value, label, count]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={sourceFilter === value}
+                className={`rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-text-primary ${sourceFilter === value ? 'bg-background-secondary font-medium' : 'text-text-secondary hover:bg-background-secondary/60'}`}
+                onClick={() => setSourceFilter(value)}
+              >
+                {t(label)}
+                <span className="ml-1.5 text-xs tabular-nums text-text-secondary">{count}</span>
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+            {visibleTeams.map((team) => (
+              <AgentTeamCard
+                key={team.id}
+                team={team}
+                canApply={canApply}
+                viewRef={(button) => {
+                  if (button) viewButtons.current.set(team.id, button);
+                  else viewButtons.current.delete(team.id);
+                }}
+                onView={() => setView({ id: team.id })}
+                onUse={() => void run((current) => apply(team, current))}
+              />
+            ))}
+          </div>
+          {loaded && !visibleTeams.length && (
+            <div className="py-12 text-center text-text-secondary">
+              <Users className="mx-auto mb-3 size-7" />
+              <p className="text-sm">
+                {t(query ? 'emptySearch' : sourceFilter === 'mine' ? 'emptyMine' : 'empty')}
+              </p>
+            </div>
+          )}
+        </>
+      )}
+      {active && picker && (
+        <AgentRolePicker
+          kind={picker}
+          profiles={profiles}
+          onChoose={chooseRole}
+          onClose={closePicker}
+        />
+      )}
+      <ConfirmationModal
+        isOpen={active && Boolean(discardAction)}
+        title={t('discardTitle')}
+        message={t('discardHint')}
+        confirmLabel={t('discard')}
+        cancelLabel={t('keepEditing')}
+        onCancel={() => setDiscardAction(undefined)}
+        onConfirm={() => {
+          const action = discardAction;
+          setDiscardAction(undefined);
+          if (!frozen) {
+            setEditor(undefined);
+            action?.();
+          }
+        }}
+      />
+      <ConfirmationModal
+        isOpen={active && Boolean(deleteTarget)}
+        title={t('confirmDelete')}
+        message={t('deleteHint')}
+        confirmLabel={t('delete')}
+        cancelLabel={t('cancel')}
+        isSubmitting={busy}
+        confirmVariant="destructive"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (!activeRef.current) return;
+          if (viewRef.current) detailHeading.current?.focus();
+          else
+            (
+              (deleteTarget?.id && viewButtons.current.get(deleteTarget.id)) ||
+              searchInput.current
+            )?.focus();
+        }}
+        detail={
+          error ? (
+            <p role="alert" className="text-text-danger">
+              {error}
+            </p>
+          ) : undefined
+        }
+        onCancel={() => {
+          const id = deleteTarget?.id;
+          setDeleteTarget(undefined);
+          requestAnimationFrame(() => {
+            if (activeRef.current && !viewRef.current && !editingRef.current)
+              ((id && viewButtons.current.get(id)) || searchInput.current)?.focus();
+          });
+        }}
+        onConfirm={() => {
+          const pending = deleteTarget;
+          if (!pending) return;
+          void run(async (current) => {
+            await teamRequest('delete', { id: pending.id, expectedRevision: pending.revision });
+            if (current === generation.current) {
+              setTeams((items) => items.filter((team) => team.id !== pending.id));
+              if (viewRef.current?.id === pending.id) setView(undefined);
+              setDeleteTarget(undefined);
+              requestAnimationFrame(() => {
+                if (activeRef.current && !viewRef.current && !editingRef.current)
+                  searchInput.current?.focus();
+              });
+            }
+            window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+          });
+        }}
+      />
+    </section>
+  );
+}

@@ -14,6 +14,7 @@ let restoreFailed = false;
 const failedFields = new Set<string>();
 const versions = new Map<string, number>();
 const draftRevisions = new Map<NewTaskDraftKey, number>();
+const textWrites = new Map<NewTaskDraftKey, Promise<boolean>>();
 export const getDraftRevision = (key: NewTaskDraftKey) => draftRevisions.get(key) ?? 0;
 const listeners = new Set<() => void>();
 export const subscribeDraftStorage = (listener: () => void) => {
@@ -44,6 +45,7 @@ function markDraftInUse(key: SessionDraftKey): SessionDraftUse {
 
 function forgetDraft(key: SessionDraftKey) {
   drafts.delete(key);
+  textWrites.delete(key);
   sessionUse.delete(key);
   draftRevisions.delete(key);
   for (const field of draftFields) versions.delete(`${key}:${field}`);
@@ -88,6 +90,7 @@ export function retainSessionDraft(key?: NewTaskDraftKey): () => void {
 }
 
 export async function initializeNewTaskDrafts() {
+  textWrites.clear();
   if (!window.electron?.newTaskDraft) return;
   try {
     const snapshot = await window.electron.newTaskDraft({ action: 'read' });
@@ -108,6 +111,8 @@ export async function initializeNewTaskDrafts() {
 function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
   const sessionKey = request.key.startsWith('session:') ? request.key as SessionDraftKey : undefined;
   const storage = window.electron?.newTaskDraft;
+  const writesText = request.action === 'clear' || Object.prototype.hasOwnProperty.call(request.patch, 'text');
+  if (writesText) textWrites.delete(request.key);
   if (!sessionKey && (restoreFailed || !storage)) return;
   const fields =
     request.action === 'update'
@@ -130,7 +135,7 @@ function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
     if (sessionKey && use) { use.writes--; parkDraft(sessionKey, use); }
     reportError(failedFields.size > 0);
   };
-  void storage(request).then(
+  const operation = storage(request).then(
     (snapshot) => {
       revisions.forEach(([field, version]) => {
         if (versions.get(field) === version) failedFields.delete(field);
@@ -148,14 +153,26 @@ function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
         });
       }
       settled();
+      return true;
     },
     () => {
       revisions.forEach(([field, version]) => {
         if (versions.get(field) === version) failedFields.add(field);
       });
       settled();
+      return false;
     }
   );
+  if (writesText) textWrites.set(request.key, operation);
+}
+
+// A route can discard its source text only after this writer's IPC receipt.
+// Typing remains asynchronous; this is not a second durable delivery ledger.
+export async function waitForDraftTextPersistence(key: NewTaskDraftKey): Promise<boolean> {
+  if (restoreFailed || !window.electron?.newTaskDraft) return false;
+  const operation = textWrites.get(key);
+  return Boolean(operation && await operation) && textWrites.get(key) === operation &&
+    Boolean(window.electron?.newTaskDraft) && !restoreFailed && !failedFields.has(`${key}:text`);
 }
 
 export const readNewTaskDraft = (key: NewTaskDraftKey): NewTaskDraft => drafts.get(key) ?? {};

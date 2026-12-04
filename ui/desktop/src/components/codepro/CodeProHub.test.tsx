@@ -27,6 +27,7 @@ vi.mock('../ChatInput', () => ({
   default: function MockChatInput({
     handleSubmit,
     initialValue,
+    draftDelivery,
     chatState,
     modelToolbarSlot,
     onNextChatExtensionDraftChange,
@@ -36,6 +37,7 @@ vi.mock('../ChatInput', () => ({
       lifecycle?: MessageSubmissionLifecycle
     ) => Promise<void> | void;
     initialValue: string;
+    draftDelivery?: { id: string; text: string };
     chatState: ChatState;
     onWorkingDirChange?: (path: string) => void;
     modelToolbarSlot?: React.ReactNode;
@@ -43,7 +45,7 @@ vi.mock('../ChatInput', () => ({
   }) {
     const [input, setInput] = useState<UserInput>(() => ({
       ...submittedInput,
-      msg: initialValue || submittedInput.msg,
+      msg: initialValue || draftDelivery?.text || submittedInput.msg,
       images: submittedInput.images,
     }));
     return (

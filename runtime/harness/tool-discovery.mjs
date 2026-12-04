@@ -2,18 +2,23 @@ import { getMcpToolMetadata, mcpServerStates, pendingMcpServers, waitForMcpServe
 import { lstat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isModelInvocable } from '@deepseek-ai/dsh-skill';
+import { searchMetadata } from '../metadata-search.mjs';
 
 // Optional adapter capabilities share Harness's registry and logged assembly.
 // The canonical registry, authorization, execution and inventory stay unchanged.
 const optionalNative = new Set(['browser_control', 'generate_image', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
   'web_fetch', 'load_workspace_dependencies', 'todo_write', 'project_memory', 'create_goal', 'get_goal', 'update_goal', 'subagent', 'subagent_explorer', 'subagent_browser', 'list_agents',
   'interrupt_agent', 'send_message', 'job_kill', 'job_list', 'job_output',
-  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource']);
+  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'propose_agent_configuration']);
 const deferred = name => optionalNative.has(name) || name.startsWith('mcp__') || name.startsWith('git_') || name === 'github_runtime_status' || /^subagent_(coder|planner|reviewer|tester)$/.test(name);
 // Basic delivery actions remain visible, but only when the scoped registry
 // permits them. Discovery and permission/execution ownership stay unchanged.
 const deliveryTools = new Set(['write', 'edit', 'browser_control', 'install_mcp_extension', 'install_skill']);
 for (const name of deliveryTools) optionalNative.add(name);
+// A thin configuration index makes deferred authoring discoverable without
+// publishing the proposal schema or occupying the per-turn discovery cache.
+const residentTools = new Set(['read_agent_catalog']);
+const continuationTools = new Set(['send_message', 'list_agents']);
 // Both prompt variants must retain the execution boundary before skill loading.
 const desktopTaskGuidance = 'Inspect a named application, window, or on-screen form via desktop MCP; clarify ambiguous targets. Consult the computer-use skill when available; do not substitute shell UI scripts or search unrelated files. Use current control receipts; request screenshots only for unresolved visual details. Shell status and titles alone cannot verify delivery.';
 // Real Ollama Cloud calls emitted null for optional nullable values and strings
@@ -108,6 +113,10 @@ async function projectFileExists(root, name) {
 }
 
 export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory) {
+  // Main conversations can consider delegation without first guessing a search
+  // keyword. Keep these entries outside the bounded explicit-discovery cache.
+  const resident = new Set(residentTools);
+  if (compact) { resident.add('subagent'); resident.add('list_agent_library'); }
   const discoverable = compact ? name => name !== 'search_mcp_tools' && name !== 'exit_plan_mode' : deferred;
   const project = tool => {
     if (tool.name === 'mcp__qwen_computer__get_app_state' && tool.parameters?.properties?.window_title) tool = {
@@ -127,11 +136,19 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     if (!endpoint || new URL(endpoint).hostname !== 'ollama.com') return tool;
     return { ...tool, parameters: projectOptionalValues(tool.parameters) };
   };
+  function hasContinuableChildren() {
+    try {
+      return ctx.sessionProjections?.snapshot(agent.session, ['subagentCatalog'])
+        .values.subagentCatalog.some(child => child.mode === 'continuable') ?? false;
+    } catch { return false; }
+  }
   const previous = agent.session.requestHeader()?.tools ?? [];
+  const restoringContinuation = hasContinuableChildren();
   // Older headers contained the whole catalog. Only restore headers written
   // by discovery, otherwise reopening an old conversation reloads every tool.
   const selected = new Set(previous.some(tool => tool.name === 'search_mcp_tools')
-    ? previous.filter(tool => discoverable(tool.name)).slice(-16).map(tool => tool.name) : []);
+    ? previous.filter(tool => discoverable(tool.name) && !resident.has(tool.name) &&
+      !(restoringContinuation && continuationTools.has(tool.name))).slice(-16).map(tool => tool.name) : []);
   let namedFiles = [], fileProbe;
   let correctionName;
   const codeTools = ['read', 'write', 'edit', process.platform === 'win32' ? 'pwsh' : 'bash'];
@@ -152,6 +169,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // Harness owns scoped inventory and publication; bodies stay deferred.
   }
   function select(name) {
+    if (resident.has(name)) return;
     selected.delete(name);
     selected.add(name);
     if (selected.size > 16) selected.delete(selected.values().next().value);
@@ -216,7 +234,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     }
     if (!result.isError && result.value?.kind === 'activation' &&
         typeof result.value.subagentId === 'string' && ['subagent', 'subagent_explorer', 'subagent_browser'].includes(exec.name)) {
-      for (const name of names) if (name === 'send_message' || name === 'list_agents') {
+      for (const name of names) if (continuationTools.has(name)) {
         select(name);
       }
     }
@@ -290,29 +308,17 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       const pending = pendingMcpServers(agent);
       const requested = pending.filter(server => servers.includes(server) || names.some(name => name.startsWith(`mcp__${server}__`)));
       await waitForMcpServers(agent, requested, exec?.signal);
-      const terms = [...new Set(query.toLowerCase().split(/\s+/).filter(Boolean))];
       const tools = available().filter(tool => !servers.length || names.includes(tool.name) ||
         servers.includes(getMcpToolMetadata(ctx, agent, tool.name)?.extensionName));
+      const { terms, matches: ranked } = searchMetadata(tools, query);
       const exact = tools.filter(tool => terms.includes(tool.name.toLowerCase()));
       // Ranking proposes candidates only. Semantic selection belongs to the
       // model; weak word overlap must never add full schemas to its context.
-      const scored = tools.map(tool => {
-        let coverage = 0, score = 0;
-        for (const term of terms) {
-          const inName = tool.name.toLowerCase().includes(term);
-          const inDescription = tool.description?.toLowerCase().includes(term);
-          if (inName || inDescription) coverage++;
-          score += (inName ? 3 : 0) + (inDescription ? 1 : 0);
-        }
-        return { tool, coverage, score };
-      });
-      const bestCoverage = Math.max(0, ...scored.map(item => item.coverage));
-      const bestScore = Math.max(0, ...scored.filter(item => item.coverage === bestCoverage).map(item => item.score));
       const codeGroup = compact && terms.includes('@code');
       const requestedNames = !names.length && codeGroup ? codeTools : names;
       const matches = requestedNames.length ? tools.filter(tool => requestedNames.includes(tool.name))
         : exact.length ? exact
-        : scored.filter(item => !terms.length || (item.coverage > 0 && item.coverage === bestCoverage && item.score === bestScore)).sort((a, b) => a.tool.name.localeCompare(b.tool.name)).map(item => item.tool);
+        : ranked;
       const page = matches.slice(offset, offset + 5);
       const load = requestedNames.length > 0 || exact.length > 0;
       if (load) for (const tool of page) select(tool.name);
@@ -384,9 +390,16 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       if (probe === fileProbe) { namedFiles = hit; fileProbe = undefined; }
     }
     const hasNamedFiles = namedFiles.length > 0 && assembly.tools.some(tool => tool.name === 'read' && applicable('read'));
+    // The selection cache resets between turns. Existing native children still
+    // need a continuation entry on the first request after Stop or cold load.
+    const continuingChildren = hasContinuableChildren();
+    const delegationAvailable = assembly.tools.some(tool => tool.name === 'subagent' && applicable(tool.name));
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
-    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' || !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) || (hasNamedFiles && inspectionTools.includes(tool.name))));
+    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' ||
+      (resident.has(tool.name) && (tool.name !== 'list_agent_library' || !compact || delegationAvailable)) ||
+      !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) ||
+      (continuingChildren && continuationTools.has(tool.name)) || (hasNamedFiles && inspectionTools.includes(tool.name))));
     const servers = new Set(tools.filter(tool => tool.name.startsWith('mcp__')).map(tool => getMcpToolMetadata(ctx, agent, tool.name)?.extensionName).filter(Boolean));
     // Server guidance is separate from schemas upstream. Keep it with loaded
     // server tools, without mutating shared connection scopes or their registry.

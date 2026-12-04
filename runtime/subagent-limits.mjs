@@ -1,7 +1,7 @@
 import { invalid } from './providers.mjs';
 
 export const SUBAGENT_LIMITS_KEY = 'subagentLimits';
-export const DEFAULT_SUBAGENT_LIMITS = Object.freeze({ maxDepth: 1, maxActiveSubagents: 3 });
+export const DEFAULT_SUBAGENT_LIMITS = Object.freeze({ maxDepth: 1, maxActiveSubagents: 10 });
 
 export function validateSubagentLimits(value, isSecret = false) {
   if (isSecret || !value || typeof value !== 'object' || Array.isArray(value) ||

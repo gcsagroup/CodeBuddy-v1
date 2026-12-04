@@ -1,0 +1,303 @@
+{
+  "assembledAt": "2026-12-04T07:04:13.173974+00:00",
+  "workspace": "C:\\Users\\admin\\Documents\\ChatGPT\\codebuddy-v1",
+  "codeHead": "2f4cbeb176358300f3ddb49d55568b8e6d900ca3",
+  "files": [
+    {
+      "label": "早期插话交付",
+      "source": "documentation/codebuddy/reports/2026-11-27/follow-up-steering-handoff.zh-CN.md",
+      "export": "evidence/repository/documentation/codebuddy/reports/2026-11-27/follow-up-steering-handoff.zh-CN.md",
+      "sha256": "6134d7769fc4d11ac67707228cb2876227f1a284053130e0521f08748469a686",
+      "bytes": 43369
+    },
+    {
+      "label": "流式/导航交付",
+      "source": "documentation/codebuddy/reports/2026-11-28/streaming-navigation-fix.zh-CN.md",
+      "export": "evidence/repository/documentation/codebuddy/reports/2026-11-28/streaming-navigation-fix.zh-CN.md",
+      "sha256": "ced5b880de5e6f6937f736d4a651a538b33d217b4481596451dc065a3c750a13",
+      "bytes": 21356
+    },
+    {
+      "label": "团队基础两轮",
+      "source": ".local/reports/2026-11-30/team-comparison-results.zh-CN.md",
+      "export": "evidence/reports/2026-11-30/team-comparison-results.zh-CN.md",
+      "sha256": "887f0be52a2cb76c194eea17094df790994498e63b5cfd8fb289d96ea56de1db",
+      "bytes": 7846
+    },
+    {
+      "label": "团队基础独审",
+      "source": ".local/reports/2026-11-30/team-comparison-final-independent-review.md",
+      "export": "evidence/reports/2026-11-30/team-comparison-final-independent-review.md",
+      "sha256": "4230f877dfb252e0575d4ea133fe511ff88ce1d36c1f8540e72d3043520c8e79",
+      "bytes": 13122
+    },
+    {
+      "label": "团队阶段交接",
+      "source": ".local/reports/2026-11-30/智能体团队-给Codex的阶段交接-20261201.md",
+      "export": "evidence/reports/2026-11-30/智能体团队-给Codex的阶段交接-20261201.md",
+      "sha256": "c4864d34eb4096462ac4f43df748848c501f0bdbe1196bce683e3a08a1a107ff",
+      "bytes": 35919
+    },
+    {
+      "label": "轻量coding对照",
+      "source": ".local/research/coding-team-20261201/实施与验证.md",
+      "export": "evidence/research/coding-team-20261201/实施与验证.md",
+      "sha256": "106de6b93b731ec220dc456331313d186228788b7c6c8402ff002cc533884d17",
+      "bytes": 11784
+    },
+    {
+      "label": "轻量coding独审",
+      "source": ".local/research/coding-team-20261201/comparison-independent-review.md",
+      "export": "evidence/research/coding-team-20261201/comparison-independent-review.md",
+      "sha256": "bf44034c0150b062a0da72885f304c11a10959ccb92fc8c17a912434dfb0d3cf",
+      "bytes": 4318
+    },
+    {
+      "label": "库存订单两轮",
+      "source": ".local/research/coding-complex-20261201/执行记录.md",
+      "export": "evidence/research/coding-complex-20261201/执行记录.md",
+      "sha256": "62d6bb48986c1fe5f63fcadc08f950c7d7aac11c770f90beb3e710e7ba9936bb",
+      "bytes": 17019
+    },
+    {
+      "label": "库存订单独审",
+      "source": ".local/research/coding-complex-20261201/final-comparison-review.md",
+      "export": "evidence/research/coding-complex-20261201/final-comparison-review.md",
+      "sha256": "9cd147557889ab138e687386f721ec0537b646178b7fee236bfb421ed8c4fbc0",
+      "bytes": 12971
+    },
+    {
+      "label": "浏览器三团队",
+      "source": ".local/research/wbd-team-transplant-20261202/三组团队对照-结论.md",
+      "export": "evidence/research/wbd-team-transplant-20261202/三组团队对照-结论.md",
+      "sha256": "025de957146971c236b3e4bcbe9911e492367f2d89d08609ecc7940c0ffba3c1",
+      "bytes": 29976
+    },
+    {
+      "label": "浏览器成果评分",
+      "source": ".local/research/wbd-team-transplant-20261202/成果质量评分-三组浏览器扩展.md",
+      "export": "evidence/research/wbd-team-transplant-20261202/成果质量评分-三组浏览器扩展.md",
+      "sha256": "8d47c19e796e8f98ae1458d56b5d3ad6c8e67f77f4061cb452552d0e727e34e2",
+      "bytes": 8313
+    },
+    {
+      "label": "浏览器过程复盘",
+      "source": ".local/research/wbd-team-transplant-20261202/深入复盘-原因与改进顺序.md",
+      "export": "evidence/research/wbd-team-transplant-20261202/深入复盘-原因与改进顺序.md",
+      "sha256": "a6e5f3dfc69f41568a644cb546d524dff85509fffc84c20d7858ecceefcac5d6",
+      "bytes": 15221
+    },
+    {
+      "label": "看板三团队",
+      "source": ".local/research/matched-team-20261202/30845e18/首题三方案对照报告.md",
+      "export": "evidence/research/matched-team-20261202/30845e18/首题三方案对照报告.md",
+      "sha256": "37d1e0c28c2b2236643b546e86faf38d9733296e375af039971a64a6be0899c8",
+      "bytes": 21237
+    },
+    {
+      "label": "看板五组含单人",
+      "source": ".local/research/senior-solo-20261202/最终对照报告.md",
+      "export": "evidence/research/senior-solo-20261202/最终对照报告.md",
+      "sha256": "f640a402423ad645f48a2e2fcec9c7a7decdce79fe52049386fd3205c58f2994",
+      "bytes": 17976
+    },
+    {
+      "label": "单人浏览器污染边界",
+      "source": ".local/research/senior-browser-solo-20261202/最终对照报告.md",
+      "export": "evidence/research/senior-browser-solo-20261202/最终对照报告.md",
+      "sha256": "4a95373b39fb2fe20c64b08f8f883d602602701aaa6801e7659350fabd07dd97",
+      "bytes": 21753
+    },
+    {
+      "label": "交接AB初测",
+      "source": ".local/research/handoff-ab-20261203/同条件交接对照结果.md",
+      "export": "evidence/research/handoff-ab-20261203/同条件交接对照结果.md",
+      "sha256": "a2e4b78318987d6955254beca4753e52124629554b5afb261051aa354a89e392",
+      "bytes": 15869
+    },
+    {
+      "label": "交接ABC复测",
+      "source": ".local/research/handoff-retest-20261203/三方案复测结果.md",
+      "export": "evidence/research/handoff-retest-20261203/三方案复测结果.md",
+      "sha256": "7b61087b10b4a5dfff2fe27b5694dfb4a939531c7889d26d245ad434b9420216",
+      "bytes": 22527
+    },
+    {
+      "label": "A保留后五题",
+      "source": ".local/research/a-baseline-diverse-20261204/A基线-自定义智能体调查与五题实测.md",
+      "export": "evidence/research/a-baseline-diverse-20261204/A基线-自定义智能体调查与五题实测.md",
+      "sha256": "79c276348a38381ef3458cb9261d60b2eb3cadf71ea7ee089ec3aa119cc5c28c",
+      "bytes": 18365
+    },
+    {
+      "label": "委派入口因果对照",
+      "source": ".local/research/delegation-discovery-20261203/子智能体改进与对照报告-20261203.md",
+      "export": "evidence/research/delegation-discovery-20261203/子智能体改进与对照报告-20261203.md",
+      "sha256": "a772c8e6b31860f6b606f0494e175878aa97c0a59e8ac110892356493db9e6b7",
+      "bytes": 17949
+    },
+    {
+      "label": "22次任务逐次评分",
+      "source": ".local/research/role-effectiveness-20261204/逐次评分与任务说明.md",
+      "export": "evidence/research/role-effectiveness-20261204/逐次评分与任务说明.md",
+      "sha256": "165376b8e73893cfb7043af2acc4d455e543ec9cefd66ece1b471178ce2536b8",
+      "bytes": 12700
+    },
+    {
+      "label": "22次原数值",
+      "source": ".local/research/role-effectiveness-20261204/对照数据表.md",
+      "export": "evidence/research/role-effectiveness-20261204/对照数据表.md",
+      "sha256": "c67df95ca7378dbd2b5c8b62ec0757f9c6bd22be8bcef55eae8d6d522f60ef52",
+      "bytes": 3623
+    },
+    {
+      "label": "22次人工审阅",
+      "source": ".local/research/role-effectiveness-20261204/人工审阅记录.md",
+      "export": "evidence/research/role-effectiveness-20261204/人工审阅记录.md",
+      "sha256": "b4dbf331b1cd8c01be677a80391bcf5942624d605d0ec0bbdfb34240ef4b4fb1",
+      "bytes": 20587
+    },
+    {
+      "label": "候选筛选结论",
+      "source": ".local/research/role-effectiveness-20261204/筛选报告.md",
+      "export": "evidence/research/role-effectiveness-20261204/筛选报告.md",
+      "sha256": "4956069c9916bcc868d2303f1f9833b43e506a697fa07d4a72f5a2c6468bbb39",
+      "bytes": 20960
+    },
+    {
+      "label": "WBD适配专家15次",
+      "source": ".local/research/wbd-specialists-20261204/专家同题对照与筛选.md",
+      "export": "evidence/research/wbd-specialists-20261204/专家同题对照与筛选.md",
+      "sha256": "90df4060dc18cdf50525ed524681540f5b6e68f0977f797aa2593a42609397e0",
+      "bytes": 8817
+    },
+    {
+      "label": "WBD适配预检失败",
+      "source": ".local/research/wbd-specialists-20261204/预检与适配记录.md",
+      "export": "evidence/research/wbd-specialists-20261204/预检与适配记录.md",
+      "sha256": "f01dfb2de2c30b4871946fbe77b697a635eb568812a50e93f2778487091a38c6",
+      "bytes": 1856
+    },
+    {
+      "label": "专家采集口径",
+      "source": ".local/research/wbd-specialists-20261204/measurement-notes.md",
+      "export": "evidence/research/wbd-specialists-20261204/measurement-notes.md",
+      "sha256": "85de88279c2db9c8958ee2240cf17445cbdab37aad0d540797d3ddec68ca935c",
+      "bytes": 8290
+    },
+    {
+      "label": "测试专家独审",
+      "source": ".local/research/wbd-specialists-20261204/qa-oracle/actor-results.md",
+      "export": "evidence/research/wbd-specialists-20261204/qa-oracle/actor-results.md",
+      "sha256": "6533fffde2c5f5258fd620bb13a06b2053375faf1510efc428b728617f136953",
+      "bytes": 13046
+    },
+    {
+      "label": "UI专家独审",
+      "source": ".local/research/wbd-specialists-20261204/ui-oracle/actor-results.md",
+      "export": "evidence/research/wbd-specialists-20261204/ui-oracle/actor-results.md",
+      "sha256": "4685a9694a0ffd0d24703711074c67b0dd69e9407e36bb81d9810f683c418308",
+      "bytes": 9646
+    },
+    {
+      "label": "数据团队含失败",
+      "source": ".local/research/wbd-data-specialists-20261204/report.md",
+      "export": "evidence/research/wbd-data-specialists-20261204/report.md",
+      "sha256": "a6d1664bb919d0002fd97d4711fefaff1015ce0907dc213ce4034915ba7705fc",
+      "bytes": 12207
+    },
+    {
+      "label": "12角色验收库",
+      "source": ".local/research/role-curation-acceptance-20261204/验收交接.md",
+      "export": "evidence/research/role-curation-acceptance-20261204/验收交接.md",
+      "sha256": "aad05f563e045cac0eeeae131d82483b521224bbc145799c06d5ac5fc3397a2d",
+      "bytes": 4716
+    },
+    {
+      "label": "成熟生态",
+      "source": ".local/research/agent-ecosystems-20261204/调研结论与CBD建议.md",
+      "export": "evidence/research/agent-ecosystems-20261204/调研结论与CBD建议.md",
+      "sha256": "5a13154991681a04e868fe79f6f8c3731bc7a6abbc328713374da45d326ccebd",
+      "bytes": 18449
+    },
+    {
+      "label": "四家交接机制",
+      "source": ".local/research/subagent-availability-20261203/四方交接与分工对照.md",
+      "export": "evidence/research/subagent-availability-20261203/四方交接与分工对照.md",
+      "sha256": "456739b5b177264bb84fcc25453cf47e14f366cefcd0a302ef4fdf88e3ef34b0",
+      "bytes": 16032
+    },
+    {
+      "label": "控制偶发失败全记录",
+      "source": ".local/research/subagent-control-flakes-20261203/根因与验证报告.md",
+      "export": "evidence/research/subagent-control-flakes-20261203/根因与验证报告.md",
+      "sha256": "b19e4bc301a705a086960d83972d85feaefd284ceed8c6ff1cdccfc8ff796a9a",
+      "bytes": 17506
+    },
+    {
+      "label": "EPERM隔离验证",
+      "source": ".local/research/node-spawn-eperm-20261203/修复验证结果.md",
+      "export": "evidence/research/node-spawn-eperm-20261203/修复验证结果.md",
+      "sha256": "5d2cc9f6d41d8a91d6c3156d7da412df95cdf6db08d846c6ee26ea92aabff2fa",
+      "bytes": 7449
+    },
+    {
+      "label": "插话权限修复",
+      "source": ".local/research/supplement-approval-20261204/修复交接.md",
+      "export": "evidence/research/supplement-approval-20261204/修复交接.md",
+      "sha256": "ec0f9a9d2605de3712269ef06111fd1836b3036c5fe807112ee54092c6e1f82b",
+      "bytes": 3329
+    },
+    {
+      "label": "本批阶段验证",
+      "source": ".local/research/agent-tags-20261204/本批修复与验收说明.md",
+      "export": "evidence/research/agent-tags-20261204/本批修复与验收说明.md",
+      "sha256": "0b29fefe5bf76e830dba27a241d0e0a8eaf0db36137bec614a063c9fc1221c89",
+      "bytes": 8466
+    },
+    {
+      "label": "气泡布局独审",
+      "source": ".local/research/ui-motion-20261204/message-disclosure/report.md",
+      "export": "evidence/research/ui-motion-20261204/message-disclosure/report.md",
+      "sha256": "bb65513a0fc93c790b87d3266199fc4ad4c461f5bf6075474e24370918fd9e91",
+      "bytes": 4946
+    },
+    {
+      "label": "标签交互验证",
+      "source": ".local/research/ui-motion-20261204/agent-tags-verification.md",
+      "export": "evidence/research/ui-motion-20261204/agent-tags-verification.md",
+      "sha256": "0706bba88d94cfdd9c2a0d098017aca6e8301513f5cd1a156155f6fe7833fdaf",
+      "bytes": 3237
+    },
+    {
+      "label": "旧设置清理",
+      "source": ".local/research/subagent-settings-cleanup-20261204/report.md",
+      "export": "evidence/research/subagent-settings-cleanup-20261204/report.md",
+      "sha256": "4838dc6c04c70b29f6bad6494a9072c022cef341f5316d54675905fa6efcb1ab",
+      "bytes": 2144
+    },
+    {
+      "label": "权限/活动独审",
+      "source": ".local/research/subagent-settings-cleanup-20261204/independent-permission-activity-review.md",
+      "export": "evidence/research/subagent-settings-cleanup-20261204/independent-permission-activity-review.md",
+      "sha256": "67149d06490e616a05194b4b1720168184dc97e5785481375e61fddec8b11a3d",
+      "bytes": 3498
+    },
+    {
+      "label": "旧基线失败勘误",
+      "source": ".local/research/subagent-settings-cleanup-20261204/readonly-revalidation-diagnosis.md",
+      "export": "evidence/research/subagent-settings-cleanup-20261204/readonly-revalidation-diagnosis.md",
+      "sha256": "b3a9ab894808a9ecfa5c2a226464e76899f11650c5d71cefcd91a4bdbd58153c",
+      "bytes": 2763
+    },
+    {
+      "label": "本地化缺口",
+      "source": ".local/research/subagent-settings-cleanup-20261204/tag-localization-report.md",
+      "export": "evidence/research/subagent-settings-cleanup-20261204/tag-localization-report.md",
+      "sha256": "f94c99e095e8b9042ab00d9bab63a84328f612a5314783b4ae830b276fc79bc3",
+      "bytes": 1524
+    }
+  ],
+  "missing": [],
+  "rules": "Byte-identical narrative reports only. No private profiles, credentials, model payloads or raw journal export. Repeated runs referenced in several reports must not be summed."
+}

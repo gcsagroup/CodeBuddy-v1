@@ -6,8 +6,9 @@ import {
   NEXT_CHAT_AGENT_CHANGED,
   setNextChatAgent,
 } from '../../utils/nextChatAgent';
-import { agentRequest, type AgentPreset, type AgentProfile, type AgentSelection } from './agentApi';
+import { agentRequest, teamRequest, type AgentPreset, type AgentProfile, type AgentSelection, type AgentTeam } from './agentApi';
 import { AgentAvatar } from './AgentAvatar';
+import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,6 +33,9 @@ export function AgentSelector({
 }) {
   const [profiles, setProfiles] = useState<AgentProfile[]>([]);
   const [presets, setPresets] = useState<AgentPreset[]>([]);
+  const [teams, setTeams] = useState<AgentTeam[]>([]);
+  const [pending, setPending] = useState(false);
+  const [effectiveName, setEffectiveName] = useState<string>();
   const [loaded, setLoaded] = useState(false);
   const [selection, setSelection] = useState<AgentSelection>({
     revision: 0,
@@ -84,22 +88,26 @@ export function AgentSelector({
     const current = ++generation.current;
     try {
       const [list, chosen] = await Promise.all([
-        agentRequest<{ profiles: AgentProfile[]; presets?: AgentPreset[] }>('list'),
+        agentRequest<{ profiles: AgentProfile[]; presets?: AgentPreset[]; teams?: AgentTeam[]; teamPresets?: AgentTeam[] }>('list'),
         sessionId
           ? agentRequest<{
               selection: AgentSelection;
               effective?: AgentProfile | null;
               pending?: boolean;
               unavailable?: string[];
+              effectiveConfiguration?: AgentSelection['configuration'];
             }>('current', { sessionId })
           : null,
       ]);
       if (current !== generation.current) return;
       setProfiles(list.profiles);
       setPresets(list.presets ?? []);
+      setTeams([...(list.teams ?? []), ...(list.teamPresets ?? [])]);
       setLoaded(true);
       setSelection(chosen?.selection ?? { revision: 0, profile: null, legacy: false });
       setUnavailable(chosen?.unavailable ?? []);
+      setPending(chosen?.pending ?? false);
+      setEffectiveName(chosen?.effectiveConfiguration?.kind === 'team' ? chosen.effectiveConfiguration.team.name : chosen?.effective?.name);
       setError('');
     } catch (cause) {
       if (current === generation.current)
@@ -112,6 +120,7 @@ export function AgentSelector({
     setLoaded(false);
     setSelection({ revision: 0, profile: null, legacy: false });
     setUnavailable([]);
+    setPending(false); setEffectiveName(undefined);
     setError('');
     const draftChanged = () => setDraftId(getNextChatAgent());
     const refresh = () => void load();
@@ -140,9 +149,14 @@ export function AgentSelector({
   useEffect(() => {
     if (openRequest > 0) setOpen(true);
   }, [openRequest]);
-  const choose = async (id: string | null, action: 'select' | 'convert' = 'select') => {
+  const choose = async (id: string | null, action: 'select' | 'convert' = 'select', slotId?: string, resetMainOverride = false) => {
+    const teamChoice = options.find(option => option.key === id)?.team;
     if (!sessionId) {
-      setNextChatAgent(id);
+      const next = teamChoice ? { kind: 'team' as const, id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}) } : id;
+      const old = getNextChatAgent();
+      const same = old && typeof old === 'object' && (typeof next === 'object' && next ? old.kind === next.kind && old.id === next.id && old.revision === next.revision && old.slotId === next.slotId : old.kind === 'agent' && old.id === next);
+      if (same) { if (resetMainOverride) setNextChatAgent({ ...old, mainOverride: undefined }); }
+      else setNextChatAgent(next);
       remember(id);
       return;
     }
@@ -152,20 +166,26 @@ export function AgentSelector({
     setSaving(true);
     setError('');
     try {
-      const result = await agentRequest<{
+      type SelectionResult = {
         selection: AgentSelection;
         pending: boolean;
         effective?: AgentProfile | null;
         unavailable?: string[];
-      }>(action, {
+      };
+      const input = {
         sessionId,
         ...(action === 'select' ? { id } : {}),
         expectedRevision: selection.revision,
-      });
+        ...(resetMainOverride ? { resetMainOverride: true } : {}),
+      };
+      const result = teamChoice && action === 'select'
+        ? await teamRequest<SelectionResult>('select', { ...input, id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}) })
+        : await agentRequest<SelectionResult>(action, input);
+      notifyAgentSelectionReceipt(sessionId, selection, result.selection, resetMainOverride);
       if (current !== generation.current) return;
       setSelection(result.selection);
-      window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
-      remember(result.selection.profile?.id ?? null);
+      remember(teamChoice ? `team:${teamChoice.id}` : result.selection.profile?.id ?? null);
+      setPending(result.pending); setEffectiveName(result.effective?.name);
       setUnavailable(result.unavailable ?? []);
     } catch (cause) {
       if (current === generation.current)
@@ -180,10 +200,13 @@ export function AgentSelector({
       }
     }
   };
-  const selectedId = sessionId ? (selection.profile?.id ?? '') : (draftId ?? '');
+  const configuration = selection.configuration;
+  const teamKey = (id: string, slotId?: string) => `team:${id}${slotId ? `:slot:${slotId}` : ''}`;
+  const selectedId = sessionId ? (configuration && configuration.kind !== 'agent' ? teamKey(configuration.team.id, configuration.kind === 'team-member' ? configuration.slot.id : undefined) : selection.profile?.id ?? '')
+    : typeof draftId === 'string' ? draftId : draftId ? draftId.kind === 'agent' ? draftId.id : teamKey(draftId.id, draftId.slotId) : '';
   const allProfiles = [...profiles, ...presets.map((preset) => preset.profile)];
   const entries =
-    selection.profile && !allProfiles.some((profile) => profile.id === selection.profile?.id)
+    (!configuration || configuration.kind === 'agent') && selection.profile && !allProfiles.some((profile) => profile.id === selection.profile?.id)
       ? [selection.profile, ...profiles]
       : profiles;
   const uniqueProfiles = [
@@ -211,18 +234,26 @@ export function AgentSelector({
         profile.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
       )
     : recommended;
-  const selected = sessionId
-    ? selection.profile
-    : allProfiles.find((profile) => profile.id === draftId);
+  type Option = { key: string; name: string; avatar: string; team?: AgentTeam };
+  const options: Option[] = [...uniqueProfiles.map(profile => ({ key: profile.id ?? '', name: profile.name, avatar: profile.avatar })),
+    ...teams.map(team => ({ key: teamKey(team.id), name: team.name, avatar: team.avatar, team }))];
+  const selectedTeam = sessionId && configuration && configuration.kind !== 'agent' ? configuration.team : null;
+  const draftTeam = !sessionId && draftId && typeof draftId === 'object' && draftId.kind === 'team' ? teams.find(team => team.id === draftId.id && team.revision === draftId.revision) : null;
+  const draftSlot = draftTeam && typeof draftId === 'object' && draftId?.slotId ? [draftTeam.main, ...draftTeam.members].find(slot => slot.id === draftId.slotId) : undefined;
+  const selected = selectedTeam ? { name: configuration?.kind === 'team-member' ? `${selection.profile?.name ?? '成员'} · ${selectedTeam.name}` : selectedTeam.name, avatar: selectedTeam.avatar }
+    : sessionId ? selection.profile : draftSlot ? { name: `${draftSlot.overrides.name ?? draftSlot.profile.name} · ${draftTeam?.name}`, avatar: draftSlot.overrides.avatar ?? draftSlot.profile.avatar }
+      : typeof draftId === 'object' && draftId?.kind === 'team' ? draftTeam
+        : typeof draftId === 'object' && draftId?.kind === 'agent' ? allProfiles.find(profile => profile.id === draftId.id && profile.revision === draftId.revision) : options.find(option => option.key === selectedId);
   const missingDraft = !sessionId && draftId && loaded && !selected;
   const showSelection = Boolean(selected || missingDraft);
-  const updateAvailable =
+  const newerTeam = selectedTeam && teams.find(team => team.id === selectedTeam.id && team.revision > selectedTeam.revision);
+  const updateAvailable = newerTeam || (
     sessionId &&
     !selection.legacy &&
-    selected &&
-    allProfiles.some(
-      (profile) => profile.id === selected.id && (profile.revision ?? 0) > (selected.revision ?? 0)
-    );
+    selection.profile &&
+    configuration?.kind !== 'team-member' && configuration?.kind !== 'team' && allProfiles.some(
+      (profile) => profile.id === selection.profile?.id && (profile.revision ?? 0) > (selection.profile?.revision ?? 0)
+    ));
   const roleSummary = selected?.name;
   return (
     <div className="relative flex min-w-0 max-w-40 items-center text-xs text-text-secondary">
@@ -333,15 +364,20 @@ export function AgentSelector({
                 <span className="min-w-0 truncate">{profile.name}</span>
               </DropdownMenuRadioItem>
             ))}
-            {query.trim() && !visibleProfiles.length && (
+            {teams.length > 0 && <DropdownMenuLabel className="text-[11px] font-normal text-text-secondary">团队</DropdownMenuLabel>}
+            {teams.filter(team => !query.trim() || team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, query.trim() ? undefined : 5).map(team => <DropdownMenuRadioItem key={team.id} value={teamKey(team.id)} indicator="none" disabled={saving || !loaded || selection.legacy} className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"><AgentAvatar avatar={team.avatar} className="size-4 shrink-0" /><span className="min-w-0 truncate">{team.name}</span></DropdownMenuRadioItem>)}
+            {configuration?.kind === 'team-member' && <DropdownMenuRadioItem value={selectedId} disabled className="h-9 gap-2 rounded-lg py-2 text-xs leading-5">{selected?.name}</DropdownMenuRadioItem>}
+            {query.trim() && !visibleProfiles.length && !teams.some(team => team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
               <p className="px-2 py-3 text-xs text-text-secondary">没有匹配的智能体</p>
             )}
           </DropdownMenuRadioGroup>
           {updateAvailable && (
-            <DropdownMenuItem disabled={saving} onSelect={() => void choose(selected.id ?? null)}>
+            <DropdownMenuItem disabled={saving} onSelect={() => void choose(newerTeam ? teamKey(newerTeam.id) : selection.profile?.id ?? null, 'select', configuration?.kind === 'team-member' ? configuration.slot.id : undefined)}>
               应用更新
             </DropdownMenuItem>
           )}
+          {pending && <p role="status" className="px-2 py-2 text-xs text-text-secondary">已选{selected?.name ? `：${selected.name}` : '默认助手'}。等待下一条新任务采用；当前仍为{effectiveName ?? '默认助手'}。</p>}
+          {(configuration?.mainOverride || !sessionId && typeof draftId === 'object' && draftId?.mainOverride) && <DropdownMenuItem disabled={saving} onSelect={() => void choose(configuration && configuration.kind !== 'agent' ? teamKey(configuration.team.id) : selectedId, 'select', configuration?.kind === 'team-member' ? configuration.slot.id : undefined, true)}>恢复配置中的模型与思考</DropdownMenuItem>}
           {unavailable.length > 0 && (
             <p role="status" className="px-2 py-2 text-xs text-text-secondary">
               资源提示：{unavailable.join('、')}。未启用的服务不会自动开启。

@@ -44,11 +44,13 @@ export function WorkspaceSubagent({
   childSessionId,
   title,
   ancestorSessionIds,
+  revealLatestRequest,
 }: {
   parentSessionId: string;
   childSessionId: string;
   title: string;
   ancestorSessionIds?: string[];
+  revealLatestRequest?: number;
 }) {
   const intl = useIntl();
   const [revision, refresh] = useState(0);
@@ -109,6 +111,17 @@ export function WorkspaceSubagent({
   });
   const scroller = useRef<ScrollAreaHandle>(null);
   const [atLatest, setAtLatest] = useState(true);
+  const lastReveal = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (
+      revealLatestRequest === undefined ||
+      revealLatestRequest === lastReveal.current ||
+      displayed.loading
+    )
+      return;
+    lastReveal.current = revealLatestRequest;
+    scroller.current?.scrollToBottom();
+  }, [revealLatestRequest, displayed.loading, viewKey]);
   useEffect(() => {
     let projection = createSubagentConversationProjection(childSessionId);
     let ready = false;
@@ -299,9 +312,13 @@ export function WorkspaceSubagent({
                 sessionType="code_pro"
                 readOnly
                 isUserMessage={(message) => message.role === 'user'}
-                foldTurns={false}
                 showLoadingThreshold={Number.MAX_SAFE_INTEGER}
-                isStreamingMessage={Boolean(activity)}
+                isStreamingMessage={
+                  displayed.status === undefined ||
+                  displayed.status === 'running' ||
+                  Boolean(activity) ||
+                  Boolean(streamReady && liveView.streaming)
+                }
                 activeToolCallIds={pendingTool ? [pendingTool.id] : []}
                 thinkingActivity={
                   activity?.kind === 'thought'

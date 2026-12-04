@@ -1,12 +1,16 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import Model, { getProviderMetadata } from './settings/models/modelInterface';
 import type { ProviderMetadata } from '../types/providers';
-import { acpChatSessionActions, acpChatSessionStore } from '../acp/chatSessionStore';
+import { acpChatSessionStore } from '../acp/chatSessionStore';
+import { patchAcpSessionProviderModel } from '../acp/sessionModelMetadata';
+import { readAgentModelScope, updateAgentModelDraft, type AgentModelScope } from './custom-agents/agentModelScope';
 import {
   acpReadDefaults,
   acpSaveDefaults,
   acpSetSessionProviderModel,
-  type AppliedSessionProviderModel,
+  acpReadModelThinkingSettings,
+  readThinkingDraft,
+  consumeThinkingDraft,
 } from '../acp/providers';
 import {
   getModelDisplayName,
@@ -14,6 +18,7 @@ import {
 } from './settings/models/predefinedModelsUtils';
 import { defineMessages, useIntl } from '../i18n';
 import { acpErrorCode, acpErrorDiagnostic } from '../acp/errors';
+import { AppEvents } from '../constants/events';
 
 const i18n = defineMessages({
   stopBeforeSwitching: {
@@ -64,7 +69,7 @@ interface ModelAndProviderContextType {
   changeModel: (
     sessionId: string | null,
     model: Model,
-    options?: { updateDefaults?: boolean; onError?: (message: string) => void }
+    options?: { updateDefaults?: boolean; onError?: (message: string) => void; agentScope?: AgentModelScope }
   ) => Promise<boolean>;
   getCurrentModelAndProvider: () => Promise<{ model: string; provider: string }>;
   getFallbackModelAndProvider: () => Promise<{ model: string; provider: string }>;
@@ -82,27 +87,6 @@ const ModelAndProviderContext = createContext<ModelAndProviderContextType | unde
 
 export { i18n as modelAndProviderMessages };
 
-function patchAcpSessionProviderModel(
-  sessionId: string,
-  { providerId, modelId }: AppliedSessionProviderModel
-) {
-  if (!providerId && !modelId) return;
-
-  const currentSession = acpChatSessionStore.getSnapshot(sessionId)?.session;
-  if (!currentSession) return;
-
-  acpChatSessionActions.setSessionMetadata(sessionId, {
-    ...currentSession,
-    provider_name: providerId ?? currentSession.provider_name,
-    model_config: modelId
-      ? {
-          ...(currentSession.model_config ?? { toolshim: false }),
-          model_name: modelId,
-        }
-      : currentSession.model_config,
-  });
-}
-
 export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> = ({ children }) => {
   const [currentModel, setCurrentModel] = useState<string | null>(null);
   const [currentProvider, setCurrentProvider] = useState<string | null>(null);
@@ -112,7 +96,7 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
     async (
       sessionId: string | null,
       model: Model,
-      options?: { updateDefaults?: boolean; onError?: (message: string) => void }
+      options?: { updateDefaults?: boolean; onError?: (message: string) => void; agentScope?: AgentModelScope }
     ) => {
       const modelName = model.name;
       const providerName = model.provider;
@@ -120,19 +104,42 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
       const previousSession = sessionId
         ? acpChatSessionStore.getSnapshot(sessionId)?.session
         : undefined;
+      let appliedScope: AgentModelScope | undefined;
 
       try {
+        const agentScope: AgentModelScope = options?.agentScope ?? (sessionId ? await readAgentModelScope(sessionId) : { key: 'global', scoped: false });
+        appliedScope = agentScope;
+        const draftProvider = agentScope.inference?.model?.providerId ?? previousSession?.provider_name ?? currentProvider;
+        const draftModel = agentScope.inference?.model?.modelId ?? previousSession?.model_config?.model_name ?? currentModel;
+        const draftEffort = agentScope.scoped && sessionId && draftProvider && draftModel ? readThinkingDraft(draftProvider, draftModel, agentScope.draftKey) : undefined;
+        const selectedEffort = model.request_params?.thinking_effort ?? draftEffort;
+        const preference = selectedEffort ?? agentScope.inference?.thinkingEffort;
+        if (agentScope.scoped && preference && preference !== 'default') {
+          const capabilities = await acpReadModelThinkingSettings(providerName, modelName);
+          if (!capabilities.options.includes(preference === 'none' ? 'off' : preference)) {
+            options?.onError?.('所选模型不支持当前思考强度，请先调整思考设置。');
+            return false;
+          }
+        }
+        if (!sessionId && agentScope.scoped) {
+          updateAgentModelDraft(agentScope, { model: { providerId: providerName, modelId: modelName },
+            ...(selectedEffort === undefined ? {} : { thinkingEffort: selectedEffort === 'off' ? 'none' : selectedEffort }) });
+          return true;
+        }
         if (sessionId) {
           const applied = await acpSetSessionProviderModel(
             sessionId,
             providerName,
             modelName,
-            model.request_params?.thinking_effort ?? null
+            selectedEffort,
+            agentScope.expected
           );
           patchAcpSessionProviderModel(sessionId, applied);
+          if (draftEffort && draftProvider && draftModel) consumeThinkingDraft(draftProvider, draftModel, draftEffort, agentScope.draftKey);
+          if (agentScope.scoped) window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
         }
 
-        const shouldUpdateDefaults = !sessionId || options?.updateDefaults === true;
+        const shouldUpdateDefaults = !agentScope.scoped && (!sessionId || options?.updateDefaults === true);
         if (shouldUpdateDefaults) {
           phase = 'config';
           await acpSaveDefaults(providerName, modelName);
@@ -153,7 +160,8 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
               sessionId,
               previousSession.provider_name,
               previousSession.model_config.model_name,
-              null
+              undefined,
+              appliedScope?.expected
             );
             patchAcpSessionProviderModel(sessionId, restored);
           } catch {
@@ -181,7 +189,7 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
         return false;
       }
     },
-    [intl]
+    [intl, currentProvider, currentModel]
   );
 
   const getFallbackModelAndProvider = useCallback(async () => {

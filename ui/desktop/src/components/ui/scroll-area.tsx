@@ -115,6 +115,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
     const [isScrolled, setIsScrolled] = React.useState(false);
     const userScrolledUpRef = React.useRef(false);
     const followFrame = React.useRef<number | null>(null);
+    const disclosureFrame = React.useRef<number | null>(null);
     const programmedTop = React.useRef<number | null>(null);
     const lastSelection = React.useRef<ReturnType<typeof viewportSelection>>(null);
     const isActivelyScrollingRef = React.useRef(false);
@@ -163,12 +164,17 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
     React.useEffect(
       () => () => {
         stopFollowingMotion();
+        if (disclosureFrame.current !== null) cancelAnimationFrame(disclosureFrame.current);
         if (scrollTimeoutRef.current !== null) clearTimeout(scrollTimeoutRef.current);
       },
       [stopFollowingMotion]
     );
     React.useEffect(() => {
-      if (!autoScroll) stopFollowingMotion();
+      if (!autoScroll) {
+        stopFollowingMotion();
+        if (disclosureFrame.current !== null) cancelAnimationFrame(disclosureFrame.current);
+        disclosureFrame.current = null;
+      }
     }, [autoScroll, stopFollowingMotion]);
 
     const trackNavigation = React.useCallback(() => {
@@ -209,6 +215,24 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       }
       return true;
     }, [clearDisclosureAnchor]);
+
+    const followDisclosure = React.useCallback(() => {
+      if (disclosureFrame.current !== null || !autoScroll) return;
+      let previousHeight = -1;
+      let stillFrames = 0;
+      const restore = () => {
+        disclosureFrame.current = null;
+        if (disclosureAnchorRef.current?.kind !== 'disclosure') return;
+        const height = naturalContentRef.current?.getBoundingClientRect().height ?? 0;
+        restoreDisclosureAnchor();
+        stillFrames = Math.abs(height - previousHeight) < 0.1 ? stillFrames + 1 : 0;
+        previousHeight = height;
+        // Own the changing layout before ResizeObserver/paint, rather than
+        // chasing each delivered resize one frame later. Stop once it settles.
+        if (stillFrames < 2) disclosureFrame.current = requestAnimationFrame(restore);
+      };
+      disclosureFrame.current = requestAnimationFrame(restore);
+    }, [autoScroll, restoreDisclosureAnchor]);
 
     const holdLayoutAnchor = React.useCallback(
       (element: Element) => {
@@ -428,6 +452,10 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       if (!content || typeof ResizeObserver === 'undefined') return;
       let frame: number | undefined;
       const observer = new ResizeObserver(() => {
+        if (disclosureAnchorRef.current?.kind === 'disclosure') {
+          followDisclosure();
+          return;
+        }
         // Anchor restoration can resize the observed element. Run it after the
         // observer delivery cycle so layout writes cannot feed that same cycle.
         if (frame !== undefined) return;
@@ -448,7 +476,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         observer.disconnect();
         if (frame !== undefined) cancelAnimationFrame(frame);
       };
-    }, [autoScroll, isFollowing, restoreDisclosureAnchor, followBottom]);
+    }, [autoScroll, isFollowing, restoreDisclosureAnchor, followBottom, followDisclosure]);
 
     // Add scroll event listener
     React.useEffect(() => {
@@ -495,6 +523,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
             contentRef.current.style.minHeight = `${Math.ceil(viewport.scrollTop + viewport.clientHeight)}px`;
           }
           pauseFollowing();
+          followDisclosure();
         }
       };
       // Focusing a disclosure can scroll it into view before Space generates a
@@ -560,7 +589,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         root?.removeEventListener('pointerdown', handlePointerDown, true);
         root?.removeEventListener('pointermove', handlePointerMove);
       };
-    }, [autoScroll, handleScroll, pauseFollowing, stopFollowingMotion, trackNavigation]);
+    }, [autoScroll, handleScroll, pauseFollowing, stopFollowingMotion, trackNavigation, followDisclosure]);
 
     return (
       <ScrollAreaPrimitive.Root

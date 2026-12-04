@@ -26,6 +26,9 @@ vi.mock('../components/ProgressiveMessageList', () => ({
     expect(props).not.toHaveProperty('resumeAfterWorkspace');
     return (
       <div
+        data-testid="child-message-list"
+        data-streaming={'isStreamingMessage' in props ? String(props.isStreamingMessage) : ''}
+        data-flat={'foldTurns' in props && props.foldTurns === false ? 'true' : 'false'}
         aria-label={
           'thinkingActivity' in props && props.thinkingActivity ? 'Live reasoning' : undefined
         }
@@ -88,6 +91,38 @@ const first = page(
   ],
   2
 );
+
+it('keeps the current turn pending between model responses and reuses main-chat turn grouping', async () => {
+  vi.mocked(readSubagentConversation).mockResolvedValueOnce(first).mockResolvedValue(
+    page([{ seq: 3, type: 'turn/end', data: { reason: { kind: 'completed' } } }], 3)
+  );
+  render(<WorkspaceSubagent parentSessionId="parent" childSessionId="child" title="Review" />, {
+    wrapper: IntlTestWrapper,
+  });
+  await act(async () => { await Promise.resolve(); });
+  expect(screen.getByTestId('child-message-list')).toHaveAttribute('data-streaming', 'true');
+  expect(screen.getByTestId('child-message-list')).toHaveAttribute('data-flat', 'false');
+  await act(async () => { await vi.advanceTimersByTimeAsync(1500); });
+  expect(screen.getByTestId('child-message-list')).toHaveAttribute('data-streaming', 'false');
+});
+
+it('reveals the requested tail once after loading, without moving it again on an unchanged request', async () => {
+  let finish!: (value: SubagentConversationPage) => void;
+  vi.mocked(readSubagentConversation).mockReturnValue(new Promise(resolve => { finish = resolve; }));
+  const scroll = vi.spyOn(window.HTMLElement.prototype, 'scrollTo');
+  const show = (request: number) => <WorkspaceSubagent parentSessionId="parent" childSessionId="child"
+    title="Review" revealLatestRequest={request} />;
+  const view = render(show(1), { wrapper: IntlTestWrapper });
+  scroll.mockClear();
+  await act(async () => { finish(first); });
+  expect(scroll).toHaveBeenCalledTimes(1);
+  scroll.mockClear();
+  view.rerender(show(1));
+  expect(scroll).not.toHaveBeenCalled();
+  view.rerender(show(2));
+  expect(scroll).toHaveBeenCalledTimes(1);
+  scroll.mockRestore();
+});
 
 it('reuses preloaded native messages immediately without starting a second reader or flashing an empty conversation', async () => {
   vi.mocked(readSubagentCatalog).mockResolvedValue({

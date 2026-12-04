@@ -36,7 +36,7 @@ import {
 } from './permissionRequests';
 import { acquireWorkspaceLease, releaseWorkspaceLease } from './workspaceLease';
 import { acpCancelPrompt, acpPromptSession, type CodeProTurnRetryMetadata } from './prompt';
-import { applyThinkingDraft, readThinkingDraft } from './providers';
+import { applySessionThinkingDraft } from './providers';
 import { isAcpRecovering } from './acpConnection';
 import {
   acpForkSession,
@@ -484,9 +484,8 @@ async function submitMessage(
   try {
     const selected = snapshot?.session;
     if (automaticCheckpointResumeCount === 0 && !turnRetry &&
-      selected?.provider_name && selected.model_config?.model_name &&
-      readThinkingDraft(selected.provider_name, selected.model_config.model_name) !== undefined) {
-      await applyThinkingDraft(selected.provider_name, selected.model_config.model_name);
+      selected?.provider_name && selected.model_config?.model_name) {
+      await applySessionThinkingDraft(sessionId, selected.provider_name, selected.model_config.model_name);
       assertNoPendingPromptCancellation(sessionId);
     }
     const response = checkpointContext

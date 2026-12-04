@@ -4,6 +4,7 @@ import {
   type NextChatExtensionDraft,
 } from '../../utils/nextChatExtensions';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useRouteDraftDelivery } from '../../hooks/useRouteDraftDelivery';
 import ChatInput from '../ChatInput';
 import { CodeBuddyMark } from '../CodeBuddyMark';
 import './welcome-orbit.css';
@@ -170,7 +171,10 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   const [isInspecting, setIsInspecting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
   const [setupError, setSetupError] = useState<CodeProSetupMessageKey | null>(null);
-  const [draftMessage, setDraftMessage] = useState(launchIntent?.initialMessage?.msg ?? '');
+  const [draftMessage, setDraftMessage] = useState(launchIntent?.draftOnly ? '' : launchIntent?.initialMessage?.msg ?? '');
+  const { delivery: routeDraftDelivery, onDelivered: onRouteDraftDelivered } = useRouteDraftDelivery(
+    launchIntent?.draftOnly ? launchIntent.initialMessage?.msg : undefined
+  );
   const [pendingMessage, setPendingMessage] = useState<Message>();
   useEffect(() => {
     setPendingMessage(undefined);
@@ -497,6 +501,8 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
             chatState={ChatState.Idle}
             onStop={() => {}}
             initialValue={draftMessage}
+            draftDelivery={routeDraftDelivery}
+            onDraftDelivered={onRouteDraftDelivered}
             newTaskDraftKey="codepro"
             setView={setView}
             totalTokens={0}

@@ -1,0 +1,54 @@
+{
+  "codeHead": "2f4cbeb176358300f3ddb49d55568b8e6d900ca3",
+  "dirtyExclusions": [
+    "documentation/codebuddy/decisions/ADR-003-windows-pwsh-byte-stream.md",
+    "runtime/harness/windows-pwsh-codec.mjs",
+    "runtime/tests/windows-pwsh-codec-failure.test.mjs"
+  ],
+  "frontend": {
+    "files": 23,
+    "passed": 378,
+    "failed": 0,
+    "command": "node ../node_modules/vitest/vitest.mjs run --maxWorkers=1 [23 affected files; exact selection in Codex handoff] --reporter=default --reporter=json --outputFile.json=../../.local/research/agent-ui-dropdown-20261204/final-ui-tests.json",
+    "exitCode": 0,
+    "sourceReportSha256": "7eac4ba6cf071fad2661391971cf6d314be3a23479c41ee94c9f16be2b2a7b3b"
+  },
+  "latestBrowser": {
+    "command": "node ../node_modules/@playwright/test/cli.js test tests/e2e/agent-tags.browser.spec.ts --reporter=line",
+    "passed": 4,
+    "exitCode": 0,
+    "durationSeconds": 24.9,
+    "scope": "Offline actual React components and CSS in Edge; not CBD desktop E2E"
+  },
+  "capabilityDiagnostic": {
+    "command": "node --test --test-name-pattern \"role diagnostics follow each effective scope\" runtime/harness/test/capabilities.test.mjs",
+    "passed": 1,
+    "exitCode": 0
+  },
+  "tsc": {
+    "exitCode": 0,
+    "command": "node ../node_modules/typescript/bin/tsc --noEmit"
+  },
+  "eslint": {
+    "exitCode": 0,
+    "scope": "affected UI files"
+  },
+  "i18nCheck": {
+    "exitCode": 0
+  },
+  "i18nCompile": {
+    "exitCode": 0
+  },
+  "detector": {
+    "exitCode": 0,
+    "findings": []
+  },
+  "assets": {
+    "count": 120,
+    "sha256Matched": 120,
+    "bytes": 4363142,
+    "license": "MIT"
+  },
+  "desktopAcceptanceCompleted": false,
+  "pushed": false
+}

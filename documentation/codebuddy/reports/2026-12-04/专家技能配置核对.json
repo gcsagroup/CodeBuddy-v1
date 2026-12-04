@@ -1,0 +1,159 @@
+{
+  "observedAt": "2026-12-04T07:04:13.442522+00:00",
+  "profileSource": "C:\\Users\\admin\\Documents\\ChatGPT\\codebuddy-v1\\.local\\unified-agent-library-default-live-20261202\\backend\\state.json",
+  "roles": [
+    {
+      "name": "测试与回归工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "代码审查工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "代码库分析师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "资料研究分析师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "代码安全审查专家",
+      "revision": 2,
+      "skills": [
+        "codebuddy-code-review"
+      ],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "测试设计工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "质量保证工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "网络安全工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "软件架构师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "AI应用开发工程师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "界面与交互设计师",
+      "revision": 1,
+      "skills": [],
+      "skillScope": "inherit"
+    },
+    {
+      "name": "资料核验分析师",
+      "revision": 1,
+      "skills": [
+        "codebuddy-synthesize-research"
+      ],
+      "skillScope": "inherit"
+    }
+  ],
+  "copiedSkillDirectories": [
+    {
+      "name": "agent-craft",
+      "files": 8,
+      "entryExists": true,
+      "entrySha256": "4b95c25a8fa8dfd91d5a6ebbdd0aba0d53cc52cf8a31f3157ce1b424d4b4d1ea"
+    },
+    {
+      "name": "browser-use",
+      "files": 3,
+      "entryExists": true,
+      "entrySha256": "3825095cfa5f3806c0e9640953a1f66fa8e3fb18da1bd42f7ea43173ce7ca5aa"
+    },
+    {
+      "name": "frontend-dev",
+      "files": 98,
+      "entryExists": true,
+      "entrySha256": "8fd8691db9028819325e219bdf911ce49dd06093281ff171d62d47e4bc94ef37"
+    },
+    {
+      "name": "fullstack-dev",
+      "files": 9,
+      "entryExists": true,
+      "entrySha256": "812e53c410f9b87e1dc34953441a255cd42a4825444b1f5feee40fcc8146b486"
+    },
+    {
+      "name": "github",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "399e72963ca1989255b948e0f6fe13ec2c8a533c9b748003ebdd631e508259b9"
+    },
+    {
+      "name": "impeccable",
+      "files": 31,
+      "entryExists": true,
+      "entrySha256": "d94a1ff4864c9cfa9e4157d92785ec78d3539fcfe9a9ee9960559d6793000c95"
+    },
+    {
+      "name": "pentest-checklist",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "82b150170c2b98fbef959314bda5b7f234e8774032a544488e57c20c5c6c8e9c"
+    },
+    {
+      "name": "qa-testing-cn",
+      "files": 10,
+      "entryExists": true,
+      "entrySha256": "7f1318fa3e24968759cf5191b9a00e06009ce241d1b518fb8e680c479e34f273"
+    },
+    {
+      "name": "secrets-auditor",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "1bff77443d1cb4b348c56ec0aa7a76912005e3115ac9dd74f252b9d7e5bcbc56"
+    },
+    {
+      "name": "secure-code-reviewer",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "1e6930f92c084e6291426308402d828c6dbffca641b88dbe9752d99743cb58db"
+    },
+    {
+      "name": "threat-modeler",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "3677791b0666fadf31b037cbf3cec99c91ce4c719629f37f1a7e055cf424971f"
+    },
+    {
+      "name": "vuln-scan-guide",
+      "files": 1,
+      "entryExists": true,
+      "entrySha256": "f5010af9514590c7b534f762b6c0d19bdfcbb6dce0444ae01907867cb9477955"
+    }
+  ],
+  "runtimeDiscoveryVerifiedThisAudit": false,
+  "modelInvocationVerifiedThisAudit": false,
+  "scope": "Read-only static inventory. Does not install, mount or execute skills. Does not modify user edits."
+}

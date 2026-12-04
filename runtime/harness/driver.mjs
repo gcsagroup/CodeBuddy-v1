@@ -2,7 +2,7 @@ import { bindAgentPolicy } from './agent-policy.mjs';
 import { installImageContextProjection } from './image-context.mjs';
 import { mcpDiagnostic } from './mcp-diagnostics.mjs';
 import { agentAllowsTool } from '../agent-profiles.mjs';
-import { AGENT_COLLABORATION_TOOLS } from '../agent-profile-schema.mjs';
+import { AGENT_COLLABORATION_TOOLS, agentCapabilityMode } from '../agent-profile-schema.mjs';
 import { DEFAULT_AGENT_SKILLS } from '../agent-presets.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
@@ -2184,14 +2184,14 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       const agent = ctx.agents.get(sessionId), capabilities = agent && capabilityScopes.get(agent);
       if (!capabilities) return []; // No model or connection is started merely to open a menu.
       const skillFailures = mainAgentRoles.get(agent)?.skillUnavailable(profile) ?? [];
-      if (profile.capabilities === 'inherit') return skillFailures;
       const tools = new Set(ctx.tools.schemas(capabilities.key).map(tool => tool.name));
-      const skills = await ctx.skills.list({ cwd: ctx.workingDirectory.get(agent.session), scope: capabilities.key });
-      const servers = new Set((extensionStates.get(sessionId) ?? []).filter(server =>
-        [...scopeChainOf(agent), ctx.root].some(key => mcpPlugin.mcpConnectionStatus(key, server.serverName) === 'ready')).map(server => server.serverName));
-      return [...skillFailures, ...profile.tools.filter(name => !tools.has(name)).map(name => `工具 ${name}`),
-        ...profile.skills.filter(name => !skills.some(skill => skill.name === name) && !DEFAULT_AGENT_SKILLS.some(skill => skill.name === name)).map(name => `Skill ${name}`),
-        ...profile.mcpServers.filter(name => !servers.has(name)).map(name => `MCP ${name}`)];
+      const skills = agentCapabilityMode(profile, 'skills') === 'selected'
+        ? await ctx.skills.snapshot({ cwd: ctx.workingDirectory.get(agent.session), scope: capabilities.key }) : undefined;
+      const failedServers = new Set(driver.extensionStatus(sessionId).filter(server => server.status === 'error').map(server => server.serverName));
+      return [...skillFailures,
+        ...(agentCapabilityMode(profile, 'tools') === 'selected' ? profile.tools.filter(name => !tools.has(name)).map(name => `工具 ${name}`) : []),
+        ...(skills?.complete ? profile.skills.filter(name => !skills.skills.some(skill => skill.name === name) && !DEFAULT_AGENT_SKILLS.some(skill => skill.name === name)).map(name => `Skill ${name}`) : []),
+        ...(agentCapabilityMode(profile, 'mcpServers') === 'selected' ? profile.mcpServers.filter(name => failedServers.has(name)).map(name => `MCP ${name}`) : [])];
     },
     async agentInputIds(sessionId, { committedOnly = false, currentOnly = false } = {}) {
       if (!ctx.agents.get(sessionId) && !await ctx.sessionPersistence.stat(sessionId)) return [];

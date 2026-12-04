@@ -10,6 +10,7 @@ import { createHarnessDriver } from '../index.mjs';
 import { replyToNoActionReview } from './review-fixture.mjs';
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem';
 import { DEFAULT_AGENT_SKILLS } from '../../agent-presets.mjs';
+import AgentSkillRegistry from '../agent-policy.mjs';
 import { DEFAULT_SUBAGENT_LIMITS } from '../../subagent-limits.mjs';
 import { createConversationDriver } from '../../conversation-driver.mjs';
 import { listSubagentCatalog, readSubagentConversation } from '../../subagent-conversations.mjs';
@@ -164,6 +165,27 @@ test('role skill read failures are observable, retryable and scoped without star
     assert.deepEqual(await driver.mainAgentUnavailable(sibling.sessionId, role), [], 'cancellation is not a damaged resource');
   }
   assert.equal(requests.length, sent);
+});
+
+test('role diagnostics follow each effective scope and only complete skill discovery proves a missing item', async t => {
+  const role = { id: 'mixed-diagnostic', revision: 1, name: 'Diagnostic', prompt: 'Fixture',
+    capabilities: 'inherit', tools: ['fixture_missing'], skills: ['fixture_missing_skill'], mcpServers: ['not-connected'],
+    capabilityModes: { tools: 'selected' } };
+  const created = await session({ mainAgentRole: { baseline: () => role, input: () => role } });
+  const sent = requests.length;
+  assert.deepEqual(await driver.mainAgentUnavailable(created.sessionId, role), ['工具 fixture_missing']);
+  assert.deepEqual(await driver.mainAgentUnavailable(created.sessionId, { ...role, capabilities: 'selected',
+    capabilityModes: { tools: 'inherit', skills: 'inherit', mcpServers: 'inherit' } }), []);
+  const skillScope = { ...role, capabilityModes: { tools: 'inherit', skills: 'selected' } };
+  assert.deepEqual(await driver.mainAgentUnavailable(created.sessionId, skillScope), ['Skill fixture_missing_skill']);
+  const original = AgentSkillRegistry.prototype.snapshot;
+  t.mock.method(AgentSkillRegistry.prototype, 'snapshot', async function(options) {
+    return { ...await original.call(this, options), complete: false };
+  });
+  assert.deepEqual(await driver.mainAgentUnavailable(created.sessionId, skillScope), []);
+  assert.deepEqual(await driver.mainAgentUnavailable(created.sessionId, { ...role, capabilities: 'selected',
+    capabilityModes: {}, skills: [], tools: [], mcpServers: [] }), []);
+  assert.equal(requests.length, sent, 'diagnostics cannot start a model or MCP connection');
 });
 
 test('main agent roles follow admitted native input identities, mask inherited host and MCP tools, and restore without reconnecting', async () => {

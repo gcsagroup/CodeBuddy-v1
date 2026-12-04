@@ -1,45 +1,447 @@
-import { ArrowLeft, Copy, MessageSquarePlus, Pencil } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import { defineMessages, useIntl } from '../../i18n';
 import { AgentAvatar } from './AgentAvatar';
+import { mergeAgentProfileChange } from './AgentConfigurationFields';
 import type { AgentProfile, AgentTeam, TeamSlot } from './agentApi';
-import { useEffect, useRef } from 'react';
+import { useTeamText } from './teamMessages';
+import { useAgentText } from './agentMessages';
 
-const actionClass = buttonVariants({ variant: 'outline', size: 'sm' });
-function effectiveProfile(slot: TeamSlot): AgentProfile {
-  return { ...slot.profile, ...slot.overrides,
-    inference: { ...slot.profile.inference, ...slot.overrides.inference } };
-}
+const effortMessages = defineMessages({
+  default: { id: 'thinkingEffortPicker.default', defaultMessage: 'Service default' },
+  none: { id: 'thinkingEffortPicker.off', defaultMessage: 'Off' },
+  minimal: { id: 'thinkingEffortPicker.minimal', defaultMessage: 'Minimal' },
+  low: { id: 'thinkingEffortPicker.low', defaultMessage: 'Low' },
+  medium: { id: 'thinkingEffortPicker.medium', defaultMessage: 'Medium' },
+  high: { id: 'thinkingEffortPicker.high', defaultMessage: 'High' },
+  xhigh: { id: 'thinkingEffortPicker.xhigh', defaultMessage: 'Extra high' },
+  max: { id: 'thinkingEffortPicker.max', defaultMessage: 'Maximum' },
+});
 
-export function AgentTeamDetails({ team, preset, busy, canApply, onBack, onUse, onUseExample, onEdit, onSingleUse, onCopyRole }: {
-  team: AgentTeam; preset: boolean; busy: boolean; canApply: boolean;
-  onBack: () => void; onUse: () => void; onEdit: () => void;
+export function AgentTeamDetails({
+  team,
+  profiles,
+  preset,
+  busy,
+  canApply,
+  active = true,
+  slotId,
+  feedback,
+  hasDraft,
+  onBack,
+  onUse,
+  onUseExample,
+  onEdit,
+  onEditSlot,
+  onSingleUse,
+  onCopyRole,
+  onViewSlot,
+  onResume,
+  onCopy,
+  onDelete,
+  headingRef,
+}: {
+  team: AgentTeam;
+  profiles: AgentProfile[];
+  preset: boolean;
+  busy: boolean;
+  canApply: boolean;
+  active?: boolean;
+  slotId?: string;
+  feedback?: ReactNode;
+  hasDraft?: boolean;
+  onBack: () => void;
+  onUse: () => void;
+  onEdit: () => void;
+  onEditSlot: (slotId: string) => void;
   onUseExample: (text: string) => void;
-  onSingleUse: (slotId: string) => void; onCopyRole: (slotId: string) => void;
+  onSingleUse: (slotId: string) => void;
+  onCopyRole: (slotId: string) => void;
+  onViewSlot: (slotId?: string) => void;
+  onResume: () => void;
+  onCopy: () => void;
+  onDelete: () => void;
+  headingRef?: RefObject<globalThis.HTMLHeadingElement | null>;
 }) {
-  const heading = useRef<globalThis.HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [team.id]);
-  return <section className="space-y-6" aria-label={`团队详情 ${team.name}`}>
-    <button type="button" className={buttonVariants({ variant: 'ghost', size: 'sm' })} onClick={onBack}><ArrowLeft className="size-4" />返回团队列表</button>
-    <header className="flex flex-wrap items-start gap-4">
-      <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-background-secondary"><AgentAvatar avatar={team.avatar} className="size-8" /></span>
-      <div className="min-w-0 flex-1"><h2 ref={heading} tabIndex={-1} className="break-words text-xl font-semibold outline-none">{team.name}</h2><p className="mt-2 max-w-2xl break-words text-sm leading-6 text-text-primary/75">{team.description}</p><p className="mt-2 text-xs text-text-primary/80">{preset ? '默认团队，复制后可编辑。' : `我的团队，版本 ${team.revision}。`}</p></div>
-      <div className="flex flex-wrap gap-2"><button type="button" className={actionClass} disabled={busy} onClick={onEdit}>{preset ? <Copy className="size-4" /> : <Pencil className="size-4" />}{preset ? '复制并自定义' : '编辑团队'}</button><button type="button" className={buttonVariants({ size: 'sm' })} disabled={!canApply} onClick={onUse}>使用团队</button></div>
-    </header>
-    <section className="space-y-3" aria-label="成员与分工"><div><h3 className="text-base font-semibold">成员与分工</h3><p className="mt-1 text-sm text-text-primary/80">主智能体按任务需要安排成员，也可以直接完成。</p></div>
-      <div className="grid gap-x-6 sm:grid-cols-2">{[team.main, ...team.members].map(slot => {
-        const profile = effectiveProfile(slot), main = slot.id === team.main.id;
-        const model = profile.inference?.model;
-        const modelSource = Object.prototype.hasOwnProperty.call(slot.overrides.inference ?? {}, 'model') ? '本队设置' : slot.profile.inference?.model ? '角色设置' : '调用方';
-        return <article key={slot.id} className={`border-b border-border-primary py-4 ${main ? 'sm:col-span-2' : ''}`}>
-          <div className="flex flex-wrap items-start gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary"><AgentAvatar avatar={profile.avatar} /></span>
-            <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h4 className="break-words text-sm font-semibold">{profile.name}</h4>{main && <span className="rounded-md bg-background-secondary px-1.5 py-0.5 text-xs">主智能体</span>}</div><p className="mt-1 text-xs text-text-primary/80">采用角色版本 {slot.profile.revision}{Object.keys(slot.overrides).length ? '，有本队设置' : '，使用角色设置'}</p></div>
-            <div className="flex flex-wrap gap-2"><button type="button" className={actionClass} disabled={!canApply} onClick={() => onSingleUse(slot.id)}>单独使用</button><button type="button" className={buttonVariants({ variant: 'ghost', size: 'sm' })} disabled={busy} onClick={() => onCopyRole(slot.id)}>另存智能体</button></div>
+  const t = useTeamText(),
+    agentText = useAgentText(),
+    intl = useIntl(),
+    localHeading = useRef<globalThis.HTMLHeadingElement>(null);
+  const heading = headingRef ?? localHeading;
+  const menuNavigation = useRef(false);
+  const [allExamples, setAllExamples] = useState(false);
+  useEffect(() => {
+    if (active) heading.current?.focus();
+  }, [active, team.id, slotId, heading]);
+  const slot = [team.main, ...team.members].find((item) => item.id === slotId);
+  const profile = slot && mergeAgentProfileChange(slot.profile, slot.overrides);
+  const model = profile?.inference?.model,
+    effort = profile?.inference?.thinkingEffort;
+  const effortName = effort ? intl.formatMessage(effortMessages[effort]) : t('inheritedThinking');
+  const scopeMode = (value: AgentProfile, key: 'skills' | 'tools' | 'mcpServers') =>
+    value.capabilityModes?.[key] ?? (value.capabilities === 'inherit' ? 'inherit' : 'selected');
+  const scope = (value: AgentProfile, key: 'skills' | 'tools' | 'mcpServers') =>
+    scopeMode(value, key) === 'inherit'
+      ? t('inheritedScope')
+      : value[key].length
+        ? t('selectedItems', { count: value[key].length })
+        : t('noneSelected');
+  const summary = (title: string, value: string, children: ReactNode) => (
+    <details className="agent-team-summary codepro-disclosure">
+      <summary>
+        <span>{title}</span>
+        <span className="agent-team-summary-value">{value}</span>
+        <ChevronRight aria-hidden="true" />
+      </summary>
+      <div className="agent-team-summary-body">{children}</div>
+    </details>
+  );
+  const member = (item: TeamSlot) => {
+    const effective = mergeAgentProfileChange(item.profile, item.overrides);
+    return (
+      <button
+        key={item.id}
+        type="button"
+        className="agent-team-member-row"
+        aria-label={t('viewMember', { name: effective.name })}
+        onClick={() => onViewSlot(item.id)}
+      >
+        <span className="agent-team-avatar">
+          <AgentAvatar avatar={effective.avatar} />
+        </span>
+        <span className="min-w-0 flex-1">
+          <strong>{effective.name}</strong>
+          <span className="agent-team-member-duty">{item.duty || t('noDuty')}</span>
+          <span className="agent-team-member-model">
+            {effective.inference?.model?.modelId ?? t('inheritedModel')}
+            {effective.inference?.thinkingEffort
+              ? ' · ' + intl.formatMessage(effortMessages[effective.inference.thinkingEffort])
+              : ''}
+          </span>
+        </span>
+        <ChevronRight className="size-3.5 shrink-0 text-text-secondary" aria-hidden="true" />
+      </button>
+    );
+  };
+  return (
+    <Dialog
+      open={active}
+      onOpenChange={(open) => {
+        if (!open) onBack();
+      }}
+    >
+      <DialogContent
+        className={'agent-team-dialog' + (profile ? ' agent-team-member-dialog' : '')}
+        overlayClassName="bg-black/30"
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          heading.current?.focus();
+        }}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <header className="agent-team-detail-header">
+          <button
+            type="button"
+            className="agent-team-back"
+            onClick={() => (profile ? onViewSlot(undefined) : onBack())}
+          >
+            <ArrowLeft className="size-3.5" />
+            <span className="min-w-0 truncate">{profile ? team.name : t('backList')}</span>
+          </button>
+          <div className="agent-team-identity">
+            <span className="agent-team-avatar agent-team-avatar-large">
+              <AgentAvatar avatar={profile?.avatar ?? team.avatar} className="size-10" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <DialogTitle asChild>
+                <h2
+                  ref={heading}
+                  tabIndex={-1}
+                  className="agent-team-detail-title"
+                  title={profile?.name ?? team.name}
+                >
+                  {profile?.name ?? team.name}
+                </h2>
+              </DialogTitle>
+              {profile && (
+                <p className="agent-team-detail-description">
+                  {slot?.id === team.main.id ? t('leader') : t('members')}
+                </p>
+              )}
+              <DialogDescription className="sr-only">
+                {profile
+                  ? (slot?.id === team.main.id ? t('leader') : t('members')) +
+                    ' · ' +
+                    (slot?.duty || t('noDuty'))
+                  : team.description}
+              </DialogDescription>
+            </div>
+            {((slot && profile) || !preset) && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    className={buttonVariants({ variant: 'ghost', size: 'sm', shape: 'round' })}
+                    aria-label={t('more', { name: profile?.name ?? team.name })}
+                  >
+                    <MoreHorizontal className="size-4" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  onCloseAutoFocus={(event) => {
+                    if (menuNavigation.current) {
+                      event.preventDefault();
+                      menuNavigation.current = false;
+                    }
+                  }}
+                >
+                  {!profile && (
+                    <>
+                      <DropdownMenuItem disabled={busy} onSelect={onCopy}>
+                        {t('copy')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem disabled={busy} onSelect={onDelete}>
+                        {t('delete')}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                  {slot && profile && (
+                    <>
+                      <DropdownMenuItem
+                        disabled={!canApply}
+                        onSelect={() => {
+                          menuNavigation.current = true;
+                          onSingleUse(slot.id);
+                        }}
+                      >
+                        {t('singleUse')}
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        disabled={busy}
+                        onSelect={() => {
+                          menuNavigation.current = true;
+                          onCopyRole(slot.id);
+                        }}
+                      >
+                        {t('saveAgent')}
+                      </DropdownMenuItem>
+                    </>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
-          <div className="mt-3 space-y-2 sm:pl-12"><p className="max-h-40 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-text-primary/80">{slot.duty || '未设置额外分工。'}</p><p className="break-words text-xs text-text-primary/80">配置模型：{model?.modelId ?? '沿用调用方模型'} · 来源：{modelSource}</p></div>
-        </article>;
-      })}</div>
-    </section>
-    {team.examples.length > 0 && <details className="codepro-disclosure border-t border-border-primary pt-4"><summary className="cursor-pointer text-sm font-medium">示例任务（{team.examples.length}）</summary><p className="mt-3 text-xs text-text-primary/80">填入后可编辑，不会自动发送。</p><ul className="mt-3 space-y-2">{team.examples.map((example, index) => <li key={index}><button type="button" className="flex w-full items-start gap-3 rounded-lg bg-background-secondary/70 px-4 py-3 text-left text-sm leading-6 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary disabled:opacity-50" aria-label={`使用团队并填入示例：${example}`} title="使用此团队并填入草稿，不会自动发送" disabled={!canApply} onClick={() => onUseExample(example)}><span className="min-w-0 flex-1 break-words"><span className="block">{example}</span><span className="mt-1 block text-xs text-text-primary/80">使用团队并填入草稿</span></span><MessageSquarePlus className="mt-1 size-4 shrink-0" aria-hidden="true" /></button></li>)}</ul></details>}
-    <details className="border-t border-border-primary pt-4"><summary className="cursor-pointer text-sm font-medium">协作指令</summary><p className="mt-3 max-h-64 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 text-text-primary/75">{team.instructions || '未设置额外协作指令。'}</p></details>
-  </section>;
+        </header>
+        <section className="agent-team-detail-body" aria-label={t('details', { name: team.name })}>
+          {feedback}
+          {hasDraft && (
+            <div className="agent-team-draft-note">
+              <p>{t('viewSavedDraft')}</p>
+              <button
+                type="button"
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                disabled={busy}
+                onClick={onResume}
+              >
+                {t('resumeDraft')}
+              </button>
+            </div>
+          )}
+          {profile && slot ? (
+            <>
+              {!!slot.duty && (
+                <section className="agent-team-duty">
+                  <h3>{t('duty')}</h3>
+                  <p>{slot.duty}</p>
+                </section>
+              )}
+              <section className="agent-team-instructions">
+                <h3>{t('prompt')}</h3>
+                <p>{profile.prompt}</p>
+              </section>
+              <div className="agent-team-settings-group">
+                <dl className="agent-team-config-facts">
+                  <div>
+                    <dt>{t('model')}</dt>
+                    <dd>{model?.modelId ?? t('inheritedModel')}</dd>
+                  </div>
+                  <div>
+                    <dt>{t('thinking')}</dt>
+                    <dd>{effortName}</dd>
+                  </div>
+                </dl>
+                {summary(
+                  t('capabilities'),
+                  profile.mcpTools === undefined &&
+                    (['skills', 'tools', 'mcpServers'] as const).every(
+                      (key) => scopeMode(profile, key) === 'inherit'
+                    )
+                    ? t('inheritedScope')
+                    : (['skills', 'tools', 'mcpServers'] as const).every(
+                          (key) => scopeMode(profile, key) === 'selected' && !profile[key].length
+                        )
+                      ? t('noneSelected')
+                      : t('scopeSummary', {
+                          skills: scope(profile, 'skills'),
+                          tools: scope(profile, 'tools'),
+                          mcp:
+                            profile.mcpTools !== undefined
+                              ? profile.mcpTools.length
+                                ? t('selectedItems', { count: profile.mcpTools.length })
+                                : t('noneSelected')
+                              : scope(profile, 'mcpServers'),
+                        }),
+                  <>
+                    <dl className="agent-team-facts">
+                      {(['skills', 'tools', 'mcpServers'] as const).map((key) => (
+                        <div key={key}>
+                          <dt>{t(key)}</dt>
+                          <dd>
+                            {scope(profile, key)}
+                            {scopeMode(profile, key) === 'selected' && profile[key].length > 0 && (
+                              <span className="block break-words">{profile[key].join(', ')}</span>
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                      {profile.mcpTools !== undefined && (
+                        <div>
+                          <dt>{t('mcpTools')}</dt>
+                          <dd>
+                            {profile.mcpTools.length
+                              ? t('selectedItems', { count: profile.mcpTools.length })
+                              : t('noneSelected')}
+                            {profile.mcpTools.length > 0 && (
+                              <span className="block break-words">
+                                {profile.mcpTools.join(', ')}
+                              </span>
+                            )}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                    <p className="mt-3 text-sm text-text-secondary">{t('capabilitiesHint')}</p>
+                  </>
+                )}
+              </div>
+              <details className="agent-team-more-info codepro-disclosure">
+                <summary>{t('source')}</summary>
+                <div className="agent-team-summary-body">
+                  <p>
+                    {slot.profile.name} ·{' '}
+                    {t('sourceVersion', { version: slot.profile.revision ?? '—' })}
+                  </p>
+                  <p>{t('editScope')}</p>
+                  {!profiles.some((item) => item.id === slot.profile.id) && (
+                    <p className="mt-2 text-text-danger">{t('sourceDeleted')}</p>
+                  )}
+                </div>
+              </details>
+            </>
+          ) : (
+            <>
+              {!!team.description && <p className="agent-team-purpose">{team.description}</p>}
+              <section className="agent-team-section">
+                <h3>{t('leader')}</h3>
+                {member(team.main)}
+              </section>
+              {!!team.members.length && (
+                <section className="agent-team-section">
+                  <h3>
+                    {t('members')} <span>{team.members.length}</span>
+                  </h3>
+                  <div className="agent-team-member-grid">{team.members.map(member)}</div>
+                </section>
+              )}
+              {!!team.examples.length && (
+                <section className="agent-team-section">
+                  <h3>{t('examples')}</h3>
+                  <ul className="agent-team-examples">
+                    {(allExamples ? team.examples : team.examples.slice(0, 2)).map(
+                      (example, index) => (
+                        <li key={index}>
+                          <button
+                            type="button"
+                            disabled={!canApply}
+                            aria-label={t('useExample', { example })}
+                            onClick={() => onUseExample(example)}
+                          >
+                            <span>{example}</span>
+                            <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                          </button>
+                        </li>
+                      )
+                    )}
+                  </ul>
+                  {team.examples.length > 2 && (
+                    <button
+                      type="button"
+                      className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                      onClick={() => setAllExamples(!allExamples)}
+                    >
+                      {t(allExamples ? 'fewerExamples' : 'moreExamples')}
+                    </button>
+                  )}
+                </section>
+              )}
+              {!!team.instructions && (
+                <section className="agent-team-section">
+                  <h3>{t('collaboration')}</h3>
+                  <p className="agent-team-collaboration">{team.instructions}</p>
+                </section>
+              )}
+            </>
+          )}
+        </section>
+        <footer className="agent-team-detail-footer">
+          <p>
+            {profile
+              ? t('onlyTeam')
+              : preset
+                ? t('defaultHint')
+                : t('memberCount', { count: team.members.length })}
+          </p>
+          {profile && slot ? (
+            <button
+              type="button"
+              disabled={busy}
+              className={buttonVariants({ variant: 'outline', size: 'sm' })}
+              onClick={() => onEditSlot(slot.id)}
+            >
+              {preset ? agentText('customize') : t('editMemberAction')}
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                onClick={onEdit}
+              >
+                {preset ? agentText('customize') : t('edit')}
+              </button>
+              <button
+                type="button"
+                disabled={!canApply}
+                className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                onClick={onUse}
+              >
+                {t('use')}
+              </button>
+            </>
+          )}
+        </footer>
+      </DialogContent>
+    </Dialog>
+  );
 }

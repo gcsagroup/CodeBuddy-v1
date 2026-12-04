@@ -185,13 +185,14 @@ beforeEach(() => {
   });
 });
 describe('direct model selection', () => {
-  it('labels an agent-scoped picker as the main model without changing the ordinary picker or a model selection', async () => {
+  it('shows only the model name in an agent-scoped picker while retaining its scope settings', async () => {
     mocks.scoped = true;
     const user = userEvent.setup(); setup();
     const trigger = await screen.findByRole('button', { name: 'Thinking effort: On' });
-    expect(trigger).toHaveTextContent('Main agent model · model-A');
+    expect(trigger).toHaveTextContent('model-A');
+    expect(trigger).not.toHaveTextContent('Main agent model');
     await user.click(trigger);
-    await user.click(screen.getByRole('button', { name: 'Main agent model · model-A' }));
+    await user.click(screen.getByRole('button', { name: 'model-A' }));
     fireEvent.click(screen.getByText('Agent models and sources'));
     expect(screen.getByText(/Members keep their independent model settings/)).toBeVisible();
     expect(mocks.change).not.toHaveBeenCalled();

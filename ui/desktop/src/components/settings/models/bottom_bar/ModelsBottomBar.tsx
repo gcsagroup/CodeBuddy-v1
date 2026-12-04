@@ -132,9 +132,6 @@ export default function ModelsBottomBar({
   const { scope: agentScope, error: agentScopeError, isCurrent: isCurrentAgentScope } = useAgentModelScope(sessionId, true, open);
   const currentModel = agentScope?.scoped ? agentScope.inference?.model?.modelId ?? sessionModel ?? configModel : sessionModel ?? configModel;
   const currentProvider = agentScope?.scoped ? agentScope.inference?.model?.providerId ?? sessionProvider ?? configProvider : sessionProvider ?? configProvider;
-  const mainModelLabel = (model: string) => agentScope?.scoped
-    ? `${selectNativeText(intl.locale, 'Main agent model', '主智能体模型', '主智慧體模型')} · ${getModelDisplayName(model)}`
-    : getModelDisplayName(model);
   const loadingSession = Boolean(sessionId && !sessionLoaded) || !agentScope;
   useEffect(() => {
     if (openRequest > 0) setOpen(true);
@@ -333,7 +330,7 @@ export default function ModelsBottomBar({
                 provider={currentProvider}
                 model={currentModel}
                 presentation="slider"
-                modelLabel={mainModelLabel(currentModel)}
+                modelLabel={getModelDisplayName(currentModel)}
                 onSelectModel={() => setOpen(true)}
                 modelMenuOpen={open}
                 disabled={!!switching || !agentScope}
@@ -345,7 +342,7 @@ export default function ModelsBottomBar({
                       <Bot className="size-4 shrink-0" aria-hidden="true" />
                     )}
                     <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden">
-                      {mainModelLabel(currentModel)}
+                      {getModelDisplayName(currentModel)}
                     </span>
                     {currentDisabled && <span title={disabledNotice} className="text-text-danger">{selectNativeText(intl.locale, 'Disabled', '已停用', '已停用')}</span>}
                   </>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useId, useRef } from 'react';
 import { Select } from '../../ui/Select';
 import { Input } from '../../ui/input';
 import { acpListProviderDetails } from '../../../acp/providers';
@@ -10,6 +10,20 @@ const i18n = defineMessages({
   fetchError: {
     id: 'recipeModelSelector.fetchError',
     defaultMessage: 'Failed to fetch models. Please try again later.',
+  },
+  providerListError: {
+    id: 'recipeModelSelector.providerListError',
+    defaultMessage:
+      'Could not read the model list for {provider}. Saved selections are kept; you can enter a model manually.',
+  },
+  configuredFallback: {
+    id: 'recipeModelSelector.configuredFallback',
+    defaultMessage:
+      '{provider}: could not read the remote list; showing configured models instead.',
+  },
+  providerNotListed: {
+    id: 'recipeModelSelector.providerNotListed',
+    defaultMessage: '{provider} (not in this list)',
   },
   providerLabel: {
     id: 'recipeModelSelector.providerLabel',
@@ -63,6 +77,8 @@ interface RecipeModelSelectorProps {
   onProviderChange: (provider: string | undefined) => void;
   onModelChange: (model: string | undefined) => void;
   onSelectionChange?: (provider: string | undefined, model: string | undefined) => void;
+  appearance?: 'default' | 'agent';
+  inheritLabel?: string;
 }
 
 export const RecipeModelSelector = ({
@@ -71,46 +87,70 @@ export const RecipeModelSelector = ({
   onProviderChange,
   onModelChange,
   onSelectionChange,
+  appearance,
+  inheritLabel,
 }: RecipeModelSelectorProps) => {
   const intl = useIntl();
+  const container = useRef<HTMLDivElement>(null);
+  const [menuPortalTarget, setMenuPortalTarget] = useState<HTMLElement>();
+  useEffect(() => {
+    if (appearance === 'agent') {
+      // Stay inside the active modal's focus boundary, outside clipped disclosures.
+      setMenuPortalTarget(
+        container.current?.closest<HTMLElement>('[role="dialog"]') ?? document.body
+      );
+    } else setMenuPortalTarget(undefined);
+  }, [appearance]);
   const [providerOptions, setProviderOptions] = useState<{ value: string; label: string }[]>([]);
   const [modelOptions, setModelOptions] = useState<
     { options: { value: string; label: string; provider: string }[] }[]
   >([]);
-  const [loadingModels, setLoadingModels] = useState(false);
+  const providerInput = useId(),
+    modelInput = useId();
+  const [loadingModels, setLoadingModels] = useState(true);
   const [isCustomModel, setIsCustomModel] = useState(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [listIssues, setListIssues] = useState<{ provider: string; fallback: boolean }[]>([]);
 
   useEffect(() => {
+    let active = true;
     (async () => {
       try {
         setFetchError(null);
+        setListIssues([]);
+        setLoadingModels(true);
         const providersResponse = await acpListProviderDetails();
+        if (!active) return;
         const activeProviders = providersResponse.filter(
           (provider) =>
             provider.is_configured && providerActivationDisabledReason(provider) === null
         );
 
         setProviderOptions([
-          { value: '', label: intl.formatMessage(i18n.useDefaultProvider) },
+          { value: '', label: inheritLabel ?? intl.formatMessage(i18n.useDefaultProvider) },
           ...activeProviders.map(({ metadata, name }) => ({
             value: name,
             label: metadata.display_name,
           })),
         ]);
 
-        setLoadingModels(true);
         const results = await fetchModelsForProviders(activeProviders);
+        if (!active) return;
+        // Keep raw upstream error text out of the UI; it can contain request URLs.
+        setListIssues(
+          results
+            .filter((r) => r.error || r.warning)
+            .map((r) => ({
+              provider: r.provider.metadata.display_name,
+              fallback: !r.error && Boolean(r.warning),
+            }))
+        );
 
         const groupedOptions: {
           options: { value: string; label: string; provider: string }[];
         }[] = [];
 
-        results.forEach(({ provider: p, models, error }) => {
-          if (error) {
-            return;
-          }
-
+        results.forEach(({ provider: p, models }) => {
           const modelList = models || [];
           const options = modelList.map((m) => ({
             value: m.name,
@@ -130,14 +170,16 @@ export const RecipeModelSelector = ({
         });
 
         setModelOptions(groupedOptions);
-      } catch (error) {
-        console.error('Failed to load providers:', error);
-        setFetchError(intl.formatMessage(i18n.fetchError));
+      } catch {
+        if (active) setFetchError(intl.formatMessage(i18n.fetchError));
       } finally {
-        setLoadingModels(false);
+        if (active) setLoadingModels(false);
       }
     })();
-  }, [intl]);
+    return () => {
+      active = false;
+    };
+  }, [intl, inheritLabel]);
 
   useEffect(() => {
     if (!loadingModels && selectedModel && selectedProvider) {
@@ -160,7 +202,10 @@ export const RecipeModelSelector = ({
       const option = newValue as { value: string; label: string } | null;
       const providerValue = option?.value || undefined;
       if (onSelectionChange) onSelectionChange(providerValue, undefined);
-      else { onProviderChange(providerValue); onModelChange(undefined); }
+      else {
+        onProviderChange(providerValue);
+        onModelChange(undefined);
+      }
       setIsCustomModel(false);
     },
     [onProviderChange, onModelChange, onSelectionChange]
@@ -171,50 +216,66 @@ export const RecipeModelSelector = ({
       const option = newValue as { value: string; label: string; provider: string } | null;
       if (option?.value.startsWith('__custom__:')) {
         setIsCustomModel(true);
-        if (onSelectionChange) onSelectionChange(selectedProvider, undefined); else onModelChange(undefined);
       } else {
         setIsCustomModel(false);
-        if (onSelectionChange) onSelectionChange(selectedProvider, option?.value || undefined); else onModelChange(option?.value || undefined);
+        if (onSelectionChange) onSelectionChange(selectedProvider, option?.value || undefined);
+        else onModelChange(option?.value || undefined);
       }
     },
     [onModelChange, onSelectionChange, selectedProvider]
   );
 
   return (
-    <div className="space-y-4">
+    <div ref={container} className="space-y-4">
       {fetchError && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           {fetchError}
         </div>
       )}
+      {listIssues.map((issue, index) => (
+        <p key={index} role="status" className="text-sm text-text-secondary">
+          {intl.formatMessage(issue.fallback ? i18n.configuredFallback : i18n.providerListError, {
+            provider: issue.provider,
+          })}
+        </p>
+      ))}
       <div>
-        <label className="block text-sm font-medium text-textStandard mb-2">
+        <label htmlFor={providerInput} className="block text-sm font-medium text-textStandard mb-2">
           {intl.formatMessage(i18n.providerLabel)}
         </label>
-        <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.providerHint)}</p>
+        {appearance !== 'agent' && (
+          <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.providerHint)}</p>
+        )}
         <Select
+          inputId={providerInput}
+          appearance={appearance}
+          menuPortalTarget={menuPortalTarget}
+          menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
+          menuPlacement="auto"
           options={providerOptions}
           value={
             selectedProvider
-              ? providerOptions.find((opt) => opt.value === selectedProvider) || { value: selectedProvider, label: `${selectedProvider}（当前不可用）` }
+              ? providerOptions.find((opt) => opt.value === selectedProvider) || {
+                  value: selectedProvider,
+                  label: intl.formatMessage(i18n.providerNotListed, { provider: selectedProvider }),
+                }
               : providerOptions.find((opt) => opt.value === '') || null
           }
           onChange={handleProviderChange}
           placeholder={intl.formatMessage(i18n.selectProvider)}
-          isClearable
+          isClearable={appearance !== 'agent'}
         />
       </div>
 
       <div>
         <div className="flex justify-between items-center mb-2">
-          <label className="block text-sm font-medium text-textStandard">
+          <label htmlFor={modelInput} className="block text-sm font-medium text-textStandard">
             {intl.formatMessage(i18n.modelLabel)}
           </label>
           {isCustomModel && (
             <button
               onClick={() => {
                 setIsCustomModel(false);
-                onModelChange(undefined);
               }}
               className="text-xs text-textSubtle hover:underline"
               type="button"
@@ -223,9 +284,12 @@ export const RecipeModelSelector = ({
             </button>
           )}
         </div>
-        <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.modelHint)}</p>
+        {appearance !== 'agent' && (
+          <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.modelHint)}</p>
+        )}
         {isCustomModel ? (
           <Input
+            id={modelInput}
             type="text"
             placeholder={intl.formatMessage(i18n.enterCustomModel)}
             value={selectedModel || ''}
@@ -233,18 +297,17 @@ export const RecipeModelSelector = ({
           />
         ) : (
           <Select
+            inputId={modelInput}
+            appearance={appearance}
+            menuPortalTarget={menuPortalTarget}
+            menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
+            menuPlacement="auto"
             options={loadingModels ? [] : filteredModelOptions}
-            value={
-              loadingModels
-                ? { value: '', label: intl.formatMessage(i18n.loadingModels), isDisabled: true }
-                : selectedModel
-                  ? { value: selectedModel, label: selectedModel }
-                  : null
-            }
+            value={selectedModel ? { value: selectedModel, label: selectedModel } : null}
             onChange={handleModelChange}
             placeholder={intl.formatMessage(i18n.selectModel)}
-            isClearable
-            isDisabled={loadingModels}
+            isClearable={appearance !== 'agent'}
+            isDisabled={loadingModels || !selectedProvider}
           />
         )}
       </div>

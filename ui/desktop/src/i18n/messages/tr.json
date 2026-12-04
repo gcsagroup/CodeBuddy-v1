@@ -1,4 +1,412 @@
 {
+  "agentTeams.actionFailed": {
+    "defaultMessage": "İşlem başarısız oldu. Lütfen yeniden deneyin."
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "Üye ekle"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "{name} ekle"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "Tüm ekipler"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "Avatar"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "Avatar resim dosyası"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "Ayrıntılara dön"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "Ekip listesine dön"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "Düzenlemeyi iptal et"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "Beceriler ve araçlar"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "Avatarı değiştir"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "Ekip sorumlusu seç"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "Eklenecek ajanı seç"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "Mevcut bir ajanı seçin, ardından bu ekip için ayarlarını özelleştirin."
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "İş birliği talimatları"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "İsteğe bağlı: iş devirlerini ve sonuçların nasıl kontrol edileceğini açıklayın."
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "Silmeyi onayla"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "Ekibi çoğalt"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "Ekip oluştur"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "Ekip oluştur"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "Bu ekip için özelleştirilmiş"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "Varsayılan ekip"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "Varsayılan ekip"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "Varsayılan ekipler"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "Görev devri"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "Ekibi sil"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "Bu ekip silinsin mi? Ajanlar ve mevcut sohbetler korunur."
+  },
+  "agentTeams.description": {
+    "defaultMessage": "Kullanım amacı"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "Bu ekip hangi görevler için uygundur?"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "Ekip ayrıntıları: {name}"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "Değişiklikleri at"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "Ekip son kaydedilen ayarlarını korur."
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "Kaydedilmemiş değişiklikler atılsın mı?"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "Bu pencerede bir ekip taslağı var."
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "Bu ekipteki sorumluluğu"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "Bu üye neyi üstlenmeli ve ne teslim etmeli?"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "Ekibi düzenle"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "Düzenle"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "Sorumlu {name} üyesini düzenle"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "Bu ekipteki {name} üyesini düzenle"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "Değişiklikler yalnızca bu ekibi etkiler; ajan kitaplığını veya çalışan üyeleri etkilemez."
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "Düzenlenen içerik"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "Ekibi düzenle"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "İlk ekibinizi oluşturmak için ajanları seçin."
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "Bir ekip oluşturun veya varsayılan bir ekibi özelleştirin."
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "Eşleşen ekip bulunamadı. Bir ad veya kullanım amacı deneyin."
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "Ekibi kullan ve taslağa ekle"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "Örneği taslağa ekler; hiçbir şey otomatik olarak gönderilmez."
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "Örnek görevler"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "Örnekler (her satıra bir tane)"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "Ekip örnekleri"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "Daha az örnek göster"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "Model ve düşünme"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "Konuşmanın modelini kullan"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "Düzenlemeye devam et"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "Ekip sorumlusu"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "İsteğinizi alır, üyeleri koordine eder ve sonuçları bir araya getirir."
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "Sorumlu: {name}"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Yalnızca sorumlu"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "Bir ekip seçin, iş bölümünü inceleyin ve ardından görevinizi açıklayın."
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "Ekipler yüklenemedi. Lütfen yeniden deneyin."
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "İşleniyor…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "Ana ajan"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "MCP sunucuları"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "MCP araçları"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "{count} üye · gerektiğinde katılır"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "Bu ekipteki adı"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "Üyeler"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "Üyeler gerektiğinde katılır; basit görevler doğrudan tamamlanabilir."
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "Ekiplerim"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "Kaynak ajan eksik. Yeniden seçin."
+  },
+  "agentTeams.model": {
+    "defaultMessage": "Ajan modeli"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "Yapılandırılmış modeller ve kaynakları"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "{name} için diğer işlemler"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "{count} örnek daha göster"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "Diğer ayarlar"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "Diğer ekip ayarları"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "Ajanın güncel bir sürümü mevcut."
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "Ek iş birliği talimatı yok."
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "Ek sorumluluk belirtilmemiş."
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "Eşleşen ajan yok."
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "Ekibim"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "Ajan talimatları"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "Bu ajanın nasıl çalışacağını açıklayın. Düzenleme, bu ekipteki talimatlarının yerini alır."
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "Önce hedef sohbeti yükleyin. Eski rollerin dönüştürülmesi gerekir."
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "Kaydedildiğinde bu ekipten çıkarılır. Asıl ajan ve geçmiş korunur."
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "Üyeyi çıkar"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "Ajanı değiştir"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "{name} ile değiştirilsin ve bu üyenin ekip ayarları temizlensin mi?"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "Kaydetmeden önce zorunlu ad ve talimatları doldurun."
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "Tüm ajan ayarlarını geri yükle"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "{field} alanını geri yükle"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "Düzenlemeye devam et"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "Yeniden dene"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "Aynı kaydetme işlemini yeniden dene"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "Seçimi yeniden dene"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "Kaynak ayarlarını görüntüle"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "Ajan ayarları"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "Ajan ayarları kullanılıyor"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "Benimsenen ajan sürümü: {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "Kaydet"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "Ajan olarak kaydet"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "Ekip kaydedildi. Sohbette seçebilirsiniz."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} kopyası"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Ekip kaydedildi, ancak henüz seçilmedi."
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "Düzenlemeden veya başka bir taslak başlatmadan önce önceki kaydetmeyi doğrulayın."
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "Bir görev başlatmadan tüm ekibi kaydeder."
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "Kaydet ve seç"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "Ekip ara"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "Ajan ara"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "{name} seç"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "Ayrı kullan"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "Beceriler"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "Kaynak ve sürüm"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "Ajanı değiştirmek bu üyenin ekip ayarlarını temizler. Aynı ajanın yeni sürümünü benimsemek ayarları korur."
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "Kaynak ajan kullanılamıyor. Bu ekibi kullanmadan önce yerine başka bir ajan seçin."
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "Ekibin kaynağı"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "Kaynak ajan"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "Ajan sürümü {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "Etiketler (her satıra bir tane)"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "Ekip etiketleri"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "Ekip avatarı"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "Ekip bilgileri"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "Ekip adı"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "Ajanın düşünmesi"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "Ajan ekipleri"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "Yerleşik araçlar"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "Kaydetme sonucu doğrulanmadı. Taslağınız korunuyor."
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "Kaydedilmemiş değişiklikler"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "Resim yükle"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "Ekip seç"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "Ekip seç ve örneği hazırla: {example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "Sohbete döner. Hazır olduğunuzda görevinizi gönderin."
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "{name} ekibini seç"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "{name} ekibini görüntüle"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "Şimdi sıkıştır"
   },
@@ -5082,7 +5490,7 @@
     "defaultMessage": "Alt ajanlar"
   },
   "modelsAndRuntime.subagentsDescription": {
-    "defaultMessage": "Ad, model ve talimatla yeniden kullanılabilir ajanlar oluşturun."
+    "defaultMessage": "Paralel alt aracı sayısını ve özyineleme derinliğini ayarlayın."
   },
   "modelsAndRuntime.vision": {
     "defaultMessage": "Görsel anlama"
@@ -8246,89 +8654,11 @@
   "subagentLimits.title": {
     "defaultMessage": "Çalışma sınırları"
   },
-  "subagentTemplates.add": {
-    "defaultMessage": "Alt ajan ekle"
-  },
-  "subagentTemplates.boundary": {
-    "defaultMessage": "Değişiklikler yeni alt ajanlara uygulanır. Mevcut ajanların talimatları, araçları, modeli ve geçmişi korunur. Sohbetler şablonları paylaşır, geçmişi paylaşmaz."
-  },
   "subagentTemplates.browser": {
     "defaultMessage": "Web kaynakları araması"
   },
-  "subagentTemplates.browserDescription": {
-    "defaultMessage": "Web kaynaklarını arayın ve okuyun, ardından sonuçları doğrulayıp özetleyin."
-  },
-  "subagentTemplates.confirmRemove": {
-    "defaultMessage": "Bu şablon kaldırılsın mı? Mevcut alt ajanlar ve geçmişleri korunacak."
-  },
-  "subagentTemplates.customTitle": {
-    "defaultMessage": "Özel alt ajanlar"
-  },
-  "subagentTemplates.defaults": {
-    "defaultMessage": "Varsayılan alt ajanlar"
-  },
-  "subagentTemplates.description": {
-    "defaultMessage": "Varsayılan şablonları kullanın veya özel bir rol kaydedin. Alt ajanlar yalnızca gerektiğinde oluşturulur."
-  },
-  "subagentTemplates.error": {
-    "defaultMessage": "Could not load or save settings. Your saved configuration was not changed."
-  },
-  "subagentTemplates.explorer": {
-    "defaultMessage": "Proje incelemesi"
-  },
-  "subagentTemplates.explorerDescription": {
-    "defaultMessage": "Proje dosyalarını okuyun, kod akışını izleyin ve ilgili uygulamaları bulun."
-  },
-  "subagentTemplates.generic": {
-    "defaultMessage": "Other chat-local responsibilities"
-  },
-  "subagentTemplates.inherit": {
-    "defaultMessage": "Inherit the main agent model"
-  },
-  "subagentTemplates.invalid": {
-    "defaultMessage": "Benzersiz bir ad ve talimat girin."
-  },
-  "subagentTemplates.loading": {
-    "defaultMessage": "Loading settings…"
-  },
-  "subagentTemplates.model": {
-    "defaultMessage": "Model"
-  },
-  "subagentTemplates.modelError": {
-    "defaultMessage": "Could not load the model list. Enter a model id or retry."
-  },
-  "subagentTemplates.name": {
-    "defaultMessage": "Ad"
-  },
-  "subagentTemplates.prompt": {
-    "defaultMessage": "Talimat"
-  },
-  "subagentTemplates.promptHint": {
-    "defaultMessage": "Rolünü, yaklaşımını ve beklenen çıktıyı açıklayın."
-  },
-  "subagentTemplates.provider": {
-    "defaultMessage": "Model connection"
-  },
-  "subagentTemplates.remove": {
-    "defaultMessage": "Alt ajanı sil"
-  },
   "subagentTemplates.retry": {
     "defaultMessage": "Retry"
-  },
-  "subagentTemplates.save": {
-    "defaultMessage": "Alt ajan ayarlarını kaydet"
-  },
-  "subagentTemplates.saved": {
-    "defaultMessage": "Saved. Applies to new subagents."
-  },
-  "subagentTemplates.title": {
-    "defaultMessage": "Subagent templates and models"
-  },
-  "subagentTemplates.unavailable": {
-    "defaultMessage": "Saved connection unavailable"
-  },
-  "subagentTemplates.unnamed": {
-    "defaultMessage": "Yeni alt ajan"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10226,18 +10556,36 @@
   "modelInventory.selectionSummary": {
     "defaultMessage": "Model seçiminiz değişmedi. Devam etmeden önce ayrıntıları inceleyin."
   },
-  "projectCreator.existing": {"defaultMessage":"This folder already has a workspace configuration. Open Edit project to change it."},
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
   "projectCreator.folders": {
     "defaultMessage": "Project folders"
   },
-  "projectCreator.hint": {"defaultMessage":"Choose a primary folder and related folders. New chats start in the primary folder."},
-  "projectCreator.makePrimary": {"defaultMessage":"Make primary"},
-  "projectCreator.note": {"defaultMessage":"Optional note, for example: upstream source or documentation"},
-  "projectCreator.protected": {"defaultMessage":"Reference-only folders are protected from edits. Full access is unavailable while they are attached."},
-  "projectCreator.title": {"defaultMessage":"Create workspace"},
-  "projectEditor.note": {"defaultMessage":"Folder note (optional)"},
-  "projectEditor.protected": {"defaultMessage":"Reference-only folders disable full access for new chats."},
-  "sessionPermissions.referenceProtected": {"defaultMessage":"This workspace includes reference-only folders. Full access is unavailable to protect them from edits."},
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
+  },
   "followUp.admitted": {
     "defaultMessage": "Received; waiting for the current task to process"
   },
@@ -10300,5 +10648,929 @@
   },
   "messageQueue.resume": {
     "defaultMessage": "Kuyruğu sürdür"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "{name} üyesini görüntüle"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Yalnızca bu ekip için geçerli"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Kayıtlı ayarlar gösteriliyor. Kaydedilmemiş taslağınız korunuyor."
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} seçildi"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Kullanılmıyor"
+  },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Konuşma ayarlarını kullan"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Konuşmanın düşünme düzeyini kullan"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Bu seçimler, üst sohbetin izinlerinin ötesinde izin vermez."
+  },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Üyeyi düzenle"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Ayrıntıları görüntüle"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Avatar seç"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "120 avatardan birini seçin veya mevcut ya da kayıtlı bir avatarı koruyun."
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Avatar ara"
+  },
+  "agentAvatar.all": {
+    "defaultMessage": "Tümü"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Avatar kategorileri"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Avatar kitaplığı"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Mevcut ve kayıtlı avatarlar"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Kayıtlı avatar {number}"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Özel görsel {number}"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy logosu"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} eşleşen avatar"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Eşleşen avatar yok. Başka bir arama veya kategori deneyin."
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Bu avatarı kullan"
+  },
+  "agentAvatar.attribution": {
+    "defaultMessage": "Microsoft Fluent Emoji · MIT lisansı"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Avatar hazırlanıyor…"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Bu avatar yüklenemedi. Yeniden denemek için tekrar seçin veya başka bir avatar seçin."
+  },
+  "agentAvatar.category.people": {
+    "defaultMessage": "Kişiler ve roller"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Hayvan dostlar"
+  },
+  "agentAvatar.category.technology": {
+    "defaultMessage": "Teknoloji"
+  },
+  "agentAvatar.category.work": {
+    "defaultMessage": "Yaratıcı işler"
+  },
+  "agentAvatar.category.nature": {
+    "defaultMessage": "Doğa"
+  },
+  "agentAvatar.category.expressions": {
+    "defaultMessage": "İfadeler"
+  },
+  "agentAvatar.name.avatar001": {
+    "defaultMessage": "Technologist"
+  },
+  "agentAvatar.name.avatar002": {
+    "defaultMessage": "Scientist"
+  },
+  "agentAvatar.name.avatar003": {
+    "defaultMessage": "Artist"
+  },
+  "agentAvatar.name.avatar004": {
+    "defaultMessage": "Teacher"
+  },
+  "agentAvatar.name.avatar005": {
+    "defaultMessage": "Astronaut"
+  },
+  "agentAvatar.name.avatar006": {
+    "defaultMessage": "Health worker"
+  },
+  "agentAvatar.name.avatar007": {
+    "defaultMessage": "Office worker"
+  },
+  "agentAvatar.name.avatar008": {
+    "defaultMessage": "Mechanic"
+  },
+  "agentAvatar.name.avatar009": {
+    "defaultMessage": "Construction worker"
+  },
+  "agentAvatar.name.avatar010": {
+    "defaultMessage": "Judge"
+  },
+  "agentAvatar.name.avatar011": {
+    "defaultMessage": "Student"
+  },
+  "agentAvatar.name.avatar012": {
+    "defaultMessage": "Farmer"
+  },
+  "agentAvatar.name.avatar013": {
+    "defaultMessage": "Cook"
+  },
+  "agentAvatar.name.avatar014": {
+    "defaultMessage": "Singer"
+  },
+  "agentAvatar.name.avatar015": {
+    "defaultMessage": "Factory worker"
+  },
+  "agentAvatar.name.avatar016": {
+    "defaultMessage": "Firefighter"
+  },
+  "agentAvatar.name.avatar017": {
+    "defaultMessage": "Pilot"
+  },
+  "agentAvatar.name.avatar018": {
+    "defaultMessage": "Detective"
+  },
+  "agentAvatar.name.avatar019": {
+    "defaultMessage": "Guard"
+  },
+  "agentAvatar.name.avatar020": {
+    "defaultMessage": "Person superhero"
+  },
+  "agentAvatar.name.avatar021": {
+    "defaultMessage": "Cat face"
+  },
+  "agentAvatar.name.avatar022": {
+    "defaultMessage": "Dog face"
+  },
+  "agentAvatar.name.avatar023": {
+    "defaultMessage": "Fox"
+  },
+  "agentAvatar.name.avatar024": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar025": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar026": {
+    "defaultMessage": "Tiger face"
+  },
+  "agentAvatar.name.avatar027": {
+    "defaultMessage": "Lion"
+  },
+  "agentAvatar.name.avatar028": {
+    "defaultMessage": "Rabbit face"
+  },
+  "agentAvatar.name.avatar029": {
+    "defaultMessage": "Bear"
+  },
+  "agentAvatar.name.avatar030": {
+    "defaultMessage": "Frog"
+  },
+  "agentAvatar.name.avatar031": {
+    "defaultMessage": "Penguin"
+  },
+  "agentAvatar.name.avatar032": {
+    "defaultMessage": "Owl"
+  },
+  "agentAvatar.name.avatar033": {
+    "defaultMessage": "Honeybee"
+  },
+  "agentAvatar.name.avatar034": {
+    "defaultMessage": "Butterfly"
+  },
+  "agentAvatar.name.avatar035": {
+    "defaultMessage": "Dolphin"
+  },
+  "agentAvatar.name.avatar036": {
+    "defaultMessage": "Whale"
+  },
+  "agentAvatar.name.avatar037": {
+    "defaultMessage": "Octopus"
+  },
+  "agentAvatar.name.avatar038": {
+    "defaultMessage": "Dragon face"
+  },
+  "agentAvatar.name.avatar039": {
+    "defaultMessage": "Unicorn"
+  },
+  "agentAvatar.name.avatar040": {
+    "defaultMessage": "Otter"
+  },
+  "agentAvatar.name.avatar041": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.name.avatar042": {
+    "defaultMessage": "Laptop"
+  },
+  "agentAvatar.name.avatar043": {
+    "defaultMessage": "Desktop computer"
+  },
+  "agentAvatar.name.avatar044": {
+    "defaultMessage": "Light bulb"
+  },
+  "agentAvatar.name.avatar045": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar046": {
+    "defaultMessage": "Gear"
+  },
+  "agentAvatar.name.avatar047": {
+    "defaultMessage": "Wrench"
+  },
+  "agentAvatar.name.avatar048": {
+    "defaultMessage": "Hammer and wrench"
+  },
+  "agentAvatar.name.avatar049": {
+    "defaultMessage": "Magnifying glass tilted left"
+  },
+  "agentAvatar.name.avatar050": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar051": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar052": {
+    "defaultMessage": "Satellite"
+  },
+  "agentAvatar.name.avatar053": {
+    "defaultMessage": "Rocket"
+  },
+  "agentAvatar.name.avatar054": {
+    "defaultMessage": "Joystick"
+  },
+  "agentAvatar.name.avatar055": {
+    "defaultMessage": "Video game"
+  },
+  "agentAvatar.name.avatar056": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar057": {
+    "defaultMessage": "Clapper board"
+  },
+  "agentAvatar.name.avatar058": {
+    "defaultMessage": "Artist palette"
+  },
+  "agentAvatar.name.avatar059": {
+    "defaultMessage": "Microphone"
+  },
+  "agentAvatar.name.avatar060": {
+    "defaultMessage": "Headphone"
+  },
+  "agentAvatar.name.avatar061": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar062": {
+    "defaultMessage": "Books"
+  },
+  "agentAvatar.name.avatar063": {
+    "defaultMessage": "Memo"
+  },
+  "agentAvatar.name.avatar064": {
+    "defaultMessage": "Clipboard"
+  },
+  "agentAvatar.name.avatar065": {
+    "defaultMessage": "Chart increasing"
+  },
+  "agentAvatar.name.avatar066": {
+    "defaultMessage": "Bar chart"
+  },
+  "agentAvatar.name.avatar067": {
+    "defaultMessage": "Bullseye"
+  },
+  "agentAvatar.name.avatar068": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar069": {
+    "defaultMessage": "World map"
+  },
+  "agentAvatar.name.avatar070": {
+    "defaultMessage": "Globe with meridians"
+  },
+  "agentAvatar.name.avatar071": {
+    "defaultMessage": "Speech balloon"
+  },
+  "agentAvatar.name.avatar072": {
+    "defaultMessage": "Thought balloon"
+  },
+  "agentAvatar.name.avatar073": {
+    "defaultMessage": "File folder"
+  },
+  "agentAvatar.name.avatar074": {
+    "defaultMessage": "Bookmark"
+  },
+  "agentAvatar.name.avatar075": {
+    "defaultMessage": "Scroll"
+  },
+  "agentAvatar.name.avatar076": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar077": {
+    "defaultMessage": "Calendar"
+  },
+  "agentAvatar.name.avatar078": {
+    "defaultMessage": "Stopwatch"
+  },
+  "agentAvatar.name.avatar079": {
+    "defaultMessage": "Locked with key"
+  },
+  "agentAvatar.name.avatar080": {
+    "defaultMessage": "Key"
+  },
+  "agentAvatar.name.avatar081": {
+    "defaultMessage": "Seedling"
+  },
+  "agentAvatar.name.avatar082": {
+    "defaultMessage": "Potted plant"
+  },
+  "agentAvatar.name.avatar083": {
+    "defaultMessage": "Four leaf clover"
+  },
+  "agentAvatar.name.avatar084": {
+    "defaultMessage": "Maple leaf"
+  },
+  "agentAvatar.name.avatar085": {
+    "defaultMessage": "Sunflower"
+  },
+  "agentAvatar.name.avatar086": {
+    "defaultMessage": "Cherry blossom"
+  },
+  "agentAvatar.name.avatar087": {
+    "defaultMessage": "Hibiscus"
+  },
+  "agentAvatar.name.avatar088": {
+    "defaultMessage": "Blossom"
+  },
+  "agentAvatar.name.avatar089": {
+    "defaultMessage": "Tulip"
+  },
+  "agentAvatar.name.avatar090": {
+    "defaultMessage": "Evergreen tree"
+  },
+  "agentAvatar.name.avatar091": {
+    "defaultMessage": "Palm tree"
+  },
+  "agentAvatar.name.avatar092": {
+    "defaultMessage": "Mushroom"
+  },
+  "agentAvatar.name.avatar093": {
+    "defaultMessage": "Sun"
+  },
+  "agentAvatar.name.avatar094": {
+    "defaultMessage": "Star"
+  },
+  "agentAvatar.name.avatar095": {
+    "defaultMessage": "Glowing star"
+  },
+  "agentAvatar.name.avatar096": {
+    "defaultMessage": "Rainbow"
+  },
+  "agentAvatar.name.avatar097": {
+    "defaultMessage": "Fire"
+  },
+  "agentAvatar.name.avatar098": {
+    "defaultMessage": "Snowflake"
+  },
+  "agentAvatar.name.avatar099": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar100": {
+    "defaultMessage": "Crescent moon"
+  },
+  "agentAvatar.name.avatar101": {
+    "defaultMessage": "Grinning face"
+  },
+  "agentAvatar.name.avatar102": {
+    "defaultMessage": "Grinning face with smiling eyes"
+  },
+  "agentAvatar.name.avatar103": {
+    "defaultMessage": "Beaming face with smiling eyes"
+  },
+  "agentAvatar.name.avatar104": {
+    "defaultMessage": "Face with tears of joy"
+  },
+  "agentAvatar.name.avatar105": {
+    "defaultMessage": "Slightly smiling face"
+  },
+  "agentAvatar.name.avatar106": {
+    "defaultMessage": "Winking face"
+  },
+  "agentAvatar.name.avatar107": {
+    "defaultMessage": "Smiling face with smiling eyes"
+  },
+  "agentAvatar.name.avatar108": {
+    "defaultMessage": "Smiling face with sunglasses"
+  },
+  "agentAvatar.name.avatar109": {
+    "defaultMessage": "Nerd face"
+  },
+  "agentAvatar.name.avatar110": {
+    "defaultMessage": "Face with monocle"
+  },
+  "agentAvatar.name.avatar111": {
+    "defaultMessage": "Thinking face"
+  },
+  "agentAvatar.name.avatar112": {
+    "defaultMessage": "Saluting face"
+  },
+  "agentAvatar.name.avatar113": {
+    "defaultMessage": "Star-struck"
+  },
+  "agentAvatar.name.avatar114": {
+    "defaultMessage": "Face with raised eyebrow"
+  },
+  "agentAvatar.name.avatar115": {
+    "defaultMessage": "Face with hand over mouth"
+  },
+  "agentAvatar.name.avatar116": {
+    "defaultMessage": "Hugging face"
+  },
+  "agentAvatar.name.avatar117": {
+    "defaultMessage": "Smiling face with halo"
+  },
+  "agentAvatar.name.avatar118": {
+    "defaultMessage": "Cowboy hat face"
+  },
+  "agentAvatar.name.avatar119": {
+    "defaultMessage": "Party popper"
+  },
+  "agentAvatar.name.avatar120": {
+    "defaultMessage": "Wrapped gift"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Varsayılan şablon"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Ajanım"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Beceriler: {skills}; araçlar: {tools}; MCP: {mcp}"
+  },
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} çalışıyor"
+  },
+  "workspaceSubagents.workingMany": {
+    "defaultMessage": "{name} ve diğerleri çalışıyor"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "İşlem başarısız oldu. Yeniden deneyin."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "{version} sürümünü benimse"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Benimsenen sürüm {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Ajanlar"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Görev devrine izin ver"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Uygulama logosu"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Bu görüşmeye uygula"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Şimdi kullan"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Otomatik (ayrıca belirtilmedi)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "En fazla 5 MB boyutunda PNG, JPEG veya WebP görsel yükleyin. Görsel, ortası korunarak kare biçiminde kırpılır."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Avatar {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Görüşmeye dön"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Yeni görüşmeye dön"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Silmeyi iptal et"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Geçerli görüşmenin yetenekleri korunur. Gerekiyorsa destekleyici beceriler ekleyin; ajan bunlar olmadan da çalışır. İzinler değişmez."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Beceriler ve harici hizmetler"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Yapılandırma kategorileri"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Temizle"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Daha az avatar göster"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Silmeyi onayla"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} kopyası"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Bu ekip ayarlarının bağımsız bir kopyasıdır. Kaydetmek, asıl ajanı veya ekibi değiştirmez."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Yeni ajan"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Ajan oluştur"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Özel ajan"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Özel görsel"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Özelleştir"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "{name} özelleştir"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Varsayılan ilkeyi kullan"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Görüşme sınırları içinde izin verilir"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Üst görüşmenin izinleri ile eşzamanlılık ve iç içe görev derinliği sınırları geçerliliğini korur."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Bu ajan silinsin mi? Mevcut görüşmeler ve seçili ajan sürümleri korunur."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "{name} sil"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Bir ajanı tek başına kullanın veya ajanları ekip hâline getirin. Üyeler gerektiğinde katılır."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Ajanı düzenle"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Eşleşme yok. Seçimleriniz korunur."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Yazma, araştırma, tasarım veya geliştirme için bir yardımcı oluşturun."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Boş liste"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "Bu listede öğe yok. Yapılandırılmış öğeleri araç kutusunda görüntüleyin."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Eşleşen ajan yok. Başka bir arama deneyin."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "İlk ajanınızı oluşturun"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Modeli ve düşünmeyi ayrı yapılandır"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Ayrı ayarlar devre dışı"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Ayrı ayarlar etkin"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Çağıran tarafın ayarlarını kullanmak için boş bırakın. Sabit model için hem bağlantı hem model seçilmelidir. Bu ayarlar ek izin vermez; model yetenekleri kullanım sırasında denetlenir."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Çağıran tarafın ayarlarını kullan"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Geçerli görüşmenin ayarlarını kullan"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Üst görüşmenin ayarlarını kullan"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Mevcut kısıtlamalar korunur. Kapsamı değiştirmek konuşma izinlerini değiştirmez."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Bu, eski biçimde bir çalışma alanı rolüdür. Uygulamadan önce görüşmeye dönüp ajan menüsünden dönüştürün. Mevcut yetenek kısıtlamaları korunur."
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Ajanlar yüklenemedi. Yeniden deneyin."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "MCP sunucularındaki araçları daha da kısıtla"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Mevcut araçların tam adları, her satıra bir ad. Boş liste MCP araç çağrılarını engeller. Kaydetme, uzak araçların varlığını kontrol etmez veya hizmetlerini başlatmaz."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Yalnızca listelenen araçlara izin ver"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP araç listesi"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Model ve düşünme"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Diğer avatarlar ({count})"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Ajanlarım"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Ad"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Örneğin: Yazı arkadaşı"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Yeni sürüm {version}"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "Hedef görüşme henüz yüklenmedi. Yeniden yükleyip tekrar deneyin."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Kapalı"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Ajan talimatları"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Ajanın rolünü, iletişim tarzını, uzmanlığını ve kurallarını açıklayın."
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Yeniden yükle"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Mevcut yetenek kısıtlamaları korundu"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Kaydet ve uygula"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Yalnızca kaydetmek mevcut görüşmeleri değiştirmez. «Kaydet ve uygula» kaynak görüşmeye döner."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Kaydet"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Ajan kaydedildi. Bir görüşmede seçebilirsiniz."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Ajan kaydedildi ancak uygulanmadı."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Kullanılabilir yetenekler: {inherit}. Temel araçlar sistem tarafından yönetilir. Beceriler ve hizmetler ayrı ayrı seçilebilir; bu seçimler hizmetleri başlatmaz veya onayları değiştirmez."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind} kapsamı"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Ajan ara"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "{title} ara"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Ad, kullanım amacı veya etiket ara"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Tümünü seç"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Yalnızca seçilenler"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Yalnızca seçili kapsam"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Destekleyici beceriler"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Varsayılan şablonlar"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Bir şablonu doğrudan kullanın ya da özelleştirip kaydedin. Beceriler gerektiğinde yüklenir. Model belirtilmemişse geçerli görüşmenin modeli kullanılır; izin sınırları da bu görüşmeye bağlı kalır."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Bu modelin düşünme düzeyleri okunamadı. Kayıtlı ayarlar korunur; şimdilik çağıran tarafın ayarlarını kullanabilirsiniz."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Düşünme düzeyi"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Bu modelin düşünme düzeyleri henüz doğrulanmadı. Kayıtlı ayarlar otomatik olarak değiştirilmez."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Ajanlar ve ekipler"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Geçerli listede yok. Kaydedilmiş seçim korunur."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "Ajan sürümü güncellendi ancak görünen ayarlar değişmedi."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (kullanılamıyor veya doğrulanmadı)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Ayrıca belirtilmedi"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "{from} sürümünden {to} sürümüne değişiklikleri gör"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Yalnızca ortak ajan sürümleri karşılaştırılır. Ekibe özel ayarlar korunur ve önceliklidir. Bir sürümü benimsedikten sonra uygulamak için ekibi kaydedin."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Ajan sürümü farkları: {name}"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Ajanı çoğalt"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Temel araçlar"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Ajan listesini kontrol et"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Bu taslağı at"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Mevcut kapsam ayarları"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "Araç başına mevcut kısıtlama da korunur. Sunucu kapsamını değiştirmek bu kısıtlamayı kaldırmaz."
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Kaynak ajanın MCP ayarlarını geri yükle (sunucular ve araç bazında kapsam)"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Kaydedilmiş ajanı uygula"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Taslağa dön"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Kaydetme sonucu bilinmiyor. Taslağınız korunuyor. Başka bir kopya oluşturmadan önce ajan listesini kontrol edin."
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Konuşma izinleri dahilinde sistem tarafından yönetilir"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Takıma özel bir araç kısıtlamasını kaldırmak, kaynak ajanın ayarını geri yükler."
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "{name} ajanını görüntüle"
+  },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: uzak liste okunamadı; bunun yerine yapılandırılmış modeller gösteriliyor."
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "{provider} için model listesi okunamadı. Kaydedilmiş seçimler korunur; modeli elle girebilirsiniz."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (bu listede yok)"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Temel bilgiler"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Görüntüle ve özelleştir"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Daha az göster"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Tüm yönergeleri oku"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Genel bakış"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Bir görevle başla"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Ajanı uygula ve taslak hazırla: {example}"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Bu ajanın çalışma biçimi"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Mevcut mimariyi incele ve bu değişiklik için uygulanabilir bir plan öner."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Bu veri kümesini analiz et ve bulguları destekleyici hesaplamalarla açıkla."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Bu hatanın nedenini bulup düzeltmeme yardımcı ol."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Bu projeyi uygulama, inceleme ve devretme aşamalarından geçirerek teslim etmeme yardımcı ol."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Bu arayüzü incele ve yerleşimi iyileştirmek için somut öneriler sun."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Bu projede bir özellik geliştirmeme yardımcı ol. Gereksinimleri paylaşacağım."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Bu taslağı, olguları ve özgün anlamını koruyarak iyileştir."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Bu iş akışını ilk kez kullananlar için kolaylaştırmama yardımcı ol."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Projedeki mevcut bileşenleri kullanarak bu sayfayı oluşturmama yardımcı ol."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Projenin ilerleyişini incele ve teslimden önce kalan işleri düzenle."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Bu etkileşimin kullanımı zor geliyor. İyileştirmeme yardımcı ol."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Bu istekleri incele ve önce neyi geliştireceğime karar vermeme yardımcı ol."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Bu veri kümesini eksik değerler, yinelenen kayıtlar ve hesaplama sorunları açısından kontrol et."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Bu değişikliğin ana akışlarda ve uç durumlarda gerilemeye yol açıp açmadığını kontrol et."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Fikrimi net bir kapsama, kullanıcı akışına ve kabul ölçütlerine dönüştür."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Bu özelliği test et ve yeniden üretilebilir hataları ve kalan riskleri raporla."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Bu teknik seçenekleri maliyetleri ve uyumluluk riskleriyle birlikte karşılaştır."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Bu malzemeleri hedef kitleme uygun, eksiksiz bir taslağa dönüştür."
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "{tag} etiketini kaldır"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "En fazla {count} etiket"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Etiket seçin veya oluşturun…"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Etiketler"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "“{tag}” oluştur"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} etiket mevcut"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Yazılım geliştirme"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Kod inceleme"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Yazılım testi"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Araştırma"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Veri analizi"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Arayüz tasarımı"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Yazma"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Planlama"
   }
 }

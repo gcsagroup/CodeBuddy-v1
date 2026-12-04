@@ -36,6 +36,7 @@ export function ConfirmationModal({
   cancelLabel,
   isSubmitting = false,
   confirmVariant = 'default',
+  onCloseAutoFocus,
 }: {
   isOpen: boolean;
   title: string;
@@ -47,12 +48,16 @@ export function ConfirmationModal({
   cancelLabel?: string;
   isSubmitting?: boolean; // To handle debounce state
   confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
+  onCloseAutoFocus?: React.ComponentProps<typeof DialogContent>['onCloseAutoFocus'];
 }) {
   const intl = useIntl();
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onCancel()}>
-      <DialogContent className="sm:max-w-[425px] max-h-[85vh] flex flex-col">
+      <DialogContent
+        className="sm:max-w-[425px] max-h-[85vh] flex flex-col"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{message}</DialogDescription>

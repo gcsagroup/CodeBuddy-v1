@@ -1,4 +1,412 @@
 {
+  "agentTeams.actionFailed": {
+    "defaultMessage": "La acción falló. Vuelve a intentarlo."
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "Añadir miembro"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "Añadir {name}"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "Todos los equipos"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "Avatar"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "Archivo de imagen del avatar"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "Volver a los detalles"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "Volver a los equipos"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "Cancelar"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "Cancelar edición"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "Habilidades y herramientas"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "Cambiar avatar"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "Elegir responsable del equipo"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "Elegir un agente para añadir"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "Selecciona un agente existente y ajusta su configuración para este equipo."
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "Instrucciones de colaboración"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "Opcional: describe los traspasos de trabajo y cómo comprobar los resultados."
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "Confirmar eliminación"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "Duplicar equipo"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "Crear equipo"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "Crear equipo"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "Personalizado para este equipo"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "Equipo predeterminado"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "Equipo predeterminado"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "Equipos predeterminados"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "Delegación"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "Eliminar equipo"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "¿Eliminar este equipo? Se conservarán los agentes y las conversaciones existentes."
+  },
+  "agentTeams.description": {
+    "defaultMessage": "Finalidad"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "¿Para qué tareas es adecuado este equipo?"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "Detalles del equipo: {name}"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "Descartar cambios"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "El equipo conservará su última configuración guardada."
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "¿Descartar los cambios sin guardar?"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "Hay un borrador de equipo en esta ventana."
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "Responsabilidad en este equipo"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "¿De qué debe encargarse este miembro y qué debe entregar?"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "Editar equipo"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "Editar"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "Editar al responsable {name}"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "Editar a {name} en este equipo"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "Los cambios afectan solo a este equipo, no a la biblioteca de agentes ni a los miembros en ejecución."
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "Contenido que se está editando"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "Editar equipo"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "Elige agentes para formar tu primer equipo."
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "Crea un equipo o personaliza uno predeterminado."
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "No hay equipos coincidentes. Prueba con un nombre o una finalidad."
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "Usar equipo y añadir al borrador"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "Añade el ejemplo al borrador; no se envía nada automáticamente."
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "Tareas de ejemplo"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "Ejemplos (uno por línea)"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "Ejemplos del equipo"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "Mostrar menos ejemplos"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "Modelo y razonamiento"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "Usar el modelo de la conversación"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "Seguir editando"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "Responsable del equipo"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "Recibe tu solicitud, coordina a los miembros y reúne los resultados."
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "Responsable: {name}"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Solo el responsable"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "Elige un equipo, conoce sus funciones y describe tu tarea."
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "No se pudieron cargar los equipos. Vuelve a intentarlo."
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "Procesando…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "Agente principal"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "Servidores MCP"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "Herramientas MCP"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "{count} miembros · participan según sea necesario"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "Nombre en este equipo"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "Miembros"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "Los miembros participan según sea necesario; las tareas sencillas pueden resolverse directamente."
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "Mis equipos"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "Falta el agente de origen. Vuelve a elegirlo."
+  },
+  "agentTeams.model": {
+    "defaultMessage": "Modelo del agente"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "Modelos configurados y sus fuentes"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "Más acciones para {name}"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "Mostrar {count} ejemplos más"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "Más opciones"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "Más opciones del equipo"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "Hay una versión actualizada del agente."
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "No hay instrucciones de colaboración adicionales."
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "No se ha especificado ninguna responsabilidad adicional."
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "No hay agentes coincidentes."
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "Mi equipo"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "Instrucciones del agente"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "Cómo debe trabajar este agente. Al editar, se sustituyen sus instrucciones en este equipo."
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "Primero carga la conversación de destino. Los roles antiguos requieren conversión."
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "Se quitará de este equipo al guardar. Se conservarán el agente original y el historial."
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "Quitar miembro"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "Reemplazar agente"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "¿Reemplazar por {name} y borrar la configuración de este miembro en el equipo?"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "Completa el nombre y las instrucciones obligatorias antes de guardar."
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "Restaurar toda la configuración del agente"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "Restaurar {field}"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "Continuar editando"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "Reintentar el mismo guardado"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "Reintentar selección"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "Ver configuración de origen"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "Configuración del agente"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "Usa la configuración del agente"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "Versión del agente adoptada: {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "Guardar"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "Guardar como agente"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "Equipo guardado. Puedes seleccionarlo en el chat."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "Copia de {name}"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Equipo guardado, pero aún no seleccionado."
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "Confirma el guardado anterior antes de editar o iniciar otro borrador."
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "Guarda todo el equipo sin iniciar ninguna tarea."
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "Guardar y seleccionar"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "Buscar equipos"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "Buscar agentes"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "Elegir {name}"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "Usar por separado"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "Habilidades"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "Origen y versión"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "Cambiar de agente borra la configuración de este miembro en el equipo. Adoptar una versión más reciente la conserva."
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "El agente de origen no está disponible. Elige un reemplazo antes de usar este equipo."
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "Origen del equipo"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "Agente de origen"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "Versión del agente {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "Etiquetas (una por línea)"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "Etiquetas del equipo"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "Avatar del equipo"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "Información del equipo"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "Nombre del equipo"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "Razonamiento del agente"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "Equipos de agentes"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "Herramientas integradas"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "No se ha confirmado el guardado. Se conserva tu borrador."
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "Cambios sin guardar"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "Subir imagen"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "Seleccionar equipo"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "Seleccionar equipo y preparar ejemplo: {example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "Vuelve al chat. Envía tu tarea cuando estés listo."
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "Seleccionar equipo {name}"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "Ver equipo {name}"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "Compactar ahora"
   },
@@ -5082,7 +5490,7 @@
     "defaultMessage": "Subagentes"
   },
   "modelsAndRuntime.subagentsDescription": {
-    "defaultMessage": "Crea agentes reutilizables con nombre, modelo e instrucciones."
+    "defaultMessage": "Ajusta los subagentes en paralelo y la profundidad de recursión."
   },
   "modelsAndRuntime.vision": {
     "defaultMessage": "Comprensión de imágenes"
@@ -8246,89 +8654,11 @@
   "subagentLimits.title": {
     "defaultMessage": "Límites de ejecución"
   },
-  "subagentTemplates.add": {
-    "defaultMessage": "Añadir subagente"
-  },
-  "subagentTemplates.boundary": {
-    "defaultMessage": "Los cambios se aplican a nuevos subagentes. Los existentes conservan instrucciones, herramientas, modelo e historial. Los chats comparten plantillas, no conversaciones."
-  },
   "subagentTemplates.browser": {
     "defaultMessage": "Búsqueda en la web"
   },
-  "subagentTemplates.browserDescription": {
-    "defaultMessage": "Buscar y leer fuentes web, comprobarlas y resumir los resultados."
-  },
-  "subagentTemplates.confirmRemove": {
-    "defaultMessage": "¿Eliminar esta plantilla? Los subagentes existentes y su historial se conservarán."
-  },
-  "subagentTemplates.customTitle": {
-    "defaultMessage": "Subagentes personalizados"
-  },
-  "subagentTemplates.defaults": {
-    "defaultMessage": "Subagentes predeterminados"
-  },
-  "subagentTemplates.description": {
-    "defaultMessage": "Usa las plantillas predeterminadas o guarda una función personalizada. Los subagentes se crean solo cuando se necesitan."
-  },
-  "subagentTemplates.error": {
-    "defaultMessage": "Could not load or save settings. Your saved configuration was not changed."
-  },
-  "subagentTemplates.explorer": {
-    "defaultMessage": "Explorar proyecto"
-  },
-  "subagentTemplates.explorerDescription": {
-    "defaultMessage": "Leer archivos del proyecto, seguir el código y localizar implementaciones relevantes."
-  },
-  "subagentTemplates.generic": {
-    "defaultMessage": "Other chat-local responsibilities"
-  },
-  "subagentTemplates.inherit": {
-    "defaultMessage": "Inherit the main agent model"
-  },
-  "subagentTemplates.invalid": {
-    "defaultMessage": "Introduce un nombre único y las instrucciones."
-  },
-  "subagentTemplates.loading": {
-    "defaultMessage": "Loading settings…"
-  },
-  "subagentTemplates.model": {
-    "defaultMessage": "Model"
-  },
-  "subagentTemplates.modelError": {
-    "defaultMessage": "Could not load the model list. Enter a model id or retry."
-  },
-  "subagentTemplates.name": {
-    "defaultMessage": "Nombre"
-  },
-  "subagentTemplates.prompt": {
-    "defaultMessage": "Instrucciones"
-  },
-  "subagentTemplates.promptHint": {
-    "defaultMessage": "Describe su función, enfoque y resultado esperado."
-  },
-  "subagentTemplates.provider": {
-    "defaultMessage": "Model connection"
-  },
-  "subagentTemplates.remove": {
-    "defaultMessage": "Eliminar subagente"
-  },
   "subagentTemplates.retry": {
     "defaultMessage": "Retry"
-  },
-  "subagentTemplates.save": {
-    "defaultMessage": "Guardar ajustes de subagentes"
-  },
-  "subagentTemplates.saved": {
-    "defaultMessage": "Saved. Applies to new subagents."
-  },
-  "subagentTemplates.title": {
-    "defaultMessage": "Subagent templates and models"
-  },
-  "subagentTemplates.unavailable": {
-    "defaultMessage": "Saved connection unavailable"
-  },
-  "subagentTemplates.unnamed": {
-    "defaultMessage": "Nuevo subagente"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10226,18 +10556,36 @@
   "modelInventory.selectionSummary": {
     "defaultMessage": "Tu selección no ha cambiado. Revisa los detalles antes de continuar."
   },
-  "projectCreator.existing": {"defaultMessage":"This folder already has a workspace configuration. Open Edit project to change it."},
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
   "projectCreator.folders": {
     "defaultMessage": "Project folders"
   },
-  "projectCreator.hint": {"defaultMessage":"Choose a primary folder and related folders. New chats start in the primary folder."},
-  "projectCreator.makePrimary": {"defaultMessage":"Make primary"},
-  "projectCreator.note": {"defaultMessage":"Optional note, for example: upstream source or documentation"},
-  "projectCreator.protected": {"defaultMessage":"Reference-only folders are protected from edits. Full access is unavailable while they are attached."},
-  "projectCreator.title": {"defaultMessage":"Create workspace"},
-  "projectEditor.note": {"defaultMessage":"Folder note (optional)"},
-  "projectEditor.protected": {"defaultMessage":"Reference-only folders disable full access for new chats."},
-  "sessionPermissions.referenceProtected": {"defaultMessage":"This workspace includes reference-only folders. Full access is unavailable to protect them from edits."},
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
+  },
   "followUp.admitted": {
     "defaultMessage": "Received; waiting for the current task to process"
   },
@@ -10300,5 +10648,929 @@
   },
   "messageQueue.resume": {
     "defaultMessage": "Reanudar cola"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "Ver al miembro {name}"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Solo se aplica a este equipo"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Se muestra la configuración guardada. Se conserva tu borrador sin guardar."
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} seleccionados"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "No se usa"
+  },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Usar la configuración de la conversación"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Usar el nivel de razonamiento de la conversación"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Estas opciones no otorgan permisos adicionales a los de la conversación principal."
+  },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Editar miembro"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Ver detalles"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Elegir un avatar"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "Elige entre 120 avatares o conserva uno actual o guardado."
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Buscar avatares"
+  },
+  "agentAvatar.all": {
+    "defaultMessage": "Todos"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Categorías de avatares"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Biblioteca de avatares"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Avatares actuales y guardados"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Avatar guardado {number}"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Imagen personalizada {number}"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "Logotipo de CodeBuddy"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} avatares coincidentes"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "No hay avatares coincidentes. Prueba otra búsqueda o categoría."
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "Cancelar"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Usar este avatar"
+  },
+  "agentAvatar.attribution": {
+    "defaultMessage": "Microsoft Fluent Emoji · Licencia MIT"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Preparando avatar…"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "No se pudo cargar este avatar. Vuelve a seleccionarlo para reintentar o elige otro."
+  },
+  "agentAvatar.category.people": {
+    "defaultMessage": "Personas y roles"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Compañeros animales"
+  },
+  "agentAvatar.category.technology": {
+    "defaultMessage": "Tecnología"
+  },
+  "agentAvatar.category.work": {
+    "defaultMessage": "Trabajo creativo"
+  },
+  "agentAvatar.category.nature": {
+    "defaultMessage": "Naturaleza"
+  },
+  "agentAvatar.category.expressions": {
+    "defaultMessage": "Expresiones"
+  },
+  "agentAvatar.name.avatar001": {
+    "defaultMessage": "Technologist"
+  },
+  "agentAvatar.name.avatar002": {
+    "defaultMessage": "Scientist"
+  },
+  "agentAvatar.name.avatar003": {
+    "defaultMessage": "Artist"
+  },
+  "agentAvatar.name.avatar004": {
+    "defaultMessage": "Teacher"
+  },
+  "agentAvatar.name.avatar005": {
+    "defaultMessage": "Astronaut"
+  },
+  "agentAvatar.name.avatar006": {
+    "defaultMessage": "Health worker"
+  },
+  "agentAvatar.name.avatar007": {
+    "defaultMessage": "Office worker"
+  },
+  "agentAvatar.name.avatar008": {
+    "defaultMessage": "Mechanic"
+  },
+  "agentAvatar.name.avatar009": {
+    "defaultMessage": "Construction worker"
+  },
+  "agentAvatar.name.avatar010": {
+    "defaultMessage": "Judge"
+  },
+  "agentAvatar.name.avatar011": {
+    "defaultMessage": "Student"
+  },
+  "agentAvatar.name.avatar012": {
+    "defaultMessage": "Farmer"
+  },
+  "agentAvatar.name.avatar013": {
+    "defaultMessage": "Cook"
+  },
+  "agentAvatar.name.avatar014": {
+    "defaultMessage": "Singer"
+  },
+  "agentAvatar.name.avatar015": {
+    "defaultMessage": "Factory worker"
+  },
+  "agentAvatar.name.avatar016": {
+    "defaultMessage": "Firefighter"
+  },
+  "agentAvatar.name.avatar017": {
+    "defaultMessage": "Pilot"
+  },
+  "agentAvatar.name.avatar018": {
+    "defaultMessage": "Detective"
+  },
+  "agentAvatar.name.avatar019": {
+    "defaultMessage": "Guard"
+  },
+  "agentAvatar.name.avatar020": {
+    "defaultMessage": "Person superhero"
+  },
+  "agentAvatar.name.avatar021": {
+    "defaultMessage": "Cat face"
+  },
+  "agentAvatar.name.avatar022": {
+    "defaultMessage": "Dog face"
+  },
+  "agentAvatar.name.avatar023": {
+    "defaultMessage": "Fox"
+  },
+  "agentAvatar.name.avatar024": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar025": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar026": {
+    "defaultMessage": "Tiger face"
+  },
+  "agentAvatar.name.avatar027": {
+    "defaultMessage": "Lion"
+  },
+  "agentAvatar.name.avatar028": {
+    "defaultMessage": "Rabbit face"
+  },
+  "agentAvatar.name.avatar029": {
+    "defaultMessage": "Bear"
+  },
+  "agentAvatar.name.avatar030": {
+    "defaultMessage": "Frog"
+  },
+  "agentAvatar.name.avatar031": {
+    "defaultMessage": "Penguin"
+  },
+  "agentAvatar.name.avatar032": {
+    "defaultMessage": "Owl"
+  },
+  "agentAvatar.name.avatar033": {
+    "defaultMessage": "Honeybee"
+  },
+  "agentAvatar.name.avatar034": {
+    "defaultMessage": "Butterfly"
+  },
+  "agentAvatar.name.avatar035": {
+    "defaultMessage": "Dolphin"
+  },
+  "agentAvatar.name.avatar036": {
+    "defaultMessage": "Whale"
+  },
+  "agentAvatar.name.avatar037": {
+    "defaultMessage": "Octopus"
+  },
+  "agentAvatar.name.avatar038": {
+    "defaultMessage": "Dragon face"
+  },
+  "agentAvatar.name.avatar039": {
+    "defaultMessage": "Unicorn"
+  },
+  "agentAvatar.name.avatar040": {
+    "defaultMessage": "Otter"
+  },
+  "agentAvatar.name.avatar041": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.name.avatar042": {
+    "defaultMessage": "Laptop"
+  },
+  "agentAvatar.name.avatar043": {
+    "defaultMessage": "Desktop computer"
+  },
+  "agentAvatar.name.avatar044": {
+    "defaultMessage": "Light bulb"
+  },
+  "agentAvatar.name.avatar045": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar046": {
+    "defaultMessage": "Gear"
+  },
+  "agentAvatar.name.avatar047": {
+    "defaultMessage": "Wrench"
+  },
+  "agentAvatar.name.avatar048": {
+    "defaultMessage": "Hammer and wrench"
+  },
+  "agentAvatar.name.avatar049": {
+    "defaultMessage": "Magnifying glass tilted left"
+  },
+  "agentAvatar.name.avatar050": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar051": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar052": {
+    "defaultMessage": "Satellite"
+  },
+  "agentAvatar.name.avatar053": {
+    "defaultMessage": "Rocket"
+  },
+  "agentAvatar.name.avatar054": {
+    "defaultMessage": "Joystick"
+  },
+  "agentAvatar.name.avatar055": {
+    "defaultMessage": "Video game"
+  },
+  "agentAvatar.name.avatar056": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar057": {
+    "defaultMessage": "Clapper board"
+  },
+  "agentAvatar.name.avatar058": {
+    "defaultMessage": "Artist palette"
+  },
+  "agentAvatar.name.avatar059": {
+    "defaultMessage": "Microphone"
+  },
+  "agentAvatar.name.avatar060": {
+    "defaultMessage": "Headphone"
+  },
+  "agentAvatar.name.avatar061": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar062": {
+    "defaultMessage": "Books"
+  },
+  "agentAvatar.name.avatar063": {
+    "defaultMessage": "Memo"
+  },
+  "agentAvatar.name.avatar064": {
+    "defaultMessage": "Clipboard"
+  },
+  "agentAvatar.name.avatar065": {
+    "defaultMessage": "Chart increasing"
+  },
+  "agentAvatar.name.avatar066": {
+    "defaultMessage": "Bar chart"
+  },
+  "agentAvatar.name.avatar067": {
+    "defaultMessage": "Bullseye"
+  },
+  "agentAvatar.name.avatar068": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar069": {
+    "defaultMessage": "World map"
+  },
+  "agentAvatar.name.avatar070": {
+    "defaultMessage": "Globe with meridians"
+  },
+  "agentAvatar.name.avatar071": {
+    "defaultMessage": "Speech balloon"
+  },
+  "agentAvatar.name.avatar072": {
+    "defaultMessage": "Thought balloon"
+  },
+  "agentAvatar.name.avatar073": {
+    "defaultMessage": "File folder"
+  },
+  "agentAvatar.name.avatar074": {
+    "defaultMessage": "Bookmark"
+  },
+  "agentAvatar.name.avatar075": {
+    "defaultMessage": "Scroll"
+  },
+  "agentAvatar.name.avatar076": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar077": {
+    "defaultMessage": "Calendar"
+  },
+  "agentAvatar.name.avatar078": {
+    "defaultMessage": "Stopwatch"
+  },
+  "agentAvatar.name.avatar079": {
+    "defaultMessage": "Locked with key"
+  },
+  "agentAvatar.name.avatar080": {
+    "defaultMessage": "Key"
+  },
+  "agentAvatar.name.avatar081": {
+    "defaultMessage": "Seedling"
+  },
+  "agentAvatar.name.avatar082": {
+    "defaultMessage": "Potted plant"
+  },
+  "agentAvatar.name.avatar083": {
+    "defaultMessage": "Four leaf clover"
+  },
+  "agentAvatar.name.avatar084": {
+    "defaultMessage": "Maple leaf"
+  },
+  "agentAvatar.name.avatar085": {
+    "defaultMessage": "Sunflower"
+  },
+  "agentAvatar.name.avatar086": {
+    "defaultMessage": "Cherry blossom"
+  },
+  "agentAvatar.name.avatar087": {
+    "defaultMessage": "Hibiscus"
+  },
+  "agentAvatar.name.avatar088": {
+    "defaultMessage": "Blossom"
+  },
+  "agentAvatar.name.avatar089": {
+    "defaultMessage": "Tulip"
+  },
+  "agentAvatar.name.avatar090": {
+    "defaultMessage": "Evergreen tree"
+  },
+  "agentAvatar.name.avatar091": {
+    "defaultMessage": "Palm tree"
+  },
+  "agentAvatar.name.avatar092": {
+    "defaultMessage": "Mushroom"
+  },
+  "agentAvatar.name.avatar093": {
+    "defaultMessage": "Sun"
+  },
+  "agentAvatar.name.avatar094": {
+    "defaultMessage": "Star"
+  },
+  "agentAvatar.name.avatar095": {
+    "defaultMessage": "Glowing star"
+  },
+  "agentAvatar.name.avatar096": {
+    "defaultMessage": "Rainbow"
+  },
+  "agentAvatar.name.avatar097": {
+    "defaultMessage": "Fire"
+  },
+  "agentAvatar.name.avatar098": {
+    "defaultMessage": "Snowflake"
+  },
+  "agentAvatar.name.avatar099": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar100": {
+    "defaultMessage": "Crescent moon"
+  },
+  "agentAvatar.name.avatar101": {
+    "defaultMessage": "Grinning face"
+  },
+  "agentAvatar.name.avatar102": {
+    "defaultMessage": "Grinning face with smiling eyes"
+  },
+  "agentAvatar.name.avatar103": {
+    "defaultMessage": "Beaming face with smiling eyes"
+  },
+  "agentAvatar.name.avatar104": {
+    "defaultMessage": "Face with tears of joy"
+  },
+  "agentAvatar.name.avatar105": {
+    "defaultMessage": "Slightly smiling face"
+  },
+  "agentAvatar.name.avatar106": {
+    "defaultMessage": "Winking face"
+  },
+  "agentAvatar.name.avatar107": {
+    "defaultMessage": "Smiling face with smiling eyes"
+  },
+  "agentAvatar.name.avatar108": {
+    "defaultMessage": "Smiling face with sunglasses"
+  },
+  "agentAvatar.name.avatar109": {
+    "defaultMessage": "Nerd face"
+  },
+  "agentAvatar.name.avatar110": {
+    "defaultMessage": "Face with monocle"
+  },
+  "agentAvatar.name.avatar111": {
+    "defaultMessage": "Thinking face"
+  },
+  "agentAvatar.name.avatar112": {
+    "defaultMessage": "Saluting face"
+  },
+  "agentAvatar.name.avatar113": {
+    "defaultMessage": "Star-struck"
+  },
+  "agentAvatar.name.avatar114": {
+    "defaultMessage": "Face with raised eyebrow"
+  },
+  "agentAvatar.name.avatar115": {
+    "defaultMessage": "Face with hand over mouth"
+  },
+  "agentAvatar.name.avatar116": {
+    "defaultMessage": "Hugging face"
+  },
+  "agentAvatar.name.avatar117": {
+    "defaultMessage": "Smiling face with halo"
+  },
+  "agentAvatar.name.avatar118": {
+    "defaultMessage": "Cowboy hat face"
+  },
+  "agentAvatar.name.avatar119": {
+    "defaultMessage": "Party popper"
+  },
+  "agentAvatar.name.avatar120": {
+    "defaultMessage": "Wrapped gift"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Plantilla predeterminada"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Mi agente"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Habilidades: {skills}; herramientas: {tools}; MCP: {mcp}"
+  },
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} está trabajando"
+  },
+  "workspaceSubagents.workingMany": {
+    "defaultMessage": "{name} y otros están trabajando"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "La acción falló. Vuelve a intentarlo."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "Adoptar la versión {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Versión adoptada {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Agentes"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Permitir delegar tareas"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Logo de la aplicación"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Aplicar a esta conversación"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Usar ahora"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Automático (sin especificar por separado)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "Sube una imagen PNG, JPEG o WebP de hasta 5 MB. Se recortará al centro para formar un cuadrado."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Avatar {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Volver a la conversación"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Volver a una conversación nueva"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Cancelar eliminación"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Se mantienen las capacidades de la conversación actual. Puedes añadir habilidades de apoyo; el agente también funciona sin ellas. Los permisos no cambian."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Habilidades y servicios externos"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Categorías de configuración"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Limpiar"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Mostrar menos avatares"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Confirmar eliminación"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "Copia de {name}"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Esta es una copia independiente de la configuración del equipo. Guardarla no modifica el agente ni el equipo originales."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Nuevo agente"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Crear agente"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Agente personalizado"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Imagen personalizada"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Personalizar"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "Personalizar {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Usar la política predeterminada"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Permitido, dentro de los límites de la conversación"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Siguen vigentes los permisos de la conversación principal y los límites de concurrencia y anidamiento."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "¿Eliminar este agente? Se conservarán las conversaciones existentes y las versiones de agente seleccionadas."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "Eliminar {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Usa un agente por separado o combina varios en un equipo. Los miembros participan según la tarea."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Editar agente"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Sin coincidencias. Se conservan tus selecciones."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Crea un compañero para escribir, investigar, diseñar o desarrollar."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Lista vacía"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "No hay elementos en esta lista. Consulte los elementos configurados en la caja de herramientas."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "No hay agentes que coincidan. Prueba otra búsqueda."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "Crea tu primer agente"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Configurar modelo y razonamiento por separado"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Configuración independiente desactivada"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Configuración independiente activada"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Déjalo vacío para usar la configuración de quien llama. Un modelo fijo requiere seleccionar conexión y modelo. Esta configuración no otorga permisos adicionales; las capacidades del modelo se comprueban al usarlo."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Usar la configuración de quien llama"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Usar la configuración de la conversación actual"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Usar la configuración de la conversación principal"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Se conservan las restricciones existentes. Cambiar el ámbito no modifica los permisos de la conversación."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Este es un rol de espacio de trabajo antiguo. Vuelve a la conversación y conviértelo en el menú de agentes antes de aplicarlo. Se conservarán las restricciones de capacidades existentes."
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "No se pudieron cargar los agentes. Vuelve a intentarlo."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "Restringir más las herramientas de los servidores MCP"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Nombres exactos de herramientas existentes, uno por línea. Una lista vacía bloquea las llamadas a herramientas MCP. Guardar no comprueba si las herramientas remotas existen ni inicia sus servicios."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Permitir solo las herramientas enumeradas"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "Lista de herramientas MCP"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Modelo y razonamiento"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Más avatares ({count})"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Mis agentes"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Nombre"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Por ejemplo: Compañero de escritura"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Nueva versión {version}"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "La conversación de destino aún no se ha cargado. Recarga y vuelve a intentarlo."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Desactivado"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Instrucciones del agente"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Describe el rol, el estilo de comunicación, la especialidad y las reglas del agente."
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Recargar"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Restricciones de capacidades existentes conservadas"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Guardar y aplicar"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Guardar no cambia las conversaciones existentes. «Guardar y aplicar» vuelve a la conversación de origen."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Guardar"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Agente guardado. Puedes seleccionarlo en una conversación."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Agente guardado, pero no aplicado."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Capacidades disponibles: {inherit}. El sistema administra las herramientas básicas. Las habilidades y los servicios se pueden seleccionar por separado; estas selecciones no inician servicios ni cambian las aprobaciones."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "Alcance de {kind}"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Buscar agentes"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "Buscar {title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Buscar nombres, usos o etiquetas"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Seleccionar todo"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Solo lo seleccionado"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Solo el alcance seleccionado"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Habilidades de apoyo"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Plantillas predeterminadas"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Usa una plantilla directamente o personalízala y guárdala. Las habilidades se cargan cuando se necesitan. Si no se fija un modelo, se usa el de la conversación actual; sus límites de permisos siguen vigentes."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "No se pudieron consultar los niveles de razonamiento de este modelo. Se conserva la configuración guardada; por ahora puedes usar la de quien llama."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Nivel de razonamiento"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Aún no se han confirmado los niveles de razonamiento de este modelo. La configuración guardada no se sustituirá automáticamente."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Agentes y equipos"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "No aparece en la lista actual. Se conserva la selección guardada."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "La versión del agente cambió, pero la configuración visible sigue igual."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (no disponible o sin confirmar)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Sin especificar por separado"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "Ver cambios de la versión {from} a la {to}"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Solo se comparan versiones compartidas del agente. Los ajustes del equipo se conservan y tienen prioridad. Tras adoptar una versión, guarda el equipo para aplicarla."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Diferencias de versión del agente: {name}"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Duplicar agente"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Herramientas básicas"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Revisar la lista de agentes"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Descartar este borrador"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Configuración de ámbito existente"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "También se conserva la restricción existente por herramienta. Cambiar el ámbito de los servidores no la elimina."
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Restaurar la configuración MCP de origen (servidores y ámbito por herramienta)"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Aplicar el agente guardado"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Volver al borrador"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Se desconoce el resultado del guardado. Se conserva su borrador. Revise la lista de agentes antes de crear otra copia."
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Administradas por el sistema, dentro de los permisos de la conversación"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Eliminar una restricción de herramientas específica del equipo restaura la configuración del agente de origen."
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "Ver agente {name}"
+  },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: no se pudo leer la lista remota; se muestran los modelos configurados en su lugar."
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "No se pudo leer la lista de modelos de {provider}. Se conservan las selecciones guardadas; puede introducir un modelo manualmente."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (no aparece en esta lista)"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Información básica"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Ver y personalizar"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Mostrar menos"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Leer las instrucciones completas"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Resumen"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Empieza con una tarea"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Aplicar el agente y preparar un borrador: {example}"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Cómo trabaja este agente"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Revisa la arquitectura actual y propón un plan práctico para este cambio."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Analiza este conjunto de datos y explica los hallazgos con cálculos que los respalden."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Ayúdame a encontrar la causa de este error y corregirlo."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Ayúdame a completar la entrega de este proyecto, desde la implementación hasta la revisión y el traspaso."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Revisa esta interfaz y sugiere mejoras concretas en la distribución."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Ayúdame a implementar una función en este proyecto. Te proporcionaré los requisitos."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Mejora este borrador sin alterar los hechos ni su sentido original."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Ayúdame a simplificar este flujo para quienes lo usan por primera vez."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Ayúdame a crear esta página con los componentes existentes del proyecto."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Revisa el progreso del proyecto y organiza lo que falta para la entrega."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Esta interacción resulta poco cómoda. Ayúdame a mejorarla."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Revisa estas solicitudes y ayúdame a decidir qué desarrollar primero."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Revisa este conjunto de datos para detectar valores ausentes, duplicados y problemas de cálculo."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Revisa este cambio para detectar regresiones en los flujos principales y los casos límite."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Convierte mi idea en un alcance claro, un flujo de usuario y criterios de aceptación."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Prueba esta función e informa de los defectos reproducibles y los riesgos pendientes."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Compara estas opciones técnicas, incluidos sus costes y riesgos de compatibilidad."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Convierte estos materiales en un borrador completo para mi público objetivo."
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "Quitar la etiqueta {tag}"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "Hasta {count} etiquetas"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Selecciona o crea etiquetas…"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Etiquetas"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "Crear «{tag}»"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} etiquetas disponibles"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Desarrollo de software"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Revisión de código"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Pruebas de software"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Investigación"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Análisis de datos"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Diseño de interfaces"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Redacción"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Planificación"
   }
 }

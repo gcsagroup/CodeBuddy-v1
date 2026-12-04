@@ -1,7 +1,13 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { IntlProvider } from 'react-intl';
+import zh from '../../i18n/messages/zh-CN.json';
+import { fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AgentDrafts } from './AgentDrafts';
 import type { AgentConfigurationDraft, AgentProfile } from './agentApi';
+
+const messages = Object.fromEntries(Object.entries(zh).map(([id, message]) => [id, message.defaultMessage]));
+const render = (ui: ReactElement) => baseRender(ui, { wrapper: ({ children }) => <IntlProvider locale="zh-CN" messages={messages}>{children}</IntlProvider> });
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../acp/acpConnection', () => ({ getAcpControlClient: async () => ({ extMethod: request }) }));

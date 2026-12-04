@@ -1,4 +1,412 @@
 {
+  "agentTeams.actionFailed": {
+    "defaultMessage": "कार्रवाई विफल रही। कृपया फिर से प्रयास करें।"
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "सदस्य जोड़ें"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "{name} जोड़ें"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "सभी टीमें"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "अवतार"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "अवतार की चित्र फ़ाइल"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "विवरण पर लौटें"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "टीम सूची पर लौटें"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "संपादन रद्द करें"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "कौशल और टूल"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "अवतार बदलें"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "टीम प्रमुख चुनें"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "जोड़ने के लिए एजेंट चुनें"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "मौजूदा एजेंट चुनें, फिर इस टीम के लिए उसकी सेटिंग बदलें।"
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "सहयोग के निर्देश"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "वैकल्पिक: काम सौंपने और परिणाम जाँचने का तरीका बताएँ।"
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "हटाने की पुष्टि करें"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "टीम की प्रतिलिपि बनाएँ"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "टीम बनाएँ"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "टीम बनाएँ"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "इस टीम के लिए अनुकूलित"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "डिफ़ॉल्ट टीम"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "डिफ़ॉल्ट टीम"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "डिफ़ॉल्ट टीमें"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "कार्य सौंपना"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "टीम हटाएँ"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "यह टीम हटाएँ? एजेंट और मौजूदा बातचीत बनी रहेंगी।"
+  },
+  "agentTeams.description": {
+    "defaultMessage": "उद्देश्य"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "यह टीम किन कार्यों के लिए उपयुक्त है?"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "टीम का विवरण: {name}"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "बदलाव छोड़ें"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "टीम की पिछली सहेजी गई सेटिंग बनी रहेंगी।"
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "बिना सहेजे बदलाव छोड़ दें?"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "इस विंडो में टीम का एक मसौदा है।"
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "इस टीम में ज़िम्मेदारी"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "इस सदस्य को क्या सँभालना है और क्या सौंपना है?"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "टीम संपादित करें"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "संपादित करें"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "प्रमुख {name} को संपादित करें"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "इस टीम में {name} को संपादित करें"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "बदलाव केवल इस टीम पर लागू होंगे, एजेंट लाइब्रेरी या चल रहे सदस्यों पर नहीं।"
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "संपादित की जा रही सामग्री"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "टीम संपादित करें"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "अपनी पहली टीम बनाने के लिए एजेंट चुनें।"
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "टीम बनाएँ या किसी डिफ़ॉल्ट टीम को अनुकूलित करें।"
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "कोई मिलती-जुलती टीम नहीं मिली। नाम या उद्देश्य से खोजें।"
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "टीम का उपयोग करें और मसौदे में जोड़ें"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "उदाहरण को मसौदे में जोड़ता है; कुछ भी अपने-आप नहीं भेजा जाता।"
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "उदाहरण कार्य"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "उदाहरण (हर पंक्ति में एक)"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "टीम के उदाहरण"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "कम उदाहरण दिखाएँ"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "मॉडल और चिंतन"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "बातचीत का मॉडल इस्तेमाल करें"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "संपादन जारी रखें"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "टीम प्रमुख"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "आपका अनुरोध लेता है, सदस्यों का समन्वय करता है और परिणाम एकत्र करता है।"
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "प्रमुख: {name}"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "केवल टीम प्रमुख"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "टीम चुनें, उसका कार्य-विभाजन समझें और फिर अपना कार्य बताएँ।"
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "टीमें लोड नहीं हो सकीं। कृपया फिर से प्रयास करें।"
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "प्रक्रिया जारी है…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "मुख्य एजेंट"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "MCP सर्वर"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "MCP टूल"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "{count} सदस्य · ज़रूरत के अनुसार शामिल होंगे"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "इस टीम में नाम"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "सदस्य"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "सदस्य ज़रूरत के अनुसार शामिल होते हैं; सरल कार्य सीधे पूरे किए जा सकते हैं।"
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "मेरी टीमें"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "मूल एजेंट नहीं मिला। कृपया फिर से चुनें।"
+  },
+  "agentTeams.model": {
+    "defaultMessage": "एजेंट का मॉडल"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "कॉन्फ़िगर किए गए मॉडल और उनके स्रोत"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "{name} के लिए अन्य कार्रवाइयाँ"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "{count} और उदाहरण दिखाएँ"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "अन्य सेटिंग"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "टीम की अन्य सेटिंग"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "एजेंट का नया संस्करण उपलब्ध है।"
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "कोई अतिरिक्त सहयोग निर्देश नहीं हैं।"
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "कोई अतिरिक्त ज़िम्मेदारी तय नहीं है।"
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "कोई मिलते-जुलते एजेंट नहीं मिले।"
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "मेरी टीम"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "एजेंट के निर्देश"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "बताएँ कि यह एजेंट कैसे काम करे। संपादन से इस टीम में उसके निर्देश बदल जाएँगे।"
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "पहले लक्षित बातचीत लोड करें। पुराने रोल का रूपांतरण ज़रूरी है।"
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "सहेजने पर इस टीम से हट जाएगा। मूल एजेंट और इतिहास बने रहेंगे।"
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "सदस्य हटाएँ"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "एजेंट बदलें"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "{name} से बदलें और इस सदस्य की टीम सेटिंग हटाएँ?"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "सहेजने से पहले आवश्यक नाम और निर्देश भरें।"
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "एजेंट की सभी सेटिंग बहाल करें"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "{field} बहाल करें"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "संपादन फिर शुरू करें"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "फिर से प्रयास करें"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "उसी सहेजने के अनुरोध का फिर से प्रयास करें"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "फिर से चुनने का प्रयास करें"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "स्रोत की सेटिंग देखें"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "एजेंट की सेटिंग"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "एजेंट की सेटिंग का उपयोग हो रहा है"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "अपनाया गया एजेंट संस्करण {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "सहेजें"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "एजेंट के रूप में सहेजें"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "टीम सहेजी गई। आप इसे बातचीत में चुन सकते हैं।"
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} की प्रतिलिपि"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "टीम सहेजी गई, लेकिन अभी चुनी नहीं गई है।"
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "संपादन करने या दूसरा मसौदा शुरू करने से पहले पिछली बार सहेजने की पुष्टि करें।"
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "बिना कोई कार्य शुरू किए पूरी टीम सहेजता है।"
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "सहेजें और चुनें"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "टीमें खोजें"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "एजेंट खोजें"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "{name} चुनें"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "अलग से उपयोग करें"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "कौशल"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "स्रोत और संस्करण"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "एजेंट बदलने पर इस सदस्य की टीम सेटिंग हट जाएँगी। उसी एजेंट का नया संस्करण अपनाने पर वे बनी रहेंगी।"
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "मूल एजेंट उपलब्ध नहीं है। इस टीम का उपयोग करने से पहले उसका विकल्प चुनें।"
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "टीम का स्रोत"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "मूल एजेंट"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "एजेंट संस्करण {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "टैग (हर पंक्ति में एक)"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "टीम के टैग"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "टीम का अवतार"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "टीम की जानकारी"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "टीम का नाम"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "एजेंट का चिंतन"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "एजेंट टीमें"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "अंतर्निहित टूल"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "सहेजने के परिणाम की पुष्टि नहीं हुई है। आपका मसौदा सुरक्षित है।"
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "बिना सहेजे बदलाव"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "चित्र अपलोड करें"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "टीम चुनें"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "टीम चुनें और उदाहरण का मसौदा बनाएँ: {example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "बातचीत पर लौटता है। तैयार होने पर अपना कार्य भेजें।"
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "टीम {name} चुनें"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "टीम {name} देखें"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "अब संक्षिप्त करें"
   },
@@ -5082,7 +5490,7 @@
     "defaultMessage": "उप-एजेंट"
   },
   "modelsAndRuntime.subagentsDescription": {
-    "defaultMessage": "नाम, मॉडल और निर्देश के साथ पुनः उपयोग योग्य एजेंट बनाएं।"
+    "defaultMessage": "समानांतर उप-एजेंटों की संख्या और पुनरावर्तन की गहराई तय करें।"
   },
   "modelsAndRuntime.vision": {
     "defaultMessage": "छवि की समझ"
@@ -8246,89 +8654,11 @@
   "subagentLimits.title": {
     "defaultMessage": "रनटाइम सीमाएँ"
   },
-  "subagentTemplates.add": {
-    "defaultMessage": "उप-एजेंट जोड़ें"
-  },
-  "subagentTemplates.boundary": {
-    "defaultMessage": "बदलाव नए उप-एजेंट पर लागू होंगे। मौजूदा एजेंट के निर्देश, टूल, मॉडल और इतिहास सुरक्षित रहेंगे। चैट में टेम्पलेट साझा होते हैं, बातचीत का इतिहास नहीं।"
-  },
   "subagentTemplates.browser": {
     "defaultMessage": "वेब स्रोतों की खोज"
   },
-  "subagentTemplates.browserDescription": {
-    "defaultMessage": "वेब स्रोत खोजें और पढ़ें, फिर निष्कर्षों की जाँच करके सारांश बनाएँ।"
-  },
-  "subagentTemplates.confirmRemove": {
-    "defaultMessage": "यह टेम्पलेट हटाएं? मौजूदा उप-एजेंट और उनका इतिहास बना रहेगा।"
-  },
-  "subagentTemplates.customTitle": {
-    "defaultMessage": "कस्टम उप-एजेंट"
-  },
-  "subagentTemplates.defaults": {
-    "defaultMessage": "डिफ़ॉल्ट उप-एजेंट"
-  },
-  "subagentTemplates.description": {
-    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट इस्तेमाल करें या अपनी भूमिका सहेजें। उप-एजेंट केवल ज़रूरत पड़ने पर बनाए जाते हैं।"
-  },
-  "subagentTemplates.error": {
-    "defaultMessage": "Could not load or save settings. Your saved configuration was not changed."
-  },
-  "subagentTemplates.explorer": {
-    "defaultMessage": "प्रोजेक्ट की पड़ताल"
-  },
-  "subagentTemplates.explorerDescription": {
-    "defaultMessage": "प्रोजेक्ट की फ़ाइलें पढ़ें, कोड के प्रवाह को समझें और संबंधित कार्यान्वयन खोजें।"
-  },
-  "subagentTemplates.generic": {
-    "defaultMessage": "Other chat-local responsibilities"
-  },
-  "subagentTemplates.inherit": {
-    "defaultMessage": "Inherit the main agent model"
-  },
-  "subagentTemplates.invalid": {
-    "defaultMessage": "एक अद्वितीय नाम और निर्देश दर्ज करें।"
-  },
-  "subagentTemplates.loading": {
-    "defaultMessage": "Loading settings…"
-  },
-  "subagentTemplates.model": {
-    "defaultMessage": "Model"
-  },
-  "subagentTemplates.modelError": {
-    "defaultMessage": "Could not load the model list. Enter a model id or retry."
-  },
-  "subagentTemplates.name": {
-    "defaultMessage": "नाम"
-  },
-  "subagentTemplates.prompt": {
-    "defaultMessage": "निर्देश"
-  },
-  "subagentTemplates.promptHint": {
-    "defaultMessage": "इसकी भूमिका, काम करने का तरीका और अपेक्षित परिणाम बताएं।"
-  },
-  "subagentTemplates.provider": {
-    "defaultMessage": "Model connection"
-  },
-  "subagentTemplates.remove": {
-    "defaultMessage": "सब-एजेंट हटाएँ"
-  },
   "subagentTemplates.retry": {
     "defaultMessage": "Retry"
-  },
-  "subagentTemplates.save": {
-    "defaultMessage": "उप-एजेंट सेटिंग सहेजें"
-  },
-  "subagentTemplates.saved": {
-    "defaultMessage": "Saved. Applies to new subagents."
-  },
-  "subagentTemplates.title": {
-    "defaultMessage": "Subagent templates and models"
-  },
-  "subagentTemplates.unavailable": {
-    "defaultMessage": "Saved connection unavailable"
-  },
-  "subagentTemplates.unnamed": {
-    "defaultMessage": "नया उप-एजेंट"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10226,18 +10556,36 @@
   "modelInventory.selectionSummary": {
     "defaultMessage": "आपका मॉडल चयन नहीं बदला है। आगे बढ़ने से पहले विवरण देखें।"
   },
-  "projectCreator.existing": {"defaultMessage":"This folder already has a workspace configuration. Open Edit project to change it."},
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
   "projectCreator.folders": {
     "defaultMessage": "Project folders"
   },
-  "projectCreator.hint": {"defaultMessage":"Choose a primary folder and related folders. New chats start in the primary folder."},
-  "projectCreator.makePrimary": {"defaultMessage":"Make primary"},
-  "projectCreator.note": {"defaultMessage":"Optional note, for example: upstream source or documentation"},
-  "projectCreator.protected": {"defaultMessage":"Reference-only folders are protected from edits. Full access is unavailable while they are attached."},
-  "projectCreator.title": {"defaultMessage":"Create workspace"},
-  "projectEditor.note": {"defaultMessage":"Folder note (optional)"},
-  "projectEditor.protected": {"defaultMessage":"Reference-only folders disable full access for new chats."},
-  "sessionPermissions.referenceProtected": {"defaultMessage":"This workspace includes reference-only folders. Full access is unavailable to protect them from edits."},
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
+  },
   "followUp.admitted": {
     "defaultMessage": "Received; waiting for the current task to process"
   },
@@ -10300,5 +10648,929 @@
   },
   "messageQueue.resume": {
     "defaultMessage": "कतार फिर से शुरू करें"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "सदस्य {name} देखें"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "केवल इस टीम पर लागू"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "सहेजी गई सेटिंग दिखाई जा रही हैं। आपका बिना सहेजा मसौदा बरकरार है।"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} चुने गए"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "उपयोग नहीं"
+  },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "बातचीत का तर्क स्तर इस्तेमाल करें"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "ये विकल्प मुख्य बातचीत में मिली अनुमतियों से अधिक अधिकार नहीं देते।"
+  },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "सदस्य संपादित करें"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "विवरण देखें"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "अवतार चुनें"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "120 अवतारों में से चुनें, या मौजूदा या सहेजा गया अवतार रखें।"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "अवतार खोजें"
+  },
+  "agentAvatar.all": {
+    "defaultMessage": "सभी"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "अवतार की श्रेणियाँ"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "अवतार संग्रह"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "मौजूदा और सहेजे गए अवतार"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "सहेजा गया अवतार {number}"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "कस्टम चित्र {number}"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy का लोगो"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} मेल खाते अवतार"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "कोई मेल खाता अवतार नहीं मिला। कोई दूसरा शब्द या श्रेणी आज़माएँ।"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "यह अवतार इस्तेमाल करें"
+  },
+  "agentAvatar.attribution": {
+    "defaultMessage": "Microsoft Fluent Emoji · MIT लाइसेंस"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "अवतार तैयार हो रहा है…"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "यह अवतार लोड नहीं हो सका। दोबारा कोशिश करने के लिए इसे फिर चुनें, या कोई दूसरा अवतार चुनें।"
+  },
+  "agentAvatar.category.people": {
+    "defaultMessage": "लोग और भूमिकाएँ"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "पशु साथी"
+  },
+  "agentAvatar.category.technology": {
+    "defaultMessage": "तकनीक"
+  },
+  "agentAvatar.category.work": {
+    "defaultMessage": "रचनात्मक कार्य"
+  },
+  "agentAvatar.category.nature": {
+    "defaultMessage": "प्रकृति"
+  },
+  "agentAvatar.category.expressions": {
+    "defaultMessage": "भाव"
+  },
+  "agentAvatar.name.avatar001": {
+    "defaultMessage": "Technologist"
+  },
+  "agentAvatar.name.avatar002": {
+    "defaultMessage": "Scientist"
+  },
+  "agentAvatar.name.avatar003": {
+    "defaultMessage": "Artist"
+  },
+  "agentAvatar.name.avatar004": {
+    "defaultMessage": "Teacher"
+  },
+  "agentAvatar.name.avatar005": {
+    "defaultMessage": "Astronaut"
+  },
+  "agentAvatar.name.avatar006": {
+    "defaultMessage": "Health worker"
+  },
+  "agentAvatar.name.avatar007": {
+    "defaultMessage": "Office worker"
+  },
+  "agentAvatar.name.avatar008": {
+    "defaultMessage": "Mechanic"
+  },
+  "agentAvatar.name.avatar009": {
+    "defaultMessage": "Construction worker"
+  },
+  "agentAvatar.name.avatar010": {
+    "defaultMessage": "Judge"
+  },
+  "agentAvatar.name.avatar011": {
+    "defaultMessage": "Student"
+  },
+  "agentAvatar.name.avatar012": {
+    "defaultMessage": "Farmer"
+  },
+  "agentAvatar.name.avatar013": {
+    "defaultMessage": "Cook"
+  },
+  "agentAvatar.name.avatar014": {
+    "defaultMessage": "Singer"
+  },
+  "agentAvatar.name.avatar015": {
+    "defaultMessage": "Factory worker"
+  },
+  "agentAvatar.name.avatar016": {
+    "defaultMessage": "Firefighter"
+  },
+  "agentAvatar.name.avatar017": {
+    "defaultMessage": "Pilot"
+  },
+  "agentAvatar.name.avatar018": {
+    "defaultMessage": "Detective"
+  },
+  "agentAvatar.name.avatar019": {
+    "defaultMessage": "Guard"
+  },
+  "agentAvatar.name.avatar020": {
+    "defaultMessage": "Person superhero"
+  },
+  "agentAvatar.name.avatar021": {
+    "defaultMessage": "Cat face"
+  },
+  "agentAvatar.name.avatar022": {
+    "defaultMessage": "Dog face"
+  },
+  "agentAvatar.name.avatar023": {
+    "defaultMessage": "Fox"
+  },
+  "agentAvatar.name.avatar024": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar025": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar026": {
+    "defaultMessage": "Tiger face"
+  },
+  "agentAvatar.name.avatar027": {
+    "defaultMessage": "Lion"
+  },
+  "agentAvatar.name.avatar028": {
+    "defaultMessage": "Rabbit face"
+  },
+  "agentAvatar.name.avatar029": {
+    "defaultMessage": "Bear"
+  },
+  "agentAvatar.name.avatar030": {
+    "defaultMessage": "Frog"
+  },
+  "agentAvatar.name.avatar031": {
+    "defaultMessage": "Penguin"
+  },
+  "agentAvatar.name.avatar032": {
+    "defaultMessage": "Owl"
+  },
+  "agentAvatar.name.avatar033": {
+    "defaultMessage": "Honeybee"
+  },
+  "agentAvatar.name.avatar034": {
+    "defaultMessage": "Butterfly"
+  },
+  "agentAvatar.name.avatar035": {
+    "defaultMessage": "Dolphin"
+  },
+  "agentAvatar.name.avatar036": {
+    "defaultMessage": "Whale"
+  },
+  "agentAvatar.name.avatar037": {
+    "defaultMessage": "Octopus"
+  },
+  "agentAvatar.name.avatar038": {
+    "defaultMessage": "Dragon face"
+  },
+  "agentAvatar.name.avatar039": {
+    "defaultMessage": "Unicorn"
+  },
+  "agentAvatar.name.avatar040": {
+    "defaultMessage": "Otter"
+  },
+  "agentAvatar.name.avatar041": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.name.avatar042": {
+    "defaultMessage": "Laptop"
+  },
+  "agentAvatar.name.avatar043": {
+    "defaultMessage": "Desktop computer"
+  },
+  "agentAvatar.name.avatar044": {
+    "defaultMessage": "Light bulb"
+  },
+  "agentAvatar.name.avatar045": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar046": {
+    "defaultMessage": "Gear"
+  },
+  "agentAvatar.name.avatar047": {
+    "defaultMessage": "Wrench"
+  },
+  "agentAvatar.name.avatar048": {
+    "defaultMessage": "Hammer and wrench"
+  },
+  "agentAvatar.name.avatar049": {
+    "defaultMessage": "Magnifying glass tilted left"
+  },
+  "agentAvatar.name.avatar050": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar051": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar052": {
+    "defaultMessage": "Satellite"
+  },
+  "agentAvatar.name.avatar053": {
+    "defaultMessage": "Rocket"
+  },
+  "agentAvatar.name.avatar054": {
+    "defaultMessage": "Joystick"
+  },
+  "agentAvatar.name.avatar055": {
+    "defaultMessage": "Video game"
+  },
+  "agentAvatar.name.avatar056": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar057": {
+    "defaultMessage": "Clapper board"
+  },
+  "agentAvatar.name.avatar058": {
+    "defaultMessage": "Artist palette"
+  },
+  "agentAvatar.name.avatar059": {
+    "defaultMessage": "Microphone"
+  },
+  "agentAvatar.name.avatar060": {
+    "defaultMessage": "Headphone"
+  },
+  "agentAvatar.name.avatar061": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar062": {
+    "defaultMessage": "Books"
+  },
+  "agentAvatar.name.avatar063": {
+    "defaultMessage": "Memo"
+  },
+  "agentAvatar.name.avatar064": {
+    "defaultMessage": "Clipboard"
+  },
+  "agentAvatar.name.avatar065": {
+    "defaultMessage": "Chart increasing"
+  },
+  "agentAvatar.name.avatar066": {
+    "defaultMessage": "Bar chart"
+  },
+  "agentAvatar.name.avatar067": {
+    "defaultMessage": "Bullseye"
+  },
+  "agentAvatar.name.avatar068": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar069": {
+    "defaultMessage": "World map"
+  },
+  "agentAvatar.name.avatar070": {
+    "defaultMessage": "Globe with meridians"
+  },
+  "agentAvatar.name.avatar071": {
+    "defaultMessage": "Speech balloon"
+  },
+  "agentAvatar.name.avatar072": {
+    "defaultMessage": "Thought balloon"
+  },
+  "agentAvatar.name.avatar073": {
+    "defaultMessage": "File folder"
+  },
+  "agentAvatar.name.avatar074": {
+    "defaultMessage": "Bookmark"
+  },
+  "agentAvatar.name.avatar075": {
+    "defaultMessage": "Scroll"
+  },
+  "agentAvatar.name.avatar076": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar077": {
+    "defaultMessage": "Calendar"
+  },
+  "agentAvatar.name.avatar078": {
+    "defaultMessage": "Stopwatch"
+  },
+  "agentAvatar.name.avatar079": {
+    "defaultMessage": "Locked with key"
+  },
+  "agentAvatar.name.avatar080": {
+    "defaultMessage": "Key"
+  },
+  "agentAvatar.name.avatar081": {
+    "defaultMessage": "Seedling"
+  },
+  "agentAvatar.name.avatar082": {
+    "defaultMessage": "Potted plant"
+  },
+  "agentAvatar.name.avatar083": {
+    "defaultMessage": "Four leaf clover"
+  },
+  "agentAvatar.name.avatar084": {
+    "defaultMessage": "Maple leaf"
+  },
+  "agentAvatar.name.avatar085": {
+    "defaultMessage": "Sunflower"
+  },
+  "agentAvatar.name.avatar086": {
+    "defaultMessage": "Cherry blossom"
+  },
+  "agentAvatar.name.avatar087": {
+    "defaultMessage": "Hibiscus"
+  },
+  "agentAvatar.name.avatar088": {
+    "defaultMessage": "Blossom"
+  },
+  "agentAvatar.name.avatar089": {
+    "defaultMessage": "Tulip"
+  },
+  "agentAvatar.name.avatar090": {
+    "defaultMessage": "Evergreen tree"
+  },
+  "agentAvatar.name.avatar091": {
+    "defaultMessage": "Palm tree"
+  },
+  "agentAvatar.name.avatar092": {
+    "defaultMessage": "Mushroom"
+  },
+  "agentAvatar.name.avatar093": {
+    "defaultMessage": "Sun"
+  },
+  "agentAvatar.name.avatar094": {
+    "defaultMessage": "Star"
+  },
+  "agentAvatar.name.avatar095": {
+    "defaultMessage": "Glowing star"
+  },
+  "agentAvatar.name.avatar096": {
+    "defaultMessage": "Rainbow"
+  },
+  "agentAvatar.name.avatar097": {
+    "defaultMessage": "Fire"
+  },
+  "agentAvatar.name.avatar098": {
+    "defaultMessage": "Snowflake"
+  },
+  "agentAvatar.name.avatar099": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar100": {
+    "defaultMessage": "Crescent moon"
+  },
+  "agentAvatar.name.avatar101": {
+    "defaultMessage": "Grinning face"
+  },
+  "agentAvatar.name.avatar102": {
+    "defaultMessage": "Grinning face with smiling eyes"
+  },
+  "agentAvatar.name.avatar103": {
+    "defaultMessage": "Beaming face with smiling eyes"
+  },
+  "agentAvatar.name.avatar104": {
+    "defaultMessage": "Face with tears of joy"
+  },
+  "agentAvatar.name.avatar105": {
+    "defaultMessage": "Slightly smiling face"
+  },
+  "agentAvatar.name.avatar106": {
+    "defaultMessage": "Winking face"
+  },
+  "agentAvatar.name.avatar107": {
+    "defaultMessage": "Smiling face with smiling eyes"
+  },
+  "agentAvatar.name.avatar108": {
+    "defaultMessage": "Smiling face with sunglasses"
+  },
+  "agentAvatar.name.avatar109": {
+    "defaultMessage": "Nerd face"
+  },
+  "agentAvatar.name.avatar110": {
+    "defaultMessage": "Face with monocle"
+  },
+  "agentAvatar.name.avatar111": {
+    "defaultMessage": "Thinking face"
+  },
+  "agentAvatar.name.avatar112": {
+    "defaultMessage": "Saluting face"
+  },
+  "agentAvatar.name.avatar113": {
+    "defaultMessage": "Star-struck"
+  },
+  "agentAvatar.name.avatar114": {
+    "defaultMessage": "Face with raised eyebrow"
+  },
+  "agentAvatar.name.avatar115": {
+    "defaultMessage": "Face with hand over mouth"
+  },
+  "agentAvatar.name.avatar116": {
+    "defaultMessage": "Hugging face"
+  },
+  "agentAvatar.name.avatar117": {
+    "defaultMessage": "Smiling face with halo"
+  },
+  "agentAvatar.name.avatar118": {
+    "defaultMessage": "Cowboy hat face"
+  },
+  "agentAvatar.name.avatar119": {
+    "defaultMessage": "Party popper"
+  },
+  "agentAvatar.name.avatar120": {
+    "defaultMessage": "Wrapped gift"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "मेरा एजेंट"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "कौशल: {skills}; टूल: {tools}; MCP: {mcp}"
+  },
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} काम कर रहे हैं"
+  },
+  "workspaceSubagents.workingMany": {
+    "defaultMessage": "{name} और अन्य काम कर रहे हैं"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "कार्रवाई विफल रही। फिर कोशिश करें।"
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "संस्करण {version} अपनाएँ"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "अपनाया गया संस्करण {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "एजेंट"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "कार्य सौंपने की अनुमति दें"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "ऐप का लोगो"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "इस बातचीत पर लागू करें"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "अभी इस्तेमाल करें"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "स्वचालित (अलग से तय नहीं)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "अधिकतम 5 MB की PNG, JPEG या WebP छवि अपलोड करें। इसे बीच से काटकर वर्गाकार बनाया जाएगा।"
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "अवतार {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "बातचीत पर लौटें"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "नई बातचीत पर लौटें"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "हटाना रद्द करें"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "वर्तमान बातचीत की क्षमताएँ बनी रहती हैं। ज़रूरत हो तो सहायक स्किल जोड़ें; एजेंट इनके बिना भी काम करता है। अनुमतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "स्किल और बाहरी सेवाएँ"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "कॉन्फ़िगरेशन श्रेणियाँ"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "खाली करें"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "कम अवतार दिखाएँ"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "हटाने की पुष्टि करें"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} की प्रतिलिपि"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "यह इस टीम की सेटिंग की अलग प्रति है। इसे सहेजने से मूल एजेंट या टीम नहीं बदलेगी।"
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "नया एजेंट"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "एजेंट बनाएँ"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "कस्टम एजेंट"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "अपनी छवि"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "अनुकूलित करें"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "{name} को अनुकूलित करें"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "डिफ़ॉल्ट नीति इस्तेमाल करें"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "बातचीत की सीमाओं के भीतर अनुमति"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "पैरेंट बातचीत की अनुमतियाँ, समवर्ती कार्यों की सीमा और नेस्टिंग की गहराई की सीमा लागू रहती हैं।"
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "यह एजेंट हटाएँ? मौजूदा बातचीत और चुने गए एजेंट संस्करण बने रहेंगे।"
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "{name} हटाएँ"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "एक एजेंट अकेले इस्तेमाल करें या एजेंटों की टीम बनाएँ। सदस्य ज़रूरत के अनुसार भाग लेते हैं।"
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "एजेंट संपादित करें"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "कोई मेल नहीं मिला। आपके चयन बने रहेंगे।"
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "लेखन, शोध, डिज़ाइन या विकास के लिए साथी बनाएँ।"
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "खाली सूची"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "इस सूची में कोई आइटम नहीं है। कॉन्फ़िगर किए गए आइटम टूलबॉक्स में देखें।"
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "कोई मिलता-जुलता एजेंट नहीं मिला। दूसरी खोज आज़माएँ।"
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "अपना पहला एजेंट बनाएँ"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "मॉडल और चिंतन अलग से कॉन्फ़िगर करें"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "अलग सेटिंग बंद है"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "अलग सेटिंग चालू है"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "खाली छोड़ने पर कॉल करने वाले की सेटिंग इस्तेमाल होगी। तय मॉडल के लिए कनेक्शन और मॉडल दोनों चुनें। ये सेटिंग अतिरिक्त अनुमति नहीं देतीं; मॉडल की क्षमताएँ इस्तेमाल के समय जाँची जाती हैं।"
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "कॉल करने वाले की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "वर्तमान बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "पैरेंट बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "मौजूदा प्रतिबंध बरकरार रहते हैं। दायरा बदलने से बातचीत की अनुमतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "यह पुराने प्रारूप की कार्यक्षेत्र भूमिका है। बातचीत पर लौटें और लागू करने से पहले एजेंट मेनू में इसे बदलें। क्षमताओं पर मौजूदा प्रतिबंध बने रहेंगे।"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "एजेंट लोड नहीं हो सके। फिर कोशिश करें।"
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "MCP सर्वर के टूल पर और प्रतिबंध लगाएँ"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "मौजूदा टूल के सटीक नाम, हर पंक्ति में एक। खाली सूची MCP टूल कॉल को रोकती है। सहेजने पर दूरस्थ टूल के मौजूद होने की जाँच नहीं होती और उनकी सेवाएँ शुरू नहीं होतीं।"
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "केवल सूचीबद्ध टूल की अनुमति दें"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP टूल सूची"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "मॉडल और चिंतन"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "और अवतार ({count})"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "मेरे एजेंट"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "नाम"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "उदाहरण: लेखन साथी"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "नया संस्करण {version}"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "लक्षित बातचीत अभी लोड नहीं हुई है। दोबारा लोड करके फिर कोशिश करें।"
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "बंद"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "एजेंट के निर्देश"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "एजेंट की भूमिका, संवाद शैली, विशेषज्ञता और नियम बताएँ।"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "पुनः लोड करें"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "क्षमताओं पर मौजूदा प्रतिबंध बरकरार"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "सहेजें और लागू करें"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "केवल सहेजने से मौजूदा बातचीत नहीं बदलती। «सहेजें और लागू करें» मूल बातचीत पर लौटाता है।"
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "सहेजें"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "एजेंट सहेजा गया। आप इसे किसी बातचीत में चुन सकते हैं।"
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "एजेंट सहेजा गया, लेकिन लागू नहीं हुआ।"
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "उपलब्ध क्षमताएँ: {inherit}। मूलभूत टूल सिस्टम संभालता है। स्किल और सेवाएँ अलग-अलग चुनी जा सकती हैं; इन्हें चुनने से सेवाएँ शुरू नहीं होतीं और स्वीकृतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind} का दायरा"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "एजेंट खोजें"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "{title} खोजें"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "नाम, उपयोग या टैग खोजें"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "सभी चुनें"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "केवल चुने गए"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "केवल चुना गया दायरा"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "सहायक स्किल"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "टेम्पलेट सीधे इस्तेमाल करें या बदलाव करके सहेजें। स्किल ज़रूरत के अनुसार लोड होती हैं। मॉडल तय न हो तो वर्तमान बातचीत का मॉडल इस्तेमाल होता है; उसी बातचीत की अनुमति सीमाएँ लागू रहती हैं।"
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "इस मॉडल के चिंतन स्तर पढ़े नहीं जा सके। सहेजी गई सेटिंग बनी रहेगी; फ़िलहाल कॉल करने वाले की सेटिंग इस्तेमाल कर सकते हैं।"
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "चिंतन स्तर"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "इस मॉडल के चिंतन स्तर अभी पुष्ट नहीं हैं। सहेजी गई सेटिंग अपने आप बदली नहीं जाएगी।"
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "एजेंट और टीमें"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "वर्तमान सूची में नहीं है। सहेजा गया चयन बरकरार है।"
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "एजेंट का संस्करण बदल गया है, लेकिन दिखने वाली सेटिंग नहीं बदली।"
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (अनुपलब्ध या अपुष्ट)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "अलग से तय नहीं"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "संस्करण {from} से {to} के बदलाव देखें"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "केवल साझा एजेंट संस्करणों की तुलना होती है। टीम के अपने बदलाव बने रहते हैं और उन्हें प्राथमिकता मिलती है। संस्करण अपनाने के बाद उसे लागू करने के लिए टीम सहेजें।"
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "एजेंट संस्करण के अंतर: {name}"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "एजेंट की प्रतिलिपि बनाएँ"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "मूलभूत टूल"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "एजेंट सूची देखें"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "यह मसौदा छोड़ दें"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "मौजूदा दायरे की सेटिंग"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "प्रत्येक टूल पर लागू मौजूदा प्रतिबंध भी बरकरार रहता है। सर्वर का दायरा बदलने से यह नहीं हटता।"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "स्रोत एजेंट की MCP सेटिंग बहाल करें (सर्वर और प्रत्येक टूल का दायरा)"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "सहेजा गया एजेंट लागू करें"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "मसौदे पर लौटें"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "सहेजने का परिणाम अभी स्पष्ट नहीं है। आपका मसौदा बरकरार है। दूसरी प्रति बनाने से पहले एजेंट सूची देखें।"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "बातचीत की अनुमतियों के भीतर, सिस्टम द्वारा प्रबंधित"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "टीम के लिए तय टूल प्रतिबंध हटाने पर स्रोत एजेंट की सेटिंग फिर लागू होती है।"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "एजेंट {name} देखें"
+  },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: दूरस्थ सूची पढ़ी नहीं जा सकी; इसके बजाय कॉन्फ़िगर किए गए मॉडल दिखाए जा रहे हैं।"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "{provider} की मॉडल सूची पढ़ी नहीं जा सकी। सहेजे गए चयन बरकरार हैं; आप मॉडल मैन्युअल रूप से दर्ज कर सकते हैं।"
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (इस सूची में नहीं है)"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "बुनियादी जानकारी"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "देखें और अनुकूलित करें"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "कम दिखाएँ"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "पूरे निर्देश पढ़ें"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "अवलोकन"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "एक कार्य से शुरू करें"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "एजेंट लागू करें और मसौदा तैयार करें: {example}"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "यह एजेंट कैसे काम करता है"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "मौजूदा आर्किटेक्चर की समीक्षा करें और इस बदलाव के लिए एक व्यावहारिक योजना सुझाएँ।"
+  },
+  "agentStarter.data": {
+    "defaultMessage": "इस डेटासेट का विश्लेषण करें और निष्कर्षों को गणनाओं के साथ समझाएँ।"
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "इस बग का कारण ढूँढने और इसे ठीक करने में मेरी मदद करें।"
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "कार्यान्वयन से लेकर समीक्षा और हस्तांतरण तक, इस प्रोजेक्ट को पूरा करके सौंपने में मेरी मदद करें।"
+  },
+  "agentStarter.design": {
+    "defaultMessage": "इस इंटरफ़ेस की समीक्षा करें और लेआउट में ठोस सुधार सुझाएँ।"
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "इस प्रोजेक्ट में एक सुविधा लागू करने में मेरी मदद करें। मैं आवश्यकताएँ बताऊँगा।"
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "तथ्यों और मूल अर्थ को बनाए रखते हुए इस मसौदे को बेहतर बनाएँ।"
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "इस कार्यप्रवाह को पहली बार उपयोग करने वाले व्यक्ति के लिए आसान बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "प्रोजेक्ट के मौजूदा घटकों का उपयोग करके यह पेज बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "प्रोजेक्ट की प्रगति की समीक्षा करें और डिलीवरी से पहले बचे काम को व्यवस्थित करें।"
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "इस इंटरैक्शन का उपयोग सहज नहीं लगता। इसे बेहतर बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "इन अनुरोधों की समीक्षा करें और तय करने में मदद करें कि पहले क्या बनाना चाहिए।"
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "इस डेटासेट में अनुपलब्ध मानों, दोहराए गए रिकॉर्ड और गणना संबंधी समस्याओं की जाँच करें।"
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "इस बदलाव से मुख्य कार्यप्रवाहों और सीमांत स्थितियों में आई समस्याओं की जाँच करें।"
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "मेरे विचार को स्पष्ट कार्य-दायरे, उपयोगकर्ता प्रवाह और स्वीकृति मानदंडों में बदलें।"
+  },
+  "agentStarter.test": {
+    "defaultMessage": "इस सुविधा का परीक्षण करें और दोहराए जा सकने वाले दोषों तथा शेष जोखिमों की रिपोर्ट दें।"
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "इन तकनीकी विकल्पों की तुलना करें, उनकी लागत और संगतता संबंधी जोखिमों सहित।"
+  },
+  "agentStarter.write": {
+    "defaultMessage": "इन सामग्रियों से मेरे लक्षित पाठकों के लिए एक पूरा मसौदा तैयार करें।"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "{tag} टैग हटाएँ"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "अधिकतम {count} टैग"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "टैग चुनें या बनाएँ…"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "टैग"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "“{tag}” बनाएँ"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} टैग उपलब्ध हैं"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "सॉफ़्टवेयर विकास"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "कोड समीक्षा"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "सॉफ़्टवेयर परीक्षण"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "शोध"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "डेटा विश्लेषण"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "यूआई डिज़ाइन"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "लेखन"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "योजना"
   }
 }

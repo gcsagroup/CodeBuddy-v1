@@ -1,4 +1,412 @@
 {
+  "agentTeams.actionFailed": {
+    "defaultMessage": "Tindakan gagal. Sila cuba lagi."
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "Tambah ahli"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "Tambah {name}"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "Semua pasukan"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "Avatar"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "Fail imej avatar"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "Kembali ke butiran"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "Kembali ke senarai pasukan"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "Batal"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "Batalkan suntingan"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "Kemahiran dan alat"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "Tukar avatar"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "Pilih ketua pasukan"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "Pilih ejen untuk ditambah"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "Pilih ejen sedia ada, kemudian sesuaikan tetapannya untuk pasukan ini."
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "Arahan kerjasama"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "Pilihan: terangkan penyerahan kerja dan cara menyemak hasil."
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "Sahkan pemadaman"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "Gandakan pasukan"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "Cipta pasukan"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "Cipta pasukan"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "Disesuaikan untuk pasukan ini"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "Pasukan lalai"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "Pasukan lalai"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "Pasukan lalai"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "Penugasan"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "Padam pasukan"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "Padam pasukan ini? Ejen dan perbualan sedia ada akan dikekalkan."
+  },
+  "agentTeams.description": {
+    "defaultMessage": "Kegunaan"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "Apakah tugas yang sesuai untuk pasukan ini?"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "Butiran pasukan: {name}"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "Buang perubahan"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "Pasukan akan mengekalkan tetapan terakhir yang disimpan."
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "Buang perubahan yang belum disimpan?"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "Terdapat draf pasukan dalam tetingkap ini."
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "Tanggungjawab dalam pasukan ini"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "Apakah yang perlu dikendalikan dan diserahkan oleh ahli ini?"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "Sunting pasukan"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "Sunting"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "Sunting ketua {name}"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "Sunting {name} dalam pasukan ini"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "Perubahan hanya mempengaruhi pasukan ini, bukan pustaka ejen atau ahli yang sedang berjalan."
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "Kandungan yang disunting"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "Sunting pasukan"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "Pilih ejen untuk membentuk pasukan pertama anda."
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "Cipta pasukan atau sesuaikan pasukan lalai."
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "Tiada pasukan yang sepadan. Cuba nama atau kegunaannya."
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "Gunakan pasukan dan tambah ke draf"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "Menambah contoh ke draf; tiada apa-apa dihantar secara automatik."
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "Contoh tugas"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "Contoh (satu setiap baris)"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "Contoh tugas pasukan"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "Tunjukkan kurang contoh"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "Model dan penaakulan"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "Gunakan model perbualan"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "Teruskan menyunting"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "Ketua pasukan"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "Menerima permintaan anda, menyelaraskan ahli dan menggabungkan hasil."
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "Ketua: {name}"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Ketua sahaja"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "Pilih pasukan, fahami pembahagian tugasnya, kemudian terangkan tugas anda."
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "Pasukan tidak dapat dimuatkan. Sila cuba lagi."
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "Sedang diproses…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "Ejen utama"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "Pelayan MCP"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "Alat MCP"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "{count} ahli · terlibat mengikut keperluan"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "Nama dalam pasukan ini"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "Ahli"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "Ahli terlibat mengikut keperluan; tugas mudah boleh dikendalikan secara terus."
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "Pasukan saya"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "Ejen sumber tiada. Sila pilih semula."
+  },
+  "agentTeams.model": {
+    "defaultMessage": "Model ejen"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "Model yang dikonfigurasi dan sumbernya"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "Tindakan lain untuk {name}"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "Tunjukkan {count} lagi contoh"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "Tetapan lain"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "Tetapan pasukan lain"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "Versi ejen yang dikemas kini tersedia."
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "Tiada arahan kerjasama tambahan."
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "Tiada tanggungjawab tambahan ditetapkan."
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "Tiada ejen yang sepadan."
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "Pasukan saya"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "Arahan ejen"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "Terangkan cara ejen ini bekerja. Suntingan menggantikan arahannya dalam pasukan ini."
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "Muatkan perbualan sasaran dahulu. Peranan lama perlu ditukar formatnya."
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "Dikeluarkan daripada pasukan ini apabila disimpan. Ejen asal dan sejarah dikekalkan."
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "Keluarkan ahli"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "Gantikan ejen"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "Gantikan dengan {name} dan padamkan tetapan ahli ini dalam pasukan?"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "Lengkapkan nama dan arahan wajib sebelum menyimpan."
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "Pulihkan semua tetapan ejen"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "Pulihkan {field}"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "Sambung suntingan"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "Cuba lagi"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "Cuba semula simpanan yang sama"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "Cuba pemilihan semula"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "Lihat tetapan sumber"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "Tetapan ejen"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "Menggunakan tetapan ejen"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "Versi ejen yang diguna pakai: {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "Simpan"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "Simpan sebagai ejen"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "Pasukan disimpan. Anda boleh memilihnya dalam perbualan."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "Salinan {name}"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Pasukan disimpan, tetapi belum dipilih."
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "Sahkan simpanan sebelumnya sebelum menyunting atau memulakan draf lain."
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "Menyimpan seluruh pasukan tanpa memulakan tugas."
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "Simpan dan pilih"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "Cari pasukan"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "Cari ejen"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "Pilih {name}"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "Gunakan secara berasingan"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "Kemahiran"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "Sumber dan versi"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "Menukar ejen akan memadamkan tetapan ahli ini dalam pasukan. Mengguna pakai versi lebih baharu akan mengekalkannya."
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "Ejen sumber tidak tersedia. Pilih pengganti sebelum menggunakan pasukan ini."
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "Sumber pasukan"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "Ejen sumber"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "Versi ejen {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "Tag (satu setiap baris)"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "Tag pasukan"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "Avatar pasukan"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "Maklumat pasukan"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "Nama pasukan"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "Penaakulan ejen"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "Pasukan ejen"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "Alat terbina dalam"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "Hasil simpanan belum disahkan. Draf anda dikekalkan."
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "Perubahan belum disimpan"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "Muat naik imej"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "Pilih pasukan"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "Pilih pasukan dan draf contoh: {example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "Kembali ke perbualan. Hantar tugas apabila anda bersedia."
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "Pilih pasukan {name}"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "Lihat pasukan {name}"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "Padatkan sekarang"
   },
@@ -5082,7 +5490,7 @@
     "defaultMessage": "Subejen"
   },
   "modelsAndRuntime.subagentsDescription": {
-    "defaultMessage": "Cipta ejen boleh guna semula dengan nama, model dan arahan."
+    "defaultMessage": "Tetapkan bilangan subejen selari dan kedalaman rekursi."
   },
   "modelsAndRuntime.vision": {
     "defaultMessage": "Pemahaman imej"
@@ -8246,89 +8654,11 @@
   "subagentLimits.title": {
     "defaultMessage": "Had masa jalan"
   },
-  "subagentTemplates.add": {
-    "defaultMessage": "Tambah subagen"
-  },
-  "subagentTemplates.boundary": {
-    "defaultMessage": "Perubahan digunakan pada subagen baharu. Subagen sedia ada mengekalkan arahan, alat, model dan sejarah. Sembang berkongsi templat, bukan sejarah perbualan."
-  },
   "subagentTemplates.browser": {
     "defaultMessage": "Carian sumber web"
   },
-  "subagentTemplates.browserDescription": {
-    "defaultMessage": "Cari dan baca sumber web, kemudian semak dan ringkaskan hasilnya."
-  },
-  "subagentTemplates.confirmRemove": {
-    "defaultMessage": "Alih keluar templat ini? Subejen sedia ada dan sejarahnya akan dikekalkan."
-  },
-  "subagentTemplates.customTitle": {
-    "defaultMessage": "Subagen tersuai"
-  },
-  "subagentTemplates.defaults": {
-    "defaultMessage": "Subejen lalai"
-  },
-  "subagentTemplates.description": {
-    "defaultMessage": "Gunakan templat lalai atau simpan peranan tersuai. Subagen dicipta hanya apabila diperlukan."
-  },
-  "subagentTemplates.error": {
-    "defaultMessage": "Could not load or save settings. Your saved configuration was not changed."
-  },
-  "subagentTemplates.explorer": {
-    "defaultMessage": "Penerokaan projek"
-  },
-  "subagentTemplates.explorerDescription": {
-    "defaultMessage": "Baca fail projek, jejaki aliran kod dan cari pelaksanaan yang berkaitan."
-  },
-  "subagentTemplates.generic": {
-    "defaultMessage": "Other chat-local responsibilities"
-  },
-  "subagentTemplates.inherit": {
-    "defaultMessage": "Inherit the main agent model"
-  },
-  "subagentTemplates.invalid": {
-    "defaultMessage": "Masukkan nama unik dan arahan."
-  },
-  "subagentTemplates.loading": {
-    "defaultMessage": "Loading settings…"
-  },
-  "subagentTemplates.model": {
-    "defaultMessage": "Model"
-  },
-  "subagentTemplates.modelError": {
-    "defaultMessage": "Could not load the model list. Enter a model id or retry."
-  },
-  "subagentTemplates.name": {
-    "defaultMessage": "Nama"
-  },
-  "subagentTemplates.prompt": {
-    "defaultMessage": "Arahan"
-  },
-  "subagentTemplates.promptHint": {
-    "defaultMessage": "Terangkan peranan, pendekatan dan hasil yang dijangka."
-  },
-  "subagentTemplates.provider": {
-    "defaultMessage": "Model connection"
-  },
-  "subagentTemplates.remove": {
-    "defaultMessage": "Padam subagen"
-  },
   "subagentTemplates.retry": {
     "defaultMessage": "Retry"
-  },
-  "subagentTemplates.save": {
-    "defaultMessage": "Simpan tetapan subagen"
-  },
-  "subagentTemplates.saved": {
-    "defaultMessage": "Saved. Applies to new subagents."
-  },
-  "subagentTemplates.title": {
-    "defaultMessage": "Subagent templates and models"
-  },
-  "subagentTemplates.unavailable": {
-    "defaultMessage": "Saved connection unavailable"
-  },
-  "subagentTemplates.unnamed": {
-    "defaultMessage": "Subagen baharu"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10226,18 +10556,36 @@
   "modelInventory.selectionSummary": {
     "defaultMessage": "Pilihan model anda tidak berubah. Semak butiran sebelum meneruskan."
   },
-  "projectCreator.existing": {"defaultMessage":"This folder already has a workspace configuration. Open Edit project to change it."},
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
   "projectCreator.folders": {
     "defaultMessage": "Project folders"
   },
-  "projectCreator.hint": {"defaultMessage":"Choose a primary folder and related folders. New chats start in the primary folder."},
-  "projectCreator.makePrimary": {"defaultMessage":"Make primary"},
-  "projectCreator.note": {"defaultMessage":"Optional note, for example: upstream source or documentation"},
-  "projectCreator.protected": {"defaultMessage":"Reference-only folders are protected from edits. Full access is unavailable while they are attached."},
-  "projectCreator.title": {"defaultMessage":"Create workspace"},
-  "projectEditor.note": {"defaultMessage":"Folder note (optional)"},
-  "projectEditor.protected": {"defaultMessage":"Reference-only folders disable full access for new chats."},
-  "sessionPermissions.referenceProtected": {"defaultMessage":"This workspace includes reference-only folders. Full access is unavailable to protect them from edits."},
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
+  },
   "followUp.admitted": {
     "defaultMessage": "Received; waiting for the current task to process"
   },
@@ -10300,5 +10648,929 @@
   },
   "messageQueue.resume": {
     "defaultMessage": "Sambung baris gilir"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "Lihat ahli {name}"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Hanya terpakai kepada pasukan ini"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Tetapan tersimpan dipaparkan. Draf anda yang belum disimpan dikekalkan."
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} dipilih"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Tidak digunakan"
+  },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Gunakan tetapan perbualan"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Gunakan tahap penaakulan perbualan"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Pilihan ini tidak memberikan kebenaran melebihi kebenaran perbualan induk."
+  },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Sunting ahli"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Lihat butiran"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Pilih avatar"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "Pilih daripada 120 avatar, atau kekalkan avatar semasa atau yang telah disimpan."
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Cari avatar"
+  },
+  "agentAvatar.all": {
+    "defaultMessage": "Semua"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Kategori avatar"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Koleksi avatar"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Avatar semasa dan tersimpan"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Avatar tersimpan {number}"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Imej tersuai {number}"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "Logo CodeBuddy"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} avatar sepadan"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Tiada avatar yang sepadan. Cuba carian atau kategori lain."
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "Batal"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Gunakan avatar ini"
+  },
+  "agentAvatar.attribution": {
+    "defaultMessage": "Microsoft Fluent Emoji · Lesen MIT"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Menyediakan avatar…"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Avatar ini tidak dapat dimuatkan. Pilihnya semula untuk mencuba lagi, atau pilih avatar lain."
+  },
+  "agentAvatar.category.people": {
+    "defaultMessage": "Orang dan peranan"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Teman haiwan"
+  },
+  "agentAvatar.category.technology": {
+    "defaultMessage": "Teknologi"
+  },
+  "agentAvatar.category.work": {
+    "defaultMessage": "Kerja kreatif"
+  },
+  "agentAvatar.category.nature": {
+    "defaultMessage": "Alam semula jadi"
+  },
+  "agentAvatar.category.expressions": {
+    "defaultMessage": "Ekspresi"
+  },
+  "agentAvatar.name.avatar001": {
+    "defaultMessage": "Technologist"
+  },
+  "agentAvatar.name.avatar002": {
+    "defaultMessage": "Scientist"
+  },
+  "agentAvatar.name.avatar003": {
+    "defaultMessage": "Artist"
+  },
+  "agentAvatar.name.avatar004": {
+    "defaultMessage": "Teacher"
+  },
+  "agentAvatar.name.avatar005": {
+    "defaultMessage": "Astronaut"
+  },
+  "agentAvatar.name.avatar006": {
+    "defaultMessage": "Health worker"
+  },
+  "agentAvatar.name.avatar007": {
+    "defaultMessage": "Office worker"
+  },
+  "agentAvatar.name.avatar008": {
+    "defaultMessage": "Mechanic"
+  },
+  "agentAvatar.name.avatar009": {
+    "defaultMessage": "Construction worker"
+  },
+  "agentAvatar.name.avatar010": {
+    "defaultMessage": "Judge"
+  },
+  "agentAvatar.name.avatar011": {
+    "defaultMessage": "Student"
+  },
+  "agentAvatar.name.avatar012": {
+    "defaultMessage": "Farmer"
+  },
+  "agentAvatar.name.avatar013": {
+    "defaultMessage": "Cook"
+  },
+  "agentAvatar.name.avatar014": {
+    "defaultMessage": "Singer"
+  },
+  "agentAvatar.name.avatar015": {
+    "defaultMessage": "Factory worker"
+  },
+  "agentAvatar.name.avatar016": {
+    "defaultMessage": "Firefighter"
+  },
+  "agentAvatar.name.avatar017": {
+    "defaultMessage": "Pilot"
+  },
+  "agentAvatar.name.avatar018": {
+    "defaultMessage": "Detective"
+  },
+  "agentAvatar.name.avatar019": {
+    "defaultMessage": "Guard"
+  },
+  "agentAvatar.name.avatar020": {
+    "defaultMessage": "Person superhero"
+  },
+  "agentAvatar.name.avatar021": {
+    "defaultMessage": "Cat face"
+  },
+  "agentAvatar.name.avatar022": {
+    "defaultMessage": "Dog face"
+  },
+  "agentAvatar.name.avatar023": {
+    "defaultMessage": "Fox"
+  },
+  "agentAvatar.name.avatar024": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar025": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar026": {
+    "defaultMessage": "Tiger face"
+  },
+  "agentAvatar.name.avatar027": {
+    "defaultMessage": "Lion"
+  },
+  "agentAvatar.name.avatar028": {
+    "defaultMessage": "Rabbit face"
+  },
+  "agentAvatar.name.avatar029": {
+    "defaultMessage": "Bear"
+  },
+  "agentAvatar.name.avatar030": {
+    "defaultMessage": "Frog"
+  },
+  "agentAvatar.name.avatar031": {
+    "defaultMessage": "Penguin"
+  },
+  "agentAvatar.name.avatar032": {
+    "defaultMessage": "Owl"
+  },
+  "agentAvatar.name.avatar033": {
+    "defaultMessage": "Honeybee"
+  },
+  "agentAvatar.name.avatar034": {
+    "defaultMessage": "Butterfly"
+  },
+  "agentAvatar.name.avatar035": {
+    "defaultMessage": "Dolphin"
+  },
+  "agentAvatar.name.avatar036": {
+    "defaultMessage": "Whale"
+  },
+  "agentAvatar.name.avatar037": {
+    "defaultMessage": "Octopus"
+  },
+  "agentAvatar.name.avatar038": {
+    "defaultMessage": "Dragon face"
+  },
+  "agentAvatar.name.avatar039": {
+    "defaultMessage": "Unicorn"
+  },
+  "agentAvatar.name.avatar040": {
+    "defaultMessage": "Otter"
+  },
+  "agentAvatar.name.avatar041": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.name.avatar042": {
+    "defaultMessage": "Laptop"
+  },
+  "agentAvatar.name.avatar043": {
+    "defaultMessage": "Desktop computer"
+  },
+  "agentAvatar.name.avatar044": {
+    "defaultMessage": "Light bulb"
+  },
+  "agentAvatar.name.avatar045": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar046": {
+    "defaultMessage": "Gear"
+  },
+  "agentAvatar.name.avatar047": {
+    "defaultMessage": "Wrench"
+  },
+  "agentAvatar.name.avatar048": {
+    "defaultMessage": "Hammer and wrench"
+  },
+  "agentAvatar.name.avatar049": {
+    "defaultMessage": "Magnifying glass tilted left"
+  },
+  "agentAvatar.name.avatar050": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar051": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar052": {
+    "defaultMessage": "Satellite"
+  },
+  "agentAvatar.name.avatar053": {
+    "defaultMessage": "Rocket"
+  },
+  "agentAvatar.name.avatar054": {
+    "defaultMessage": "Joystick"
+  },
+  "agentAvatar.name.avatar055": {
+    "defaultMessage": "Video game"
+  },
+  "agentAvatar.name.avatar056": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar057": {
+    "defaultMessage": "Clapper board"
+  },
+  "agentAvatar.name.avatar058": {
+    "defaultMessage": "Artist palette"
+  },
+  "agentAvatar.name.avatar059": {
+    "defaultMessage": "Microphone"
+  },
+  "agentAvatar.name.avatar060": {
+    "defaultMessage": "Headphone"
+  },
+  "agentAvatar.name.avatar061": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar062": {
+    "defaultMessage": "Books"
+  },
+  "agentAvatar.name.avatar063": {
+    "defaultMessage": "Memo"
+  },
+  "agentAvatar.name.avatar064": {
+    "defaultMessage": "Clipboard"
+  },
+  "agentAvatar.name.avatar065": {
+    "defaultMessage": "Chart increasing"
+  },
+  "agentAvatar.name.avatar066": {
+    "defaultMessage": "Bar chart"
+  },
+  "agentAvatar.name.avatar067": {
+    "defaultMessage": "Bullseye"
+  },
+  "agentAvatar.name.avatar068": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar069": {
+    "defaultMessage": "World map"
+  },
+  "agentAvatar.name.avatar070": {
+    "defaultMessage": "Globe with meridians"
+  },
+  "agentAvatar.name.avatar071": {
+    "defaultMessage": "Speech balloon"
+  },
+  "agentAvatar.name.avatar072": {
+    "defaultMessage": "Thought balloon"
+  },
+  "agentAvatar.name.avatar073": {
+    "defaultMessage": "File folder"
+  },
+  "agentAvatar.name.avatar074": {
+    "defaultMessage": "Bookmark"
+  },
+  "agentAvatar.name.avatar075": {
+    "defaultMessage": "Scroll"
+  },
+  "agentAvatar.name.avatar076": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar077": {
+    "defaultMessage": "Calendar"
+  },
+  "agentAvatar.name.avatar078": {
+    "defaultMessage": "Stopwatch"
+  },
+  "agentAvatar.name.avatar079": {
+    "defaultMessage": "Locked with key"
+  },
+  "agentAvatar.name.avatar080": {
+    "defaultMessage": "Key"
+  },
+  "agentAvatar.name.avatar081": {
+    "defaultMessage": "Seedling"
+  },
+  "agentAvatar.name.avatar082": {
+    "defaultMessage": "Potted plant"
+  },
+  "agentAvatar.name.avatar083": {
+    "defaultMessage": "Four leaf clover"
+  },
+  "agentAvatar.name.avatar084": {
+    "defaultMessage": "Maple leaf"
+  },
+  "agentAvatar.name.avatar085": {
+    "defaultMessage": "Sunflower"
+  },
+  "agentAvatar.name.avatar086": {
+    "defaultMessage": "Cherry blossom"
+  },
+  "agentAvatar.name.avatar087": {
+    "defaultMessage": "Hibiscus"
+  },
+  "agentAvatar.name.avatar088": {
+    "defaultMessage": "Blossom"
+  },
+  "agentAvatar.name.avatar089": {
+    "defaultMessage": "Tulip"
+  },
+  "agentAvatar.name.avatar090": {
+    "defaultMessage": "Evergreen tree"
+  },
+  "agentAvatar.name.avatar091": {
+    "defaultMessage": "Palm tree"
+  },
+  "agentAvatar.name.avatar092": {
+    "defaultMessage": "Mushroom"
+  },
+  "agentAvatar.name.avatar093": {
+    "defaultMessage": "Sun"
+  },
+  "agentAvatar.name.avatar094": {
+    "defaultMessage": "Star"
+  },
+  "agentAvatar.name.avatar095": {
+    "defaultMessage": "Glowing star"
+  },
+  "agentAvatar.name.avatar096": {
+    "defaultMessage": "Rainbow"
+  },
+  "agentAvatar.name.avatar097": {
+    "defaultMessage": "Fire"
+  },
+  "agentAvatar.name.avatar098": {
+    "defaultMessage": "Snowflake"
+  },
+  "agentAvatar.name.avatar099": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar100": {
+    "defaultMessage": "Crescent moon"
+  },
+  "agentAvatar.name.avatar101": {
+    "defaultMessage": "Grinning face"
+  },
+  "agentAvatar.name.avatar102": {
+    "defaultMessage": "Grinning face with smiling eyes"
+  },
+  "agentAvatar.name.avatar103": {
+    "defaultMessage": "Beaming face with smiling eyes"
+  },
+  "agentAvatar.name.avatar104": {
+    "defaultMessage": "Face with tears of joy"
+  },
+  "agentAvatar.name.avatar105": {
+    "defaultMessage": "Slightly smiling face"
+  },
+  "agentAvatar.name.avatar106": {
+    "defaultMessage": "Winking face"
+  },
+  "agentAvatar.name.avatar107": {
+    "defaultMessage": "Smiling face with smiling eyes"
+  },
+  "agentAvatar.name.avatar108": {
+    "defaultMessage": "Smiling face with sunglasses"
+  },
+  "agentAvatar.name.avatar109": {
+    "defaultMessage": "Nerd face"
+  },
+  "agentAvatar.name.avatar110": {
+    "defaultMessage": "Face with monocle"
+  },
+  "agentAvatar.name.avatar111": {
+    "defaultMessage": "Thinking face"
+  },
+  "agentAvatar.name.avatar112": {
+    "defaultMessage": "Saluting face"
+  },
+  "agentAvatar.name.avatar113": {
+    "defaultMessage": "Star-struck"
+  },
+  "agentAvatar.name.avatar114": {
+    "defaultMessage": "Face with raised eyebrow"
+  },
+  "agentAvatar.name.avatar115": {
+    "defaultMessage": "Face with hand over mouth"
+  },
+  "agentAvatar.name.avatar116": {
+    "defaultMessage": "Hugging face"
+  },
+  "agentAvatar.name.avatar117": {
+    "defaultMessage": "Smiling face with halo"
+  },
+  "agentAvatar.name.avatar118": {
+    "defaultMessage": "Cowboy hat face"
+  },
+  "agentAvatar.name.avatar119": {
+    "defaultMessage": "Party popper"
+  },
+  "agentAvatar.name.avatar120": {
+    "defaultMessage": "Wrapped gift"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Templat lalai"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Ejen saya"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Kemahiran: {skills}; alat: {tools}; MCP: {mcp}"
+  },
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} sedang bekerja"
+  },
+  "workspaceSubagents.workingMany": {
+    "defaultMessage": "{name} dan yang lain sedang bekerja"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "Tindakan gagal. Cuba lagi."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "Terima pakai versi {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Versi diterima pakai {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Ejen"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Benarkan delegasi tugas"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Logo aplikasi"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Gunakan pada perbualan ini"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Gunakan sekarang"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Automatik (tidak ditetapkan secara berasingan)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "Muat naik imej PNG, JPEG atau WebP sehingga 5 MB. Imej akan dipangkas dari tengah menjadi segi empat sama."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Avatar {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Kembali ke perbualan"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Kembali ke perbualan baharu"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Batalkan pemadaman"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Keupayaan perbualan semasa dikekalkan. Tambah kemahiran sokongan jika perlu; ejen juga berfungsi tanpanya. Kebenaran tidak berubah."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Kemahiran dan perkhidmatan luaran"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Kategori konfigurasi"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Kosongkan"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Tunjukkan kurang avatar"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Sahkan pemadaman"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "Salinan {name}"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Ini ialah salinan berasingan bagi tetapan pasukan ini. Menyimpannya tidak mengubah ejen atau pasukan asal."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Ejen baharu"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Cipta ejen"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Ejen tersuai"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Imej tersuai"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Sesuaikan"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "Sesuaikan {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Gunakan dasar lalai"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Dibenarkan, dalam had perbualan"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Kebenaran perbualan induk serta had keserentakan dan kedalaman delegasi tetap terpakai."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Padam ejen ini? Perbualan sedia ada dan versi ejen yang dipilih akan dikekalkan."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "Padam {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Gunakan ejen secara bersendirian atau gabungkan beberapa ejen menjadi pasukan. Ahli mengambil bahagian mengikut keperluan."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Edit ejen"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Tiada padanan. Pilihan anda dikekalkan."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Cipta rakan untuk menulis, menyelidik, mereka bentuk atau membangunkan."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Senarai kosong"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "Tiada item dalam senarai ini. Lihat item yang dikonfigurasi dalam kotak alat."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Tiada ejen yang sepadan. Cuba carian lain."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "Cipta ejen pertama anda"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Konfigurasikan model dan penaakulan secara berasingan"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Tetapan berasingan dinyahaktifkan"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Tetapan berasingan diaktifkan"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Biarkan kosong untuk menggunakan tetapan pemanggil. Model tetap memerlukan pilihan sambungan dan model. Tetapan ini tidak memberikan kebenaran tambahan; keupayaan model diperiksa semasa digunakan."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Gunakan tetapan pemanggil"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Gunakan tetapan perbualan semasa"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Gunakan tetapan perbualan induk"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Sekatan sedia ada dikekalkan. Perubahan skop tidak mengubah kebenaran perbualan."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Ini ialah peranan ruang kerja lama. Kembali ke perbualan dan tukarkannya melalui menu ejen sebelum menggunakannya. Sekatan keupayaan sedia ada akan dikekalkan."
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Ejen tidak dapat dimuatkan. Cuba lagi."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "Hadkan lagi alat dalam pelayan MCP"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Nama tepat alat sedia ada, satu bagi setiap baris. Senarai kosong menyekat panggilan alat MCP. Penyimpanan tidak menyemak kewujudan alat jauh atau memulakan perkhidmatannya."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Benarkan alat yang disenaraikan sahaja"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "Senarai alat MCP"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Model dan penaakulan"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Lebih banyak avatar ({count})"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Ejen saya"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Nama"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Contohnya: Rakan menulis"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Versi baharu {version}"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "Perbualan sasaran belum dimuatkan. Muat semula dan cuba lagi."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Dimatikan"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Arahan ejen"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Terangkan peranan, gaya komunikasi, kepakaran dan peraturan ejen."
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Muat Semula"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Sekatan keupayaan sedia ada dikekalkan"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Simpan dan gunakan"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Simpan sahaja tidak mengubah perbualan sedia ada. «Simpan dan gunakan» kembali ke perbualan asal."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Simpan"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Ejen disimpan. Anda boleh memilihnya dalam perbualan."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Ejen disimpan tetapi belum digunakan."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Keupayaan yang tersedia: {inherit}. Alat asas diurus oleh sistem. Kemahiran dan perkhidmatan boleh dipilih secara berasingan; pilihan ini tidak memulakan perkhidmatan atau mengubah kelulusan."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "Skop {kind}"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Cari ejen"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "Cari {title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Cari nama, kegunaan atau tag"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Pilih semua"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Yang dipilih sahaja"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Skop yang dipilih sahaja"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Kemahiran sokongan"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Templat lalai"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Gunakan templat terus atau sesuaikan dan simpan. Kemahiran dimuatkan apabila diperlukan. Jika model tidak ditetapkan, model perbualan semasa digunakan; had kebenarannya tetap terpakai."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Aras penaakulan model ini tidak dapat dibaca. Tetapan tersimpan dikekalkan; buat masa ini anda boleh menggunakan tetapan pemanggil."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Aras penaakulan"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Aras penaakulan model ini belum disahkan. Tetapan tersimpan tidak akan diganti secara automatik."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Ejen dan pasukan"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Tiada dalam senarai semasa. Pilihan yang disimpan dikekalkan."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "Versi ejen telah dikemas kini, tetapi tetapan yang kelihatan tidak berubah."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (tidak tersedia atau belum disahkan)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Tidak ditetapkan secara berasingan"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "Lihat perubahan daripada versi {from} kepada {to}"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Hanya versi ejen bersama dibandingkan. Tetapan khusus pasukan dikekalkan dan diberi keutamaan. Selepas menerima pakai versi, simpan pasukan untuk menggunakannya."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Perbezaan versi ejen: {name}"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Gandakan ejen"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Alat asas"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Semak senarai ejen"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Buang draf ini"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Tetapan skop sedia ada"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "Sekatan sedia ada bagi setiap alat turut dikekalkan. Perubahan skop pelayan tidak membuang sekatan ini."
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Pulihkan tetapan MCP ejen sumber (pelayan dan skop setiap alat)"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Gunakan ejen yang disimpan"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Kembali ke draf"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Hasil penyimpanan belum diketahui. Draf anda dikekalkan. Semak senarai ejen sebelum membuat salinan lain."
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Diurus oleh sistem, dalam had kebenaran perbualan"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Membuang sekatan alat khusus pasukan memulihkan tetapan ejen sumber."
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "Lihat ejen {name}"
+  },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: senarai jauh tidak dapat dibaca; model yang dikonfigurasi dipaparkan sebagai ganti."
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "Senarai model untuk {provider} tidak dapat dibaca. Pilihan yang disimpan dikekalkan; anda boleh memasukkan model secara manual."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (tiada dalam senarai ini)"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Maklumat asas"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Lihat dan sesuaikan"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Paparkan kurang"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Baca arahan penuh"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Gambaran keseluruhan"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Mulakan dengan tugasan"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Gunakan ejen dan sediakan draf: {example}"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Cara ejen ini bekerja"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Semak seni bina semasa dan cadangkan pelan yang praktikal untuk perubahan ini."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Analisis set data ini dan terangkan dapatan dengan pengiraan yang menyokongnya."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Bantu saya mencari punca pepijat ini dan membaikinya."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Bantu saya menyiapkan projek ini untuk penyerahan, daripada pelaksanaan hingga semakan dan serah tugas."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Semak antara muka ini dan cadangkan penambahbaikan susun atur yang khusus."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Bantu saya melaksanakan satu ciri dalam projek ini. Saya akan memberikan keperluannya."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Perkemas draf ini sambil mengekalkan fakta dan maksud asalnya."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Bantu saya memudahkan aliran kerja ini untuk pengguna kali pertama."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Bantu saya membina halaman ini menggunakan komponen projek yang sedia ada."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Semak kemajuan projek dan susun kerja yang masih perlu diselesaikan sebelum penyerahan."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Interaksi ini terasa kurang selesa digunakan. Bantu saya menambah baiknya."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Semak permintaan ini dan bantu saya menentukan perkara yang perlu dibina dahulu."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Semak set data ini untuk mengesan nilai yang tiada, pendua dan masalah pengiraan."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Semak sama ada perubahan ini menyebabkan regresi dalam aliran utama dan kes pinggir."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Olah idea saya menjadi skop yang jelas, aliran pengguna dan kriteria penerimaan."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Uji ciri ini dan laporkan kecacatan yang boleh dihasilkan semula serta risiko yang masih ada."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Bandingkan pilihan teknikal ini, termasuk kos dan risiko keserasiannya."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Olah bahan ini menjadi draf lengkap untuk khalayak sasaran saya."
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "Buang tag {tag}"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "Sehingga {count} tag"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Pilih atau cipta tag…"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Tag"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "Cipta “{tag}”"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} tag tersedia"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Pembangunan perisian"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Semakan kod"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Pengujian perisian"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Penyelidikan"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Analisis data"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Reka bentuk UI"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Penulisan"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Perancangan"
   }
 }

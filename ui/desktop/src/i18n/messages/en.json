@@ -6128,12 +6128,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "What we collect:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "Download update"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "Ready to restart"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "Automatically check for updates"
   },
@@ -6155,6 +6149,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "View update"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Automatic checks are off. You can still check manually."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Dismiss update notification"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6173,17 +6176,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to update. After confirmation, stopping tasks and saving records may take a moment…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Last check: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Network access is not allowed. Use Check for updates to allow access."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Next automatic check: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "What’s new"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "You can close this panel and keep working while the update downloads."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy update"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Update preferences and diagnostics"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Update downloaded. Keep working, or restart when ready. Restarting will stop running tasks; saved chats, settings and files will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Download update"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Ready to restart"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Waiting for the automatic update check."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "Load earlier messages ({remaining} remaining)"

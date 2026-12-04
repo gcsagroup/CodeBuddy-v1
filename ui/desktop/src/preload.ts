@@ -223,6 +223,7 @@ type ElectronAPI = {
   restartApp: () => void;
   onUpdaterEvent: (callback: (event: UpdaterEvent) => void) => () => void;
   getUpdateState: () => Promise<import('./update/types').UpdateState>;
+  recoverUpdateCheck: () => Promise<void>;
   isUsingGitHubFallback: () => Promise<boolean>;
   getAutoDownloadDisabled: () => Promise<boolean>;
   // Recipe warning functions
@@ -420,6 +421,7 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.on('updater-event', listener);
     return () => ipcRenderer.removeListener('updater-event', listener);
   },
+  recoverUpdateCheck: () => ipcRenderer.invoke('recover-update-check'),
   getUpdateState: () => {
     return ipcRenderer.invoke('get-update-state');
   },

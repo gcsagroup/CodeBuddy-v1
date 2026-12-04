@@ -1200,3 +1200,10 @@ English: Connection facts remain owned by the bridge/native scope. Notification 
 繁體：原生技能外掛仍擁有完整目錄、歷史、載入與權限；有界索引及分頁搜尋只改展示。檔案技能的既有版本雜湊透過原生候選傳遞，正文變更觸發目錄更新與重新載入提示。可選展示版本支援冷恢復與回退，不刪除歷史、不建立第二套註冊表。其他 provider 未提供版本時沿用既有失效語義；查詢定義的回執不代表執行完成。
 
 English: The native skill plugin retains the complete catalog, history, loading and permissions. Bounded indexes and paginated scoped discovery are presentation only. Filesystem skill revisions reuse the existing document hash and pass through native winning candidates; body changes republish the catalog with reload guidance. Optional presentation metadata supports cold restoration and rollback without rewriting history. Providers without content revisions keep existing invalidation semantics. Schema-discovery receipts never establish tool execution results.
+## 2026-12-04 已批准：更新面板、下载恢复与安装预检
+
+Electron `update/UpdateController` 继续唯一维护更新状态，`update/cache` 在 Electron 用户数据目录写入版本化下载记录，记录不是安装授权。启动只校验并恢复下载状态；使用恢复记录下载或安装前仍需已认证发布源确认。侧栏面板和设置消费同一主进程快照，不独立调度下载、不写会话。环境预检在任务确认与停止之前执行；Harness 仍负责持久化和关闭，原生安装器仍负责平台替换与签名验证。旧版本没有下载记录时保持原流程，不迁移会话或设置。详见 `docs/updates.zh-CN.md`。
+
+繁體：主程序持有更新與版本化下載記錄；恢復記錄不授予安裝權限，預檢先於停止工作，對話與設定不遷移。
+
+English: The main process owns updates and versioned download records. Recovery does not authorize installation; preflight precedes task shutdown. Conversations and settings are not migrated.

@@ -1,5 +1,6 @@
 import type { IpcMainInvokeEvent } from 'electron';
-import { app, autoUpdater, BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, autoUpdater, BrowserWindow, dialog, ipcMain, powerMonitor } from 'electron';
+import { scheduleUpdateChecks } from './schedule';
 import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { githubUpdateCredential } from '../github/githubCliAuth';
@@ -9,10 +10,12 @@ import { MacUpdateInstaller, prepareWindowsInstall, previousInstallError } from 
 import { selectNativeText } from '../utils/nativeLocalization';
 import type { UpdateChannel } from './types';
 import log from '../utils/logger';
+import { checkInstallEnvironment } from './preflight';
 
 export function registerProductUpdates(options: {
   requestNetworkAccess: (event: IpcMainInvokeEvent) => Promise<boolean>;
   backgroundChecksAllowed: () => boolean;
+  backgroundCheckBlock?: () => 'disabled' | 'network-blocked' | undefined;
   preferredChannel: () => UpdateChannel;
   rememberChannel: (channel: UpdateChannel) => void;
   taskActivity: () => Promise<'idle' | 'busy' | 'unknown'>;
@@ -53,6 +56,8 @@ export function registerProductUpdates(options: {
         win.webContents.send('updater-event', { event: 'state', data: state });
     },
     install: async (candidate, file) => {
+      await checkInstallEnvironment({ packaged: app.isPackaged, platform: process.platform, arch: process.arch,
+        executable: app.getPath('exe') }, candidate.artifact);
       if (!app.isPackaged) throw new Error('源码预览仅支持检查更新，请在安装版中执行升级。');
       if (!['win32', 'darwin'].includes(process.platform))
         throw new Error('当前平台尚未支持自动更新。');
@@ -125,35 +130,42 @@ export function registerProductUpdates(options: {
       return undefined;
     },
   });
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const automaticCheck = () => {
-    timer = setTimeout(automaticCheck, 6 * 60 * 60 * 1000);
-    void controller.checkInBackground(options.backgroundChecksAllowed);
-  };
-  if (app.isPackaged && ['win32', 'darwin'].includes(process.platform))
-    timer = setTimeout(automaticCheck, 60000);
+  const recovery = app.isPackaged ? controller.restore() : Promise.resolve();
+  const scheduler = app.isPackaged && ['win32', 'darwin'].includes(process.platform)
+    ? scheduleUpdateChecks(controller, () => options.backgroundCheckBlock?.() ??
+      (options.backgroundChecksAllowed() ? undefined : 'disabled')) : undefined;
+  const recover = () => scheduler?.recover();
+  app.on('browser-window-focus', recover);
+  powerMonitor.on('resume', recover);
+  ipcMain.handle('recover-update-check', recover);
   ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = 'preview') => {
+    await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.check(channel);
     if (channel === controller.state.channel) options.rememberChannel(channel);
     return controller.state;
   });
   ipcMain.handle('download-update', async event => {
+    await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.download();
     return controller.state;
   });
-  ipcMain.handle('install-update', async () => {
+  ipcMain.handle('install-update', async event => {
+    await recovery;
+    if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.install();
     return controller.state;
   });
   ipcMain.handle('cancel-update', () => controller.cancel());
-  ipcMain.handle('get-update-state', () => controller.state);
+  ipcMain.handle('get-update-state', async () => { await recovery; return controller.state; });
   ipcMain.handle('get-current-version', () => app.getVersion());
   ipcMain.handle('is-using-github-fallback', () => false);
   ipcMain.handle('get-auto-download-disabled', () => true);
   app.on('will-quit', () => {
-    clearTimeout(timer);
+    scheduler?.stop();
+    app.removeListener('browser-window-focus', recover);
+    powerMonitor.removeListener('resume', recover);
     controller.cancel();
     mac.close();
   });

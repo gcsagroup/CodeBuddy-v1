@@ -5,7 +5,14 @@ import type { UpdateChannel, UpdateState } from '../../../update/types';
 import { subscribeProductUpdates } from '../../../update/subscribe';
 
 const messages = defineMessages({
+  preferences: { id: 'productUpdate.preferences', defaultMessage: 'Update preferences and diagnostics' },
+  notes: { id: 'productUpdate.notes', defaultMessage: 'What’s new' },
   automatic: { id: 'productUpdate.automatic', defaultMessage: 'Automatically check for updates' },
+  waiting: { id: 'productUpdate.waiting', defaultMessage: 'Waiting for the automatic update check.' },
+  disabled: { id: 'productUpdate.disabled', defaultMessage: 'Automatic checks are off. You can still check manually.' },
+  networkBlocked: { id: 'productUpdate.networkBlocked', defaultMessage: 'Network access is not allowed. Use Check for updates to allow access.' },
+  lastChecked: { id: 'productUpdate.lastChecked', defaultMessage: 'Last check: {time}' },
+  nextCheck: { id: 'productUpdate.nextCheck', defaultMessage: 'Next automatic check: {time}' },
   check: { id: 'productUpdate.check', defaultMessage: 'Check for updates' },
   download: { id: 'productUpdate.download', defaultMessage: 'Download update' },
   install: { id: 'productUpdate.install', defaultMessage: 'Restart and update' },
@@ -42,14 +49,13 @@ const messages = defineMessages({
   },
 });
 
-export default function UpdateSection() {
+export default function UpdateSection({ compact = false }: { compact?: boolean }) {
   const intl = useIntl();
   const [state, setState] = useState<UpdateState>({
     phase: 'idle',
     channel: 'preview',
     currentVersion: window.electron.getVersion(),
   });
-  const [checked, setChecked] = useState(false);
   const [automatic, setAutomatic] = useState<boolean | undefined>();
   const [localError, setLocalError] = useState('');
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
@@ -75,7 +81,6 @@ export default function UpdateSection() {
   };
   const check = async (channel = state.channel) => {
     if (!await window.electron.requestNetworkAccess()) return;
-    setChecked(true);
     void run(() => window.electron.checkForUpdates(channel));
   };
   const message =
@@ -83,7 +88,7 @@ export default function UpdateSection() {
       ? ''
       : intl.formatMessage(
           state.phase === 'idle'
-            ? checked
+            ? state.checkStatus === 'success'
               ? messages.current
               : messages.idle
             : messages[state.phase],
@@ -92,6 +97,9 @@ export default function UpdateSection() {
   return (
     <div className="space-y-3 py-4">
       <p>{intl.formatMessage(messages.version, { version: state.currentVersion })}</p>
+      <details open={compact ? undefined : true}>
+      <summary className="cursor-pointer text-sm text-text-secondary">{intl.formatMessage(messages.preferences)}</summary>
+      <div className="space-y-3 pt-3">
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={automatic === true} disabled={automatic === undefined}
           onChange={async event => {
@@ -115,12 +123,19 @@ export default function UpdateSection() {
           <option value="preview">{intl.formatMessage(messages.preview)}</option>
         </select>
       </label>
+      {state.lastCheckedAt && <p className="text-xs text-text-secondary">{intl.formatMessage(messages.lastChecked, { time: new Date(state.lastCheckedAt).toLocaleString() })}</p>}
+      {automatic !== false && state.nextCheckAt && <p className="text-xs text-text-secondary">{intl.formatMessage(messages.nextCheck, { time: new Date(state.nextCheckAt).toLocaleString() })}</p>}
+      </div></details>
       <p role="status" className="text-sm text-text-secondary">
-        {message}
+        {['available', 'downloading', 'ready', 'installing', 'checking'].includes(state.phase) ? message
+          : state.checkStatus === 'checking' && state.phase === 'idle' ? intl.formatMessage(messages.checking)
+          : state.checkStatus === 'network-blocked' ? intl.formatMessage(messages.networkBlocked)
+          : automatic === false ? intl.formatMessage(messages.disabled)
+          : state.checkStatus === 'waiting' ? intl.formatMessage(messages.waiting) : message}
       </p>
-      {(state.error || localError) && (
+      {(state.error || state.checkError || localError) && (
         <p role="alert" className="text-sm text-red-600">
-          {state.error || localError}
+          {state.error || state.checkError || localError}
         </p>
       )}
       {state.phase === 'downloading' && (
@@ -147,9 +162,10 @@ export default function UpdateSection() {
         )}
       </div>
       {state.notes && (
-        <div className="max-h-64 overflow-auto whitespace-pre-wrap text-sm text-text-secondary">
-          {state.notes}
-        </div>
+        <details open={compact ? undefined : true} className="text-sm text-text-secondary">
+          <summary className="cursor-pointer">{intl.formatMessage(messages.notes)}</summary>
+          <div className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{state.notes}</div>
+        </details>
       )}
     </div>
   );

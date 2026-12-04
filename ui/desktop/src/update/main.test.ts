@@ -4,9 +4,11 @@ const hooks = vi.hoisted(() => ({
   dialog: vi.fn(), stop: vi.fn(), reserve: vi.fn(), release: vi.fn(),
   prepare: vi.fn(), commit: vi.fn(), cancel: vi.fn(), stage: vi.fn(), macInstall: vi.fn(),
   quit: vi.fn(), relaunch: vi.fn(), background: vi.fn(), on: vi.fn(),
+  preflight: vi.fn(),
 }));
 vi.mock('electron', () => ({
-  app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: hooks.on, quit: hooks.quit, relaunch: hooks.relaunch },
+  app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: hooks.on, removeListener: vi.fn(), quit: hooks.quit, relaunch: hooks.relaunch },
+  powerMonitor: { on: vi.fn(), removeListener: vi.fn() },
   autoUpdater: { on: vi.fn() }, BrowserWindow: { getAllWindows: () => [] },
   dialog: { showMessageBox: hooks.dialog }, ipcMain: { handle: vi.fn() },
 }));
@@ -17,10 +19,14 @@ vi.mock('node:fs/promises', () => {
 vi.mock('../github/githubCliAuth', () => ({ githubUpdateCredential: vi.fn() }));
 vi.mock('../utils/logger', () => ({ default: { warn: vi.fn() } }));
 vi.mock('./githubRelease', () => ({ GitHubReleaseSource: class {} }));
+vi.mock('./preflight', () => ({ checkInstallEnvironment: hooks.preflight }));
 vi.mock('./controller', () => ({ UpdateController: class {
+  state = {};
+  restore = vi.fn().mockResolvedValue(undefined);
+  setCheckSchedule = vi.fn();
   checkInBackground = hooks.background;
   cancel = vi.fn();
-  constructor(options: { install: () => Promise<void | false> }) { hooks.install = options.install; }
+  constructor(options: { install: (candidate: unknown) => Promise<void | false> }) { hooks.install = () => options.install({ artifact: {} }); }
 } }));
 vi.mock('./nativeInstall', () => ({
   previousInstallError: () => undefined,
@@ -38,12 +44,21 @@ beforeEach(() => {
   hooks.prepare.mockResolvedValue({ commit: hooks.commit, cancel: hooks.cancel });
   vi.useFakeTimers();
   registerProductUpdates({ requestNetworkAccess: async () => true, preferredChannel: () => 'preview', rememberChannel: vi.fn(),
-    backgroundChecksAllowed: () => false, taskActivity: async () => 'busy',
+    backgroundChecksAllowed: () => true, taskActivity: async () => 'busy',
     closeForUpdate: hooks.stop, hasTerminals: () => true, reserveTerminals: hooks.reserve });
 });
 afterEach(() => { vi.useRealTimers(); Object.defineProperty(process, 'platform', { value: platform }); });
+it('rejects an unsuitable installation before confirmation, task shutdown or terminal reservation', async () => {
+  hooks.preflight.mockRejectedValueOnce(new Error('read-only installation'));
+  await expect(hooks.install!()).rejects.toThrow('read-only installation');
+  expect(hooks.dialog).not.toHaveBeenCalled();
+  expect(hooks.stop).not.toHaveBeenCalled();
+  expect(hooks.reserve).not.toHaveBeenCalled();
+  expect(hooks.prepare).not.toHaveBeenCalled();
+  expect(hooks.stage).not.toHaveBeenCalled();
+});
 it('defers scheduled checks until after startup, repeats and stops on quit', async () => {
-  await vi.advanceTimersByTimeAsync(59999);
+  await vi.advanceTimersByTimeAsync(14999);
   expect(hooks.background).not.toHaveBeenCalled();
   await vi.advanceTimersByTimeAsync(1);
   expect(hooks.background).toHaveBeenCalledOnce();

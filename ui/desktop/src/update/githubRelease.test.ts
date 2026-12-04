@@ -62,6 +62,13 @@ function source(
   );
 }
 describe('private GitHub update release contract', () => {
+  it.each([[503, true], [429, true], [408, true], [400, false], [401, false], [403, false]])('classifies HTTP %i for bounded retry', async (status, retryable) => {
+    const update = new GitHubReleaseSource(async () => ({ login: 'fixture', token: 'fixture' }),
+      async () => new Response('', { status: Number(status) }));
+    const error = await update.check('1.0.0', 'preview', 'win32', 'x64', signal()).catch(error => error);
+    expect(error).toBeInstanceOf(Error);
+    expect(error.retryable === true).toBe(retryable);
+  });
   it('selects a newer compatible release, ignores older versions, draft and preview channels', async () => {
     expect((await source().check('1.43.9', 'stable', 'win32', 'x64', signal()))?.version).toBe(
       '1.44.0'

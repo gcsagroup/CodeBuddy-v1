@@ -1,5 +1,7 @@
 {
-  "settingsCenter.pageImport": {"defaultMessage": "匯入與匯出"},
+  "settingsCenter.pageImport": {
+    "defaultMessage": "匯入與匯出"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "立即壓縮"
   },
@@ -10334,5 +10336,38 @@
   },
   "sessionDraft.stop": {
     "defaultMessage": "停止"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "查看更新"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "已關閉自動檢查，仍可手動檢查更新。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "關閉更新提醒"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "上次檢查：{time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "尚未允許連網，請點選「檢查更新」授權連網。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "下次自動檢查：{time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新內容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "下載期間可以關閉面板，繼續工作。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新偏好與診斷"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "等待自動檢查更新。"
   }
 }

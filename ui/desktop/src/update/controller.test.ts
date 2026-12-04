@@ -89,7 +89,7 @@ it('silently discovers releases and gives manual channel changes precedence', as
   const check=vi.spyOn(source,'check').mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(candidate);
   const download=vi.spyOn(source,'download');
   await controller.checkInBackground(()=>true);
-  expect(emit).not.toHaveBeenCalled();
+  expect(controller.state).toMatchObject({ checkStatus: 'failed', checkError: 'offline', phase: 'idle' });
   await controller.checkInBackground(()=>true);
   expect(controller.state).toMatchObject({channel:'stable',phase:'available',version:'1.43.23'});
   let resolve!: (value:UpdateCandidate)=>void;

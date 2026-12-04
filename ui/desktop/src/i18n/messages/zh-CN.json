@@ -1,5 +1,7 @@
 {
-  "settingsCenter.pageImport": {"defaultMessage": "导入与导出"},
+  "settingsCenter.pageImport": {
+    "defaultMessage": "导入与导出"
+  },
   "alertBox.compactNow": {
     "defaultMessage": "立即压缩"
   },
@@ -10334,5 +10336,38 @@
   },
   "sessionDraft.stop": {
     "defaultMessage": "停止"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "查看更新"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "已关闭自动检查，仍可手动检查更新。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "关闭更新提醒"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "上次检查：{time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "尚未允许联网，请点击“检查更新”授权联网。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "下次自动检查：{time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新内容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "下载期间可以关闭面板，继续工作。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新偏好与诊断"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "等待自动检查更新。"
   }
 }

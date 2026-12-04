@@ -38,6 +38,7 @@ import { defineMessages, useIntl } from '../../i18n';
 import type { WorkspaceMode } from '../../utils/navigationUtils';
 import { withWorkspaceMode } from '../../utils/navigationUtils';
 import { SidebarUpdateAction } from './SidebarUpdateAction';
+import { UpdatePanel } from '../settings/app/UpdatePanel';
 import { setSessionPinned, useSessionPins } from '../../utils/sessionPins';
 import { setProjectPinned, useProjectPins } from '../../utils/projectPins';
 import { getProjectLabel, projectPathIdentity } from '../../utils/projectSessions';
@@ -587,6 +588,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
+  const [updateOpen, setUpdateOpen] = useState(false);
   const scheduledSessions = useMemo(
     () => new Set<string>(nativeTasks.records.map((task) => task.sessionId)),
     [nativeTasks.records]
@@ -826,8 +828,8 @@ export const Navigation: React.FC<NavigationProps> = ({
           active={isActive(SETTINGS_NAV_ITEM.path)}
           onClick={() => handleNavClick(SETTINGS_NAV_ITEM.path)}
         />
-        <SidebarUpdateAction openUpdate={() => navigate(withWorkspaceMode('/settings', workspaceMode), { state: { section: 'update' } })}
-        />
+        <SidebarUpdateAction openUpdate={() => setUpdateOpen(true)} />
+        <UpdatePanel open={updateOpen} onOpenChange={setUpdateOpen} />
       </div>
     </motion.div>
   );

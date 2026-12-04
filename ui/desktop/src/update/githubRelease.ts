@@ -91,11 +91,14 @@ export async function githubRequest(
   return response;
 }
 
+export class UpdateRequestError extends Error {
+  constructor(message: string, readonly retryable: boolean) { super(message); }
+}
 function assertResponse(response: Response) {
   if (response.status === 401) throw new Error('GitHub 登录已过期，请在“账号与凭据”重新连接。');
   if (response.status === 403 || response.status === 404)
     throw new Error('当前 GitHub 账号没有更新仓库的读取权限，或请求受到限制。');
-  if (!response.ok) throw new Error(`更新服务器请求失败（HTTP ${response.status}），请稍后重试。`);
+  if (!response.ok) throw new UpdateRequestError(`更新服务器请求失败（HTTP ${response.status}），请稍后重试。`, response.status >= 500 || response.status === 429 || response.status === 408);
 }
 async function limitedJson(response: Response) {
   assertResponse(response);

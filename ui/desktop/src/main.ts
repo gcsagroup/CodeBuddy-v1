@@ -2911,6 +2911,12 @@ async function appMain() {
 
   registerProductUpdates({
     requestNetworkAccess,
+    backgroundCheckBlock: () => {
+      const settings = getSettings();
+      if (settings.automaticUpdateChecks === false) return 'disabled';
+      if (settings.networkAccessAllowed !== true) return 'network-blocked';
+      return undefined;
+    },
     backgroundChecksAllowed: () => {
       const settings = getSettings();
       return settings.networkAccessAllowed === true && settings.automaticUpdateChecks !== false;

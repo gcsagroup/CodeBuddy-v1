@@ -1516,7 +1516,7 @@ export class Compat {
       if (policy.permission !== 'ask_before') return true;
     }
     const toolGrant = this.toolGrant(tool), businessGrant = this.businessGrant(tool);
-    const reusable = Boolean(toolGrant && !tool.supplementReview && !safety.requiresApproval && currentPolicy().permission !== 'ask_before');
+    const reusable = Boolean(toolGrant && !safety.requiresApproval && currentPolicy().permission !== 'ask_before');
     if (reusable && (toolGrant?.allowed || businessGrant?.allowed)) return true;
     const businessPresentation = reusable && businessGrant && !directToolCall
       ? businessPresentationForClient(approval.business.presentation, this.businessApprovalClients?.get(connection)) : undefined;
@@ -1563,10 +1563,6 @@ export class Compat {
                     {
                       type: "content",
                       content: { type: "text", text: [
-                        ...(tool.supplementReview ? [
-                          '补充指令后的操作需逐次确认。请核对精确参数和已有回执，拒绝重复操作或允许本次新增操作。 / Review each operation after supplemental input; previous effects are not rolled back.',
-                          JSON.stringify({ previousReceipts: tool.supplementReview.receipts }),
-                        ] : []),
                         ...(safety.requiresApproval ? [safety.explanation] : []),
                         ...(approval?.group === 'web_read' ? [reusable
                           ? '允许本会话匿名读取公开网页；不包括登录、提交、携带凭据或访问内网。'

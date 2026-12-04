@@ -740,13 +740,6 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       ...(sessionApproval ? { sessionApproval } : {}),
       delegated: exec.agent.id !== active.sessionId,
       ...(memberBindings.has(exec.agent) ? { roleMember: true } : {}),
-      ...(active.supplementReceived && !isReadOnlyCall(exec) ? {
-        supplementReview: { receipts: (active.recentReceipts ?? []).map(
-          ({ input, output, content, ...fact }) => ({ ...fact,
-            ...(typeof fact.command === 'string' && fact.command.length > 4096
-              ? { command: fact.command.slice(0, 4096) + '…', commandTruncated: true } : {}),
-          })) },
-      } : {}),
       id: exec.callId, name: exec.name, arguments: exec.arguments, readOnly: isReadOnlyCall(exec),
       nativeCapability: Boolean(definition && nativeDefinitions.has(definition)),
       delegationControl: Boolean(definition && delegationDefinitions.has(definition)),
@@ -806,13 +799,6 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         return { kind: 'deny', reason: 'The tool policy returned an invalid decision.' };
       if (call.roleMember && gate.kind === 'allow' && typeof gate.assertCurrent === 'function')
         memberDispatchChecks.set(exec, gate.assertCurrent);
-      // Supplemental confirmations require an interactive approval policy.
-      // Under native never, retain the existing gate and continue through the
-      // native executor guards. An existing ask/deny is never upgraded here.
-      if (call.supplementReview && gate.kind === 'allow' &&
-          ctx.get('approval')?.effectivePolicy(exec.agent.session) !== 'never') gate = {
-        kind: 'ask', reason: 'Supplemental input was received. Review this exact operation and prior receipts before allowing it once.',
-      };
       if (exec.signal.aborted || active.cancelRequested) return { kind: 'cancel' };
       // Direct UI requests have no model turn. Their existing explicit user
       // confirmation is separate from Agent approval, whose audit requires a turn.
@@ -1040,8 +1026,6 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (event.type === 'turn/start')
       scriptLookups.set(agent, { run });
     if (session.id === run.sessionId && event.type === 'turn/start') {
-      if (run.queuedWhileBusy && session.log.filter(e => e.type === 'turn/start').length > 1)
-        run.supplementReceived = true;
       run.recentReceipts = [];
       run.pendingCommandFailures = new Map();
       run.toolCalls = 0;
@@ -1054,7 +1038,6 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       const existing = messages.findIndex(message => message.id === event.data.id);
       if (existing < 0) messages.push(event.data);
       else messages[existing] = event.data;
-      if (messages.length > 1) run.supplementReceived = true;
     }
     if (event.type === 'tool/call') {
       let args = event.data.arguments;
@@ -1880,7 +1863,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       // Attach rejection observation before admission can synchronously fail.
       completion.promise.catch(() => {});
       const run = adopted ?? { ...completion, events: Promise.resolve(), steps: 0, sessionId, requestId };
-      Object.assign(run, { onEvent, onPermission, onToolPolicy, onToolStart, onDesktopTool, desktopMetadata, onUserQuestions, queuedWhileBusy: queuedWhileBusy === true, supplementReceived: false, steers: new Set(), acceptingInput: true });
+      Object.assign(run, { onEvent, onPermission, onToolPolicy, onToolStart, onDesktopTool, desktopMetadata, onUserQuestions, queuedWhileBusy: queuedWhileBusy === true, steers: new Set(), acceptingInput: true });
       runs.set(sessionId, run);
       const cancel = () => { try { driver.cancel(sessionId); } catch { /* Admission may not have opened a turn yet. */ } };
       signal?.addEventListener('abort', cancel, { once: true });

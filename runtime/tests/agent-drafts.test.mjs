@@ -25,6 +25,21 @@ async function fixture(t) {
   return { store, root, context, controller };
 }
 
+test('draft proposal and confirmation keep optional tags on roles and team position overrides', async t => {
+  const f = await fixture(t), tagged = structuredClone(proposal);
+  tagged.profiles[0].profile.tags = ['  项目检索  ', '项目检索'];
+  tagged.team.members[0].overrides = { tags: ['独立审查'] };
+  const candidate = await createAgentDraft(f.store, tagged, f.context);
+  assert.deepEqual(candidate.profiles[0].tags, ['项目检索']);
+  assert.deepEqual(candidate.teams[0].members[0].overrides.tags, ['独立审查']);
+  const saved = await applyAgentDraft(f.store, command(candidate));
+  assert.deepEqual(saved.profiles[0].tags, ['项目检索']);
+  assert.deepEqual(saved.teams[0].main.profile.tags, ['项目检索']);
+  assert.deepEqual(saved.teams[0].members[0].overrides.tags, ['独立审查']);
+  const reopened = await openStore(f.root);
+  assert.deepEqual(reopened.read(['agentProfiles']).agentProfiles[0].tags, ['项目检索']);
+});
+
 test('candidate creation is durable but creates no public definitions, and source retries preserve terminal identity', async t => {
   const f = await fixture(t), candidate = await createAgentDraft(f.store, proposal, f.context);
   assert.equal(candidate.status, 'pending');

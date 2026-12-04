@@ -148,9 +148,9 @@ export function installSubagentTemplates(ctx, base, { models = {}, custom = [], 
   if (generic && memberSource && admitted('subagent') && localAllowed('list_agent_library')) {
     const directory = {
       name: 'list_agent_library',
-      description: 'Read candidate agents from this task\'s adopted library. Returns only names, purposes and exact profile IDs. Optional query filters candidate metadata; it never delegates work. Use pagination to inspect further candidates. Choose a saved profile only when useful; an ordinary temporary child remains available.',
+      description: 'Read candidate agents from this task\'s adopted library. Returns names, purposes, explicit tags and exact profile IDs. Optional query filters candidate metadata; it never delegates work. Use pagination to inspect further candidates. Choose a saved profile only when useful; an ordinary temporary child remains available.',
       parameters: { type: 'object', properties: {
-        query: { type: 'string', maxLength: 200, description: 'Name/purpose text: literal matches first, then keyword candidates. Omit to browse; no translation.' }, offset: { type: 'integer', minimum: 0 },
+        query: { type: 'string', maxLength: 200, description: 'Name/purpose/tag text: literal matches first, then keyword candidates. Omit to browse; no translation.' }, offset: { type: 'integer', minimum: 0 },
         limit: { type: 'integer', minimum: 1, maximum: 50 },
       }, additionalProperties: false },
       output: { schema: { type: 'object' }, render: (_args, result) => [{ type: 'text', text: JSON.stringify(result) }] },

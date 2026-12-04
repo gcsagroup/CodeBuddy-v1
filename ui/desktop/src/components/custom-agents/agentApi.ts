@@ -7,6 +7,7 @@ export interface AgentProfile {
   capabilityModes?: Partial<Record<'skills' | 'tools' | 'mcpServers', 'inherit' | 'selected'>>;
   mcpTools?: string[];
   delegation?: boolean;
+  tags?: string[];
 }
 export type AgentEffort = 'default' | 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 export interface AgentInference { model?: { providerId: string; modelId: string } | null; thinkingEffort?: AgentEffort | null }

@@ -11,7 +11,7 @@ import { roleAgentConfiguration, teamAgentConfiguration, withAgentCatalog, withA
 import { bindAgentInput, agentInputConfiguration, sessionAgentConfiguration,
   sessionAgentSelection, createAgentSelection, agentAllowsTool } from '../agent-profiles.mjs';
 import { DEFAULT_AGENT_TEAMS } from '../agent-team-presets.mjs';
-import { bindAgentMember, createAgentMemberId, agentMemberAdoption, assertAgentMemberAdoptionReference } from '../agent-members.mjs';
+import { bindAgentMember, createAgentMemberId, agentMemberBinding, agentMemberAdoption, assertAgentMemberAdoptionReference } from '../agent-members.mjs';
 
 const role = (changes = {}) => ({ id: randomUUID(), revision: 1, name: 'Independent engineer', avatar: '🤖',
   prompt: 'Implement and verify the assigned change.', capabilities: 'inherit', skills: [], tools: [], mcpServers: [], ...changes });
@@ -151,4 +151,30 @@ test('member references reject a missing configuration or a different valid defi
   assert.throws(() => agentMemberAdoption(f.store, binding), /reference/);
   assert.throws(() => assertAgentMemberAdoptionReference(legacyStoreInterface, binding), /unavailable/);
   assert.throws(() => agentMemberAdoption(legacyStoreInterface, binding), /unavailable/);
+});
+
+test('explicit tags discover a frozen custom candidate and survive child adoption after library edits and restart', async t => {
+  const f = await fixture(t), custom = role({ tags: ['接口契约', 'HTTP audit'], capabilities: 'selected', tools: ['read'] });
+  const catalog = captureAgentCatalog({ agentProfiles: [custom] });
+  for (const query of ['接口契约', 'HTTP audit', 'audit HTTP']) {
+    const page = agentLibraryPage(catalog, { query });
+    assert.deepEqual(page.agents.map(value => value.id), [custom.id]);
+    assert.deepEqual(page.agents[0].tags, custom.tags);
+  }
+  const preview = agentLibraryPage(catalog, { query: '接口契约' });
+  preview.agents[0].tags.push('mutated preview');
+  assert.deepEqual(catalog.profiles.find(value => value.profile.id === custom.id).profile.tags, custom.tags,
+    'candidate output must not expose a mutable reference to the adopted definition');
+  const original = withAgentCatalog(roleAgentConfiguration(null), catalog);
+  await bindAgentInput(f.store, f.id, 'tagged-root-input', { configuration: original });
+  const binding = await bindAgentMember(f.store, { childId: createAgentMemberId(), parentSessionId: f.id,
+    rootInputId: 'tagged-root-input', toolCallId: 'tagged-native-call', profile: custom, adoptionSessionId: f.id,
+    adoptionNativeSessionId: f.id, adoptionKey: original.key, memberRequest: { provider: 'fixture', model: 'model' } });
+  await f.store.update(state => { state.agentProfiles = [{ ...custom, revision: 2, tags: ['changed later'] }]; }, ['agentProfiles']);
+  const restored = await openStore(f.store.directory);
+  const savedBinding = agentMemberBinding(restored, binding.childId);
+  assert.deepEqual(savedBinding.profile.tags, custom.tags);
+  assert.deepEqual(agentMemberAdoption(restored, savedBinding), original);
+  assert.equal(agentAllowsTool(savedBinding.profile, 'write'), false);
+  assert.deepEqual(savedAgentConfiguration(JSON.parse(JSON.stringify(original))), original);
 });

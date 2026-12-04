@@ -30,13 +30,14 @@ export function agentLibraryPage(catalog, { query = '', offset = 0, limit = 20 }
   // This filters candidate metadata only. Selection and permissions have their
   // own owners; a text match cannot authorize or dispatch a task.
   let matches = catalog.profiles.filter(({ profile, purpose }) => !needle ||
-    `${profile.name}\n${purpose}`.toLocaleLowerCase().includes(needle));
+    [profile.name, ...(profile.tags ?? []), purpose].join('\n').toLocaleLowerCase().includes(needle));
   // Preserve existing literal matches and their paging order. A multiword query
   // with no phrase match uses the same candidate ranking as tool discovery.
   if (needle && !matches.length) matches = searchMetadata(catalog.profiles, query,
-    ({ profile, purpose }) => ({ name: profile.name, description: purpose })).matches;
+    ({ profile, purpose }) => ({ name: profile.name, description: [...(profile.tags ?? []), purpose].join('\n') })).matches;
   return { total: catalog.profiles.length, matched: matches.length, offset,
     agents: matches.slice(offset, offset + limit).map(({ profile, purpose }) => ({
       id: profile.id, revision: profile.revision, name: profile.name, purpose,
+      ...(profile.tags === undefined ? {} : { tags: [...profile.tags] }),
     })), ...(offset + limit < matches.length ? { nextOffset: offset + limit } : {}) };
 }

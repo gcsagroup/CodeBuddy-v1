@@ -2,7 +2,7 @@ import { invalid } from './providers.mjs';
 import { validateAgentProfile } from './agent-profile-schema.mjs';
 import { normalizeTeamDraft, normalizeAgentTeamBatch, isAgentTeamId } from './agent-team-schema.mjs';
 
-const profileFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference'];
+const profileFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference', 'tags'];
 const teamFields = ['name', 'avatar', 'description', 'instructions', 'tags', 'examples', 'main', 'members'];
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const list = { type: 'array', items: { type: 'string', maxLength: 200 }, maxItems: 1000 };
@@ -12,7 +12,8 @@ const inference = object({ model: { anyOf: [{ type: 'null' }, object({ providerI
 const profileProperties = { name: { type: 'string', maxLength: 80 }, avatar: { type: 'string' }, prompt: { type: 'string', maxLength: 32000 },
   skills: list, tools: list, mcpServers: list, mcpTools: list, capabilities: { enum: ['inherit', 'selected'] },
   capabilityModes: object(Object.fromEntries(['skills', 'tools', 'mcpServers'].map(key => [key, { enum: ['inherit', 'selected'] }]))),
-  delegation: { type: 'boolean' }, inference };
+  delegation: { type: 'boolean' }, inference,
+  tags: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, maxLength: 200 } } };
 const position = object({ id: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' },
   role: { anyOf: [reference, object({ key: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' } }, ['key'])] },
   duty: { type: 'string', maxLength: 4000 }, overrides: object(profileProperties) }, ['id', 'role']);

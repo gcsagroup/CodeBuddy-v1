@@ -20,7 +20,7 @@ const canonical = value => Array.isArray(value) ? value.map(canonical) : record(
   ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
 export const agentConfigurationDigest = value => createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
-const overrideFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference'];
+const overrideFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference', 'tags'];
 export function validateAgentOverrides(input = {}) {
   fields(input, overrideFields, 'team role overrides');
   if (Object.hasOwn(input, 'inference') && !record(input.inference)) throw invalid('Invalid team inference overrides');

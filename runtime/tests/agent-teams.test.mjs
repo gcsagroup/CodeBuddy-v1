@@ -22,6 +22,27 @@ async function fixture(t) {
   return { root, store, save };
 }
 
+test('team positions preserve source tags while independent overrides and clears survive serialization and restart', async t => {
+  const f = await fixture(t);
+  let source;
+  await f.store.update(state => { source = saveAgentProfileInState(state, {
+    ...role, id: undefined, revision: undefined, tags: ['项目检索'],
+  }); }, ['agentProfiles']);
+  const { teams: [team] } = await f.save(draft({ main: slot('main', source), members: [
+    slot('review', source, { tags: ['代码审查'] }), slot('clear', source, { tags: [] }),
+  ] }));
+  assert.deepEqual(team.main.profile.tags, source.tags);
+  assert.deepEqual(effectiveTeamSlot(team.members[0]).tags, ['代码审查']);
+  assert.deepEqual(effectiveTeamSlot(team.members[1]).tags, []);
+  assert.deepEqual(f.store.read(['agentProfiles']).agentProfiles[0].tags, source.tags);
+  await f.store.update(state => { saveAgentProfileInState(state, { ...source, tags: ['new source revision'] }); }, ['agentProfiles']);
+  const restored = (await openStore(f.root)).read(['agentTeams']).agentTeams[0];
+  assert.deepEqual(restored, JSON.parse(JSON.stringify(team)));
+  assert.deepEqual(effectiveTeamSlot(restored.main).tags, source.tags);
+  assert.deepEqual(effectiveTeamSlot(restored.members[0]).tags, ['代码审查']);
+  assert.deepEqual(effectiveTeamSlot(restored.members[1]).tags, []);
+});
+
 test('teams keep independent adopted roles and positional overrides across edits, copies, lost acknowledgements and restart', async t => {
   const f = await fixture(t);
   let custom;

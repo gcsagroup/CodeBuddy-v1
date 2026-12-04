@@ -21,6 +21,7 @@ test(`${main} main pages the full library and adopts an exact last-page profile 
       }]),
       ...profiles.map(profile => [profile.id, {
         id: profile.id, revision: profile.revision, name: profile.name, purpose: profile.prompt,
+        ...(profile.tags === undefined ? {} : { tags: profile.tags }),
       }]),
     ]);
     assert.deepEqual(candidates.map(candidate => candidate.id).sort(), [...expected.keys()].sort());
@@ -37,6 +38,7 @@ test(`${main} main pages the full library and adopts an exact last-page profile 
   for (let index = 0; index < 65; index++) profiles.push(await f.saveRole({
     name: `Library specialist ${index}`, prompt: `FROZEN_SPECIALIST_${index}: Perform the assigned isolated task.`,
     capabilities: 'inherit', skills: [], tools: [],
+    ...(index === 64 ? { tags: ['文档交付', 'native child'] } : {}),
   }));
   selected = profiles.at(-1);
   ({ sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] }));

@@ -11,6 +11,19 @@ import { resolveSessionExtensions } from '../session-extensions.mjs';
 import { toolEnabled } from '../tool-policy.mjs';
 
 const profile = { name: 'Research partner', avatar: '🔬', providerId: 'fixture', modelId: 'fixed', prompt: 'ROLE_MARKER: Explain evidence carefully.', skills: ['research'], tools: ['read', 'skill'], mcpServers: ['approved'] };
+
+test('optional agent tags retain legacy absence and cannot grant a capability', () => {
+  assert.equal(Object.hasOwn(validateAgentProfile(profile), 'tags'), false);
+  const tagged = validateAgentProfile({ ...profile, tags: ['  HTTP audit  ', 'HTTP audit', 'write'] });
+  assert.deepEqual(tagged.tags, ['HTTP audit', 'write']);
+  assert.equal(agentAllowsTool(tagged, 'write'), false, 'a discovery label is not a tool grant');
+  assert.deepEqual(validateAgentProfile({ ...profile, tags: [] }).tags, []);
+  assert.equal(validateAgentProfile({ ...profile, tags: Array.from({ length: 16 }, (_, i) => `tag-${i}`) }).tags.length, 16);
+  assert.equal(validateAgentProfile({ ...profile, tags: ['x'.repeat(200)] }).tags[0].length, 200);
+  for (const tags of [null, 'tag', [1], [''], ['   '], ['x'.repeat(201)], Array(17).fill('tag')])
+    assert.throws(() => validateAgentProfile({ ...profile, tags }), /Invalid agent tags/);
+});
+
 async function fixture(t) {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'agent-profile-')));
   const store = await openStore(root);
@@ -25,6 +38,27 @@ async function fixture(t) {
   t.after(async () => { await host.close(); await rm(root, { recursive: true, force: true }); });
   return { root, store, host, connection, request };
 }
+
+test('tag edits save through the public API without rewriting an adopted main or old untagged definitions', async t => {
+  const f = await fixture(t);
+  const { profile: legacy } = await f.request('save', { profile });
+  assert.equal(Object.hasOwn(legacy, 'tags'), false);
+  const { profile: first } = await f.request('save', { profile: { ...profile, tags: ['接口契约', 'HTTP audit'] } });
+  const { sessionId } = await f.host.request('session/new', { cwd: f.root, mcpServers: [] }, f.connection);
+  await f.request('select', { sessionId, id: first.id, expectedRevision: 0 });
+  await bindAgentInput(f.store, sessionId, 'tagged-main-input');
+  const { profile: changed } = await f.request('save', { profile: { ...first, tags: [] } });
+  assert.equal(changed.revision, first.revision + 1);
+  assert.deepEqual(changed.tags, []);
+  const { id: _id, revision: _revision, ...exported } = JSON.parse(JSON.stringify(first));
+  const { profile: imported } = await f.request('save', { profile: exported });
+  assert.deepEqual(imported.tags, first.tags);
+  const reopened = await openStore(f.root);
+  assert.deepEqual(agentInputProfile(reopened.readSession(sessionId), 'tagged-main-input').tags, first.tags);
+  const saved = reopened.read(['agentProfiles']).agentProfiles;
+  assert.deepEqual(saved.find(value => value.id === first.id).tags, []);
+  assert.equal(Object.hasOwn(saved.find(value => value.id === legacy.id), 'tags'), false);
+});
 
 test('default templates are read-only catalog entries and become independent profiles only when saved', async t => {
   const f = await fixture(t);

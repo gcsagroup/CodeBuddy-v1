@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdtempDisposable, writeFile, readFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { executionReceiptContext, processReceiptText } from '../harness/command-evidence.mjs';
@@ -37,6 +37,20 @@ test('compact receipts distinguish unfinished processes and preserve the previou
   assert.equal(facts(boundary).previousTurn.tools.recent[0].callId, 'a');
   assert.equal(compact([...second, call('b', {}), result('b')]), boundary);
   assert.equal(facts(executionReceiptContext({ log: second }, [], { boundaryOnly: true, queuedWhileBusy: true })).inputOrigin, 'queued-while-busy');
+});
+
+test('PowerShell diagnostic guidance preserves native failure and excludes interruptions and other shells', () => {
+  const value = { kind: 'foreground', exitCode: 7 };
+  const reference = { sessionId: 'member', callId: 'failed-test' };
+  const rendered = processReceiptText(value, reference, { shell: 'pwsh' });
+  assert.deepEqual(JSON.parse(rendered.split('\n')[0].slice('Process receipt: '.length)), { exit: 7, reference });
+  assert.match(rendered, /read that existing log in a separate call before rerunning/);
+  assert.match(rendered, /Do not disable error handling/);
+  for (const changed of [{ exitCode: 0 }, { exitCode: null }, { timedOut: true }, { aborted: true },
+    { signal: 'SIGTERM' }, { sandbox: { denied: true } }, { sandbox: { runnerFailed: true } }]) {
+    assert.doesNotMatch(processReceiptText({ ...value, ...changed }, reference, { shell: 'pwsh' }), /PowerShell diagnosis/);
+  }
+  assert.doesNotMatch(processReceiptText(value, reference, { shell: 'bash' }), /PowerShell diagnosis/);
 });
 
 test('interactive boundary follows queued input and new turns without replaying closed tool receipts', () => {
@@ -100,8 +114,40 @@ test('interactive shell outputs carry real exit codes without rewriting the requ
   assert.match(rendered[0], /FAKE_SUCCEEDED/);
   assert.match(rendered[0], /Process receipt: \{"exit":7\}/);
   assert.match(rendered[1], /Process receipt: \{"exit":0\}/);
+  if (shell === 'pwsh') assert.match(rendered[0], /PowerShell diagnosis/);
+  assert.doesNotMatch(rendered[1], /PowerShell diagnosis/);
   assert.ok(!rendered[1].includes('FAKE_SUCCEEDED'));
+  const history = await driver.history(sessionId);
+  const persisted = history.events.filter(e => e.type === 'tool/result' && e.data.meta?.codebuddyDelivery)
+    .map(e => e.data.meta.codebuddyDelivery);
+  assert.deepEqual(persisted.map(r => r.exit), [7, 0], 'Structured process outcomes survive in native history independently of stdout');
+  assert.ok(persisted.every(r => r.kind === 'process' && r.cwd && r.command));
 });
+
+test('failed native PowerShell output is recoverable from its existing log without replaying side effects',
+  { skip: process.platform !== 'win32', timeout: 60000 }, async t => {
+    const directory = await mkdtempDisposable(join(tmpdir(), 'codebuddy-pwsh-diagnostics-'));
+    const root = directory.path;
+    let driver;
+    t.after(async () => { try { await driver?.close(); } finally { await directory.remove(); } });
+    await writeFile(join(root, 'fail.cjs'),
+      'require("node:fs").appendFileSync("runs.txt", "once\\n"); console.log("ASSERTION expected 120 actual 60"); process.exit(7);');
+    driver = await createHarnessDriver({ dataDir: join(root, 'state'), cwd: root, instructionsHome: root });
+    const { sessionId } = await driver.createSession({ cwd: root,
+      provider: { id: 'offline', baseUrl: 'http://127.0.0.1:1/v1', apiKey: '' }, model: 'offline' });
+    await driver.permissions(sessionId, { preset: 'danger-full-access' });
+    const execute = command => driver.callTool(sessionId, 'pwsh', { command, description: 'Verify failure diagnostics' });
+    const node = "'" + process.execPath.replaceAll("'", "''") + "'";
+    const failed = await execute(`& ${node} ./fail.cjs > failure.log 2>&1; Set-Content after.txt UNEXPECTED`);
+    assert.equal(failed.isError, false, JSON.stringify(failed));
+    assert.notEqual(failed.value.exitCode, 0);
+    assert.doesNotMatch(failed.value.stdout.text, /ASSERTION/);
+    await assert.rejects(access(join(root, 'after.txt')), { code: 'ENOENT' });
+    const log = await execute('Get-Content -LiteralPath failure.log -Tail 20');
+    assert.equal(log.value.exitCode, 0, JSON.stringify(log));
+    assert.match(log.value.stdout.text, /ASSERTION expected 120 actual 60/);
+    assert.equal(await readFile(join(root, 'runs.txt'), 'utf8'), 'once\n');
+  });
 
 test('receipt context scopes current work, preserves prior returns, and never promotes proposals or prose', () => {
   const log = [turn(1), call('old', { command: 'increment-once' }), result('old'), turn(1, 'turn/end'), turn(2),
@@ -138,7 +184,7 @@ test('receipt index does not duplicate large tool arguments or outputs', () => {
   assert.equal(facts(text).currentTurn.structuredResults[0].exit, 0);
 });
 
-test('native requests see empty current receipts before work and real receipts after tools and on follow-up', { timeout: 60000 }, async t => {
+test('native requests retain current tool results and stable cross-turn provenance without repeated receipt indexes', { timeout: 60000 }, async t => {
   const root = await mkdtemp(join(tmpdir(), 'codebuddy-receipt-context-'));
   const source = join(root, 'source.txt'), target = join(root, 'target.txt');
   await writeFile(source, 'existing work');
@@ -176,24 +222,20 @@ test('native requests see empty current receipts before work and real receipts a
   assert.equal(requests.length, 5);
   const context = request => {
     const texts = request.messages.flatMap(m => typeof m.content === 'string' ? [m.content] : (m.content ?? []).filter(c => c.type === 'text').map(c => c.text));
-    const text = texts.findLast(text => text.includes('Execution receipts for this session'));
-    assert(text, 'receipt context reached the real native request');
-    const staticGuidance = text.indexOf('Use the read tool');
-    assert(staticGuidance >= 0 && staticGuidance < text.indexOf('Execution receipts for this session'),
-      'unchanged filesystem guidance remains in the reusable prefix before changing receipts');
-    assert.equal(texts.filter(text => text.includes('Execution receipts for this session')).length, 1,
-      'each request has one current receipt index, not a history of receipt snapshots');
-    assert(request.messages.some(message => message.role === 'system' &&
-      JSON.stringify(message.content).includes('Execution receipts for this session')));
-    return JSON.parse(text.match(/\{(?:"inputOrigin"|"currentTurn"):.*\}/s)[0]);
+    assert.ok(texts.every(text=>!text.includes('Execution receipts for this session')),
+      'The current-turn index must not be copied into the request prefix');
+    const text = texts.findLast(text => text.includes('Turn boundary (host data).'));
+    if(!text)return;
+    return JSON.parse(text.slice(text.indexOf('Turn boundary (host data).')).split('\n')[1]);
   };
-  assert.equal(context(requests[0]).currentTurn.tools.total, 0);
-  assert.equal(context(requests[1]).currentTurn.tools.recent[0].tool, 'read');
-  assert.equal(context(requests[2]).currentTurn.tools.total, 0);
+  assert.equal(context(requests[0]), undefined);
+  assert.equal(context(requests[1]), undefined);
+  assert.deepEqual(context(requests[3]),context(requests[2]),'Current tools cannot rewrite closed-turn provenance');
+  assert.equal(requests[0].messages.filter(message=>message.role==='tool').length,0);
+  assert.ok(requests[1].messages.some(message=>message.role==='tool'&&JSON.stringify(message.content).includes('existing work')));
   assert.equal(context(requests[2]).inputOrigin, 'queued-while-busy');
   assert.equal(context(requests[2]).previousTurn.tools.recent[0].tool, 'read');
-  assert.equal(context(requests[3]).currentTurn.tools.recent[0].tool, 'write');
-  assert.equal(context(requests[4]).currentTurn.tools.total, 0);
+  assert.ok(requests[3].messages.some(message=>message.role==='tool'&&message.tool_call_id==='tool-3'));
   assert.equal(context(requests[4]).inputOrigin, undefined, 'queue origin cannot leak into later direct input');
   assert.equal(context(requests[4]).previousTurn.tools.recent[0].tool, 'write');
   assert.equal(await readFile(target, 'utf8'), 'follow-up only');

@@ -87,10 +87,11 @@ test('a missing script closes tool execution for that input, including a propose
     const prompt = JSON.stringify(body.messages[index]?.content);
     const first = prompt.includes('fixture_script_missing');
     const inspectAfterRun = prompt.includes('fixture_script_inspect');
+    const recover = prompt.includes('fixture_script_recover');
     const count = body.messages.slice(index+1).filter(m=>m.role==='tool').length;
     // Deliberately propose the near-match even if the host removed its schema.
     const name = count < 2 ? (first && count === 0 ? '启动.ps1' : '运行.ps1') : null;
-    const command = inspectAfterRun && count === 1 ? "Get-Content -LiteralPath 'ran.txt'" :
+    const command = recover ? (count === 0 ? "Invoke-CodeBuddyProjectScript -LiteralPath 'mini-team'" : "Get-Content -LiteralPath 'ran.txt'") : inspectAfterRun && count === 1 ? "Get-Content -LiteralPath 'ran.txt'" :
       "Invoke-CodeBuddyProjectScript -LiteralPath '" + name + "'" + (inspectAfterRun ? ' -ContinueTask' : '');
     const selecting = body.tools?.some(tool=>tool.function?.name === 'select_project_script');
     const selection = {mode:inspectAfterRun ? 'other' : 'run_only',path:inspectAfterRun ? '' : (first ? '启动.ps1' : '运行.ps1')};
@@ -125,4 +126,9 @@ test('a missing script closes tool execution for that input, including a propose
   const after = (await driver.history(sessionId)).events.filter(e=>e.type==='tool/result').at(-1);
   assert.equal(after.data.message.isError,false);
   assert.ok(after.data.message.content.some(b=>b.text?.trim()==='11'));
+  await driver.prompt(sessionId,'fixture_script_recover 完成开发任务，处理错误后核对已有产物。',callbacks);
+  const recovery = (await driver.history(sessionId)).events.filter(e=>e.type==='tool/result').slice(-2);
+  assert.equal(recovery[0].data.message.isError,true,'An invalid script proposal still fails');
+  assert.equal(recovery[1].data.message.isError,false,'An unrelated failed script proposal must not disable the rest of a development task');
+  assert.ok(recovery[1].data.message.content.some(b=>b.text?.trim()==='11'));
 });

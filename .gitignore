@@ -171,4 +171,5 @@ gooseselftest/
 /runtime/assets/serena/
 /runtime/assets/pyright/
 /runtime/assets/typescript/
+/runtime/assets/powershell/
 /ui/sdk/.preview-cache/

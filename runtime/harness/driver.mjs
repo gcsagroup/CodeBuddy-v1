@@ -1,3 +1,4 @@
+import { withTeamBudget, taskRoot, taskInput } from './team-budget.mjs';
 import { bindAgentPolicy } from './agent-policy.mjs';
 import { installImageContextProjection } from './image-context.mjs';
 import { mcpDiagnostic } from './mcp-diagnostics.mjs';
@@ -39,13 +40,21 @@ import { hostToolExtensionName } from '../tool-policy.mjs';
 import { forkWorkingDirectory } from './working-directory.mjs';
 import { observeModelTransport } from './transport-observation.mjs';
 import { installModelResponseValidation } from './model-response-validation.mjs';
+import { installToolBatchValidation, withToolBatchRetryPolicy } from './tool-batch-validation.mjs';
+import { installGoalRoundValidation, GOAL_ROUND_NO_ACTION } from './goal-round-validation.mjs';
+import { installGoalConnectionRecovery } from './goal-connection-recovery.mjs';
 import { commandEvidence, executionReceiptContext, hasFailedCommand, recordCommandOutcome, commandReminder, processReceiptText } from './command-evidence.mjs';
 import { projectScriptCall, projectScriptInvocation, selectNamedScript } from './project-script.mjs';
 import { installOutputRecovery, isOutputLimitFailure, OUTPUT_RECOVERY_LIMIT } from './output-recovery.mjs';
 import { createMcpPresets, restrictSessionTools } from './mcp-presets.mjs';
 import { createCodeNavigationConnection } from './code-navigation-connection.mjs';
 import { installToolDiscovery } from './tool-discovery.mjs';
+import { installDeliveryEvidence, deliveryEvidence, compactDeliveryEvidence, deliveryGenerationFailures, summaryDraftState } from './delivery-evidence.mjs';
 import { installSubagentTemplates } from './subagent-templates.mjs';
+import { installTeamCollaboration, resolveTeamMember } from './team-collaboration.mjs';
+import { installTeamDelivery } from './team-delivery.mjs';
+import { createTeamWorkspace } from './team-workspace.mjs';
+import { installTeamFileObservation } from './team-file-observation.mjs';
 import { installSubagentNoticeAdmission } from './subagent-notice-admission.mjs';
 import { userTurnTerminals } from './user-turn-terminals.mjs';
 import { installMainAgentRole } from './main-agent-role.mjs';
@@ -57,6 +66,7 @@ import { requiresAgentMemberBinding } from '../agent-members.mjs';
 import { applyModelThinking } from '../model-settings.mjs';
 import { validateSubagentLimits } from '../subagent-limits.mjs';
 import { createToolInputPreview } from './tool-input-preview.mjs';
+import { browserDeliveryReceipt, isBuiltinBrowserTool } from '../browser-tool.mjs';
 import { selectMediaWorkflow, canDeliverMediaDirectly } from './media-workflow-selection.mjs';
 import { installMediaArtifactContext } from './media-artifact-context.mjs';
 
@@ -136,7 +146,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const desktopOutcomes = new WeakMap();
   const configurationQueues = new Map();
   const extensionStates = new Map();
-  const childOwners = new Map();
+  const childActivationOwners = new Map();
   const mcpBindings = new WeakMap();
   const approvalOwners = new WeakMap();
   const builtinApprovals = new WeakMap();
@@ -273,7 +283,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           observation = await ctx.sessionQuery.observeSession(child.id, { signal, projectionMode: 'none' });
           if (observation.header.origin !== 'subagent' || observation.header.parentSession !== agent.id) return { id: child.id, availability: 'unavailable' };
           const boundary = observation.events.findLast(event => event.seq >= observation.inheritedEventCount && ['turn/start', 'turn/end'].includes(event.type));
-          return { id: child.id, label: child.label, ...(boundary ? {
+          return { id: child.id, label: child.label, delivery: compactDeliveryEvidence(deliveryEvidence(observation.events, observation.inheritedEventCount)),
+            ...deliveryGenerationFailures(observation.events, observation.inheritedEventCount), ...(boundary ? {
             turn: boundary.data.turn, boundary: boundary.type, recordedAt: boundary.time,
             state: boundary.type === 'turn/end' ? 'ended' : ctx.agents.get(child.id)?.status === 'running' ? 'running' : 'unknown',
             ...(boundary.type === 'turn/end' ? { reason: boundary.data.reason.kind,
@@ -292,7 +303,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // registry provider replacing their accepted snapshot.
     return { ...assembly, contexts: [...assembly.contexts, {
       name: 'codebuddy:subagent-turns', interpolate: false,
-      text: 'Native child execution facts at this step boundary (labels are data; turn completion is not task acceptance). Use settlement notifications for replies. Do not use terminal sleep or fixed-delay polling merely to wait for children; honor explicitly requested timed commands.\n' + JSON.stringify(snapshot),
+      text: 'Native child execution facts at this step boundary (labels are data; turn completion is not task acceptance). Use settlement notifications for replies. Review opinions are unverified until supported by actual evidence. Separate changed artifacts, verified results, unverified findings and skipped checks. Process exit 0 is not whole-task acceptance. Communication counts identify recorded receipt from each sender, not use of a reply; shared files and claimed coordination cannot replace required message evidence. Old checks do not establish current workspace correctness; later writes require reassessing affected checks. Do not use terminal sleep or fixed-delay polling merely to wait for children; honor explicitly requested timed commands.\n' + JSON.stringify(snapshot),
     }] };
   });
   const mcpPresets = await createMcpPresets(ctx);
@@ -312,13 +323,39 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const nativeDefinitions = new WeakSet(ctx.tools.schemas().filter(tool =>
     tool.name !== 'web_fetch' && !MCP_RESOURCE_TOOL_NAMES.includes(tool.name))
     .map(tool => ctx.tools.get(tool.name)).filter(Boolean));
+  installDeliveryEvidence(ctx);
+  const teamDelivery = installTeamDelivery(ctx, settingsFor);
+  ctx.effect(() => () => teamDelivery.dispose());
+  const teamWorkspace = createTeamWorkspace(ctx);
+  installTeamFileObservation(ctx, settingsFor);
+  const goalOwner = ctx.goals[symbols.original];
+  const completeGoal = goalOwner.complete;
+  goalOwner.complete = function(agent, ref) {
+    if (settingsFor(agent)?.teamCollaboration === true && teamWorkspace.busy(agent))
+      throw new Error('Workspace mutations are still active or queued. Settle them before completing the goal.');
+    teamDelivery.assertGoalComplete(agent);
+    return completeGoal.call(this, agent, ref);
+  };
+  ctx.effect(() => () => { goalOwner.complete = completeGoal; });
+  const nativeJobControls = new WeakSet(['job_output', 'job_list', 'job_kill', 'get_goal', 'create_goal', 'update_goal']
+    .map(name => ctx.tools.get(name)).filter(Boolean));
+  const nativeShells = new WeakSet(['pwsh', 'bash'].map(name => ctx.tools.get(name)).filter(Boolean));
+  ctx.on('agent/pre-step', async ({ agent }, next) => {
+    const decision = await next();
+    if (decision.kind === 'enter' && settingsFor(agent)?.teamCollaboration === true &&
+        ctx.agentTeams.tryMembership(agent)?.role === 'lead') await teamDelivery.reconcileReviews(agent);
+    if (decision.kind !== 'enter' || agent.session.header.origin !== 'subagent') return decision;
+    const since = taskInput(taskRoot(ctx, agent))?.time ?? 0;
+    return summaryDraftState(agent.session.log.filter(e => agent.session.isOwnSeq(e.seq)), since).exhausted ? { kind: 'reject' } : decision;
+  });
   const directoryQuery = ctx.tools.get('working_directory');
   // Native control remains confined to direct ownership by SubagentService.
   // These definitions never grant the child's file or command permissions.
   const nativeSubagent = ctx.tools.get('subagent');
   const nativeSubagentFork = ctx.tools.get('subagent_fork');
-  const templateDefinitions = installSubagentTemplates(ctx, nativeSubagent, { generic: false });
+  const templateDefinitions = installSubagentTemplates(ctx, nativeSubagent, { generic: false, deliveryContext: ctx });
   const delegationDefinitions = new WeakSet(templateDefinitions);
+  for (const definition of templateDefinitions) if (definition.name === 'inspect_agent_delivery') readOnlyDefinitions.add(definition);
   for (const name of ['subagent', 'send_message', 'interrupt_agent', 'list_agents']) {
     const definition = ctx.tools.get(name);
     if (definition) delegationDefinitions.add(definition);
@@ -586,6 +623,27 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   }), 'CodeBuddy model transport observation');
   ctx.effect(() => installImageContextProjection(ctx), 'CodeBuddy bounded image context');
   ctx.effect(() => installModelResponseValidation(ctx, agent => runs.get(agent.id)), 'CodeBuddy model response validation');
+  ctx.effect(() => installToolBatchValidation(ctx), 'CodeBuddy tool batch validation');
+  ctx.effect(() => installGoalRoundValidation(ctx), 'CodeBuddy automatic goal round validation');
+  ctx.effect(() => installGoalConnectionRecovery(ctx, settingsFor), 'CodeBuddy bounded goal connection recovery');
+  ctx.on('agent/request-error', (input, next) => {
+    // As in CustomBot's bounded member recovery, an unclassified provider
+    // failure gets one same-model regeneration in an explicit workgroup.
+    // Native retry owns journaling, cancellation and the per-step counter;
+    // completed tool effects are not replayed. Repeated member timeouts must
+    // return to the lead, rather than keeping a failed member busy for many
+    // long generations. Classified auth/quota failures and disabled retry
+    // retain their existing behavior.
+    const memberTimeout = input.failure.code === 'TIMEOUT' &&
+      ctx.agentTeams.tryMembership(input.agent)?.role === 'teammate' &&
+      (input.retryPolicy?.mode === 'always' || input.retryPolicy?.retryableCodes.includes('TIMEOUT'));
+    if (settingsFor(input.agent)?.teamCollaboration === true && (input.failure.code === 'PI_AI_ERROR' || memberTimeout) &&
+        input.retryPolicy && (input.retryPolicy.mode === 'always' || input.retryPolicy.maxRetries > 0)) {
+      input.retryPolicy = { ...input.retryPolicy, mode: 'normal', maxRetries: 1,
+        retryableCodes: [input.failure.code] };
+    }
+    return next();
+  }, { prepend: true });
   const scriptLookups = new WeakMap();
   // The native inbox claims user input before assembling its first model
   // request. The persisted user/message event follows assembly and is too late
@@ -625,12 +683,13 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       return commandReminder(run?.pendingCommandFailures, { referencesOnly: mainAgentRoles.has(agent) });
     },
   });
-  // Interactive turns keep their process receipts in the matching tool messages.
-  // Only cross-turn provenance (or the full index for other roles) belongs here.
+  // All roles keep current process receipts in their native tool messages.
+  // Rebuilding the system prefix after each member tool defeats prompt caching.
+  // Preserve only cross-turn provenance here, including after cold restoration.
   ctx.systemPrompt.section({ name: 'codebuddy:execution-receipts',
     order: ctx.systemPrompt.getSectionOrder('DEPLOYMENT_PERSONA_SUFFIX') - 1, interpolate: false,
     text: ({ agent }) => agent ? executionReceiptContext(agent.session, runs.get(agent.id)?.recentReceipts,
-      { queuedWhileBusy: runs.get(agent.id)?.queuedWhileBusy === true, boundaryOnly: mainAgentRoles.has(agent) }) : '',
+      { queuedWhileBusy: runs.get(agent.id)?.queuedWhileBusy === true, boundaryOnly: true }) : '',
   });
   const outputRecovery = installOutputRecovery(ctx, {
     budgetSource: route => outputSources.get(route) ?? 'fallback',
@@ -714,7 +773,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     extensionStates.delete(agent.id);
     contextSources.delete(agent.id);
     streamingMeters.delete(agent.id);
-    childOwners.delete(agent.id);
+    // Native activation settlement is published after local agent disposal.
+    // Its notification owner remains until the paired subagent/end event.
     scriptLookups.delete(agent);
   });
   async function permissionCall(exec, active) {
@@ -838,10 +898,16 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       return { kind: 'deny', reason: 'Tool approval did not complete.' };
     }
   });
+  function messageTarget(exec) {
+    if (settingsFor(exec.agent)?.teamCollaboration !== true) return exec.arguments.agent_id;
+    return resolveTeamMember(ctx.agentTeams, exec.agent, exec.arguments.target, teamDelivery.members(exec.agent)).id;
+  }
+  ctx.on('tools/execute', async (exec, next) => exec.name === 'send_message' && delegationDefinitions.has(ctx.tools.get(exec.name, exec.agent))
+    ? withTeamBudget(ctx, exec.agent, undefined, messageTarget(exec), exec.signal, next) : next());
   ctx.on('tools/execute', async (exec, next) => {
     const active = directCalls.get(exec.callId) ?? runFor(exec.agent);
     const call = approvalCalls.get(`${exec.agent.id}\0${exec.callId}`) ?? await permissionCall(exec, active);
-    const continuation = exec.name === 'send_message' ? settingsFor(exec.agent)?.agentMemberSource?.read(exec.arguments.agent_id) : undefined;
+    const continuation = exec.name === 'send_message' ? settingsFor(exec.agent)?.agentMemberSource?.read(messageTarget(exec)) : undefined;
     let compatibleContinuation;
     if (continuation?.version === 2) {
       const reason = teamDelegationReason(exec.agent, mainAgentRoles.get(exec.agent)?.configuration(), settingsFor(exec.agent)?.agentMemberSource, exec.name, exec.arguments);
@@ -877,17 +943,54 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         if (exec.name !== 'pwsh' || directCalls.has(exec.callId)) return await next();
         const lookup = scriptLookups.get(exec.agent);
         return await projectScriptCall.run(result => {
-          if (!lookup || lookup !== scriptLookups.get(exec.agent) || active !== lookup.run) return;
+          // Only the selected run-only request owns turn-wide script completion.
+          // A mistaken script call during ordinary work is a local tool error.
+          if (!lookup?.name || result.name !== lookup.name || lookup !== scriptLookups.get(exec.agent) || active !== lookup.run) return;
           if (result.status === 'found') call.projectScript = {lookup, result};
           else lookup.result = result;
         }, next);
       }
       finally { call.desktopControlReceipt = mcpPlugin.takeDesktopControlReceipt(exec); }
     };
+    const guardedDispatch = async () => {
+      const definition = ctx.tools.get(exec.name, exec.agent);
+      // Unknown tools must report their real lookup failure, not an unrelated
+      // ownership rejection that sends the caller into claim/release recovery.
+      if (!definition) return dispatch();
+      // Team control reads artifact snapshots and commits through the native
+      // revision boundary; it does not write implementation files. Queueing a
+      // rejection behind a live preview job hid findings from the coordinator.
+      // Artifact/hash rechecks still invalidate acceptance after later writes.
+      if (settingsFor(exec.agent)?.teamCollaboration !== true || isReadOnlyCall(exec) || nativeJobControls.has(definition) ||
+          delegationDefinitions.has(definition)) return dispatch();
+      const browser = isBuiltinBrowserTool(builtinDefinitions.get(definition)?.tool);
+      const ownedDispatch = async () => {
+        const { name, role } = ctx.agentTeams.membership(exec.agent);
+        const ownedTasks = ctx.agentTeams.listTasks(exec.agent).filter(task => task.ownerName === name);
+        const tasks = ownedTasks.filter(task => task.status === 'in_progress');
+        // Final verification, preview and cleanup can follow task completion.
+        // Retained ownership permits these registered execution capabilities
+        // without inventing unfinished work. Browser operations retain native
+        // tab ownership/approval; shell execution retains its workspace lease.
+        const retainedExecution = (nativeShells.has(definition) || browser) &&
+          (role === 'lead' || ownedTasks.some(task => task.status === 'completed'));
+        if (!retainedExecution && !tasks.length)
+          throw new Error('Claim an assigned ready Team task before writing files. No operation started: this is a task-ownership rejection, not a sandbox failure. Read team_task_get. Completed tasks are repairable: the lead calls team_task_update(task_id, expected_revision, action="reopen"), then assigns the returned revision with team_task_reassign(target=<original owner or another existing member>, reason=<repair>). Reopen removes the old owner. For pending or in-progress work, the lead can use team_task_reassign directly. A message alone does not assign work. Submit repaired artifacts, independently verify affected requirements and refresh final review. Members should ask the lead for this repair assignment. For a new deliverable create and assign its task; for verification helpers the lead may use team_task_review(target=<own Team ID>, task_ids=<submitted source task IDs>, message=<checks>). Do not bypass ownership with another tool or abandon required repairs because this edit was rejected.');
+        // Readiness is checked when work is assigned and again on submission
+        // and acceptance. An upstream repair must not revoke an existing
+        // assignment's ability to preserve progress or run recovery checks.
+        return dispatch();
+      };
+      // The registered browser capability operates on its owned tab/HTTP app,
+      // not source files. Its preview server must remain running during QA.
+      // Do not infer this exemption from a model-supplied tool name or command.
+      return browser ? teamWorkspace.runConcurrent(exec.agent, exec.signal, ownedDispatch)
+        : teamWorkspace.run(exec.agent, exec.signal, ownedDispatch);
+    };
     try {
-      if (!active?.onDesktopTool) return await dispatch();
+      if (!active?.onDesktopTool) return await guardedDispatch();
       call.waitForSteering = wait => waitForSteeringInput(ctx, exec, wait);
-      return await active.onDesktopTool(call, dispatch);
+      return await active.onDesktopTool(call, guardedDispatch);
     } catch (error) {
       if (error.desktopOutcome === 'steered' && !exec.signal.aborted) return ctx.tools.cancellationResult(exec);
       if (['paused', 'stale', 'withdrawn', 'stopped'].includes(error.desktopOutcome)) desktopOutcomes.set(exec, error.desktopOutcome);
@@ -896,10 +999,15 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.on('tools/post-execute', async (exec, result, next) => {
     const decision = await next();
+    const membership = ctx.agentTeams.tryMembership(exec.agent);
+    const workgroup = membership && settingsFor(membership.root)?.teamCollaboration === true;
     if (decision.kind !== 'accept' || result.isError || 'content' in decision || 'value' in decision ||
-        !mainAgentRoles.has(exec.agent) || directCalls.has(exec.callId) || !['pwsh', 'bash'].includes(exec.name) ||
+        (!mainAgentRoles.has(exec.agent) && !workgroup) || directCalls.has(exec.callId) || !['pwsh', 'bash', 'job_output'].includes(exec.name) ||
         !nativeDefinitions.has(ctx.tools.get(exec.name, exec.agent))) return decision;
-    const text = processReceiptText(result.value);
+    // Team acceptance references native receipts. Surface the producing call's
+    // identity beside its outcome, without relying on provider rendering of
+    // protocol tool-call IDs as model-visible text.
+    const text = processReceiptText(result.value, workgroup ? { sessionId: exec.agent.id, callId: exec.callId } : undefined, { shell: exec.name });
     return text ? { ...decision, content: [...result.content, { type: 'text', text }] } : decision;
   });
   ctx.on('tools/result', (exec, result) => {
@@ -945,14 +1053,14 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     const child = ctx.agents.get(info.id);
     const run = runFor(child);
     if (run) {
-      childOwners.set(info.id, run);
+      childActivationOwners.set(info.runId, run);
       emit(run, { type: 'subagent_start', ...info, sessionId: child.session.header.parentSession, childSessionId: info.id });
     }
   });
   ctx.on('subagent/end', info => {
-    const run = childOwners.get(info.id);
+    const run = childActivationOwners.get(info.runId);
     if (run) emit(run, { type: 'subagent_end', ...info, sessionId: run.sessionId, childSessionId: info.id });
-    childOwners.delete(info.id);
+    childActivationOwners.delete(info.runId);
   });
   ctx.on('agent/assistant-stream', ({ agent, frame }) => {
     const run = runFor(agent);
@@ -1029,7 +1137,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         // Observation attaches before the native pre-step proceeds. No second
         // prompt is enqueued and no timer or completion is owned here.
         Promise.resolve(nativeScheduleCallbacks.observe({ sessionId: session.id, message, token: run.nativeToken }))
-          .catch(error => { attached.reject(error); run.reject(error); driver.cancel(session.id); })
+          .catch(error => { attached.reject(error); run.reject(error); cancelRun(session.id, { kind: 'hook', reason: 'codebuddy:failed-run-cleanup' }); })
           .finally(() => { if (runs.get(session.id) === run) runs.delete(session.id); });
       }
     }
@@ -1045,6 +1153,9 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       run.admittedUserMessages = [];
     }
     if (session.id === run.sessionId && event.type === 'user/message' && event.data.source?.kind === 'user') {
+      // A single accepted request can span native child-notification turns.
+      // Keep its attribution for response validation until this run is released.
+      run.userRequestAdmitted = true;
       // Admission events own the current request. Compacted surface messages
       // and synthetic notices must not hide its direct-user attribution.
       const messages = run.admittedUserMessages ??= [];
@@ -1064,7 +1175,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // pre-step is too late: keepInbox cannot retain already claimed notices.
     // Keep turn/start/end so even an immediately cancelled run can settle.
     if (event.type === 'turn/start' && run.cancelRequested)
-      agent.cancel({ kind: 'user' }, { keepInbox: true });
+      agent.cancel(run.cancelReason ?? { kind: 'user' }, { keepInbox: true });
     if (session.id === run.sessionId && ['tool/result', 'tool/ptc-dispatch', 'user/message', 'turn/end'].includes(event.type))
       emit(run, { type: 'user_questions', sessionId: session.id, snapshot: userQuestions(session) });
     if (event.type === 'user/message' && event.data.source?.kind === 'schedule')
@@ -1229,8 +1340,9 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         apiKeyEnv: keyRef,
         vllmCount: provider.countBackend === 'vllm',
         ...(provider.thinkingBudgets ? { thinkingBudgets: { ...provider.thinkingBudgets } } : {}),
-        // Omission uses the official provider policy and the official retry plugin.
-        ...(provider.retryPolicy ? { retryPolicy: provider.retryPolicy } : {}),
+        // Keep native retry policy/counters; extend only its omitted default
+        // whitelist with the approved tool-batch validation failure.
+        retryPolicy: withToolBatchRetryPolicy(provider.retryPolicy, [GOAL_ROUND_NO_ACTION]),
         // A discovered output capability is not a fixed request budget. Keep
         // native dynamic fitting; only an explicit budget becomes a call default.
         ...(provider.outputTokenCapacity === undefined ? {} : { defaultMaxTokens: provider.outputTokenCapacity }),
@@ -1285,6 +1397,23 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     }
     run.jobSettlement = Promise.all(settling);
     run.jobSettlement.catch(error => { run.error = error; run.reject(error); });
+  }
+  function cancelRun(sessionId, reason) {
+    const run = runs.get(sessionId);
+    // Preserve an already admitted user Stop when error cleanup races it.
+    if (run) {
+      run.cancelReason ??= reason;
+      run.cancelRequested = true;
+      reason = run.cancelReason;
+    }
+    const agent = ctx.agents.get(sessionId);
+    if (agent) ctx.goals.disarm(agent);
+    const result = reason.kind === 'user' || !agent
+      ? ctx.sessionController.cancel({ sessionId })
+      : (agent.cancel(reason, { keepInbox: true }), { accepted: true });
+    cancelChildren(sessionId);
+    settleRun(agent);
+    return result;
   }
   const memoryDomain = await ctx.storage.domain.open(defineDomain({
     name: 'codebuddy_memory', version: 1,
@@ -1541,7 +1670,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         for (const tool of settings.tools ?? []) {
           if (tool.rootOnly && agent.session.header.origin === 'subagent') continue;
           if (registrationFilter && ((registrationFilter.allow && !registrationFilter.allow.includes(tool.name)) || registrationFilter.deny.includes(tool.name))) continue;
-          scoped.effect(() => capabilityCtx.tools.register({
+          const definition = {
             name: tool.name, description: tool.description ?? '', parameters: tool.inputSchema ?? tool.parameters ?? { type: 'object', properties: {} },
             output: {
               schema: { type: 'object', additionalProperties: true },
@@ -1644,7 +1773,24 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
               }
               return value && typeof value === 'object' && !Array.isArray(value) ? value : { result: value ?? null };
             },
-          }), `CodeBuddy inherited host tool ${tool.name}`);
+          };
+          if (isBuiltinBrowserTool(tool)) {
+            const execute = definition.execute, output = definition.output;
+            // Native output validation detaches JSON before projection. Capture
+            // factory provenance before that copy; never read evidence fields
+            // supplied by the model, MCP or the browser response itself.
+            definition.execute = async (args, exec) => {
+              const value = await execute(args, exec);
+              return { browserResult: value, browserReceipt: browserDeliveryReceipt(tool, value) ?? null };
+            };
+            definition.output = {
+              schema: output.schema,
+              render: (args, value) => output.render(args, value.browserResult),
+              presentationMeta: (_args, value) => value.browserReceipt
+                ? { codebuddyDelivery: { version: 1, tool: tool.name, ...value.browserReceipt } } : {},
+            };
+          }
+          scoped.effect(() => capabilityCtx.tools.register(definition), `CodeBuddy inherited host tool ${tool.name}`);
           // Only host-authored definitions contribute capabilities here. MCP
           // annotations are remote hints and never grant approval by themselves.
           if (tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false) {
@@ -1686,24 +1832,50 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           if (name === 'list_agent_library') return Boolean(settings.agentMemberConfiguration?.catalog || mainAgentRoles.get(agent)?.configuration().catalog);
           return true;
         };
+        const workflowTools = [];
         if (agent.session.header.origin !== 'subagent' || settings.agentMember?.version === 3) {
           for (const definition of installSubagentTemplates(scoped, nativeSubagent, {
             models: subagentModels, custom: subagentTemplates, allow: settings.toolFilter?.allow, deny: settings.toolFilter?.deny,
             memberSource: settings.agentMemberSource ? { ...settings.agentMemberSource,
               current: () => settings.agentMemberConfiguration ?? (runFor(agent)?.nativeToken ? undefined : mainAgentRoles.get(agent)?.configuration()),
             } : undefined, prepareMember: prepareMemberModel, agent, forkBase: nativeSubagentFork,
-            thinkingPreference: creationThinkingPreference, registrationFilter, applicable: toolApplicable,
+            thinkingPreference: creationThinkingPreference, registrationFilter, deliveryContext: ctx, applicable: toolApplicable,
+            teamCollaboration: settings.teamCollaboration === true, teamDelivery,
             inputId: parent => memberBindings.get(parent)?.version === 3 ? memberBindings.get(parent).rootInputId
               : runFor(parent)?.nativeToken ? undefined : runFor(parent)?.requestId,
           })) {
             delegationDefinitions.add(definition);
-            if (definition.name === 'list_agent_library') readOnlyDefinitions.add(definition);
+            if (['list_agent_library', 'inspect_agent_delivery'].includes(definition.name)) readOnlyDefinitions.add(definition);
+            if (settings.teamCollaboration === true && definition.name === 'inspect_agent_delivery') workflowTools.push(definition.name);
           }
+        }
+        if (settings.teamCollaboration === true) {
+          // The lead must establish its native goal before dispatching team work,
+          // including on a fresh session with no discovery history or active goal.
+          if (agent.session.header.origin !== 'subagent') workflowTools.push('create_goal', 'get_goal', 'update_goal');
+          for (const { definition, readOnly } of installTeamCollaboration(scoped, ctx, agent, teamDelivery,
+            { deny: [...(settings.toolFilter?.deny ?? []), ...(registrationFilter?.deny ?? [])], workspace: teamWorkspace })) {
+            workflowTools.push(definition.name);
+            delegationDefinitions.add(definition);
+            if (readOnly) readOnlyDefinitions.add(definition);
+          }
+          // Native jobs are the lifecycle controls for the shell capability.
+          // Keep admitted controls visible; discovery still filters denied tools.
+          workflowTools.push('job_list', 'job_output', 'job_kill');
+          // Team continuations must be able to do their assigned work as well
+          // as manage its board after the per-turn discovery cache resets.
+          // The scoped registry still excludes tools denied by the role/user.
+          workflowTools.push('read', 'write', 'edit', process.platform === 'win32' ? 'pwsh' : 'bash');
+          scoped.tools.restrict({ deny: ['subagent_fork', 'subagent_explorer', 'subagent_browser',
+            ...(agent.session.header.origin === 'subagent' ? ['subagent'] : [])] });
         }
         if (settings.toolFilter || agent.session.header.origin === 'subagent') restrictSessionTools(scoped, {
           ...settings.toolFilter,
           deny: [...(settings.toolFilter?.deny ?? []), ...(agent.session.header.origin === 'subagent'
-            ? ['schedule_create', 'schedule_list', 'schedule_update', 'schedule_delete', ...SCHEDULE_CONTROL_TOOLS].filter(name => ctx.tools.get(name)) : [])],
+            ? ['schedule_create', 'schedule_list', 'schedule_update', 'schedule_delete', ...SCHEDULE_CONTROL_TOOLS].filter(name => ctx.tools.get(name)) : [])]
+            // Team-only names are handled at their local registration boundary.
+            // Shared global names still need the native inheritance mask.
+            .filter(name => !workflowTools.includes(name) || ctx.tools.get(name)),
         // Host and stdio tools now live in the stable capability parent too.
         // Keep those admitted definitions visible without widening a child's
         // recorded tool filter or overriding explicit denials.
@@ -1725,7 +1897,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         if (settings.agentMember) installMemberRole(scoped, agent, capabilities.key, settings.agentMember, ctx, settings.agentMemberSource);
         const discovery = childFilter?.allow?.length === 0 ? undefined
           : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, toolApplicable,
-            Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session));
+            Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session), workflowTools);
         if (discovery) {
           readOnlyDefinitions.add(discovery);
           // Loading tool schemas is internal plumbing, not a project operation.
@@ -1957,7 +2129,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         return { ...(run.lastResult ?? result), ...(jobs.length ? { jobs } : {}), ...(goal ? { goal } : {}) };
       } catch (error) {
         const cancelledBeforeAdmission = signal?.aborted && error === signal.reason;
-        driver.cancel(sessionId);
+        cancelRun(sessionId, signal?.aborted ? { kind: 'user' } : { kind: 'hook', reason: 'codebuddy:failed-run-cleanup' });
         const agent = ctx.agents.get(sessionId);
         if (agent) {
           await agent.whenIdle();
@@ -2140,14 +2312,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       async delete(scope, key) { return memoryRecords.delete(memoryKey(scope, key)); },
     },
     cancel(sessionId) {
-      const run = runs.get(sessionId);
-      if (run) run.cancelRequested = true;
-      const agent = ctx.agents.get(sessionId);
-      if (agent) ctx.goals.disarm(agent);
-      const result = ctx.sessionController.cancel({ sessionId });
-      cancelChildren(sessionId);
-      settleRun(agent);
-      return result;
+      return cancelRun(sessionId, { kind: 'user' });
     },
     async getPlanMode(sessionId) { return ctx.planMode.get(await resolveAgent(sessionId)); },
     async setPlanMode(sessionId, active) {
@@ -2158,6 +2323,34 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       return ctx.planMode.get(agent);
     },
     async getGoal(sessionId) { return ctx.goals.get(await resolveAgent(sessionId)); },
+    async teamState(sessionId) {
+      const agent = await resolveAgent(sessionId);
+      const { root } = ctx.agentTeams.membership(agent);
+      const members = teamDelivery.members(root);
+      const messages = [];
+      const seen = new Set();
+      for (const member of members) {
+        const observed = await ctx.sessionQuery.observeSession(member.id, { projectionMode: 'none' });
+        try {
+          if (member.role === 'lead') {
+            const selected = observed.events.findLast(event => event.type === 'model/selection');
+            if (selected) member.model = selected.data.model;
+            else if (member.model === 'unconfigured') delete member.model;
+          }
+          for (const event of observed.events.slice(observed.inheritedEventCount)) {
+            const inputs = event.type === 'user/message' ? [event.data] : event.type === 'agent/inbox/spliced' ? event.data.inserted ?? [] : [];
+            for (const input of inputs) {
+              if (input.source?.kind !== 'agent-message' || seen.has(input.id)) continue;
+              seen.add(input.id);
+              messages.push({ id: input.id, time: event.time, from: input.source.senderSessionId, to: member.id,
+                text: (input.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n').slice(0, 2000) });
+            }
+          }
+        } finally { observed[Symbol.dispose](); }
+      }
+      return { members, tasks: (await teamDelivery.board(root)).tasks,
+        messages: messages.sort((a, b) => a.time - b.time).slice(-40) };
+    },
     async controlGoal(sessionId, { action, goalId, revision, objective }) {
       if (!['pause', 'resume', 'edit', 'clear'].includes(action)) throw new TypeError('Unsupported goal control action');
       if (action === 'resume' && !runs.has(sessionId)) throw new Error('Resume a goal through prompt with resumeGoal so its stream and permissions remain attached');
@@ -2347,7 +2540,11 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       if (!route || !route.methods.includes(request.method)) return new Response('Not found', { status: 404 });
       return route.fetch(request);
     },
-    async close() { for (const sessionId of runs.keys()) driver.cancel(sessionId); await ctx.fiber.dispose(); },
+    async close() {
+      for (const sessionId of runs.keys()) driver.cancel(sessionId);
+      try { await ctx.fiber.dispose(); }
+      finally { childActivationOwners.clear(); }
+    },
   };
   return driver;
 }

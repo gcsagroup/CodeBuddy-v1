@@ -7,19 +7,27 @@ const replace = (source, before, after) => {
 };
 
 // The job owns the producer. This controller only releases a caller's wait.
-export async function waitForSteeringInput(ctx, exec, wait) {
+export async function waitForSteeringInput(ctx, exec, wait, { teamMessages = false } = {}) {
   const wake = new AbortController();
   const unsubscribe = ctx.on('codebuddy/steer-requested', ({ agent }) => {
     if (agent === exec.agent) wake.abort();
   });
+  // A Team message only releases job_output's observer wait. It does not
+  // preempt generation, consume the inbox, kill a producer or release its lease.
+  const coordination = message => message.source?.kind === 'agent-message';
+  const releaseInbox = teamMessages ? ctx.on('session/event', (session, event) => {
+    if (session === exec.agent?.session && event.type === 'agent/inbox/spliced' &&
+        event.data.inserted?.some(coordination)) wake.abort();
+  }) : undefined;
   try {
     if (exec.agent?.codebuddyHasPendingSteering?.()) wake.abort();
+    if (teamMessages && [...(exec.agent?.inbox.nextStep ?? []), ...(exec.agent?.inbox.nextTurn ?? [])].some(coordination)) wake.abort();
     let value;
     try { value = await wait(AbortSignal.any([exec.signal, wake.signal])); }
     catch (error) { if (!wake.signal.aborted || exec.signal.aborted) throw error; }
     exec.signal.throwIfAborted();
     return { value, released: wake.signal.aborted };
-  } finally { unsubscribe(); }
+  } finally { unsubscribe(); releaseInbox?.(); }
 }
 
 const waiterImport = `import { waitForSteeringInput } from ${JSON.stringify(import.meta.url)};\n`;
@@ -120,7 +128,7 @@ export const steeringJobsPatch = {
   transform(source) {
     return waiterImport + replace(source,
       '\t\t\tif (args.wait === true) await jobs.wait(id, Math.min(args.timeout_ms ?? waitDefault, waitCap), exec.agent?.id, exec.signal);',
-      '\t\t\tif (args.wait === true) await waitForSteeringInput(ctx, exec, signal => jobs.wait(id, Math.min(args.timeout_ms ?? waitDefault, waitCap), exec.agent?.id, signal));');
+      '\t\t\tif (args.wait === true) await waitForSteeringInput(ctx, exec, signal => jobs.wait(id, Math.min(args.timeout_ms ?? waitDefault, waitCap), exec.agent?.id, signal), { teamMessages: true });');
   },
 };
 

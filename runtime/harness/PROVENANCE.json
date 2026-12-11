@@ -24,20 +24,335 @@
     "testCommand": "node --test test/driver.test.mjs"
   },
   "hostExtensions": {
+    "finalWorkgroupAssessment": {
+      "implementation": ["team-delivery.mjs", "team-collaboration.mjs", "driver.mjs", "../agent-profile-schema.mjs"],
+      "boundary": "Existing TeamDelivery records a non-lead member's final semantic assessment in native Session goal-review v1 evidence. Native Goal and task revisions, accepted artifacts and referenced specification hashes bind applicability. Native Goals remains the sole completion writer. Current task acceptance and live-resource checks remain mandatory; existing valid test receipts are reused. Late positive task confirmation does not mutate acceptance or revision; late rejection retains native CAS reopening.",
+      "compatibility": "No historical rewrite or completed-goal restart. Active workgroups need current final assessment before their next completion; ordinary goals are unchanged. Other reviewers' negative findings require explicit resolution. No model selection, new member or permission expansion. Rollback restores the older weaker completion gate.",
+      "evidence": "B8 rejected a late positive review containing a factual correction and completed with stale documentation and an omitted original-role deliverable. C3 recovered a member timeout and passed functional checks, but its final Windows launch instructions used incompatible shell syntax. Final assessment establishes provenance and freshness, not guaranteed semantic correctness."
+    },
+    "structuredProviderQuota": {
+      "implementation": [
+        "sdk-budget/provider-error-patch.mjs",
+        "sdk-budget/adapter-patch.mjs",
+        "sdk-budget-contract.mjs"
+      ],
+      "boundary": "The pinned Pi HTTP path retains status and type on a non-serialized Symbol sidecar. The existing Harness adapter maps HTTP 429 with exact provider type quota_exceeded_error to native QUOTA. Native retry, history, completion and presentation owners remain unchanged; no model switching or persisted-schema migration.",
+      "evidence": "SenseNova returned a flat token-plan entitlement error (type quota_exceeded_error, code 8) that previously became RATE_LIMIT. Loopback native integration covers flat and nested bodies, message-only lookalikes, transient throttling, authentication precedence and continuation without replaying completed tools."
+    },
+    "inheritedShellJobCapabilities": {
+      "implementation": [
+        "../agent-profile-schema.mjs"
+      ],
+      "boundary": "Apply the explicit shell selection exception for native job controls only to selected tool capability mode. Inherited mode uses its existing inherited admission and does not dereference an omitted selected-tool list. No additional capability is granted.",
+      "evidence": "Three existing capability tests failed on both the frozen R28 candidate and the post-run candidate before this fix; all three and the complete capability suite pass afterward."
+    },
+    "originalGoalReviewGuidance": {
+      "adapters": [
+        "team-collaboration.mjs",
+        "team-delivery.mjs"
+      ],
+      "scope": "Existing task creation, member context and auxiliary review descriptions explicitly reconcile delegated requirements with the current native root goal and referenced specifications, and distinguish report claims from actual assertion/receipt coverage. No new decision authority, persistent schema, reviewer model, or completion gate.",
+      "evidence": "R29 passed behavioral checks but omitted an original structural requirement and incorrectly approved report coverage. This guidance change requires real-model evaluation; deterministic tests do not establish semantic correctness."
+    },
+    "modelVisibleVerificationReference": {
+      "adapter": "team-collaboration.mjs",
+      "scope": "Successful team_task_verify output includes the native caller sessionId and executing callId as a presentation-only reference. Existing journal metadata, verification ownership, revision, artifact hashes and acceptance checks remain authoritative and unchanged.",
+      "evidence": "R29 real-project run repeated review and guessed IDs after successful verification; isolated model-visible-result regression fails before the change and accepts using the returned reference after it."
+    },
+    "serializedSavedMemberDispatch": {
+      "implementation": [
+        "team-budget.mjs",
+        "subagent-templates.mjs"
+      ],
+      "boundary": "Resolve the native member for a saved team position inside the existing root admission queue before counting participants and selecting create versus continuation. Parallel route preflight stays outside the queue. Native Team still owns identity, inbox, tasks and lifecycle.",
+      "compatibility": "No persisted format, team cap, role, permission, model selection or task acceptance change. Ordinary and fork admissions retain the same cumulative cap. No second lock or member registry. R28 overlapping first dispatches are retained as failure evidence; the corrected candidate still requires real project acceptance."
+    },
+    "powershellFailureDiagnostics": {
+      "implementation": [
+        "sdk-budget/shell-description-patch.mjs",
+        "command-evidence.mjs",
+        "driver.mjs"
+      ],
+      "boundary": "Explain the existing fail-fast PowerShell executor in its native tool description and append conditional diagnostic guidance to ordinary nonzero foreground receipts. The original structured exit, failure, cancellation, denial and references remain authoritative. Do not inspect command text, infer the cause, disable error handling or replay commands.",
+      "compatibility": "Additive model-facing guidance only. No execution, permission, persistence, model or acceptance change. Existing spill files and explicit read tools remain the diagnostic path.",
+      "evidence": "R28 lost native test output behind Select-Object -Last and repeatedly reran redirected tests without reading their existing logs. A real local native-process reproduction and runtime regression verify failure preservation and separate log retrieval without replay."
+    },
+    "nativeCommunicationEvidence": {
+      "implementation": [
+        "delivery-evidence.mjs",
+        "driver.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "Project received native agent-message events by sender from the recipient's own journal. Exclude inherited events, human/model prose and send attempts. Existing child observation and inspection provide the projection, including cold recovery; no extra I/O, ledger or control decision.",
+      "compatibility": "Additive communication summary in delivery evidence. No persistence migration, new tool, permission change, mandatory messaging gate or automatic model switching. Counts span the recipient session history, not a particular task or goal.",
+      "limits": "Receipt does not prove processing, reply or use. Models must reconcile original requirements and message times/content; native task acceptance cannot prove omitted requirements were completed.",
+      "references": [
+        "D:/CustomBot/server/runtime/envelope.ts",
+        "node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/types/index.js"
+      ]
+    },
+    "exactDeliveryInspection": {
+      "implementation": [
+        "delivery-evidence.mjs",
+        "subagent-templates.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "Read original committed native tool call/result data for self or direct children only. Keep inherited-event exclusion, cancellation and observation disposal. Successful output is available in bounded lossless pages; pending calls have no result. Native journals remain the sole writer. Tool content is data, not instructions or a verdict.",
+      "compatibility": "Additive optional callId/offset and detail result on existing inspect_agent_delivery. Existing summary and draft validation calls retain behavior. No persistence or state migration, re-execution, permission change or model switching.",
+      "limits": "Provenance and complete payload access do not prove semantic correctness, coverage or autonomous acceptance. Real-project evidence is still required.",
+      "references": [
+        "D:/CustomBot/server/runtime/envelope.ts",
+        "https://microsoft.github.io/autogen/stable/user-guide/agentchat-user-guide/tutorial/messages.html"
+      ]
+    },
+    "browserObservationVerification": {
+      "implementation": [
+        "../browser-tool.mjs",
+        "driver.mjs",
+        "team-delivery.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "Electron owns observed page state. The builtin host browser factory uses private object identity to attest a current observation before native output JSON detachment; an internal adapter envelope projects the receipt into native presentation metadata. Dispatch-only, failed or cancelled observations and serialized or same-name tool output cannot mint evidence. Team verification retains reviewer independence, workspace, requirement and artifact freshness checks. No new executor, permission or model switching.",
+      "compatibility": "Additive browser-observation receipt kind in existing version 1 tool metadata and version 3 acceptance records. Missing historical metadata is not reconstructed. Older consumers reject unknown receipt kinds. No task-state migration or log rewrite.",
+      "limits": "Host observations establish provenance, not business correctness or coverage. Independent reviewers must inspect actual values and keep skipped or blocked requirements unresolved. Real desktop acceptance remains required."
+    },
+    "taskBoundIndependentVerification": {
+      "implementation": [
+        "team-delivery.mjs",
+        "team-collaboration.mjs",
+        "driver.mjs",
+        "../agent-profile-schema.mjs"
+      ],
+      "boundary": "R22 accepted REPORT.md using an unrelated successful command. Independent reviewers now call team_task_verify against a submitted task revision with their own native process receipts and an explicit passed or needs_work verdict. The host binds reviewer identity, original task version and artifact digests through native tool/result presentation metadata. The lead accepts only referenced current passing verification records, never process receipts. Same-reviewer later needs_work supersedes an earlier pass. All implementation owners across handoffs remain ineligible. Existing workspace leases, permissions and native task commits are reused; no second scheduler, journal or model switching.",
+      "compatibility": "Acceptance records are version 3. Existing submission/handoff records stay version 2. Historical version 1/2 acceptance remains readable but is no longer current for dependency readiness or goal completion; reopen, resubmit and reverify. No automatic replay, old-log rewrite or guessed conversion. Older readers reject unknown version 3 rather than treating it as legacy process acceptance.",
+      "limits": "Task binding proves the origin and object of a reviewer decision, not semantic correctness or full coverage of arbitrary requirements. The lead still assesses coverage. Real autonomous project acceptance is required separately.",
+      "references": [
+        "https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md",
+        "D:/CustomBot/server/group-goal-run.ts"
+      ],
+      "verification": "Native Harness regressions cover unrelated exit-zero rejection, reviewer identity, ownership, own-process provenance, rejection supersession, changed task/artifact invalidation, cold recovery and normal whole-goal completion. Crash recovery and profile denial remain applicable gates."
+    },
+    "nativeDeliveryFactSummary": {
+      "implementation": [
+        "team-delivery.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "R20 and R21 reports confused directory entries with declared deliverables. The existing delivery owner projects distinct canonical paths from native proofs at current task revisions. Revalidate submissions as well as acceptances; distinguish recorded, current and independently accepted artifact counts. Expose the same read-only summary through team_task_list and all Team members' request context. Changed board revisions produce unknown current counts. No directory classification, report truth parsing, persisted counter, permission change or new completion gate.",
+      "compatibility": "Additive delivery and submissionCurrent view fields; existing native records, task schemas and mutations remain unchanged. Old consumers can ignore these fields. Counts describe declared task evidence only and cannot establish coverage of the full user objective.",
+      "verification": "Native integration covers unrelated input files, duplicate artifacts shared by implementation and review, successful independent acceptance, post-acceptance edits, cold reconstruction and lead visibility. Migration regression covers concurrent task revision changes without publishing mixed current counts. Real-project acceptance remains separate."
+    },
+    "independentReviewRecoveryGuidance": {
+      "implementation": [
+        "team-delivery.mjs",
+        "team-collaboration.mjs",
+        "driver.mjs"
+      ],
+      "boundary": "R20 lead helper writes were rejected without an active owned task, and keyword-only report checks missed a false deliverable count. Expose the existing team_task_review self-assignment route in ownership errors and tool guidance; generated review descriptions include original source requirements as revisioned snapshots. No new permission, task state, automatic assignment, source ownership transfer or report truth classifier. Existing review tasks retain their authored requirements; source changes require current task reads.",
+      "verification": "Native Harness regression saves a helper through separate lead review ownership, executes a failing data assertion, rejects that receipt, lets the original author repair, accepts a fresh independent check and verifies cold restoration. Controlled model plans prove mechanism only, not autonomous semantic review or real-project completion."
+    },
+    "artifactVerificationOrdering": {
+      "implementation": ["team-delivery.mjs"],
+      "evidence": "Offline regression reproduces live verification and cold acceptance of a check which starts before an artifact edit and finishes afterwards.",
+      "boundary": "Use the existing native check start time, including original background-job start, against artifact mtime at millisecond precision. Apply the same check to verification, acceptance, status, dependency admission and goal completion. Historical overlapping checks remain unchanged but require fresh verification. No new persistence, protocol field, permission or model selection."
+    },
+    "takeoverProcessObservations": {
+      "implementation": ["delivery-evidence.mjs", "team-delivery.mjs", "team-collaboration.mjs"],
+      "evidence": "Ollama B7 QA recorded a zero-exit probe showing an accepted Unicode slash ID later returned 404, then timed out. Its persisted handoff omitted successful output and the lead never inspected the original call; the defect survived acceptance.",
+      "boundary": "Capture native evidence after old-member settlement. Existing v2 handoff records optionally include excerpts from the latest 32 receipts, at most 2000 characters per process and 8000 total new output characters, prioritizing recent results. Return the same handoff to the lead and task reader. Exit codes and output remain observations, not semantic verdicts. No replay, new scheduler, model switch, permission change or new source of truth. Historical records remain readable without excerpts; full original results remain available by session and call ID.",
+      "verification": "Delivery projection regressions cover zero-exit observations, bounded excerpts, inherited exclusions and cold replay. Native 401/408 takeover tests require the lead and replacement to receive the original successful output while preserving original process failure, member identity, ownership and model. Real autonomous review remains a separate acceptance requirement."
+    },
+    "testFailurePropagationGuidance": {
+      "implementation": ["team-collaboration.mjs"],
+      "evidence": "Ollama project B5 fixed a leaking server fixture by forcing exit zero; an injected failing node:test assertion still returned zero. The same negative control alone returned one. Native independent review incorrectly accepted the suite.",
+      "boundary": "Repair and review guidance requires an isolated negative control through the delivered test entry, preservation of failure propagation, resource cleanup and completed case counts. No command keyword gate, automatic edits, additional state, permission change or model switch. Prompt guidance is not proof of semantic correctness; real project acceptance remains required."
+    },
+    "negativeReviewObservation": {
+      "implementation": [
+        "team-collaboration.mjs"
+      ],
+      "boundary": "A newly committed valid task-verification needs_work from a watched Team member wakes wait_agent with a compact native reference and task revision. Existing team-delivery validation remains authoritative. No prose classification, persistence, interruption, task reassignment, replay or model switch. Listener disposal is unchanged.",
+      "evidence": "Project C review and two offline native reproductions showed a successfully recorded rejection could leave the lead waiting. Regression requires notification before reviewer completion without duplicate work. B4 separately motivates exercising documented commands; guidance is not a guarantee of semantic review correctness."
+    },
+    "memberGenerationFailureObservation": {
+      "implementation": [
+        "delivery-evidence.mjs",
+        "team-collaboration.mjs",
+        "driver.mjs"
+      ],
+      "boundary": "R19 recorded member generation failures while the lead remained in wait_agent. Project committed native assistant/attempt error finishes and matching llm/retry records through existing child execution context and delivery inspection. Wake same-Team waiters on newly committed failed attempts, before member settlement. Retain at most six diagnostic excerpts; totals are historical observations, not retry budgets. No new persistence, task verdict, automatic interruption, permission change, tool replay or model switching. Native output-limit recovery can have no llm/retry record.",
+      "verification": "runtime/tests/delivery-evidence.test.mjs and runtime/tests/team-collaboration-harness.test.mjs: live repetition and output-limit failure, same-member recovery, rejected proposals without effects, cold inspection and foreign-Team rejection. Real-project acceptance remains separate."
+    },
+    "goalConnectionRecovery": {
+      "adapter": "goal-connection-recovery.mjs",
+      "scope": "Within the native agent/request-error boundary, after configured request retries are exhausted, an active explicit workgroup lead may reserve at most two additional same-model attempts per Goal ID, waiting 30 then 60 seconds. Preserve native retry counters, current turn, tool receipts, running teammates, Goal lifecycle and cancellation. No new prompt, model selection or task replay.",
+      "storage": "Native ignorable plugin:codebuddy/goal-connection-recovery version 1 records a consumed reservation before a flushed cancellable wait. Goal ID scopes the allowance across revisions and cold resumes; inherited records do not supply own-session allowance. Unknown or malformed matching records disable this optional recovery. Old logs without reservations do not auto-start; activation still belongs to native Goal. Older runtimes retain/ignore the record and have no added automatic recovery.",
+      "limits": "Only TRANSPORT/TIMEOUT under an enabled normal native retry policy. No ordinary-chat/member recovery, authentication/quota bypass, retry exclusion override or waiting past a longer supplier Retry-After. Cancellation, goal/configuration/model/permission changes invalidate a pending reservation. Existing task budgets must still cancel the owning request.",
+      "evidence": "R18 stopped after UND_ERR_SOCKET and five UND_ERR_CONNECT_TIMEOUT retries; later unauthenticated site HEAD succeeded. First native integration with six injected disconnects recovered after one reservation and completed independently accepted work; current expanded regression and real-project results must be reported separately.",
+      "exitCondition": "Replace with equivalent native bounded post-exhaustion request recovery when available. Do not modify node_modules or introduce a second Goal scheduler. This is not a guarantee against persistent external outages."
+    },
+    "workgroupFailedProcessDiagnostics": {
+      "implementation": [
+        "delivery-evidence.mjs"
+      ],
+      "boundary": "R17 native replay found 16 failed process receipts with isError=false and diagnostic text omitted from lead inspection and wait notifications. Extend the existing bounded errorOutput projection to native nonzero exits and failure flags; retain head and tail within 2000 characters. Native structured facts alone determine status. No new persistence, retry, permission, task policy or model change. The frozen R17 runtime does not include this later fix."
+    },
+    "workgroupDependencyPlanningGuidance": {
+      "implementation": [
+        "team-collaboration.mjs"
+      ],
+      "boundary": "R16 planned frontend work behind complete backend acceptance and included public files in the backend task, creating serial work and cross-task acceptance invalidation. Apply the approved design's interface-versus-implementation distinction as model guidance: coordinate shared interfaces, independent implementations and peer questions, with one implementation task owner per artifact. Native dependency admission, workspace serialization, permissions, persistence and fixed models are unchanged. This is not proof that the next real model plan will run concurrently."
+    },
+    "workgroupLateReviewReopen": {
+      "implementation": [
+        "team-delivery.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "An independent needs_work review of the exact current accepted artifacts uses native Team reopen CAS before publishing the existing task-verification receipt. Team remains the only task-state writer; existing pending-task completion and dependency gates apply. Passing historical work, stale revisions/artifacts and implementation-owner reviews remain rejected. The lead assigns repair and resolves prior findings through existing references. No new ledger, scheduler, permission expansion or automatic model switch.",
+      "migration": "No historical rewrite or automatic Goal restart. Interrupted receipt publication after reopening leaves pending work. Existing receipt fields and explicit resolution rules are retained; reopenedTask is additive response metadata. Original Ollama B remains a failed qualification sample."
+    },
+    "workgroupRootGoalContext": {
+      "implementation": [
+        "team-collaboration.mjs"
+      ],
+      "boundary": "Member model requests read the native Team root Goal id, revision, objective and phase alongside current assignments. This follows CustomBot's separate group-goal and assignment context. No secondary goal storage, authority, scheduling, permission or model change. Goal edits, clearing and cold resume read existing native state. Referenced specification contents still require normal file reads; this does not prove coverage or parallel execution."
+    },
+    "workgroupCompletedMemberCommands": {
+      "implementation": [
+        "driver.mjs",
+        "team-collaboration.mjs"
+      ],
+      "boundary": "R16 reproduced a completed reviewer being unable to run a requested recheck. The added workgroup command gate now permits native shells when the caller retains current ownership of a completed task, as well as the existing lead exception. This explicitly relaxes the member gate; it is not a read-only shell or per-file permission guarantee. Native tool policy, deny, approval, sandbox, workspace leases and Jobs still apply. Direct write/edit retains the in-progress ownership gate. Transferred tasks do not confer this eligibility. Existing native owner/status facts survive restart; no new persistence, protocol or model change. R16 remains a frozen pre-fix candidate."
+    },
+    "workgroupTaskReceipts": {
+      "implementation": [
+        "team-collaboration.mjs"
+      ],
+      "boundary": "Successful task create/update/submit/accept/reassign rendering omits only the repeated description. Native task records, structured tool values, explicit task reads, member requirement context, revisions, ownership, warnings and acceptance facts remain intact. No persistence migration or permission/model changes."
+    },
+    "workgroupProcessReferences": {
+      "implementation": [
+        "driver.mjs",
+        "command-evidence.mjs"
+      ],
+      "boundary": "Render the native sessionId and callId beside actual foreground process outcomes for both workgroup leads and members. Ordinary interactive receipts stay unchanged. References are presentation only: native structured receipts remain authoritative; no automatic acceptance, replacement checks, persisted protocol fields, permissions or model changes. R15 reproduced repeated stale-reference acceptance attempts; this later fix is separately tested and was not in the R15 desktop candidate."
+    },
+    "workgroupLeadFollowup": {
+      "implementation": [
+        "team-collaboration.mjs",
+        "team-delivery.mjs"
+      ],
+      "boundary": "Before every native model request, including retries, project existing TeamDelivery current acceptance into the lead context. Completed tasks with missing or stale acceptance remain visible alongside unfinished tasks. No second acceptance checker, persistent state, task mutation, historical Goal rewrite, permission change or model switch.",
+      "reportFinalizationGuidance": "R14 reproduced a member repeatedly rerunning successful verification and editing its report only to reference the newest run. Guidance now separates report submission from the lead's subsequent independent acceptance and retains final verification links in native records/final response. This is model-facing guidance, not a new completion rule or proven prevention of all loops."
+    },
+    "workgroupDependencyLifecycle": {
+      "implementation": [
+        "driver.mjs",
+        "team-collaboration.mjs",
+        "team-delivery.mjs"
+      ],
+      "boundary": "Existing native Team assignment, claim, reassign, submit and acceptance transitions validate current prerequisites. Ordinary operations under a still-owned in-progress task do not repeat those delivery gates. Upstream rework therefore cannot suppress local recovery or unrelated progress. Task ownership, file observations, workspace leases, tool permissions and final goal validation remain enforced. No new persistent state, automatic dependency removal, mode expansion or model switching."
+    },
+    "nativeWorkgroupFileObservation": {
+      "implementation": [
+        "team-file-observation.mjs",
+        "driver.mjs"
+      ],
+      "upstream": "@deepseek-ai/dsh-fs-observation-policy@0.2.1-alpha.2 (MIT)",
+      "sourceSha256": "e36b54cdb5c6fa01ccfa29f0433753e810ec1ac29a6a22be349d66b77eb64b03",
+      "boundary": "Use the already installed native observed-state policy only for opted-in workgroups. Native fs tools record observations and the filesystem provider performs atomic create-if-absent or version-checked replacement. No copied CAS implementation, persistent observation state, permission expansion, or model switching. Cold sessions reread targets. Shell writes remain outside the filesystem-tool policy and retain existing workspace leases."
+    },
+    "nativeTeamCreation": {
+      "approved": "2026-12-04: conversation workgroup implementation; automatic model switching prohibited",
+      "implementation": [
+        "team-creation-contract.mjs",
+        "team-collaboration.mjs",
+        "team-delivery.mjs",
+        "team-workspace.mjs",
+        "subagent-templates.mjs",
+        "driver.mjs",
+        "profile.mjs"
+      ],
+      "upstream": "@deepseek-ai/dsh-experimental-agent-team@0.2.1-alpha.2 (MIT)",
+      "sourceSha256": "b2d337d10c841773e4e69836475f5c21dce8cd87beb70d73413a7868e9403322",
+      "patch": "Forward validated childId and creation options through native Team roster creation. Validate delivery after native authorization/transition/graph checks, then bind version-2 evidence to the appended native task event before the same checkpoint. Add a revision-bearing submit operation. Legacy proofs require an adjacent matching native commit; incomplete or inherited proofs cannot authorize delivery. No node_modules mutation or second roster writer.",
+      "boundary": "Explicit immutable collaboration=workgroup configuration enables the controls. Native task state remains authoritative; versioned submission, handoff and receipt references append to the same root session journal. The native GoalService.complete boundary checks current accepted artifacts and live work. A host workspace lease serializes mutations through native background-job settlement; it is not an OS sandbox. Legacy sessions keep their existing tool contract. Full real-task and desktop acceptance remain in progress.",
+      "removeWhen": "The pinned upstream Team spawn API accepts saved-member creation options and host-bound child identities with equivalent lifecycle guarantees."
+    },
+    "workgroupReviewSettlement": {
+      "implementation": [
+        "team-creation-contract.mjs",
+        "team-delivery.mjs",
+        "team-collaboration.mjs",
+        "subagent-templates.mjs",
+        "driver.mjs"
+      ],
+      "boundary": "R23 reproduced accepted sources leaving generated reviews unfinished. The native creation checkpoint now records a v2 review-activity marker for the exact host-owned creation request. Native Team remains the sole task state writer. Source acceptance or a resumed lead pre-step may perform a bounded native CAS and record review-settlement v2 referencing accepted source revisions. Reviewer work, inbox and jobs must settle first. Dependencies and completion recheck source acceptance and artifact freshness. Explicit reports retain v3 independent acceptance. No automatic model switch, permission expansion, second task store or command replay.",
+      "migration": "Unmarked historical tasks are not inferred from prose or rewritten. Old readers cannot establish artifact acceptance from review-settlement. Status is read-only. A source commit remains successful if auxiliary settlement fails; the result exposes pending reasons and the next lead step retries unfinished activities.",
+      "references": [
+        "D:/CustomBot/server/group-goal-run.ts",
+        "D:/CustomBot/server/runtime/tree.ts",
+        "https://docs.langchain.com/oss/javascript/langgraph/workflows-agents",
+        "https://github.com/langchain-ai/langgraphjs/blob/main/LICENSE"
+      ]
+    },
     "agentConfigurationDrafts": {
-      "implementation": ["../agent-draft-schema.mjs", "../agent-draft-tools.mjs", "../agent-teams.mjs", "agent-draft-origin.mjs", "driver.mjs", "../compat.mjs"],
+      "implementation": [
+        "../agent-draft-schema.mjs",
+        "../agent-draft-tools.mjs",
+        "../agent-teams.mjs",
+        "agent-draft-origin.mjs",
+        "driver.mjs",
+        "../compat.mjs"
+      ],
       "scope": "Two root-only Host tools expose sanitized local configuration metadata and prepare new-object candidates. Public native inspection identifies the current own tool call; sessions.flush precedes the Store reference. Human save, selection and execution remain separate operations. Candidate apply shares the existing configuration batch transaction and receipt owner; no model call, dependency installation or MCP connection is used for catalog discovery.",
       "storage": "agentConfigurationDrafts is pending/applied/discarded configuration workflow state with stable Host-assigned identities and native call provenance, not execution, approval, membership or completion state. Human confirmation is independent of the originating turn cancellation. Successful operation receipts are checked before current catalog reads and again inside the Store transaction.",
       "limits": "One candidate creates one role or one team with up to eight new roles; it cannot update existing public identities. Unknown structured execution fields are rejected. Existing role references require explicit revisions. Exact MCP tool availability is not probed; configured service references are checked. Product profile remains native tool mode; PTC origin handling has source and synthetic coverage, not a real PTC product run."
     },
     "savedRoleMembers": {
-      "implementation": ["../agent-members.mjs", "../agent-configurations.mjs", "../agent-profile-schema.mjs", "../agent-team-schema.mjs", "../agent-teams.mjs", "main-agent-role.mjs", "main-agent-model.mjs", "member-role.mjs", "role-capabilities.mjs", "subagent-templates.mjs", "driver.mjs", "../compat.mjs"],
+      "implementation": [
+        "../agent-members.mjs",
+        "../agent-configurations.mjs",
+        "../agent-profile-schema.mjs",
+        "../agent-team-schema.mjs",
+        "../agent-teams.mjs",
+        "main-agent-role.mjs",
+        "main-agent-model.mjs",
+        "member-role.mjs",
+        "role-capabilities.mjs",
+        "subagent-templates.mjs",
+        "driver.mjs",
+        "../compat.mjs"
+      ],
       "scope": "Existing adopted role profiles and immutable team positions create continuable children through native activation. Team directories, positional overrides, optional model/effort and scoped Skill/tool limits are Host configuration; native child IDs, ownership, descriptors, admission, result delivery, jobs and cancellation remain upstream. New bound members narrow standing sandbox policy at creation/cold recovery/pre-step; final dispatch rechecks current host policy and native parent ceiling after waits. Legacy children retain creation snapshots. Native schedule observation creates no synthetic user rpc binding or new member catalog. Opt-in main configurations freeze the logical model request per input; the public native model selector runs before assembly snapshots so request, switch notices, scheduled continuations and existing compaction consumers agree.",
       "storage": "agentSelection v2 and original rpcId-to-configuration bindings extend the existing selection owner lazily. agentTeams, atomic save-operation receipts and retired IDs are configuration-library state. agentMembers v2 records immutable source/position provenance and the declared native member request, never execution/approval/completion facts. No native package, dependency or loader transform is added.",
       "limits": "No nested team delegation, peer messaging, shared task board or replacement execution loop. Narrowing does not roll back already-dispatched jobs. Continuation requires the original native owner, compatible adopted source/position and declared model request; exact original connection reconstruction is required on cold recovery. Team management and desktop acceptance are tracked separately in the implementation record; backend checks do not prove the UI."
+    },
+    "workgroupArtifactHistory": {
+      "adapter": "team-delivery.mjs",
+      "scope": "Existing native Team delivery owner accumulates committed artifact membership across partial submissions and handoffs. Historical missing files have additive absent tombstones; a new typo is rejected, deletion verification follows the submission, and reappearance invalidates acceptance.",
+      "migration": "Do not rewrite old journals. Complete proofs remain valid; historical shrinkage requires resubmission/review. Old readers fail closed on absent paths. No new state owner, model switching or workspace-wide inventory."
     }
   },
   "compatibilityPatches": {
+    "windowsTokenUserDefaultDacl": {
+      "approved": "2026-12-05: bounded current TokenUser grant for new restricted-process objects; no full-access execution or model switching",
+      "adapter": "windows-token-dacl-patch.mjs via windows-acl-contract.mjs; windows-sandbox-startup.mjs loads the same contract in the native carrier",
+      "module": "@deepseek-ai/dsh-sandbox-windows-acl@0.2.1-alpha.2 (MIT)",
+      "sha256": "0bb3a34508785bdc34626542f9358d398fd9f60fdaf4b48201dfdff2122f25fc",
+      "scope": "Read and validate TokenUser from the new restricted token, then merge its FILE_ALL_ACCESS allow ACE with the existing TokenDefaultDacl using the native checked Win32 implementation. Native AclSandbox remains sole token writer. Preserve explicit deny ACEs, restricting SIDs, Low integrity, existing filesystem ACLs and failure cleanup. No persisted state or protocol migration; existing tokens remain unchanged.",
+      "verification": "runtime/tests/windows-token-dacl.test.mjs: source mismatch fails closed; actual anonymous-pipe I/O, workspace/read-only and other session TEMP boundaries pass on host and Windows Sandbox. Node captured children/default isolated test workers remain a failing regression: fixed named-pipe default DACL omits restricting capabilities. This patch does not resolve that separate limitation.",
+      "removal": "Remove on an upstream equivalent TokenUser default-DACL repair after reviewing the exact source and repeating native permission checks. Never bypass the hash guard on package upgrades."
+    },
+    "goalWaitsForSubagents": {
+      "adapter": "goal-subagent-wait-contract.mjs via index.mjs",
+      "module": "@deepseek-ai/dsh-goal-round-driver@0.2.1-alpha.2",
+      "sha256": "68ed09208a7abe4e8722bc0e6ac666383046ed37dc8a4e6a0795234317c69cf8",
+      "reference": "https://github.com/deepseek-ai/deepseek-harness/blob/master/packages/goal/goal-round-driver/src/index.ts",
+      "reviewed": "2026-12-04; upstream MIT descendant-wait design adapted to the pinned waitForChildren API (current upstream calls waitForTreeWork)",
+      "scope": "The native round driver joins progressing descendant work before reserving or exhausting a round. After waiting it rechecks checkpoint, competing input, exact live agent and current active/armed goal. Unload releases the join. No node_modules writes, goal ownership changes, persisted state, replenished rounds or permission changes.",
+      "verification": "runtime/tests/goal-subagent-wait.test.mjs: delayed child, automatic final delivery, pause, cancellation, edit and shutdown",
+      "removal": "Remove when upgrading to an equivalent native descendant-wait implementation; re-review its tree-work and lifecycle contracts. Existing exhausted goals are not rewritten or automatically resumed."
+    },
     "deletedSessionRelease": {
       "approved": "2026-12-01: user approved option A; original native owners retain and release their AgentHandles",
       "adapter": "session-release-contract.mjs, session-release-patch.mjs and subagent-return-contract.mjs",
@@ -86,7 +401,9 @@
     "toolErrorDiagnostics": {
       "adapter": "tool-error-contract.mjs",
       "version": "0.2.1-alpha.2",
-      "sourceSha256": { "@deepseek-ai/dsh-tools/lib/index.js": "c427f5bf2162a5afb13bf3cc99b4df38e93f46980836d8e1d414a612181567cc" },
+      "sourceSha256": {
+        "@deepseek-ai/dsh-tools/lib/index.js": "c427f5bf2162a5afb13bf3cc99b4df38e93f46980836d8e1d414a612181567cc"
+      },
       "scope": "In-memory native tool error serialization only. Bounded safe transport cause codes and structured native cancellation kinds in optional error.info and readable error text; no arbitrary object fields, cause messages, addresses, stacks or credentials. Preserve native approval, cancellation, outcome and retry ownership.",
       "exitCondition": "Remove when an upgraded native serializer retains equivalent safe causes; source hash drift requires review."
     },

@@ -1,3 +1,185 @@
+## 2026-12-11 复用复核任务的通知提示
+
+复用任务仍不自动重复通知。若原生 sourceEvidence 显示同一复核者的结论已失效，模型回执 messageRequired=true，明确新消息未发送，应通过 send_message 通知原复核者。仅消费 TeamDelivery 的 current 字段，不推断自然语言或新建任务，不增加持久化状态；自我复核和仍有效的结论不触发。
+
+繁體：復用任務仍不重複發通知；同一復核者的原生結論失效時明確提示需要 send_message，無新增狀態或任務。
+
+English: Reusing a review assignment does not resend notifications. A stale native verdict from the same reviewer sets messageRequired=true and explicitly directs the lead to notify that reviewer with send_message. No new tasks, persistence or natural-language decisions are introduced.
+
+## 2026-12-11 已授权：重复生成后的单调用恢复
+
+仅当前步骤最近一次原生失败为 TOOL_CALL_REPETITION，或多工具生成因 OUTPUT_LIMIT_REACHED 失败时，下一次已获原生重试许可的生成可接收第一条完整且满足请求工具合同的调用。以原始参数已构成完整 JSON 且通过合同校验为收口点，不等待适配器在整轮末尾才发出的 block-end；若先收到结束块则核对原始 JSON 与之保持一致；无效、未完成或取消的调用不执行。宿主结束生成以独立 finish kind `codebuddy-single-call-recovery` 和 sourceAttemptSeq 写入原生流日志，不能当作服务端正常结束或工具成功。原生 Harness 仍独占权限、执行、真实回执、重试预算和目标验收；旧失败批次永不执行，新步骤恢复正常批处理。旧日志无需迁移；回滚仅停止新恢复路径，既有真实回执保留。
+
+繁體：僅當前步驟重複生成或多工具輸出耗盡失敗後的原生重試，接收首條完整且符合合同的呼叫。宿主收口以獨立 finish kind 與來源 seq 留存，不能偽造服務端完成或工具成功；權限、執行、回執、預算及驗收仍由原生 Harness 掌管，舊失敗批次不執行，無資料遷移。
+
+English: Only a native retry following repetition or multi-tool output exhaustion in the current step admits its first complete, schema-valid call. Raw JSON must match the adapter's completed block. A distinct host finish kind and source attempt sequence preserve provenance. Native Harness retains permission checks, execution, real receipts, budgets and goal acceptance. Failed batches never execute; ordinary batching resumes on the next step. No log migration is required.
+
+## 2026-12-11 复核等待原因呈现修复
+
+TeamDelivery 的原生结算校验同时提供模型可见的 reviewSettlementPendingReason，区分成员运行或队列未清、后台作业未结束、源任务未验收及等待下次原生协调。成员身份从原生 ownerId 或名册中的 ownerName 解析；只读观察不推进状态、不接受交付，不增加持久化记录。提示等待成员结束，不靠重复消息或重开已验收源任务推进辅助活动。
+
+繁體：結算檢查同時呈現目前阻塞原因，區分成員、訊息佇列、作業及來源驗收；身分沿原生名冊解析，只讀觀察不變更狀態或驗收。
+
+English: Existing native settlement checks also expose reviewSettlementPendingReason for live members/inboxes, jobs, source acceptance or pending reconciliation. Identity resolves through native owner IDs or roster names. Read-only observations do not transition state, accept delivery or introduce persistent records.
+
+## 2026-12-11 已授权：受限撤销误建任务
+
+负责人可通过 team_task_cancel 撤销从未分配、提交或复核的 pending 任务，必须提供原因。TeamDelivery 校验原生历史，原生 Team 在同一 CAS 转换中检查修订与未删除的后续依赖，写入既有 deleted 墓碑；既有交付日志追加撤销原因与负责人。不删除文件、聊天或任务历史，不修改原始目标，不赋予交付通过或目标完成。曾分配后释放的任务不能使用此入口；旧日志无需迁移，冷恢复沿用原生墓碑。
+
+繁體：僅負責人可附原因撤銷從未分配、提交或複核的待辦任務；原生 CAS 與相依檢查後保留 deleted 墓碑和稽核。檔案、聊天、原始目標及驗收門檻不變，曾分配後釋放的工作不可撤銷，無資料遷移。
+
+English: Lead-only team_task_cancel permits pending tasks that have never been assigned, submitted or reviewed, with a required reason. TeamDelivery checks native history; native Team checks revision and live dependents in the same CAS transition and retains its existing deleted tombstone. The delivery journal records cancellation provenance. Files, chat, original goals and acceptance gates remain unchanged. Released previously assigned work is excluded; cold recovery needs no migration.
+
+## 2026-12-11 已授权：跨目标历史任务不重复验收
+
+TeamDelivery 继续消费原生 Team/Goals 日志。以前一个原生已完成目标封存的任务修订作为历史事实；新目标替换同路径文件不要求重写历史任务。新建、重开、修订变化的任务以及本轮显式依赖或复核引用的来源仍执行原独立性、文件新鲜度和最终复核门槛。任务板用 historical 标记排除历史任务的待办提示和本轮产物计数，不把旧证明伪装为当前文件证明。目标完成仍由 Harness 原生 Goals 决定；不迁移或新增持久化状态，没有原生完成记录时保持原检查。
+
+繁體：TeamDelivery 從原生完成目標與任務日誌識別歷史修訂；後續目標改寫同一路徑不重做歷史驗收。新任務、重開修訂及明確依賴仍驗證目前證據。historical 僅標記既有歷史，不偽造目前檔案通過、不新增持久狀態。
+
+English: TeamDelivery derives historical revisions from native completed goals and task journals. Replacing the same paths in a later goal does not replay historical acceptance. New or reopened revisions and explicit current dependencies retain all existing evidence gates. The historical marker excludes sealed work from current follow-up and artifact counts without presenting old proof as current. Native Goals remains the completion owner; no persistence migration is introduced.
+
+冷恢复状态接口仅从既有 agentMemberBinding 补齐任务负责人及可用复核人的显示名称和 slotId，不加载模型、不改原生归属或验收证据。繁體：冷恢復僅以既有成員綁定補齊名稱及位置，原生歸屬與證據不變。English: Cold status reads fill identity labels and slot IDs from existing member bindings without preparing a model or changing native ownership/evidence.
+
+## 2026-12-10 已授权：按原生工作边界恢复与显式复核纠正
+
+同批真实运行补强：原生 Inbox 的同会话 agent-message 仅唤醒 job_output 的观察等待，未消费消息仍由原生调度领取。Jobs 继续持有后台作业及工作区租约，返回当前状态，不自动终止生产者或提前放行写入；其他前台等待不因团队消息中断。工具发现仍消费当前可用目录与既有加载集合；重复加载时附当前参数定义，首轮保持精简，不自动执行工具或扩张权限。该呈现修复不保证模型停止重复发现。
+
+繁體：同會話團隊訊息僅喚醒 job_output 觀察等待，Jobs 保留作業與租約；重複載入工具附目前參數定義，無自動執行或權限變更。
+
+English: Same-session Team messages release only the job_output observer wait. Native Jobs retains producers and leases, and the native Inbox retains message consumption. Repeated tool loading includes current parameter schemas without automatic dispatch or permission changes; this does not guarantee that models stop repeating discovery.
+
+output-recovery 继续拥有输出恢复额度。Team 成员的普通消息不再刷新额度；它只读取原生 Team 的当前分配、所有者变更事件与需求字段，派生工作范围，并在原会话追加 version 3 work-scope 记录供冷恢复。任务状态变化或移除任务不补充额度；新增分配或需求变化、新的用户/计划输入可以开启新工作。额度耗尽后的协调消息沿原生 Inbox 领取并保留为原始 user/message，返回明确的原生输出限制失败，不发送新模型请求、不清空诊断、不阻塞安全交接。非 Team 子任务保留原输入语义。旧恢复记录继续回放，首次绑定不补发额度；无模型、输出预算或权限变更。
+
+TeamDelivery/原生 Team 仍为复核事实与任务转换 owner。team_task_review 的显式 mode=auxiliary 可纠正已释放、无文件范围、从未提交/接受的普通辅助任务；校验发生在原生 CAS 事务中，沿现有 review-activity 记录绑定本次任务事件。不可将有交付证明的任务转为辅助工作，不按标题推断意图，不擦除历史归属与否决；源独立性、新鲜度与完成门槛不变。旧版消费者不能识别非初始修订上的转换时，只会缺少结算依据，不会制造验收通过。模型视图明确 artifact-acceptance/source-acceptance，复核派发附当前文件哈希和原始回执引用，源要求继续从原任务读取，避免嵌套复制。
+
+默认模型视图将成功的历史进程/文件回执按结构化 kind/tool/path 分组并保留每个 callId；失败、未知、负面审查和明确 full 读取保持可追溯。此索引不证明语义覆盖或新鲜度；原始记录和工具执行不变，不缓存 shell，不新增跨请求可变引用。
+
+繁體：沿原生任務分配與需求識別工作邊界，協調訊息不補充輸出恢復額度；保留原訊息及冷恢復。顯式修正未交付的輔助複核任務，保留原生 CAS、獨立性與失效門檻；成功回執僅在模型呈現中分組，原始證據不變。
+
+English: The existing output-recovery owner derives Team work boundaries from native assignments, ownership epochs and requirement fields. Coordination does not renew exhausted recovery; original messages and cold replay remain intact. Explicit auxiliary conversion is limited to released, unsubmitted tasks without file scopes and commits through native CAS. Review independence, freshness and completion remain authoritative. Successful historical receipt grouping affects presentation only; original evidence, permissions, models and budgets are unchanged.
+
+2026-12-07 产物历史完整性：现有 team-delivery owner 仅从已提交的原生任务记录累计同任务产物，局部重提不清除历史文件；absence 为现有 artifact 记录的附加状态，真实删除要求提交后的复核，重现失效。原生 Team 仍为唯一任务 writer。旧缩减证明失效，历史不回写，不增加模型切换或工作区目录扫描。繁體：同任務產物累計，刪除及重現可驗證。English: Existing delivery evidence retains task artifact history and verified absence; native Team remains the sole task writer.
+
+## 2026-12-09 已授权：结束团队后在原对话继续
+
+用户显式取消已结束团队时，agent-profiles 只更新既有 agentSelection 的当前选择为默认助手。原生 Goal、Team 成员运行状态及任务验收仍决定是否可以退出；未知、运行中、未完成或验收失效时拒绝。原 Session ID、成员、任务、消息和每轮配置快照保留，下一条输入沿现有配置采用机制关闭协作工具与提示；冷恢复读取同一选择，不新增持久化字段，不迁移或清除历史。更换团队名册仍需要独立会话。繁體：已結束團隊可在原對話取消，後續使用一般助手，歷史與驗收記錄保留，未完成時拒絕。English: Explicitly removing a settled workgroup selects the default assistant for subsequent inputs in the same conversation. Native lifecycle and acceptance facts gate removal; historical records and input configurations remain unchanged, including after restart. No new persistence schema or roster replacement is introduced.
+
+## 2026-12-08 已授权修复：进程误清理与重复协作上下文
+
+同事评测复核后的第一批优化（2026-12-08）：原生 Team/Goal、TeamDelivery 的任务 revision、独立性、文件哈希、未解决缺陷与完成门槛保持权威。Team 控制操作不写实现文件，故不再排在后台进程的写租约后；其现有 CAS/快照复查继续生效。只有宿主登记的内置浏览器能力使用并发活动计数，不持有源码写租约，但在活动结束前仍阻止 Goal 完成；浏览器自身的授权、会话及标签页归属不变，同名/复制工具不享有例外。未知 shell/MCP/文件写操作仍走原租约，未实现任意后台服务与任意源码写入并发。复核派发读取原生 review-activity 记录，复用同一成员对同一组来源的进行中任务；显式不同消息可走 send_message，已结束任务不复活。任务默认精简展示覆盖交接中的旧提交证明，保留缺陷、输出摘录及原始回执引用，完整读取不变。无需持久化迁移、自动换模型或新增调度器。
+
+繁體：原生任務與證據仍具權威；團隊控制不再等待源碼寫鎖，內置瀏覽器獨立追蹤至操作結束；任意 shell 仍互斥。重試復用原生進行中的複核，交接精簡不刪缺陷或原始證據。English: Native task/evidence owners remain authoritative. Team control bypasses source-writer leases; attested browser operations use separate completion tracking. Arbitrary shell writes remain exclusive. Review retries reuse native active assignments; compact handoff presentation preserves findings and source receipts.
+
+团队选择交互补充（2026-12-08）：同团队重选由 UI 保留既有 collaboration，不解释为退出协作。不同运行名册继续使用独立的新任务根会话；配置 owner 在既有选择错误 data 中提供 `reason: team_task_boundary` 与 `canStartNewTask`，依据原生 Goal/Team 当前状态及宿主活动状态生成，UI 不扫描文案裁决。用户点击“使用所选配置开始新任务”仅设置现有窗口草稿并打开新任务页，发送时仍走 session/new 原有验证；不会自动发送、迁移旧日志、接管旧任务或更换模型。旧客户端继续消费错误文本；无持久化 schema 变化。此补充不实现同一根会话内的名册热替换。
+
+繁體：同團隊重選保留協作模式；不同團隊透過既有新任務入口開始，舊記錄保留。是否可開始由宿主結構化回覆決定，不解析文字，不自動發送或遷移歷史。English: Reselection preserves collaboration mode. A different roster uses existing new-task admission, retaining the old session. The host supplies structured availability; the UI neither interprets prose nor sends input or migrates history automatically.
+
+`windows-process-cleanup.mjs` 由现有 PowerShell executor 注入，仅在常用清理入口消费真实进程父子关系、创建时间和保留句柄；整批核验后才终止本次 shell 的子进程。后台进程仍由原生 Jobs 独占管理。该防误操作层不修改令牌、ACL、持久化或权限预设，不构成针对任意原生代码的安全边界。模块限定 cmdlet、原生绝对路径和直接进程 API 不在此入口覆盖范围；不能宣称文件沙箱提供进程隔离。
+
+TeamDelivery 和原生 Team/Goals 继续拥有任务、证据与完成判定。模型动态摘要省略仅用于观察的 observedAt，显式 board/API 保留时间；team_task_get 默认精简重复命令和文件证明，detail=full 仍返回完整证据。原始日志、结构化工具值、复核缺陷、覆盖范围及独立验收门槛不变，无数据迁移或模型切换。
+
+所有角色的执行回执均复用既有跨轮边界投影，当前轮结果由原生 tool/result 提供，不在 system 提示中逐步复制索引。上一轮来源及冷恢复仍由原生会话日志确定。繁體：當前回執保留於原生工具訊息，跨輪來源不變。English: Native tool results retain current receipts; the existing boundary projection preserves prior-turn provenance across cold restoration.
+
+繁體：常用清理入口依真實進程身份防誤殺，Jobs 保留背景進程權威；僅精簡模型呈現，不改驗收門檻。English: Common cleanup entry points validate actual process ownership; native Jobs retains background ownership. Model presentation is compacted without changing acceptance or stored evidence.
+
+## 2026-12-05 已批准：受限进程当前用户默认 DACL 修复
+
+2026-12-07 已批准验收恢复范围内补强：交付 owner `team-delivery.mjs` 对当前已验收且未变化的产物接受独立 needs_work；校验身份、revision、产物与回执后，通过原生 Team owner 的 reopen/CAS 撤回完成，再发布原 task-verification 回执。Team 仍是唯一任务 writer，负责人决定后续分工；既有 pending 门槛阻止依赖与 Goal 完成。passed 历史复核仍需重开重交，resolves 保留跨轮否决；中断留下 pending，不重放实现、不自动重启旧 Goal。没有第二套状态、权限扩张或自动模型切换。该机制不保证模型发现所有语义缺陷。繁體：有效後續否決經原生 CAS 重開，保留原回執及負責人分工。English: Valid late rejection reopens via native CAS; existing evidence, ownership and completion gates remain authoritative.
+
+2026-12-05 应用进程身份修复：预览启动器与打包桌面启动层共同调用 `runtime/application-node.cjs`，唯一写入当前数据目录下按原 Node SHA256 命名的应用运行缓存；执行文件字节及版本保持一致，仅 Windows 映像名区分为 codebuddy-runtime.exe。消费者为预览子进程与桌面 Harness 服务；无需迁移任务、会话或权限，损坏缓存拒绝执行，旧缓存不自动删除。它仅修复 R9 清理项目 node 进程时同时选中协调器的问题，不替代 Jobs owner，不拦截命令文本，也不声称提供 Windows 进程安全隔离。繁體：僅區分應用進程映像，不改權限或對話狀態。English: Application image identity only; no permission or session-state change.
+
+原生 `AclSandbox` 仍唯一创建受限令牌、设置 Low 完整性级别与 TokenDefaultDacl。`windows-token-dacl-patch.mjs` 在锁定上游源码哈希后，于既有能力 SID 授权旁读取并校验该令牌 TokenUser，使用原生合并函数补齐当前用户 ACE；不改变 restricting SIDs、已有文件 ACL、权限预设、模型或持久化格式。原生 runner 子进程必须通过 `windows-sandbox-startup.mjs` 加载同一合同，父进程加载不代表子进程已生效。失败停止启动，不回退全权限。旧进程不迁移。匿名管道及区内/区外、只读、其他会话 TEMP 边界已在宿主和 Windows Sandbox 验证；Node 命名管道捕获及默认测试子进程仍有独立失败，不得把此修复提升为整体大任务验收通过。
+
+繁體：原生 AclSandbox 保留令牌寫入權；僅補齊新受限令牌的 TokenUser 預設 DACL，命名管道相容性仍未通過。English: Native AclSandbox remains the sole token writer; only new restricted-token TokenUser default-DACL grants are repaired. Named-pipe compatibility remains unverified by this repair and currently fails the regression.
+
+## 2026-12-04 已批准：群聊式成员协作第一版
+
+2026-12-05 成员总目标上下文补漏：成员每次模型请求直接读取原生 Team root 的 Goal id、revision、objective、phase，与当前分工分别呈现。原生 Goals 仍为唯一 writer；不保存副本，不创建成员 Goal，不改变调度、权限或模型。编辑、清除和冷恢复均消费当前原生状态；目标引用文件仍须正常读取。参考 CustomBot 同时传递群聊目标和本次分工；真实请求捕获证明此前缺少总目标，不能由此推断遗漏需求或串行开发只有这一个原因。
+
+繁體：成員請求同時讀取原生總目標與目前分工，無第二份持久化或控制狀態。English: Member requests project the current native root Goal alongside assignments, without additional persistent or control state.
+
+2026-12-05 任务回执精简：创建、更新、提交、接受和转交的模型可见成功回执只省略重复 description；完整要求继续由原生 Team 持有，结构化工具值不变，team_task_get/list 与成员请求上下文仍提供完整内容。修订、归属、依赖、警告及交付证据不被省略或重解释。无新状态、持久化迁移、权限或模型改变。繁體：只精簡成功操作回執的重複描述，原生任務與明確讀取保留完整要求。English: Mutation rendering omits repeated descriptions only; native tasks and explicit reads retain full requirements, with no persistence migration.
+
+2026-12-05 群聊命令引用呈现：既有 tools/post-execute 在负责人和成员的真实原生前台命令结果旁，显示该次 exec.agent.id / exec.callId 与退出事实，便于后续验收准确引用。引用只来自宿主执行对象，不解析 stdout，也不替换模型提交的检查；原生结构化回执、独立审查和文件时效规则仍是原有权威。普通对话输出保持不变，后台确认不伪装成完成，无新持久化字段或模型切换。繁體：群聊命令結果附帶原生會話及呼叫引用，便於核驗，不新增驗收事實或持久化格式。English: Workgroup foreground outcomes expose their native session/call references; presentation only, with no new acceptance facts or persisted schema.
+
+2026-12-05 R13 后负责人待办补漏：负责人请求上下文直接消费既有 TeamDelivery.currentView 的当前验收结果；原生状态为 completed 但验收缺失或失效的任务仍列为需要跟进。异步文件核验在原生 agent/request 阶段完成，随后由原生 runtime context 刷新投影，每次请求和重试重新派生；不保存第二份控制状态，不改写任务及历史 Goal，不改变验收 owner、权限或模型。繁體：負責人每次請求重新讀取既有交付驗收結果，失效的已完成任務仍顯示，無新持久化狀態。English: Every lead request projects existing current acceptance; completed tasks with stale or missing acceptance remain visible. No new persistent state or historical task/Goal rewrite.
+
+2026-12-05 R12 后依赖恢复修复：依赖就绪由既有 Team 派发、领取、转交、提交和完成边界检查；已领取的 in_progress 工作不会因上游重新打开而失去保存进展、运行检查和修复的能力。删除工具执行前对调用者全部任务依赖的重复门禁；任务归属、文件观察、工作区租约、工具权限与最终目标校验保留。下游不能提前领取或提交，也不能引用已失效的验收完成目标。本段明确此前“就绪任务归属”指领取时就绪，覆盖 R10 修复未处理的普通工具调用路径。无新状态、持久化迁移、自动释放依赖、权限扩展或模型切换。繁體：依賴在派發、領取、轉交、提交及完成時校驗；既有工作可保留進展與修復，不能提前交付或採用失效驗收。English: Dependencies gate assignment, claim, handoff, submission and completion. Existing owners can preserve progress and recover after upstream rework; stale prerequisites still block delivery. Ownership, leases, file observations, permissions and final validation remain enforced; no state migration or model switch.
+
+2026-12-05 R11 文件覆盖修复：仅在已启用 workgroup 的会话中接入锁定版本的原生 `dsh-fs-observation-policy`。原生 fs 工具记录会话已观察的文件版本，文件系统 provider 原子执行新建或版本比较后替换；未读取的覆盖和过期写入要求重新读取再继续。宿主仅按既有协作配置启用策略，不复制文件状态账本，不改变任务、权限或完成 owner；观察状态不持久化，冷恢复需重新读取，无旧数据迁移。Shell 写入不在该原生 fs 工具策略覆盖内，仍受既有工作区租约控制。依据为 R11 后端样式骨架覆盖前端成品的真实回执；参考 CustomBot 资源租约并复用 Harness 已有文件版本机制。繁體：協作會話沿用原生檔案觀察與原子版本檢查；未讀取或過期寫入須重讀，冷恢復不沿用舊觀察，Shell 不在此策略內。English: Opt-in workgroups reuse native file observations and atomic version checks. Unread or stale writes require a fresh read; observations are not persisted. Shell writes remain outside this filesystem-tool policy.
+
+2026-12-05 R10 依赖修复：提交与验收只在原生 Team 事务中校验目标任务的依赖，仍持有工作区租约；工具适配不再因调用者同时持有其他阻塞任务而拒绝修复上游。submit 与 claim/reassign/complete 一样校验本任务的当前依赖，防止下游提前提交。原生任务、证据和完成 owner 不变，无持久化迁移、自动释放任务或模型切换。繁體：提交與驗收由原生交易校驗目標任務依賴，其他持有任務不阻塞上游重新提交，下游仍須等待驗收。English: Native transactions validate the target task's dependencies for submission and acceptance; unrelated owned work cannot block resubmitting a prerequisite. Downstream work still requires accepted dependencies; no state migration or model switch.
+
+2026-12-05 自动续轮无行动恢复：`goal-round-validation.mjs` 只消费原生当前轮输入来源、工具回执及 Goal 身份/修订，识别纯说明自动续轮；不解释说明文字、不生成完成事实。失败与重试记录、计数、取消和耗尽仍由 Harness 持有，GoalService 与 TeamDelivery 继续独占完成判定。当前失败步骤的修正上下文从原生 assistant/attempt 派生，成功或新轮后失效；无新持久化格式，旧会话无需迁移，不换模型。参考 CustomBot 必须提供结构化协调决定的边界，并沿用现有工具批次失败的原生恢复路径。繁體：原生回執界定空轉，有限重試，不代判完成。English: Native receipts identify actionless rounds; bounded retries never infer completion.
+
+2026-12-05 资源互等观察：TeamWorkspace 既有进程内占用与排队对象提供只读 blockingJobs 和订阅；只在原生 Jobs 尚存活且同组成员实际排队时，让 wait_agent 返回占用 owner、等待成员及同组作业 ID。跨群聊占用不暴露作业明细；无等待者不误报。负责人仍决定是否让持有者核验、等待或使用原生作业停止，互斥释放继续等待实际终态。作业控制仅改 schema 展示常驻，权限/归属/deny 不变；无新任务状态、持久化账本、自动杀进程或切模型。依据为 R9 留存后台服务与成员互等，参考 CustomBot TurnResources 的资源占用观察，不从命令字符串推断安全性。
+
+2026-12-05 既有成员派发复用：`subagent` 按当前已采用槽位解析原生名册，已有成员保留原 ID、模型请求与配置绑定；未领取任务沿原生 CAS 分配后投递，当前成员已持有任务的续作不修改其 revision，其他 owner 仍走显式交接。人数沿既有参与事实只计一次，配置不兼容或创建未就绪时拒绝，投递不确定不重建或自动重放。未新增持久化 writer/schema；工具输出可选 reused 仅说明本次复用。负责人沿同一原生任务上下文消费未完成任务，独立候选由当前提交及原生历史 owner 派生，不另存授权或验收状态、不替代实际检查。旧日志与显式 send_message 兼容。参考 CustomBot 先解析已有成员再派发，验证结果另记，不代表大项目已验收。
+
+2026-12-05 当前要求验收补漏：真实原生 task 历史中的 subject、description、blockedBy、writeScopes 变化定义当前要求的生效边界；领取、提交和接手本身不生成新的要求。交付 owner 从原生 tool/call 派生检查调用时间，与原有 tool/result 的结束时间分开，验收要求检查在当前要求之后调用。任务、依赖、Goal 和桌面有效性消费同一规则，不用报告文字判定覆盖。既有 proof 的 checks 可附带此派生时间，不新增持久化 writer 或版本；旧记录保留，缺少可核验调用时间的证明降为需复验，不改写已结束 Goal、不自动重放检查。依据为“改要求→原文件重新提交→重复引用旧检查仍能接受”的隔离复现，属于已批准当前版本独立验收边界的补漏。
+
+2026-12-05 收尾命令边界修正：负责人执行既有原生 pwsh/bash 命令不依赖自己持有未完成任务；成员仍为某项已完成任务的当前 owner 时，也可以在原权限下复验和清理，不必制造新任务。资格仅来自原生 Team 当前 owner/status、lead 身份与实际注册工具定义；原工具权限、deny、审批、沙箱和目录互斥继续生效。直接 write/edit 仍需进行中任务；没有现有归属或原任务已转交的成员不因此取得命令资格。此处明确放宽了附加命令门禁，不声称 shell 只读或逐文件隔离；任何验收产物变化仍使验收失效。无新协议字段、持久化 writer 或模型切换。依据为负责人收尾复现，以及 R16 完成审查后的成员复验被门禁拒绝；参考 CustomBot 执行权限与资源占用分层。正在运行的 R16 不包含成员修复，不能为其背书。
+
+2026-12-08 同一收尾资格覆盖真实宿主工厂注册且 execute 未被替换的 browser_control：费用报销全新项目已完成后 offer_acceptance 被文件归属门禁误拦，现沿既有 lead/保留 completed owner 规则允许预览与浏览器复验，不要求重开已验收文件任务。浏览器不被归为只读，仍走目录互斥、原工具权限、审批和用户验收选择；同名复制工具不获资格，write/edit 门槛不变。无状态迁移或模型切换；此前完整项目成绩保留其原源码身份，此补丁单独验证。繁體：收尾資格涵蓋宿主原生瀏覽器，保留互斥與審批，不重新授予檔案寫入權。English: Retained execution includes the genuine host browser capability, with serialization and approval preserved; it does not reopen file ownership.
+
+繁體：已完成任務的現任 owner 可在原生權限下執行收尾命令，直接檔案編輯仍需進行中任務，已轉交的歸屬不算資格。English: Current owners of completed tasks may run closeout commands under existing native permissions; direct edits still require in-progress ownership, and transferred ownership does not qualify.
+
+2026-12-05 后台工作区自等待修复：共享目录互斥仍由原宿主工具边界持有，原生 Jobs 仍唯一判定后台进程状态。同一个活动 Agent 对象可继续使用自己的占用，前台操作按同一持有者队列串行；跨成员仍须等该队列和 Jobs 同时收尾。取消排队请求不释放他人的或自己的未结束执行。只调整原有进程内锁的重入与释放条件，不添加任务调度器、持久化账本、命令文字分类或跨成员停止权。依据为网站第四轮真实自等待与 CustomBot TurnResources.claim 的同持有者重入，不能把这项局部修复写成整体 E2E 通过。
+
+2026-12-05 派发与复核组合入口：`subagent.task_id` 由同一交付 owner 做就绪预检，再于原生 `agent/created` 生命周期内调用原生 Team claim/CAS，首次模型请求前建立归属；竞争失败不启动该成员模型，后续创建失败保留原生任务与失败成员事实。`subagent.review_tasks` 与 `team_task_review` 将明确的已提交源交给独立复核任务，不转移源实现归属。可复用未领取的复核任务，只将显式源从其“已验收前置条件”移除，保留其他依赖；源产物须当前且未变化，最终接受仍走原独立回执与时效门槛。Team 继续是任务、版本、归属的唯一 writer，Session/Inbox/Subagent/Jobs 的持久化和生命周期不变；组合失败报告已产生的任务 ID，不回滚或伪造原生已提交事实。新参数可选，旧调用与日志兼容，无新持久化 schema、无模型切换。当前实现边界和验证记录见实施记录，不能从本段推断真实产品验收已通过。
+
+真实任务缺陷修复（2026-12-05）：交付 owner 从同一 Team 非继承的原生 task 历史派生截至当前修订的进行中负责人集合，独立检查必须来自集合之外；转交代提交不能清除原责任，不新增持久字段或 writer。历史代提交证明只重新判定有效性，不改写日志或自动重启目标。失败回执附带有界原始错误正文供模型诊断，控制事实仍来自 isError/结构化元数据。等待适配先只读核对原生 Inbox 与成员状态，有已有输入或无活动成员时返回现况，否则沿原生 waitForChange 等待；不消费队列、不自动重派。成员待消费数量与完成拒绝详情均取自运行时真实 Inbox，不解析消息正文。
+
+验收诊断补充（2026-12-05）：错误引用返回本 Team 身份及同一会话最近成功进程回执的有界定位信息，均来自既有原生记录；不打开组外会话、不自动替换引用、不修改接受条件或持久化协议。负责人仍选择并核对实际检查；退出成功和时间匹配不证明语义覆盖。
+
+事务对应修复（2026-12-05）：交付校验在原生权限、状态和任务图校验之后准备证据；原生 task 事件实际 append 后，在同一次原生 checkpoint 前追加 version 2 证据，引用该事件 seq。消费者核对当前 Team、非继承事件、任务 ID/revision/状态及 owner，不再仅凭 revision 消费证据。旧 version 1 只在相邻的后续原生 task 事件能证明对应关系时可用，否则需重新提交/复验。仅落盘 task 的截断前缀缺少证明，不视作验收通过；失败 reassign 不产出交接事实，也不先排空 completed 任务原 owner 的其他工作。Team 仍是唯一状态 writer，无第二套状态机。
+
+独立验收修复（2026-12-05）：沿同一 Team 事务要求显式 checks，不再将最近命令默认为验证；检查至少含一条不同于提交 owner 的同 Team 成功进程回执，负责人接手实现也适用。既有文件版本、cwd 与终态校验不变。历史自验收记录保留，但有效性投影、依赖放行及再次完成目标不消费其绿灯；已完成 Goal 不自动重启。宿主证明身份与执行事实，语义覆盖仍由审查者核对，不能宣称不同 Agent 或 exit=0 自动证明业务正确。迁移比较见本地《验收证据修正.zh-CN.md》。
+
+任务归属修复：成员执行 shell 或其他工作区修改前必须有原生 Team 中属于自己的就绪 in_progress 任务；负责人直接文件修改同样需要任务归属，修复成员工作前沿既有 reassign 接手。负责人原生命令采用本节顶部 2026-12-05 收尾修正，不另要求未完成任务。提交和验收控制操作继续由原生任务事务及交付证据校验，无需负责人领取被验收任务。此检查不新增状态，不提供逐文件授权；writeScopes 仍不能视为强制文件隔离。
+
+执行生命周期补充：显式选择 `pwsh` 或 `bash` 的自定义角色同时保留原生 `job_list/job_output/job_kill`，用于查看、等待和停止自身命令产生的后台作业。能力可见性仍由 agent-profile-schema 决定，作业身份、归属、停止和终态仍由原生 JobRegistry 判定；不增加跨成员停止权，不改变模型或持久化角色快照。任意 shell 的系统进程操作不受此 Jobs 归属校验覆盖，不能宣称它是 Windows 进程隔离。
+
+后台验证回执补充（2026-12-06）：锁定版本的原生 shell producer 在进程收尾时提供结构化退出事实，原生 JobRegistry 随同一次终态提交保存并投影；`job_output` 将它们写入现有 `codebuddyDelivery` 进程回执，验收模块沿用独立性、工作区、要求与文件版本校验。开始/完成时间取原作业时间，不能用后来读取输出的时间刷新旧证据。运行中、取消、失败、未知退出或旧版本缺少结构化事实均不提升为成功；不解析 stdout/status 文案，不重跑命令，不建立第二套作业状态，不改变权限或模型。既有日志不回填，已记录的新回执可按原 Session 回放。
+
+繁體：背景驗證的結構化退出事實由原生 shell producer 與 JobRegistry 持有，沿用既有驗收回執；延後讀取不能刷新舊證據，舊紀錄不回填，不變更權限或模型。
+
+English: Native shell producers and JobRegistry own structured background process outcomes. Existing delivery receipts consume original execution times, never later read times. Legacy records remain unknown; permissions, models and job ownership are unchanged.
+
+团队工具可见性补充（2026-12-06）：Team 工作流常驻声明原生 read/write/edit 与当前平台 shell，避免负责人跨轮次、冷恢复后只看到任务看板控制。声明仍与实时角色能力、显式 deny 和工具适用性取交集；它不授权执行、不接管任务、不恢复已禁用工具，也不改变普通非 Team 对话的发现策略。繁體：團隊基礎執行工具常駐顯示仍受原權限交集約束，不增加執行權限。English: Team workflows retain basic execution schemas across turns, intersected with existing role and denial filters; visibility never grants execution authority.
+
+看板呈现补充（2026-12-06）：仅 `team_task_list` 的模型输出省略重复的完整任务描述、提交/交接/验收回执，保留身份、版本、依赖、状态、当前验收标志及宿主文件统计；`team_task_get` 继续读取完整细节。原生任务、交付记录、桌面状态接口和验收计算不变，无日志迁移。繁體：僅精簡模型看板呈現，完整任務與證據仍可單項查詢，權威狀態與驗收計算不變。English: Only model-facing board rendering is compacted; full task details remain available through task reads. Native state, desktop projections and acceptance calculations are unchanged.
+
+用户批准参照 CustomBot 的群聊交接设计，实现主 Agent 派发、成员交流、失败接手与交付验收；明确禁止自动切换模型。方案见 `.local/agent-integration-20261204/group-collaboration-proposal/改造方案.zh-CN.md`。本节是授权与所有权边界，不代表整体验收通过。
+
+原生 Harness Team 服务持有运行名册、任务归属/修订/依赖；创建仍由原生 SubagentService 完成。现有配置 owner 持有保存角色、团队槽位和模型请求的不可变来源绑定。Team 创建适配只透传已验证的 childId 与 creation options，不建立另一份运行名册。成员间投递沿原生 Team 路由及 Inbox/Session，累计人数继续由原生参与事实派生。同级沟通不新增参与者，实际模型不自动更换。
+
+提交验收、接手终态与资源占用合同按批准方案逐步实施，须以实际测试记录说明覆盖程度。Compat/UI 只消费结构化事实；不移植 CustomBot 的独立目标循环或 SQLite 排程器，不把成员完成发言提升为产品完成证据。迁移必须明确选择会话模式，旧会话工具合同不能被静默替换。
+
+实施边界：配置 owner 将显式 `collaboration: workgroup` 纳入原不可变配置摘要，已有输入的会话不得切换执行协议。原生 Team 的串行任务事务执行提交/验收前置校验；提交、验收和接手证据以带任务 revision 的 plugin record 追加到同一根 Session 日志，只有匹配当前任务修订的记录才可消费。宿主从真实 process receipt 与文件版本核验交付，不解析摘要文字判定成功。原生 GoalService 的 complete 边界检查全部任务验收、文件版本及未结束工作。接手沿 SubagentService.drainChildren 收尾后再 CAS 转交；共享目录写入租约属于宿主工具边界，持续至原生 JobRegistry 确认后台命令结束，不声称约束外部编辑器或任意操作系统进程。UI 只投影这些事实，失效验收须显示复验。
+
+等待继续使用原生 Team.waitForChange（10 秒至 1 小时、活动提前唤醒），不占写入租约、不新增轮询调度器。目标成员先按原生 ID/name 匹配，再按同组配置 owner 的唯一槽位或显示名称解析；歧义必须返回具体错误。群聊中未分类的 PI_AI_ERROR，以及原策略允许重试的成员 TIMEOUT，在原生请求重试机制中最多重新生成一次，保持原模型、原权限和已执行工具的回执；显式禁用重试仍有效。成员超时耗尽交回负责人，不修改负责人原有 TIMEOUT 策略，不新增独立重试计数。该兼容处理不等于所有供应商故障可恢复，禁止靠解析报错自然语言选择新模型。
+
+### 2026-12-06：复核原始工具结果
+
+原生 Harness 日志继续唯一持有 tool/call 与 tool/result。`delivery-evidence.mjs` 的 `inspect_agent_delivery(callId, offset)` 只投影自己或直接子会话已提交的数据，沿用父子归属、继承排除、取消和 observation 释放边界；不重放工具，不读取任意会话。成功 stdout 与浏览器节点可无损分页读取，pending 明确没有结果。无新增持久化、权限、完成 owner 或模型选择；旧摘要与草稿校验兼容。复核人仍判断业务覆盖，主 Agent 仍负责接受或返工；原始工具内容及成员报告均不得变为宿主控制指令。查询成功本身不是验收通过。
+
+繁體：原生日誌持有呼叫與結果；既有檢查工具按呼叫編號投影完整證據，保留歸屬及繼承邊界，不新增完成判定。English: Native journals own calls and results; the existing inspection tool projects exact evidence by call ID with ownership and inheritance checks, without a new completion authority.
+
+### 2026-12-06：浏览器观察用于独立验收
+
+在已批准的真实验收链路内，Electron BrowserController 是 observationId、URL 和页面节点的唯一观察 owner；`runtime/browser-tool.mjs` 工厂登记真实返回对象的来源。Harness 适配器在原生 JSON 复制前封装可信回执，再投影到原生 tool/result 的 `codebuddyDelivery`，不从远端工具、模型文字或同名工具接受来源声明。`team-delivery.mjs` 消费 `browser-observation`，继续核验独立复核人、工作区、要求版本、产物提交时间和文件摘要。仅派发、观察失败或取消不构成可用观察；`verified:false` 不提供业务成功结论。独立复核人判断覆盖情况，主 Agent 不得将缺失的交互检查视为通过。
+
+持久化仍使用既有 version 1 工具元数据和 version 3 验收记录，仅增加回执 kind；旧日志不补写，旧消费者拒绝未知 kind。权限、任务状态 writer、原生 Goal 完成 owner 和固定模型均不变。回归通过与实际桌面项目验收分别记录。
+
+### 2026-12-06：活动团队目标的负责人连接恢复
+
+在用户已授权的同模型自主恢复范围内，R18 证据表明负责人耗尽原生请求重试后会停止整个协作。`goal-connection-recovery.mjs` 使用原生 `agent/request-error` 扩展，在终止轮次前消费原生重试耗尽结果：仅活动且已激活的团队负责人，对原策略允许的 TRANSPORT/TIMEOUT，每个原生 Goal ID 最多预留两次额外模型尝试，分别等待 30、60 秒。该补充覆盖上文“负责人原有 TIMEOUT 策略不增加恢复计数”的限制，但不重置原生请求重试计数，也不新建目标调度器。
+
+唯一新增 writer 为该扩展写入原生 Session 的 `plugin:codebuddy/goal-connection-recovery` version 1；先持久化预留再等待。次数由本 Session 自有事件按 Goal ID 派生，跨修订/冷加载不重置；未知记录关闭可选恢复，不影响失败原始事实。恢复仍是同一原生 step 的模型请求，不重发用户消息、不重放工具、不抢占任务或取消正常子成员。Goal owner、原生 AgentLoop、任务/资源/权限 owner 均不变。
+
+取消或暂停、目标修订、模型/配置/权限变化使旧预留失效；明确关闭/排除的重试、普通对话、子成员和认证/额度失败不被覆盖。恢复不延长既定预算，不早于更长的供应商 Retry-After。旧日志缺少该记录不构成自动启动授权；旧版本保留并忽略插件记录，仍采用其原有停止行为。自动化通过与真实大任务验收分别报告，不能据此承诺持续外部故障可被自动修好。
+
 ## 2026-12-01 已批准：已删除会话的原生句柄回收
 
 用户批准方案 A。原生 API Session owner 保留 create/resume/fork 得到的 AgentHandle，并沿原生 dispose 释放；子任务 owner 使用原有 materializations 记录准备期，检查活动子任务、排队输入与 jobs 后调用原有 drainDescendants。Compat 只在已接受删除的现有清理链末端请求回收，失败沿用持久化删除 journal 重试。不得直接删除原生注册表，不为回收恢复已删除会话，不改变 ACP、权限、历史持久化、普通空闲会话策略或官方执行循环。源码 hash 锁定及撤除边界见 runtime/harness/PROVENANCE.json；设计见 docs/deleted-session-retention-proposal-2026-12-01.zh-CN.md。
@@ -777,7 +959,7 @@ English: Mac reuses existing Go/Swift computer control and Rust tools. Harness o
 
 ## 2026-10-16 同事分支合并：原生子 Agent 与只读投影
 
-本次按用户要求合并 `codex/dsh-frontend-ux`。当前会话选择的模型和思考强度是实际请求来源；原生子 Agent 继承父 Agent 的实际模型与强度，旧角色路由配置保留可读但不再覆盖执行选择。Host 的子 Agent 插件限制为同时 3 个、深度 1；旧配置中的角色并发值不修改原生 Host。此条覆盖下方历史角色路由执行约定，不删除保存的配置或历史。
+本次按用户要求合并 `codex/dsh-frontend-ux`。当前会话选择的模型和思考强度是实际请求来源；原生子 Agent 继承父 Agent 的实际模型与强度，旧角色路由配置保留可读但不再覆盖执行选择。Host 的子 Agent 插件限制为同时 3 个、深度 1；旧配置中的角色并发值不修改原生 Host。此条覆盖既有历史角色路由执行约定，不删除保存的配置或历史。
 
 子 Agent 状态、目录和对话由原生记录持有；适配层验证归属路径并投影只读视图。文件变更面板仅展示已保存的工具回执，不宣称覆盖 shell/MCP/子 Agent 的全部修改。取消完成与请求释放分开处理，队列只在已有请求释放后继续；不从显示文案判定完成。工具权限先绑定远端组合再施加筛选，工具 schema 仍按需发现，保留本地主分支的 MCP 复用与异步任务适配。
 
@@ -1259,3 +1441,92 @@ Electron `update/UpdateController` 继续唯一维护更新状态，`update/cach
 繁體：主程序持有更新與版本化下載記錄；恢復記錄不授予安裝權限，預檢先於停止工作，對話與設定不遷移。
 
 English: The main process owns updates and versioned download records. Recovery does not authorize installation; preflight precedes task shutdown. Conversations and settings are not migrated.
+
+## 2026-12-04 已授权：多智能体交付证据
+
+原生工具执行器仍持有命令/写入结果，Harness 原生日志持有工具结果及轮次。CodeBuddy 在已有原生工具 output.presentationMeta 附加可选 codebuddyDelivery v1 并只读投影最近回执；不建立另一份执行账本，不更改原生完成、失败、权限与恢复语义。旧记录缺字段保持未知，不要求迁移。直属子成员检查及可选依赖门槛消费这些回执；写入回执不证明业务正确或整个工作区未变。显式字符限制只作输出校验反馈，不从用户文本解析控制事实。
+
+繁體：原生執行器與日誌持有事實，宿主只投影可選回執；缺失保持未知，不另建狀態機。English: native execution and logs own facts; the host projects optional receipts, keeps missing data unknown, and adds no parallel state machine.
+### 2026-12-04 第二轮：累计人数准入
+
+用户确认采用任务累计人数，包含协调者，复用不重复计数。当前落点是已有人工输入身份及其自动续作：宿主在原生日志保存显式 teamSize 的可选策略记录，创建/续作准入读取原生成员目录及消息事实，共用根会话锁；不另建执行状态机。模型不能抬高该输入的已声明上限。旧调用缺字段保持兼容。跨新人工输入的业务目标持续身份尚未新增，不能将当前输入边界冒称成完整语义任务边界。普通成功读取仅从展示摘要省略，依赖校验仍读取完整原生日志。
+
+繁體：原生目錄與訊息持有參與事實，策略記錄只持有顯式上限。English: native catalogs/messages own participation; the policy record owns only the explicit cap.
+同轮补充：显式草稿校验结果作为原生工具结果的可选 codebuddySummaryCheck 元数据持久化。子成员两次失败后由公开 agent/pre-step 扩展返回 reject；原生 Harness 持有 blocked 终态，宿主不合成测试失败、不修改任务完成事实。有效结果重置连续失败，根人工输入边界重置本次检查范围，fork 继承事件排除。繁體：校驗回執決定局部有界修正，Harness 持有 blocked。English: committed validation receipts bound local correction; Harness owns the blocked terminal.
+
+### 2026-12-04 自动续作与生命周期通知修正
+
+原生 user/message 接收事实为本次活动请求标记人工来源；该进程内标记随请求释放，不新增持久化状态。父成员通知续作仍消费相同来源，由原有空响应适配器判定结构化输出是否为空，原生 llm-retry 持有次数、取消与失败。旧业务完成复核与可执行验收门禁仍未恢复。成员通知路由按原生 runId 配对，等 subagent/end 后清理；agent/disposed 不能提前丢弃路由。Harness 仍唯一持有成员终态与执行权威。
+
+繁體：活動請求來源跨原生續作保留，空回應交原生有限重試；通知路由依 runId 至結束事件清理。English: request attribution spans native continuation; native retry owns empty-response recovery, and event routing lasts through the paired runId terminal.
+
+### 2026-12-04 用户批准：单响应32调用与有界恢复
+
+**后续用户修订已取代数量准入规则：正常大批调用自动分组继续，仅疑似重复调用触发保护。** 下面保留旧方案背景，现行规则见下一节。
+
+宿主已有模型响应校验边界新增结构化工具批次上限32；第33个开始时将响应记为 TOOL_CALL_BATCH_LIMIT 原生失败尝试，整批零执行，不去重或解析自然语言意图。原生 Agent loop 仍拥有提交/执行/失败，llm-retry 仍拥有次数、退避、取消和持久化。恢复提示只读本步骤原生 assistant/attempt，成功或新步骤失效；未新增任务或重试账本。默认错误白名单添加此类别，显式白名单和禁重试不被绕过；always 对此类别使用原生默认有限上限，其余错误策略不变。旧日志无需迁移，回退不删除原生失败证据。
+
+繁體：宿主校驗批次，原生執行器與重試服務持有副作用和恢復事實。English: the host validates batches; native execution and retry retain effect and recovery authority.
+
+### 2026-12-04 后续批准：正常大批放行、原生分组与重复恢复
+
+撤销32调用总数门槛；已有原生 agent-loop 的 maxParallelToolCalls=4、独占屏障、原生工具回执持有自动分组执行权威，不新增计划/队列/第二状态机。模型响应校验只在同响应内8次相同工具与规范化JSON参数的结构化提案时给出 TOOL_CALL_REPETITION（疑似复读），失败响应整批零执行；并明确反馈正常大批允许、合法重复可按小阶段核对回执后持续完成。次数只属于当前生成，不限制后续轮次复测，不按自然语言裁决意图或完成。原生重试保留已有计数/取消事实及有限恢复，旧日志无需迁移。不同语义但近似参数不做推断，也不将检测阈值称为业务正确性证明。
+
+繁體：正常批次由原生排程自動推進，宿主只識別同一回應的疑似精確復讀。English: native scheduling drains normal batches; host validation only detects suspected exact repetition within one response.
+
+多工具生成因超时等原生错误在提交前失败时，恢复上下文同样读取当前步骤的 `assistant/attempt`，说明该失败响应的提案没有执行，并提示按小阶段继续原目标；此前成功回执仍有效。沿用原生压缩流读取接口，成功或新步骤/轮次后失效，不新增持久化状态、失败类别、重试准入或工具数量限制。它是失败事实反馈，不是已恢复或任务已完成的证明。
+
+自有回执查询复用现有 `deliveryEvidence` 投影：`inspect_agent_delivery()` 无参数或显式传调用者自身 ID 时，只读当前会话自有事件并返回准确 `sessionId`，不重新观察正在执行的自身会话、不读取继承回执。显式直接子成员查询及依赖准入仍保留原所有权检查；仅传摘要参数仍只做草稿预检。没有新的事件格式、writer 或验收事实，不自动替换错误引用，也不能通过查询把自验收提升为独立检查。
+
+原生 `turn/end.reason.error` 仍是轮次错误的唯一来源。自身/子成员查询和同一交接快照的可选 `terminalError` 由统一只读投影复制原生 code/message；消息展示最多 2000 字符并标记截短，完整内容留在原生日志。工具进程退出与负责人填写的交接原因不转化为此字段。旧快照缺字段时保持缺省，新轮次不继承旧终态。交接继续使用现有 version 2 事件及 writer，不重写历史、不新增恢复策略或完成权威。
+
+### 2026-12-04 已授权稳定性目标下修复：等待成员不消耗目标续轮
+
+派发要求上下文修复（2026-12-05）：原生 Team 持有任务描述、revision 与归属；群聊适配仅通过既有 systemPrompt.context 在请求准入时读取本人未完成任务的投影。以原生 membership.name/ownerName 匹配归属，不另保存任务副本。冷恢复、任务编辑及接手后读取最新事实，历史消息不恢复旧 owner。JSON 中的描述仍是模型建立的任务记录，不升级为用户授权、完成条件已满足或验收事实；原始目标和指定规格优先。协调者豁免已复现要求偏离的行为被明确禁止，但文字提示不是业务正确性的确定性证明。
+
+群聊工具呈现修复（2026-12-05）：工作流提供其声明的协调工具名称，工具发现仅将当前已注册且适用的工具保持可见，冷恢复后仍有效。群聊本地定义的显式 deny 在注册边界执行，共享全局定义继续使用原生限制；showTool 只控制展示，不充当权限。普通对话不加载群聊控制集合。Team、Session、Inbox、Jobs、Goal 的原有 writer、持久化及验收语义均不变，无自动模型切换。
+
+群聊派发选择修复（2026-12-05）：采用配置仍拥有群成员位置及其覆盖，工具schema和上下文只投影该既有范围。群聊member必填，不再公布执行边界已禁止的role/profile/template或普通子Agent入口；非法位置回显当前合法位置，不把角色库UUID自动转为其他选择。普通委派保留原有选择协议。回执查询沿既有schema校验输入，格式错误不产生已测量摘要证据、不消费摘要修正预算。均不新增持久化、成员身份、人数或模型选择规则。
+
+真实日志证明锁定版goal-round-driver在成员仍运行时耗尽续轮。本次在既有锁版加载适配层回移官方后代等待设计，使用当前SubagentService.waitForChildren；goal-round-driver继续独占续轮准入，SubagentService继续独占成员推进和结束事实。等待后重验目标、落盘、输入和生命周期，卸载释放等待。目标计数、原生持久化和权限不变；不恢复历史已耗尽轮数，不新增宿主调度或完成判决。参见runtime/harness/goal-subagent-wait-contract.mjs、PROVENANCE.json及runtime/tests/goal-subagent-wait.test.mjs。
+
+成员生成失败的观察仍以原生 `assistant/attempt` 和 `llm/retry` 为事实源：`delivery-evidence.mjs` 只读投影历史失败，现有成员上下文与交付查询消费它；`team-collaboration.mjs` 在同团队新失败落盘时唤醒等待者。生成失败不构成执行回执、成员终态、任务判定或新的恢复额度。没有新的 writer、持久化格式、权限或模型选择语义；负责人接手仍经过既有结算及独立验收边界。繁體：生成失敗只是原生日誌觀察，不建立新的任務判定或恢復額度。English: Generation failures are read-only native observations, never execution receipts, task verdicts or new recovery allowances.
+
+### 2026-12-06：原生交付事实只读摘要
+
+`runtime/harness/team-delivery.mjs` 继续拥有提交及验收证据有效性；在其既有 view/board 中核对当前文件、按规范路径去重，输出当前任务版本的 recorded/current/independentlyAccepted 产物数量及 submissionCurrent。`team-collaboration.mjs` 的 team_task_list 与全体团队成员请求上下文只消费同一摘要，不自行扫描目录判断输入/产物，不解析报告结论。任务读取过程中 revision 变化时当前数量为未知 null。统计仅限声明的原生证据，不能替代完整需求核验。无新 writer、持久化记录、权限或完成门槛；原生 Team/Goal 及现有验收变更规则不变。
+
+繁體：交付 owner 從原生證據產生唯讀去重摘要，工具與上下文只消費；不是完整需求或自然語言結論的第二裁決。English: the existing delivery owner projects deduplicated read-only facts from native evidence; tools and context consume them without a new writer, persisted counter or completion decision.
+
+### 2026-12-06：独立核验与最终接受的证据关联
+
+在已批准群聊协作方案内修复 R22 的无关命令验收缺口。原生 Team 仍唯一拥有任务状态与提交事务。team-delivery 是核验准入、版本/文件新鲜度及最终完成门槛的 owner；team-collaboration 只暴露工具和消费结果；driver 复用现有工作区租约。模型通过 team_task_verify 提出 passed/needs_work 与覆盖说明，宿主把真实调用者、任务 revision、产物摘要及该调用者自己的原生命令绑定在原生 tool/result 的 codebuddyDelivery 元数据中，不从自然语言推断结论。
+
+负责人 team_task_accept 的 checks 仅引用核验工具回执，消费该复核员对当前提交最新的 passed 记录；它不能替复核员署名，也不能凭任意 shell 成功接受。所有历次实现 owner 均不独立。验收 v3 保留所引用的核验及原始过程回执并关联原生 taskEventSeq；提交/接手仍 v2。v1/v2 历史验收只读展示，必须重新提交并独立核验后才能用于新依赖或完成门槛。旧读取器拒绝 v3；不覆写历史，不自动执行迁移。
+
+繁體：獨立核驗綁定原生呼叫者、任務版本、產物與命令；負責人僅接受目前通過的核驗，舊驗收不得直接解鎖新工作。English: Native reviewer attestations bind caller, task revision, artifacts and process evidence; the lead consumes current passing attestations. Legacy process-only acceptance cannot authorize new work.
+
+边界：宿主只验证结构化来源、独立性、版本和成功执行，不能据哈希或模型 verdict 证明任意业务语义正确。原始要求、覆盖缺口、反例仍须由复核成员及负责人核对。该修改不是第二个任务状态机，也不改变权限或模型选择。
+
+### 2026-12-06：审查缺口与跨成员反对意见
+
+在既定群聊协作修复范围内，team-delivery 继续唯一负责核验准入。team_task_verify 的 coverage 记录原始要求及 passed/failed/unverified，remaining_issues 记录未解决项。存在未解决项或非 passed 覆盖时，宿主保存 needs_work，即使模型填写 passed；不丢弃该结论而让旧批准继续生效，不解析 review 自由文本。原生 tool/result 仍为唯一审查证据源。
+
+接受交付时读取团队各成员对此任务的最新审查。重新提交、换 owner、重启不能清除其他成员的反对；原审查者重新通过，或当前独立复核通过并用 resolves 显式引用已复核的反对回执，才能关闭问题。验收 v4 保留结构化核验与实际过程证据，原生 Team CAS 仍唯一提交任务状态。v3 及更早验收保留只读历史，不能直接解锁新依赖或完成目标，需重新提交复核；不自动重跑已完成历史目标。没有新增持久化问题库、调度器、权限或模型选择规则。
+
+边界：coverage 内容和问题是否已真正修复由审查模型判断，宿主约束结构化矛盾与证据新鲜度；不能把这些检查称为任意业务语义或整个项目必然正确的证明。
+
+繁體：原生審查回執保存 coverage、remaining_issues 與 resolves；存在未解決項時記為 needs_work，跨成員反對不得因重新提交而消失。驗收 v4 才能用於新依賴及完成門檻，舊歷史不改寫。English: Native review receipts own coverage, remaining issues and explicit resolution references. Reported gaps persist as needs_work, and resubmission cannot erase another reviewer's rejection. Acceptance v4 authorizes new dependency execution and completion; older history is preserved without automatic replay.
+
+## 2026-12-06：辅助审查结算
+
+原生 Team 继续唯一持有任务状态。team-delivery 根据宿主生成的 review-activity v2 创建记录识别辅助审查，记录与原生创建事件同事务落盘；仅在源任务有效验收且审查执行/消息/进程已结算时，经原生 CAS 完成活动并保存 review-settlement v2。负责人 pre-step 及成功源验收后的恢复只处理辅助结算，不重放命令。状态查询只读；team-collaboration 与界面只消费 reviewSettlementCurrent，不能把活动结算冒充产物 acceptanceCurrent。显式报告任务维持 v3 独立验收，源任务变更仍阻止依赖和整体完成。未标记的历史任务不由自然语言分类或自动迁移。无自动换模型、权限扩张或第二份任务状态。
+
+繁體：輔助活動依原生來源驗收結算，明確交付任務仍需獨立驗收；不重播、不改舊歷史、不增加權限。English: native Team settles marked auxiliary reviews from current source acceptance; explicit deliverables retain independent acceptance, with no replay, historical rewrite or permission expansion.
+# 2026-12-06 R27 成员消息证据补齐
+
+消息实际接收仍由 Harness 原生接收会话 `user/message` 的 `agent-message` 来源负责。`delivery-evidence.mjs` 仅派生按发送者计数及最近消息引用；既有子会话观察、交付检查和负责人上下文消费该投影。排除继承记录，不解析消息自然语言，不将发送尝试、共享文档或报告宣称提升为消息事实。计数范围为接收会话历史，不能推定当前任务已沟通、已使用回复或已覆盖需求。无新持久化、权限、工具、任务门禁或模型切换；现有消息与完成 owner 不变。繁體：原生接收日誌仍為唯一事實來源，呈現層只彙總來源與引用，不能推定任務完成。English: Native recipient journals remain authoritative; presentation summarizes sender counts and references without inferring task completion.
+2026-12-07 整项目收尾修复：沿用已授权群聊交付链，TeamDelivery 新增 team_goal_verify 与原生 Session `plugin:codebuddy/team-delivery` 的 `goal-review` version 1 证据。现有非负责人成员作语义复核，宿主绑定原生 Goal/全部任务修订与引用规范摘要，完成边界仍核对所有任务的独立验收和当前文件。原生 Goals 唯一写完成状态；任务、调度、成员身份与权限 owner 不变，无自动换模型。活动目标结束前要求当前有效整体复核；旧日志不回写、历史完成目标不重启。同 Goal 修订不通过省略路径清除规范绑定，其他复核人否决须明确解决。与此同时，当前已验收且未变化的任务允许晚到 passed 确认而不改写 acceptance 或 revision；此条覆盖下方历史“passed 历史复核需重开重交”的限制，仅适用于当前版本，needs_work 仍原生 CAS reopen。方案比较/迁移与验收边界见本地 final-review-batch-proposal 三语言稿及 Harness README。繁體：最終評價綁定原生事實，Goals 保留唯一完成權，晚到確認不重寫驗收。English: Final assessment binds native facts; Goals remains the sole completion writer and late confirmation does not rewrite acceptance.
+
+
+2026-12-09 复核读取与上下文投影：TeamDelivery 从原生会话派生最新复核查询，接受 owner 和既有门槛不变；TeamCollaboration 仅在模型请求层折叠完全相同的成功文件读取正文、紧凑显示已消费任务证据。原始日志不变，无新持久化 writer，不缓存命令执行，不换模型。繁體：原生日誌仍為回執權威，投影不接受任務或跳過執行。English: Native journals retain evidence authority; projection neither accepts tasks nor skips execution.

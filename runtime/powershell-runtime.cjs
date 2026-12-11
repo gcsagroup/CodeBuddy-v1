@@ -1,0 +1,35 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
+
+function validatePowerShellPayload(payload, expected) {
+  const root = fs.realpathSync(payload);
+  const identity = JSON.parse(fs.readFileSync(path.join(root, '.codebuddy-runtime.json'), 'utf8'));
+  if (!isDeepStrictEqual(identity, expected)) throw Error('PowerShell payload provenance mismatch');
+  for (const entry of expected.files) {
+    if (path.basename(entry.path) !== entry.path || !/^[a-f0-9]{64}$/.test(entry.sha256))
+      throw Error('Invalid PowerShell payload manifest entry');
+    const file = fs.realpathSync(path.join(root, entry.path));
+    if (path.dirname(file) !== root || !fs.statSync(file).isFile())
+      throw Error('PowerShell payload entry is outside the prepared directory');
+    if (createHash('sha256').update(fs.readFileSync(file)).digest('hex') !== entry.sha256)
+      throw Error(`PowerShell payload hash mismatch: ${entry.path}`);
+  }
+  return path.join(root, 'pwsh.exe');
+}
+
+function powerShellRuntime(runtime = __dirname, platform = process.platform, arch = process.arch) {
+  if (platform !== 'win32') return undefined;
+  try {
+    const expected = JSON.parse(fs.readFileSync(path.join(runtime, 'assets/powershell-runtime.json'), 'utf8'));
+    if (expected.schemaVersion !== 1 || expected.platform !== platform || expected.arch !== arch ||
+        !Array.isArray(expected.files) || !expected.files.some(entry => entry.path === 'pwsh.exe'))
+      throw Error('PowerShell runtime target mismatch');
+    return validatePowerShellPayload(path.join(runtime, 'assets/powershell'), expected);
+  } catch (cause) {
+    throw new Error('The pinned Windows PowerShell runtime is not ready. Prepare it explicitly with node scripts/prepare-powershell-runtime.cjs, or repair the matching application package. ' + cause.message, { cause });
+  }
+}
+
+module.exports = { powerShellRuntime, validatePowerShellPayload };

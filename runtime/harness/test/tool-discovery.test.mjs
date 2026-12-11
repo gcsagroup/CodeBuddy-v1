@@ -38,6 +38,11 @@ test('interactive discovery defers schemas while preserving native skill summary
   const receipt = JSON.parse(search.output.render({}, found)[0].text);
   assert.equal(receipt.discoveryOnly, true);
   assert.equal(receipt.stage, 'schemas_loaded');
+  assert.equal(receipt.schemas, undefined, 'First deferred load stays compact');
+  const repeated = JSON.parse(search.output.render({}, await search.execute({ names: ['read', 'edit'] }))[0].text);
+  assert.deepEqual(repeated.schemas, [catalog[0]], 'Repeated loading exposes the current callable schema without granting a masked tool');
+  assert.deepEqual(repeated.missingNames, ['edit']);
+  assert.equal(repeated.discoveryOnly, true);
   assert.match(receipt.guidance, /none of these tools has executed/);
   assert.deepEqual((await assemble()).tools.map(t => t.name), ['read', 'skill', 'search_mcp_tools']);
   assert.deepEqual(await step(), messages);

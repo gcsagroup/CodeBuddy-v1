@@ -9,9 +9,9 @@ export function installModelResponseValidation(ctx, evidenceFor = () => undefine
     if (!isAgentLoopRequest(options)) return next();
     const stream = () => /^gemma-?4(?:[-:]|$)/i.test(options.model?.split('/').at(-1) ?? '')
       ? normalizeGemmaResponse(next(), options.tools) : next();
-    // This provider compatibility check protects direct user answers. Native
-    // child and notification turns may legitimately stop without new prose.
-    // Use durable origin/source attribution; never infer intent from text.
+    // Protect the entire admitted user request, including parent continuations
+    // after child settlement. Unobserved notices and native children retain
+    // upstream semantics; source attribution never comes from response prose.
     const agent = ctx.agents.get(options.sessionId);
     // Native context is appended after the admitted input on first preparation
     // and model switches. It must not hide that input's source attribution.
@@ -21,7 +21,8 @@ export function installModelResponseValidation(ctx, evidenceFor = () => undefine
     const run = agent && evidenceFor(agent);
     const directUserTurn = run?.admittedUserMessages !== undefined
       ? run.admittedUserMessages.length > 0 : input?.source?.kind === 'user';
-    if (!agent || agent.session.header.origin === 'subagent' || !directUserTurn) return stream();
+    if (!agent || agent.session.header.origin === 'subagent' ||
+        !(directUserTurn || run?.userRequestAdmitted === true)) return stream();
     return (async function* () {
       let productive = false;
       for await (const chunk of stream()) {

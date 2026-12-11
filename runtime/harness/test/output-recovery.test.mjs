@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { outputRecoveryProjection } from '../output-recovery.mjs';
+import { outputRecoveryProjection, recoveryWorkScope } from '../output-recovery.mjs';
 
 const budget = { requestedTokens: 128, effectiveTokens: 128, capacityTokens: 32768,
   contextLimit: 65536, source: 'configured' };
@@ -60,4 +60,39 @@ test('a forked child does not inherit its parent recovery records', () => {
   const child = fold(events, { parentSession: 'parent' }, events.length);
   assert.equal(child.attempts, 0);
   assert.equal(child.maxAttempts, 2);
+});
+
+test('Team coordination across turns and cold replay cannot refill the same assigned work', () => {
+  const scope = ['team/task-3/5/requirements'];
+  const scoped = record({ version: 3, kind: 'work-scope', scope });
+  const events = [scoped, ...begun,
+    record({ version: 2, turn: 1, step: 1, attempt: 1, strategy: 'smaller-steps', budget }),
+    { type: 'turn/end', data: { turn: 1, reason: { kind: 'error', error: { code: 'OUTPUT_LIMIT_REACHED' } } } },
+    { type: 'turn/start', data: { turn: 2 } }, { type: 'step/start', data: { turn: 2, step: 1 } },
+    { type: 'user/message', data: { source: { kind: 'agent-message', senderSessionId: 'parent' } } },
+    record({ version: 2, turn: 2, step: 1, attempt: 2, strategy: 'smaller-steps', budget }),
+    { type: 'turn/start', data: { turn: 3 } }, { type: 'step/start', data: { turn: 3, step: 1 } },
+    { type: 'user/message', data: { source: { kind: 'agent-message', senderSessionId: 'parent' } } }];
+  const state = fold(events, { parentSession: 'parent' });
+  assert.equal(state.attempts, 2, 'Real task-3 failure sequence must keep its already-spent recovery allowance');
+  assert.deepEqual(fold(JSON.parse(JSON.stringify(events)), { parentSession: 'parent' }), state);
+  const removed = outputRecoveryProjection.apply(state, record({ version: 3, kind: 'work-scope', scope: [] }));
+  assert.equal(removed.attempts, 2, 'Removing work alone is not progress or a fresh allowance');
+  const newTask = outputRecoveryProjection.apply(removed, record({ version: 3, kind: 'work-scope', scope: ['team/task-8/40/review'] }));
+  assert.equal(newTask.attempts, 0, 'A real independent-review assignment remains usable after failed implementation');
+});
+
+test('recovery work identity ignores status revisions but tracks native ownership and requirement changes', () => {
+  const task = { id: 'task-3', ownerId: 'qa', ownerName: 'worker', status: 'in_progress', revision: 2, subject: 'API tests', description: 'Original contract', blockedBy: [], writeScopes: ['tests/api.mjs'] };
+  const root = { id: 'team', session: { log: [{ seq: 0, type: 'team/task', data: { teamId: 'team', task: { ...task } } }] } };
+  const runtime = { agentTeams: { tryMembership: () => ({ root, role: 'member', name: 'worker' }), listTasks: () => [task] } };
+  const initial = recoveryWorkScope(runtime, { id: 'qa' });
+  task.revision++;
+  assert.deepEqual(recoveryWorkScope(runtime, { id: 'qa' }), initial);
+  task.description = 'Revised original contract';
+  assert.notDeepEqual(recoveryWorkScope(runtime, { id: 'qa' }), initial);
+  task.description = 'Original contract';
+  root.session.log.push({ seq: 1, type: 'team/task', data: { teamId: 'team', task: { ...task, ownerId: undefined } } },
+    { seq: 2, type: 'team/task', data: { teamId: 'team', task: { ...task } } });
+  assert.notDeepEqual(recoveryWorkScope(runtime, { id: 'qa' }), initial);
 });

@@ -4,12 +4,14 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
 const { copyRuntimeSources } = require('./stage-harness-distribution.cjs');
+const { preparePowerShellFixture } = require('../runtime/tests/fixtures/powershell-payload.cjs');
 
 test('runtime staging excludes legacy distribution credentials while retaining runtime sources', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-no-shared-key-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const source = path.join(root, 'source');
   const target = path.join(root, 'target');
+  await preparePowerShellFixture(source);
   await fs.mkdir(path.join(source, 'assets'), { recursive: true });
   await fs.writeFile(path.join(source, 'distribution-credentials.json'), '{"apiKey":"fixture-never-ship"}');
   await fs.writeFile(path.join(source, 'default-model.json'), '{"providerId":"custom_lan"}');
@@ -28,6 +30,7 @@ test('Serena staging requires the native payload and its pinned provenance', asy
   const source = path.join(root, 'source');
   const assets = path.join(source, 'assets');
   const payload = path.join(assets, 'serena');
+  await preparePowerShellFixture(source);
   const provenance = { source: 'https://github.com/oraios/serena', revision: 'pinned-fixture', packageVersion: '1.7.1.dev0', license: 'MIT', python: '3.12', platform: process.platform === 'win32' ? 'darwin' : 'win32', arch: 'x64' };
   await fs.mkdir(assets, { recursive: true });
   await fs.writeFile(path.join(assets, 'serena-runtime.json'), JSON.stringify(provenance));
@@ -52,6 +55,7 @@ test('code-navigation staging refuses a missing or substituted language server',
   const source = path.join(root, 'source');
   const assets = path.join(source, 'assets');
   const payload = path.join(assets, 'pyright');
+  await preparePowerShellFixture(source);
   const expected = { name: 'pyright', version: '1.1.403', license: 'MIT', url: 'https://registry.npmjs.org/fixture', integrity: 'fixture-digest' };
   await fs.mkdir(assets, { recursive: true });
   await fs.writeFile(path.join(assets, 'pyright-runtime.json'), JSON.stringify(expected));
@@ -71,6 +75,7 @@ test('present null payload metadata is invalid for every language-service payloa
   const network = t.mock.method(globalThis, 'fetch', () => { throw Error('Staging never downloads payloads'); });
   for (const [file, label] of [['pyright-runtime.json', 'Pyright'], ['serena-runtime.json', 'Serena'], ['typescript-runtime.json', 'TypeScript']]) {
     const source = path.join(root, label), assets = path.join(source, 'assets');
+    await preparePowerShellFixture(source);
     await fs.mkdir(assets, { recursive: true });
     await fs.writeFile(path.join(assets, file), 'null');
     await assert.rejects(copyRuntimeSources(source, path.join(root, label + '-out')), undefined, `${label} metadata null cannot mean absent`);
@@ -83,6 +88,7 @@ test('TypeScript staging requires the complete pinned pair and never prepares a 
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const source = path.join(root, 'source'), assets = path.join(source, 'assets');
   const payload = path.join(assets, 'typescript');
+  await preparePowerShellFixture(source);
   const expected = require('../runtime/assets/typescript-runtime.json');
   const network = t.mock.method(globalThis, 'fetch', () => { throw Error('Staging never downloads payloads'); });
   await fs.mkdir(assets, { recursive: true });
@@ -128,4 +134,18 @@ test('TypeScript staging requires the complete pinned pair and never prepares a 
   for (const entry of ['typescript/lib/tsserver.js', 'typescript-language-server/lib/cli.mjs'])
     assert.equal(await fs.readFile(path.join(target, 'assets/typescript/node_modules', entry), 'utf8'), '// fixture, never executed');
   assert.equal(network.mock.callCount(), 0);
+});
+
+test('Windows staging fails without pinned PowerShell and preserves the validated payload', { skip: process.platform !== 'win32' }, async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-pwsh-stage-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const source = path.join(root, 'source'), target = path.join(root, 'target');
+  await fs.mkdir(source);
+  await assert.rejects(copyRuntimeSources(source, target), /pinned Windows PowerShell runtime is not ready/);
+  await preparePowerShellFixture(source);
+  await copyRuntimeSources(source, target);
+  for (const file of ['assets/powershell-runtime.json', 'assets/powershell/.codebuddy-runtime.json', 'assets/powershell/pwsh.exe'])
+    assert.deepEqual(await fs.readFile(path.join(source, file)), await fs.readFile(path.join(target, file)));
+  await fs.writeFile(path.join(source, 'assets/powershell/pwsh.exe'), 'changed');
+  await assert.rejects(copyRuntimeSources(source, path.join(root, 'damaged')), /hash mismatch/);
 });

@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createHarnessDriver } from '../harness/index.mjs';
 
-async function fixture(t, { childCount = 1, customTemplate = false } = {}) {
+async function fixture(t, { childCount = 1, customTemplate = false, failParent = false } = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'codebuddy-retest-cancel-'));
   const requests = [], failures = [], childResponses = [];
   const childStarted = Promise.withResolvers();
@@ -28,6 +28,15 @@ async function fixture(t, { childCount = 1, customTemplate = false } = {}) {
       const fresh = latest?.includes('FRESH_USER_TURN');
       const reuse = latest?.includes('REUSE_CHILD_RETEST');
       requests.push({ child, fresh, reuse, resume, body });
+      const serviced = body.messages.slice(index + 1).some(message => message.role === 'tool');
+      if (failParent && !child && !fresh && !reuse && serviced) {
+        await childStarted.promise;
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(failParent === 'RATE_LIMIT'
+          ? { error: { message: 'Synthetic request rate exceeded', type: 'rate_limit_error' } }
+          : { error: { message: 'Synthetic provider quota exhausted', code: 'insufficient_quota' } }));
+        return;
+      }
       res.writeHead(200, { 'Content-Type': 'text/event-stream' });
       const emit = (delta, finish_reason = null) => res.write('data: ' + JSON.stringify({ id: randomUUID(), object: 'chat.completion.chunk', created: 1, model: body.model, choices: [{ index: 0, delta, finish_reason }] }) + '\n\n');
       if (child && !resume) {
@@ -36,7 +45,6 @@ async function fixture(t, { childCount = 1, customTemplate = false } = {}) {
         if (childResponses.length === childCount) childStarted.resolve();
         return;
       }
-      const serviced = body.messages.slice(index + 1).some(message => message.role === 'tool');
       if (!child && !fresh && !serviced) {
         const calls = reuse
           ? [{ name: 'send_message', arguments: { agent_id: childId, message: 'CHILD_RESUME_RETEST' } }]
@@ -51,7 +59,7 @@ async function fixture(t, { childCount = 1, customTemplate = false } = {}) {
     } catch (error) { failures.push(error); res.destroy(error); }
   });
   await new Promise(resolve => model.listen(0, '127.0.0.1', resolve));
-  const provider = { id: 'local-cancel-fixture', baseUrl: 'http://127.0.0.1:' + model.address().port + '/v1', apiKey: 'synthetic-token', protocol: 'openai-completions' };
+  const provider = { id: 'local-cancel-fixture', baseUrl: 'http://127.0.0.1:' + model.address().port + '/v1', apiKey: 'synthetic-token', protocol: 'openai-completions', ...(failParent ? { retryPolicy: { mode: 'normal', maxRetries: 0 } } : {}) };
   const sessionId = randomUUID();
   async function open() {
     driver = await createHarnessDriver({ dataDir: join(directory, 'native'), cwd: directory });
@@ -81,6 +89,34 @@ async function fixture(t, { childCount = 1, customTemplate = false } = {}) {
     async reopen() { await open(); },
   };
 }
+
+for (const failureCode of ['QUOTA', 'RATE_LIMIT'])
+test(`provider failure cleanup preserves ${failureCode} attribution and child notices without inventing user cancellation`, { timeout: 30_000 }, async t => {
+  const f = await fixture(t, { failParent: failureCode });
+  await assert.rejects(f.driver.prompt(f.sessionId, 'PARENT_DELEGATE_RETEST', { onPermission: () => true }), error => {
+    assert.equal(error.code, failureCode);
+    assert.match(error.message, /Synthetic (provider quota exhausted|request rate exceeded)/);
+    return true;
+  });
+  const history = (await f.driver.history(f.sessionId)).events;
+  const failed = history.find(event => event.type === 'turn/end' && event.data.reason.kind === 'error');
+  assert.equal(failed?.data.reason.error.code, failureCode);
+  const cleanup = history.filter(event => event.type === 'turn/end' && event.seq > failed.seq);
+  assert.ok(cleanup.length > 0, 'The child settlement must reproduce a post-failure native turn');
+  for (const event of cleanup) assert.deepEqual(event.data.reason, {
+    kind: 'aborted', reason: { kind: 'hook', reason: 'codebuddy:failed-run-cleanup' },
+  }, 'Internal cleanup is not a user Stop action');
+  const notices = history.flatMap(event => event.type === 'agent/inbox/spliced' ? event.data.inserted ?? [] : [])
+    .filter(message => message.source?.kind === 'subagent-settled');
+  assert.equal(notices.length, 1);
+  const beforeRecovery = f.requests.length;
+  await f.driver.prompt(f.sessionId, 'FRESH_USER_TURN inspect preserved failure', { onPermission: () => true });
+  assert.equal(f.requests.length, beforeRecovery + 1, 'Recovery admits one new request, without replaying the failed task');
+  const delivered = (await f.driver.history(f.sessionId)).events.filter(event => event.type === 'user/message' && event.data.source?.kind === 'subagent-settled');
+  assert.deepEqual(delivered.map(event => event.data.id), notices.map(message => message.id));
+  assert.equal(f.requests.filter(request => request.child).length, 1);
+  assert.deepEqual(f.failures, []);
+});
 
 for (const cut of ['before-extra-admit', 'after-one-extra-admit', 'after-all-admit', 'after-first-retire', 'after-last-retire'])
 test(`native notice admission survives a persisted prefix at ${cut}`, { timeout: 30_000 }, async t => {
@@ -158,6 +194,8 @@ for (const [restart, customTemplate] of [[false, false], [true, false], [true, t
   assert.ok(ids.every(id => JSON.stringify(first.body.messages).includes(id)) && JSON.stringify(first.body.messages).includes('native-subagent-turns'), 'The first recovery request includes the native child execution snapshot');
   if (!restart) assert.ok(stopped.some(message => JSON.stringify(first.body.messages).includes(message.source.summary)), 'Live recovery also includes a real settlement');
   const history = await f.driver.history(f.sessionId);
+  for (const event of history.events.filter(event => event.type === 'turn/end' && event.data.reason.kind === 'aborted'))
+    assert.equal(event.data.reason.reason.kind, 'user', 'An explicit user Stop retains its actual attribution');
   const delivered = history.events.filter(event => event.type === 'user/message' && event.data.source?.kind === 'subagent-settled');
   assert.deepEqual(delivered.map(event => event.data.id).sort(), restart ? [] : stopped.map(message => message.id).sort(), 'Live notices use native FIFO exactly once; native shutdown-discarded notices are not replayed');
   const context = history.events.findLast(event => event.type === 'user/message' && event.data.source?.kind === 'runtime-context' && event.data.source.sections?.some(section => section.name === 'codebuddy:subagent-turns'));
@@ -167,7 +205,13 @@ for (const [restart, customTemplate] of [[false, false], [true, false], [true, t
   assert.ok(facts.children.every(child => child.reason === 'aborted' && child.state === 'ended'), 'Stopped is derived from native terminal records, including after shutdown');
   assert.equal(f.requests.filter(request => request.child).length, 3, 'Recovery must not replay an old child task');
   f.childId = ids[0];
-  await f.driver.prompt(f.sessionId, 'REUSE_CHILD_RETEST', { onPermission: () => true });
+  const reuseEvents = [];
+  await f.driver.prompt(f.sessionId, 'REUSE_CHILD_RETEST', { onPermission: () => true, onEvent: event => reuseEvents.push(event) });
+  const activation = reuseEvents.filter(event => ['subagent_start', 'subagent_end'].includes(event.type));
+  assert.deepEqual(activation.map(event => event.type), ['subagent_start', 'subagent_end'], 'Reused members must deliver the new activation end after native disposal');
+  assert.equal(activation[0].childSessionId, ids[0]);
+  assert.equal(activation[0].runId, activation[1].runId);
+  assert.equal(activation[1].stopReason, 'completed');
   assert.deepEqual((await f.driver.listSubagentChildren(f.sessionId)).map(child => child.id), ids);
   const resumed = f.requests.find(request => request.resume);
   assert.ok(resumed && JSON.stringify(resumed.body.messages).includes('CHILD_WAIT_RETEST'), 'The same child continues with its existing history');

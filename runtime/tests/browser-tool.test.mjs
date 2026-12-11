@@ -1,6 +1,36 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { browserTool, BROWSER_METHOD } from '../browser-tool.mjs';
+import { browserTool, browserDeliveryReceipt, isBuiltinBrowserTool, BROWSER_METHOD } from '../browser-tool.mjs';
+
+test('only current observations returned by the host browser factory provide delivery evidence', async () => {
+  const observed = () => ({ id:'tab', url:'http://127.0.0.1/site', observationId:'actual-observation',
+    view:'controls', nodes:[{node:1,role:'status',name:'Saved'}], dispatched:true, verified:false });
+  let response = observed();
+  const tool = browserTool({sessionId:'browser-owner',cwd:process.cwd(),request:async()=>response});
+  assert.equal(isBuiltinBrowserTool(tool),true);
+  assert.equal(isBuiltinBrowserTool({...tool}),false);
+  const value = await tool.execute({operation:'open',url:'http://127.0.0.1/site'});
+  assert.equal(browserDeliveryReceipt(tool,value).kind,'browser-observation');
+  assert.equal(browserDeliveryReceipt(tool,value).observationId,'actual-observation');
+  assert.equal(browserDeliveryReceipt(tool,value).cwd,process.cwd());
+  assert.equal(browserDeliveryReceipt({...tool},value),undefined,'A copied or same-name tool is not the factory instance');
+  assert.equal(browserDeliveryReceipt(tool,structuredClone(value)),undefined,'Serialized model or MCP results cannot manufacture provenance');
+  const original = tool.execute;
+  tool.execute=async()=>value;
+  assert.equal(isBuiltinBrowserTool(tool),false);
+  assert.equal(browserDeliveryReceipt(tool,value),undefined,'Replacing execution revokes provenance');
+  tool.execute=original;
+  for(const invalid of [{dispatched:true,verified:false},{...observed(),observationError:'Page disappeared'},
+    {...observed(),observationId:''},{...observed(),nodes:undefined}]){
+    response=invalid;
+    const result=await tool.execute({operation:'observe',id:'tab'});
+    assert.equal(browserDeliveryReceipt(tool,result),undefined);
+  }
+  const controller=new AbortController();
+  const cancelled=browserTool({sessionId:'browser-owner',cwd:process.cwd(),request:async()=>{controller.abort();return observed();}});
+  const result=await cancelled.execute({operation:'observe',id:'tab'},{signal:controller.signal});
+  assert.equal(browserDeliveryReceipt(cancelled,result),undefined,'A late cancellation preserves the raw result but cannot establish acceptance evidence');
+});
 import { createHarnessDriver } from '../harness/index.mjs';
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';

@@ -10,5 +10,7 @@ await import('./runtime-context-contract.mjs');
 await import('./windows-preparation-contract.mjs');
 await import('./shell-description-contract.mjs');
 await import('./session-release-contract.mjs');
+await import('./goal-subagent-wait-contract.mjs');
+await import('./team-creation-contract.mjs');
 const driver = await import('./driver.mjs');
 export const { HARNESS_VERSION, HARNESS_REFERENCE_COMMIT, createHarnessDriver } = driver;

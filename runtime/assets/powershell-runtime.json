@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "version": "7.6.10",
+  "framework": "10.0.15",
+  "platform": "win32",
+  "arch": "x64",
+  "license": "MIT",
+  "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.6.10/PowerShell-7.6.10-win-x64.zip",
+  "sha256": "7d871531806eb1646264e4bbabd9f0c30c23355591bc756bb9909448c29ae166",
+  "files": [
+    {"path":"pwsh.exe","sha256":"e94166ed9f376559c1359bafb08bc49e463a494c330f67644ec1d9f1ffeb5ee5"},
+    {"path":"pwsh.dll","sha256":"e54c91d2db5f9a3fba99af20a847036130db7eda16215a9d6028ce682b7d29c8"},
+    {"path":"pwsh.runtimeconfig.json","sha256":"a654d34d6234407378785e9856c170a32c7338ffe55d69bbf09c37026408ca04"},
+    {"path":"System.Private.CoreLib.dll","sha256":"983f5c8957437aa38fcd239606e60dc2a4a6f551605311591a72e5b285eae957"},
+    {"path":"System.Diagnostics.Process.dll","sha256":"126bd07fb3a59d1880d1d5ac11ade6e161932535eb5104550c4eba1d0abbfef0"},
+    {"path":"System.Management.Automation.dll","sha256":"a689b32adcea9a781caa0fbae25ca55ed40f084247fc877d2cbbc8278d283c01"},
+    {"path":"LICENSE.txt","sha256":"296604f12546653ed97726dc5fc2f3945d4cca1f07abd2589f531647177b06fc"}
+  ]
+}

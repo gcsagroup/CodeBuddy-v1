@@ -132,6 +132,27 @@ test('official endpoints resolve native catalog capabilities without guessing fr
   }
 });
 
+test('service output modalities and max_output_length control agent selection and native output capacity', async t => {
+  // SenseNova /v1/models response captured during the authorized connection check.
+  const rows=[
+    {id:'sensenova-6.8-flash',context_length:1048576,max_output_length:131072,input_modalities:['text','image'],output_modalities:['text']},
+    {id:'sensenova-u1.6-lite',input_modalities:['text','image'],output_modalities:['image']},
+    {id:'unknown-output',output_modalities:[]},
+    {id:'malformed-output',output_modalities:'image',max_output_length:-1},
+  ];
+  const api=await endpoint(t,(req,res)=>res.end(JSON.stringify({data:rows})));
+  const provider={...input(api.url),models:rows.map(row=>row.id)};
+  assert.deepEqual(await discover(provider),['sensenova-6.8-flash','unknown-output','malformed-output']);
+  assert.equal(inventory(provider).models.some(model=>model.id==='sensenova-u1.6-lite'),false);
+  const native=await driverProvider(provider,'sensenova-6.8-flash');
+  assert.equal(native.outputTokenCapacity,131072);
+  assert.equal(native.outputTokenCapacitySource,'service');
+  assert.equal(native.contextWindow,1048576);
+  assert.equal((await driverProvider(provider,'malformed-output')).outputTokenCapacity,undefined);
+  await assert.rejects(driverProvider(provider,'sensenova-u1.6-lite'),error=>error.data?.code==='custom_provider_model_unavailable');
+  assert.equal(api.requests.some(request=>request.url.endsWith('/chat/completions')),false,'Capability rejection must precede inference');
+});
+
 test('OpenAI numbered models sort by version even when alias creation dates are older, without changing the saved default', async t => {
   const rows = [
     { id: 'gpt-4', created: 1000 },

@@ -5,6 +5,7 @@ const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 const { dependencyClosure, commonJsImports, profilePackageNames } = require('./harness-dependencies.cjs');
 const { validateTypeScriptPayload } = require('./prepare-typescript-runtime.cjs');
+const { powerShellRuntime } = require('../runtime/powershell-runtime.cjs');
 // Runtime adapters explicitly resolve these packages through the UI manifests.
 const uiRuntimeDependencies = [['yaml', 'ui/desktop'], ['smol-toml', 'ui/desktop'], ['zod', 'ui/sdk']];
 
@@ -31,6 +32,7 @@ function assertOfficeTarget(manifest, platform = process.platform, arch = proces
 }
 
 async function copyRuntimeSources(runtime, destination) {
+  powerShellRuntime(runtime);
   const pyrightIdentity = await fs.readFile(path.join(runtime, 'assets/pyright-runtime.json'), 'utf8')
     .then(JSON.parse, error => { if (error.code === 'ENOENT') return undefined; throw error; });
   if (pyrightIdentity !== undefined) {

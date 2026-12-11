@@ -210,10 +210,14 @@ test('the actual server forwards native role queries and restores an adopted cho
   assert.equal(singleSelection.selection.configuration.team.members, undefined);
   assert.equal(requests.length, beforeNewChat, 'selecting a team position for a new chat must not start a model');
   await assert.rejects(client.request('session/new', { cwd: root, mcpServers: [], _meta: { customAgentChoice: { ...choice, revision: team.revision + 1 } } }), /Team changed/);
-  const whole = await client.request('session/new', { cwd: root, mcpServers: [], _meta: { customAgentChoice: { kind: 'team', id: team.id, revision: team.revision } } });
+  const whole = await client.request('session/new', { cwd: root, mcpServers: [], _meta: { customAgentChoice: { kind: 'team', id: team.id, revision: team.revision, collaboration: 'workgroup' } } });
   await client.request('session/prompt', { sessionId: whole.sessionId, prompt: [{ type: 'text', text: 'Reply briefly as this team.' }] });
   const teamSelection = await client.request('_codebuddy/agents/current', { sessionId: whole.sessionId });
   assert.equal(teamSelection.effectiveConfiguration.kind, 'team');
   assert.equal(teamSelection.pending, false);
   assert.match(JSON.stringify(requests.at(-1).messages), /Team collaboration instructions/);
+  const workgroup = await client.request('_codebuddy/teams/status', { sessionId: whole.sessionId });
+  assert.ok(workgroup.state, 'the actual lazy server must forward the native workgroup projection');
+  assert.equal(workgroup.state.members.filter(member => member.role === 'lead').length, 1);
+  assert.deepEqual(workgroup.state.tasks, []);
 });

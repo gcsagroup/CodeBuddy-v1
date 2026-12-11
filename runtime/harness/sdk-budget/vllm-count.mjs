@@ -10,6 +10,8 @@ export function observeReasoningControls(payload) {
   const allowed = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']);
   const effort = value => allowed.has(value) ? value : undefined;
   const controls = {};
+  if (Number.isFinite(payload.temperature) && payload.temperature >= 0 && payload.temperature <= 2)
+    controls.temperature = payload.temperature;
   if (effort(payload.reasoning_effort)) controls.reasoning_effort = payload.reasoning_effort;
   if (effort(payload.reasoning?.effort)) controls.reasoning = { effort: payload.reasoning.effort };
   const kwargs = payload.chat_template_kwargs;

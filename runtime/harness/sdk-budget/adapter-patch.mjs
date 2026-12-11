@@ -28,6 +28,11 @@ import { normalizeContext as normalizeRequestFitContext } from "@earendil-works/
 import { estimateContextTokens as estimateRequestFitTokens } from "@earendil-works/pi-ai/utils/estimate";
 import { clampMaxTokensToContext as clampRequestFitTokens, adjustMaxTokensForThinking as adjustRequestFitThinking } from "@earendil-works/pi-ai/api/simple-options";`);
     replace('import { isContextOverflow } from "@earendil-works/pi-ai/utils/overflow";', 'import { isContextOverflow, isRecoverableLength } from "@earendil-works/pi-ai/utils/overflow";');
+    // A provider's typed quota response is not transient HTTP throttling.
+    // Consume SDK facts here; retry and UI continue using the native code.
+    replace('code: classifyPiAiError(text)', `code: message[Symbol.for("codebuddy.providerHttpError")]?.status === 429 &&
+                        message[Symbol.for("codebuddy.providerHttpError")]?.type === "quota_exceeded_error"
+                        ? QUOTA_EXCEEDED_CODE : classifyPiAiError(text)`);
     // A normally exhausted chat stream already delegated bounded body cleanup
     // to the SDK. Aborting it here destroys the connection a second time.
     replace('const consumer = new AbortController();',

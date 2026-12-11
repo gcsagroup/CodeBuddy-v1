@@ -8,6 +8,7 @@ import { retryPatch } from './sdk-budget/retry-patch.mjs';
 import { runtimeContextSessionPatch, runtimeContextMeterPatch, runtimeContextImageOffloadPatch } from './sdk-budget/runtime-context-patch.mjs';
 import { patchChatTools, piCompatSchemaPatch } from './sdk-budget/chat-tools-patch.mjs';
 import { streamCompletionPatch } from './sdk-budget/stream-completion-patch.mjs';
+import { patchChatProviderError } from './sdk-budget/provider-error-patch.mjs';
 
 // The adapter's estimator and 4096-token reservation belong to this exact Pi
 // release. Do not silently combine the shim with independently upgraded helpers.
@@ -53,6 +54,7 @@ let completionProjection = patchChatTools(completionSource
 export const streamSimple = (model, context, options) => stream(model, context, simpleOptions(model, context, options));
 export const countPayload = (model, context, options) => buildParams(model,
     resolveTranscript(context, getCompat(model).supportsMidConvoSystemMessages), simpleOptions(model, context, options));`));
+completionProjection = patchChatProviderError(completionProjection);
 // Counting uses the native serializer, not an HTTP client. Keep the transport
 // lazy so metadata and Host startup do not load every OpenAI API resource.
 // The real stream still constructs the same SDK client before its first request.

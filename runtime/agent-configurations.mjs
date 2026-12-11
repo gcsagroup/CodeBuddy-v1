@@ -20,7 +20,9 @@ export function roleAgentConfiguration(profile, { mainOverride, mainRequest, cat
   if (request && !value?.inference) throw invalid('A legacy role cannot gain a new model request snapshot under its old identity');
   return { ...configuration, key: configuration.mainOverride || request || catalog !== undefined ? `agent:${sourceKey}:adopt:${agentConfigurationDigest(configuration)}` : sourceKey };
 }
-export function teamAgentConfiguration(team, { slotId, mainOverride, mainRequest, catalog } = {}) {
+export function teamAgentConfiguration(team, { slotId, mainOverride, mainRequest, catalog, collaboration } = {}) {
+  if (collaboration !== undefined && collaboration !== 'workgroup') throw invalid('Unknown team collaboration mode');
+  if (collaboration && slotId !== undefined) throw invalid('Workgroup mode requires the whole team');
   const adopted = savedAgentTeam(team);
   if (slotId !== undefined && ![adopted.main, ...adopted.members].some(slot => slot.id === slotId))
     throw invalid('This team position is unavailable');
@@ -29,6 +31,7 @@ export function teamAgentConfiguration(team, { slotId, mainOverride, mainRequest
   const override = validateAgentInference(mainOverride);
   const sourceKey = `team:${adopted.id}:${adopted.revision}`;
   const configuration = { kind: 'team', sourceKey, team: adopted,
+    ...(collaboration ? { collaboration } : {}),
     ...(override && Object.keys(override).length ? { mainOverride: override } : {}),
     ...(mainRequest === undefined ? {} : { mainRequest: savedMainRequest(mainRequest) }),
     ...(catalog === undefined ? {} : { catalog: savedAgentCatalog(catalog) }) };
@@ -48,7 +51,7 @@ function teamPositionConfiguration(team, position, mainOverride, mainRequest, ca
 export function withAgentMainRequest(configuration, mainRequest) {
   return configuration.kind === 'agent' ? roleAgentConfiguration(configuration.profile, { mainOverride: configuration.mainOverride, mainRequest, catalog: configuration.catalog })
     : configuration.kind === 'team-member' ? teamPositionConfiguration(configuration.team, configuration.slot, configuration.mainOverride, mainRequest, configuration.catalog)
-    : teamAgentConfiguration(configuration.team, { mainOverride: configuration.mainOverride, mainRequest, catalog: configuration.catalog });
+    : teamAgentConfiguration(configuration.team, { mainOverride: configuration.mainOverride, mainRequest, catalog: configuration.catalog, collaboration: configuration.collaboration });
 }
 export function agentConfigurationPreferenceKey(configuration) {
   return configuration.mainRequest || configuration.catalog ? withAgentMainRequest(withAgentCatalog(configuration, undefined), undefined).key : configuration.key;
@@ -56,12 +59,12 @@ export function agentConfigurationPreferenceKey(configuration) {
 export function withAgentCatalog(configuration, catalog) {
   return configuration.kind === 'agent' ? roleAgentConfiguration(configuration.profile, { mainOverride: configuration.mainOverride, mainRequest: configuration.mainRequest, catalog })
     : configuration.kind === 'team-member' ? teamPositionConfiguration(configuration.team, configuration.slot, configuration.mainOverride, configuration.mainRequest, catalog)
-    : teamAgentConfiguration(configuration.team, { mainOverride: configuration.mainOverride, mainRequest: configuration.mainRequest, catalog });
+    : teamAgentConfiguration(configuration.team, { mainOverride: configuration.mainOverride, mainRequest: configuration.mainRequest, catalog, collaboration: configuration.collaboration });
 }
 export function overrideAgentConfiguration(configuration, mainOverride) {
   if (configuration.kind === 'agent') return roleAgentConfiguration(configuration.profile, { mainOverride, catalog: configuration.catalog });
   return configuration.kind === 'team-member' ? teamPositionConfiguration(configuration.team, configuration.slot, mainOverride, undefined, configuration.catalog)
-    : teamAgentConfiguration(configuration.team, { mainOverride, catalog: configuration.catalog });
+    : teamAgentConfiguration(configuration.team, { mainOverride, catalog: configuration.catalog, collaboration: configuration.collaboration });
 }
 export function savedAgentConfiguration(input) {
   if (input?.kind === 'agent') {
@@ -71,7 +74,7 @@ export function savedAgentConfiguration(input) {
   }
   if (!input || !['team', 'team-member'].includes(input.kind)) throw invalid('Unknown saved agent configuration');
   const result = input.kind === 'team-member' ? teamPositionConfiguration(input.team, input.slot, input.mainOverride, input.mainRequest, input.catalog)
-    : teamAgentConfiguration(input.team, { mainOverride: input.mainOverride, mainRequest: input.mainRequest, catalog: input.catalog });
+    : teamAgentConfiguration(input.team, { mainOverride: input.mainOverride, mainRequest: input.mainRequest, catalog: input.catalog, collaboration: input.collaboration });
   if (result.kind !== input.kind || result.key !== input.key || result.sourceKey !== input.sourceKey)
     throw invalid('The saved team configuration does not match its immutable identity');
   return result;

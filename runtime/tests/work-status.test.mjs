@@ -193,6 +193,19 @@ test('request errors give provider-neutral configuration guidance without leakin
   }
 });
 
+test('generic request rejection does not infer unsupported options from account suspension', () => {
+  const project = workStatusUpdates({ sessionId: 'parent' });
+  project({ type: 'model_diagnostic', sessionId: 'parent', phase: 'end', status: 431 });
+  const [result] = project({ type: 'harness_event', sessionId: 'parent', event: {
+    type: 'turn/end', data: { reason: { kind: 'error', error: {
+      code: 'INVALID_REQUEST', message: 'Account Suspension PRIVATE_TOKEN',
+    } } },
+  } });
+  assert.match(result.status.message, /拒绝了这次请求（HTTP 431）/);
+  assert.match(result.status.message, /详细原因/);
+  assert.doesNotMatch(result.status.message, /思考设置|工具调用|额度不足|PRIVATE_TOKEN|Account Suspension/);
+});
+
 test('image observation stages share the existing activity channel and retain child and cancellation facts', () => {
   let runId = 'preparation'; const controller = new AbortController();
   const project = workStatusUpdates({ sessionId: 'parent', sourceMessageId: 'input', runId: () => runId, signal: controller.signal });

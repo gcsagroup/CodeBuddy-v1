@@ -67,7 +67,10 @@ function requestFailurePresentation(failure, observation) {
       action = '请检查模型服务的证书链、代理和系统时间。';
     } else if (code === 'TRANSPORT') message = '模型连接发生错误，原因尚未确认';
     else if (code === 'TIMEOUT') message = '模型请求超时，原因尚未确认';
-    else if (code === 'INVALID_REQUEST' || code === 'UNSUPPORTED_CONTENT' || code === 'UNSUPPORTED_OPTION') {
+    else if (code === 'INVALID_REQUEST') {
+      message = `模型服务拒绝了这次请求${http}`;
+      action = '请查看详细原因，并按服务商返回的信息处理后，在当前对话继续。';
+    } else if (code === 'UNSUPPORTED_CONTENT' || code === 'UNSUPPORTED_OPTION') {
       message = '模型服务不接受当前请求或选项';
       action = '请检查当前模型支持的输入、工具调用和思考设置。';
     } else if (status >= 300) message = `模型服务未能接受这次请求${http}`;

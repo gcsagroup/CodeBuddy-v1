@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { createHash } from 'node:crypto';
+import { LlmError } from '@deepseek-ai/dsh-llm';
 import { appendPluginRecord, pluginRecordOf } from '@deepseek-ai/dsh-session';
 
 export const OUTPUT_LIMIT = 'OUTPUT_LIMIT_REACHED';
@@ -19,23 +21,47 @@ const retrySchema = legacyRetrySchema.extend({ version: z.literal(2), step: z.nu
 const initialState = (header = {}, inheritedEventCount = 0) => ({ turn: -1, step: 0, failures: 0, stepFailures: 0,
   attempts: 0, stepAttempts: 0, maxAttempts: OUTPUT_RECOVERY_LIMIT,
   parentSession: header.parentSession ?? null, inheritedEventCount, inputStarted: false,
-  budget: null, limited: false, retryPending: false });
+  budget: null, limited: false, retryPending: false, workScope: null });
+
+// Assignment identity comes from the native Team journal, never message prose.
+// Routine coordination and task status changes are not new work. A new owner
+// epoch or changed requirements is; dropping a task does not refill the budget.
+export function recoveryWorkScope(runtime, agent) {
+  const membership = runtime.agentTeams?.tryMembership(agent);
+  if (!membership || membership.role === 'lead') return null;
+  const { root } = membership;
+  return runtime.agentTeams.listTasks(agent).filter(task => task.ownerName === membership.name && task.status === 'in_progress')
+    .map(task => {
+      let previousOwner, assignment = 0;
+      for (const event of root.session.log) {
+        if (event.seq < (root.session.inheritedEventCount ?? 0) || event.type !== 'team/task' ||
+            event.data.teamId !== root.id || event.data.task.id !== task.id) continue;
+        const owner = event.data.task.ownerId;
+        if (owner === agent.id && previousOwner !== owner) assignment = event.seq;
+        previousOwner = owner;
+      }
+      const definition = createHash('sha256').update(JSON.stringify([task.subject, task.description, task.blockedBy, task.writeScopes])).digest('hex');
+      return `${root.id}/${task.id}/${assignment}/${definition}`;
+    }).sort();
+}
 
 // Fold native attempts and an ignorable plugin record. Reload never grants a
 // fresh recovery allowance, and no second task/retry journal is introduced.
 export const outputRecoveryProjection = {
-  key: OUTPUT_RECOVERY_KEY, stateVersion: 2,
+  key: OUTPUT_RECOVERY_KEY, stateVersion: 3,
   stateSchema: z.object({ turn: z.number().int(), step: z.number().int().nonnegative(),
     failures: z.number().int().nonnegative(), stepFailures: z.number().int().nonnegative(),
     attempts: z.number().int().min(0).max(OUTPUT_RECOVERY_LIMIT), stepAttempts: z.number().int().min(0).max(1),
     maxAttempts: z.union([z.literal(1), z.literal(OUTPUT_RECOVERY_LIMIT)]),
     parentSession: z.string().nullable(), inheritedEventCount: z.number().int().nonnegative(), inputStarted: z.boolean(),
-    budget: budgetSchema.nullable(), limited: z.boolean(), retryPending: z.boolean() }),
+    budget: budgetSchema.nullable(), limited: z.boolean(), retryPending: z.boolean(),
+    workScope: z.array(z.string()).nullable() }),
   init: initialState,
   apply(state, event) {
     if (event.seq < state.inheritedEventCount) return state;
     if (event.type === 'turn/start') return { ...state, turn: event.data.turn, step: 0,
-      stepAttempts: 0, stepFailures: 0, inputStarted: false, retryPending: false, limited: false };
+      stepAttempts: 0, stepFailures: 0, inputStarted: false, retryPending: false,
+      limited: state.workScope !== null && state.limited };
     if (event.type === 'step/start' && event.data.turn === state.turn && event.data.step > state.step)
       return { ...state, step: event.data.step, stepAttempts: 0, stepFailures: 0, retryPending: false };
     if (event.type === 'user/message' && state.step === 1 && !state.inputStarted) {
@@ -43,9 +69,9 @@ export const outputRecoveryProjection = {
       // Automatic child reports may open another native turn in the same user
       // request. Only a new admitted input (not a later-step steer) renews it.
       if (source?.kind === 'user' || source?.kind === 'schedule' ||
-          source?.kind === 'agent-message' && state.parentSession !== null && source.senderSessionId === state.parentSession)
+          source?.kind === 'agent-message' && state.workScope === null && state.parentSession !== null && source.senderSessionId === state.parentSession)
         return { ...initialState({ parentSession: state.parentSession }, state.inheritedEventCount),
-          turn: state.turn, step: state.step, inputStarted: true };
+          turn: state.turn, step: state.step, inputStarted: true, workScope: state.workScope };
     }
     if (event.type === 'turn/end' && event.data.turn === state.turn) {
       const reason = event.data.reason;
@@ -60,6 +86,13 @@ export const outputRecoveryProjection = {
     }
     const record = pluginRecordOf(event);
     if (record?.type !== recordType) return state;
+    if (record.data?.version === 3 && record.data.kind === 'work-scope') {
+      const parsed = z.array(z.string()).safeParse(record.data.scope);
+      if (!parsed.success) return state;
+      const fresh = state.workScope !== null && parsed.data.some(key => !state.workScope.includes(key));
+      return { ...(fresh ? { ...initialState({ parentSession: state.parentSession }, state.inheritedEventCount),
+        turn: state.turn, step: state.step, inputStarted: state.inputStarted } : state), workScope: parsed.data };
+    }
     if (record.data?.version === undefined) {
       const legacy = legacyRetrySchema.safeParse(record.data);
       // An old in-flight turn keeps its original one-recovery allowance. A
@@ -80,6 +113,25 @@ export const outputRecoveryProjection = {
 export function installOutputRecovery(ctx, { budgetSource = () => 'fallback', publish = () => {} } = {}) {
   const releaseProjection = ctx.sessionProjections.register(outputRecoveryProjection);
   const stateOf = agent => ctx.sessionProjections.stateOf(agent.session, OUTPUT_RECOVERY_KEY);
+  const syncWork = agent => {
+    const scope = recoveryWorkScope(ctx, agent), state = stateOf(agent);
+    if (scope !== null && state && JSON.stringify(scope) !== JSON.stringify(state.workScope))
+      appendPluginRecord(agent.session, recordType, { version: 3, kind: 'work-scope', scope });
+  };
+  const releaseRequest = ctx.on('agent/request', (input, next) => { syncWork(input.agent); return next(); });
+  const releaseStep = ctx.on('agent/pre-step', async ({ agent }, next) => {
+    syncWork(agent);
+    const decision = await next(), state = stateOf(agent);
+    if (decision.kind !== 'enter' || state?.workScope === null || !state?.limited ||
+        decision.messages.some(message => ['user', 'schedule'].includes(message.source?.kind))) return decision;
+    // Claim and retain the original messages in the native journal. Parking
+    // them forever would prevent a safe owner handoff; discarding them would
+    // lose diagnostics. No provider request or tool action is repeated here.
+    for (const message of decision.messages)
+      if (!['runtime-context', 'skill-catalog', 'time-context'].includes(message.source?.kind))
+        agent.session.append('user/message', message, { surfaceOp: 'append' });
+    throw new LlmError('This assigned work exhausted output recovery. Coordination messages were retained; no new model request was sent. Change the native assignment or requirements before retrying, or transfer the failed work to an eligible existing member.', OUTPUT_LIMIT);
+  });
   // Generic developer messages are filtered by native tool-update projection.
   // Registered context is refreshed for the same-step retry and projected by
   // the native runtime-context owner into the actual request envelope.
@@ -113,7 +165,9 @@ export function installOutputRecovery(ctx, { budgetSource = () => 'fallback', pu
   };
   const releaseStart = ctx.on('codebuddy/output-recovery-started', input => ({ allowed: start(input) }));
   const releaseStatus = ctx.on('agent/status', ({ agent, status }) => {
+    if (status === 'running') syncWork(agent);
     if (status !== 'running' || !stateOf(agent)?.limited) return;
+    if (stateOf(agent).workScope !== null) return;
     const pending = [...agent.inbox.nextStep, ...agent.inbox.nextTurn];
     if (pending.length && pending.every(message => message.source?.kind === 'subagent-settled' ||
         message.source?.kind === 'agent-message' && message.source.senderSessionId !== agent.session.header.parentSession))
@@ -135,5 +189,5 @@ export function installOutputRecovery(ctx, { budgetSource = () => 'fallback', pu
     signal.throwIfAborted();
     return { kind: 'retry' };
   });
-  return { stateOf, dispose() { releaseError(); releaseStart(); releaseAvailable(); releaseStatus(); releaseContext(); releaseProjection(); } };
+  return { stateOf, dispose() { releaseError(); releaseStart(); releaseAvailable(); releaseRequest(); releaseStep(); releaseStatus(); releaseContext(); releaseProjection(); } };
 }

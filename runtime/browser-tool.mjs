@@ -8,8 +8,22 @@ const acceptanceLabels = {
   traditional: ['網站已準備好，要在瀏覽器裡測試一下嗎？', '開始瀏覽器驗收', '只給我網站和啟動方式'],
 };
 export const BROWSER_METHOD = '_codebuddy/browser/control';
+const observations = new WeakMap();
+const browserFactories = new WeakMap();
+
+export function isBuiltinBrowserTool(tool) {
+  return browserFactories.has(tool) && browserFactories.get(tool) === tool.execute;
+}
+
+// Only an actual result from this host factory can become delivery evidence.
+// A similarly named MCP tool or serialized result cannot opt itself in.
+export function browserDeliveryReceipt(tool, value) {
+  const entry = value && typeof value === 'object' ? observations.get(value) : undefined;
+  return entry?.tool === tool && entry.execute === tool.execute ? entry.receipt : undefined;
+}
+
 export function browserTool({ sessionId, cwd, request, requestOwner = request, locale = 'zh-CN' }) {
-  return registerToolSessionApproval({
+  const tool = registerToolSessionApproval({
     name: 'browser_control',
     description: 'Efficient workflow: open returns freshly read controls and action candidates. Include all known literal textValues in that initial open. For each candidate action pass id (the tab ID), observationId and candidateId together; a candidate ID never replaces the tab ID. Use its returned candidates directly, and use each action’s fresh after-state for the next decision or final result. A final observe, screenshot or console check is unnecessary when returned values already establish the requested outcome. Observe only to resolve missing/pending information; console is for an actual diagnostic need, not routine task completion. Screenshot only unresolved visual content. Do not rediscover this tool once available. For a finished website use offer_acceptance with path or url: asks the user, opens only on approval, otherwise return the site and startup instructions without browser testing. Subsequent opens reuse this conversation’s automation tab. Open and control the right-side embedded browser / 右侧浏览器 from this conversation. Local previews support HTML only, not Markdown, CSV or other document files; use the file read tool to verify those documents. For a workspace HTML file, call open with path (no shell server needed); this starts a local preview and selects its browser tab. Creating an HTML file alone does not open it. After open, inspect its returned observation. If observationError is present or needed content is absent, observe the returned id; use view=page for article/body text. A failed open returns no usable tab ID: do not guess an ID or attempt a screenshot of a failed preview. Also supports HTTP(S) URLs, accessible nodes, click, type, key and console. Available to the main agent; delegation is not required. Separate from Playwright MCP. Preview URLs are local, not public deployments.',
     inputSchema: { type: 'object', properties: {
@@ -54,7 +68,22 @@ export function browserTool({ sessionId, cwd, request, requestOwner = request, l
       if (operation === 'open' && (typeof reply?.id !== 'string' || !reply.id ||
           typeof reply?.url !== 'string' || !/^https?:\/\//.test(reply.url)))
         throw new Error('Browser open did not return a loaded tab and preview URL. Do not report it as opened.');
-      return feedback ? { ...reply, feedback } : reply;
+      const value = feedback ? { ...reply, feedback } : reply;
+      if (!signal?.aborted && reply && !reply.observationError &&
+          ['open', 'observe', 'click', 'type', 'key'].includes(operation) &&
+          typeof reply.observationId === 'string' && reply.observationId &&
+          typeof reply.url === 'string' && /^https?:\/\//.test(reply.url) &&
+          Array.isArray(reply.nodes) && ['controls', 'page'].includes(reply.view) &&
+          typeof (reply.id ?? input.id) === 'string' && (reply.id ?? input.id)) {
+        observations.set(value, { tool, execute: tool.execute, receipt: {
+          kind: 'browser-observation', cwd: path.resolve(cwd), scopeSessionId: sessionId,
+          operation, tabId: reply.id ?? input.id, url: reply.url,
+          observationId: reply.observationId, view: reply.view, nodeCount: reply.nodes.length,
+        } });
+      }
+      return value;
     },
   }, { key: JSON.stringify(['browser_control', sessionId, path.resolve(cwd)]), dependencies: [requestOwner] });
+  browserFactories.set(tool, tool.execute);
+  return tool;
 }

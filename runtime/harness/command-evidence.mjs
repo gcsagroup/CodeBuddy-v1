@@ -1,17 +1,29 @@
 import { createHash } from 'node:crypto';
+import { backgroundProcessReceipt } from './job-process-receipt.mjs';
 
 function foregroundStatus(value) {
   return { exit: value.exitCode, interrupted: Boolean(value.aborted), timedOut: Boolean(value.timedOut),
     signal: value.signal, denied: Boolean(value.sandbox?.denied), runnerFailed: Boolean(value.sandbox?.runnerFailed) };
 }
 
-// Render only the native process outcome. stdout can be empty or claim success
+// Render native process facts. stdout can be empty or claim success
 // on a nonzero exit; a background acknowledgement isn't a finished process.
-export function processReceiptText(value) {
+export function processReceiptText(value, reference, { shell } = {}) {
+  const background = shell === 'job_output' && backgroundProcessReceipt(value);
+  if (background) return 'Process receipt: ' + JSON.stringify({ ...background, ...(reference ? { reference } : {}) });
   if (value?.kind !== 'foreground') return;
   const { exit, ...flags } = foregroundStatus(value);
-  return 'Process receipt: ' + JSON.stringify({ exit: exit ?? null,
+  const receipt = 'Process receipt: ' + JSON.stringify({ exit: exit ?? null,
+    ...(reference ? { reference } : {}),
     ...Object.fromEntries(Object.entries(flags).filter(([, v]) => v)) });
+  // This explains the executor's existing fail-fast behavior, not the cause of
+  // an arbitrary command failure. Never inspect command text or replay it here.
+  if (shell !== 'pwsh' || !Number.isInteger(exit) || exit === 0 || Object.values(flags).some(Boolean)) return receipt;
+  return receipt + '\nPowerShell diagnosis: this executor stops on errors; on PowerShell 7 a native nonzero exit stops later statements. ' +
+    'Buffered pipelines (for example Select-Object -Last) can hide output when they abort. ' +
+    'If you redirected output, read that existing log in a separate call before rerunning. ' +
+    'For a necessary rerun, use direct output; the tool already truncates long output and provides its spill path when available. ' +
+    'Do not disable error handling, claim success from missing diagnostics, or repeat side effects just to obtain output.';
 }
 
 // A tool invocation may succeed while its foreground process exits nonzero.

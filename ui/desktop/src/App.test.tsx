@@ -200,6 +200,7 @@ vi.mock('react-router-dom', () => ({
 
 // Mock electron API
 const mockElectron = {
+  ...window.electron,
   petSignal: vi.fn(),
   getConfig: vi.fn().mockReturnValue({
     GOOSE_ALLOWLIST_WARNING: false,

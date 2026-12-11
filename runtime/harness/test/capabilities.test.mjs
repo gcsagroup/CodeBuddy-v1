@@ -846,7 +846,7 @@ test('steering enters the official inbox before the next model step', async () =
   assert.ok(history.events.some(event => event.type === 'agent/inbox/spliced' && JSON.stringify(event.data).includes('STEERING_SCOPE_17')));
 });
 
-test('native background jobs return handles and actual terminal output within their owning session', async () => {
+test('native background jobs return handles and actual terminal output within their owning session', { timeout: 30000 }, async () => {
   const created = await session();
   const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
   const command = process.platform === 'win32' ? "Start-Sleep -Milliseconds 150; Write-Output 'NATIVE_JOB_OK'" : "sleep 0.15; printf 'NATIVE_JOB_OK'";
@@ -854,9 +854,19 @@ test('native background jobs return handles and actual terminal output within th
   const launched = await driver.callTool(created.sessionId, shell, { description: 'Run isolated background fixture', command, run_in_background: true }, options);
   assert.equal(launched.isError, false, JSON.stringify(launched));
   assert.equal(launched.value.kind, 'background');
-  const read = await driver.callTool(created.sessionId, 'job_output', { job_id: launched.value.jobId, wait: true, timeout_ms: 5000 }, options);
-  assert.equal(read.isError, false, JSON.stringify(read));
-  assert.match(JSON.stringify(read.content), /NATIVE_JOB_OK/);
+  // A timed-out native wait is a running snapshot, not a failed job. Windows
+  // sandbox and shell startup can outlast one wait while other checks run.
+  const deadline = Date.now() + 20000;
+  const output = [];
+  let read;
+  do {
+    read = await driver.callTool(created.sessionId, 'job_output', { job_id: launched.value.jobId, wait: true, timeout_ms: 2000 }, options);
+    assert.equal(read.isError, false, JSON.stringify(read));
+    output.push(...read.content);
+  } while (!['completed', 'failed', 'killed'].includes(read.value?.job?.status) && Date.now() < deadline);
+  assert.equal(read.value?.job?.status, 'completed', JSON.stringify(read));
+  assert.equal(read.value.job.codebuddyProcess?.exit, 0, JSON.stringify(read));
+  assert.match(JSON.stringify(output), /NATIVE_JOB_OK/);
   const outsider = await session();
   const refused = await driver.callTool(outsider.sessionId, 'job_output', { job_id: launched.value.jobId }, options);
   assert.equal(refused.isError, true);

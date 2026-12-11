@@ -10,6 +10,14 @@ vi.mock('../i18n', () => ({
 }));
 
 describe('ThinkingContent', () => {
+  it('animates only the current running label and stops on settlement', () => {
+    const view = render(<ThinkingContent content="Thought details" isExpanded={false} isStreaming />);
+    expect(screen.getByText('Thinking (updating)')).toHaveClass('codepro-running-label');
+    fireEvent.click(screen.getByRole('button', { name: 'Thinking (updating)' }));
+    expect(screen.getByText('Thought details')).toBeVisible();
+    view.rerender(<ThinkingContent content="Thought details" isExpanded={false} />);
+    expect(screen.getByText('Thinking')).not.toHaveClass('codepro-running-label');
+  });
   beforeEach(() => localStorage.clear());
 
   it('advances the live preview only when a new paragraph first line completes, matching DSH', () => {

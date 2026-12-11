@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bot, ChevronDown, Search } from 'lucide-react';
+import { Bot, Search, X } from 'lucide-react';
 import { AppEvents } from '../../constants/events';
 import {
   getNextChatAgent,
   NEXT_CHAT_AGENT_CHANGED,
   setNextChatAgent,
+  type NextChatAgent,
 } from '../../utils/nextChatAgent';
-import { agentRequest, teamRequest, type AgentPreset, type AgentProfile, type AgentSelection, type AgentTeam } from './agentApi';
+import { agentRequest, teamRequest, teamTaskBoundary, type AgentPreset, type AgentProfile, type AgentSelection, type AgentTeam } from './agentApi';
 import { AgentAvatar } from './AgentAvatar';
+import { WorkgroupStatus } from './WorkgroupStatus';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
+import './AgentSelector.css';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,11 +28,13 @@ export function AgentSelector({
   busy,
   openRequest = 0,
   onManage,
+  onNewTask,
 }: {
   sessionId: string | null;
   busy: boolean;
   openRequest?: number;
   onManage?: (create?: boolean) => void;
+  onNewTask?: () => void;
 }) {
   const [profiles, setProfiles] = useState<AgentProfile[]>([]);
   const [presets, setPresets] = useState<AgentPreset[]>([]);
@@ -46,6 +51,7 @@ export function AgentSelector({
   const [saving, setSaving] = useState(false);
   const [unavailable, setUnavailable] = useState<string[]>([]);
   const [error, setError] = useState('');
+  const [transition, setTransition] = useState<{ choice: NextChatAgent | null; canStartNewTask: boolean; retry: () => void }>();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -109,6 +115,7 @@ export function AgentSelector({
       setPending(chosen?.pending ?? false);
       setEffectiveName(chosen?.effectiveConfiguration?.kind === 'team' ? chosen.effectiveConfiguration.team.name : chosen?.effective?.name);
       setError('');
+      setTransition(undefined);
     } catch (cause) {
       if (current === generation.current)
         setError(cause instanceof Error ? cause.message : '无法加载自定义智能体');
@@ -122,6 +129,7 @@ export function AgentSelector({
     setUnavailable([]);
     setPending(false); setEffectiveName(undefined);
     setError('');
+    setTransition(undefined);
     const draftChanged = () => setDraftId(getNextChatAgent());
     const refresh = () => void load();
     const admitted = (event: Event) => {
@@ -151,8 +159,12 @@ export function AgentSelector({
   }, [openRequest]);
   const choose = async (id: string | null, action: 'select' | 'convert' = 'select', slotId?: string, resetMainOverride = false) => {
     const teamChoice = options.find(option => option.key === id)?.team;
+    const currentChoice = sessionId ? selection.configuration : getNextChatAgent();
+    const collaboration = !slotId && currentChoice && typeof currentChoice === 'object' &&
+      currentChoice.kind === 'team' ? currentChoice.collaboration : undefined;
+    const next: NextChatAgent | null = teamChoice
+      ? { kind: 'team', id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}), ...(collaboration ? { collaboration } : {}) } : id;
     if (!sessionId) {
-      const next = teamChoice ? { kind: 'team' as const, id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}) } : id;
       const old = getNextChatAgent();
       const same = old && typeof old === 'object' && (typeof next === 'object' && next ? old.kind === next.kind && old.id === next.id && old.revision === next.revision && old.slotId === next.slotId : old.kind === 'agent' && old.id === next);
       if (same) { if (resetMainOverride) setNextChatAgent({ ...old, mainOverride: undefined }); }
@@ -165,6 +177,7 @@ export function AgentSelector({
     saveOperation.current = operation;
     setSaving(true);
     setError('');
+    setTransition(undefined);
     try {
       type SelectionResult = {
         selection: AgentSelection;
@@ -179,7 +192,7 @@ export function AgentSelector({
         ...(resetMainOverride ? { resetMainOverride: true } : {}),
       };
       const result = teamChoice && action === 'select'
-        ? await teamRequest<SelectionResult>('select', { ...input, id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}) })
+        ? await teamRequest<SelectionResult>('select', { ...input, id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}), ...(collaboration ? { collaboration } : {}) })
         : await agentRequest<SelectionResult>(action, input);
       notifyAgentSelectionReceipt(sessionId, selection, result.selection, resetMainOverride);
       if (current !== generation.current) return;
@@ -188,8 +201,11 @@ export function AgentSelector({
       setPending(result.pending); setEffectiveName(result.effective?.name);
       setUnavailable(result.unavailable ?? []);
     } catch (cause) {
-      if (current === generation.current)
+      if (current === generation.current) {
         setError(cause instanceof Error ? cause.message : '切换智能体失败');
+        const boundary = teamTaskBoundary(cause);
+        if (boundary) setTransition({ ...boundary, choice: next, retry: () => void choose(id, action, slotId, resetMainOverride) });
+      }
     } finally {
       if (saveOperation.current === operation) {
         saveOperation.current = null;
@@ -256,42 +272,42 @@ export function AgentSelector({
     ));
   const roleSummary = selected?.name;
   return (
-    <div className="relative flex min-w-0 max-w-40 items-center text-xs text-text-secondary">
+    <div className="relative flex min-w-0 items-center gap-1 text-xs text-text-secondary">
+      {showSelection && (
+        <div
+          role="group"
+          aria-label="自定义智能体"
+          title={roleSummary ?? '智能体不可用'}
+          className="codepro-selected-agent inline-flex h-8 min-w-0 max-w-64 items-center gap-1.5 rounded-full px-2 transition-colors hover:bg-background-secondary focus-within:bg-background-secondary"
+        >
+          <span className="relative flex size-5 shrink-0 items-center justify-center">
+            <span className="codepro-selected-agent-avatar flex items-center justify-center" aria-hidden="true">
+              {selected ? <AgentAvatar avatar={selected.avatar} className="size-4" /> : <Bot size={16} />}
+            </span>
+            <button
+              type="button"
+              aria-label={`移除${selected?.name ?? '不可用的智能体'}`}
+              title="移除当前选择"
+              disabled={saving || !loaded}
+              className="codepro-selected-agent-remove absolute inset-0 inline-flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
+              onClick={() => void choose(null)}
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </span>
+          <span className="min-w-0 truncate">{selected?.name ?? '智能体不可用'}</span>
+        </div>
+      )}
       <DropdownMenu open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label="自定义智能体"
-            title={roleSummary}
-            aria-hidden={!showSelection}
-            tabIndex={showSelection ? 0 : -1}
+            aria-label="选择智能体"
+            aria-hidden="true"
+            tabIndex={-1}
             disabled={saving}
-            className={
-              showSelection
-                ? 'flex h-8 min-w-0 max-w-full items-center gap-1.5 rounded-md px-1.5 hover:bg-background-secondary focus-visible:outline focus-visible:outline-2'
-                : 'pointer-events-none absolute size-px opacity-0'
-            }
-          >
-            {selected && (
-              <>
-                <AgentAvatar avatar={selected.avatar} className="size-4 shrink-0" />
-                <span
-                  className="min-w-0 max-w-28 truncate @max-[36rem]/composer:hidden"
-                  title={selected.name}
-                >
-                  {selected.name}
-                </span>
-                <ChevronDown size={12} className="shrink-0" />
-              </>
-            )}
-            {missingDraft && (
-              <>
-                <Bot size={16} />
-                <span className="@max-[36rem]/composer:hidden">智能体不可用</span>
-                <ChevronDown size={12} />
-              </>
-            )}
-          </button>
+            className="pointer-events-none absolute size-px opacity-0"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side="top"
@@ -393,16 +409,20 @@ export function AgentSelector({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {sessionId && configuration?.kind === 'team' && configuration.collaboration === 'workgroup' && <WorkgroupStatus key={sessionId} sessionId={sessionId} />}
       {error && (
-        <span
+        <div
           role="alert"
-          className="absolute bottom-full left-0 z-20 mb-2 w-72 rounded-lg bg-background-primary p-3 text-xs text-red-600 shadow-md"
+          className={`absolute bottom-full left-0 z-20 mb-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border border-border bg-background-primary p-4 text-xs shadow-lg ${transition ? 'text-text-primary' : 'text-red-600'}`}
         >
-          {error}{' '}
-          <button type="button" className="underline" onClick={() => void load()}>
-            重新加载
-          </button>
-        </span>
+          <p className="leading-5">{error}</p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {transition?.canStartNewTask && onNewTask && <button type="button" className="font-medium underline" onClick={() => { setNextChatAgent(transition.choice); setError(''); setTransition(undefined); onNewTask(); }}>使用所选配置开始新任务</button>}
+            {transition && !transition.canStartNewTask && <button type="button" disabled={saving} className="underline" onClick={transition.retry}>检查任务状态</button>}
+            {!transition && <button type="button" className="underline" onClick={() => void load()}>重新加载</button>}
+            <button type="button" className="text-text-secondary" onClick={() => { setError(''); setTransition(undefined); }}>关闭</button>
+          </div>
+        </div>
       )}
     </div>
   );

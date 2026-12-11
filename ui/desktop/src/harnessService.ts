@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { createRotatingLog } from '../../../runtime/rotating-log.cjs';
+import { applicationNode } from '../../../runtime/application-node.cjs';
 
 export async function startHarnessService(options: {
   resourcesPath: string;
@@ -22,6 +23,7 @@ export async function startHarnessService(options: {
   }
   const node = path.join(root, 'node', process.platform === 'win32' ? 'node.exe' : 'node');
   if (!fs.statSync(node).isFile()) throw new Error('The bundled Node runtime is missing');
+  const executable = applicationNode(node, path.join(options.home, 'cache', 'application-node'));
   fs.mkdirSync(options.workspace, { recursive: true });
   const logs = path.join(options.home, 'logs', 'harness');
   fs.mkdirSync(logs, { recursive: true });
@@ -29,13 +31,14 @@ export async function startHarnessService(options: {
   const output = createRotatingLog(path.join(logs, 'runtime.log'));
   const startupAt = Date.now();
   output.write(`[Harness service starting] ${new Date(startupAt).toISOString()}\n`);
-  const child = spawn(node, [path.join(root, 'runtime', 'desktop-entry.mjs')], {
+  const child = spawn(executable, [path.join(root, 'runtime', 'desktop-entry.mjs')], {
     windowsHide: true,
     cwd: options.workspace,
     env: {
       ...process.env,
       NODE_COMPILE_CACHE: process.env.NODE_COMPILE_CACHE || path.join(options.home, 'cache', 'node-compile'),
       CODEBUDDY_HOME: options.home,
+      CODEBUDDY_NODE: node,
       CODEBUDDY_USER_DATA_DIR: options.userData,
       CODEBUDDY_SERVER__SECRET_KEY: secret,
     },
@@ -104,6 +107,7 @@ export async function startHarnessService(options: {
     fs.writeFileSync(path.join(logs, 'launch.json'), JSON.stringify({
       engine: 'deepseek-harness', startedAt: new Date().toISOString(), ...ready,
       resourcesPath: root, sourceDigest: manifest.sourceDigest,
+      executable,
     }, null, 2));
     const closeForUpdate = async () => {
       if (exited || stopping || !child.connected) throw new Error('运行服务状态异常，请重启应用后再更新。');

@@ -16,6 +16,15 @@ function renderExpandable(props: Partial<ComponentProps<typeof ToolCallExpandabl
 }
 
 describe('ToolCallExpandable', () => {
+  it('shows a running label for live operations without animating completed history', () => {
+    const show = (live: boolean) => <ToolCallExpandable label="验收运行中" compact groupHeading live={live}><p>检查输出</p></ToolCallExpandable>;
+    const view = render(show(true), { wrapper: IntlTestWrapper });
+    expect(screen.getByText('验收运行中')).toHaveClass('codepro-running-label');
+    fireEvent.click(screen.getByRole('button', { name: '验收运行中' }));
+    expect(screen.getByText('检查输出')).toBeVisible();
+    view.rerender(show(false));
+    expect(screen.getByText('验收运行中')).not.toHaveClass('codepro-running-label');
+  });
   it('keeps process defaults closed while reading elsewhere and resets only at a new summary boundary', () => {
     const show = (settled: boolean) => (
       <ScrollFollowingContext.Provider value={false}>

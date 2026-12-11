@@ -5,7 +5,40 @@ import { beforeEach, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ show: vi.fn(), error: vi.fn() }));
 vi.mock('electron', () => ({ dialog: { showMessageBox: mocks.show } }));
 vi.mock('./utils/logger', () => ({ default: { error: mocks.error } }));
-import { registerMainWindowRecovery } from './mainWindowRecovery';
+import { registerMainWindowRecovery, restoreMainWindowState } from './mainWindowRecovery';
+
+it('restores Mac full screen after first paint and keeps auxiliary startup waiting for the native transition', async () => {
+  const order: string[] = [];
+  const window = Object.assign(new EventEmitter(), {
+    isDestroyed: () => false,
+    isVisible: () => false,
+    show: () => order.push('visible'),
+  });
+  const state = { isFullScreen: true, manage: vi.fn(() => order.push('restore')) };
+  const completed = vi.fn();
+  const ready = restoreMainWindowState(window as unknown as BrowserWindow, state, 'darwin').then(completed);
+  expect(order).toEqual([]);
+  window.emit('ready-to-show');
+  expect(order).toEqual(['visible', 'restore']);
+  window.emit('ready-to-show');
+  expect(state.manage).toHaveBeenCalledOnce();
+  await Promise.resolve();
+  expect(completed).not.toHaveBeenCalled();
+  window.emit('enter-full-screen');
+  await ready;
+  expect(completed).toHaveBeenCalledOnce();
+  expect(window.listenerCount('closed')).toBe(0);
+});
+
+it('keeps Windows restoration immediate and does not restore a closed Mac window', () => {
+  const window = Object.assign(new EventEmitter(), { isDestroyed: () => true });
+  const state = { manage: vi.fn() };
+  restoreMainWindowState(window as unknown as BrowserWindow, state, 'darwin');
+  window.emit('ready-to-show');
+  expect(state.manage).not.toHaveBeenCalled();
+  restoreMainWindowState(window as unknown as BrowserWindow, state, 'win32');
+  expect(state.manage).toHaveBeenCalledWith(window);
+});
 
 function fixture() {
   const window = Object.assign(new EventEmitter(), {

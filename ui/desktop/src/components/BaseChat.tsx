@@ -813,6 +813,7 @@ export default function BaseChat({
                     showNavigation
                   >
                     <ProgressiveMessageList
+                      active={isActiveSession}
                       mainConversation={session?.global_conversation}
                       currentModel={sessionModel}
                       searchActive={searchActive}

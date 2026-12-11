@@ -1834,6 +1834,27 @@ describe('ProgressiveMessageList TurnTerminal retry actions', () => {
 });
 
 describe('ProgressiveMessageList retention window', () => {
+  it('suspends hidden presentation effects and restores the latest messages and disclosure state', async () => {
+    const committed = vi.fn();
+    const rows = [message(1)];
+    const show = (active: boolean, messages = rows) => <ProgressiveMessageList
+      active={active} messages={messages} chat={{sessionId:'hidden-history'}}
+      isUserMessage={() => false} onHistoryRendered={committed}
+      renderMessage={item => <details key={item.id}><summary>{item.id}</summary><p>details</p></details>} />;
+    const view = render(show(true), {wrapper:IntlTestWrapper});
+    const disclosure = view.container.querySelector('details')!;
+    disclosure.open = true;
+    view.rerender(show(false));
+    committed.mockClear();
+    view.rerender(show(false, [...rows, message(2)]));
+    await act(async () => {});
+    expect(committed).not.toHaveBeenCalled();
+    view.rerender(show(true, [...rows, message(2)]));
+    await waitFor(() => expect(committed).toHaveBeenCalledWith('hidden-history'));
+    expect(view.container.querySelectorAll('details')).toHaveLength(2);
+    expect(view.container.querySelector('details')).toBe(disclosure);
+    expect(disclosure.open).toBe(true);
+  });
   it('keeps an operation group stable across hidden messages and the pagination boundary', () => {
     const start: Message = {
       ...message(0),

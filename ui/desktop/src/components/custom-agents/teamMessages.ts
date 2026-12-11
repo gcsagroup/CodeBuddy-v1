@@ -2,6 +2,15 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl } from '../../i18n';
 
 export const teamMessages = defineMessages({
+  enableWorkgroup: { id: 'agentTeams.enableWorkgroup', defaultMessage: 'Enable team collaboration' },
+  disableWorkgroup: { id: 'agentTeams.disableWorkgroup', defaultMessage: 'Off (leader delegation)' },
+  modePending: { id: 'agentTeams.modePending', defaultMessage: 'Pending' },
+  useMode: { id: 'agentTeams.useMode', defaultMessage: 'How to work' },
+  modeFor: { id: 'agentTeams.modeFor', defaultMessage: 'Working mode for {name}' },
+  workgroupMode: { id: 'agentTeams.workgroupMode', defaultMessage: 'Team collaboration' },
+  delegationMode: { id: 'agentTeams.delegationMode', defaultMessage: 'Leader delegation' },
+  workgroupHint: { id: 'agentTeams.workgroupHint', defaultMessage: 'Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time.' },
+  delegationHint: { id: 'agentTeams.delegationHint', defaultMessage: 'The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs.' },
   defaultAgent: { id: 'agentCard.defaultTemplate', defaultMessage: 'Default template' },
   personalAgent: { id: 'agentCard.personal', defaultMessage: 'My agent' },
   scopeSummary: {

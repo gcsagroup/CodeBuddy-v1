@@ -2,7 +2,7 @@ import type { IpcMainInvokeEvent } from 'electron';
 import { registerDesktopControl } from './desktopControlMain';
 import { registerWindowMenu } from './windowMenu';
 import { revealChatOnActivate } from './utils/revealChatOnActivate';
-import { registerMainWindowRecovery } from './mainWindowRecovery';
+import { registerMainWindowRecovery, restoreMainWindowState } from './mainWindowRecovery';
 import { maintainVisibleWindowFrames } from './utils/windowAnimation';
 import { TaskWakelock } from './taskWakelock';
 import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './pets/petMain';
@@ -43,7 +43,7 @@ import {
 } from 'electron';
 import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
 import { createRequire } from 'node:module';
-import { showCompletionPopup } from './completionPopupMain';
+import { showCompletionNotification } from './completionPopupMain';
 import { previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
@@ -1561,7 +1561,7 @@ const createChat = async (
   }
 
   // Let windowStateKeeper manage the window
-  mainWindowState.manage(mainWindow);
+  const restoredWindowState = restoreMainWindowState(mainWindow, mainWindowState);
 
   mainWindow.webContents.session.setSpellCheckerLanguages(['en-US', 'en-GB']);
   mainWindow.webContents.on('context-menu', (_event, params) => {
@@ -1813,6 +1813,7 @@ const createChat = async (
     reactReadyWindows.delete(windowId);
 
   });
+  await restoredWindowState;
   return mainWindow;
 };
 
@@ -3434,31 +3435,9 @@ async function appMain() {
 
       const owner = BrowserWindow.fromWebContents(event.sender);
       const sessionId = typeof data.sessionId === 'string' ? data.sessionId : undefined;
-      const focused = BrowserWindow.getFocusedWindow();
-      const notice = { sessionId, title: data.title, body: data.body, messageId: crypto.randomUUID() };
-      if (sessionId && owner && process.platform === 'win32' && applicationWindows().includes(owner)) {
-        void showCompletionPopup(owner, { ...notice, sessionId }, data.locale || detectMenuLocale(), getAppUrl())
-          .catch(error => {
-            log.warn('Completion popup unavailable', error);
-            if (!owner.isDestroyed()) owner.webContents.send('task-completion-notice', notice);
-          });
-        return;
-      }
-      if (sessionId && focused && applicationWindows().includes(focused)) {
-        focused.webContents.send('task-completion-notice', notice);
-        return;
-      }
-      const notification = new Notification({ title: data.title, body: data.body });
-      notification.on('click', () => {
-        if (!owner || owner.isDestroyed()) return;
-        if (owner.isMinimized()) owner.restore();
-        owner.show();
-        owner.focus();
-        if (sessionId) owner.webContents.send('pet-open-session', sessionId);
-      });
-      notification.on('failed', (_event, reason) => log.warn('Completion notification failed', reason));
+      showCompletionNotification(owner, { sessionId, title: data.title, body: data.body },
+        reason => log.warn('Completion notification failed', reason));
 
-      notification.show();
     } catch (error) {
       console.error('Error showing notification:', error);
     }
@@ -3696,7 +3675,6 @@ app.whenReady().then(async () => {
         }
       }
     };
-    await appMain();
     // Large legacy caches must not delay opening the user's main window.
     void maintainCaches();
     const cacheTimer = setInterval(
@@ -3708,6 +3686,7 @@ app.whenReady().then(async () => {
     cacheTimer.unref();
     taskWakelock.setEnabled(getSettings().enableWakelock ?? false);
     await registerDesktopPet({
+      beforeWindowStart: appMain,
       onWindowCreated: (window) => {
         const id = window.id;
         // The pet records in its own renderer, so it needs the same backend

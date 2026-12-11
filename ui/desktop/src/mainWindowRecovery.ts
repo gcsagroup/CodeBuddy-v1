@@ -3,6 +3,36 @@ import log from './utils/logger';
 
 type Translate = (english: string, simplified: string, traditional: string) => string;
 
+export function restoreMainWindowState(
+  window: BrowserWindow,
+  state: { isFullScreen?: boolean; manage: (window: BrowserWindow) => void },
+  platform = process.platform
+) {
+  if (platform !== 'darwin') {
+    state.manage(window);
+    return Promise.resolve();
+  }
+  // Restoring native full screen before the hidden window has painted can
+  // leave macOS on an empty Space. Preserve the preference, but show first.
+  return new Promise<void>((resolve) => {
+    const settled = () => {
+      window.removeListener('enter-full-screen', settled);
+      window.removeListener('closed', settled);
+      resolve();
+    };
+    window.once('closed', settled);
+    window.once('ready-to-show', () => {
+      if (window.isDestroyed()) return settled();
+      if (!window.isVisible()) window.show();
+      // Startup auxiliary panels must not enter the new Space while the
+      // main window's native full-screen transition is still in progress.
+      if (state.isFullScreen) window.once('enter-full-screen', settled);
+      state.manage(window);
+      if (!state.isFullScreen) settled();
+    });
+  });
+}
+
 // Recover the existing window/URL only. Session loading owns reconnection;
 // this layer must never submit a prompt, cancel a run or replay a tool.
 export function registerMainWindowRecovery(window: BrowserWindow, t: Translate) {

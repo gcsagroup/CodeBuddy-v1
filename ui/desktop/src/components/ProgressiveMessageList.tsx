@@ -15,6 +15,7 @@
  */
 
 import {
+  Activity,
   Fragment,
   memo,
   useCallback,
@@ -180,6 +181,7 @@ const i18n = defineMessages({
 });
 
 interface ProgressiveMessageListProps {
+  active?: boolean;
   mainConversation?: boolean;
   currentModel?: string | null;
   messages: Message[];
@@ -225,7 +227,11 @@ interface ProgressiveMessageListProps {
 }
 
 export default memo(function ProgressiveMessageList(props: ProgressiveMessageListProps) {
-  return <OrderedMessageList key={props.chat.sessionId} {...props} />;
+  // Only the display subtree sleeps. Session transport and native task state
+  // remain mounted in BaseChat; disclosure state survives tab switches.
+  return <Activity mode={props.active === false ? 'hidden' : 'visible'}>
+    <OrderedMessageList key={props.chat.sessionId} {...props} />
+  </Activity>;
 });
 
 function EarlierHistorySentinel({ onLoad }: { onLoad: (element: HTMLDivElement) => void }) {

@@ -91,6 +91,39 @@ beforeEach(() => {
 });
 afterEach(() => setNextChatAgent(null));
 
+it('explicitly opts a new conversation into workgroup collaboration', async () => {
+  mount(team, null);
+  fireEvent.change(await screen.findByRole('combobox', { name: '测试团队 的使用方式' }), { target: { value: 'workgroup' } });
+  fireEvent.click(await screen.findByRole('button', { name: '选用团队 测试团队' }));
+  await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
+});
+
+it('does not enable collaboration for another team when the user enables one card', async () => {
+  const other = {...team,id:'other-team',name:'另一个团队'};
+  request.mockResolvedValue({teams:[team,other],presets:[]});
+  mount(team,null);
+  fireEvent.change(await screen.findByRole('combobox',{name:'测试团队 的使用方式'}),{target:{value:'workgroup'}});
+  expect(screen.getByRole('combobox',{name:'另一个团队 的使用方式'})).toHaveValue('delegation');
+  fireEvent.click(screen.getByRole('button',{name:'选用团队 另一个团队'}));
+  await waitFor(()=>expect(getNextChatAgent()).toEqual({kind:'team',id:other.id,revision:1}));
+});
+
+it('offers an explicit new task for a completed team boundary without changing the old selection', async () => {
+  request.mockImplementation(async (method) => {
+    if (method.endsWith('/list')) return {teams:[team],presets:[]};
+    if (method.endsWith('/select')) throw Object.assign(new Error('当前记录保留'),{data:{reason:'team_task_boundary',canStartNewTask:true}});
+    return {};
+  });
+  const view=mount();
+  fireEvent.change(await screen.findByRole('combobox', { name: '测试团队 的使用方式' }), { target: { value: 'workgroup' } });
+  fireEvent.click(screen.getByRole('button',{name:'选用团队 测试团队'}));
+  const start=await screen.findByRole('button',{name:'使用所选配置开始新任务'});
+  expect(getNextChatAgent()).toBeNull(); expect(view.props.onReturn).not.toHaveBeenCalled();
+  fireEvent.click(start);
+  expect(getNextChatAgent()).toEqual({kind:'team',id:team.id,revision:team.revision,collaboration:'workgroup'});
+  expect(view.props.onSingleUse).toHaveBeenCalledOnce();
+});
+
 function selectPosition(id: string) {
   fireEvent.change(screen.getByRole('combobox', { name: '编辑内容' }), {
     target: { value: `slot:${id}` },

@@ -39,8 +39,7 @@ const scan = {
 beforeEach(() => request.mockReset());
 afterEach(cleanup);
 it('only scans on request, separates unsupported items, and imports a selected shared skill', async () => {
-  const manage = vi.fn();
-  render(<CapabilityImportSettings onManage={manage} />);
+  render(<CapabilityImportSettings />);
   expect(request).not.toHaveBeenCalled();
   request.mockResolvedValueOnce(scan);
   fireEvent.click(screen.getByText(t('Scan this computer', '扫描这台电脑', '掃描這台電腦')));
@@ -65,11 +64,11 @@ it('only scans on request, separates unsupported items, and imports a selected s
   );
   await waitFor(() => expect(screen.getAllByRole('checkbox')[0]).toBeDisabled());
   expect(screen.getAllByRole('checkbox')[1]).toBeEnabled();
-  fireEvent.click(screen.getByText(t('Manage MCP tools', '管理 MCP 工具', '管理 MCP 工具')));
-  expect(manage).toHaveBeenCalledWith('extensions');
+  expect(screen.queryByText(t('Manage skills', '管理技能', '管理技能'))).not.toBeInTheDocument();
+  expect(screen.queryByText(t('Manage MCP tools', '管理 MCP 工具', '管理 MCP 工具'))).not.toBeInTheDocument();
 });
 it('retains failed selections for retry and sends explicit source directory settings', async () => {
-  render(<CapabilityImportSettings onManage={vi.fn()} />);
+  render(<CapabilityImportSettings />);
   fireEvent.change(screen.getByLabelText('Codex Home'), { target: { value: 'D:/codex' } });
   fireEvent.change(screen.getByLabelText('Claude Code Home'), { target: { value: 'D:/claude' } });
   request.mockResolvedValueOnce(scan);
@@ -98,7 +97,7 @@ it('retains failed selections for retry and sends explicit source directory sett
 });
 
 it('category switches select only eligible items and scan tabs separate unavailable items', async () => {
-  render(<CapabilityImportSettings onManage={vi.fn()} />);
+  render(<CapabilityImportSettings />);
   request.mockResolvedValueOnce(scan);
   fireEvent.click(screen.getByText(t('Scan this computer', '扫描这台电脑', '掃描這台電腦')));
   const skills = await screen.findByRole('switch', {
@@ -122,7 +121,7 @@ it('category switches select only eligible items and scan tabs separate unavaila
   await waitFor(() =>
     expect(
       screen.queryByRole('switch', { name: t('Select all tools', '选择全部工具', '選取全部工具') })
-    ).not.toBeInTheDocument()
+    ).toBeDisabled()
   );
   fireEvent.click(
     screen.getByRole('tab', { name: new RegExp(t('Unavailable', '不可导入', '不可匯入')) })

@@ -11629,5 +11629,69 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "规划协调"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "工具箱"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "应用内置"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "内置配套技能"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "已启用"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "工具箱中已禁用"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "已配置 · 未检查连接"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "使用时沿用当前对话实际可用的技能。如需从工具箱单独选择，请切换技能范围。"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "服务配置来自工具箱。启用不代表已连接，实际连接状态请在对话工具箱中查看。"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "这些技能随 CodeBuddy 附带，与用户在工具箱中安装的技能分开。按需添加即可。"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "上一页"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "下一页"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end}，共 {count} 项"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "智能体配置"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "使用方式"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} 的使用方式"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "团队协作"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "普通委派"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "共享任务、成员沟通与交付验收，显示团队进度；可能增加 Token 消耗和协调时间。"
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "负责人按需调用成员，不启用共享任务和团队进度；仍可能产生子智能体调用费用。"
+  },
+  "agentTeams.modePending": { "defaultMessage": "待生效" },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "开启团队协作"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "不开启（普通委派）"
   }
 }

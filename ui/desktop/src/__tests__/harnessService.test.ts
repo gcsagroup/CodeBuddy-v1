@@ -93,9 +93,9 @@ describe('packaged Harness service', () => {
   it('launches packaged entry with isolated profile, reports no credential, and awaits owned shutdown', async () => {
     const f = fixture();
     const service = await startHarnessService(f.options);
-    expect(mock.spawn.mock.calls[0][0]).toBe(
-      path.join(f.stage, 'node', process.platform === 'win32' ? 'node.exe' : 'node')
-    );
+    const executable = mock.spawn.mock.calls[0][0];
+    expect(path.basename(executable)).toBe(process.platform === 'win32' ? 'codebuddy-runtime.exe' : 'node');
+    expect(fs.readFileSync(executable, 'utf8')).toBe('fixture-node');
     expect(mock.spawn.mock.calls[0][1]).toEqual([path.join(f.stage, 'runtime/desktop-entry.mjs')]);
     expect(mock.spawn.mock.calls[0][2].env.CODEBUDDY_HOME).toBe(f.options.home);
     expect(mock.spawn.mock.calls[0][2].windowsHide).toBe(true);
@@ -207,9 +207,9 @@ describe('packaged Harness service', () => {
       return native(value, options);
     });
     const service = await startHarnessService({ ...f.options, resourcesPath: alias });
-    expect(mock.spawn.mock.calls[0][0]).toBe(
-      path.join(f.stage, 'node', process.platform === 'win32' ? 'node.exe' : 'node')
-    );
+    expect(fs.readFileSync(mock.spawn.mock.calls[0][0], 'utf8')).toBe('fixture-node');
+    expect(mock.spawn.mock.calls[0][2].env.CODEBUDDY_NODE).toBe(
+      path.join(f.stage, 'node', process.platform === 'win32' ? 'node.exe' : 'node'));
     expect(mock.spawn.mock.calls[0][1]).toEqual([path.join(f.stage, 'runtime/desktop-entry.mjs')]);
     await service.close();
   });

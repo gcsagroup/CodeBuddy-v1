@@ -281,3 +281,11 @@
     animation: none;
   }
 }
+
+/* Foreground completion notices occupy layout space instead of covering controls. */
+.completion-card-compact { gap: 2px; }
+.completion-card-compact .completion-card-meta { margin: 0; }
+.completion-card-compact .completion-card-result { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+.completion-card-compact .completion-card-title { flex: 0 1 auto; font-size: 13px; }
+.completion-card-compact .completion-card-preview { flex: 1; font-size: 12px; }
+.completion-card-compact .completion-card-title, .completion-card-compact .completion-card-preview { -webkit-line-clamp: 1; }

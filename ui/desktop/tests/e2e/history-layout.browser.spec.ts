@@ -10,7 +10,10 @@ test('history filters stay above results and remain usable at narrow widths', as
   const cache = await mkdtemp(resolve(tmpdir(), 'cb-history-layout-'));
   const server = await createServer({
     configFile: resolve('vite.renderer.config.mts'), cacheDir: cache,
-    optimizeDeps: { entries: ['tests/browser-fixtures/history-layout.html'] },
+    // Load the lazy history dependencies before opening the page, so a late
+    // optimizer reload cannot mix two React module graphs in this fixture.
+    optimizeDeps: { entries: ['tests/browser-fixtures/history-layout.html'], include: ['react', 'react-dom/client', 'zod', '@modelcontextprotocol/ext-apps/app-bridge'] },
+    resolve: { dedupe: ['react', 'react-dom'] },
     plugins: [{ name: 'history-fixture', enforce: 'pre',
       resolveId(source, importer) {
         if (importer?.replaceAll('\\','/').endsWith('/sessions/SessionListView.tsx') && source === '../../acp/sessions') return '\0history-fixture';
@@ -35,13 +38,34 @@ test('history filters stay above results and remain usable at narrow widths', as
   let browser;
   try {
     await server.listen();
-    browser = await chromium.launch({channel:process.platform==='win32'?'msedge':undefined});
+    browser = await chromium.launch({channel:process.platform==='win32'?'msedge':process.platform==='darwin'?'chrome':undefined});
     const page = await browser.newPage({viewport:{width:1280,height:960}});
     page.on('pageerror', error => console.error('History fixture:', error.message));
     await page.goto(server.resolvedUrls!.local[0]+'tests/browser-fixtures/history-layout.html', {waitUntil:'domcontentloaded'});
     await expect(page.getByRole('button',{name:'优化宠物动画与显示',exact:true})).toBeVisible();
     await expect(page.getByRole('button',{name:'导入链接',exact:true})).toHaveCount(0);
     await expect(page.getByRole('button',{name:'导入会话',exact:true})).toBeVisible();
+    for (const platform of ['darwin', 'win32']) {
+      await page.locator('.desktop-shell').evaluate((element, value) => { element.setAttribute('data-platform', value); }, platform);
+      for (const width of [1280, 800, 650]) {
+        await page.setViewportSize({width,height:960});
+        const bell=page.getByRole('button',{name:'模型连接通知',exact:true});
+        const importButton=page.getByRole('button',{name:'导入会话',exact:true});
+        const a=await bell.boundingBox(), b=await importButton.boundingBox();
+        expect(a!.x+a!.width<=b!.x || b!.x+b!.width<=a!.x || a!.y+a!.height<=b!.y || b!.y+b!.height<=a!.y).toBe(true);
+        await importButton.click({trial:true});
+        await bell.click();
+        await expect(bell).toHaveAttribute('aria-expanded','true');
+        const panel=page.locator('.model-connection-panels');
+        const bounds=await panel.boundingBox();
+        expect(bounds!.x).toBeGreaterThanOrEqual(0);
+        expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+        await expect(bell).toHaveAttribute('aria-expanded','false');
+        await importButton.click({trial:true});
+      }
+    }
+    await page.setViewportSize({width:1280,height:960});
     await page.locator('.history-row').first().locator('button[aria-haspopup="menu"]').click();
     await expect(page.getByRole('menuitem',{name:/Nostr/})).toHaveCount(0);
     await expect(page.getByRole('menuitem',{name:'导出会话',exact:true})).toBeVisible();

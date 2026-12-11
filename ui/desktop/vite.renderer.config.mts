@@ -16,7 +16,9 @@ export default defineConfig({
   // filters reject ::1 even when a server successfully listens on it.
   // HMR inherits this URL and the actual listening port. Do not pin clientPort:
   // Vite may choose another port when the default is already occupied.
-  server: { host: '127.0.0.1', watch: { ignored: ['**/out/**'] } },
+  server: { host: '127.0.0.1', watch: { ignored: [
+    '**/out/**', '**/playwright-report/**', '**/test-results/**', '**/.local/**',
+  ] } },
 
   // Vite caches a copy of @aaif/goose-sdk and doesn't notice when we rebuild it
   // locally, so it serves stale code until you clear node_modules/.vite by hand.

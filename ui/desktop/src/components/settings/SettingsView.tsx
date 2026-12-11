@@ -221,7 +221,7 @@ export default function SettingsView({
   const activeContent = (() => {
     switch (activePage) {
       case 'imports':
-        return <CapabilityImportSettings onManage={setView} />;
+        return <CapabilityImportSettings />;
       case 'pets':
         return <PetSettings />;
       case 'models':

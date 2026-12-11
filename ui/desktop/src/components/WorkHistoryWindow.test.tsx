@@ -49,6 +49,17 @@ function notifyVisibility(element: HTMLElement, isIntersecting: boolean) {
 }
 
 describe('work history window', () => {
+  it('does not remount offscreen rows when a hidden ancestor reports zero height', () => {
+    render(history());
+    const page = screen.getByText('Work 0').parentElement!;
+    notifyVisibility(page, false);
+    const callback = subscriptions.get(page)!;
+    act(() => callback({target:page,isIntersecting:false,boundingClientRect:window.DOMRect.fromRect(),rootBounds:window.DOMRect.fromRect(),intersectionRect:window.DOMRect.fromRect(),intersectionRatio:0,time:0}));
+    expect(screen.queryByText('Work 0')).toBeNull();
+    expect(page).toHaveStyle({minHeight:'480px'});
+    notifyVisibility(page, true);
+    expect(screen.getByText('Work 0')).toBeInTheDocument();
+  });
   it('releases offscreen records without losing their scroll space or hiding the new work', () => {
     render(history());
     const page = screen.getByText('Work 0').parentElement!;

@@ -173,6 +173,9 @@ export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false 
             selection?.isCollapsed === false && selection.rangeCount > 0 &&
             selection.getRangeAt(0).intersectsNode(element));
         const height = entry.boundingClientRect.height;
+        // A collapsed ancestor has no measurable layout. Preserve the last
+        // placeholder instead of remounting all hidden history at zero height.
+        if (!entry.isIntersecting && height <= 0) continue;
         callbacks.current.get(element)?.setHeight(entry.isIntersecting || reading || height <= 0 ? null : height);
       }
     }, { root: viewport, rootMargin: '1200px 0px' });

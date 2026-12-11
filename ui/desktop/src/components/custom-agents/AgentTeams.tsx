@@ -14,6 +14,7 @@ import { useAgentText } from './agentMessages';
 import { agentFieldClass, mergeAgentProfileChange } from './AgentConfigurationFields';
 import {
   teamRequest,
+  teamTaskBoundary,
   agentRequest,
   type AgentCatalog,
   type AgentProfile,
@@ -23,8 +24,9 @@ import {
   type TeamSlot,
   type TeamSlotDraft,
 } from './agentApi';
-import { setNextChatAgent } from '../../utils/nextChatAgent';
+import { setNextChatAgent, type NextChatAgent } from '../../utils/nextChatAgent';
 import { AppEvents } from '../../constants/events';
+import { TeamModePicker } from './TeamModePicker';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AgentTeamCard } from './AgentTeamCard';
 import { AgentTeamDetails } from './AgentTeamDetails';
@@ -108,6 +110,14 @@ export function AgentTeams({
 }) {
   const t = useTeamText();
   const agentText = useAgentText();
+  const [workgroupChoices, setWorkgroupChoices] = useState<Record<string, boolean>>({});
+  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ?? (
+    target?.configuration?.kind === 'team' && target.configuration.team.id === team.id &&
+    target.configuration.collaboration === 'workgroup'
+  );
+  const chooseWorkgroup = (team: AgentTeam, enabled: boolean) =>
+    setWorkgroupChoices(previous => ({...previous, [team.id]: enabled}));
+  const [nextTaskChoice, setNextTaskChoice] = useState<NextChatAgent>();
   const generation = useRef(0),
     inFlight = useRef(false),
     form = useRef<globalThis.HTMLFormElement>(null);
@@ -220,6 +230,7 @@ export function AgentTeams({
     setBusy(true);
     setError('');
     setNotice('');
+    setNextTaskChoice(undefined);
     try {
       await action(current);
     } catch (cause) {
@@ -231,7 +242,9 @@ export function AgentTeams({
     }
   }
   async function apply(team: AgentTeam, current: number, slotId?: string, example?: string) {
+    const workgroup = usesWorkgroup(team);
     if (current !== generation.current) return;
+    setNextTaskChoice(undefined);
     const originView = viewRef.current,
       originEditor = editorRef.current,
       originEditing = editingRef.current;
@@ -255,14 +268,17 @@ export function AgentTeams({
         id: team.id,
         revision: team.revision,
         expectedRevision: selection.revision,
+        ...(workgroup ? { collaboration: 'workgroup' } : {}),
       }).catch((cause) => {
         selectNeedsRefresh.current = true;
+        if (current === generation.current && teamTaskBoundary(cause)?.canStartNewTask)
+          setNextTaskChoice({ kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' } : {}) });
         throw cause;
       });
       selectNeedsRefresh.current = false;
       notifyAgentSelectionReceipt(sessionId, selection, result.selection);
       onSelectionConfirmed?.(result.selection);
-    } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision });
+    } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' as const } : {}) });
     if (
       current === generation.current &&
       activeRef.current &&
@@ -566,6 +582,9 @@ export function AgentTeams({
           {notice}
         </p>
       )}
+      {error && nextTaskChoice && <button type="button" className="text-sm underline" onClick={() => {
+        setNextChatAgent(nextTaskChoice); setNextTaskChoice(undefined); setError(''); onSingleUse();
+      }}>使用所选配置开始新任务</button>}
       {busy && !detailOpen && (
         <p role="status" className="flex items-center gap-2 text-sm text-text-secondary">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
@@ -616,6 +635,7 @@ export function AgentTeams({
             <AgentTeamDetails
               key={viewed.id}
               team={viewed}
+              modePicker={<TeamModePicker name={viewed.name} workgroup={usesWorkgroup(viewed)} disabled={busy} onChange={enabled => chooseWorkgroup(viewed, enabled)} />}
               headingRef={detailHeading}
               profiles={profiles}
               preset={presets.some((team) => team.id === viewed.id)}
@@ -735,6 +755,7 @@ export function AgentTeams({
               <AgentTeamCard
                 key={team.id}
                 team={team}
+                modePicker={<TeamModePicker name={team.name} workgroup={usesWorkgroup(team)} disabled={busy} onChange={enabled => chooseWorkgroup(team, enabled)} />}
                 canApply={canApply}
                 viewRef={(button) => {
                   if (button) viewButtons.current.set(team.id, button);

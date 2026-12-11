@@ -1,10 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useIntl } from 'react-intl';
 import { getAcpControlClient } from '../acp/acpConnection';
 import { ModelInventoryNotice, parseInventoryNotices, type InventoryNotice } from './ModelInventoryNotice';
 
+const NotificationHost = createContext<(host: HTMLDivElement | null) => void>(() => {});
+
+export function RuntimeNotificationSlot({ className }: { className?: string }) {
+  const setHost = useContext(NotificationHost);
+  return <div ref={setHost} className={className} />;
+}
+
 export function RuntimeUpdateNotice({ children, enabled = true }: { children?: ReactNode; enabled?: boolean }) {
   const intl = useIntl();
+  const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [restartRequired, setRestartRequired] = useState(false);
   const [notices, setNotices] = useState<InventoryNotice[]>([]);
   const poll = useRef<() => Promise<void>>(async () => {});
@@ -41,7 +50,8 @@ export function RuntimeUpdateNotice({ children, enabled = true }: { children?: R
     window.addEventListener('focus', refresh);
     return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [enabled]);
-  return <>{enabled && restartRequired && <div role="status" data-runtime-update className="shrink-0 px-4 py-2 text-sm bg-background-secondary text-text-default border-b border-border-default">
+  const notification = enabled ? <ModelInventoryNotice notices={notices} refresh={refreshNotices} /> : null;
+  return <NotificationHost.Provider value={setHost}>{enabled && restartRequired && <div role="status" data-runtime-update className="shrink-0 px-4 py-2 text-sm bg-background-secondary text-text-default border-b border-border-default">
     {intl.formatMessage({ id: 'runtime.sourceChanged', defaultMessage: 'The runtime has been updated. Finish active tasks, then close and restart CodeBuddy to load the changes.' })}
-  </div>}{enabled && <ModelInventoryNotice notices={notices} refresh={refreshNotices} />}{children}</>;
+  </div>}{host ? createPortal(notification, host) : <div className="runtime-notification-fallback">{notification}</div>}{children}</NotificationHost.Provider>;
 }

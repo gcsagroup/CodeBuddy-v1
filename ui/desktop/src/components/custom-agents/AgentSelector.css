@@ -1,0 +1,30 @@
+.codepro-selected-agent-remove {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.codepro-selected-agent-avatar {
+  transition: opacity 140ms ease;
+}
+
+.codepro-selected-agent:hover .codepro-selected-agent-remove,
+.codepro-selected-agent:focus-within .codepro-selected-agent-remove {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.codepro-selected-agent:hover .codepro-selected-agent-avatar,
+.codepro-selected-agent:focus-within .codepro-selected-agent-avatar {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .codepro-selected-agent-remove { opacity: 1; pointer-events: auto; }
+  .codepro-selected-agent-avatar { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .codepro-selected-agent-remove,
+  .codepro-selected-agent-avatar { transition: none; }
+}

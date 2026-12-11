@@ -81,6 +81,8 @@ export function AgentChoices({
   const t = useAgentText(),
     intl = useIntl();
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [query]);
   const entries: AgentChoice[] = [
     ...choices,
     ...selected
@@ -92,6 +94,8 @@ export function AgentChoices({
       .toLocaleLowerCase()
       .includes(query.trim().toLocaleLowerCase())
   );
+  const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / 6) - 1));
+  const displayed = visible.slice(currentPage * 6, currentPage * 6 + 6);
   return (
     <fieldset
       className={
@@ -126,7 +130,14 @@ export function AgentChoices({
             <button
               type="button"
               className="rounded px-1 py-1 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary"
-              onClick={() => onChange([...new Set([...selected, ...choices.map((c) => c.name)])])}
+              onClick={() =>
+                onChange([
+                  ...new Set([
+                    ...selected,
+                    ...visible.filter((c) => !c.disabled && choices.includes(c)).map((c) => c.name),
+                  ]),
+                ])
+              }
             >
               {t('selectAll')}
             </button>
@@ -140,18 +151,20 @@ export function AgentChoices({
           </div>
         </div>
       )}
-      <div className="max-h-56 space-y-0.5 overflow-y-auto overscroll-contain">
+      <div className="agent-choice-list">
         {!entries.length && <p className="text-sm text-text-secondary">{t('emptyOptions')}</p>}
         {entries.length > 0 && !visible.length && (
           <p className="px-2 py-4 text-sm text-text-primary/80">{t('emptyChoices')}</p>
         )}
-        {visible.map((c) => (
+        {displayed.map((c) => (
           <label
             key={c.name}
-            className="flex cursor-pointer items-start gap-2.5 rounded-md p-2 hover:bg-background-secondary focus-within:bg-background-secondary"
+            className={`agent-choice-item ${selected.includes(c.name) ? 'is-selected' : ''}`}
           >
             <input
               type="checkbox"
+              aria-label={c.title ?? c.name}
+              disabled={c.disabled && !selected.includes(c.name)}
               className="mt-0.5 size-4 shrink-0 accent-current"
               checked={selected.includes(c.name)}
               onChange={(e) =>
@@ -162,18 +175,69 @@ export function AgentChoices({
             />
             <span className="min-w-0">
               <span className="block break-words text-sm">{c.title ?? c.name}</span>
-              {!c.title && (!compact || !choices.some((choice) => choice.name === c.name)) && (
+              {c.description && (
                 <span
-                  className="line-clamp-2 block text-xs leading-5 text-text-primary/80"
+                  className="line-clamp-2 text-xs leading-5 text-text-primary/80"
                   title={c.description}
                 >
                   {c.description}
                 </span>
               )}
+              <span className="agent-choice-meta">
+                {c.source && (
+                  <span>
+                    {t(
+                      c.source === 'toolbox'
+                        ? 'toolboxSource'
+                        : c.source === 'bundled-role'
+                          ? 'roleSource'
+                          : 'builtinSource'
+                    )}
+                  </span>
+                )}
+                {c.availability && c.availability !== 'bundled' && (
+                  <span>
+                    {t(
+                      c.availability === 'configured'
+                        ? 'configuredState'
+                        : c.availability === 'disabled'
+                          ? 'disabledState'
+                          : 'enabledState'
+                    )}
+                  </span>
+                )}
+              </span>
             </span>
           </label>
         ))}
       </div>
+      {visible.length > 6 && (
+        <div className="agent-choice-pagination">
+          <span>
+            {t('choicesPage', {
+              start: currentPage * 6 + 1,
+              end: Math.min(visible.length, currentPage * 6 + 6),
+              count: visible.length,
+            })}
+          </span>
+          <div>
+            <button
+              type="button"
+              disabled={currentPage === 0}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              {t('previousPage')}
+            </button>
+            <button
+              type="button"
+              disabled={(currentPage + 1) * 6 >= visible.length}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              {t('nextPage')}
+            </button>
+          </div>
+        </div>
+      )}
     </fieldset>
   );
 }
@@ -348,6 +412,9 @@ export function AgentConfigurationFields({
         {summary(teamText('skills'), scopeSummary('skills'))}
         <div className="agent-config-body space-y-4">
           {scopeControl('skills')}
+          {modeFor('skills') === 'inherit' && (
+            <p className="agent-scope-hint">{t('inheritSkillsHint')}</p>
+          )}
           {modeFor('skills') === 'selected' ? (
             <AgentChoices
               compact
@@ -358,24 +425,28 @@ export function AgentConfigurationFields({
             />
           ) : (
             roleSkills.length > 0 && (
-              <AgentChoices
-                compact
-                title={t('supportingSkills')}
-                choices={roleSkills}
-                selected={profile.skills.filter((name) =>
-                  roleSkills.some((skill) => skill.name === name)
-                )}
-                onChange={(values) =>
-                  onChange({
-                    skills: [
-                      ...profile.skills.filter(
-                        (name) => !roleSkills.some((skill) => skill.name === name)
-                      ),
-                      ...values,
-                    ],
-                  })
-                }
-              />
+              <details className="agent-bundled-skills">
+                <summary>{t('roleSource')}</summary>
+                <p className="agent-scope-hint">{t('roleSkillsHint')}</p>
+                <AgentChoices
+                  compact
+                  title={t('supportingSkills')}
+                  choices={roleSkills}
+                  selected={profile.skills.filter((name) =>
+                    roleSkills.some((skill) => skill.name === name)
+                  )}
+                  onChange={(values) =>
+                    onChange({
+                      skills: [
+                        ...profile.skills.filter(
+                          (name) => !roleSkills.some((skill) => skill.name === name)
+                        ),
+                        ...values,
+                      ],
+                    })
+                  }
+                />
+              </details>
             )
           )}
         </div>
@@ -384,6 +455,7 @@ export function AgentConfigurationFields({
         {summary(teamText('mcpServers'), scopeSummary('mcpServers'))}
         <div className="agent-config-body space-y-4">
           {scopeControl('mcpServers')}
+          <p className="agent-scope-hint">{t('inheritMcpHint')}</p>
           {modeFor('mcpServers') === 'selected' && (
             <AgentChoices
               compact

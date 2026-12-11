@@ -2,6 +2,34 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl } from '../../i18n';
 
 export const agentMessages = defineMessages({
+  toolboxSource: { id: 'agentConfiguration.toolboxSource', defaultMessage: 'Toolbox' },
+  builtinSource: { id: 'agentConfiguration.builtinSource', defaultMessage: 'Built into CodeBuddy' },
+  roleSource: { id: 'agentConfiguration.roleSource', defaultMessage: 'Bundled role skill' },
+  enabledState: { id: 'agentConfiguration.enabledState', defaultMessage: 'Enabled' },
+  disabledState: { id: 'agentConfiguration.disabledState', defaultMessage: 'Disabled in toolbox' },
+  configuredState: {
+    id: 'agentConfiguration.configuredState',
+    defaultMessage: 'Configured · connection not checked',
+  },
+  inheritSkillsHint: {
+    id: 'agentConfiguration.inheritSkillsHint',
+    defaultMessage:
+      'Skills available to the conversation are inherited at use. Choose a separate scope to select skills from your toolbox.',
+  },
+  inheritMcpHint: {
+    id: 'agentConfiguration.inheritMcpHint',
+    defaultMessage:
+      'Service configurations come from the toolbox. Enabled does not mean connected; check connection status in the conversation toolbox.',
+  },
+  roleSkillsHint: {
+    id: 'agentConfiguration.roleSkillsHint',
+    defaultMessage:
+      'Optional skills shipped with CodeBuddy, separate from skills installed in your toolbox.',
+  },
+  previousPage: { id: 'agentConfiguration.previousPage', defaultMessage: 'Previous' },
+  nextPage: { id: 'agentConfiguration.nextPage', defaultMessage: 'Next' },
+  choicesPage: { id: 'agentConfiguration.choicesPage', defaultMessage: '{start}–{end} of {count}' },
+  editorHeading: { id: 'agentConfiguration.editorHeading', defaultMessage: 'Agent configuration' },
   title: { id: 'agentConfiguration.title', defaultMessage: 'Agents and teams' },
   description: {
     id: 'agentConfiguration.description',

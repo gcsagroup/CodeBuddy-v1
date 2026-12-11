@@ -114,7 +114,7 @@ export const createNavigationHandler = (
         navigateWithinWorkspace('/recipes', options);
         break;
       case 'skills':
-        navigateWithinWorkspace('/skills', options);
+        navigateWithinWorkspace('/toolbox', options);
         break;
       case 'toolbox': {
         const toolboxParams = new URLSearchParams();

@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { Ref, ReactNode } from 'react';
 import { AgentAvatar } from './AgentAvatar';
 import type { AgentTeam } from './agentApi';
 import { useTeamText } from './teamMessages';
@@ -9,12 +9,14 @@ export function AgentTeamCard({
   onUse,
   onView,
   viewRef,
+  modePicker,
 }: {
   team: AgentTeam;
   canApply: boolean;
   onUse: () => void;
   onView: () => void;
   viewRef?: Ref<HTMLButtonElement>;
+  modePicker?: ReactNode;
 }) {
   const t = useTeamText();
   return (
@@ -45,7 +47,8 @@ export function AgentTeamCard({
           {team.description || t('libraryHint')}
         </span>
       </button>
-      <div className="agent-team-card-footer">
+      <div className="agent-team-card-footer flex-wrap gap-3">
+        <div className="w-full">{modePicker}</div>
         <button
           type="button"
           disabled={!canApply}

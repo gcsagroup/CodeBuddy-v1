@@ -11629,5 +11629,69 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} is working"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Toolbox"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Built into CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Bundled role skill"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Enabled"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Disabled in toolbox"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configured · connection not checked"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Skills available to the conversation are inherited at use. Choose a separate scope to select skills from your toolbox."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Service configurations come from the toolbox. Enabled does not mean connected; check connection status in the conversation toolbox."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Optional skills shipped with CodeBuddy, separate from skills installed in your toolbox."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Previous"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Next"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} of {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Agent configuration"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "How to work"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Working mode for {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Team collaboration"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Leader delegation"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs."
+  },
+  "agentTeams.modePending": { "defaultMessage": "Pending" },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Enable team collaboration"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Off (leader delegation)"
   }
 }

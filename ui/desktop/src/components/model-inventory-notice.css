@@ -35,19 +35,17 @@
 @keyframes model-inventory-spin { to { transform: rotate(360deg); } }
 @media (max-width: 600px) { .model-inventory-header { flex-wrap: wrap; } .model-inventory-summary { flex-basis: calc(100% - 30px); } .model-inventory-toggle { margin-left: 28px; } .model-inventory-close { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .model-inventory-spinning { animation: none; } }
-.model-connection-center { position: fixed; top: 48px; right: 48px; z-index: 80; display: flex; align-items: flex-end; flex-direction: column; gap: 10px; pointer-events: none; }
-.model-connection-center > * { pointer-events: auto; }
+.model-connection-center { position: relative; width: 32px; -webkit-app-region: no-drag; }
+.runtime-notification-fallback:has(.model-connection-center) { padding: 8px 16px; flex-shrink: 0; }
+.model-connection-panels { position: fixed; top: 48px; left: 16px; z-index: 80; display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 100px); overflow-y: auto; pointer-events: none; }
+.model-connection-panels > * { pointer-events: auto; }
 .model-connection-trigger { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 8px; background: var(--color-background-primary); color: var(--color-text-secondary); cursor: pointer; }
 .model-connection-trigger:hover, .model-connection-trigger[aria-expanded='true'] { background: var(--color-background-secondary); }
 .model-connection-trigger:focus-visible { outline: 2px solid var(--color-text-info); outline-offset: 2px; }
-body:has(.desktop-shell[data-platform='win32']) .model-connection-center { top: 43px; }
+body:has(.desktop-shell[data-platform='win32']) .model-connection-panels { top: 84px; }
 .model-connection-count { position: absolute; top: -5px; right: -5px; min-width: 15px; padding: 0 3px; border-radius: 6px; background: var(--color-text-primary); color: var(--color-background-primary); font-size: 10px; }
 .model-connection-center .model-inventory-notice { width: min(380px, calc(100vw - 32px)); box-shadow: 0 12px 36px #00000012; animation: connection-enter 160ms ease-out; }
 @keyframes connection-enter { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
-/* Leave a slot between the workbench actions and its close button for the bell. */
-body:has(.model-connection-center) .wb-header-actions > button:last-child { margin-left: 48px; }
-/* The collapsed workbench leaves its global controls over the chat header. */
-body:has(.model-connection-center) .shell-chat-header { padding-right: 104px; }
 .model-connection-center .model-inventory-notice { max-width: calc(100vw - 64px); }
 .model-connection-toast .model-inventory-summary p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .model-connection-toast > .model-inventory-action { margin: 8px 0 0 28px; }

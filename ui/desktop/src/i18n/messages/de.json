@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Planung"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Update anzeigen"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Automatische Prüfungen sind deaktiviert. Sie können weiterhin manuell prüfen."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Update-Benachrichtigung schließen"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Letzte Prüfung: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Netzwerkzugriff ist nicht erlaubt. Erlauben Sie den Zugriff über „Nach Updates suchen“."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Nächste automatische Prüfung: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Neuigkeiten"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Sie können dieses Fenster schließen und weiterarbeiten, während das Update heruntergeladen wird."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy-Update"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Update-Einstellungen und Diagnose"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Warten auf die automatische Update-Prüfung."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Der Entwurf konnte nicht wiederhergestellt werden. Versuchen Sie es vor dem Bearbeiten erneut, um den gespeicherten Inhalt zu schützen."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Entwurf wird wiederhergestellt…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Erneut versuchen"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Stopp"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Werkzeugkasten"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "In CodeBuddy integriert"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Mitgelieferte Rollenfähigkeit"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Aktiviert"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Im Werkzeugkasten deaktiviert"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Konfiguriert · Verbindung nicht geprüft"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Die verfügbaren Fähigkeiten der Unterhaltung werden bei der Verwendung übernommen. Wählen Sie einen eigenen Umfang, um Fähigkeiten aus Ihrem Werkzeugkasten auszuwählen."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Die Dienstkonfigurationen stammen aus dem Werkzeugkasten. Aktiviert bedeutet nicht verbunden; prüfen Sie den Verbindungsstatus im Werkzeugkasten der Unterhaltung."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Optionale mit CodeBuddy gelieferte Fähigkeiten, getrennt von den in Ihrem Werkzeugkasten installierten Fähigkeiten."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Zurück"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Weiter"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} von {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Agentenkonfiguration"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Arbeitsweise"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Arbeitsmodus für {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Teamzusammenarbeit"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Delegation durch die Leitung"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Gemeinsame Aufgaben, Kommunikation zwischen Mitgliedern und Lieferprüfung mit Teamfortschritt. Kann mehr Tokens und Koordinationszeit benötigen."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Die Leitung ruft Mitglieder nach Bedarf auf, ohne gemeinsame Aufgaben oder Teamfortschritt. Mitgliederaufrufe können weiterhin Kosten verursachen."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Ausstehend"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Teamzusammenarbeit aktivieren"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Aus (Delegation durch die Leitung)"
   }
 }

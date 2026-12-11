@@ -479,6 +479,9 @@
   "agentConfiguration.basicInfo": {
     "defaultMessage": "Basic information"
   },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Built into CodeBuddy"
+  },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Cancel deletion"
   },
@@ -494,11 +497,17 @@
   "agentConfiguration.checkLibrary": {
     "defaultMessage": "Check agent list"
   },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} of {count}"
+  },
   "agentConfiguration.clear": {
     "defaultMessage": "Clear"
   },
   "agentConfiguration.collapseAvatars": {
     "defaultMessage": "Show fewer avatars"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configured · connection not checked"
   },
   "agentConfiguration.confirmDelete": {
     "defaultMessage": "Confirm deletion"
@@ -551,11 +560,17 @@
   "agentConfiguration.description": {
     "defaultMessage": "Use an agent on its own or combine agents into a team. Members participate as needed."
   },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Disabled in toolbox"
+  },
   "agentConfiguration.discardDraft": {
     "defaultMessage": "Discard this draft"
   },
   "agentConfiguration.editAgent": {
     "defaultMessage": "Edit agent"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Agent configuration"
   },
   "agentConfiguration.emptyChoices": {
     "defaultMessage": "No matches. Your selections are kept."
@@ -575,6 +590,9 @@
   "agentConfiguration.emptyTitle": {
     "defaultMessage": "Create your first agent"
   },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Enabled"
+  },
   "agentConfiguration.independentInference": {
     "defaultMessage": "Configure model and thinking separately"
   },
@@ -593,8 +611,14 @@
   "agentConfiguration.inheritConversation": {
     "defaultMessage": "Use current conversation settings"
   },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Service configurations come from the toolbox. Enabled does not mean connected; check connection status in the conversation toolbox."
+  },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Use parent conversation settings"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Skills available to the conversation are inherited at use. Choose a separate scope to select skills from your toolbox."
   },
   "agentConfiguration.legacyCapabilities": {
     "defaultMessage": "Existing restrictions are preserved. Changing a scope does not change conversation permissions."
@@ -647,6 +671,9 @@
   "agentConfiguration.newVersion": {
     "defaultMessage": "New version {version}"
   },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Next"
+  },
   "agentConfiguration.noTarget": {
     "defaultMessage": "The target conversation has not loaded. Reload and try again."
   },
@@ -658,6 +685,9 @@
   },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Agent instructions"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Previous"
   },
   "agentConfiguration.promptHint": {
     "defaultMessage": "Describe the agent's role, communication style, expertise and rules."
@@ -679,6 +709,12 @@
   },
   "agentConfiguration.returnDraft": {
     "defaultMessage": "Return to draft"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Optional skills shipped with CodeBuddy, separate from skills installed in your toolbox."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Bundled role skill"
   },
   "agentConfiguration.saveApply": {
     "defaultMessage": "Save and apply"
@@ -787,6 +823,9 @@
   },
   "agentConfiguration.title": {
     "defaultMessage": "Agents and teams"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Toolbox"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Not in the current list. The saved selection is kept."
@@ -956,6 +995,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "Delegation"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Leader delegation"
+  },
   "agentTeams.delete": {
     "defaultMessage": "Delete team"
   },
@@ -970,6 +1015,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "Team details: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Off (leader delegation)"
   },
   "agentTeams.discard": {
     "defaultMessage": "Discard changes"
@@ -1021,6 +1069,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "No matching teams. Try a name or purpose."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Enable team collaboration"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "Use team and add to draft"
@@ -1102,6 +1153,12 @@
   },
   "agentTeams.missingSource": {
     "defaultMessage": "The agent source is missing. Choose it again."
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Working mode for {name}"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Pending"
   },
   "agentTeams.model": {
     "defaultMessage": "Agent model"
@@ -1301,6 +1358,9 @@
   "agentTeams.useHint": {
     "defaultMessage": "Returns to chat. Send your task when you are ready."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "How to work"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "Select team {name}"
   },
@@ -1315,6 +1375,12 @@
   },
   "agentTeams.viewSavedDraft": {
     "defaultMessage": "Showing saved settings. Your unsaved draft is kept."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Team collaboration"
   },
   "alertBox.compactNow": {
     "defaultMessage": "Compact now"
@@ -11629,69 +11695,5 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} is working"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "Toolbox"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "Built into CodeBuddy"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "Bundled role skill"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "Enabled"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "Disabled in toolbox"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "Configured · connection not checked"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "Skills available to the conversation are inherited at use. Choose a separate scope to select skills from your toolbox."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "Service configurations come from the toolbox. Enabled does not mean connected; check connection status in the conversation toolbox."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "Optional skills shipped with CodeBuddy, separate from skills installed in your toolbox."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "Previous"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "Next"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} of {count}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "Agent configuration"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "How to work"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "Working mode for {name}"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "Team collaboration"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "Leader delegation"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs."
-  },
-  "agentTeams.modePending": { "defaultMessage": "Pending" },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "Enable team collaboration"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "Off (leader delegation)"
   }
 }

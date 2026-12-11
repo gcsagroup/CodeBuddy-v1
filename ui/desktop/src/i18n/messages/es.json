@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Planificación"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Ver actualización"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Las comprobaciones automáticas están desactivadas. Puedes seguir comprobando manualmente."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Cerrar notificación de actualización"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Última comprobación: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "El acceso a la red no está permitido. Usa Buscar actualizaciones para permitirlo."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Próxima comprobación automática: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Novedades"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Puedes cerrar este panel y seguir trabajando mientras se descarga la actualización."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Actualización de CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Preferencias de actualización y diagnóstico"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Esperando la comprobación automática de actualizaciones."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "No se pudo restaurar el borrador. Reinténtalo antes de editar para proteger el contenido guardado."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Restaurando borrador…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Reintentar"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Detener"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Caja de herramientas"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Integrado en CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Habilidad de rol incluida"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Activado"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Desactivado en la caja de herramientas"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configurado · conexión sin comprobar"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Las habilidades disponibles en la conversación se heredan al usarlas. Elige un ámbito independiente para seleccionar habilidades de tu caja de herramientas."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Las configuraciones de servicios proceden de la caja de herramientas. Activado no significa conectado; comprueba el estado de conexión en la caja de herramientas de la conversación."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Habilidades opcionales incluidas en CodeBuddy, independientes de las instaladas en tu caja de herramientas."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Anterior"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Siguiente"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} de {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Configuración del agente"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Forma de trabajo"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Modo de trabajo de {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Colaboración en equipo"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Delegación del líder"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Tareas compartidas, comunicación entre miembros y revisión de entregas con seguimiento del equipo. Puede consumir más tokens y tiempo de coordinación."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "El líder llama a los miembros según sea necesario, sin tareas compartidas ni seguimiento del equipo. Estas llamadas también pueden generar costes."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Pendiente"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Activar colaboración en equipo"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Desactivado (delegación del líder)"
   }
 }

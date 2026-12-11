@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Pianificazione"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Visualizza aggiornamento"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "I controlli automatici sono disattivati. Puoi comunque controllare manualmente."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Chiudi la notifica di aggiornamento"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Ultimo controllo: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "L’accesso alla rete non è consentito. Usa Cerca aggiornamenti per autorizzarlo."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Prossimo controllo automatico: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Novità"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Puoi chiudere questo pannello e continuare a lavorare durante il download dell’aggiornamento."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Aggiornamento di CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Preferenze di aggiornamento e diagnostica"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "In attesa del controllo automatico degli aggiornamenti."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Impossibile ripristinare la bozza. Riprova prima di modificarla per proteggere il contenuto salvato."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Ripristino della bozza…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Riprova"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Interrompi"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Casella degli strumenti"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Integrato in CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Competenza di ruolo inclusa"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Attivato"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Disattivato nella casella degli strumenti"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configurato · connessione non verificata"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Le competenze disponibili nella conversazione vengono ereditate al momento dell’uso. Scegli un ambito separato per selezionare competenze dalla tua casella degli strumenti."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Le configurazioni dei servizi provengono dalla casella degli strumenti. Attivato non significa connesso; verifica la connessione nella casella degli strumenti della conversazione."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Competenze facoltative incluse in CodeBuddy, separate da quelle installate nella tua casella degli strumenti."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Precedente"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Successivo"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} di {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Configurazione agente"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Modalità di lavoro"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Modalità di lavoro di {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Collaborazione di squadra"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Delega del responsabile"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Attività condivise, comunicazione tra membri e revisione dei risultati con avanzamento della squadra. Può richiedere più token e tempo di coordinamento."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Il responsabile chiama i membri secondo necessità, senza attività condivise o avanzamento della squadra. Le chiamate ai membri possono comunque comportare costi."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "In attesa"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Attiva la collaborazione di squadra"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Disattivato (delega del responsabile)"
   }
 }

@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Планирование"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Посмотреть обновление"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Автоматическая проверка отключена. Вы по-прежнему можете проверить вручную."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Закрыть уведомление об обновлении"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Последняя проверка: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Доступ к сети не разрешён. Используйте «Проверить обновления», чтобы разрешить доступ."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Следующая автоматическая проверка: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Что нового"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Вы можете закрыть эту панель и продолжить работу, пока загружается обновление."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Обновление CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Настройки обновлений и диагностика"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Ожидание автоматической проверки обновлений."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Не удалось восстановить черновик. Повторите попытку перед редактированием, чтобы сохранить записанное содержимое."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Восстановление черновика…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Остановить"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Набор инструментов"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Встроено в CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Навык роли из комплекта"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Включено"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Отключено в наборе инструментов"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Настроено · подключение не проверено"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Доступные в беседе навыки наследуются при использовании. Выберите отдельную область, чтобы указать навыки из своего набора инструментов."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Настройки сервисов берутся из набора инструментов. Включённый сервис не обязательно подключён; проверьте подключение в наборе инструментов беседы."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Дополнительные навыки из комплекта CodeBuddy, отдельные от навыков, установленных в вашем наборе инструментов."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Назад"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Далее"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} из {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Настройка агента"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Способ работы"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Режим работы для {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Командная работа"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Делегирование руководителем"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Общие задачи, общение участников и проверка результатов с отображением прогресса команды. Может потребовать больше токенов и времени на координацию."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Руководитель вызывает участников по мере необходимости, без общих задач и прогресса команды. Вызовы участников также могут оплачиваться."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Ожидание"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Включить командную работу"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Выключено (делегирование руководителем)"
   }
 }

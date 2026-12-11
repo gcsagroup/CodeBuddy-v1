@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "योजना"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "अपडेट देखें"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "स्वचालित जाँच बंद है। आप अब भी मैन्युअल जाँच कर सकते हैं।"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "अपडेट सूचना बंद करें"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "अंतिम जाँच: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "नेटवर्क एक्सेस की अनुमति नहीं है। अनुमति देने के लिए अपडेट की जाँच करें का उपयोग करें।"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "अगली स्वचालित जाँच: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "नया क्या है"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "अपडेट डाउनलोड होते समय आप यह पैनल बंद करके काम जारी रख सकते हैं।"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy अपडेट"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "अपडेट प्राथमिकताएँ और निदान"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "स्वचालित अपडेट जाँच की प्रतीक्षा है।"
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "ड्राफ़्ट बहाल नहीं हो सका। सहेजी गई सामग्री की सुरक्षा के लिए संपादन से पहले फिर कोशिश करें।"
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "ड्राफ़्ट बहाल किया जा रहा है…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "फिर कोशिश करें"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "रोकें"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "टूलबॉक्स"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy में अंतर्निहित"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "साथ दिया गया भूमिका कौशल"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "सक्षम"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "टूलबॉक्स में अक्षम"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "कॉन्फ़िगर किया गया · कनेक्शन जाँचा नहीं गया"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "उपयोग के समय बातचीत में उपलब्ध कौशल अपनाए जाते हैं। अपने टूलबॉक्स से कौशल चुनने के लिए अलग दायरा चुनें।"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "सेवा कॉन्फ़िगरेशन टूलबॉक्स से आते हैं। सक्षम होने का मतलब कनेक्ट होना नहीं है; बातचीत के टूलबॉक्स में कनेक्शन की स्थिति जाँचें।"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy के साथ दिए गए वैकल्पिक कौशल, जो आपके टूलबॉक्स में स्थापित कौशल से अलग हैं।"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "पिछला"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "अगला"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{count} में से {start}–{end}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "एजेंट कॉन्फ़िगरेशन"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "काम करने का तरीका"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} के लिए कार्य मोड"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "टीम सहयोग"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "प्रमुख द्वारा कार्य सौंपना"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "साझा कार्य, सदस्यों के बीच संवाद और टीम की प्रगति के साथ डिलीवरी समीक्षा। अधिक टोकन और समन्वय समय लग सकता है।"
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "प्रमुख आवश्यकता के अनुसार सदस्यों को बुलाता है; साझा कार्य या टीम प्रगति नहीं होती। सदस्य कॉल पर फिर भी लागत लग सकती है।"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "लंबित"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "टीम सहयोग सक्षम करें"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "बंद (प्रमुख द्वारा कार्य सौंपना)"
   }
 }

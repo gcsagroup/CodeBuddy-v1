@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, copyFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve, relative, isAbsolute, sep } from 'node:path';
+import { basename, join, resolve, relative, isAbsolute, sep } from 'node:path';
 import { createHarnessDriver } from '../harness/index.mjs';
 import { windowsProcessCleanup } from '../harness/windows-process-cleanup.mjs';
 
@@ -55,12 +55,23 @@ test('workspace PowerShell cleanup rejects an external process and permits its o
 test('full-access cleanup preflights mixed batches, aliases, taskkill and self before stopping owned children', {
   skip: process.platform !== 'win32', timeout: 30000,
 }, async t => {
-  const sentinel=spawn(process.execPath,['-e','console.log("READY");setInterval(()=>{},1000)'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+  // Name-based cleanup must target only this fixture, never every Node process
+  // on the user's desktop (some may exit or be inaccessible during preflight).
+  const root=await mkdtemp(join(tmpdir(),'codebuddy-cleanup-name-'));
+  const fixtureNode=join(root,basename(root)+'.exe');
+  await copyFile(process.execPath,fixtureNode);
+  const sentinel=spawn(fixtureNode,['-e','console.log("READY");setInterval(()=>{},1000)'],{windowsHide:true,stdio:['ignore','pipe','pipe']});
   const closed=once(sentinel,'close');
-  t.after(async()=>{if(sentinel.exitCode===null&&sentinel.signalCode===null)sentinel.kill();await closed;});
+  t.after(async()=>{
+    if(sentinel.exitCode===null&&sentinel.signalCode===null)sentinel.kill();
+    await closed;
+    const local=relative(tmpdir(),resolve(root));
+    assert.ok(local.startsWith('codebuddy-cleanup-name-')&&!isAbsolute(local)&&!local.includes(sep));
+    await rm(root,{recursive:true,force:true});
+  });
   await once(sentinel.stdout,'data');
   const script="$ErrorActionPreference='Stop';\n"+windowsProcessCleanup+`
-$ownedChild=Start-Process -FilePath '${process.execPath.replaceAll("'","''")}' -ArgumentList '-e','setInterval(()=>{},1000)' -PassThru -WindowStyle Hidden
+$ownedChild=Start-Process -FilePath '${fixtureNode.replaceAll("'","''")}' -ArgumentList '-e','setInterval(()=>{},1000)' -PassThru -WindowStyle Hidden
 try {
   $cases=@(
     { Stop-Process -Id @($ownedChild.Id,${sentinel.pid}) -Force },
@@ -70,7 +81,7 @@ try {
     { taskkill /PID ${sentinel.pid} /F },
     { taskkill.exe /PID ${sentinel.pid} /F },
     { Stop-Process -Id $PID -Force },
-    { Stop-Process -Name node -Force }
+    { Stop-Process -Name '${basename(fixtureNode,'.exe')}' -Force }
   )
   foreach($case in $cases) {
     $rejected=$false

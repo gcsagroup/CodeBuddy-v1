@@ -1,4 +1,4 @@
-/* global FrameRequestCallback, CanvasRenderingContext2D */
+/* global CanvasRenderingContext2D */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createPandaRig } from './pandaRig';
 

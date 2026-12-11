@@ -1,4 +1,4 @@
-/* global Image, CanvasRenderingContext2D, performance */
+/* global Image, CanvasRenderingContext2D */
 import {
   actionDuration,
   blendPandaPose,

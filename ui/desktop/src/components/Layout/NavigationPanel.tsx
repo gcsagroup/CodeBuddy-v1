@@ -37,6 +37,8 @@ import {
 import { defineMessages, useIntl } from '../../i18n';
 import type { WorkspaceMode } from '../../utils/navigationUtils';
 import { withWorkspaceMode } from '../../utils/navigationUtils';
+import { SidebarUpdateAction } from './SidebarUpdateAction';
+import { UpdatePanel } from '../settings/app/UpdatePanel';
 import { setSessionPinned, useSessionPins } from '../../utils/sessionPins';
 import { setProjectPinned, useProjectPins } from '../../utils/projectPins';
 import { getProjectLabel, projectPathIdentity } from '../../utils/projectSessions';
@@ -586,6 +588,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
+  const [updateOpen, setUpdateOpen] = useState(false);
   const scheduledSessions = useMemo(
     () => new Set<string>(nativeTasks.records.map((task) => task.sessionId)),
     [nativeTasks.records]
@@ -636,13 +639,17 @@ export const Navigation: React.FC<NavigationProps> = ({
       waitingForInitial = false;
       setPetTasks((value as PetSnapshot).tasks ?? []);
     };
-    window.electron.on('pet-changed', receive);
+    const unsubscribePet = window.electron.on('pet-changed', receive);
     void window.electron.desktopPet({ action: 'get' }).then(value => {
       if (waitingForInitial) receive(null, value);
+    }).catch(error => {
+      // The packaged window can open before the optional pet registry. Keep
+      // local session status until its existing pet-changed event arrives.
+      console.warn('Initial pet task snapshot unavailable', error);
     });
     return () => {
       waitingForInitial = false;
-      window.electron.off('pet-changed', receive);
+      unsubscribePet?.();
     };
   }, []);
 
@@ -816,12 +823,13 @@ export const Navigation: React.FC<NavigationProps> = ({
 
       </div>
 
-      <div className="px-2 py-2">
-        <NavRow
-          item={SETTINGS_NAV_ITEM}
+      <div className="flex items-center gap-1 px-2 py-2">
+        <NavRow item={SETTINGS_NAV_ITEM}
           active={isActive(SETTINGS_NAV_ITEM.path)}
           onClick={() => handleNavClick(SETTINGS_NAV_ITEM.path)}
         />
+        <SidebarUpdateAction openUpdate={() => setUpdateOpen(true)} />
+        <UpdatePanel open={updateOpen} onOpenChange={setUpdateOpen} />
       </div>
     </motion.div>
   );

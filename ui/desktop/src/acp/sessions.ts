@@ -309,14 +309,19 @@ async function loadAcpSession(
   options: AcpLoadSessionOptions
 ): Promise<AcpLoadSessionResult> {
   const client = await getAcpClient();
-  const initialSessionInfoResponse = await client.goose.sessionInfo_unstable({ sessionId });
-  traceSessionLoad(sessionId, 'initial_metadata');
-  const initialSessionInfo = initialSessionInfoResponse.session;
+  const readSessionInfo = async () => (await client.goose.sessionInfo_unstable({ sessionId })).session;
+  let cwd = options.cwd;
+  let initialSessionInfo: SessionInfo | undefined;
+  if (cwd === undefined || !options.workspaceLeaseId) {
+    initialSessionInfo = await readSessionInfo();
+    traceSessionLoad(sessionId, 'initial_metadata');
+    cwd ??= initialSessionInfo.cwd;
+  }
   let response: LoadSessionResponse;
   try {
     response = await client.loadSession({
       sessionId,
-      cwd: options.cwd ?? initialSessionInfo.cwd,
+      cwd,
       mcpServers: [],
       ...(options.workspaceLeaseId
         ? { _meta: { workspaceLeaseId: options.workspaceLeaseId } }
@@ -324,18 +329,20 @@ async function loadAcpSession(
     });
     traceSessionLoad(sessionId, 'replay_response');
   } catch (error) {
+    const reason = errorMessage(error);
     if (
-      (sessionInfoMeta(initialSessionInfo).sessionType === 'code_pro' ||
-        sessionInfoMeta(initialSessionInfo).sessionType === 'scheduled') &&
-      (errorMessage(error).includes(
+      reason.includes(
         'CodePro workspace must be re-confirmed before this session can be resumed'
-      ) ||
-        errorMessage(error).includes('invalid directory path'))
+      ) || reason.includes('invalid directory path')
     ) {
-      throw new CodeProWorkspaceReconfirmationRequiredError({
-        sessionId,
-        workingDir: initialSessionInfo.cwd,
-      });
+      // Recovery needs the saved directory, which can differ from the confirmed one.
+      const saved = initialSessionInfo ?? await readSessionInfo().catch(() => undefined);
+      if (saved) {
+        const { sessionType } = sessionInfoMeta(saved);
+        if (sessionType === 'code_pro' || sessionType === 'scheduled') {
+          throw new CodeProWorkspaceReconfirmationRequiredError({ sessionId, workingDir: saved.cwd });
+        }
+      }
     }
     throw error;
   }
@@ -345,7 +352,7 @@ async function loadAcpSession(
     !Array.isArray(loadedInfo) && 'sessionId' in loadedInfo && loadedInfo.sessionId === sessionId &&
     'cwd' in loadedInfo && typeof loadedInfo.cwd === 'string'
     ? loadedInfo as unknown as SessionInfo
-    : (await client.goose.sessionInfo_unstable({ sessionId })).session;
+    : await readSessionInfo();
 
   traceSessionLoad(sessionId, 'final_metadata');
 

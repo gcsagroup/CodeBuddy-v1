@@ -5,6 +5,18 @@ const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 const { dependencyClosure, commonJsImports, profilePackageNames } = require('./harness-dependencies.cjs');
 const { validateTypeScriptPayload } = require('./prepare-typescript-runtime.cjs');
+// Runtime adapters explicitly resolve these packages through the UI manifests.
+const uiRuntimeDependencies = [['yaml', 'ui/desktop'], ['smol-toml', 'ui/desktop'], ['zod', 'ui/sdk']];
+
+async function copyUiRuntimeDependencies(repoRoot, destination) {
+  for (const [name, base] of uiRuntimeDependencies) {
+    for (const directory of dependencyClosure([name], path.join(repoRoot, base))) {
+      const relative = path.relative(repoRoot, directory);
+      if (!relative.startsWith('ui' + path.sep)) throw new Error(`UI runtime dependency is outside ui: ${directory}`);
+      await fs.cp(directory, path.join(destination, relative), { recursive: true, dereference: true });
+    }
+  }
+}
 
 function distributionTarget(platform = process.platform, arch = process.arch) {
   if (platform === 'win32' && arch === 'x64') return { node: 'node.exe', office: 'win-x64' };
@@ -92,6 +104,23 @@ async function stageWindowsToolRuntime(runtime, destination) {
   await fs.copyFile(path.join(python, 'LICENSE.txt'), path.join(tools, 'licenses/python-windows-LICENSE.txt'));
 }
 
+async function copyRuntimeDependency(runtime, directory, destination) {
+  const relative = path.relative(runtime, directory);
+  if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
+  const target = path.join(destination, 'runtime', relative);
+  let upstreamTests;
+  if (process.platform === 'win32' && relative === path.join('harness/node_modules/@mixmark-io/domino')) {
+    const pkg = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
+    // Turndown uses this version's lib/ parser; test/ is its upstream Mocha corpus.
+    if (pkg.name === '@mixmark-io/domino' && pkg.version === '2.2.0') upstreamTests = path.join(directory, 'test');
+  }
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
+    file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
+    file !== upstreamTests && !file.endsWith('.map') && !file.endsWith('.d.ts') });
+  return target;
+}
+
 async function stageHarness(repoRoot, destination, options = {}) {
   const target = distributionTarget();
   if (Number(process.versions.node.split('.')[0]) < 24)
@@ -150,7 +179,9 @@ async function stageHarness(repoRoot, destination, options = {}) {
   // validation, for example). These are part of the shipped runtime too.
   for (const entry of (await fs.readdir(runtime, { withFileTypes: true })).filter(entry => entry.isFile() && entry.name.endsWith('.mjs'))) {
     const source = await fs.readFile(path.join(runtime, entry.name), 'utf8');
-    for (const name of commonJsImports(source, typescript)) roots.add(name);
+    for (const name of commonJsImports(source, typescript)) {
+      if (!uiRuntimeDependencies.some(([dependency]) => dependency === name)) roots.add(name);
+    }
     const [imports] = parse(source);
     for (const specifier of imports.map(item => item.n).filter(name => name?.startsWith('.'))) {
       const resolved = path.resolve(runtime, specifier);
@@ -164,13 +195,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   for (const name of profilePackageNames(profileEntries(destination, destination, destination), path.join(harness, 'node_modules'))) roots.add(name);
   const adapterDependencies = Object.keys(JSON.parse(await fs.readFile(path.join(runtime, 'package.json'), 'utf8')).dependencies ?? {});
   for (const directory of new Set([...dependencyClosure(roots, harness), ...dependencyClosure(adapterDependencies, runtime)])) {
-    const relative = path.relative(runtime, directory);
-    if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
-    const target = path.join(destination, 'runtime', relative);
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
-      file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
-      !file.endsWith('.map') && !file.endsWith('.d.ts') });
+    const target = await copyRuntimeDependency(runtime, directory, destination);
     if (process.platform === 'darwin' && JSON.parse(await fs.readFile(path.join(target, 'package.json'), 'utf8')).name === 'node-pty') {
       // Harness runs under standalone Node, separately from Electron's PTY.
       // Repair only the staged helper's execute bit before hashing/signing.
@@ -194,10 +219,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   }
   await copy(path.join(repoRoot, 'ui/sdk/dist/generated/zod.gen.js'), path.join(destination, 'ui/sdk/dist/generated/zod.gen.js'));
   await fs.writeFile(path.join(destination, 'ui/sdk/package.json'), '{"type":"module"}\n');
-  for (const [name, base] of [['yaml', 'ui/desktop'], ['zod', 'ui/sdk']]) {
-    const require = createRequire(path.join(repoRoot, base, 'package.json'));
-    await copy(path.dirname(require.resolve(`${name}/package.json`)), path.join(destination, 'ui/node_modules', name));
-  }
+  await copyUiRuntimeDependencies(repoRoot, destination);
   await copy(path.join(repoRoot, 'ui/desktop/package.json'), path.join(destination, 'ui/desktop/package.json'));
   const files = [];
   async function record(dir) {
@@ -212,7 +234,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await fs.writeFile(path.join(destination, 'manifest.json'), JSON.stringify({ schemaVersion: 1, engine: 'deepseek-harness', nodeVersion: process.versions.node, createdAt: new Date().toISOString(), sourceDigest, runtimeDependencies: [...roots].sort(), adapterDependencies, files }, null, 2));
   return { destination, sourceDigest, files: files.length };
 }
-module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, stageWindowsToolRuntime };
+module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, copyRuntimeDependency, stageWindowsToolRuntime, copyUiRuntimeDependencies };
 if (require.main === module) {
   stageHarness(path.resolve(__dirname, '..'), path.resolve(process.argv[2])).then(result => console.log(JSON.stringify(result))).catch(error => { console.error(error); process.exitCode = 1; });
 }

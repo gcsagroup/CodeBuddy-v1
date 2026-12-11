@@ -1,4 +1,5 @@
 export type SettingsPageId =
+  | 'imports'
   | 'app'
   | 'models'
   | 'chat'
@@ -20,6 +21,27 @@ export interface SettingsNavigationItem {
 
 export const settingsNavigationItems: SettingsNavigationItem[] = [
   {
+    id: 'imports',
+    group: 'connections',
+    label: 'Import and export',
+    description: 'Codex and Claude Code skills and MCP import',
+    keywords: [
+      'import',
+      'export',
+      '导出',
+      '匯出',
+      'skills',
+      'MCP',
+      'Codex',
+      'Claude',
+      '导入',
+      '匯入',
+      '技能',
+      '工具',
+      '共享',
+    ],
+  },
+  {
     id: 'app',
     group: 'common',
     label: 'General',
@@ -31,7 +53,15 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       'notification',
       'update',
       'theme',
-      'zoom', 'font', 'typography', '字号', '字號', '字体', '字體', '缩放', '縮放',
+      'zoom',
+      'font',
+      'typography',
+      '字号',
+      '字號',
+      '字体',
+      '字體',
+      '缩放',
+      '縮放',
       '应用',
       '外观',
       '语言',
@@ -118,7 +148,18 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
     group: 'ai',
     label: 'Memory',
     description: 'Project memory and automatic personalization',
-    keywords: ['memory', 'project', 'recall', 'personalization', '记忆', '記憶', '项目', '專案', '习惯', '習慣'],
+    keywords: [
+      'memory',
+      'project',
+      'recall',
+      'personalization',
+      '记忆',
+      '記憶',
+      '项目',
+      '專案',
+      '习惯',
+      '習慣',
+    ],
   },
   {
     id: 'auth',
@@ -143,6 +184,7 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
 ];
 
 const legacySectionToPage: Record<string, SettingsPageId> = {
+  imports: 'imports',
   pets: 'pets',
   update: 'app',
   app: 'app',

@@ -142,7 +142,10 @@ export async function openTranscriptJournal(store) {
           await settle(previous.file, previous.records);
           unsettled.delete(sessionId);
         }
-        const session = store.readSession ? store.readSession(sessionId) : store.read(['sessions']).sessions.find((item) => item.id === sessionId);
+        // Admission checks the journal watermark, not the old message bodies.
+        const session = store.readSession
+          ? store.readSession(sessionId, { fields: ['transcriptTurns'] })
+          : store.read(['sessions'], { sessionFields: ['id', 'transcriptTurns'] }).sessions.find((item) => item.id === sessionId);
         if (!session) throw new Error(`Transcript session is missing: ${sessionId}`);
         if (session.transcriptTurns?.[key]) throw new Error(`Transcript turn was already finalized: ${turnId}`);
         handle = await open(file, 'wx', 0o600);

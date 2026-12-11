@@ -350,10 +350,10 @@ export function ExtensionInstallModal({ addExtension, setView }: ExtensionInstal
       await handleExtensionRequest(link);
     };
 
-    window.electron.on('add-extension', handleAddExtension);
+    const unsubscribeExtension = window.electron.on('add-extension', handleAddExtension);
 
     return () => {
-      window.electron.off('add-extension', handleAddExtension);
+      unsubscribeExtension?.();
     };
   }, [handleExtensionRequest]);
 

@@ -1,5 +1,6 @@
 import type { IpcMainInvokeEvent } from 'electron';
-import { app, autoUpdater, BrowserWindow, dialog, ipcMain } from 'electron';
+import { app, autoUpdater, BrowserWindow, dialog, ipcMain, powerMonitor } from 'electron';
+import { scheduleUpdateChecks } from './schedule';
 import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { githubUpdateCredential } from '../github/githubCliAuth';
@@ -9,9 +10,15 @@ import { MacUpdateInstaller, prepareWindowsInstall, previousInstallError } from 
 import { selectNativeText } from '../utils/nativeLocalization';
 import type { UpdateChannel } from './types';
 import log from '../utils/logger';
+import { checkInstallEnvironment } from './preflight';
 
 export function registerProductUpdates(options: {
   requestNetworkAccess: (event: IpcMainInvokeEvent) => Promise<boolean>;
+  backgroundChecksAllowed: () => boolean;
+  backgroundCheckBlock?: () => 'disabled' | 'network-blocked' | undefined;
+  preferredChannel: () => UpdateChannel;
+  rememberChannel: (channel: UpdateChannel) => void;
+  taskActivity: () => Promise<'idle' | 'busy' | 'unknown'>;
   closeForUpdate: () => Promise<void>;
   hasTerminals: () => boolean;
   reserveTerminals: () => () => void;
@@ -38,6 +45,7 @@ export function registerProductUpdates(options: {
       .catch(() => undefined);
   const controller = new UpdateController({
     version: app.getVersion(),
+    channel: options.preferredChannel(),
     platform: process.platform,
     arch: process.arch,
     directory,
@@ -48,15 +56,19 @@ export function registerProductUpdates(options: {
         win.webContents.send('updater-event', { event: 'state', data: state });
     },
     install: async (candidate, file) => {
+      await checkInstallEnvironment({ packaged: app.isPackaged, platform: process.platform, arch: process.arch,
+        executable: app.getPath('exe') }, candidate.artifact);
       if (!app.isPackaged) throw new Error('源码预览仅支持检查更新，请在安装版中执行升级。');
       if (!['win32', 'darwin'].includes(process.platform))
         throw new Error('当前平台尚未支持自动更新。');
       const t = (en: string, cn: string, tw: string) =>
         selectNativeText(app.getLocale(), en, cn, tw);
+      const activity = await options.taskActivity();
       const answer = await dialog.showMessageBox({
         type: 'warning',
         title: 'CodeBuddy',
-        message: t(
+        message: activity === 'busy' ? t('A task is running. Stop it and update?', '有任务正在运行，要停止任务并更新吗？', '有工作正在執行，要停止工作並更新嗎？') :
+          activity === 'unknown' ? t('Task status is unavailable. Restart and update?', '无法确认任务状态，仍要重启并更新吗？', '無法確認工作狀態，仍要重新啟動並更新嗎？') : t(
           'Restart and update CodeBuddy?',
           '重启并更新 CodeBuddy？',
           '重新啟動並更新 CodeBuddy？'
@@ -118,26 +130,42 @@ export function registerProductUpdates(options: {
       return undefined;
     },
   });
+  const recovery = app.isPackaged ? controller.restore() : Promise.resolve();
+  const scheduler = app.isPackaged && ['win32', 'darwin'].includes(process.platform)
+    ? scheduleUpdateChecks(controller, () => options.backgroundCheckBlock?.() ??
+      (options.backgroundChecksAllowed() ? undefined : 'disabled')) : undefined;
+  const recover = () => scheduler?.recover();
+  app.on('browser-window-focus', recover);
+  powerMonitor.on('resume', recover);
+  ipcMain.handle('recover-update-check', recover);
   ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = 'preview') => {
+    await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.check(channel);
+    if (channel === controller.state.channel) options.rememberChannel(channel);
     return controller.state;
   });
   ipcMain.handle('download-update', async event => {
+    await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.download();
     return controller.state;
   });
-  ipcMain.handle('install-update', async () => {
+  ipcMain.handle('install-update', async event => {
+    await recovery;
+    if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.install();
     return controller.state;
   });
   ipcMain.handle('cancel-update', () => controller.cancel());
-  ipcMain.handle('get-update-state', () => controller.state);
+  ipcMain.handle('get-update-state', async () => { await recovery; return controller.state; });
   ipcMain.handle('get-current-version', () => app.getVersion());
   ipcMain.handle('is-using-github-fallback', () => false);
   ipcMain.handle('get-auto-download-disabled', () => true);
   app.on('will-quit', () => {
+    scheduler?.stop();
+    app.removeListener('browser-window-focus', recover);
+    powerMonitor.removeListener('resume', recover);
     controller.cancel();
     mac.close();
   });

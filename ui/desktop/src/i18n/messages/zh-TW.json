@@ -5562,10 +5562,10 @@
     "defaultMessage": "管理本機、區域網路和自架服務的模型連線。"
   },
   "modelsAndRuntime.generation": {
-    "defaultMessage": "圖片與影片生成"
+    "defaultMessage": "圖片生成"
   },
   "modelsAndRuntime.generationDescription": {
-    "defaultMessage": "設定生成圖片和影片所用的服務。"
+    "defaultMessage": "設定用於生成圖片的服務。"
   },
   "modelsAndRuntime.inDevelopment": {
     "defaultMessage": "開發中"
@@ -11584,5 +11584,50 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "規劃"
+  },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "匯入與匯出"
+  },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "待下載"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "待重新啟動"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "自動檢查更新"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "查看更新"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "已關閉自動檢查，仍可手動檢查更新。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "關閉更新提醒"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "上次檢查：{time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "尚未允許連網，請點選「檢查更新」授權連網。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "下次自動檢查：{time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新內容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "下載期間可以關閉面板，繼續工作。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新偏好與診斷"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "等待自動檢查更新。"
   }
 }

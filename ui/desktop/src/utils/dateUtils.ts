@@ -21,54 +21,33 @@ export function groupSessionsByDate(
   const yesterday = new Date(today);
   yesterday.setDate(yesterday.getDate() - 1);
 
-  const groups: { [key: string]: DateGroup } = {};
+  const groups = new Map<number, DateGroup>();
+  let relative: Intl.RelativeTimeFormat | undefined;
+  let thisYear: Intl.DateTimeFormat | undefined;
+  let otherYears: Intl.DateTimeFormat | undefined;
 
-  sessions.forEach((session) => {
-    const sessionDate = new Date(sessionActivityAt(session));
-    const sessionDateStart = new Date(sessionDate);
-    sessionDateStart.setHours(0, 0, 0, 0);
+  for (const session of sessions) {
+    const date = new Date(sessionActivityAt(session));
+    const day = date.setHours(0, 0, 0, 0);
+    const existing = groups.get(day);
+    if (existing) {
+      existing.sessions.push(session);
+      continue;
+    }
 
     let label: string;
-    let groupKey: string;
-
-    if (sessionDateStart.getTime() === today.getTime()) {
-      label = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(0, 'day');
-      groupKey = 'today';
-    } else if (sessionDateStart.getTime() === yesterday.getTime()) {
-      label = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-1, 'day');
-      groupKey = 'yesterday';
+    if (day === today.getTime() || day === yesterday.getTime()) {
+      relative ??= new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+      label = relative.format(day === today.getTime() ? 0 : -1, 'day');
+    } else if (date.getFullYear() === today.getFullYear()) {
+      thisYear ??= new Intl.DateTimeFormat(locale, { weekday: 'long', month: 'long', day: 'numeric' });
+      label = thisYear.format(date);
     } else {
-      // Format as "Monday, January 1" or "January 1" if it's not this year
-      const currentYear = today.getFullYear();
-      const sessionYear = sessionDateStart.getFullYear();
-
-      if (sessionYear === currentYear) {
-        label = sessionDateStart.toLocaleDateString(locale, {
-          weekday: 'long',
-          month: 'long',
-          day: 'numeric',
-        });
-      } else {
-        label = sessionDateStart.toLocaleDateString(locale, {
-          month: 'long',
-          day: 'numeric',
-          year: 'numeric',
-        });
-      }
-      groupKey = sessionDateStart.toISOString().split('T')[0];
+      otherYears ??= new Intl.DateTimeFormat(locale, { month: 'long', day: 'numeric', year: 'numeric' });
+      label = otherYears.format(date);
     }
+    groups.set(day, { label, date, sessions: [session] });
+  }
 
-    if (!groups[groupKey]) {
-      groups[groupKey] = {
-        label,
-        sessions: [],
-        date: sessionDateStart,
-      };
-    }
-
-    groups[groupKey].sessions.push(session);
-  });
-
-  // Convert to array and sort by date (newest first)
-  return Object.values(groups).sort((a, b) => b.date.getTime() - a.date.getTime());
+  return [...groups.values()].sort((a, b) => b.date.getTime() - a.date.getTime());
 }

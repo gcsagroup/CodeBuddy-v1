@@ -23,6 +23,54 @@ import {
   subscribeToAcpChatSession,
 } from '../chatSessionStore';
 
+it('keeps an unread notification snapshot isolated from subsequent streaming and deletion', () => {
+  const id = 'deferred-snapshot-isolation';
+  const chunk = (text: string): SessionNotification => ({ sessionId: id, update: {
+    sessionUpdate: 'agent_message_chunk', messageId: 'reply', content: { type: 'text', text },
+  } });
+  try {
+    acpChatSessionActions.startSessionLoad(id);
+    const early = acpChatSessionActions.applyAcpSessionNotification(chunk('first'));
+    const later = acpChatSessionActions.applyAcpSessionNotification(chunk(' second'));
+    acpChatSessionActions.deleteSnapshot(id);
+    expect(early.messages[0].content).toEqual([{ type: 'text', text: 'first' }]);
+    expect(later.messages[0].content).toEqual([{ type: 'text', text: 'first second' }]);
+    const array = early.messages;
+    expect(early.messages).toBe(array);
+    array.splice(0);
+    expect(later.messages).toHaveLength(1);
+  } finally { acpChatSessionActions.deleteSnapshot(id); }
+});
+
+it('bounds inactive history while keeping observed, loading and executing sessions pinned', () => {
+  const ids = Array.from({ length: 30 }, (_, i) => `bounded-history-${i}`);
+  const observed = 'bounded-observed', loading = 'bounded-loading', active = 'bounded-active';
+  const unsubscribe = subscribeToAcpChatSession(observed, () => {});
+  try {
+    acpChatSessionActions.finishSessionLoad(observed, session(observed));
+    acpChatSessionActions.startSessionLoad(loading);
+    acpChatSessionActions.finishSessionLoad(active, session(active));
+    acpChatSessionActions.applyAcpSessionNotification(activeRunNotification(active, 'native-active'));
+    for (const id of ids) acpChatSessionActions.finishSessionLoad(id, session(id));
+    expect(ids.filter(id => acpChatSessionStore.getSnapshot(id))).toHaveLength(9);
+    expect(acpChatSessionStore.getSnapshot(ids[0])).toBeUndefined();
+    expect(acpChatSessionStore.getSnapshot(ids[ids.length - 1])).toBeDefined();
+    expect(acpChatSessionStore.getSnapshot(observed)?.session?.id).toBe(observed);
+    expect(acpChatSessionStore.getSnapshot(loading)?.chatState).toBe(ChatState.LoadingConversation);
+    expect(acpChatSessionStore.getSnapshot(active)?.activeRunId).toBe('native-active');
+    // An evicted chat can replay normally without deleting or truncating history.
+    acpChatSessionActions.startSessionLoad(ids[0]);
+    acpChatSessionActions.applyAcpSessionNotification({ sessionId: ids[0], update: {
+      sessionUpdate: 'user_message_chunk', content: { type: 'text', text: 'restored' },
+    } });
+    const restored = acpChatSessionActions.finishSessionLoad(ids[0], session(ids[0]));
+    expect(restored.messages[0].content).toEqual([{ type: 'text', text: 'restored' }]);
+  } finally {
+    unsubscribe();
+    for (const id of [...ids, observed, loading, active]) acpChatSessionActions.deleteSnapshot(id);
+  }
+});
+
 it.each(['complete', 'failed'] as const)('publishes intact replay at the %s boundary while permissions stay immediate', (outcome) => {
   const id = `replay-publication-${outcome}`;
   const listener = vi.fn();
@@ -59,6 +107,27 @@ it.each(['complete', 'failed'] as const)('publishes intact replay at the %s boun
     expect(listener).toHaveBeenCalledTimes(1);
   } finally {
     unsubscribe();
+    acpChatSessionActions.deleteSnapshot(id);
+  }
+});
+
+it('isolates published list edits and invalidates cached history after replacement and live updates', () => {
+  const id = 'published-list-isolation';
+  try {
+    const first = acpChatSessionActions.setMessages(id, [message('first', 'original')]);
+    first.messages.splice(0);
+    expect(acpChatSessionStore.getSnapshot(id)!.messages.map(m => m.id)).toEqual(['first']);
+    acpChatSessionActions.setMessages(id, [message('replacement', 'new history')]);
+    const replaced = acpChatSessionStore.getSnapshot(id)!;
+    expect(replaced.messages.map(m => m.id)).toEqual(['replacement']);
+    acpChatSessionActions.applyAcpSessionNotification({ sessionId: id, update: {
+      sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: 'live reply' },
+    } });
+    expect(replaced.messages).toHaveLength(1);
+    const live = acpChatSessionStore.getSnapshot(id)!;
+    expect(live.messages).toHaveLength(2);
+    expect(live.messages[1].content).toContainEqual({ type: 'text', text: 'live reply' });
+  } finally {
     acpChatSessionActions.deleteSnapshot(id);
   }
 });

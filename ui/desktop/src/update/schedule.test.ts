@@ -1,0 +1,67 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { UpdateController } from './controller';
+import { GitHubReleaseSource } from './githubRelease';
+import { scheduleUpdateChecks } from './schedule';
+
+afterEach(() => vi.useRealTimers());
+it('bounds repeated transient retries before returning to the periodic interval', async () => {
+  vi.useFakeTimers();
+  const source = new GitHubReleaseSource(async () => ({ login: 'test', token: 'fixture' }));
+  const check = vi.spyOn(source, 'check').mockRejectedValue(new TypeError('offline'));
+  const controller = new UpdateController({ version: '1.0.0', platform: 'win32', arch: 'x64', directory: 'unused', source, emit: vi.fn(), install: vi.fn() });
+  const schedule = scheduleUpdateChecks(controller, () => undefined);
+  await vi.advanceTimersByTimeAsync(15_000 + 60_000 + 5 * 60_000 + 15 * 60_000);
+  expect(check).toHaveBeenCalledTimes(4);
+  await vi.advanceTimersByTimeAsync(60 * 60_000);
+  expect(check).toHaveBeenCalledTimes(4);
+  expect(controller.state.checkStatus).toBe('failed');
+  schedule.stop();
+});
+it('recovers from offline startup, throttles recovery events, and cancels retries on shutdown', async () => {
+  vi.useFakeTimers();
+  const source = new GitHubReleaseSource(async () => ({ login: 'test', token: 'fixture' }));
+  const check = vi.spyOn(source, 'check').mockRejectedValueOnce(new TypeError('offline')).mockResolvedValue(undefined);
+  const controller = new UpdateController({ version: '1.0.0', platform: 'win32', arch: 'x64', directory: 'unused', source, emit: vi.fn(), install: vi.fn() });
+  const schedule = scheduleUpdateChecks(controller, () => undefined);
+  await vi.advanceTimersByTimeAsync(15_000);
+  expect(controller.state).toMatchObject({ checkStatus: 'failed', checkRetryable: true });
+  schedule.recover(); schedule.recover();
+  expect(check).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(check).toHaveBeenCalledTimes(2);
+  expect(controller.state).toMatchObject({ checkStatus: 'success', checkError: undefined });
+  schedule.stop();
+  await vi.advanceTimersByTimeAsync(7 * 3600_000);
+  expect(check).toHaveBeenCalledTimes(2);
+});
+it('explains denied access without requests and resumes after permission is available', async () => {
+  vi.useFakeTimers();
+  const source = new GitHubReleaseSource(async () => ({ login: 'test', token: 'fixture' }));
+  const check = vi.spyOn(source, 'check').mockResolvedValue(undefined);
+  const controller = new UpdateController({ version: '1.0.0', platform: 'win32', arch: 'x64', directory: 'unused', source, emit: vi.fn(), install: vi.fn() });
+  let blocked = true;
+  const schedule = scheduleUpdateChecks(controller, () => blocked ? 'network-blocked' : undefined);
+  await vi.advanceTimersByTimeAsync(75_000);
+  expect(check).not.toHaveBeenCalled();
+  expect(controller.state.checkStatus).toBe('network-blocked');
+  blocked = false;
+  schedule.recover();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(check).toHaveBeenCalledOnce();
+  schedule.stop();
+});
+it('does not repeatedly retry account failures and never checks through an active download', async () => {
+  vi.useFakeTimers();
+  const source = new GitHubReleaseSource(async () => ({ login: 'test', token: 'fixture' }));
+  const check = vi.spyOn(source, 'check').mockRejectedValue(new Error('Connect GitHub first'));
+  const controller = new UpdateController({ version: '1.0.0', platform: 'win32', arch: 'x64', directory: 'unused', source, emit: vi.fn(), install: vi.fn() });
+  const schedule = scheduleUpdateChecks(controller, () => undefined);
+  await vi.advanceTimersByTimeAsync(15_000 + 20 * 60_000);
+  expect(check).toHaveBeenCalledOnce();
+  controller.state = { ...controller.state, phase: 'downloading' };
+  schedule.recover();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(check).toHaveBeenCalledOnce();
+  expect(controller.state.phase).toBe('downloading');
+  schedule.stop();
+});

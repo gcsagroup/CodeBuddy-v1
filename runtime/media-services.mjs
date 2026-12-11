@@ -8,7 +8,6 @@ import {
   comfyuiUrl,
   DEFAULT_COMFYUI_URL,
 } from "./comfyui-tool.mjs";
-import { comfyuiVideoTool } from "./comfyui-video-tool.mjs";
 
 const model = (id, label, ...modes) => ({ id, label, modes });
 export const mediaCatalog = {
@@ -24,8 +23,6 @@ export const mediaCatalog = {
         "text_to_image",
         "image_to_image",
       ),
-      model("wan2.6-i2v", "通义万相 2.6 · 图生视频", "image_to_video"),
-      model("wan2.6-t2v", "通义万相 2.6 · 文生视频", "text_to_video"),
     ],
   },
   ark: {
@@ -37,28 +34,11 @@ export const mediaCatalog = {
         "text_to_image",
         "image_to_image",
       ),
-      model(
-        "doubao-seedance-2-0-260128",
-        "豆包 Seedance 2.0",
-        "text_to_video",
-        "image_to_video",
-      ),
     ],
   },
   fal: {
     urls: ["https://queue.fal.run"],
-    models: [
-      model(
-        "fal-ai/wan/v2.2-a14b/image-to-video",
-        "Wan 2.2 · 图生视频",
-        "image_to_video",
-      ),
-      model(
-        "fal-ai/wan/v2.2-a14b/text-to-video",
-        "Wan 2.2 · 文生视频",
-        "text_to_video",
-      ),
-    ],
+    models: [],
   },
   openai: { urls: ["https://api.openai.com/v1"], models: [] },
   comfy: {
@@ -70,24 +50,12 @@ export const mediaCatalog = {
         "text_to_image",
         "image_to_image",
       ),
-      model(
-        "auto-video",
-        "自动选择视频工作流",
-        "text_to_video",
-        "image_to_video",
-        "reference_to_video",
-      ),
     ],
   },
 };
+// Video settings remain in storage for rollback; only image capabilities are exposed.
 const kindOf = (m) => (m.modes[0].endsWith("_image") ? "image" : "video");
-const modes = [
-  "text_to_image",
-  "image_to_image",
-  "text_to_video",
-  "image_to_video",
-  "reference_to_video",
-];
+const modes = ["text_to_image", "image_to_image"];
 const roots = ["mediaServices", "preferences"];
 function registry(state) {
   if (state.mediaServices) return state.mediaServices;
@@ -103,21 +71,22 @@ function registry(state) {
     services: [service],
     defaults: {
       image: { service: "legacy", model: "auto-image" },
-      video: { service: "legacy", model: "auto-video" },
+      video: null,
     },
   };
 }
 const publicState = (r) => ({
   revision: r.revision,
-  services: r.services.map(({ secret, ...s }) => ({ ...s, hasKey: !!secret })),
-  defaults: r.defaults,
+  services: r.services.map(({ secret, ...s }) => ({ ...s, models: s.models.filter(m => m.modes.every(mode => mode.endsWith('_image'))), hasKey: !!secret })),
+  defaults: { image: r.defaults.image, video: null },
   catalog: mediaCatalog,
 });
 export function mediaOptions(store, kind, choice) {
+  if (kind !== 'image') throw Error('Video generation has been removed');
   const r = registry(store.read(roots)),
     selected = choice ?? r.defaults[kind];
   const s = r.services.find((s) => s.id === selected?.service),
-    m = s?.models.find((m) => m.id === selected.model);
+    m = s?.models.find((m) => m.id === selected.model && m.modes.every(mode => mode.endsWith("_image")));
   const authorize = async (route) => {
     if (!route) return "";
     const current = registry(store.read(roots)).services.find(
@@ -169,7 +138,7 @@ export async function inspectMediaWorkflows(store, p) {
   });
   return {
     models: catalog.workflows
-      .filter((w) => w.dependencies_available)
+      .filter((w) => w.dependencies_available && w.mode.endsWith("_image"))
       .map((w) => model(w.id, w.label, w.mode)),
     blockers: catalog.blockers.length,
   };
@@ -180,11 +149,12 @@ export async function refreshMediaModels(store, p, fetchImpl = fetch) {
   const old = registry(store.read(roots)).services.find(s =>
     s.id === p.id && s.type === p.type && s.url === p.url);
   const key = p.apiKey?.trim() || await revealSecret(old?.secret);
-  return fetchOfficialModels({ type: p.type, url: p.url, workspaceId: p.workspaceId, key }, fetchImpl);
+  const result = await fetchOfficialModels({ type: p.type, url: p.url, workspaceId: p.workspaceId, key }, fetchImpl);
+  return { ...result, models: result.models.filter(m => m.modes.every(mode => mode.endsWith("_image"))) };
 }
 export async function testMediaService(store, op, p) {
   if (
-    !["image", "video"].includes(p.kind) ||
+    p.kind !== "image" ||
     typeof p.jobId !== "string" ||
     !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(p.jobId)
   )
@@ -196,8 +166,7 @@ export async function testMediaService(store, op, p) {
     sessionId: "media-settings-tests",
     ...mediaOptions(store, p.kind, { service: p.service, model: p.model }),
   };
-  const tool =
-    p.kind === "video" ? comfyuiVideoTool(options) : comfyuiTool(options);
+  const tool = comfyuiTool(options);
   let input = { operation: "status", job_id: p.jobId };
   if (op === "test") {
     if (
@@ -246,6 +215,7 @@ function validateModels(type, list) {
   if (!Array.isArray(list) || !list.length || list.length > 200)
     throw Error("请选择可用模型");
   const models = list.map((m) => {
+    if (!Array.isArray(m?.modes) || !m.modes.length || m.modes.some(mode => !['text_to_image', 'image_to_image'].includes(mode))) throw Error('Video generation has been removed');
     const preset = mediaCatalog[type].models.find((x) => x.id === m?.id);
     if (preset) return preset;
     if (["ark", "bailian"].includes(type)) {
@@ -343,7 +313,7 @@ export async function mediaSettings(store, op, p = {}) {
       const m = r.services
         .find((s) => s.id === p.service)
         ?.models.find((m) => m.id === p.model);
-      if (!m || kindOf(m) !== p.kind) throw Error("所选模型不支持此媒体类型");
+      if (p.kind !== "image" || !m || kindOf(m) !== p.kind) throw Error("所选模型不支持此媒体类型");
       r.defaults[p.kind] = { service: p.service, model: m.id };
     } else throw Error("未知生成服务操作");
     for (const kind of ["image", "video"]) {

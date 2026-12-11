@@ -1,60 +1,97 @@
-# CodeBuddy
+<p align="center">
+  <img src="../../ui/desktop/src/images/icon-512.png" width="112" alt="CodeBuddy" />
+</p>
 
-[简体中文](../../README.md) · [繁體中文](GITHUB_OVERVIEW_ZH_TW.md) · English
+<h1 align="center">CodeBuddy</h1>
 
-CodeBuddy is a desktop AI assistant for project development, document processing, tools and verification. The agent runtime owns Agent execution, subagents, permissions and context compaction. Electron/TypeScript provides the desktop; Rust supplies independent MCP tools.
+<p align="center">
+  <strong>Let AI edit code, write docs, and run tests in your project folder.</strong><br />
+  A ready-to-use desktop AI teammate — runs locally, built for real projects, not just chat.
+</p>
 
-Updated **2026-11-23**. The latest published version is **1.43.20 preview**, with Windows x64 and macOS Apple Silicon installers. [Download](https://github.com/gcsagroup/CodeBuddy-v1/releases/tag/codebuddy-1.43.20-preview-20261122). Main also includes newer image-routing defaults; source updates do not imply rebuilt installers.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-1.43.23--preview-6C5CE7?style=for-the-badge" alt="version" />
+  <img src="https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
+  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Electron-TypeScript-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
+  <img src="https://img.shields.io/badge/MCP-Rust%20Tools-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="MCP" />
+</p>
 
-Recent changes cover long-chat performance, live export, MCP/skill refresh, new-chat drafts, grouped tools and browser interaction. The batch passed 689 relevant automated and browser/Electron cases; see [changes and validation limits](../../docs/updates-20261120.en.md). This does not establish acceptance of every workflow, platform or installer.
+<p align="center">
+  <a href="../../README.md">简体中文</a> · <a href="GITHUB_OVERVIEW_ZH_hant.md">繁體中文</a> · English
+</p>
 
-[Documentation](../../docs/README.en.md) · [Security](../../docs/security.en.md) · [Contributing](../../docs/contributing.en.md) · [Issues](https://github.com/erjinyi-bool/CodeBuddy-v1/issues)
+<p align="center">
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.23-preview-20261202/CodeBuddy-1.43.23-windows-x64.exe"><img src="../../docs/assets/readme/download-windows.svg" alt="Download Windows x64 · 1.43.23" /></a>
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.20-preview-20261122/CodeBuddy-1.43.20-macos-arm64.dmg"><img src="../../docs/assets/readme/download-macos.svg" alt="Download macOS Apple Silicon · 1.43.20" /></a>
+  <br />
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases">All releases →</a>
+</p>
 
-## Start from source
+<p align="center">
+  <img src="../../docs/assets/readme/agents.png" alt="The assistant picker with six roles, including developer, product manager, and data analyst" width="900" />
+</p>
 
-Prepare Git, Node.js 24.x, the pnpm version pinned in `ui/package.json`, and existing project dependencies. Building independent native tools also requires the Rust toolchain pinned in `rust-toolchain.toml`, Visual Studio C++ Build Tools, Windows SDK and LLVM/Clang.
+---
 
-From the repository root:
+## ✨ Why CodeBuddy
 
-```powershell
-.\start-preview.ps1
+| | Highlight | Details |
+|---|---|---|
+| 📂 | **Project-folder native** | Pick a folder and go. AI reads, edits, and verifies your real files. |
+| 🧑‍💼 | **Six specialist roles** | Developer, product manager, data analyst and more — each with its own focus. |
+| 🛠️ | **Rich toolbox** | MCP-based tool ecosystem with lightweight, extensible Rust tools. |
+| 🌐 | **Browser & computer control** | Operate web pages and desktop apps; hand repetitive work to AI. |
+| 🎯 | **Long-term goals** | Set goals for complex work and keep progress going across sessions. |
+| 🎨 | **Image & video generation** | Docs, prototypes, and assets in one place. |
+| 🐾 | **Desktop pets** | A little companion while you code. |
+| 🔒 | **Local-first, bring your own model** | Connect your own model in Settings; data stays on your machine. |
+
+## 🖼️ Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="../../docs/assets/readme/workspace.png"><img src="../../docs/assets/readme/workspace.png" alt="Task workspace" /></a><br />
+      <sub><b>Task workspace</b> · visible process, checkable results</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="../../docs/assets/readme/toolbox.png"><img src="../../docs/assets/readme/toolbox.png" alt="Toolbox" /></a><br />
+      <sub><b>Toolbox</b> · enable capabilities on demand</sub>
+    </td>
+  </tr>
+</table>
+
+## 🚀 Get started in 3 steps
+
+```text
+1. Install         →  Pick the Windows / macOS installer above
+2. Connect a model →  Configure it in Settings
+3. New task        →  Choose a project folder and start asking
 ```
 
-The launcher uses existing dependencies and starts the runtime and Electron. Preview and packaged data default to `~/.CodeBuddy`, with launch logs under `logs/preview` and default workspaces under `workspaces`. Configure your model in Settings. Existing projects keep their locations. See the [storage layout](../../docs/storage-layout.en.md) for overrides and migration.
+**Try your first task** — send this:
 
-## Windows package
+> How do I start this project? Find the command in the repository and show me the file it comes from.
 
-```powershell
-node scripts/build-harness-windows.cjs --installer=inno
-```
+## 🧱 Architecture
 
-The installer is `ui/desktop/out/make/inno.windows/x64/CodeBuddy-Setup.exe`. It uses existing Inno Setup 6.7+ and the Simplified Chinese translation; see the [build instructions](../../README.md). The Squirrel compatibility path remains available with `--installer=squirrel`. The default data directory is `~/.CodeBuddy`; older data directories are not imported or overwritten automatically.
+<p align="center"><a href="../../docs/assets/readme/architecture-en.svg"><img src="../../docs/assets/readme/architecture-en.svg" width="820" alt="The desktop exchanges ACP messages with the runtime. Harness calls the configured model and uses tools to edit project files, run commands, or call MCP services." /></a></p>
 
-The installer shows the current operation and component directly above its progress bar. Internal paths and file-level details remain in diagnostic logs; there is no expandable details panel. See the [installer UI guide](../../docs/windows-installer-ui.en.md).
+## 📚 Documentation
 
-Prepare `runtime/py` and `runtime/office` using the [Office builder](../../scripts/office-builder/README.md) before first packaging. Preparation downloads dependencies; ordinary packaging copies and verifies existing files. The package includes Node and the required runtime payload. Project-specific development toolchains remain project prerequisites.
+| I want to… | Go to |
+|---|---|
+| Learn how to use it | [Documentation](../../docs/README.en.md) |
+| Set up a dev environment | [Developer guide](../../docs/development.en.md) |
+| See what's new | [In-app updates](../../docs/updates.en.md) |
+| Report an issue | [Open an issue](https://github.com/gcsagroup/CodeBuddy-v1/issues) |
+| Contribute / security | [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) |
 
-Prepare independent MCP tools in `runtime/tools/bin` according to `runtime/tools/provenance.json`. The offline build command is:
+---
 
-```powershell
-cargo build --offline -p goose-mcp --features rustls-tls --bin codebuddy-tools --jobs 1
-```
-
-When replacing an artifact, update and verify its size and SHA256 in the provenance record and `runtime/builtin-artifacts.mjs`. Runtime dependencies are pinned in `runtime/harness/package-lock.json`.
-
-Windows staging copies release `vcruntime140.dll` and its upstream license from the prepared Python payload beside the native tools. Missing payload fails the build; nothing is downloaded or installed. Stage verification compares the DLL with its source so a developer machine's system runtime cannot hide a missing dependency.
-
-`node scripts/build-harness-windows.cjs <stage-directory> --make-only` resumes packaging only when the existing application and stage match the same source. Use `--finalize-only` when NuGet completed but Squirrel finalization stopped; archive identity is checked first. Source changes require a fresh build and stage.
-
-## Use and verification
-
-1. Configure the model endpoint, credentials and model in Settings.
-2. Open a task in the default workspace or select a project.
-3. Start with a read-only project analysis, then specify the intended changes and acceptance conditions.
-4. Check file differences, tool receipts and test exit codes. A model's completion message is not an independent acceptance result.
-
-Skills and external MCP services retain their own configuration and permissions. GitHub account authentication and GitHub MCP activation are separate. Never commit credentials or local chat data.
-
-From `ui/desktop`, run `corepack pnpm run typecheck`, `corepack pnpm run test:run` and `corepack pnpm run lint:check` for desktop checks. Runtime integration tests live under `runtime/tests` and `runtime/harness/test`.
-
-Windows checks do not establish macOS or long production-project acceptance. See [delivery and acceptance records](../../docs/reconstruction) for evidence and remaining work. Historical version names and results remain historical facts. Third-party licenses, copyrights and source records are retained, including `runtime/harness/PROVENANCE.json`.
+<p align="center">
+  If CodeBuddy helps you, please give us a ⭐ Star!<br />
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/issues">💬 Feedback</a> ·
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases">📦 Download</a>
+</p>

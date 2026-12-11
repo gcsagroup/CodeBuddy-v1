@@ -211,8 +211,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
     const handler = (_event: IpcRendererEvent, ...args: unknown[]) => {
       setIsFullScreen(Boolean(args[0]));
     };
-    window.electron.on('fullscreen-change', handler);
-    return () => window.electron.off('fullscreen-change', handler);
+    const unsubscribeFullscreen = window.electron.on('fullscreen-change', handler);
+    return () => unsubscribeFullscreen?.();
   }, [safeIsMacOS]);
 
   useEffect(() => {

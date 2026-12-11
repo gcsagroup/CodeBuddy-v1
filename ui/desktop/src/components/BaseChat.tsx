@@ -1,4 +1,3 @@
-import { Phone } from 'lucide-react';
 import { AppEvents } from '../constants/events';
 import { useWorkStatus } from './codepro/useWorkStatus';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -65,6 +64,7 @@ import './conversation-presentation.css';
 import { finishSessionLoadTiming, traceSessionLoad } from '../acp/sessionLoadTiming';
 
 const conversationColumn = 'mx-auto w-full max-w-[52rem]';
+const isUserMessage = (message: Message) => message.role === 'user';
 
 const i18n = defineMessages({
   mainConversationHeading: { id: 'baseChat.mainConversationHeading', defaultMessage: 'Hi, I’m CodeBuddy, your project assistant.' },
@@ -134,6 +134,7 @@ export default function BaseChat({
   isActiveSession,
 }: BaseChatProps) {
   const intl = useIntl();
+  const historyChat = useMemo(() => ({ sessionId }), [sessionId]);
   const location = useLocation();
   const navigate = useNavigate();
   const scrollRef = useRef<ScrollAreaHandle>(null);
@@ -222,6 +223,10 @@ export default function BaseChat({
     [messages, pendingElicitationRequests]
   );
   const presentedHistory = elicitationPresentation.history;
+  const appendHistoryMessage = useCallback(
+    (text: string) => handleSubmit({ msg: text, images: [] }),
+    [handleSubmit]
+  );
   const [workspaceReconfirmationPending, setWorkspaceReconfirmationPending] = useState(false);
   const [workspaceInspecting, setWorkspaceInspecting] = useState(true);
   const [workspaceReconfirmationError, setWorkspaceReconfirmationError] = useState<string | null>(
@@ -513,60 +518,57 @@ export default function BaseChat({
     setView('chat');
   };
 
-  const [readyHistorySessionId, setReadyHistorySessionId] = useState<string>();
-  const historyFrames = useRef<{ first?: number; second?: number }>({});
   const loadingHistory =
     chatState === ChatState.LoadingConversation ||
     (!!workspaceReconfirmation && (workspaceInspecting || workspaceReconfirmationPending));
   const hasHistory = messages.length > 0;
-
-  useLayoutEffect(() => {
-    if (!isActiveSession || loadingHistory) setReadyHistorySessionId(undefined);
-    else if (!hasHistory) setReadyHistorySessionId(sessionId);
-    return () => {
-      if (historyFrames.current.first !== undefined)
-        cancelAnimationFrame(historyFrames.current.first);
-      if (historyFrames.current.second !== undefined)
-        cancelAnimationFrame(historyFrames.current.second);
-      historyFrames.current = {};
-    };
-  }, [sessionId, isActiveSession, loadingHistory, hasHistory]);
+  // A callback from a previous activation must never reveal the current chat.
+  const historyCommit = useMemo(() => ({
+    sessionId,
+    active: isActiveSession && !loadingHistory,
+    rendered: false,
+    positionAtTail: undefined as (() => void) | undefined,
+  }), [sessionId, isActiveSession, loadingHistory]);
+  const [readyHistory, setReadyHistory] = useState<typeof historyCommit>();
+  const bindHistoryViewport = useCallback((handle: ScrollAreaHandle | null) => {
+    scrollRef.current = handle;
+    // On an error-view recovery the list commits before its ScrollArea handle
+    // is rebound, even if this activation's parent effect is already installed.
+    if (handle && historyCommit.rendered) historyCommit.positionAtTail?.();
+  }, [historyCommit]);
 
   const handleHistoryRendered = useCallback(
     (renderedSessionId: string) => {
-      if (
-        !isActiveSession ||
-        loadingHistory ||
-        renderedSessionId !== sessionId ||
-        readyHistorySessionId === sessionId ||
-        historyFrames.current.first !== undefined
-      )
-        return;
-      // Replay completion is not a paint acknowledgement. Start this boundary only
-      // after the message list has committed the target conversation's DOM.
-      traceSessionLoad(sessionId, 'history_dom_committed');
-      historyFrames.current.first = requestAnimationFrame(() => {
-        scrollRef.current?.scrollToBottom();
-        historyFrames.current.second = requestAnimationFrame(() => {
-          historyFrames.current = {};
-          // Position the committed history before removing its loading cover.
-          // The second frame includes child layout changes from the first commit.
-          scrollRef.current?.scrollToBottom();
-          setReadyHistorySessionId(sessionId);
-        });
-      });
+      if (!historyCommit.active || renderedSessionId !== historyCommit.sessionId) return;
+      // Only the target list's committed DOM can release the loading boundary.
+      traceSessionLoad(renderedSessionId, 'history_dom_committed');
+      historyCommit.rendered = true;
+      historyCommit.positionAtTail?.();
     },
-    [sessionId, isActiveSession, loadingHistory, readyHistorySessionId]
+    [historyCommit]
   );
+  useLayoutEffect(() => {
+    if (!historyCommit.active || readyHistory === historyCommit) return;
+    if (!hasHistory) {
+      setReadyHistory(historyCommit);
+      return;
+    }
+    // Child layout effects can confirm the list before the parent ScrollArea
+    // attaches its handle, or later when an ordered tool presentation settles.
+    const positionAtTail = () => {
+      if (!scrollRef.current) return;
+      historyCommit.positionAtTail = undefined;
+      scrollRef.current.scrollToBottom();
+      setReadyHistory(historyCommit);
+    };
+    historyCommit.positionAtTail = positionAtTail;
+    if (historyCommit.rendered) positionAtTail();
+    return () => { historyCommit.positionAtTail = undefined; };
+  }, [hasHistory, historyCommit, readyHistory]);
+
   const showHistoryLoading =
     loadingHistory ||
-    (!workspaceReconfirmation && hasHistory && readyHistorySessionId !== sessionId);
-
-  useLayoutEffect(() => {
-    // Cached conversations remain mounted under display:none. Their old scroll
-    // range cannot position the newly visible viewport; jump before its paint.
-    if (isActiveSession && !showHistoryLoading) scrollRef.current?.scrollToBottom();
-  }, [sessionId, isActiveSession, showHistoryLoading]);
+    (!workspaceReconfirmation && hasHistory && readyHistory !== historyCommit);
 
   useLayoutEffect(() => {
     if (isActiveSession && sessionLoaded && !showHistoryLoading)
@@ -726,17 +728,6 @@ export default function BaseChat({
             >
               {sessionTitle}
             </h1>
-            {session?.global_conversation && (
-              <button
-                type="button"
-                title="打电话"
-                aria-label="打电话"
-                className="rounded-lg p-2 text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-                onClick={() => window.dispatchEvent(new CustomEvent('codebuddy:open-voice-call', { detail: { sessionId: session.id } }))}
-              >
-                <Phone size={18} />
-              </button>
-            )}
             <div
               ref={setSearchBarContainer}
               className="ml-auto w-[min(20rem,70%)] shrink-0 empty:hidden"
@@ -773,7 +764,7 @@ export default function BaseChat({
           )}
 
           <ScrollArea
-            ref={scrollRef}
+            ref={bindHistoryViewport}
             className={`flex-1 min-h-0 relative ${conversationLayout ? 'pr-1 pb-2 pt-1' : contentClassName}`}
             autoScroll={isActiveSession && !showHistoryLoading}
             onBottomChange={setAtLatest}
@@ -826,20 +817,21 @@ export default function BaseChat({
                       currentModel={sessionModel}
                       searchActive={searchActive}
                       messages={presentedHistory}
+                      maxVisibleMessages={12}
                       navigationTarget={navigationTarget?.sessionId === sessionId ? navigationTarget : undefined}
                       onNavigationReady={revealTurn}
                       sessionType={session?.session_type}
                       workspaceRoot={session?.working_dir}
-                      chat={{ sessionId }}
+                      chat={historyChat}
                       activeRunId={activeRunId}
                       cancelling={cancelling}
                       toolCallNotifications={toolCallNotifications}
                       append={
                         readonlyHistory
                           ? undefined
-                          : (text: string) => handleSubmit({ msg: text, images: [] })
+                          : appendHistoryMessage
                       }
-                      isUserMessage={(m: Message) => m.role === 'user'}
+                      isUserMessage={isUserMessage}
                       isStreamingMessage={chatState !== ChatState.Idle}
                       planRunning={
                         !acpRecovering &&

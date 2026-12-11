@@ -14,6 +14,7 @@ import {
   DEFAULT_VISIBLE_MESSAGE_METADATA,
   type GooseMessageMeta,
   getGooseMessageMeta,
+  findMessageById,
   isRecord,
   messagesChange,
   rawInputToArguments,
@@ -261,9 +262,7 @@ function getOrCreateToolResponseMessageForUpdate(
   gooseMeta: GooseMessageMeta
 ): Message {
   if (gooseMeta.messageId) {
-    const existing = state.messages.find(
-      (message) => message.id === gooseMeta.messageId && message.role === 'user'
-    );
+    const existing = findMessageById(state, gooseMeta.messageId, 'user');
     if (existing) {
       return existing;
     }
@@ -294,9 +293,7 @@ function bindToolResponseIdentity(
   gooseMeta: GooseMessageMeta
 ): void {
   if (message.id || !gooseMeta.messageId) return;
-  const target = state.messages.find(
-    (item) => item.role === 'user' && item.id === gooseMeta.messageId
-  );
+  const target = findMessageById(state, gooseMeta.messageId, 'user');
   if (!target && message.content.length === 1) {
     message.id = gooseMeta.messageId;
     message.created = gooseMeta.created ?? message.created;

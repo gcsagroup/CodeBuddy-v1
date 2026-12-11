@@ -13,6 +13,9 @@ type ElicitationContent = ActionRequired & { type: 'actionRequired' };
 
 // Move only live requests for presentation. The session's original messages stay untouched.
 export function partitionElicitationMessages(messages: Message[], requests: ElicitationContent[]) {
+  // No live question needs moving. Preserve the immutable transcript identity
+  // so unrelated composer/loading updates can reuse the rendered history.
+  if (requests.length === 0) return { history: messages, requests };
   const pending = new Set(requests.map((request) => request.data.id));
   const history: Message[] = [];
   for (const message of messages) {

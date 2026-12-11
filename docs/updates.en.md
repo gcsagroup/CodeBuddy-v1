@@ -2,7 +2,7 @@
 
 [简体中文](updates.zh-CN.md) · [繁體中文](updates.zh-TW.md)
 
-Manually install an update-enabled build (this delivery targets 1.43.14; 1.43.12 is an internal upgrade fixture only). Version 1.43.9 disabled updates and requires this one-time bootstrap. Connect your own GitHub account with read access to private repository `erjinyi-bool/CodeBuddy-v1`. In general settings, select stable or preview, check, download, then restart to update. Stable excludes prereleases. Save files, finish running tasks and close terminals first. Updates retain the installation location, data directory, chats, settings and workspaces; do not delete user data beforehand.
+Windows users on 1.43.20 or 1.43.21 need to install 1.43.22 over their existing installation once from GitHub Releases. The old update URL returns HTTP 301 after the repository transfer. Connect your GitHub account in settings to check releases from `gcsagroup/CodeBuddy-v1`. In general settings, select stable or preview, check, download, then restart to update. Stable excludes prereleases. Save files, finish running tasks and close terminals first. Updates retain the installation location, data directory, chats, settings and workspaces; do not delete user data beforehand.
 
 The Electron main process uses the existing GitHub CLI credential transiently. It never embeds credentials in packages, manifests, logs or renderer state and does not use MCP tokens. Recheck after switching accounts. Downloads can be retried; resume and automatic downgrade are not supported in this first release.
 
@@ -27,3 +27,16 @@ The Windows helper acknowledges startup and installation handoff before the appl
 Install GitHub CLI and sign in with a personal account that can read the repository. The Windows helper uses system PowerShell modules to avoid conflicts with inherited PowerShell 7 module paths. It validates the installer before the application exits, and checks it again before installation.
 
 Starting with 1.43.14, the default channel is preview, including prereleases. Users can still select stable explicitly. The renderer, main process and calls without an explicit channel use the same default.
+
+The installed app checks 15 seconds after readiness and every six hours after a successful check. Settings show waiting, checking, failure, last check time and next scheduled time for the current run. Network consent and a connected GitHub account are required. Transient network, timeout and server failures retry after 1, 5 and 15 minutes, then return to the six-hour interval. Account and release configuration errors do not receive rapid retries. Focus, system resume and network recovery request another check at most once per minute, without interrupting downloads or installation.
+
+A compatible release shows a six-second notification once per version in the same user profile, while the sidebar Download update action remains available. Downloads and installation require user action. Choose Later at restart confirmation to keep working with the download ready. An ordinary quit does not install the update.
+
+Acceptance uses separate user profiles, workspaces and caches. A temporary installation directory alone does not isolate the production installer's shared uninstall registration and URL protocol changes. Full overwrite-upgrade acceptance requires an isolated operating system.
+## Update panel and recovery
+
+The sidebar opens a compact update panel without leaving the conversation. Closing it does not cancel downloads. Preferences and diagnostics are expandable; the main process owns all update state.
+
+Download records are atomically stored in Electron user data at `updates/download.json`, without credentials or download URLs. Startup validates version, channel, platform, architecture and the complete file's size/SHA-256. Complete downloads return to ready; interrupted downloads offer an explicit retry, without automatic installation or partial-file resumption. Legacy clients without a record retain normal discovery; a manual check can verify and reuse an existing complete package. Incompatible or obsolete records are ignored, while invalid records allow a new check. Recovered installation also requires validation against the authenticated release source; offline failures retain the file for retry.
+
+Installation environment checks run before task settlement. Windows portable copies, Mac DMG/App Translocation and unwritable Mac installation directories show actionable errors and retain downloads without stopping work, closing terminals or starting an installer. Native signature checks remain owned by the system updater. Passing preflight does not guarantee that antivirus or the OS will subsequently allow installation.

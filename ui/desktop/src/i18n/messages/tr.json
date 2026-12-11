@@ -6302,6 +6302,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Ne topluyoruz:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Güncellemeyi indir"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Yeniden başlatmaya hazır"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Güncellemeleri otomatik olarak denetle"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },
@@ -8248,6 +8257,9 @@
   },
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
+  },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "Beceri ve araçları içe aktar"
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"

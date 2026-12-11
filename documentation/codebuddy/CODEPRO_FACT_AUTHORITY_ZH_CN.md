@@ -1,9 +1,26 @@
+## 2026-12-01 已批准：已删除会话的原生句柄回收
+
+用户批准方案 A。原生 API Session owner 保留 create/resume/fork 得到的 AgentHandle，并沿原生 dispose 释放；子任务 owner 使用原有 materializations 记录准备期，检查活动子任务、排队输入与 jobs 后调用原有 drainDescendants。Compat 只在已接受删除的现有清理链末端请求回收，失败沿用持久化删除 journal 重试。不得直接删除原生注册表，不为回收恢复已删除会话，不改变 ACP、权限、历史持久化、普通空闲会话策略或官方执行循环。源码 hash 锁定及撤除边界见 runtime/harness/PROVENANCE.json；设计见 docs/deleted-session-retention-proposal-2026-12-01.zh-CN.md。
+
+繁體：原生 owner 保存並釋放原來的句柄；子任務準備、活動工作與排隊輸入受到保護，刪除清理沿用既有 journal，不改協議與歷史。English: Native owners retain and release their original handles; pending child preparation, active work, queued input and jobs remain protected. Existing deletion journaling owns retries; wire contracts and durable history are unchanged.
 <!-- 2026-11-16 已批准：对话 sidebarPlacement 由 Compat 唯一写入，导航只消费；归属与 cwd 分离。目录切换沿用原有 Harness owner 和运行中拒绝规则。详见 docs/conversation-drag-drop.zh-CN.md。 -->
 ## 2026-12-04 已批准：正常插话沿用原权限规则
 
 补充输入仍由 Harness Inbox、当前输入归属和原生历史持有，不新增权限事实。正常引导或排队消息本身不再把已允许的工具调用降为逐项审批，也不屏蔽有效的会话许可。Compat 继续消费原生审批请求并校验工具/连接身份、许可范围及当前设置；明确 `ask_before`、安全附加确认、撤销/禁用、原生 `never`、只读文件边界与主子智能体权限约束保持原规则。既有工具回执和模型的执行结果上下文继续保留，不自动重放未知效果，不让审批界面要求用户根据历史 JSON 逐项代替模型核对任务。
 
 本节覆盖旧“补充指令后每次仅允许一次”的附加复核路径，不改变原权限 owner、持久化格式或用户实际选择的权限模式。
+
+## 2026-11-30 用户授权：移除视频生成与通话，导入外部能力
+
+本批仅实施用户原需求第 2、3 项（含后来补充的 Claude Code），不合并智能体。Compat 不再注册视频生成工具，媒体设置仅暴露图片能力；旧媒体文件与历史保留。电话专用页面和 `/voice-call` 服务移除，语音输入和独立朗读保留；本节覆盖下方电话功能的运行说明。
+
+`CapabilityImport` 仅持有有期限、绑定连接的扫描快照及格式映射，不持有执行授权。Codex/Claude 的配置源只读。技能复制仍经 `LibraryService` 的预览、身份校验和原子写入，导入副本初始禁止模型及用户调用；共享文件登记在原 `SkillCatalog` 的 `shared-skills.json` 可选 `files` 列表，启用仍使用既有版本核对与确认流程。共享登记和启用串行更新同一政策；旧政策无 `files` 时保持原行为。MCP 使用 `RuntimeSettings` 加密存储，初始关闭，禁止导入覆盖同名配置；现有连接、工具选择、权限与 Harness 执行 owner 不变。不迁移登录状态，不静默丢弃不支持的权限字段。
+
+繁體：僅實作第 2、3 項；匯入來源唯讀，技能與 MCP 預設停用，既有設定、目錄與 Harness 仍持有各自事實。
+
+English: Only items 2 and 3 are implemented. Sources are read-only; imports start disabled. Existing library, catalog, settings and Harness owners retain their responsibilities.
+
+实现与验证记录见 [说明](../../docs/capability-import-and-removal.zh-CN.md)。本节说明授权与所有权，不代表真实模型验收已通过。
 
 ## 2026-11-30 已批准：兼容的有序历史通知批次
 
@@ -1235,3 +1252,10 @@ English: Connection facts remain owned by the bridge/native scope. Notification 
 繁體：原生技能外掛仍擁有完整目錄、歷史、載入與權限；有界索引及分頁搜尋只改展示。檔案技能的既有版本雜湊透過原生候選傳遞，正文變更觸發目錄更新與重新載入提示。可選展示版本支援冷恢復與回退，不刪除歷史、不建立第二套註冊表。其他 provider 未提供版本時沿用既有失效語義；查詢定義的回執不代表執行完成。
 
 English: The native skill plugin retains the complete catalog, history, loading and permissions. Bounded indexes and paginated scoped discovery are presentation only. Filesystem skill revisions reuse the existing document hash and pass through native winning candidates; body changes republish the catalog with reload guidance. Optional presentation metadata supports cold restoration and rollback without rewriting history. Providers without content revisions keep existing invalidation semantics. Schema-discovery receipts never establish tool execution results.
+## 2026-12-04 已批准：更新面板、下载恢复与安装预检
+
+Electron `update/UpdateController` 继续唯一维护更新状态，`update/cache` 在 Electron 用户数据目录写入版本化下载记录，记录不是安装授权。启动只校验并恢复下载状态；使用恢复记录下载或安装前仍需已认证发布源确认。侧栏面板和设置消费同一主进程快照，不独立调度下载、不写会话。环境预检在任务确认与停止之前执行；Harness 仍负责持久化和关闭，原生安装器仍负责平台替换与签名验证。旧版本没有下载记录时保持原流程，不迁移会话或设置。详见 `docs/updates.zh-CN.md`。
+
+繁體：主程序持有更新與版本化下載記錄；恢復記錄不授予安裝權限，預檢先於停止工作，對話與設定不遷移。
+
+English: The main process owns updates and versioned download records. Recovery does not authorize installation; preflight precedes task shutdown. Conversations and settings are not migrated.

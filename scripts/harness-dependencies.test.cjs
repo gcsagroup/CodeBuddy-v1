@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { dependencyClosure, commonJsImports, profilePackageNames } = require('./harness-dependencies.cjs');
+const { copyRuntimeDependency } = require('./stage-harness-distribution.cjs');
 const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 
@@ -49,4 +50,50 @@ test('runtime closure preserves nested versions, peers and optional availability
   assert.deepEqual(new Set(dependencyClosure(['a'], root)), new Set([a, shared, b, nested, peer]));
   pkg(path.join(root, 'node_modules/broken'), { dependencies: { required: '1' } });
   assert.throws(() => dependencyClosure(['broken'], root), /Missing runtime dependency required/);
+});
+
+test('Windows stages working HTML conversion without the pinned DOM parser test corpus', { skip: process.platform !== 'win32' }, async t => {
+  const runtime = path.resolve(__dirname, '../runtime');
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'cb-domino-stage-'));
+  t.after(() => fs.rmSync(stage, { recursive: true, force: true }));
+  for (const dependency of dependencyClosure(['turndown'], path.join(runtime, 'harness'))) {
+    await copyRuntimeDependency(runtime, dependency, stage);
+  }
+  const staged = createRequire(path.join(stage, 'runtime/harness/package.json'));
+  const domino = path.dirname(staged.resolve('@mixmark-io/domino/package.json'));
+  assert.ok(domino.startsWith(stage + path.sep));
+  assert.ok(staged.resolve('turndown').startsWith(stage + path.sep));
+  const html = '<h2>History</h2><p>Save <strong>A &amp; B</strong> and <a href=/next>continue</a>.</p>';
+  const Turndown = staged('turndown');
+  assert.equal(new Turndown({ headingStyle: 'atx' }).turndown(html), '## History\n\nSave **A & B** and [continue](/next).');
+  assert.equal(staged('@mixmark-io/domino').createDocument(html).querySelector('strong').textContent, 'A & B');
+  assert.deepEqual(fs.readFileSync(path.join(domino, 'LICENSE')),
+    fs.readFileSync(path.join(runtime, 'harness/node_modules/@mixmark-io/domino/LICENSE')));
+  assert.equal(fs.existsSync(path.join(domino, 'test')), false);
+});
+
+test('Windows staging preserves other package entry points, declaration files and unaudited test directories', { skip: process.platform !== 'win32' }, async t => {
+  const runtime = path.resolve(__dirname, '../runtime');
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'cb-declarations-stage-'));
+  t.after(() => fs.rmSync(stage, { recursive: true, force: true }));
+  for (const dependency of dependencyClosure(['typebox', 'zod'], path.join(runtime, 'harness'))) {
+    await copyRuntimeDependency(runtime, dependency, stage);
+  }
+  const staged = createRequire(path.join(stage, 'runtime/harness/package.json'));
+  const typebox = await import(pathToFileURL(staged.resolve('typebox')).href);
+  assert.equal(typebox.Object({ value: typebox.String() }).properties.value.type, 'string');
+  assert.deepEqual(staged('zod').z.object({ value: staged('zod').z.string() }).parse({ value: 'text' }), { value: 'text' });
+  const modules = path.join(stage, 'runtime/harness/node_modules');
+  for (const declaration of ['typebox/build/index.d.mts', 'zod/index.d.cts']) {
+    assert.deepEqual(fs.readFileSync(path.join(modules, declaration)),
+      fs.readFileSync(path.join(runtime, 'harness/node_modules', declaration)));
+  }
+
+  const source = path.join(stage, 'fixture');
+  const updated = path.join(source, 'harness/node_modules/@mixmark-io/domino');
+  fs.mkdirSync(path.join(updated, 'test'), { recursive: true });
+  fs.writeFileSync(path.join(updated, 'package.json'), JSON.stringify({ name: '@mixmark-io/domino', version: '99.0.0' }));
+  for (const file of ['entry.mts', 'entry.cts', 'test/required.cjs']) fs.writeFileSync(path.join(updated, file), '');
+  const packaged = await copyRuntimeDependency(source, updated, path.join(stage, 'next'));
+  for (const file of ['entry.mts', 'entry.cts', 'test/required.cjs']) assert.ok(fs.statSync(path.join(packaged, file)).isFile());
 });

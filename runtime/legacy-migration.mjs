@@ -27,7 +27,6 @@ import { validateConversation } from "./history.mjs";
 const require = createRequire(
   new URL("../ui/desktop/package.json", import.meta.url),
 );
-const YAML = require("yaml");
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const record = (value) =>
   value && typeof value === "object" && !Array.isArray(value);
@@ -95,7 +94,7 @@ async function optional(file, parser, fallback) {
   }
 }
 function yaml(text) {
-  const document = YAML.parseDocument(text, { uniqueKeys: true });
+  const document = require("yaml").parseDocument(text, { uniqueKeys: true });
   if (document.errors.length) throw fail("invalid_legacy_yaml");
   return document.toJS({ maxAliasCount: 50 });
 }

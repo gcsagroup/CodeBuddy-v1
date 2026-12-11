@@ -44,7 +44,7 @@ const completionUrl = import.meta.resolve('@earendil-works/pi-ai/api/openai-comp
 const completionSource = readFileSync(new URL(completionUrl), 'utf8');
 if (createHash('sha256').update(completionSource).digest('hex') !== '5a79cc5aa41dee180692695e65771720d1ea556e9a978649dc2040278be51753')
   throw new Error('Review the pinned chat tokenizer projection.');
-const completionProjection = patchChatTools(completionSource
+let completionProjection = patchChatTools(completionSource
   .replace('export const streamSimple = (model, context, options) => {', 'const simpleOptions = (model, context, options) => {')
   .replace('return stream(model, context, {\n        ...base,', 'return {\n        ...base,')
   .replace('thinkingBudgets: options?.thinkingBudgets,\n    });\n};', `thinkingBudgets: options?.thinkingBudgets,
@@ -53,6 +53,19 @@ const completionProjection = patchChatTools(completionSource
 export const streamSimple = (model, context, options) => stream(model, context, simpleOptions(model, context, options));
 export const countPayload = (model, context, options) => buildParams(model,
     resolveTranscript(context, getCompat(model).supportsMidConvoSystemMessages), simpleOptions(model, context, options));`));
+// Counting uses the native serializer, not an HTTP client. Keep the transport
+// lazy so metadata and Host startup do not load every OpenAI API resource.
+// The real stream still constructs the same SDK client before its first request.
+for (const [before, after] of [
+  ['import OpenAI from "openai";', ''],
+  ['const client = createClient(', 'const client = await createClient('],
+  ['function createClient(model, context, apiKey, optionsHeaders, fetch, sessionId, compat = getCompat(model)) {',
+    'async function createClient(model, context, apiKey, optionsHeaders, fetch, sessionId, compat = getCompat(model)) {\n    const { default: OpenAI } = await import("openai");'],
+]) {
+  if (completionProjection.split(before).length !== 2)
+    throw new Error('Review the pinned chat client initialization seam.');
+  completionProjection = completionProjection.replace(before, after);
+}
 const compatUrl = import.meta.resolve(piCompatSchemaPatch.name);
 const compatSource = readFileSync(new URL(compatUrl), 'utf8');
 if (createHash('sha256').update(compatSource).digest('hex') !== piCompatSchemaPatch.hash)

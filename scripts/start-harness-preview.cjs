@@ -159,7 +159,9 @@ function defaultCommands(repoRoot) {
       // Both outputs are required before runtime/Forge; neither consumes the
       // other's files. Mac artifact preparation above remains a prerequisite.
       [
-        { args: [tsc, '--project', path.join(sdkRoot, 'tsconfig.json')], cwd: sdkRoot },
+        { args: process.platform === 'win32'
+          ? [path.join(repoRoot, 'scripts', 'prepare-preview-sdk.cjs'), tsc, sdkRoot]
+          : [tsc, '--project', path.join(sdkRoot, 'tsconfig.json')], cwd: sdkRoot },
         { args: [path.join(desktopRoot, 'scripts', 'i18n-compile.js')], cwd: desktopRoot },
       ],
     ],

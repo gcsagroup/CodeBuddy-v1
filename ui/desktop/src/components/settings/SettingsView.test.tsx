@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import SettingsView from './SettingsView';
 
 vi.mock('../../i18n', () => ({
+  currentLocale: 'en',
   defineMessages: <T,>(messages: T) => messages,
   useIntl: () => ({
     formatMessage: (message: { id: string; defaultMessage: string }) =>

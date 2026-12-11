@@ -56,16 +56,8 @@ export const names: Record<Choice, string> = {
   custom: t('Custom service', '自定义服务', '自訂服務'),
 };
 export const hints: Record<Choice, string> = {
-  bailian: t(
-    'Qwen-Image for images, Wan for video',
-    '千问生图、改图，通义万相生成视频',
-    '千問生圖、改圖，通義萬相生成影片'
-  ),
-  ark: t(
-    'Seedream for images, Seedance for video',
-    'Seedream 生图、改图，Seedance 生成视频',
-    'Seedream 生圖、改圖，Seedance 生成影片'
-  ),
+  bailian: t('Qwen-Image generation and editing', '千问生图、改图', '千問生圖、改圖'),
+  ark: t('Seedream image generation and editing', 'Seedream 生图、改图', 'Seedream 生圖、改圖'),
   comfy: t(
     'Use workflows on your own server',
     '连接本机或公司服务器上的工作流',

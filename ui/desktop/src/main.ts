@@ -14,6 +14,7 @@ import { startHarnessService } from './harnessService';
 import { showMacUninstall } from './storage/macosUninstall';
 import { locationFile, readDataRoot, assertNoMigration } from '../../../runtime/storage-management.cjs';
 import { readFileResponse } from './storage/readFileResponse';
+import { discoverRuleFiles } from './storage/discoverRuleFiles';
 import { registerPastedTextOpen } from './pastedTextMain';
 import {
   registerWorkspacePanel,
@@ -41,6 +42,7 @@ import {
   Tray,
 } from 'electron';
 import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
+import { createRequire } from 'node:module';
 import { showCompletionPopup } from './completionPopupMain';
 import { previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
 import { Buffer } from 'node:buffer';
@@ -77,7 +79,6 @@ import windowStateKeeper from 'electron-window-state';
 import { configureTray, setAutoDownloadDisabled } from './utils/autoUpdater';
 import './utils/recipeHash';
 import type { GooseApp } from './types/apps';
-import installExtension, { REACT_DEVELOPER_TOOLS } from 'electron-devtools-installer';
 import { BLOCKED_PROTOCOLS, WEB_PROTOCOLS } from './utils/urlSecurity';
 import { buildCSP } from './utils/csp';
 import distro from '../codebuddy.distro.json';
@@ -1196,6 +1197,14 @@ interface CreateChatOptions {
   recipeParameters?: Record<string, string>;
 }
 
+async function installReactDevTools(session: Session) {
+  // Only the development app has this package. Keep its downloader out of the main bundle.
+  const devRequire = createRequire(path.join(app.getAppPath(), 'package.json'));
+  const { installExtension, REACT_DEVELOPER_TOOLS } = devRequire('electron-devtools-installer') as
+    typeof import('electron-devtools-installer');
+  return installExtension(REACT_DEVELOPER_TOOLS, { loadExtensionOptions: { allowFileAccess: true }, session });
+}
+
 const createChat = async (
   app: App,
   options: CreateChatOptions = {}
@@ -1546,10 +1555,7 @@ const createChat = async (
   }
 
   if (!app.isPackaged && !harnessPreview && getSettings().networkAccessAllowed === true) {
-    installExtension(REACT_DEVELOPER_TOOLS, {
-      loadExtensionOptions: { allowFileAccess: true },
-      session: mainWindow.webContents.session,
-    })
+    installReactDevTools(mainWindow.webContents.session)
       .then(() => log.info('added react dev tools'))
       .catch((err) => log.info('failed to install react dev tools:', err));
   }
@@ -2329,6 +2335,7 @@ ipcMain.handle('get-setting', (_event, key: SettingKey) => {
 // Valid setting keys for runtime validation
 const validSettingKeys: Set<string> = new Set([
   'showMenuBarIcon',
+  'automaticUpdateChecks',
   'showDockIcon',
   'enableWakelock',
   'enableNotifications',
@@ -2373,6 +2380,7 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
     console.error(`Invalid language setting rejected: ${String(value)}`);
     return;
   }
+  if (key === 'automaticUpdateChecks' && typeof value !== 'boolean') throw new Error('Invalid update setting');
 
   if (key === 'windowZoom' || key === 'textSize' || key === 'codeFontSize' || key === 'uiFont') return saveTypography(key, value);
   if (key === 'followUpMode' && value !== 'queue' && value !== 'steer') throw new Error('Invalid follow-up mode');
@@ -2717,6 +2725,7 @@ ipcMain.handle('check-ollama', async () => {
 });
 
 ipcMain.handle('read-file', async (_event, filePath) => readFileResponse(expandTilde(filePath)));
+ipcMain.handle('discover-rule-files', () => discoverRuleFiles());
 
 registerPastedTextOpen();
 registerWorkspacePanel({
@@ -2902,6 +2911,22 @@ async function appMain() {
 
   registerProductUpdates({
     requestNetworkAccess,
+    backgroundCheckBlock: () => {
+      const settings = getSettings();
+      if (settings.automaticUpdateChecks === false) return 'disabled';
+      if (settings.networkAccessAllowed !== true) return 'network-blocked';
+      return undefined;
+    },
+    backgroundChecksAllowed: () => {
+      const settings = getSettings();
+      return settings.networkAccessAllowed === true && settings.automaticUpdateChecks !== false;
+    },
+    preferredChannel: () => getSettings().productUpdateChannel === 'stable' ? 'stable' : 'preview',
+    rememberChannel: channel => {
+      if (getSettings().productUpdateChannel !== channel)
+        updateSettings(settings => { settings.productUpdateChannel = channel; });
+    },
+    taskActivity: runtimeTaskActivity,
     hasTerminals: hasWorkspaceTerminals,
     reserveTerminals: reserveWorkspaceUpdate,
     closeForUpdate: async () => {
@@ -3797,11 +3822,9 @@ let harnessQuitFinished = false;
 let quitPending = false;
 let restartAfterQuit = false;
 
-async function confirmTaskExit(): Promise<boolean> {
+async function runtimeTaskActivity(): Promise<'busy' | 'idle' | 'unknown'> {
   const url = packagedHarnessService?.url ?? (harnessPreview ? process.env.CODEBUDDY_EXTERNAL_BACKEND_URL : undefined);
-  if (!url) return true;
-  let busy: boolean;
-  let unknown = false;
+  if (!url) return 'idle';
   try {
     const response = await net.fetch(new URL('/status', url).href, {
       headers: { 'X-Secret-Key': process.env.CODEBUDDY_SERVER__SECRET_KEY ?? '' },
@@ -3810,12 +3833,15 @@ async function confirmTaskExit(): Promise<boolean> {
     if (!response.ok) throw new Error('Runtime status unavailable');
     const status = await response.json();
     if (typeof status.hasActiveTasks !== 'boolean') throw new Error('Missing runtime activity');
-    busy = status.hasActiveTasks;
+    return status.hasActiveTasks ? 'busy' : 'idle';
   } catch {
-    busy = true;
-    unknown = true;
+    return 'unknown';
   }
-  if (!busy) return true;
+}
+async function confirmTaskExit(): Promise<boolean> {
+  const activity = await runtimeTaskActivity();
+  if (activity === 'idle') return true;
+  const unknown = activity === 'unknown';
   const choice = dialog.showMessageBoxSync({
     type: 'warning', title: 'CodeBuddy',
     message: unknown

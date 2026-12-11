@@ -12,7 +12,7 @@
 
 ## 開發入口
 
-- [安裝、依賴、啟動、建構與測試](../documentation/codebuddy/GITHUB_OVERVIEW_ZH_TW.md)
+- [安裝、依賴、啟動、建構與測試](development.zh-TW.md)
 - [模組職責與事實權威](../documentation/codebuddy/CODEPRO_FACT_AUTHORITY_ZH_CN.md)
 - [Harness 適配說明](../runtime/harness/README.zh-TW.md)
 - [腳本入口](../scripts/README.md)

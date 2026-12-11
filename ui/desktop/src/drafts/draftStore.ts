@@ -42,6 +42,14 @@ const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('clear'), key }),
 ]);
 
+async function waitForReads<T>(reads: Promise<T>[]): Promise<T[]> {
+  // Drain every reader before the next queued write can change its files.
+  return (await Promise.allSettled(reads)).map((result) => {
+    if (result.status === 'rejected') throw result.reason;
+    return result.value;
+  });
+}
+
 // The main process owns disk writes. Window slots survive a process restart;
 // live windows never claim the same slot, including after renderer reloads.
 export class DraftStore {
@@ -69,15 +77,17 @@ export class DraftStore {
   }
 
   private async load(directory: string): Promise<NewTaskDraft> {
-    const result: NewTaskDraft = {};
-    for (const field of ['text', 'workingDir', 'images', 'files', 'permissionPreset'] as const) {
+    const fields = ['text', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
+    const snapshots = await waitForReads(fields.map(async (field) => {
       try {
         const value = JSON.parse(await readFile(path.join(directory, `${field}.json`), 'utf8'));
-        Object.assign(result, draft.parse({ [field]: value }));
+        return draft.parse({ [field]: value });
       } catch (error) {
         if ((error as { code?: string }).code !== 'ENOENT') throw error;
+        return {};
       }
-    }
+    }));
+    const result: NewTaskDraft = Object.assign({}, ...snapshots);
     // A process may close while a preview is decoding. Never restore a spinner
     // that has no running reader behind it.
     for (const attachment of [...(result.images ?? []), ...(result.files ?? [])]) {
@@ -113,10 +123,8 @@ export class DraftStore {
       : path.join(directory, requestedKey ?? '');
     if (request.action === 'read') {
       if (requestedKey) return { [requestedKey]: await this.load(targetDirectory) };
-      return {
-        code: await this.load(path.join(directory, 'code')),
-        codepro: await this.load(path.join(directory, 'codepro')),
-      };
+      const [code, codepro] = await waitForReads(['code', 'codepro'].map(mode => this.load(path.join(directory, mode))));
+      return { code, codepro };
     }
     const modeDirectory = targetDirectory;
     const patch: NewTaskDraft =

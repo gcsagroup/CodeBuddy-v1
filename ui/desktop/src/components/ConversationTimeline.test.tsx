@@ -1,9 +1,18 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { Message } from '../types/message';
 import { ConversationTimeline } from './ConversationTimeline';
 import type { ScrollAreaHandle } from './ui/scroll-area';
+
+const tooltipRenders = vi.hoisted(() => vi.fn());
+vi.mock('./ui/Tooltip', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./ui/Tooltip')>();
+  return { ...actual, Tooltip: (props: Parameters<typeof actual.Tooltip>[0]) => {
+    tooltipRenders();
+    return <actual.Tooltip {...props} />;
+  } };
+});
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -16,7 +25,7 @@ it('highlights every visible turn including clipped edges and clears turns after
   Object.defineProperty(viewport, 'clientHeight', { value: 200 });
   viewport.getBoundingClientRect = () => new DOMRect(0, 0, 400, 200);
   let offset = 0;
-  const messages: Message[] = Array.from({ length: 4 }, (_, index) => {
+  const messages: Message[] = Array.from({ length: 8 }, (_, index) => {
     const anchor = document.createElement('section');
     anchor.dataset.chatTurnId = `turn-${index}`;
     anchor.getBoundingClientRect = () => new DOMRect(0, index * 100 - 50 - offset, 400, 100);
@@ -51,17 +60,19 @@ it('highlights every visible turn including clipped edges and clears turns after
       .filter((index) => index >= 0);
   try {
     await waitFor(() => expect(visibleTurns()).toEqual([0, 1, 2]));
+    const rendered = tooltipRenders.mock.calls.length;
     offset = 150;
     fireEvent.scroll(viewport);
     await waitFor(() => expect(visibleTurns()).toEqual([2, 3]));
     expect(view.container.querySelectorAll('[aria-current]')).toHaveLength(1);
+    expect(tooltipRenders.mock.calls.length - rendered).toBe(4);
   } finally {
     view.unmount();
     viewport.remove();
   }
 });
 
-it('indexes visible user turns only and navigates by stable message id', () => {
+it('indexes visible user turns, keeps previews current and navigates by stable message id', async () => {
   const messages: Message[] = [
     {
       id: 'u1',
@@ -93,7 +104,7 @@ it('indexes visible user turns only and navigates by stable message id', () => {
     },
   ];
   const onNavigate = vi.fn();
-  render(
+  const view = render(
     <ConversationTimeline
       messages={messages}
       scrollRef={{ current: null }}
@@ -105,4 +116,33 @@ it('indexes visible user turns only and navigates by stable message id', () => {
   expect(screen.queryByRole('button', { name: /Internal context/ })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Go to turn 1: First request' }));
   expect(onNavigate).toHaveBeenCalledWith('u1');
+  fireEvent.focus(screen.getByRole('button', { name: 'Go to turn 1: First request' }));
+  expect(within(await screen.findByRole('tooltip')).getByText('Visible reply')).toBeInTheDocument();
+  const updated = messages.map(message => message.id === 'a1'
+    ? { ...message, content: [{ type: 'text' as const, text: 'Updated reply' }] } : message);
+  view.rerender(<ConversationTimeline messages={updated} scrollRef={{ current: null }} onNavigate={onNavigate} />);
+  expect(within(await screen.findByRole('tooltip')).getByText('Updated reply')).toBeInTheDocument();
+});
+
+it('keeps the last visible answer and normalizes long excerpts across whitespace boundaries', async () => {
+  const message = (id: string, role: Message['role'], text: string, userVisible = true): Message => ({
+    id, role, created: 1, content: [{ type: 'text', text }], metadata: { userVisible, agentVisible: true },
+  });
+  const question = 'Question' + ' \t\u00a0'.repeat(250) + 'continues';
+  const tail = 'x'.repeat(214);
+  const messages = [
+    message('u1', 'user', question),
+    message('a1', 'assistant', 'Earlier answer ' + 'unneeded body '.repeat(20_000)),
+    message('a2', 'assistant', 'Final' + ' \n'.repeat(400) + tail + ' beyond the excerpt'),
+    message('a3', 'assistant', 'Hidden result', false),
+    message('a4', 'assistant', ' \n '),
+    message('u2', 'user', 'Second question'),
+  ];
+  render(<ConversationTimeline messages={messages} scrollRef={{ current: null }} onNavigate={vi.fn()} />,
+    { wrapper: IntlTestWrapper });
+  const button = screen.getByRole('button', { name: 'Go to turn 1: Question continues' });
+  fireEvent.focus(button);
+  const tooltip = within(await screen.findByRole('tooltip'));
+  expect(tooltip.getByText('Final ' + tail)).toBeInTheDocument();
+  expect(tooltip.queryByText(/Earlier answer|Hidden result|beyond the excerpt/)).toBeNull();
 });

@@ -176,7 +176,10 @@ begin
   end;
   StopPrepareTimer;
   Log('Installation result: ' + IntToStr(Result) + ' ' + StatusText.Caption);
-  if (Result <> 0) and not FixedScope then WizardForm.Show;
+  { Inno forces wpReady while the outer wizard is hidden, ignoring
+    DisableReadyPage. Restore it before returning to native navigation so a
+    successful child can finish the outer setup instead of stranding it. }
+  if not FixedScope then WizardForm.Show;
   WizardForm.NextButton.Enabled := True;
 end;
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);

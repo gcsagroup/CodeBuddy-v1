@@ -90,6 +90,32 @@ test('main chat recovery skips live runs and readonly history', async t => {
   assert.equal(f.reads(), 0);
 });
 
+test('normal history avoids a second transcript copy while interrupted recovery checks the latest request after inspection', async t => {
+  const f = await interruptedMain(t);
+  const readSession = f.store.readSession.bind(f.store);
+  let transcriptReads = 0;
+  f.store.readSession = (id, options) => {
+    if (options?.fields?.length === 1 && options.fields[0] === 'updates') transcriptReads++;
+    return readSession(id, options);
+  };
+  f.events.at(-1).data.reason = { kind: 'completed' };
+  assert.equal((await f.load()).length, 0);
+  assert.equal(transcriptReads, 0, 'a normal end needs no extra detached transcript for interruption recovery');
+
+  f.events.at(-1).data.reason = { kind: 'interrupted' };
+  assert.equal((await f.load()).length, 1);
+  assert.equal(transcriptReads, 1);
+  f.driver.history = async () => {
+    await f.store.updateSession(f.sessionId, session => {
+      session.updates.push({ sessionUpdate: 'user_message_chunk', messageId: 'arrived-during-inspection',
+        content: { type: 'text', text: 'continue' } });
+    });
+    return { events: f.events };
+  };
+  assert.equal((await f.load()).length, 0, 'a new request arriving during inspection must not inherit an older interruption');
+  assert.equal(transcriptReads, 2);
+});
+
 test('one main conversation survives concurrent opens and reopening; only its tool recalls approved workspace memories', async t => {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'main-conversation-test-')));
   const store = await openStore(root);
@@ -136,6 +162,8 @@ test('one main conversation survives concurrent opens and reopening; only its to
   const options = await host.sessionOptions(main);
   assert.ok(options.tools.some(tool => tool.name === 'workspace_memory'));
   const ordinary = { ...main, id: 'ordinary', globalConversation: false, cwd: project };
+  await assert.rejects(host.sessionOptions(ordinary), error => error.data?.code === 'workspace_identity_unavailable');
+  await store.insertSession(() => ordinary);
   assert.ok(!(await host.sessionOptions(ordinary)).tools.some(tool => tool.name === 'workspace_memory'));
 });
 

@@ -92,11 +92,12 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   assert.deepEqual(mixed.value.tools.map(tool => tool.name), ['skill'], 'waiting for an MCP must still allow an explicit native tool request');
   await f.driver.prompt(sessionId, 'Explain what a warehouse ledger records in one sentence');
   const messages = JSON.stringify(f.requests.at(-1).messages.filter(message => message.role === 'system'));
-  assert.match(messages, /Connected MCP directory/);
-  assert.match(messages, /mcp__slow__probe: Controlled probe/);
+  assert.match(messages, /\bslow\b/);
+  assert.doesNotMatch(messages, /mcp__slow__probe|Controlled probe/, 'tool metadata should stay in explicit discovery');
+  assert.ok(f.requests.at(-1).tools.every(tool => tool.function.name !== 'mcp__slow__probe'));
   await f.driver.configureSession(sessionId, { backgroundMcp: true, mcpServers: [], mainAgentRole: role });
   await f.driver.prompt(sessionId, 'Reply without external tools again');
-  assert.doesNotMatch(JSON.stringify(f.requests.at(-1).messages.filter(message => message.role === 'system')), /mcp__slow__probe/);
+  assert.doesNotMatch(JSON.stringify(f.requests.at(-1).messages.filter(message => message.role === 'system')), /\bslow\b/);
   assert.equal(f.calls.length, 0, 'metadata discovery must never execute a business tool');
 });
 

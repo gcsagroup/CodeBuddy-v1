@@ -1,9 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { SessionDraftBoundary } from './SessionDraftBoundary';
 
 afterEach(() => { delete (window.electron as Partial<typeof window.electron>).newTaskDraft; });
+
+it('shares the same restore when the composer mounts twice during React setup', async () => {
+  window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+  render(<StrictMode><SessionDraftBoundary draftKey="session:single-restore"><textarea aria-label="composer" /></SessionDraftBoundary></StrictMode>, { wrapper: IntlTestWrapper });
+  await screen.findByRole('textbox', { name: 'composer' });
+  expect(window.electron.newTaskDraft).toHaveBeenCalledExactlyOnceWith({ action: 'read', key: 'session:single-restore' });
+});
 
 it('blocks editing on restore failure and allows retry without writing an empty draft', async () => {
   window.electron.newTaskDraft = vi.fn().mockRejectedValueOnce(new Error('unreadable')).mockResolvedValue({});

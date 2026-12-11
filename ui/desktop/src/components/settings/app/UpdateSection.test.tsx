@@ -58,3 +58,14 @@ it('allows selecting stable explicitly and renders a recovered download state', 
   fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
   expect(window.electron.cancelUpdate).toHaveBeenCalledOnce();
 });
+it('shows background failure details and timestamps, then clears the error after a successful retry', async () => {
+  render(<UpdateSection />);
+  const { act } = await import('@testing-library/react');
+  await waitFor(() => expect(window.electron.getUpdateState).toHaveBeenCalled());
+  act(() => callback({ event: 'state', data: { ...idle, checkStatus: 'failed', checkError: 'GitHub account expired', lastCheckedAt: 1700000000000, nextCheckAt: 1700000060000 } }));
+  expect(screen.getByRole('alert')).toHaveTextContent('GitHub account expired');
+  expect(screen.getByText(/Last check:/)).toBeVisible();
+  act(() => callback({ event: 'state', data: { ...idle, checkStatus: 'success', lastCheckedAt: 1700000060000 } }));
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(screen.getByRole('status')).toHaveTextContent('No newer compatible release');
+});

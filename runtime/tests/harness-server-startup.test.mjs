@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
@@ -93,4 +93,44 @@ test('the real server import graph can boot its lazily loaded native driver', { 
     cwd: new URL('../../', import.meta.url), timeout: 12000,
   });
   assert.match(stdout, /SERVER_NATIVE_BOOT_OK/);
+});
+
+test('failed recovery releases its lease and permits a complete native server restart', { timeout: 20000 }, async t => {
+  const dataDir = await mkdtemp(path.join(tmpdir(), 'codebuddy-startup-native-cleanup-'));
+  t.after(() => rm(dataDir, { recursive: true, force: true }));
+  const journal = path.join(dataDir, 'transcript-journal');
+  await mkdir(journal);
+  const broken = path.join(journal, `${'a'.repeat(64)}.ndjson`);
+  await writeFile(broken, 'broken committed journal record\n');
+  await assert.rejects(createCompatServer({ dataDir, secret: 'isolated-native-startup-cleanup' }), SyntaxError);
+  const lease = await acquireProfileLock(dataDir);
+  lease.close();
+  await rm(broken);
+  const app = await createCompatServer({ dataDir, secret: 'isolated-native-startup-cleanup' });
+  try {
+    const url = await app.listen();
+    assert.match(url, /^http:/);
+  } finally { await app.close(); }
+});
+
+
+test('startup leaves product recipe parsers unloaded until first use', async () => {
+  const script = `
+    const { createRequire } = await import('node:module');
+    const { default: assert } = await import('node:assert/strict');
+    const runtimeRequire = createRequire(new URL('./runtime/recipe-execution.mjs', import.meta.url));
+    const desktopRequire = createRequire(new URL('./ui/desktop/package.json', import.meta.url));
+    await import('./runtime/compat.mjs');
+    assert.equal(runtimeRequire.cache[runtimeRequire.resolve('nunjucks')], undefined);
+    assert.equal(desktopRequire.cache[desktopRequire.resolve('yaml')], undefined);
+    const { renderRecipeTemplate } = await import('./runtime/recipe-execution.mjs');
+    assert.equal(renderRecipeTemplate('Hello {{name | upper}}', { name: 'world' }), 'Hello WORLD');
+    assert.throws(() => renderRecipeTemplate('{{name.constructor}}', { name: 'world' }));
+    assert.ok(runtimeRequire.cache[runtimeRequire.resolve('nunjucks')]);
+    console.log('LAZY_RECIPE_PARSERS_OK');
+  `;
+  const { stdout } = await run(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: new URL('../../', import.meta.url), timeout: 12000,
+  });
+  assert.match(stdout, /LAZY_RECIPE_PARSERS_OK/);
 });

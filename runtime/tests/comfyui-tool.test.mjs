@@ -40,6 +40,18 @@ async function fixture(t, saveNode = '461', batch = 1) {
 }
 const generate = { operation: 'generate', prompt: 'A watercolor mountain', request_id: id };
 
+test('connection failures retain the network code without leaking credentials', async t => {
+  const f = await fixture(t);
+  const cause = Object.assign(new Error('private credential must not be displayed'), { code: 'ENETUNREACH' });
+  const tool = comfyuiTool({ ...f.options, fetchImpl: async () => { throw new TypeError('fetch failed', { cause }); } });
+  await assert.rejects(tool.execute({ operation: 'inspect' }), error => {
+    assert.match(error.message, /http:\/\/comfy.test.*ENETUNREACH/);
+    assert.doesNotMatch(error.message, /private credential/);
+    assert.equal(error.cause.cause, cause);
+    return true;
+  });
+});
+
 test('a completed image racing with a released observer keeps its terminal receipt without starting visual inspection', async t => {
   const f = await fixture(t);
   await f.tool.execute(generate);

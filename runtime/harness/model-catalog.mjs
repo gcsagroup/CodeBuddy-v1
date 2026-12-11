@@ -1,6 +1,8 @@
 import { Context } from '@deepseek-ai/cordis';
 import { builtinProviders, getBuiltinModels } from '@earendil-works/pi-ai/providers/all';
-import { getSupportedThinkingLevels } from '@earendil-works/pi-ai';
+// Use the public metadata entry instead of loading unrelated SDK exports just
+// to inspect thinking levels during desktop startup.
+import { getSupportedThinkingLevels } from '@earendil-works/pi-ai/models';
 
 // Metadata discovery can run before the execution Host. It must share the same
 // native adapter/LLM identities, with their compatibility contract already loaded.

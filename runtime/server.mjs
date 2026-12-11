@@ -10,7 +10,6 @@ import { acquireProfileLock } from "./profile-lock.mjs";
 import { createSourceStatus } from './source-status.mjs';
 import { clientDisconnectedError } from './session-connection.mjs';
 import { publicRpcError } from './error-presentation.mjs';
-import { createVoiceCallServer } from './voice-call.mjs';
 import { createSpeechPlaybackServer } from './speech-playback.mjs';
 
 const previewSource = process.env.CODEBUDDY_HARNESS_PREVIEW === '1'
@@ -103,6 +102,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           "listSkills",
           "listBuiltinSkills",
           "skillCatalog",
+          "registerSharedSkill",
           "setSharedSkillEnabled",
           "refreshSkills",
           "upload",
@@ -111,6 +111,8 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           "fork",
           "forkWorkingDirectory",
           "releaseNativeSessionCapabilities",
+          "assertNativeSessionIdle",
+          "releaseDeletedNativeSession",
           "history",
           "presentationContent",
           "referenceImageFiles",
@@ -126,7 +128,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           async (...args) => {
               if (name === 'extensionStatus' && !loaded) return [];
             if (
-              ["close", "releaseNativeSessionCapabilities", "invalidateMcpServers"].includes(name) &&
+              ["close", "releaseNativeSessionCapabilities", "assertNativeSessionIdle", "releaseDeletedNativeSession", "invalidateMcpServers"].includes(name) &&
               !loaded
             )
               return;
@@ -208,7 +210,6 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
       noServer: true,
       maxPayload: 48 * 1024 * 1024,
     });
-    const voiceCalls = createVoiceCallServer();
     const speechPlayback = createSpeechPlaybackServer(store);
     server.on("upgrade", (req, socket, head) => {
       if (stopping) {
@@ -217,13 +218,13 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
       }
       const url = new URL(req.url, "http://127.0.0.1");
       if (
-        !["/acp", "/voice-call", "/speech-playback"].includes(url.pathname) ||
+        !["/acp", "/speech-playback"].includes(url.pathname) ||
         !equal(url.searchParams.get("token"), secret)
       ) {
         socket.end("HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n");
         return;
       }
-      const transport = url.pathname === '/speech-playback' ? speechPlayback : url.pathname === '/voice-call' ? voiceCalls : wss;
+      const transport = url.pathname === '/speech-playback' ? speechPlayback : wss;
       transport.handleUpgrade(req, socket, head, (ws) =>
         transport.emit("connection", ws, req),
       );
@@ -427,8 +428,6 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           // Reconnecting clients must not create new sockets while owners drain.
           stopping = true;
           for (const ws of wss.clients) ws.terminate();
-          for (const ws of voiceCalls.clients) ws.terminate();
-          await new Promise(resolve => voiceCalls.close(resolve));
           for (const ws of speechPlayback.clients) ws.terminate();
           await new Promise(resolve => speechPlayback.close(resolve));
           try {

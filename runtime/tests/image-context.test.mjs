@@ -21,3 +21,20 @@ test('old image history cannot poison continuation after eight generated image r
   const continued = projectImageContext([...messages, { role: 'user', content: [{ type: 'text', text: 'continue' }] }]);
   assert.equal(continued.flatMap(m => m.content).filter(b => b.type === 'image').length, 8);
 });
+
+test('long visual tasks retain the latest pixels and all result text without per-image indexes', () => {
+  const messages = Array.from({ length: 2000 }, (_, id) => ({ role: 'tool', toolCallId: `tool-${id}`,
+    content: [{ type: 'text', text: `completed: saved/${id}.png` }, { type: 'image', attachment: { id } }],
+  }));
+  const projected = projectImageContext(messages);
+  assert.deepEqual(projected.slice(-8), messages.slice(-8));
+  assert.ok(projected.slice(-8).every((message, i) => message === messages[messages.length - 8 + i]));
+  assert.equal(projected.length, messages.length);
+  for (let i = 0; i < messages.length - 8; i++) {
+    assert.equal(projected[i].toolCallId, messages[i].toolCallId);
+    assert.equal(projected[i].content[0], messages[i].content[0]);
+    assert.match(projected[i].content[1].text, /original retained.*not a generation failure.*read_image.*Do not regenerate/);
+    assert.equal(messages[i].content[1].type, 'image');
+  }
+  assert.equal(projectImageContext(projected), projected);
+});

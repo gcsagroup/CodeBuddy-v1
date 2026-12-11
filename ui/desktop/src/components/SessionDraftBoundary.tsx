@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useIntl } from '../i18n';
-import { loadSessionDraft } from '../utils/newTaskDraft';
+import { loadSessionDraft, retainSessionDraft } from '../utils/newTaskDraft';
 
 export function SessionDraftBoundary({ draftKey, children, onStop }: {
   draftKey: `session:${string}`;
@@ -12,12 +12,13 @@ export function SessionDraftBoundary({ draftKey, children, onStop }: {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
+    const release = retainSessionDraft(draftKey);
     setState('loading');
     void loadSessionDraft(draftKey).then(
       () => { if (active) setState('ready'); },
       () => { if (active) setState('error'); },
     );
-    return () => { active = false; };
+    return () => { active = false; release(); };
   }, [draftKey, attempt]);
   if (state === 'ready') return children;
   return <div role="status" className="rounded-xl border p-4 text-sm text-text-muted">

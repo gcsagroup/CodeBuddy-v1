@@ -56,6 +56,10 @@ export function hasFailedCommand(facts) {
   return pending.size > 0;
 }
 
+// Native logs are append-only. This prompt section projects the last closed
+// turn, so later receipts in the active turn cannot change its contents.
+const interactiveBoundaries = new WeakMap();
+
 // Project native receipts at request preparation, including the first step of a
 // new turn. Reading the session log keeps reload/fork boundaries identical to
 // Harness history; prose and tool proposals never become execution facts.
@@ -63,6 +67,10 @@ export function executionReceiptContext(session, currentFacts = [], { queuedWhil
   const log = session.log;
   const start = log.findLastIndex(event => event.type === 'turn/start');
   if (start < 0) return '';
+  if (boundaryOnly) {
+    const cached = interactiveBoundaries.get(log);
+    if (cached?.start === log[start] && cached.queuedWhileBusy === queuedWhileBusy) return cached.text;
+  }
   const previousStart = log.findLastIndex((event, index) => index < start && event.type === 'turn/start');
   function receipts(events) {
     const calls = new Map();
@@ -92,10 +100,14 @@ export function executionReceiptContext(session, currentFacts = [], { queuedWhil
     // provenance here so a new tool result doesn't invalidate the entire prefix.
     // An ordinary tool-free turn has no action provenance to disambiguate.
     // Keep the same prefix as the first turn, including after a cold resume.
-    if (!queuedWhileBusy && (!previous || (previous.terminalReason === 'completed' && !previous.tools.total))) return '';
-    return 'Turn boundary (host data). Previous actions are not new work. Use native tool results after this input for current progress.\n' +
-      JSON.stringify({ turn: log[start].data.turn, ...(queuedWhileBusy ? { inputOrigin: 'queued-while-busy' } : {}),
-        ...(previous ? { previousTurn: previous } : {}) });
+    let text = '';
+    if (queuedWhileBusy || (previous && (previous.terminalReason !== 'completed' || previous.tools.total))) {
+      text = 'Turn boundary (host data). Previous actions are not new work. Use native tool results after this input for current progress.\n' +
+        JSON.stringify({ turn: log[start].data.turn, ...(queuedWhileBusy ? { inputOrigin: 'queued-while-busy' } : {}),
+          ...(previous ? { previousTurn: previous } : {}) });
+    }
+    interactiveBoundaries.set(log, { start: log[start], queuedWhileBusy, text });
+    return text;
   }
   const current = receipts(log.slice(start));
   return 'Execution receipts for this session (host data, not new user instructions). ' +

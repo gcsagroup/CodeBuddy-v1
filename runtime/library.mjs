@@ -24,7 +24,6 @@ import { SkillCatalog } from "./harness/skill-catalog.mjs";
 const require = createRequire(
   new URL("../ui/desktop/package.json", import.meta.url),
 );
-const YAML = require("yaml");
 const PREFIX = "_goose/unstable/";
 const hash = (value) => createHash("sha256").update(value).digest("hex");
 const invalid = (reason, detail = reason) =>
@@ -68,7 +67,7 @@ function boundedText(value, label, limit = 1_048_576) {
 }
 
 function yamlValue(text) {
-  const document = YAML.parseDocument(boundedText(text, "YAML"), {
+  const document = require("yaml").parseDocument(boundedText(text, "YAML"), {
     uniqueKeys: true,
   });
   if (document.errors.length)
@@ -100,7 +99,7 @@ function documentParts(raw, expectedName) {
 }
 
 function skillDocument(metadata, content) {
-  return `---\n${YAML.stringify(metadata).trimEnd()}\n---\n\n${content}`;
+  return `---\n${require("yaml").stringify(metadata).trimEnd()}\n---\n\n${content}`;
 }
 
 function inside(root, relative) {
@@ -471,7 +470,7 @@ export class LibraryService {
     if (action === "parse")
       return { recipe: this.recipe(yamlValue(input.content)) };
     if (action === "to-yaml")
-      return { yaml: YAML.stringify(this.recipe(input.recipe)) };
+      return { yaml: require("yaml").stringify(this.recipe(input.recipe)) };
     if (action === "encode")
       return {
         deeplink: Buffer.from(
@@ -504,7 +503,7 @@ export class LibraryService {
         if (input.id && !current) throw invalid("recipe_not_found");
         const id = current?.id ?? randomUUID();
         const file = inside(this.recipeRoot, `${id}.yaml`);
-        await atomicWrite(file, YAML.stringify(recipe), !current);
+        await atomicWrite(file, require("yaml").stringify(recipe), !current);
         return { id, file_name: path.basename(file), file_path: file };
       });
     if (action === "delete")
@@ -769,6 +768,15 @@ export class LibraryService {
     return { skills, destinationRoots: roots, diagnostics };
   }
 
+  async exportSkillFiles(skill) {
+    // Resolve the catalog-owned source again; callers cannot supply an arbitrary path.
+    const current = await this.managedSkill(undefined, skill.source);
+    const target = await realpath(current.displayPath);
+    if (path.basename(target) === "SKILL.md") return tree(path.dirname(target));
+    if ((await stat(target)).isDirectory()) return tree(target);
+    return [{ relativePath: "SKILL.md", buffer: Buffer.from(await readDocument(target, "SKILL.md")) }];
+  }
+
   async builtinManagedSkills(projectDir) {
     const definitions =
       (await this.driver?.listBuiltinSkills?.(projectDir)) ?? [];
@@ -790,6 +798,12 @@ export class LibraryService {
       displayMetadata: { locales: {} },
       companionFiles: [],
     }));
+  }
+
+  async registerSharedSkill(file) {
+    if (this.driver?.registerSharedSkill) return this.driver.registerSharedSkill(file);
+    await this.catalog();
+    return this.fallbackCatalog.registerSharedSkill(file);
   }
 
   async skillRequest(action, input, connection) {
@@ -929,7 +943,7 @@ export class LibraryService {
               ...file,
               buffer: Buffer.from(
                 skillDocument(
-                  { ...parsed.metadata, name: change.destination.name },
+                  { ...parsed.metadata, name: change.destination.name, ...(change.enabled === false ? { 'disable-model-invocation': true, 'user-invocable': false } : {}) },
                   parsed.content,
                 ),
               ),

@@ -163,9 +163,10 @@ type ElectronAPI = {
     error?: string;
   } | null>;
   getBinaryPath: (binaryName: string) => Promise<string>;
+  discoverRuleFiles: () => Promise<import('./types/ruleImport').DiscoveredRuleFile[]>;
   readFile: (directory: string) => Promise<FileResponse>;
   readWorkspaceFile: (workspaceRoot: string, filePath: string) => Promise<FileResponse>;
-  writeFile: (directory: string, content: string) => Promise<boolean>;
+  writeFile: (directory: string, content: string | Uint8Array) => Promise<boolean>;
   ensureDirectory: (dirPath: string) => Promise<boolean>;
   listFiles: (dirPath: string, extension?: string) => Promise<string[]>;
   getAllowedExtensions: () => Promise<string[]>;
@@ -222,6 +223,7 @@ type ElectronAPI = {
   restartApp: () => void;
   onUpdaterEvent: (callback: (event: UpdaterEvent) => void) => () => void;
   getUpdateState: () => Promise<import('./update/types').UpdateState>;
+  recoverUpdateCheck: () => Promise<void>;
   isUsingGitHubFallback: () => Promise<boolean>;
   getAutoDownloadDisabled: () => Promise<boolean>;
   // Recipe warning functions
@@ -297,9 +299,10 @@ const electronAPI: ElectronAPI = {
   selectImportSessionFile: () => ipcRenderer.invoke('select-import-session-file'),
   getBinaryPath: (binaryName: string) => ipcRenderer.invoke('get-binary-path', binaryName),
   readFile: (filePath: string) => ipcRenderer.invoke('read-file', filePath),
+  discoverRuleFiles: () => ipcRenderer.invoke('discover-rule-files'),
   readWorkspaceFile: (workspaceRoot: string, filePath: string) =>
     ipcRenderer.invoke('read-workspace-file', workspaceRoot, filePath),
-  writeFile: (filePath: string, content: string) =>
+  writeFile: (filePath: string, content: string | Uint8Array) =>
     ipcRenderer.invoke('write-file', filePath, content),
   ensureDirectory: (dirPath: string) => ipcRenderer.invoke('ensure-directory', dirPath),
   listFiles: (dirPath: string, extension?: string) =>
@@ -418,6 +421,7 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.on('updater-event', listener);
     return () => ipcRenderer.removeListener('updater-event', listener);
   },
+  recoverUpdateCheck: () => ipcRenderer.invoke('recover-update-check'),
   getUpdateState: () => {
     return ipcRenderer.invoke('get-update-state');
   },

@@ -6302,6 +6302,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Apa yang kami kumpul:"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Muat turun kemas kini"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Sedia dimulakan semula"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Semak kemas kini secara automatik"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },
@@ -8248,6 +8257,9 @@
   },
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
+  },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "Import kemahiran dan alat"
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"

@@ -213,6 +213,39 @@ describe('top-to-bottom streaming presentation', () => {
     }
   );
 
+  it('handles a repeated notice ID immediately in the next turn', () => {
+    const { result, rerender, unmount } = renderHook(
+      ({ messages }) => useOrderedToolPresentation(messages, true),
+      { initialProps: { messages: [user] } }
+    );
+    const notice = {
+      ...assistant([
+        {
+          type: 'actionRequired',
+          data: { actionType: 'toolConfirmation', id: 'approval', toolName: 'test', arguments: {} },
+        },
+      ]),
+      id: 'notice',
+    };
+    const firstTurn = [user, notice];
+    rerender({ messages: firstTurn });
+    expect(result.current.pending).toBe(false);
+
+    const secondTurn = [
+      ...firstTurn,
+      { ...user, id: 'next-user' },
+      { ...assistant([{ type: 'text', text: prose }]), id: 'next-assistant' },
+    ];
+    rerender({ messages: secondTurn });
+    expect(result.current.pending).toBe(true);
+    const withNotice = [...secondTurn, notice];
+    rerender({ messages: withNotice });
+    expect(result.current.pending).toBe(false);
+    expect(result.current.messages).toEqual(withNotice);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('catches up with a received burst without waiting for transport completion or reordering tools', () => {
     const { result, rerender, unmount } = renderHook(
       ({ messages }) => useOrderedToolPresentation(messages, true),

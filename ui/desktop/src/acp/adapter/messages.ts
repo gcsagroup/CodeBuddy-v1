@@ -8,6 +8,7 @@ import {
   type AdapterState,
   DEFAULT_VISIBLE_MESSAGE_METADATA,
   getGooseMessageMeta,
+  findMessageById,
   messagesChange,
 } from './shared';
 
@@ -85,7 +86,8 @@ export function applyContentChunk(
           : {}),
       },
     };
-    if (role === 'user') state.messages = insertPresentedUserMessage(state.messages, message);
+    if (role === 'user' && message.metadata.presentation?.afterMessageId)
+      state.messages = insertPresentedUserMessage(state.messages, message);
     else state.messages.push(message);
     return messagesChange(state, message);
   }
@@ -159,9 +161,7 @@ export function findMessageForChunk(
     return lastMergeableMessageWithRole(state, role);
   }
 
-  const existing = state.messages.find(
-    (message) => message.id === messageId && message.role === role
-  );
+  const existing = findMessageById(state, messageId, role);
   if (existing) {
     if (
       existing.content.length === 0 &&
@@ -179,7 +179,7 @@ export function findMessageForChunk(
         !previous.id &&
         previous.metadata.agentVisible
       ) {
-        state.messages.splice(index, 1);
+        state.messages = state.messages.filter((_, position) => position !== index);
         previous.id = messageId;
         previous.created = created ?? previous.created;
         previous.metadata = { ...previous.metadata, usage: existing.metadata.usage };

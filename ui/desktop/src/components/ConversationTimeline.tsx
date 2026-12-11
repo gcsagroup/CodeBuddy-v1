@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { defineMessages, useIntl } from '../i18n';
-import { getTextAndImageContent, getToolResponses, type Message } from '../types/message';
+import { getTextAndImageContent, type Message } from '../types/message';
 import type { ScrollAreaHandle } from './ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import './conversationTimeline.css';
@@ -12,7 +12,20 @@ const labels = defineMessages({
   noReply: { id: 'conversationTimeline.noReply', defaultMessage: 'No reply yet' },
 });
 
-export function ConversationTimeline({
+function timelinePreview(message: Message): string {
+  const text = getTextAndImageContent(message).textContent.trim();
+  const limit = 220;
+  let preview = '';
+  // Normalize only the text needed for the preview. Preserve a single space
+  // when a whitespace sequence crosses a chunk boundary.
+  for (let start = 0; start < text.length && preview.length < limit; start += 256) {
+    const chunk = text.slice(start, start + 256).replace(/\s+/g, ' ');
+    preview += preview.endsWith(' ') && chunk.startsWith(' ') ? chunk.slice(1) : chunk;
+  }
+  return preview.slice(0, limit);
+}
+
+export const ConversationTimeline = memo(function ConversationTimeline({
   messages,
   scrollRef,
   onNavigate,
@@ -29,25 +42,25 @@ export function ConversationTimeline({
   });
   const turns = useMemo(() => {
     const result: Array<{ id: string; question: string; answer: string }> = [];
-    for (const message of messages) {
+    let answer = '';
+    // Only the last visible answer of each turn can appear in a tooltip.
+    // Walking backwards leaves earlier tool output and drafts unformatted.
+    for (let index = messages.length - 1; index >= 0; index--) {
+      const message = messages[index];
       if (!message.metadata.userVisible) continue;
-      // Use visible text only: tool receipts and reasoning are not preview content.
-      const text = getTextAndImageContent(message)
-        .textContent.trim()
-        .replace(/\s+/g, ' ')
-        .slice(0, 220);
       if (
         message.role === 'user' &&
         message.id &&
-        getToolResponses(message).length === 0 &&
+        !message.content.some((part) => part.type === 'toolResponse') &&
         message.content.some((part) => part.type === 'text' || part.type === 'image')
       ) {
-        result.push({ id: message.id, question: text, answer: '' });
-      } else if (message.role === 'assistant' && text && result.length) {
-        result[result.length - 1].answer = text;
+        result.push({ id: message.id, question: timelinePreview(message), answer });
+        answer = '';
+      } else if (message.role === 'assistant' && !answer) {
+        answer = timelinePreview(message);
       }
     }
-    return result;
+    return result.reverse();
   }, [messages]);
 
   useEffect(() => {
@@ -109,35 +122,48 @@ export function ConversationTimeline({
   return (
     <nav ref={railRef} className="conversation-timeline" aria-label={intl.formatMessage(labels.navigation)}>
       {turns.map((turn, index) => (
-        <Tooltip key={turn.id} delayDuration={180}>
-          <TooltipTrigger asChild>
-            <button
-              ref={visibility.firstVisibleId === turn.id ? currentTickRef : undefined}
-              type="button"
-              className="conversation-timeline-tick"
-              aria-label={intl.formatMessage(labels.turn, {
-                number: index + 1,
-                text: turn.question || intl.formatMessage(labels.attachment),
-              })}
-              aria-current={visibility.firstVisibleId === turn.id ? 'location' : undefined}
-              data-visible={visibility.visible.includes(turn.id) ? 'true' : undefined}
-              onClick={() => onNavigate(turn.id)}
-            >
-              <span />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent
-            side="right"
-            sideOffset={10}
-            collisionPadding={12}
-            className="conversation-timeline-preview"
-            arrowClassName="invisible"
-          >
-            <strong>{turn.question || intl.formatMessage(labels.attachment)}</strong>
-            <p>{turn.answer || intl.formatMessage(labels.noReply)}</p>
-          </TooltipContent>
-        </Tooltip>
+        <TimelineTick key={turn.id} messageId={turn.id} number={index + 1}
+          question={turn.question} answer={turn.answer}
+          current={visibility.firstVisibleId === turn.id}
+          visible={visibility.visible.includes(turn.id)}
+          currentTickRef={currentTickRef} onNavigate={onNavigate} />
       ))}
     </nav>
   );
-}
+});
+
+// Scrolling and streamed replies change only a few ticks. Pass primitive preview
+// values so reconstructing the turn index does not rebuild every tooltip subtree.
+const TimelineTick = memo(function TimelineTick({
+  messageId, number, question, answer, current, visible, currentTickRef, onNavigate,
+}: {
+  messageId: string;
+  number: number;
+  question: string;
+  answer: string;
+  current: boolean;
+  visible: boolean;
+  currentTickRef: RefObject<HTMLButtonElement | null>;
+  onNavigate: (messageId: string) => void;
+}) {
+  const intl = useIntl();
+  return <Tooltip delayDuration={180}>
+    <TooltipTrigger asChild>
+      <button ref={current ? currentTickRef : undefined} type="button"
+        className="conversation-timeline-tick"
+        aria-label={intl.formatMessage(labels.turn, {
+          number, text: question || intl.formatMessage(labels.attachment),
+        })}
+        aria-current={current ? 'location' : undefined}
+        data-visible={visible ? 'true' : undefined}
+        onClick={() => onNavigate(messageId)}>
+        <span />
+      </button>
+    </TooltipTrigger>
+    <TooltipContent side="right" sideOffset={10} collisionPadding={12}
+      className="conversation-timeline-preview" arrowClassName="invisible">
+      <strong>{question || intl.formatMessage(labels.attachment)}</strong>
+      <p>{answer || intl.formatMessage(labels.noReply)}</p>
+    </TooltipContent>
+  </Tooltip>;
+});

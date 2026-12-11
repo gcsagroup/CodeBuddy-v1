@@ -16,6 +16,7 @@ interface Pending {
   mode: string;
   jobId: string;
   kind: 'image' | 'video';
+  submissionError?: string;
 }
 export default function MediaServiceTest({ service }: { service: Service }) {
   const storageKey = 'media-test:' + service.id;
@@ -51,7 +52,11 @@ export default function MediaServiceTest({ service }: { service: Service }) {
         await mediaRequest<Trial>('test', { ...request, service: service.id, confirmCharge: true })
       );
     } catch (e) {
-      setError(String(e));
+      // A transport failure does not prove the provider rejected the request.
+      // Keep its cause while reconciling the same job, including after reopening.
+      const unresolved = { ...request, submissionError: String(e) };
+      setPending(unresolved);
+      localStorage.setItem(storageKey, JSON.stringify(unresolved));
     } finally {
       setBusy(false);
     }
@@ -62,10 +67,18 @@ export default function MediaServiceTest({ service }: { service: Service }) {
       timer: ReturnType<typeof setTimeout>;
     async function poll() {
       try {
-        const next = await mediaRequest<Trial>('test-status', { ...pending, service: service.id });
+        const next = await mediaRequest<Trial>('test-status', {
+          model: pending!.model, mode: pending!.mode, kind: pending!.kind,
+          jobId: pending!.jobId, service: service.id,
+        });
         if (active) {
           setResult(next);
           setError('');
+          if (pending?.submissionError) {
+            const { submissionError: _submissionError, ...confirmed } = pending;
+            localStorage.setItem(storageKey, JSON.stringify(confirmed));
+            setPending(confirmed);
+          }
         }
       } catch (e) {
         if (active) setError(String(e));
@@ -77,7 +90,7 @@ export default function MediaServiceTest({ service }: { service: Service }) {
       active = false;
       clearTimeout(timer);
     };
-  }, [pending, busy, terminal, service.id]);
+  }, [pending, busy, terminal, service.id, storageKey]);
   function reset() {
     localStorage.removeItem(storageKey);
     setPending(null);
@@ -160,7 +173,9 @@ export default function MediaServiceTest({ service }: { service: Service }) {
           {result?.error}
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
+      {(pending?.submissionError || error) && (
+        <p role="alert">{pending?.submissionError || error}</p>
+      )}
       <div className="flex flex-wrap justify-end gap-2">
         {pending && (
           <>
@@ -180,7 +195,7 @@ export default function MediaServiceTest({ service }: { service: Service }) {
                 {t('Open result', '打开结果', '開啟結果')}
               </button>
             )}
-            {(terminal || error || result?.status === 'submission_unknown') && !busy && (
+            {(terminal || pending.submissionError || error || result?.status === 'submission_unknown') && !busy && (
               <button className={button} onClick={reset}>
                 {t('Clear this test from the form', '清除此测试记录', '清除此測試記錄')}
               </button>

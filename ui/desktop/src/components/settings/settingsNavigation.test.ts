@@ -25,7 +25,7 @@ describe('settings navigation', () => {
 
   it('includes every existing top-level settings page exactly once', () => {
     expect(settingsNavigationItems.map((item) => item.id).sort()).toEqual(
-      ['app', 'auth', 'chat', 'keyboard', 'memory', 'models', 'pets', 'security'].sort()
+      ['app', 'auth', 'chat', 'imports', 'keyboard', 'memory', 'models', 'pets', 'security'].sort()
     );
   });
 

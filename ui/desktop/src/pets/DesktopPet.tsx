@@ -215,11 +215,11 @@ export default function DesktopPet() {
       .desktopPet({ action: 'get' })
       .then(setSnapshot)
       .catch((error) => console.error('Pet snapshot failed', error));
-    window.electron.on('pet-changed', changed);
-    window.electron.on('pet-cursor', moved);
+    const unsubscribePet = window.electron.on('pet-changed', changed);
+    const unsubscribeCursor = window.electron.on('pet-cursor', moved);
     return () => {
-      window.electron.off('pet-changed', changed);
-      window.electron.off('pet-cursor', moved);
+      unsubscribePet?.();
+      unsubscribeCursor?.();
       clearTimeout(release.current);
       clearTimeout(clickTimer.current);
     };

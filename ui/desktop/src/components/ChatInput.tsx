@@ -34,7 +34,7 @@ import type { RequestBudget } from '../types/chat';
 import { ChatState } from '../types/chatState';
 import debounce from 'lodash/debounce';
 import { LocalMessageStorage } from '../utils/localMessageStorage';
-import { getDraftRevision, readNewTaskDraft, updateNewTaskDraft, waitForDraftTextPersistence, type NewTaskDraftKey } from '../utils/newTaskDraft';
+import { getDraftRevision, readNewTaskDraft, retainSessionDraft, updateNewTaskDraft, waitForDraftTextPersistence, type NewTaskDraftKey } from '../utils/newTaskDraft';
 import { DirSwitcher } from './bottom_menu/DirSwitcher';
 import ModelsBottomBar from './settings/models/bottom_bar/ModelsBottomBar';
 import { ComposerStats } from './ComposerStats';
@@ -1412,6 +1412,7 @@ function ChatInputContent({
         };
         submitInFlightRef.current = true;
         setPendingDraft(pending);
+        const releaseDraft = retainSessionDraft(newTaskDraftKey);
         try {
           const prepared = await prepareComposerCommand(
             { msg: textToSend, images: imageData },
@@ -1435,6 +1436,7 @@ function ChatInputContent({
           lifecycle.onRejectedBeforeAcceptance();
           return;
         } finally {
+          releaseDraft();
           submitInFlightRef.current = false;
           clearPendingDraft();
         }

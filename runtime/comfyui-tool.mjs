@@ -12,7 +12,7 @@ import { registerToolSessionApproval, toolSessionApprovalScope } from './tool-se
 import { abortable } from './harness/abortable.mjs';
 
 export const IMAGE_TOOL_NAME = 'generate_image';
-export const DEFAULT_COMFYUI_URL = 'http://192.168.9.111:8188';
+export const DEFAULT_COMFYUI_URL = 'http://192.168.50.203:8188';
 const refreshes = new Map();
 const refreshStartedAt = new Map();
 const receiptWrites = new Map();
@@ -194,6 +194,11 @@ export function comfyuiMediaTool({ cwd, dataDir, sessionId, baseUrl = DEFAULT_CO
     const credential = binding && binding.url === base ? await authorize(binding) : '';
     const response = await fetchImpl(`${comfyuiUrl(base)}${route}`, {
       ...options, headers: { ...options.headers, ...(credential ? {Authorization: 'Bearer '+credential} : {}) }, redirect: 'error', signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    }).catch(error => {
+      if (signal?.aborted) throw error;
+      const code = error.cause?.code ?? error.code;
+      const detail = typeof code === 'string' && /^[A-Z0-9_]+$/.test(code) ? ` (${code})` : '';
+      throw new Error(`无法连接 ComfyUI 服务 ${new URL(base).origin}${detail}。请检查服务地址、网络连接及应用的本地网络权限。`, { cause: error });
     });
     if (!response.ok) {
       const raw = (await limitedBody(response, 4000)).toString();

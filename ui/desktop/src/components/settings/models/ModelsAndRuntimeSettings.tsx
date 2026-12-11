@@ -30,10 +30,10 @@ const i18n = defineMessages({
     id: 'modelsAndRuntime.visionDescription',
     defaultMessage: 'Choose which model reads images and screenshots.',
   },
-  generation: { id: 'modelsAndRuntime.generation', defaultMessage: 'Image and video generation' },
+  generation: { id: 'modelsAndRuntime.generation', defaultMessage: 'Image generation' },
   generationDescription: {
     id: 'modelsAndRuntime.generationDescription',
-    defaultMessage: 'Configure the service used to generate images and videos.',
+    defaultMessage: 'Configure the service used to generate images.',
   },
   context: { id: 'modelsAndRuntime.context', defaultMessage: 'Context capacity' },
   compaction: { id: 'modelsAndRuntime.compaction', defaultMessage: 'Context compaction' },

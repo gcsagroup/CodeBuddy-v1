@@ -44,19 +44,24 @@ export class InputQueue {
   }
   serial(id, fn) {
     const result = (this.tails.get(id) ?? Promise.resolve()).then(fn);
-    this.tails.set(id, result.catch(() => {}));
+    const settled = () => {
+      // Keep a later operation's place in line, but release the fulfilled
+      // snapshot and session key as soon as this is the last operation.
+      if (this.tails.get(id) === tail) this.tails.delete(id);
+    };
+    const tail = result.then(settled, settled);
+    this.tails.set(id, tail);
     return result;
   }
   async initialize() {
-    for (const session of this.store.read(['sessions'], { sessionFields: ['id', 'inputQueue'] }).sessions) {
-      if (!session.inputQueue) continue;
-      await this.store.updateSession(session.id, s => {
-        const q = s.inputQueue;
+    await this.store.update(({ sessions }) => {
+      for (const { inputQueue: q } of sessions) {
+        if (!q) continue;
         pausePending(q);
         for (const item of q.items) if (['dispatching', 'admitted'].includes(item.state)) item.state = 'uncertain';
         q.revision++;
-      });
-    }
+      }
+    }, ['sessions'], { sessionField: 'inputQueue' });
   }
   async reconcile(id) {
     const q = this.read(id);

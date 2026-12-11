@@ -460,7 +460,7 @@ export function AppInner() {
       const pairPath = withWorkspaceMode('/pair', getWorkspaceModeFromPath(location.pathname));
       navigate(`${pairPath}?resumeSessionId=${encodeURIComponent(sessionId)}`, { state: null });
     };
-    window.electron.on('pet-open-session', openPetSession);
+    const unsubscribePetOpen = window.electron.on('pet-open-session', openPetSession);
     const unsubscribeCompletion = window.electron.on('task-completion-notice', (event, payload) => {
       const { sessionId, title, body, messageId, reply } = payload as {
         sessionId: string; title: string; body: string; messageId: string; reply?: string;
@@ -494,7 +494,7 @@ export function AppInner() {
       acpChatSessionController.stop(sessionId);
       openPetSession(event, sessionId);
     };
-    window.electron.on('pet-pause-session', pausePetSession);
+    const unsubscribePetPause = window.electron.on('pet-pause-session', pausePetSession);
     const createPetSession = (_event: IpcRendererEvent, value: unknown) => {
       const request = value as { dir?: unknown; query?: unknown } | null;
       if (typeof request?.dir !== 'string' || typeof request.query !== 'string') return;
@@ -507,7 +507,7 @@ export function AppInner() {
         },
       });
     };
-    window.electron.on('pet-create-session', createPetSession);
+    const unsubscribePetCreate = window.electron.on('pet-create-session', createPetSession);
     const sendPetMessage = (_event: IpcRendererEvent, message: unknown) => {
       const deliveryId = (message as { deliveryId?: string } | null)?.deliveryId;
       void (async () => {
@@ -533,11 +533,11 @@ export function AppInner() {
       }).catch(() => window.electron.petSignal('pet-message-result', { deliveryId: value.deliveryId, error: '无法处理审批，请重试' }));
     });
     return () => {
-      window.electron.off('pet-open-session', openPetSession);
+      unsubscribePetOpen?.();
       unsubscribeCompletion?.();
       unsubscribeQuestion?.();
-      window.electron.off('pet-pause-session', pausePetSession);
-      window.electron.off('pet-create-session', createPetSession);
+      unsubscribePetPause?.();
+      unsubscribePetCreate?.();
       if (unsubscribePetMessages) unsubscribePetMessages();
       else window.electron.off('pet-send-message', sendPetMessage);
       unsubscribePetPermissions?.();
@@ -630,8 +630,8 @@ export function AppInner() {
 
   useEffect(() => {
     const handleSystemResume = () => reconnectAcpAfterSystemResume();
-    window.electron.on('system-resume', handleSystemResume);
-    return () => window.electron.off('system-resume', handleSystemResume);
+    const unsubscribeSystemResume = window.electron.on('system-resume', handleSystemResume);
+    return () => unsubscribeSystemResume?.();
   }, []);
 
   useEffect(() => {
@@ -682,9 +682,9 @@ export function AppInner() {
         }
       }
     };
-    window.electron.on('open-shared-session', handleOpenSharedSession);
+    const unsubscribeSharedSession = window.electron.on('open-shared-session', handleOpenSharedSession);
     return () => {
-      window.electron.off('open-shared-session', handleOpenSharedSession);
+      unsubscribeSharedSession?.();
     };
   }, [navigate]);
 
@@ -757,9 +757,9 @@ export function AppInner() {
       console.error('Encountered a fatal error:', errorMessage);
       setFatalError(errorMessage);
     };
-    window.electron.on('fatal-error', handleFatalError);
+    const unsubscribeFatalError = window.electron.on('fatal-error', handleFatalError);
     return () => {
-      window.electron.off('fatal-error', handleFatalError);
+      unsubscribeFatalError?.();
     };
   }, []);
 
@@ -796,8 +796,8 @@ export function AppInner() {
       navigate(resolveCodeProEntryPath('/'));
     };
 
-    window.electron.on('new-chat', handleNewChat);
-    return () => window.electron.off('new-chat', handleNewChat);
+    const unsubscribeNewChat = window.electron.on('new-chat', handleNewChat);
+    return () => unsubscribeNewChat?.();
   }, [navigate]);
 
   useEffect(() => {
@@ -807,9 +807,9 @@ export function AppInner() {
         inputField.focus();
       }
     };
-    window.electron.on('focus-input', handleFocusInput);
+    const unsubscribeFocusInput = window.electron.on('focus-input', handleFocusInput);
     return () => {
-      window.electron.off('focus-input', handleFocusInput);
+      unsubscribeFocusInput?.();
     };
   }, []);
 
@@ -861,9 +861,9 @@ export function AppInner() {
         }, 1000);
       }
     };
-    window.electron.on('set-initial-message', handleSetInitialMessage);
+    const unsubscribeInitialMessage = window.electron.on('set-initial-message', handleSetInitialMessage);
     return () => {
-      window.electron.off('set-initial-message', handleSetInitialMessage);
+      unsubscribeInitialMessage?.();
     };
   }, [navigate]);
 

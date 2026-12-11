@@ -105,8 +105,10 @@ export function useOrderedToolPresentation(messages: Message[], active: boolean)
       }),
     [messages, lastUserIndex]
   );
-  const seenUrgent = useRef(new Set(urgentKeys));
-  const urgent = urgentKeys.some((key) => !seenUrgent.current.has(key));
+  const seenUrgent = useRef<Set<string> | null>(null);
+  if (seenUrgent.current === null) seenUrgent.current = new Set(urgentKeys);
+  const seen = seenUrgent.current;
+  const urgent = urgentKeys.some((key) => cursor.current.user !== user || !seen.has(key));
   const bypass = reduced || hidden || !following || urgent;
   useLayoutEffect(() => {
     const state = cursor.current;
@@ -114,8 +116,10 @@ export function useOrderedToolPresentation(messages: Message[], active: boolean)
     for (const key of state.shown.keys()) if (!currentKeys.has(key)) state.shown.delete(key);
     for (const key of state.thoughtBoundaries)
       if (!currentKeys.has(key)) state.thoughtBoundaries.delete(key);
-    urgentKeys.forEach((key) => seenUrgent.current.add(key));
     const newTurn = state.user !== user;
+    // Only notices in the latest turn can affect its display cursor.
+    if (newTurn) seen.clear();
+    urgentKeys.forEach((key) => seen.add(key));
     const hadPending = units.some(
       (unit) =>
         state.shown.has(unit.key) && (state.shown.get(unit.key) ?? 0) < (unit.text?.length ?? 1)
@@ -168,7 +172,7 @@ export function useOrderedToolPresentation(messages: Message[], active: boolean)
     // display cursor. Repainting on every commit can recursively schedule
     // synchronous updates; live progress is driven by the animation frame.
     if (displayChanged) repaint((value) => value + 1);
-  }, [units, active, user, lastUserIndex, bypass, urgentKeys]);
+  }, [units, active, user, lastUserIndex, bypass, urgentKeys, seen]);
 
   useEffect(() => {
     if (bypass) return;

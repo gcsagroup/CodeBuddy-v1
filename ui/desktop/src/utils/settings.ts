@@ -38,6 +38,8 @@ export interface CodeEditorPreference {
 
 export interface Settings extends Typography {
   networkAccessAllowed?: boolean;
+  automaticUpdateChecks?: boolean;
+  productUpdateChannel?: 'preview' | 'stable';
   // Written only after an explicit editor choice in the main process.
   defaultCodeEditor: CodeEditorPreference | null;
   // Desktop app settings
@@ -83,6 +85,8 @@ export const defaultSettings: Settings = {
   defaultCodeEditor: null,
   // Desktop app settings
   showMenuBarIcon: true,
+  automaticUpdateChecks: true,
+  productUpdateChannel: 'preview',
   disableAutoDownload: false,
   showDockIcon: true,
   enableWakelock: false,

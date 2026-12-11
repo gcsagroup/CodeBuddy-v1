@@ -14,7 +14,6 @@ import {
 import { mediaCloud } from "../media-cloud.mjs";
 import { openStore } from "../store.mjs";
 import { comfyuiTool } from "../comfyui-tool.mjs";
-import { comfyuiVideoTool } from "../comfyui-video-tool.mjs";
 
 const png = await readFile(
   new URL("../assets/media-test.png", import.meta.url),
@@ -50,7 +49,7 @@ test("official discovery reads only the regional catalog and keeps existing defa
     assert.equal(options.redirect, "error");
     return Response.json({ data: [arkModel, { ...arkModel, id: "doubao-seed-chat" }, arkModel] });
   });
-  assert.deepEqual(models, [{ id: arkModel.id, label: arkModel.id, retiring: true, modes: ["text_to_video", "image_to_video"] }]);
+  assert.deepEqual(models, [], "video models must not appear in image settings");
   const aliyun = { type: "bailian", url: mediaCatalog.bailian.urls[1], workspaceId: "workspace-example", apiKey: "fixture" };
   const pages = [];
   const catalog = await refreshMediaModels(store, aliyun, async (url) => {
@@ -95,7 +94,8 @@ test("legacy defaults survive upgrade; registry edits are atomic and keys stay b
   });
   const first = await mediaSettings(store, "read");
   assert.equal(first.services[0].url, "http://legacy.test:8188");
-  assert.equal(mediaOptions(store, "video").baseUrl, first.services[0].url);
+  assert.throws(() => mediaOptions(store, "video"), /removed/);
+  assert.equal(first.defaults.video, null);
   const svc = {
     name: "Gateway",
     type: "openai",
@@ -159,138 +159,9 @@ test("legacy defaults survive upgrade; registry edits are atomic and keys stay b
   );
 });
 
-for (const [imageType, videoType] of [
-  ["bailian", "ark"],
-  ["ark", "bailian"],
-  ["openai", "fal"],
-]) {
-  test(`${imageType} PNG becomes ${videoType} first frame; recreated tools query exactly one remote job`, async (t) => {
-    const f = await fixture(t),
-      calls = [];
-    const imageRoute =
-      imageType === "openai"
-        ? {
-            type: "openai",
-            model: {
-              id: "test-model",
-              modes: ["text_to_image"],
-              label: "Gateway",
-            },
-            url: "http://gateway.test/v1",
-            serviceId: "g",
-          }
-        : route(imageType, "text_to_image");
-    const videoRoute = route(videoType, "image_to_video");
-    const imageUrl = imageRoute.url + "/sample.png",
-      videoUrl = videoRoute.url + "/sample.mp4";
-    const fetchImpl = async (url, options) => {
-      calls.push([url, options.method]);
-      if (url === imageUrl || url === videoUrl) {
-        assert.equal(options.headers, undefined);
-        return new Response(url === imageUrl ? png : mp4);
-      }
-      assert.equal(
-        options.headers.Authorization,
-        videoType === "fal" && url.startsWith(videoRoute.url)
-          ? "Key fixture"
-          : "Bearer fixture",
-      );
-      if (url.startsWith(imageRoute.url)) {
-        const b = JSON.parse(options.body);
-        assert.equal(b.model, imageRoute.model.id);
-        if (imageType === "bailian") {
-          assert.equal(b.input.messages[0].content[0].text, "a lake");
-          return Response.json({
-            output: {
-              choices: [{ message: { content: [{ image: imageUrl }] } }],
-            },
-          });
-        }
-        return Response.json({ data: [{ b64_json: png.toString("base64") }] });
-      }
-      if (options.method === "POST") {
-        const b = JSON.parse(options.body);
-        const ref =
-          videoType === "ark"
-            ? b.content[1].image_url.url
-            : videoType === "bailian"
-              ? b.input.img_url
-              : b.image_url;
-        assert.equal(ref, "data:image/png;base64," + png.toString("base64"));
-        return Response.json({
-          id: "vendor-1",
-          request_id: "vendor-1",
-          output: { task_id: "vendor-1" },
-        });
-      }
-      assert.match(url, /vendor-1/);
-      if (videoType === "fal")
-        return Response.json(
-          url.endsWith("/status")
-            ? { status: "COMPLETED" }
-            : { video: { url: videoUrl } },
-        );
-      return Response.json({
-        status: "succeeded",
-        content: { video_url: videoUrl },
-        output: { task_status: "SUCCEEDED", video_url: videoUrl },
-      });
-    };
-    const options = (r) => ({
-      ...f,
-      fetchImpl,
-      baseUrl: r.url,
-      mediaRoute: r,
-      authorize: async () => "fixture",
-    });
-    const image = await comfyuiTool(options(imageRoute)).execute({
-      operation: "generate",
-      prompt: "a lake",
-    });
-    assert.equal(image.status, "completed");
-    assert.deepEqual(image, JSON.parse(JSON.stringify(image)));
-    assert.deepEqual(await readFile(image.images[0].path), png);
-    const generate = {
-      operation: "generate",
-      prompt: "gentle movement",
-      mode: "image_to_video",
-      image_path: image.images[0].path,
-      request_id: randomUUID(),
-    };
-    const video = comfyuiVideoTool(options(videoRoute));
-    await assert.rejects(
-      video.execute({ ...generate, mode: "text_to_video" }),
-      /Reference/,
-    );
-    const submitted = await video.execute(generate);
-    assert.deepEqual(submitted, JSON.parse(JSON.stringify(submitted)));
-    assert.equal(submitted.prompt_id, "vendor-1");
-    assert.equal((await video.execute(generate)).job_id, submitted.job_id);
-    const reopened = comfyuiVideoTool(
-      options({
-        ...videoRoute,
-        serviceId: "another-default",
-        url: "https://different.test",
-      }),
-    );
-    const result = await reopened.execute({
-      operation: "status",
-      job_id: submitted.job_id,
-    });
-    assert.equal(result.status, "completed");
-    assert.deepEqual(await readFile(result.videos[0].path), mp4);
-    assert.equal(
-      calls.filter(([u, m]) => u.startsWith(videoRoute.url) && m === "POST")
-        .length,
-      1,
-    );
-    assert.equal((await reopened.jobs())[0].status, "completed");
-  });
-}
-
 test("lost acknowledgement remains unknown across retry; reference escapes are refused before submission", async (t) => {
   const f = await fixture(t),
-    r = route("ark", "text_to_video");
+    r = route("ark", "text_to_image");
   let submits = 0;
   const options = {
     ...f,
@@ -304,18 +175,18 @@ test("lost acknowledgement remains unknown across retry; reference escapes are r
   const input = {
     operation: "generate",
     prompt: "lake",
-    mode: "text_to_video",
+    mode: "text_to_image",
     request_id: randomUUID(),
   };
-  const first = await comfyuiVideoTool(options).execute(input);
+  const first = await comfyuiTool(options).execute(input);
   assert.equal(first.status, "submission_unknown");
   assert.equal(
-    (await comfyuiVideoTool(options).execute(input)).status,
+    (await comfyuiTool(options).execute(input)).status,
     "submission_unknown",
   );
   assert.equal(
     (
-      await comfyuiVideoTool(options).execute({
+      await comfyuiTool(options).execute({
         operation: "status",
         job_id: first.job_id,
       })
@@ -323,11 +194,11 @@ test("lost acknowledgement remains unknown across retry; reference escapes are r
     "submission_unknown",
   );
   await assert.rejects(
-    comfyuiVideoTool(options).execute({
+    comfyuiTool(options).execute({
       ...input,
       request_id: randomUUID(),
-      mode: "image_to_video",
-      image_path: import.meta.filename,
+      mode: "image_to_image",
+      reference_images: [import.meta.filename],
     }),
     /workspace/,
   );
@@ -357,4 +228,16 @@ test("custom image edits use multipart and downloads never forward the account k
     client.download("https://other.test/file", 1024),
     /下载域名/,
   );
+});
+
+test('removed video settings cannot be selected or tested, while legacy credentials remain stored', async t => {
+  const store = await openStore((await fixture(t)).dataDir);
+  await store.update(s => { s.mediaServices = { revision: 4, services: [{id: 'old', type: 'comfy', url: 'http://fixture:8188', name: 'old', models: [{id:'old-video', modes:['text_to_video']}]}], defaults: {image:null, video:{service:'old',model:'old-video'}} }; });
+  const visible = await mediaSettings(store, 'read');
+  assert.equal(visible.defaults.video, null);
+  assert.deepEqual(visible.services[0].models, []);
+  assert.equal(store.read(['mediaServices']).mediaServices.defaults.video.model, 'old-video');
+  await assert.rejects(mediaSettings(store, 'default', {revision:4, kind:'video',service:'old',model:'old-video'}), /不支持/);
+  await assert.rejects(testMediaService(store, 'test', {kind:'video',jobId:randomUUID()}), /无效/);
+  await assert.rejects(mediaSettings(store, 'save', {revision:4, name:'video',type:'comfy',url:'http://fixture:8188',models:[{id:'saved:video.json',modes:['text_to_video']}]}), /removed/);
 });

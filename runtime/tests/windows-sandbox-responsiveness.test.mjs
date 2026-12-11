@@ -15,6 +15,15 @@ const { default: WindowsSandboxProvider } = await import('../harness/windows-san
 const harnessRequire = createRequire(new URL('../harness/package.json', import.meta.url));
 const { Context } = await import(pathToFileURL(harnessRequire.resolve('@deepseek-ai/cordis')));
 
+async function until(check, message) {
+  const deadline = performance.now() + 3000;
+  while (performance.now() < deadline) {
+    const value = check(); if (value) return value;
+    await delay(5);
+  }
+  throw Error(message);
+}
+
 test('an ACL preparation wait cannot block another session or cancellation, and never dispatches after stop', {
   skip: process.platform !== 'win32', timeout: 30000,
 }, async t => {
@@ -72,7 +81,9 @@ test('a sandbox preparation process failure fails closed and a subsequent call c
   const policy = { mode: 'read-only', workspaceRoot: root, sessionId: 'crash-fixture' };
   const pending = context.sandbox.confine(['pwsh.exe', '-Command', 'Write-Output SHOULD_NOT_START'], policy);
   const rejected = assert.rejects(pending, error => error.code === 'SANDBOX_UNAVAILABLE');
-  [...context.sandbox.slots.values()][0].worker.child.kill();
+  // Policy projection is asynchronous; inject the crash after admission.
+  const worker = await until(() => [...context.sandbox.slots.values()][0]?.worker, 'Preparation worker was not created');
+  worker.child.kill();
   await rejected;
   const recovered = await context.sandbox.confine(['pwsh.exe'], policy);
   assert.notDeepEqual(recovered.argv, ['pwsh.exe'], 'recovery must still use the restricted runner');
@@ -220,19 +231,27 @@ test('a queued deadline still expires before the retired child releases its slot
   t.after(async () => { dispose?.(); await plugin.dispose(); await rm(root, { recursive: true, force: true }); });
   const sandbox = context.sandbox, policy = { mode: 'read-only', workspaceRoot: root };
   await sandbox.confine(['pwsh.exe'], policy);
-  const child = [...sandbox.slots.values()][0].worker.child, send = child.send;
+  const slot = [...sandbox.slots.values()][0];
+  const child = slot.worker.child, send = child.send;
+  let holdNextPreparation = true;
   t.mock.method(child, 'send', function (message, ...args) {
+    // Keep a real live child, but hold one IPC request until cancellation.
+    // Otherwise a warm reply can win before the queue fixture is installed.
+    if (message.type === 'confine' && holdNextPreparation) { holdNextPreparation = false; return true; }
     if (message.type !== 'dispose') return send.call(this, message, ...args);
     dispose = () => { dispose = undefined; if (this.connected) send.call(this, message, ...args); };
     return true;
   });
   const stop = new AbortController();
   const cancelled = assert.rejects(sandbox.confine(['pwsh.exe'], policy, stop.signal), { name: 'AbortError' });
+  await until(() => slot.worker.active, 'Preparation was not admitted');
   sandbox.internals.preparationTimeoutMs = 150;
   const expired = assert.rejects(sandbox.confine(['pwsh.exe'], policy),
     error => error.code === 'SANDBOX_UNAVAILABLE' && /queue.*150ms preparation deadline/.test(error.message));
+  await until(() => slot.queue.length === 1, 'Deadline request was not queued');
   delete sandbox.internals.preparationTimeoutMs;
   const survivor = sandbox.confine(['pwsh.exe'], policy);
+  await until(() => slot.queue.length === 2, 'Survivor was not queued');
   stop.abort(); await cancelled; await expired;
   assert.doesNotThrow(() => process.kill(child.pid, 0), 'the queued deadline must run while the old process is still alive');
   dispose();

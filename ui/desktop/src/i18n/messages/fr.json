@@ -6302,6 +6302,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Ce que nous collectons :"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Télécharger"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Redémarrage requis"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "Rechercher automatiquement les mises à jour"
+  },
   "productUpdate.available": {
     "defaultMessage": "Version {version} is available."
   },
@@ -8248,6 +8257,9 @@
   },
   "settingsCenter.pageChat": {
     "defaultMessage": "Behavior and responses"
+  },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "Importer des compétences et des outils"
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"

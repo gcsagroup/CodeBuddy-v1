@@ -171,3 +171,4 @@ gooseselftest/
 /runtime/assets/serena/
 /runtime/assets/pyright/
 /runtime/assets/typescript/
+/ui/sdk/.preview-cache/

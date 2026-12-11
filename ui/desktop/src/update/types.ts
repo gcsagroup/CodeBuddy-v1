@@ -15,6 +15,11 @@ export type UpdateState = {
   notes?: string;
   percent?: number;
   error?: string;
+  checkStatus?: 'waiting' | 'checking' | 'success' | 'failed' | 'disabled' | 'network-blocked';
+  lastCheckedAt?: number;
+  nextCheckAt?: number;
+  checkError?: string;
+  checkRetryable?: boolean;
 };
 export type UpdateArtifact = {
   platform: 'win32' | 'darwin';

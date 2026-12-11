@@ -8,7 +8,7 @@ export const inject = ['skills'];
 export function apply(ctx) {
   const candidate = {
     name: 'comfyui',
-    description: 'ComfyUI 生图、图片编辑、MiniMax H3 文生视频／图生视频／参考生视频：选择已保存工作流，调整时长、采样与 Turbo 参数，等待并交付产物。ComfyUI image/video workflow selection, tuning and job waiting.',
+    description: 'ComfyUI 生图和图片编辑：选择已保存图片工作流，等待并交付产物。ComfyUI image generation and editing.',
     invocation: { modelInvocable: true, userInvocable: true }, provider: name, source: 'bundled', rank: BUNDLED_SKILL_RANK,
     resourceBase: { kind: 'directory', path: fileURLToPath(new URL('./skills/comfyui/', import.meta.url)) },
   };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { promisify } from 'node:util';
-import { mkdtemp, mkdir, writeFile, rm, rename } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, rename, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
@@ -17,6 +17,36 @@ const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cor
 const ps = (script, env = {}) => run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "$ErrorActionPreference='Stop';" + script],
   { windowsHide: true, timeout: 30000, env: { ...process.env, ...env,
     PSModulePath: join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/Modules') } });
+
+test('repeated label preparation scans new files, survives cancellation, and removes executable control files', {
+  skip: process.platform !== 'win32', timeout: 20000,
+}, async t => {
+  const base = await mkdtemp(join(tmpdir(), 'codebuddy-label-reuse-'));
+  const root = join(base, 'work'); await mkdir(root);
+  const context = new Context(); await context.plugin(NativeWindowsSandboxProvider, {});
+  t.after(async () => {
+    try {
+      await context.fiber.dispose();
+      assert.equal(sandbox.labelAssembly, undefined, 'Disposal releases compiled bytes even if a caller retains the provider');
+    } finally { await rm(base, { recursive: true, force: true }); }
+  });
+  const controls = async () => (await readdir(tmpdir())).filter(name => name.startsWith('codebuddy-label-control-')).sort();
+  const before = await controls();
+  const sandbox = context.sandbox;
+  assert.equal((await sandbox.runLabelPreparation(root)).Status, 'complete');
+  await writeFile(join(root, 'new-中文.txt'), 'must be scanned');
+  const next = await sandbox.runLabelPreparation(root);
+  assert.equal(next.Status, 'complete');
+  assert.equal(next.Visited, 2);
+  assert.equal(next.Changed, 1, 'Reusing code must not skip the new file label');
+  const controller = new AbortController(); controller.abort();
+  await assert.rejects(sandbox.runLabelPreparation(root, controller.signal), { name: 'AbortError' });
+  const recovered = await sandbox.runLabelPreparation(root);
+  assert.equal(recovered.Status, 'complete');
+  assert.equal(recovered.Visited, 2);
+  assert.equal(recovered.Changed, 0);
+  assert.deepEqual(await controls(), before, 'No generated DLL or control directory remains');
+});
 
 test('read-only confinement bypasses label preparation and workspace replacement invalidates cached native grants', {
   skip: process.platform !== 'win32', timeout: 20000,

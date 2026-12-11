@@ -253,15 +253,17 @@ describe('Harness conversation presentation', () => {
   it.each(['cancelled', 'failed'])(
     'folds manually opened unconfirmed work on the bound native %s terminal without claiming success',
     async (status) => {
-      const trace = [user(), requestMessage(write('unconfirmed'))];
+      const trace = [{ ...user(), created: Date.parse('2026-10-15T11:04:00Z') / 1000 }, requestMessage(write('unconfirmed'))];
       const view = render(show(trace, true), { wrapper: IntlTestWrapper });
       const header = view.container.querySelector('[data-process-group] button')!;
       fireEvent.click(header);
       expect(header).toHaveAttribute('aria-expanded', 'true');
       view.rerender(show([...trace, terminal('user', status)]));
       const whole = await screen.findByRole('button', {
-        name: status === 'cancelled' ? /^Stopped after/ : /^Time spent/,
+        name: 'Time spent 2 min 0 sec',
       }, { timeout: 5000 });
+      // The native stop receipt is separate from the work-history duration.
+      if (status === 'cancelled') expect(screen.getByRole('status')).toHaveTextContent('Stopped');
       expect(whole).toHaveAttribute('aria-expanded', 'false');
       expect(whole).not.toHaveTextContent('Completed');
       fireEvent.click(whole);

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Link, MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { IpcRendererEvent } from 'electron';
-import { useLayoutEffect } from 'react';
+import { Profiler, useLayoutEffect } from 'react';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import BaseChat from './BaseChat';
 import type { Message } from '../types/message';
@@ -16,6 +16,7 @@ const fixture = vi.hoisted(() => ({
   global: false,
   readonly: true,
   loading: false,
+  loadError: undefined as string | undefined,
   cancelling: false,
   busy: false,
   activeToolCallIds: [] as string[],
@@ -62,6 +63,7 @@ vi.mock('../hooks/useChatSession', () => ({
     stopStreaming: fixture.stop,
     onMessageUpdate: fixture.update,
     workspaceReconfirmation: fixture.workspace,
+    sessionLoadError: fixture.loadError,
     reconfirmCodeProWorkspace: fixture.reconfirm,
   }),
 }));
@@ -172,6 +174,7 @@ beforeEach(() => {
   fixture.activeToolCallIds = [];
   fixture.readonly = true;
   fixture.loading = false;
+  fixture.loadError = undefined;
   fixture.cancelling = false;
   fixture.busy = false;
   fixture.state = 'idle';
@@ -649,7 +652,7 @@ it('keeps workspace revalidation errors and retry controls visible without enabl
   expect(fixture.submit).not.toHaveBeenCalled();
 });
 
-it('keeps loading feedback through delayed rendering instead of releasing it after two arbitrary frames', () => {
+it('waits for the committed list but never waits for background animation frames', () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   try {
     fixture.loading = true;
@@ -674,9 +677,6 @@ it('keeps loading feedback through delayed rendering instead of releasing it aft
     act(() => vi.advanceTimersToNextFrame());
     expect(screen.getByTestId('conversation-loading')).toBeVisible();
     act(() => fixture.historyRendered?.());
-    act(() => vi.advanceTimersToNextFrame());
-    expect(screen.getByTestId('conversation-loading')).toBeVisible();
-    act(() => vi.advanceTimersToNextFrame());
     expect(screen.queryByTestId('conversation-loading')).toBeNull();
     expect(view.container.querySelector('.chat-history-enter')).toBeNull();
   } finally {
@@ -753,13 +753,37 @@ it('positions loaded history at the latest message before revealing it', () => {
     viewport.scrollTop = 8500;
   });
   act(() => fixture.historyRendered?.());
-  act(() => vi.advanceTimersToNextFrame());
   expect(viewport.scrollTop).toBe(8500);
   expect(covered[0]).toBe(true);
-  expect(screen.getByTestId('conversation-loading')).toBeVisible();
-  act(() => vi.advanceTimersToNextFrame());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 9000, behavior: 'auto' });
+});
+
+it('reveals the ready conversation without committing another covered chat tree', () => {
+  fixture.autoRender = false;
+  const coveredCommits: boolean[] = [];
+  render(<MemoryRouter><Profiler id="saved-history" onRender={() => {
+    coveredCommits.push(!!screen.queryByTestId('conversation-loading'));
+  }}>
+    <BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} />
+  </Profiler></MemoryRouter>, { wrapper: IntlTestWrapper });
+  expect(screen.getByTestId('conversation-loading')).toBeVisible();
+  coveredCommits.length = 0;
+  act(() => fixture.historyRendered?.());
+  expect(coveredCommits).toContain(false);
+  expect(coveredCommits).not.toContain(true);
+});
+
+it('reveals confirmed history when recovery remounts its scroll viewport', () => {
+  fixture.loadError = 'Fixture history error';
+  const tree = () => <MemoryRouter><BaseChat sessionId="imported" isActiveSession suppressEmptyState setChat={vi.fn()} /></MemoryRouter>;
+  const view = render(tree(), { wrapper: IntlTestWrapper });
+  expect(screen.getByText(fixture.loadError)).toBeVisible();
+  expect(view.container.querySelector('[data-radix-scroll-area-viewport]')).toBeNull();
+  fixture.loadError = undefined;
+  view.rerender(tree());
+  expect(view.container.querySelector('[data-radix-scroll-area-viewport]')).toBeVisible();
+  expect(screen.queryByTestId('conversation-loading')).toBeNull();
 });
 
 it('opens a cached conversation at the tail without overriding subsequent manual reading', () => {
@@ -787,9 +811,6 @@ it('opens a cached conversation at the tail without overriding subsequent manual
   });
   viewport.scrollTop = 0;
   view.rerender(tree(true));
-  expect(screen.getByTestId('conversation-loading')).toBeVisible();
-  act(() => vi.advanceTimersToNextFrame());
-  act(() => vi.advanceTimersToNextFrame());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   expect(viewport.scrollTop).toBe(11500);
   expect(viewport.scrollTo).toHaveBeenCalledWith({ top: 12000, behavior: 'auto' });

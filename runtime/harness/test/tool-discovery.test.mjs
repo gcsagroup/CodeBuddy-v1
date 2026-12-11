@@ -64,7 +64,9 @@ for (const compact of [false, true]) test(`agent authoring keeps only its thin s
     { name: 'propose_agent_configuration', parameters: { type: 'object', properties: { proposal: { type: 'string' } } } },
     ...Array.from({ length: 1000 }, (_, i) => ({ name: `mcp__catalog__tool_${i}` }))];
   const current = () => registered ? catalog : catalog.filter(tool => tool.name !== 'read_agent_catalog');
-  installToolDiscovery({ tools: { schemas: current, register: tool => { search = tool; }, get: () => search },
+  installToolDiscovery({ tools: { schemas: current,
+    view: () => ({ visible: new Map(current().map(tool => [tool.name, tool])) }),
+    register: tool => { search = tool; }, get: () => search },
     systemPrompt: { section() {} }, on: (name, hook) => hooks.set(name, hook) }, agent, undefined,
     name => allowed || name !== 'read_agent_catalog', compact);
   const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: [...current(), search],

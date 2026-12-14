@@ -1387,6 +1387,12 @@ export class Compat {
   }
   async toolPolicy(s, tool, signal = tool.signal) {
     const extensions = {};
+    // Only Harness-bound capabilities qualify. Do not treat a pending draft as
+    // read-only or trust remote tool annotations.
+    const implicitWorkspaceAccess = tool.sandboxMode === 'workspace-write' &&
+      (tool.sessionApproval?.publicSearch === true ||
+       (tool.pendingDraft === true && !tool.delegated) ||
+       (tool.sessionApproval?.group === 'web_read' && tool.sessionApproval.extensionSource === 'builtin'));
     const allow = () => {
       if (!tool.roleMember) return { kind: 'allow' };
       const snapshot = extensions.snapshot;
@@ -1397,7 +1403,7 @@ export class Compat {
       const rules = this.store.read(['toolPermissions']).toolPermissions ?? {};
       const publicName = publicToolName(tool.name), publicRule = rules[publicName], internalRule = rules[tool.name];
       const permission = publicRule ?? internalRule;
-      const grantRequired = permission !== 'always_allow' && !tool.nativeCapability && !tool.readOnly &&
+      const grantRequired = permission !== 'always_allow' && !implicitWorkspaceAccess && !tool.nativeCapability && !tool.readOnly &&
         !tool.delegationControl && tool.sandboxMode !== 'danger-full-access';
       const turn = this.active.get(s.id);
       return { kind: 'allow', assertCurrent: () => {
@@ -1462,8 +1468,18 @@ export class Compat {
     if (safety.requiresApproval || permission === 'ask_before')
       return { kind: 'ask', reason: safety.explanation ?? 'The configured tool rule requires approval.' };
     if (this.toolGrant(tool)?.allowed || this.businessGrant(tool)?.allowed || permission === 'always_allow' ||
-      tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
+      implicitWorkspaceAccess || tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
       return allow();
+    // A child cannot ask under approval:never. If the root is already asking
+    // about this capability, wait for its decision and recheck the child's policy.
+    if (tool.delegated) {
+      const pending = this.toolGrant(tool)?.pending ?? this.businessGrant(tool)?.pending;
+      if (pending) {
+        await (signal ? abortable(pending, signal) : pending);
+        signal?.throwIfAborted();
+        return this.toolPolicy(s, tool, signal);
+      }
+    }
     // Remote MCP and host capabilities do not acquire file-sandbox protection
     // merely by being exposed as tools. Ask through DSH's canonical pipeline.
     return { kind: 'ask', reason: 'This operation runs outside the native file and command sandbox.' };

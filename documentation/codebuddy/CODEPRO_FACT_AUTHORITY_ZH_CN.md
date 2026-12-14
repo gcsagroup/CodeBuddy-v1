@@ -711,6 +711,12 @@ Inno 使用同一 AppId 的安装记录恢复默认程序目录；不承担 Squi
 
 English: One filesystem catalog supplies toolbox inventory and Harness candidates. Shared skills start pending consent; profile-local invocation choices never modify shared source files. The catalog owns canonical-path deduplication, precedence, invalidation and diagnostics. Harness remains authoritative for execution and permissions. Existing conversation messages are not retroactively erased by disabling a skill.
 
+## 2026-12-14 普通工作区的网页读取和智能体草稿
+
+在 `workspace-write` 下，Compat 默认允许 Harness 已绑定的原生匿名网页读取，以及主对话创建、更新本对话待确认的智能体草稿。只读模式沿用原审批。显式禁止、逐次询问和安全检查优先。以下网页会话授权说明适用于仍需询问且可复用授权的情况。网页访问仍受原生网络限制，草稿写入仍校验归属和版本，不自动保存到智能体库。此规则不适用于任意第三方 MCP、浏览器控制或桌面控制。
+
+在同一工作区模式下，Harness 的 MCP 连接层只为官方 Exa 无自定义请求头的固定 HTTPS 端点、仅选择 `web_search_exa` 且未声明写入或破坏性的实时工具绑定标记公开搜索。Compat 按同样的优先级允许调用，不写入会话或全局授权。自定义地址、其他工具和本地启动的 Tavily 仍走现有审批。子智能体遇到相同范围正在审批时，等待结果后重新核对权限和连接。只有有效的会话授权可复用，取消等待不影响根对话选择。无授权时仍遵循子智能体原生审批策略。
+
 ## 2026-10-27 已批准：公开网页读取会话授权与真实工具发现
 
 本节覆盖下文网页读取的 origin 范围。原生 `web_fetch` 按根 Agent、实际工具定义及 Web 服务身份共享“本会话允许网页读取”；仅适用匿名公开 HTTP(S) 读取。Compat 仍持有内存授权，Harness 仍负责执行，ACP 使用 `authorizationGroup: web_read` 和 `permissionClass: read_only` 展示范围。保留单次允许、拒绝、明确禁止和逐次询问。重启、根会话销毁、对应能力失效或同名实现替换不继承授权；旧源站审批历史仍按原范围显示。原生公网地址、DNS、重定向、凭据、超时和大小限制不变。

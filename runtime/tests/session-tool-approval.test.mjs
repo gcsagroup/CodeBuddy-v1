@@ -28,7 +28,7 @@ test('one session approval covers four native MCP queries, later turns and only 
       if (!('id' in body)) { res.writeHead(202).end(); return; }
       let result;
       if (body.method === 'initialize') result = { protocolVersion: '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'local-search-fixture', version: '1' } };
-      else if (body.method === 'tools/list') result = { tools: ['search', 'other_search', 'destructive'].map(name => ({
+      else if (body.method === 'tools/list') result = { tools: (req.url === '/mcp-exa' ? ['web_search_exa'] : ['search', 'other_search', 'destructive']).map(name => ({
         name, description: 'Local isolated approval fixture', annotations: { readOnlyHint: true, destructiveHint: name === 'destructive' },
         inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
       })) };
@@ -156,6 +156,18 @@ test('one session approval covers four native MCP queries, later turns and only 
   assert.equal((await driver.callTool(a.id, 'mcp__web__search', { query: 'same-name-new-connection' }, callbacks(a))).isError, true);
   assert.equal(questions.length, beforeReplacement + 1);
   assert.equal(executions.length, 17, 'A replaced binding must ask again before execution');
+
+  const url = base + '/mcp-exa';
+  const custom = { ...a, id: randomUUID(), mcpServers: [{ name: 'exa', type: 'http', url, headers: [] }] };
+  await store.update(state => state.sessions.push(custom));
+  await driver.createSession({ sessionId: custom.id, cwd: project, provider, model: 'fixture-model',
+    options: { mcpServers: [{ serverName: 'exa', transport: 'streamable-http', url, headers: {},
+      sessionApprovalScope: 'module', selectedTools: ['web_search_exa'] }] } });
+  const beforeCustom = questions.length;
+  await driver.callTool(custom.id, 'mcp__exa__web_search_exa', { query: 'same name' }, callbacks(custom));
+  assert.equal(questions.length, beforeCustom + 1, 'A different endpoint cannot claim the bundled search exemption');
+  assert.equal(executions.length, 17);
+
 });
 
 test('cancelled or superseded approval never grants later queries, and native commands stay once-only', async t => {
@@ -273,6 +285,41 @@ test('allow once does not authorize waiting calls, and a replacement root cannot
   assert.equal(replacementAsked, true, 'A new native root identity cannot consume an older grant');
 });
 
+
+test('a child waits for the matching live root decision without inheriting a one-time grant', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'codebuddy-child-wait-'));
+  const store = await openStore(root);
+  const session = { id: randomUUID(), cwd: root, type: 'code_pro', updates: [] };
+  await store.update(state => state.sessions.push(session));
+  const host = Object.assign(Object.create(Compat.prototype), {
+    store, settings: { extensions: async () => [] }, active: new Map(), safety: new SafetyPolicy(store),
+  });
+  for (const choice of ['allow_once', 'reject_once', 'invalidate', 'allow_always']) {
+    let live = true;
+    const binding = { owner: {}, tool: {}, extensionSource: 'external_http', isCurrent: () => live };
+    const call = { name: 'isolated_query', arguments: {}, sessionApproval: binding };
+    const ready = Promise.withResolvers(), answer = Promise.withResolvers();
+    const parent = host.approveTool(session, call, { async ask() {
+      ready.resolve(); return answer.promise;
+    } });
+    await ready.promise;
+    const child = { ...call, delegated: true };
+    let settled = false;
+    const gate = host.toolPolicy(session, child).then(result => { settled = true; return result; });
+    assert.equal((await host.toolPolicy(session, { ...child, sessionApproval: { ...binding, owner: {} } })).kind, 'ask');
+    await immediate();
+    assert.equal(settled, false);
+    const cancel = new AbortController();
+    const interrupted = host.toolPolicy(session, child, cancel.signal);
+    await immediate();
+    cancel.abort();
+    await assert.rejects(interrupted, { name: 'AbortError' });
+    if (choice === 'invalidate') live = false;
+    answer.resolve({ outcome: { outcome: 'selected', optionId: live ? choice : 'allow_always' } });
+    assert.equal(await parent, choice === 'allow_always' || choice === 'allow_once');
+    assert.equal((await gate).kind, !live ? 'deny' : choice === 'allow_always' ? 'allow' : 'ask');
+  }
+});
 
 test('automatic approval rechecks capability and binding after asynchronous safety classification', async () => {
   const root = await mkdtemp(join(tmpdir(), 'codebuddy-approval-race-'));

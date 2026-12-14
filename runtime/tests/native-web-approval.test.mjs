@@ -25,6 +25,7 @@ test('native web session grants are capability-scoped and keep the upstream netw
     const created = await driver.createSession({ cwd: root, provider, model: 'offline', options });
     const s = { id: created.sessionId, type: 'code_pro', workspaceBinding: 'writable_project', cwd: root };
     await store.update(state => { state.preferences.gooseMode = 'smart_approve'; state.sessions.push(s); });
+    await driver.permissions(s.id, { preset: 'read-only' });
     return s;
   }
   const s = await session();
@@ -32,6 +33,19 @@ test('native web session grants are capability-scoped and keep the upstream netw
     onToolPolicy: call => { calls.push(call); return host.toolPolicy(s, call, call.signal); },
     onPermission: call => host.approveTool(s, call, connection, call.signal),
   });
+
+  const normal = await session();
+  await driver.permissions(normal.id, { preset: 'workspace-write' });
+  const local = await invoke(normal, 'web_fetch', { url: 'http://127.0.0.1:9/a' });
+  assert.match(JSON.stringify(local), /non-public|WEB_BLOCKED_URL/);
+  assert.equal(questions.length, 0, 'Anonymous native fetch goes directly to the network fence');
+  const web = calls.at(-1);
+  assert.equal((await host.toolPolicy(normal, { ...web, delegated: true })).kind, 'allow');
+  assert.equal((await host.toolPolicy(normal, { ...web, sessionApproval: undefined })).kind, 'ask');
+  await store.update(state => { state.toolPermissions = { web_fetch: 'ask_before' }; });
+  assert.equal((await host.toolPolicy(normal, web)).kind, 'ask');
+  await store.update(state => { state.toolPermissions = {}; });
+  calls.length = 0;
 
   const deps = await invoke(s, 'load_workspace_dependencies');
   assert.equal(deps.isError, false);

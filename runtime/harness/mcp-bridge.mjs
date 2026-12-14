@@ -351,6 +351,12 @@ async function applyConnection(ctx, config, navigation) {
         // This only offers an explicit user choice; annotations never auto-grant.
         if (tool.annotations?.destructiveHint !== true) approvals.set(name, {
           definition, identity: Object.freeze({}), live: () => live(current),
+          // Match the live bundled transport and exact search operation, never a
+          // remote readOnlyHint or a local command with the same display name.
+          publicSearch: config.transport === 'streamable-http' && config.serverName === 'exa' &&
+            config.url === 'https://mcp.exa.ai/mcp' && !Object.keys(config.headers ?? {}).length &&
+            config.selectedTools?.length === 1 && config.selectedTools[0] === 'web_search_exa' &&
+            tool.name === 'web_search_exa' && tool.annotations?.readOnlyHint !== false,
           extensionSource: config.transport === 'streamable-http' ? 'external_http' : 'external_stdio',
         });
       }

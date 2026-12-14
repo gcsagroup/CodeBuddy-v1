@@ -310,6 +310,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   // Reviewed capabilities of this pinned native composition, bound to the
   // registered definition rather than a model-supplied name or annotation.
   // A session override with the same name must establish its own capability.
+  const draftDefinitions = new WeakSet();
   const readOnlyDefinitions = new WeakSet();
   for (const name of ['read', 'read_image', 'glob', 'grep', 'skill', 'list_agents', 'load_workspace_dependencies', 'schedule_list']) {
     const definition = ctx.tools.get(name);
@@ -804,12 +805,14 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         ...(business ? { business } : {}),
         ...(binding.targetOrigin ? { targetOrigin: binding.targetOrigin } : {}),
         ...(binding.webRead ? { group: 'web_read' } : {}),
+        ...(mcpBinding?.publicSearch ? { publicSearch: true } : {}),
         isCurrent: () => ctx.agents.get(active.sessionId) === rootAgent && approvalOwners.get(rootAgent) === owner &&
           (mcpBinding ? currentMcpBinding() === binding : binding.isCurrent()),
       };
     }
     return {
       ...(sessionApproval ? { sessionApproval } : {}),
+      pendingDraft: exec.agent === rootAgent && draftDefinitions.has(definition),
       delegated: exec.agent.id !== active.sessionId,
       ...(memberBindings.has(exec.agent) ? { roleMember: true } : {}),
       id: exec.callId, name: exec.name, arguments: exec.arguments, readOnly: isReadOnlyCall(exec),
@@ -1796,6 +1799,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           if (tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false) {
             readOnlyDefinitions.add(capabilityCtx.tools.get(tool.name, capabilities.key));
           }
+          if (tool.agentDraftProposal === true && tool.rootOnly === true)
+            draftDefinitions.add(capabilityCtx.tools.get(tool.name, capabilities.key));
           const builtinScope = toolSessionApprovalScope(tool);
           if (builtinScope) builtinDefinitions.set(capabilityCtx.tools.get(tool.name, capabilities.key), { tool, scope: builtinScope });
         }

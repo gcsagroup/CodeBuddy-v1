@@ -28,14 +28,30 @@ export interface AgentConfigurationDraft {
 }
 export type AgentConfiguration = {
   key: string; sourceKey: string; mainOverride?: AgentInference; mainRequest?: AgentInference;
-} & ({ kind: 'agent'; profile: AgentProfile | null } | { kind: 'team'; team: AgentTeam } | {
+} & ({ kind: 'agent'; profile: AgentProfile | null } | { kind: 'team'; team: AgentTeam; collaboration?: 'workgroup' } | {
   kind: 'team-member'; team: Pick<AgentTeam, 'id' | 'revision' | 'name' | 'avatar'>; slot: TeamSlot;
 });
 export interface AgentSelection { revision: number; profile: AgentProfile | null; legacy: boolean; configuration?: AgentConfiguration }
 export interface AgentCurrent { selection: AgentSelection; effective?: AgentProfile | null; effectiveConfiguration?: AgentConfiguration; pending: boolean; unavailable?: string[] }
 export interface AgentPreset { key: string; description: string; tags: string[]; profile: AgentProfile }
-export interface AgentChoice { name: string; description?: string; title?: string; roleOnly?: boolean }
+export interface AgentChoice {
+  name: string; description?: string; title?: string; roleOnly?: boolean;
+  source?: 'toolbox' | 'builtin' | 'bundled-role';
+  availability?: 'enabled' | 'disabled' | 'configured' | 'bundled';
+  disabled?: boolean;
+}
 export interface AgentCatalog { skills: AgentChoice[]; tools: AgentChoice[]; mcpServers: AgentChoice[]; presets?: AgentPreset[] }
+
+export function teamTaskBoundary(error: unknown): { canStartNewTask: boolean } | undefined {
+  if (!error || typeof error !== 'object') return;
+  const candidate = 'error' in error && error.error && typeof error.error === 'object' ? error.error : error;
+  if (!('data' in candidate)) return;
+  const data = candidate.data;
+  if (data && typeof data === 'object' && 'reason' in data && data.reason === 'team_task_boundary' &&
+      'canStartNewTask' in data && typeof data.canStartNewTask === 'boolean')
+    return { canStartNewTask: data.canStartNewTask };
+  return undefined;
+}
 
 export async function agentRequest<T>(action: string, data: Record<string, unknown> = {}): Promise<T> {
   const client = await getAcpControlClient();

@@ -642,9 +642,7 @@ it('keeps workspace revalidation errors and retry controls visible without enabl
   expect(await screen.findByRole('alert')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Retry' })).toBeVisible();
   expect(screen.getByRole('textbox', { name: 'Compose message', hidden: true })).toBeDisabled();
-  await waitFor(() =>
-    expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull()
-  );
+  await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Compose message' })).toBeNull());
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   await waitFor(() => expect(inspect).toHaveBeenCalledTimes(2));

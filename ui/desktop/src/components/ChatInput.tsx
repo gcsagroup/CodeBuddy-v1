@@ -2159,6 +2159,7 @@ function ChatInputContent({
           <AgentSelector
             sessionId={sessionId}
             busy={isLoading}
+            onNewTask={() => setView('chat')}
             openRequest={agentOpenRequest}
             onManage={(create) =>
               setView('custom-agents', {

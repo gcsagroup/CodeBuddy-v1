@@ -25,6 +25,16 @@ export const shellDescriptionPatches = [
       'An optional description labels the command in the UI.');
     source = source.replaceAll('text: args.description', `text: args.description ?? "Run ${shell} command"`)
       .replaceAll('description: args.description,', `description: args.description ?? "Run ${shell} command",`);
+    if (shell === 'pwsh') {
+      const before = 'Each call runs in a fresh pwsh process;';
+      if (source.split(before).length !== 3) throw new Error('Changed PowerShell execution guidance boundary.');
+      source = source.replaceAll(before,
+        'This executor uses ErrorActionPreference=Stop and PSNativeCommandUseErrorActionPreference=true. ' +
+        'On PowerShell 7 a native nonzero exit stops later statements. Run tests with direct output: ' +
+        'buffering pipes such as Select-Object -Last can discard diagnostics when the pipeline aborts. ' +
+        'If output was redirected, read the existing log in a separate call before considering a rerun; ' +
+        'do not disable error handling or replay side effects to obtain logs. ' + before);
+    }
     return source;
   },
 }));

@@ -48,8 +48,8 @@ export function SidebarUpdateAction({ openUpdate }: { openUpdate: () => void }) 
   const title = phase === 'downloading' ? intl.formatMessage(messages.downloading, { percent })
     : `${label} · ${intl.formatMessage(messages.available, { version })}`;
   const Icon = phase === 'ready' ? RotateCw : Download;
-  // Share the existing right-hand notification stack instead of covering model notices.
-  const noticeHost = document.querySelector('.model-connection-center');
+  // Share the notification stack without changing the navigation button's layout.
+  const noticeHost = document.querySelector('.model-connection-panels');
   return (
     <>{notice && createPortal(<div role="status" className={`${noticeHost ? '' : 'fixed right-5 top-24 z-[100]'} flex max-w-sm items-center gap-3 rounded-xl border border-border-primary bg-background-primary p-4 text-sm text-text-primary shadow-lg`}>
       <Download className="size-4 shrink-0" aria-hidden="true" />

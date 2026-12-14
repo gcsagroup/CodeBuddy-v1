@@ -158,6 +158,26 @@ describe('bundled pet registry and saved selection', () => {
     expect(host.sender.send).toHaveBeenCalledWith('pet-changed', await request({ action: 'get' }));
   });
 
+  it('serves the first renderer request before startup opens pet windows', async () => {
+    let release!: () => void;
+    const mainReady = new Promise<void>(resolve => { release = resolve; });
+    let opened!: () => void;
+    const opening = new Promise<void>(resolve => { opened = resolve; });
+    const registration = registerDesktopPet({
+      preload: 'unused', rendererUrl: 'http://localhost/',
+      builtinDirectory: path.join(host.root, 'bundled'), openChat: vi.fn(),
+      beforeWindowStart: async () => { opened(); await mainReady; },
+    });
+    await opening;
+    try {
+      expect((await request({ action: 'get' })).pets).toHaveLength(3);
+      await expect(host.handlers.get('desktop-pet')!({ sender: {} }, { action: 'get' }))
+        .rejects.toThrow('Unknown pet client');
+      expect(host.createWindow).not.toHaveBeenCalled();
+    } finally { release(); await registration; }
+    expect(host.sender.send).toHaveBeenCalledWith('pet-changed', await request({ action: 'get' }));
+  });
+
   it('keeps the system awake while any task is working with the pet hidden', async () => {
     const working = vi.fn();
     await start(working);

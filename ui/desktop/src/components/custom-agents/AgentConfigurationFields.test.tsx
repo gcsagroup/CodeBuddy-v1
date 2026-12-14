@@ -129,8 +129,53 @@ it('edits only supporting methods in inherited mode and preserves managed and un
   );
   fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
   expect(screen.queryByRole('checkbox', { name: 'managed' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('内置配套技能', { selector: 'summary' }));
   fireEvent.click(screen.getByRole('checkbox', { name: '专业方法' }));
   expect(onChange).toHaveBeenLastCalledWith({ skills: ['managed', 'unknown'] });
+});
+
+it('shows real source and configuration status without calling a configured MCP connected', () => {
+  const onChange = vi.fn();
+  render(
+    <AgentChoices
+      title="MCP"
+      choices={[
+        {
+          name: 'enabled-service',
+          description: 'Actual configured service',
+          source: 'toolbox',
+          availability: 'configured',
+        },
+        { name: 'disabled-service', source: 'toolbox', availability: 'disabled', disabled: true },
+      ]}
+      selected={[]}
+      onChange={onChange}
+    />
+  );
+  expect(screen.getByText('已配置 · 未检查连接')).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: 'disabled-service' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: '全选' }));
+  expect(onChange).toHaveBeenLastCalledWith(['enabled-service']);
+});
+
+it('paginates a long live list and searches beyond the current page', () => {
+  render(
+    <AgentChoices
+      title="技能"
+      choices={Array.from({ length: 15 }, (_, i) => ({
+        name: `installed-${i}`,
+        description: `Real skill ${i}`,
+      }))}
+      selected={['installed-14']}
+      onChange={vi.fn()}
+    />
+  );
+  expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+  fireEvent.click(screen.getByRole('button', { name: '下一页' }));
+  expect(screen.getByRole('checkbox', { name: 'installed-6' })).toBeVisible();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'installed-14' } });
+  expect(screen.getByRole('checkbox', { name: 'installed-14' })).toBeChecked();
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1);
 });
 
 it('switches service scope without erasing either saved servers or exact MCP tool restrictions', () => {

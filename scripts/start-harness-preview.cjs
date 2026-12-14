@@ -11,6 +11,7 @@ const { spawn } = require('node:child_process');
 const { defaultWorkspaceRoot, prepareDefaultWorkspace } = require('./default-workspace.cjs');
 const { createRotatingLog } = require('../runtime/rotating-log.cjs');
 const { locationFile, readDataRoot, assertNoMigration } = require('../runtime/storage-management.cjs');
+const { applicationNode } = require('../runtime/application-node.cjs');
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -62,7 +63,7 @@ function previewEnvironment(repoRoot, port, secret, inherited = process.env, dat
     if (key.startsWith('CODEAGENTPRO_')) delete env[key];
   }
   const pathKey = Object.keys(env).find((key) => key.toLowerCase() === 'path') || 'PATH';
-  env[pathKey] = `${path.dirname(process.execPath)}${path.delimiter}${env[pathKey] || ''}`;
+  env[pathKey] = `${path.dirname(env.CODEBUDDY_NODE || process.execPath)}${path.delimiter}${env[pathKey] || ''}`;
   return env;
 }
 
@@ -208,6 +209,7 @@ async function startPreview(options = {}) {
   const port = await reservePort();
   const secret = crypto.randomBytes(32).toString('hex');
   const env = previewEnvironment(repoRoot, port, secret, options.env, options.dataDirectory);
+  const executable = applicationNode(process.execPath, path.join(env.CODEBUDDY_HOME, 'cache', 'application-node'));
   // Forge also checks Git before opening Electron. Prepare the shared child
   // environment once so the desktop and Harness do not inherit different PATHs.
   const { ensureGitEnvironment } = await import('../runtime/git-environment.mjs');
@@ -233,6 +235,7 @@ async function startPreview(options = {}) {
   const receipt = {
     status: 'starting', startedAt: new Date().toISOString(), repoRoot,
     launcherPid: process.pid, runtimePid: null, desktopPid: null,
+    executable,
     backendUrl: env.CODEBUDDY_EXTERNAL_BACKEND_URL,
     dataDirectory: env.CODEBUDDY_HOME,
     runtimeLog: path.join(logRoot, 'runtime.log'),
@@ -267,7 +270,7 @@ async function startPreview(options = {}) {
     for (const [index, group] of commands.prepare.entries()) {
       const preparations = (Array.isArray(group) ? group : [group]).map((command, childIndex) => {
         const logPath = path.join(logRoot, `prepare-${index}-${childIndex}.log`);
-        const prepare = spawnLogged(process.execPath, command.args, { cwd: command.cwd, env }, logPath);
+        const prepare = spawnLogged(executable, command.args, { cwd: command.cwd, env }, logPath);
         owned.push(prepare);
         return prepare.completion.then(result => {
           if (result.code !== 0) throw new Error(`Preview preparation failed. See ${logPath}`);
@@ -280,7 +283,7 @@ async function startPreview(options = {}) {
       receipt.artifactCheck = await checkPreviewArtifacts(repoRoot);
       saveReceipt();
     }
-    const runtime = spawnLogged(process.execPath, [
+    const runtime = spawnLogged(executable, [
       options.serverPath || path.join(repoRoot, 'runtime', 'server.mjs'),
       '--port', String(port), '--host', '127.0.0.1',
       '--data-dir', path.join(env.CODEBUDDY_HOME, 'backend'),
@@ -299,7 +302,7 @@ async function startPreview(options = {}) {
     } else {
       delete env.CODEBUDDY_PREVIEW_INITIAL_ROUTE;
     }
-    const desktop = spawnLogged(process.execPath, commands.desktop.args, { cwd: commands.desktop.cwd, env }, receipt.desktopLog, true);
+    const desktop = spawnLogged(executable, commands.desktop.args, { cwd: commands.desktop.cwd, env }, receipt.desktopLog, true);
     owned.push(desktop);
     receipt.desktopPid = desktop.child.pid || null;
     receipt.status = 'running';
@@ -339,6 +342,18 @@ if (require.main === module) {
   if (Number(process.versions.node.split('.')[0]) < 24) {
     console.error('The Harness preview requires Node.js 24 or later. Run this launcher with the project Node 24 runtime.');
     process.exitCode = 1;
+  } else if (process.platform === 'win32' && path.basename(process.execPath).toLowerCase() !== 'codebuddy-runtime.exe') {
+    // Re-exec before acquiring resources. Inherit OS handles directly so the
+    // short-lived bootstrap is not an output-pipe dependency of the application.
+    try {
+      const env = previewEnvironment(path.resolve(__dirname, '..'), 0, '', process.env);
+      const executable = applicationNode(process.execPath, path.join(env.CODEBUDDY_HOME, 'cache', 'application-node'));
+      const child = spawn(executable, [...process.execArgv, ...process.argv.slice(1)], {
+        env: { ...process.env, CODEBUDDY_NODE: process.execPath }, stdio: 'inherit', windowsHide: true,
+      });
+      child.once('error', error => { console.error(error.message); process.exitCode = 1; });
+      child.once('exit', code => { process.exitCode = code ?? 1; });
+    } catch (error) { console.error(error.message); process.exitCode = 1; }
   } else {
     startPreview().then((code) => { process.exitCode = code; }).catch((error) => {
       console.error(error.message);

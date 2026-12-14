@@ -48,6 +48,7 @@ export function AgentTeamDetails({
   onCopy,
   onDelete,
   headingRef,
+  modePicker,
 }: {
   team: AgentTeam;
   profiles: AgentProfile[];
@@ -70,6 +71,7 @@ export function AgentTeamDetails({
   onCopy: () => void;
   onDelete: () => void;
   headingRef?: RefObject<globalThis.HTMLHeadingElement | null>;
+  modePicker?: ReactNode;
 }) {
   const t = useTeamText(),
     agentText = useAgentText(),
@@ -350,6 +352,7 @@ export function AgentTeamDetails({
             </>
           ) : (
             <>
+              {modePicker}
               {!!team.description && <p className="agent-team-purpose">{team.description}</p>}
               <section className="agent-team-section">
                 <h3>{t('leader')}</h3>

@@ -45,6 +45,7 @@ function markDraftInUse(key: SessionDraftKey): SessionDraftUse {
 
 function forgetDraft(key: SessionDraftKey) {
   drafts.delete(key);
+  textWrites.delete(key);
   sessionUse.delete(key);
   draftRevisions.delete(key);
   for (const field of draftFields) versions.delete(`${key}:${field}`);
@@ -110,6 +111,8 @@ export async function initializeNewTaskDrafts() {
 function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
   const sessionKey = request.key.startsWith('session:') ? request.key as SessionDraftKey : undefined;
   const storage = window.electron?.newTaskDraft;
+  const writesText = request.action === 'clear' || Object.prototype.hasOwnProperty.call(request.patch, 'text');
+  if (writesText) textWrites.delete(request.key);
   if (!sessionKey && (restoreFailed || !storage)) return;
   const fields =
     request.action === 'update'
@@ -160,8 +163,7 @@ function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
       return false;
     }
   );
-  if (request.action === 'clear' || request.action === 'update' && Object.prototype.hasOwnProperty.call(request.patch, 'text'))
-    textWrites.set(request.key, operation);
+  if (writesText) textWrites.set(request.key, operation);
 }
 
 // A route can discard its source text only after this writer's IPC receipt.

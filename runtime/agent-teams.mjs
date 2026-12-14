@@ -1,8 +1,9 @@
 import { invalid } from './providers.mjs';
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_AGENT_TEAMS } from './agent-team-presets.mjs';
-import { agentProfileChoiceFromState, saveAgentProfileInState, selectSessionAgentConfiguration } from './agent-profiles.mjs';
+import { agentProfileChoiceFromState, saveAgentProfileInState, selectSessionAgentConfiguration, sessionAgentConfiguration } from './agent-profiles.mjs';
 import { teamAgentConfiguration } from './agent-configurations.mjs';
+import { agentMemberBinding } from './agent-members.mjs';
 import { savedAgentTeam, normalizeAgentTeamBatch, agentConfigurationDigest, effectiveTeamSlot } from './agent-team-schema.mjs';
 import { normalizeAgentDraftProposal, strictAgentDraftBatch, assertDraftFields, assertDraftCapabilityReferences } from './agent-draft-schema.mjs';
 export { savedAgentTeam, effectiveTeamSlot, validateAgentOverrides, agentConfigurationDigest } from './agent-team-schema.mjs';
@@ -33,7 +34,7 @@ export function agentTeamConfigurationChoice(state, input) {
     if (!slot) throw invalid('This team position is unavailable', { teamId: team.id, teamRevision: team.revision, slotId: input.slotId });
     teamProfileChoiceFromState(state, team, slot);
   }
-  return teamAgentConfiguration(team, { slotId: input.slotId });
+  return teamAgentConfiguration(team, { slotId: input.slotId, collaboration: input.collaboration });
 }
 export function assertTeamConfigurationAvailable(store, configuration) {
   if (configuration.kind === 'agent') return;
@@ -192,6 +193,29 @@ export async function agentTeamRequest(host, action, input) {
     return { teams: (state.agentTeams ?? []).map(savedAgentTeam), presets: DEFAULT_AGENT_TEAMS.map(savedAgentTeam) };
   }
   if (action === 'save-batch') return saveAgentTeamBatch(host.store, input);
+  if (action === 'status') {
+    const session = host.session(input.sessionId);
+    if (session.readonlyHistory) return { state: null };
+    if (sessionAgentConfiguration(session).collaboration !== 'workgroup') return { state: null };
+    const state = await host.driver.teamState(session.id) ?? null;
+    if (state) state.members = state.members.map(member => {
+      const binding = agentMemberBinding(host.store, member.id);
+      return binding?.memberRequest ? { ...member, displayName: binding.profile.name, model: binding.memberRequest.model } : member;
+    });
+    if (state) {
+      // Cold status reads do not prepare model/runtime settings. Resolve only
+      // presentation fields from the same saved binding used by live members.
+      const identity = value => {
+        const binding = agentMemberBinding(host.store, value.sessionId);
+        return binding ? { ...value, slotId: binding.slotId, displayName: binding.profile.name } : value;
+      };
+      state.tasks = state.tasks.map(task => ({ ...task,
+        ...(task.owner ? { owner: identity(task.owner) } : {}),
+        ...(task.independentReviewers ? { independentReviewers: task.independentReviewers.map(identity) } : {}),
+      }));
+    }
+    return { state };
+  }
   if (action === 'position') {
     const configuration = agentTeamConfigurationChoice(host.store.read(['agentTeams', 'agentProfiles']), input);
     if (configuration.kind !== 'team-member') throw invalid('Choose a team position');

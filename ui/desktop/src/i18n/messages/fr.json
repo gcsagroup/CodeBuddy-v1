@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Planification"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Voir la mise à jour"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Les vérifications automatiques sont désactivées. Vous pouvez toujours vérifier manuellement."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Fermer la notification de mise à jour"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Dernière vérification : {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "L’accès au réseau n’est pas autorisé. Utilisez Rechercher des mises à jour pour l’autoriser."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Prochaine vérification automatique : {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Nouveautés"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Vous pouvez fermer ce panneau et continuer à travailler pendant le téléchargement de la mise à jour."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Mise à jour de CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Préférences de mise à jour et diagnostic"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "En attente de la vérification automatique des mises à jour."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Impossible de restaurer le brouillon. Réessayez avant de le modifier pour protéger le contenu enregistré."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Restauration du brouillon…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Réessayer"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Arrêter"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Boîte à outils"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Intégré à CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Compétence de rôle fournie"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Activé"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Désactivé dans la boîte à outils"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configuré · connexion non vérifiée"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Les compétences disponibles dans la conversation sont héritées lors de l’utilisation. Choisissez une portée distincte pour sélectionner des compétences dans votre boîte à outils."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Les configurations des services proviennent de la boîte à outils. Activé ne signifie pas connecté ; vérifiez la connexion dans la boîte à outils de la conversation."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Compétences facultatives fournies avec CodeBuddy, distinctes de celles installées dans votre boîte à outils."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Précédent"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Suivant"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} sur {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Configuration de l’agent"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Mode de travail"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Mode de travail de {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Collaboration en équipe"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Délégation par le responsable"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Tâches partagées, communication entre membres et revue des livrables avec suivi de l’équipe. Peut consommer plus de tokens et de temps de coordination."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Le responsable appelle les membres selon les besoins, sans tâches partagées ni suivi de l’équipe. Ces appels peuvent tout de même entraîner des coûts."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "En attente"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Activer la collaboration en équipe"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Désactivé (délégation par le responsable)"
   }
 }

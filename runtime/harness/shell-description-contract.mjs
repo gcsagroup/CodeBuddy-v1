@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { shellDescriptionPatches } from './sdk-budget/shell-description-patch.mjs';
+import { patchShellJobReceipt } from './job-process-receipt.mjs';
 
 // Windows composes this patch in windows-preparation-contract. Other hosts
 // ship Bash; never resolve the unused platform's shell in a distribution.
@@ -12,7 +13,7 @@ const hook = registerHooks({ load(url, context, next) {
   const patch = patches.find(item => item.url === url);
   if (!patch) return loaded;
   patch.applied = true;
-  return { ...loaded, source: patch.transform(Buffer.from(loaded.source).toString('utf8')) };
+    return { ...loaded, source: patchShellJobReceipt(patch.transform(Buffer.from(loaded.source).toString('utf8'))) };
 } });
 try {
   for (const patch of patches) {

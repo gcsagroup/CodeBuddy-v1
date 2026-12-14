@@ -2,7 +2,7 @@
 // conversation; this draft is never an active role or a permission snapshot.
 export const NEXT_CHAT_AGENT_CHANGED = 'codebuddy:next-chat-agent-changed';
 import type { AgentInference } from '../components/custom-agents/agentApi';
-export type NextChatAgent = string | { kind: 'agent' | 'team'; id: string; revision: number; slotId?: string; mainOverride?: AgentInference };
+export type NextChatAgent = string | { kind: 'agent' | 'team'; id: string; revision: number; slotId?: string; mainOverride?: AgentInference; collaboration?: 'workgroup' };
 let nextAgentId: NextChatAgent | null = null;
 
 export function getNextChatAgent(): NextChatAgent | null { return nextAgentId; }

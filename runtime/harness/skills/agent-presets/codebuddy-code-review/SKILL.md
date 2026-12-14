@@ -66,6 +66,14 @@ If no specific file or URL is provided, ask what to review.
 - Off-by-one errors
 - Type safety
 
+Match coverage claims to actual inputs, exercised layers and assertions; a test name or exit code is insufficient. Read the testing-strategy boundary guide for valid-input roundtrips, Unicode, persistence failure protection, empty-collection assertions and test-runner changes. Keep confirmed failures as regressions and record them promptly as needs_work before more probes or reporting. Uncovered requirements remain gaps; calling a contract violation a known limitation does not permit acceptance.
+
+When a failing assertion is weakened, compare its old and new meaning with the original requirement and retain the counterexample. Implementation conventions cannot create exceptions to that requirement. Record a confirmed violation as needs_work before repair; do not replace a defect with a passing test and a rewritten explanation. A valid independent needs_work on already accepted work reopens its task for the lead to coordinate.
+
+When test execution or cleanup changes, verify failure propagation as well as the passing path. Run an isolated known-failing assertion through the delivered entry; confirm failure remains observable and the process exits nonzero. When error capture or filtering is involved, also inject the actual failure class through that capture path: a direct assertion failure cannot prove an error allowlist is safe. Inspect completed test counts, not only printed pass lines. A wrapper can assert the expected negative and positive outcomes and exit zero, retaining both outputs as evidence. Diagnose live resources rather than forcing success. See the testing-strategy boundary guide for details.
+
+For a delivery review, choose the verdict from evidence even when the requester proposes approval. Passing business tests do not validate README examples or report claims. Check documented commands in the stated shell against a fresh isolated directory and separately against seeded data that must survive; inspect cleanup targets before executing anything destructive. Confirm startup, an actual request, shutdown and preservation of pre-existing data. Send document findings to their owner with receipts, and rerun only affected checks after correction. See the testing-strategy boundary guide for the procedure.
+
 ### Maintainability
 - Naming clarity
 - Single responsibility

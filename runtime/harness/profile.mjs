@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_SUBAGENT_LIMITS } from '../subagent-limits.mjs';
+import { powerShellRuntime } from '../powershell-runtime.cjs';
 
 export const CODEBUDDY_BEHAVIOR = [
   'For explanations answer directly. For builds and changes deliver with tools and run relevant non-browser checks. When a site is ready, offer browser_control(operation=offer_acceptance) once with its actual entry or live URL. Await consent for browser, Playwright or delegated UI testing; honor prior explicit acceptance or refusal for this delivery. If the tool is unavailable ask via ask_user_question (timeout -1) before alternatives. On acceptance exercise the main flow and report observations. Link the verified URL or entry file with cwd and project-specific start/restart instructions. Disclose skipped checks and temporary previews.',
@@ -93,6 +94,7 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
     entry('subagents', 'dsh-subagent', { ...DEFAULT_SUBAGENT_LIMITS }),
     entry('subagent-spawn', 'dsh-subagent-spawn-in-process'),
     entry('subagent-fork', 'dsh-subagent-fork-in-process'),
+    entry('agent-team', 'dsh-experimental-agent-team', { maxMembers: 256 }),
     entry('tool-subagent', 'dsh-tool-subagent', { provider: 'spawn' }),
     entry('tool-subagent-fork', 'dsh-tool-subagent', { provider: 'fork', toolName: 'subagent_fork' }),
     entry('tool-subagent-control', 'dsh-tool-subagent-control'),
@@ -107,7 +109,7 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
       : entry('subprocess', 'dsh-subprocess-local'),
     entry('shell-env', 'dsh-shell-env'),
     process.platform === 'win32'
-      ? { id: 'shell', name: new URL('./pwsh-executor.mjs', import.meta.url).href }
+      ? { id: 'shell', name: new URL('./pwsh-executor.mjs', import.meta.url).href, config: { pwshPath: powerShellRuntime() } }
       : entry('shell', 'dsh-bash-sandbox'),
     entry('approval', 'dsh-user-approval', { policy: 'ask' }),
     entry('permissions', 'dsh-permission-presets', { presets: {

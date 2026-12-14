@@ -7,9 +7,9 @@ import {
   clearNewTaskDraft,
   getDraftRevision,
   hasDraftStorageError,
-  waitForDraftTextPersistence,
   loadSessionDraft,
   retainSessionDraft,
+  waitForDraftTextPersistence,
 } from './newTaskDraft';
 
 describe('draft persistence boundary', () => {
@@ -67,6 +67,17 @@ describe('draft persistence boundary', () => {
     delete (window.electron as Partial<typeof window.electron>).newTaskDraft;
     expect(await waitForDraftTextPersistence('codepro')).toBe(false);
   });
+  it('does not reuse a confirmed receipt after a text edit without IPC', async () => {
+    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+    await initializeNewTaskDrafts();
+    updateNewTaskDraft('codepro', { text: 'confirmed before disconnect' });
+    expect(await waitForDraftTextPersistence('codepro')).toBe(true);
+    delete (window.electron as Partial<typeof window.electron>).newTaskDraft;
+    updateNewTaskDraft('codepro', { text: 'unsent while disconnected' });
+    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+    expect(await waitForDraftTextPersistence('codepro')).toBe(false);
+    expect(readNewTaskDraft('codepro').text).toBe('unsent while disconnected');
+  });
   it('does not hide an attachment save error when a later text save succeeds', async () => {
     window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
     await initializeNewTaskDrafts();
@@ -79,35 +90,6 @@ describe('draft persistence boundary', () => {
     updateNewTaskDraft('codepro', { files: [] });
     await Promise.resolve();
     expect(hasDraftStorageError()).toBe(false);
-  });
-  it.each(['update', 'clear'] as const)('does not confirm a superseded text receipt when a newer %s is pending', async (action) => {
-    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
-    await initializeNewTaskDrafts();
-    let finishFirst!: (value: DraftSnapshot) => void;
-    let finishLatest!: (value: DraftSnapshot) => void;
-    vi.mocked(window.electron.newTaskDraft)
-      .mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
-      .mockImplementationOnce(() => new Promise(resolve => { finishLatest = resolve; }));
-    updateNewTaskDraft('codepro', { text: 'first' });
-    const first = waitForDraftTextPersistence('codepro');
-    if (action === 'clear') clearNewTaskDraft('codepro');
-    else updateNewTaskDraft('codepro', { text: 'latest' });
-    finishFirst({});
-    expect(await first).toBe(false);
-    finishLatest({});
-    expect(await waitForDraftTextPersistence('codepro')).toBe(true);
-  });
-  it('invalidates old receipts as soon as restoration starts', async () => {
-    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
-    await initializeNewTaskDrafts();
-    updateNewTaskDraft('codepro', { text: 'before restore' });
-    expect(await waitForDraftTextPersistence('codepro')).toBe(true);
-    let finishRestore!: (value: DraftSnapshot) => void;
-    vi.mocked(window.electron.newTaskDraft).mockImplementationOnce(() => new Promise(resolve => { finishRestore = resolve; }));
-    const restore = initializeNewTaskDrafts();
-    expect(await waitForDraftTextPersistence('codepro')).toBe(false);
-    finishRestore({ codepro: { text: 'restored' } }); await restore;
-    expect(await waitForDraftTextPersistence('codepro')).toBe(false);
   });
 
   it('keeps edits if draft storage is unavailable and still releases clean restored drafts', async () => {
@@ -186,5 +168,34 @@ describe('draft persistence boundary', () => {
       await write;
       release();
     }
+  });
+  it.each(['update', 'clear'] as const)('does not confirm a superseded text receipt when a newer %s is pending', async (action) => {
+    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+    await initializeNewTaskDrafts();
+    let finishFirst!: (value: DraftSnapshot) => void;
+    let finishLatest!: (value: DraftSnapshot) => void;
+    vi.mocked(window.electron.newTaskDraft)
+      .mockImplementationOnce(() => new Promise(resolve => { finishFirst = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { finishLatest = resolve; }));
+    updateNewTaskDraft('codepro', { text: 'first' });
+    const first = waitForDraftTextPersistence('codepro');
+    if (action === 'clear') clearNewTaskDraft('codepro');
+    else updateNewTaskDraft('codepro', { text: 'latest' });
+    finishFirst({});
+    expect(await first).toBe(false);
+    finishLatest({});
+    expect(await waitForDraftTextPersistence('codepro')).toBe(true);
+  });
+  it('invalidates old receipts as soon as restoration starts', async () => {
+    window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+    await initializeNewTaskDrafts();
+    updateNewTaskDraft('codepro', { text: 'before restore' });
+    expect(await waitForDraftTextPersistence('codepro')).toBe(true);
+    let finishRestore!: (value: DraftSnapshot) => void;
+    vi.mocked(window.electron.newTaskDraft).mockImplementationOnce(() => new Promise(resolve => { finishRestore = resolve; }));
+    const restore = initializeNewTaskDrafts();
+    expect(await waitForDraftTextPersistence('codepro')).toBe(false);
+    finishRestore({ codepro: { text: 'restored' } }); await restore;
+    expect(await waitForDraftTextPersistence('codepro')).toBe(false);
   });
 });

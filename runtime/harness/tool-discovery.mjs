@@ -18,6 +18,7 @@ for (const name of deliveryTools) optionalNative.add(name);
 // A thin configuration index makes deferred authoring discoverable without
 // publishing the proposal schema or occupying the per-turn discovery cache.
 const residentTools = new Set(['read_agent_catalog']);
+const goalLifecycleTools = new Set(['get_goal', 'update_goal']);
 const continuationTools = new Set(['send_message', 'list_agents']);
 // Both prompt variants must retain the execution boundary before skill loading.
 const desktopTaskGuidance = 'Inspect a named application, window, or on-screen form via desktop MCP; clarify ambiguous targets. Consult the computer-use skill when available; do not substitute shell UI scripts or search unrelated files. Use current control receipts; request screenshots only for unresolved visual details. Shell status and titles alone cannot verify delivery.';
@@ -112,10 +113,12 @@ async function projectFileExists(root, name) {
   return false;
 }
 
-export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory) {
+export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = []) {
   // Main conversations can consider delegation without first guessing a search
   // keyword. Keep these entries outside the bounded explicit-discovery cache.
-  const resident = new Set(residentTools);
+  // The selected workflow supplies its declared controls. Visibility still
+  // intersects the live scoped registry and applicability below, never grants.
+  const resident = new Set([...residentTools, ...workflowTools]);
   if (compact) { resident.add('subagent'); resident.add('list_agent_library'); }
   const discoverable = compact ? name => name !== 'search_mcp_tools' && name !== 'exit_plan_mode' : deferred;
   const project = tool => {
@@ -321,8 +324,13 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
         : ranked;
       const page = matches.slice(offset, offset + 5);
       const load = requestedNames.length > 0 || exact.length > 0;
+      // Repeated exact discovery is an explicit request for already visible
+      // definitions. Return those canonical schemas instead of another bare
+      // acknowledgement; do not infer or execute the intended next action.
+      const repeated = load ? page.filter(tool => selected.has(tool.name) || resident.has(tool.name)) : [];
       if (load) for (const tool of page) select(tool.name);
       return { discoveryOnly: true, stage: load ? 'schemas_loaded' : 'candidates',
+        ...(repeated.length ? { schemas: repeated.map(project) } : {}),
         ...(load ? { guidance: 'Tool definitions only; none of these tools has executed. Call the loaded tool with its schema, then use its actual result. Never report values from schema discovery as service results.' } : {}),
         pendingServers: pendingMcpServers(agent), serverStatuses: mcpServerStates(agent).filter(server => servers.includes(server.serverName) || names.some(name => name.startsWith(`mcp__${server.serverName}__`))), tools: load ? page.map(project) : [],
         ...(!load && page.length ? { candidates: page.map(tool => ({ name: tool.name, description: (tool.description ?? '').replace(/\s+/g, ' ').slice(0, 240) })), guidance: 'Candidates are not loaded. Compare their purposes with the task; load only suitable exact names. If none fits, answer with existing capabilities or report the gap.' } : {}),
@@ -393,11 +401,15 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // The selection cache resets between turns. Existing native children still
     // need a continuation entry on the first request after Stop or cold load.
     const continuingChildren = hasContinuableChildren();
+    // An existing native goal schedules continuation independently of discovery.
+    // Its completion controls and native guidance must survive turn resets too.
+    const hasGoal = ctx.get?.('goals')?.get(agent) !== undefined;
     const delegationAvailable = assembly.tools.some(tool => tool.name === 'subagent' && applicable(tool.name));
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
     const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' ||
       (resident.has(tool.name) && (tool.name !== 'list_agent_library' || !compact || delegationAvailable)) ||
+      (hasGoal && goalLifecycleTools.has(tool.name)) ||
       !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) ||
       (continuingChildren && continuationTools.has(tool.name)) || (hasNamedFiles && inspectionTools.includes(tool.name))));
     const servers = new Set(tools.filter(tool => tool.name.startsWith('mcp__')).map(tool => getMcpToolMetadata(ctx, agent, tool.name)?.extensionName).filter(Boolean));

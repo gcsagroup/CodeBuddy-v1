@@ -236,6 +236,48 @@ test('a saved coding team keeps its original roles until the updated preset is e
   assert.equal(sessionAgentConfiguration(restored).team.main.profile.id, current.main.profile.id);
 });
 
+test('workgroup reselection preserves input snapshots and a different roster returns an actionable task boundary', async t => {
+  const f = await fixture(t), team = DEFAULT_AGENT_TEAMS[0], other = (await f.save(draft())).teams[0];
+  const captured = teamAgentConfiguration(team, { collaboration: 'workgroup' }), id = randomUUID();
+  await f.store.insertSession(() => ({ id, cwd: f.root, agentSelection: createAgentConfigurationSelection(captured) }));
+  await bindAgentInput(f.store, id, 'old-input');
+  let goal = { phase: 'complete' }, busy = false;
+  let board = { members: [{status:'inactive'}], tasks: [{status:'completed', acceptanceCurrent:true}] };
+  const host = { store:f.store, session:id=>f.store.readSession(id), driver: {
+    agentInputIds:async()=>['old-input'], getGoal:async()=>goal, teamState:async()=>board,
+    isConversationBusy:()=>busy,
+  } };
+  await agentTeamRequest(host, 'select', { sessionId:id, id:team.id, revision:team.revision, expectedRevision:1, collaboration:'workgroup' });
+  assert.equal(sessionAgentConfiguration(f.store.readSession(id)).collaboration,'workgroup');
+  assert.deepEqual(agentInputConfiguration(f.store.readSession(id),'old-input'),captured);
+  const before = f.store.readSession(id), input = {sessionId:id,id:other.id,revision:other.revision,expectedRevision:2,collaboration:'workgroup'};
+  const rejected = allowed => assert.rejects(agentTeamRequest(host,'select',input), error => {
+    assert.equal(error.data.reason,'team_task_boundary'); assert.equal(error.data.canStartNewTask,allowed);
+    assert.doesNotMatch(error.message,/群聊/); return true;
+  });
+  await rejected(true);
+  busy = true; await rejected(false); busy = false;
+  goal = {phase:'active'}; await rejected(false); goal = {phase:'complete'};
+  board.tasks[0].acceptanceCurrent = false; await rejected(false); board.tasks[0].acceptanceCurrent = true;
+  board.members[0].status='running'; await rejected(false);
+  assert.deepEqual(f.store.readSession(id),before,'Rejected switch must not rewrite history or selection');
+  const remove = () => agentProfileRequest(host,'select',{sessionId:id,id:null,expectedRevision:2});
+  await assert.rejects(remove(), /当前团队仍在执行/);
+  board.members[0].status='inactive'; goal={phase:'active'};
+  await assert.rejects(remove(), /未完成/);
+  goal={phase:'complete'}; board.tasks[0].acceptanceCurrent=false;
+  await assert.rejects(remove(), /未完成/);
+  board.tasks[0].acceptanceCurrent=true;
+  board.tasks.push({status:'completed',historical:true,acceptanceCurrent:false});
+  board.tasks.push({status:'completed',historical:true,reviewActivity:true,reviewSettlementCurrent:false});
+  board.tasks.push({status:'pending',historical:true});
+  await assert.rejects(remove(), /未完成/, 'A pending task cannot be bypassed by a historical marker');
+  board.tasks.pop();
+  await remove();
+  assert.equal(sessionAgentConfiguration(f.store.readSession(id)).profile,null);
+  assert.deepEqual(agentInputConfiguration(f.store.readSession(id),'old-input'),captured);
+});
+
 test('independent capability selections keep empty lists restrictive without changing legacy roles or granting execution', () => {
   const legacy = validateAgentProfile(role);
   assert.equal(agentAllowsTool(legacy, 'write'), true);
@@ -247,6 +289,7 @@ test('independent capability selections keep empty lists restrictive without cha
   assert.equal(agentAllowsTool(selected, 'mcp__docs__write'), false);
   assert.equal(agentAllowsTool(selected, 'mcp__other__read'), false);
   assert.equal(agentAllowsTool(selected, 'subagent'), false);
+  assert.equal(agentAllowsTool({ ...role, capabilities: 'inherit', delegation: false }, 'team_task_cancel'), false);
   const partial = effectiveTeamSlot({ id: 'review', profile: { ...role, capabilityModes: { tools: 'selected' }, tools: ['read'] },
     duty: '', overrides: { capabilityModes: { skills: 'selected' }, skills: [] } });
   assert.equal(agentAllowsTool(partial, 'write'), false, 'changing Skill mode must retain the source tool restriction');

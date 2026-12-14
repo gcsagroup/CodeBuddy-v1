@@ -41,8 +41,8 @@ export async function preparePwshCodec(executor, spec, policy, signal) {
   const argv = executor.argv(spec);
   const stop = new AbortController();
   const bounded = signal ? AbortSignal.any([signal, stop.signal]) : stop.signal;
-  const deadlineAt = performance.now() + 5000;
-  const timer = setTimeout(() => stop.abort(Error('PowerShell version preparation exceeded 5000ms.')), 5000);
+  let deadlineAt = Infinity;
+  let timer;
   const checkDeadline = () => {
     bounded.throwIfAborted();
     if (performance.now() >= deadlineAt) throw Error('PowerShell version preparation deadline expired.');
@@ -51,6 +51,12 @@ export async function preparePwshCodec(executor, spec, policy, signal) {
   try {
     const probe = [...argv.slice(0, -1), 'Write-Output $PSVersionTable.PSVersion.Major'];
     const confined = await abortable(executor.ctx.sandbox.confine(probe, { ...policy, mode: 'read-only' }, bounded), bounded);
+    // The sandbox owner bounds ACL/worker preparation; the native caller's
+    // signal still covers the entire tool call. Do not consume the version
+    // query's process budget while that separately bounded preparation runs.
+    bounded.throwIfAborted();
+    deadlineAt = performance.now() + 5000;
+    timer = setTimeout(() => stop.abort(Error('PowerShell version preparation exceeded 5000ms.')), 5000);
     checkDeadline();
     const spawn = executor.spawnSpec({ ...spec, stdin: '' }, 256, bounded, confined.argv);
     checkDeadline();

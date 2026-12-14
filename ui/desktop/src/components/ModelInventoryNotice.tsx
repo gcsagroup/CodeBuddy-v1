@@ -170,6 +170,7 @@ export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryN
       {loading ? <RefreshCw size={17} className="model-inventory-spinning" /> : <Bell size={17} />}
       <span className="model-connection-count">{notices.length + (speech.error ? 1 : 0)}</span>
     </button>
+    <div className="model-connection-panels">
     {speech.error && (!collapsed || speechPreview) && <section className="model-inventory-notice model-connection-toast" aria-label={selectNativeText(intl.locale, 'Speech playback failed', '语音播报失败', '語音播報失敗')}>
       <div className="model-inventory-header">
         <AlertCircle size={18} aria-hidden="true" />
@@ -227,5 +228,5 @@ export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryN
       </p>}
     </div>)}
     </div>}
-  </section>}</div>;
+  </section>}</div></div>;
 }

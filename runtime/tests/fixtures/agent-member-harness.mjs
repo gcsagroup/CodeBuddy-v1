@@ -15,7 +15,7 @@ import { withAgentCatalog } from '../../agent-configurations.mjs';
 export const messageText = message => typeof message.content === 'string' ? message.content :
   (message.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('\n');
 
-export async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelResponse, legacyAdoption = false } = {}) {
+export async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelResponse, legacyAdoption = false, teamCollaboration = false } = {}) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'codebuddy-role-member-')));
   const plans = new Map(), requests = [], notifications = [];
   const plan = actions => { const key = 'MEMBER_PLAN_' + randomUUID(); plans.set(key, actions); return key; };
@@ -35,10 +35,13 @@ export async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelR
     const done = body.messages.slice(index + 1).filter(message => message.role === 'tool').length;
     const action = plans.get(key)?.[done];
     await beforeModelResponse?.({ body, key, done, response: res });
-    if (res.destroyed) return;
+    if (res.destroyed || res.writableEnded) return;
     res.writeHead(200, { 'content-type': 'text/event-stream' });
-    const delta = action ? { role: 'assistant', tool_calls: [{ index: 0, id: randomUUID(), type: 'function',
-      function: { name: action.name, arguments: JSON.stringify(action.arguments) } }] }
+    const actions = Array.isArray(action) ? action : action ? [action] : [];
+    const tool_calls = await Promise.all(actions.map(async (item, index) => ({ index, id: randomUUID(), type: 'function',
+      function: { name: item.name, arguments: JSON.stringify(typeof item.arguments === 'function'
+        ? await item.arguments({ body, key, done }) : item.arguments) } })));
+    const delta = action ? { role: 'assistant', tool_calls }
       : { role: 'assistant', content: 'Assigned work ended. Refer to the actual tool results.' };
     for (const [value, finish_reason] of [[delta, null], [{}, action ? 'tool_calls' : 'stop']])
       res.write(`data: ${JSON.stringify({ id: randomUUID(), object: 'chat.completion.chunk', model: body.model,
@@ -60,6 +63,10 @@ export async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelR
       } });
     }
     host = new Compat(store, createConversationDriver(native, store));
+    if (teamCollaboration) {
+      const options = host.sessionOptions.bind(host);
+      host.sessionOptions = async (...args) => ({ ...await options(...args), teamCollaboration: true });
+    }
     if (legacyAdoption) {
       // Exercise pre-catalog persisted input/member contracts with the current
       // native adapter. This is only an old-data fixture, not a product flag.

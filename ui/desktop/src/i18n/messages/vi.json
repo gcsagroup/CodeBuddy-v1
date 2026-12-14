@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Lập kế hoạch"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Xem bản cập nhật"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Đã tắt kiểm tra tự động. Bạn vẫn có thể kiểm tra thủ công."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Đóng thông báo cập nhật"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Lần kiểm tra gần nhất: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Chưa cho phép truy cập mạng. Dùng Kiểm tra bản cập nhật để cho phép truy cập."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Lần kiểm tra tự động tiếp theo: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Điểm mới"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Bạn có thể đóng bảng này và tiếp tục làm việc trong khi tải bản cập nhật."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Bản cập nhật CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Tùy chọn cập nhật và chẩn đoán"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Đang chờ kiểm tra cập nhật tự động."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Không thể khôi phục bản nháp. Hãy thử lại trước khi chỉnh sửa để bảo vệ nội dung đã lưu."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Đang khôi phục bản nháp…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Dừng"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Hộp công cụ"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Tích hợp trong CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Kỹ năng vai trò đi kèm"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Đã bật"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Đã tắt trong hộp công cụ"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Đã cấu hình · chưa kiểm tra kết nối"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Các kỹ năng có sẵn trong cuộc trò chuyện được kế thừa khi sử dụng. Chọn phạm vi riêng để chọn kỹ năng từ hộp công cụ của bạn."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Cấu hình dịch vụ lấy từ hộp công cụ. Đã bật không có nghĩa là đã kết nối; hãy kiểm tra trạng thái kết nối trong hộp công cụ của cuộc trò chuyện."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Các kỹ năng tùy chọn đi kèm CodeBuddy, tách biệt với kỹ năng được cài trong hộp công cụ của bạn."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Trước"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Tiếp"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} trên {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Cấu hình tác nhân"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Cách làm việc"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Chế độ làm việc của {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Cộng tác nhóm"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Trưởng nhóm phân công"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Nhiệm vụ chung, trao đổi giữa các thành viên và đánh giá bàn giao kèm tiến độ nhóm. Có thể tốn thêm token và thời gian điều phối."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Trưởng nhóm gọi thành viên khi cần, không có nhiệm vụ chung hay tiến độ nhóm. Các lượt gọi thành viên vẫn có thể phát sinh chi phí."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Đang chờ"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Bật cộng tác nhóm"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Tắt (trưởng nhóm phân công)"
   }
 }

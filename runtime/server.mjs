@@ -117,6 +117,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           "presentationContent",
           "referenceImageFiles",
           "listSubagentChildren",
+          "teamState",
           "listSessions",
           "rename",
           "generateTitle",

@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "計画"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "更新を表示"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "自動確認はオフです。手動で確認することはできます。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "更新通知を閉じる"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "最終確認: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "ネットワークへのアクセスが許可されていません。「更新を確認」からアクセスを許可してください。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "次回の自動確認: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新内容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "更新のダウンロード中は、このパネルを閉じて作業を続けられます。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy の更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新設定と診断"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "更新の自動確認を待っています。"
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "下書きを復元できませんでした。保存済みの内容を保護するため、編集する前に再試行してください。"
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "下書きを復元中…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "再試行"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "停止"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "ツールボックス"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy に内蔵"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "付属の役割スキル"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "有効"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "ツールボックスで無効"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "設定済み · 接続未確認"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "利用時に会話で使用できるスキルを引き継ぎます。ツールボックスからスキルを選ぶには、個別の範囲を選択してください。"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "サービス設定はツールボックスから取得します。有効であっても接続済みとは限りません。会話のツールボックスで接続状態を確認してください。"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy に付属する任意のスキルです。ツールボックスにインストールしたスキルとは別です。"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "前へ"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "次へ"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{count} 件中 {start}–{end} 件"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "エージェント設定"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "作業方式"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} の作業モード"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "チーム協働"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "リーダーによる委任"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "タスクの共有、メンバー間の連絡、成果物のレビューを行い、チームの進捗を表示します。トークンと調整時間が増える場合があります。"
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "リーダーが必要に応じてメンバーを呼び出します。タスク共有やチーム進捗はありません。メンバーの呼び出しにも費用がかかる場合があります。"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "保留中"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "チーム協働を有効にする"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "オフ（リーダーによる委任）"
   }
 }

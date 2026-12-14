@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Planlama"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Güncellemeyi görüntüle"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Otomatik denetimler kapalı. Yine de elle denetleyebilirsiniz."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Güncelleme bildirimini kapat"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Son denetim: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Ağ erişimine izin verilmiyor. Erişime izin vermek için Güncellemeleri denetle seçeneğini kullanın."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Sonraki otomatik denetim: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Yenilikler"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Güncelleme indirilirken bu paneli kapatıp çalışmaya devam edebilirsiniz."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy güncellemesi"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Güncelleme tercihleri ve tanılama"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Otomatik güncelleme denetimi bekleniyor."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Taslak geri yüklenemedi. Kaydedilen içeriği korumak için düzenlemeden önce yeniden deneyin."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Taslak geri yükleniyor…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Yeniden dene"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Durdur"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Araç kutusu"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy’de yerleşik"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Birlikte sunulan rol becerisi"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Etkin"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Araç kutusunda devre dışı"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Yapılandırıldı · bağlantı denetlenmedi"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Konuşmada kullanılabilen beceriler kullanım sırasında devralınır. Araç kutunuzdan beceri seçmek için ayrı bir kapsam belirleyin."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Hizmet yapılandırmaları araç kutusundan gelir. Etkin olması bağlı olduğu anlamına gelmez; konuşmanın araç kutusunda bağlantı durumunu denetleyin."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy ile sunulan isteğe bağlı beceriler; araç kutunuza yüklenen becerilerden ayrıdır."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Önceki"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Sonraki"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{count} öğeden {start}–{end}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Ajan yapılandırması"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Çalışma biçimi"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} için çalışma modu"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Takım iş birliği"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Liderin görev devretmesi"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Takım ilerlemesiyle birlikte ortak görevler, üyeler arası iletişim ve teslim incelemesi. Daha fazla token ve koordinasyon süresi gerektirebilir."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Lider, ortak görevler veya takım ilerlemesi olmadan üyeleri gerektiğinde çağırır. Üye çağrıları yine de maliyet oluşturabilir."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Beklemede"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Takım iş birliğini etkinleştir"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Kapalı (liderin görev devretmesi)"
   }
 }

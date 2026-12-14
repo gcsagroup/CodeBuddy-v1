@@ -36,7 +36,16 @@ export async function inspectImage(file, { columns = 1, rows = 1 } = {}) {
       right: Math.max(...visible.map(f => f.bounds.right)), bottom: Math.max(...visible.map(f => f.bounds.bottom)) } : null };
 }
 
-if (process.argv[1] && await realpath(process.argv[1]) === await realpath(new URL(import.meta.url))) {
+async function isCommandLineEntry() {
+  if (typeof import.meta.main === 'boolean') return import.meta.main;
+  if (!process.argv[1]) return false;
+  // Older Node versions lack import.meta.main. Importing a tool must not depend
+  // on being able to inspect the calling program's entry file.
+  try { return await realpath(process.argv[1]) === await realpath(new URL(import.meta.url)); }
+  catch { return false; }
+}
+
+if (await isCommandLineEntry()) {
   try { console.log(JSON.stringify(await inspectImage(path.resolve(process.argv[2]), { columns: Number(process.argv[3] ?? 1), rows: Number(process.argv[4] ?? 1) }))); }
   catch (error) { console.error(error.message); process.exitCode = 1; }
 }

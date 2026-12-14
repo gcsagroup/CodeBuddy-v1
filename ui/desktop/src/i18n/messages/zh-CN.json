@@ -1,411 +1,6 @@
 {
-  "agentTeams.actionFailed": {
-    "defaultMessage": "操作失败，请重试。"
-  },
-  "agentTeams.addMember": {
-    "defaultMessage": "添加成员"
-  },
-  "agentTeams.addRole": {
-    "defaultMessage": "添加 {name}"
-  },
-  "agentTeams.all": {
-    "defaultMessage": "全部团队"
-  },
-  "agentTeams.avatar": {
-    "defaultMessage": "头像"
-  },
-  "agentTeams.avatarFile": {
-    "defaultMessage": "头像图片文件"
-  },
-  "agentTeams.backDetails": {
-    "defaultMessage": "返回团队详情"
-  },
-  "agentTeams.backList": {
-    "defaultMessage": "返回团队列表"
-  },
-  "agentTeams.cancel": {
-    "defaultMessage": "取消"
-  },
-  "agentTeams.cancelEdit": {
-    "defaultMessage": "取消编辑"
-  },
-  "agentTeams.capabilities": {
-    "defaultMessage": "技能与工具"
-  },
-  "agentTeams.changeAvatar": {
-    "defaultMessage": "更换头像"
-  },
-  "agentTeams.chooseLead": {
-    "defaultMessage": "选择负责人"
-  },
-  "agentTeams.chooseMember": {
-    "defaultMessage": "选择成员角色"
-  },
-  "agentTeams.chooseRoleHint": {
-    "defaultMessage": "先选择已有智能体，再按需调整本队设置。"
-  },
-  "agentTeams.collaboration": {
-    "defaultMessage": "协作指令"
-  },
-  "agentTeams.collaborationHint": {
-    "defaultMessage": "可选：说明怎样交接和检查结果。"
-  },
-  "agentTeams.confirmDelete": {
-    "defaultMessage": "确认删除"
-  },
-  "agentTeams.copy": {
-    "defaultMessage": "复制团队"
-  },
-  "agentTeams.create": {
-    "defaultMessage": "创建团队"
-  },
-  "agentTeams.createTitle": {
-    "defaultMessage": "创建团队"
-  },
-  "agentTeams.customized": {
-    "defaultMessage": "本队已修改"
-  },
-  "agentTeams.default": {
-    "defaultMessage": "默认团队"
-  },
-  "agentTeams.defaultHint": {
-    "defaultMessage": "内置团队"
-  },
-  "agentTeams.defaults": {
-    "defaultMessage": "默认团队"
-  },
-  "agentTeams.delegation": {
-    "defaultMessage": "委派"
-  },
-  "agentTeams.delete": {
-    "defaultMessage": "删除团队"
-  },
-  "agentTeams.deleteHint": {
-    "defaultMessage": "删除这个团队？智能体和已有对话会保留。"
-  },
-  "agentTeams.description": {
-    "defaultMessage": "团队用途"
-  },
-  "agentTeams.descriptionHint": {
-    "defaultMessage": "这个团队适合处理什么任务？"
-  },
-  "agentTeams.details": {
-    "defaultMessage": "团队详情 {name}"
-  },
-  "agentTeams.discard": {
-    "defaultMessage": "放弃修改"
-  },
-  "agentTeams.discardHint": {
-    "defaultMessage": "团队将保留上次保存的设置。"
-  },
-  "agentTeams.discardTitle": {
-    "defaultMessage": "放弃未保存的修改？"
-  },
-  "agentTeams.draftKept": {
-    "defaultMessage": "本窗口还有一份团队草稿。"
-  },
-  "agentTeams.duty": {
-    "defaultMessage": "本队分工"
-  },
-  "agentTeams.dutyHint": {
-    "defaultMessage": "这个成员负责什么、交付什么？"
-  },
-  "agentTeams.edit": {
-    "defaultMessage": "编辑团队"
-  },
-  "agentTeams.editItem": {
-    "defaultMessage": "编辑"
-  },
-  "agentTeams.editLead": {
-    "defaultMessage": "编辑负责人 {name}"
-  },
-  "agentTeams.editMember": {
-    "defaultMessage": "编辑本队成员 {name}"
-  },
-  "agentTeams.editScope": {
-    "defaultMessage": "仅修改此团队，不会修改智能体库或运行中的成员。"
-  },
-  "agentTeams.editTarget": {
-    "defaultMessage": "编辑内容"
-  },
-  "agentTeams.editTitle": {
-    "defaultMessage": "编辑团队"
-  },
-  "agentTeams.empty": {
-    "defaultMessage": "选择智能体，组成你的第一个团队。"
-  },
-  "agentTeams.emptyMine": {
-    "defaultMessage": "还没有自定义团队，可以创建或复制一个默认团队。"
-  },
-  "agentTeams.emptySearch": {
-    "defaultMessage": "没有找到团队，试试名称或用途。"
-  },
-  "agentTeams.exampleAction": {
-    "defaultMessage": "使用团队并填入草稿"
-  },
-  "agentTeams.exampleHint": {
-    "defaultMessage": "填入草稿，不会自动发送。"
-  },
-  "agentTeams.examples": {
-    "defaultMessage": "示例任务"
-  },
-  "agentTeams.examplesLabel": {
-    "defaultMessage": "示例任务（每行一个）"
-  },
-  "agentTeams.examplesList": {
-    "defaultMessage": "团队示例任务"
-  },
-  "agentTeams.fewerExamples": {
-    "defaultMessage": "收起示例"
-  },
-  "agentTeams.inference": {
-    "defaultMessage": "模型与思考"
-  },
-  "agentTeams.inheritedModel": {
-    "defaultMessage": "跟随当前对话模型"
-  },
-  "agentTeams.keepEditing": {
-    "defaultMessage": "继续编辑"
-  },
-  "agentTeams.leader": {
-    "defaultMessage": "负责人"
-  },
-  "agentTeams.leaderHint": {
-    "defaultMessage": "接收需求、安排成员、汇总交付。"
-  },
-  "agentTeams.leaderNamed": {
-    "defaultMessage": "负责人：{name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "仅负责人"
-  },
-  "agentTeams.libraryHint": {
-    "defaultMessage": "选择团队，了解分工，再描述你的任务。"
-  },
-  "agentTeams.loadFailed": {
-    "defaultMessage": "团队加载失败，请重试。"
-  },
-  "agentTeams.loading": {
-    "defaultMessage": "正在处理…"
-  },
-  "agentTeams.mainAgent": {
-    "defaultMessage": "主智能体"
-  },
-  "agentTeams.mcpServers": {
-    "defaultMessage": "MCP 服务"
-  },
-  "agentTeams.mcpTools": {
-    "defaultMessage": "MCP 工具"
-  },
-  "agentTeams.memberCount": {
-    "defaultMessage": "{count} 位成员 · 按需参与"
-  },
-  "agentTeams.memberName": {
-    "defaultMessage": "本队名称"
-  },
-  "agentTeams.members": {
-    "defaultMessage": "团队成员"
-  },
-  "agentTeams.membersHint": {
-    "defaultMessage": "成员按需参与，简单任务可直接完成。"
-  },
-  "agentTeams.mine": {
-    "defaultMessage": "我的团队"
-  },
-  "agentTeams.missingSource": {
-    "defaultMessage": "角色来源缺失，请重新选择。"
-  },
-  "agentTeams.model": {
-    "defaultMessage": "角色模型"
-  },
-  "agentTeams.models": {
-    "defaultMessage": "配置模型与来源"
-  },
-  "agentTeams.more": {
-    "defaultMessage": "{name} 的更多操作"
-  },
-  "agentTeams.moreExamples": {
-    "defaultMessage": "再看 {count} 条示例"
-  },
-  "agentTeams.moreSettings": {
-    "defaultMessage": "更多配置"
-  },
-  "agentTeams.moreTeamSettings": {
-    "defaultMessage": "更多团队设置"
-  },
-  "agentTeams.newVersion": {
-    "defaultMessage": "来源角色有新版本可查看。"
-  },
-  "agentTeams.noCollaboration": {
-    "defaultMessage": "未设置额外协作指令。"
-  },
-  "agentTeams.noDuty": {
-    "defaultMessage": "未设置额外分工。"
-  },
-  "agentTeams.noRoles": {
-    "defaultMessage": "没有匹配的智能体。"
-  },
-  "agentTeams.personal": {
-    "defaultMessage": "我的团队"
-  },
-  "agentTeams.prompt": {
-    "defaultMessage": "角色指令"
-  },
-  "agentTeams.promptHint": {
-    "defaultMessage": "说明这个成员怎样工作；修改会替换本队的角色指令。"
-  },
-  "agentTeams.readChat": {
-    "defaultMessage": "请先读取目标对话，旧角色需要先转换。"
-  },
-  "agentTeams.removeHint": {
-    "defaultMessage": "保存后从本队移除，原智能体和历史保留。"
-  },
-  "agentTeams.removeMember": {
-    "defaultMessage": "移除成员"
-  },
-  "agentTeams.replaceRole": {
-    "defaultMessage": "更换角色"
-  },
-  "agentTeams.replaceRoleHint": {
-    "defaultMessage": "更换为 {name} 并清除此成员的本队设置？"
-  },
-  "agentTeams.required": {
-    "defaultMessage": "请补全必填的名称和角色指令后再保存。"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "恢复全部角色设置"
-  },
-  "agentTeams.restoreField": {
-    "defaultMessage": "恢复{field}"
-  },
-  "agentTeams.resumeDraft": {
-    "defaultMessage": "继续编辑"
-  },
-  "agentTeams.retry": {
-    "defaultMessage": "重试"
-  },
-  "agentTeams.retrySave": {
-    "defaultMessage": "重试同一保存"
-  },
-  "agentTeams.retrySelect": {
-    "defaultMessage": "重试选用"
-  },
-  "agentTeams.reviewSource": {
-    "defaultMessage": "查看来源设置"
-  },
-  "agentTeams.roleChanged": {
-    "defaultMessage": "角色设置"
-  },
-  "agentTeams.roleSettings": {
-    "defaultMessage": "使用角色设置"
-  },
-  "agentTeams.roleVersion": {
-    "defaultMessage": "已采用角色版本 {version}"
-  },
-  "agentTeams.save": {
-    "defaultMessage": "保存"
-  },
-  "agentTeams.saveAgent": {
-    "defaultMessage": "另存为智能体"
-  },
-  "agentTeams.saved": {
-    "defaultMessage": "团队已保存，可在聊天中选用。"
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "{name} 副本"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "团队已保存，尚未选用。"
-  },
-  "agentTeams.saveFrozen": {
-    "defaultMessage": "请先确认上一次保存，再修改或开始另一份草稿。"
-  },
-  "agentTeams.saveHint": {
-    "defaultMessage": "统一保存整个团队，不会启动任务。"
-  },
-  "agentTeams.saveSelect": {
-    "defaultMessage": "保存并选用"
-  },
-  "agentTeams.search": {
-    "defaultMessage": "搜索团队"
-  },
-  "agentTeams.searchRoles": {
-    "defaultMessage": "搜索智能体"
-  },
-  "agentTeams.selectRole": {
-    "defaultMessage": "选择 {name}"
-  },
-  "agentTeams.singleUse": {
-    "defaultMessage": "单独使用"
-  },
-  "agentTeams.skills": {
-    "defaultMessage": "技能"
-  },
-  "agentTeams.source": {
-    "defaultMessage": "来源与版本"
-  },
-  "agentTeams.sourceChangeHint": {
-    "defaultMessage": "更换角色会清除此成员的本队设置；采用同一角色的新版本会保留。"
-  },
-  "agentTeams.sourceDeleted": {
-    "defaultMessage": "来源智能体已不可用，使用团队前请替换。"
-  },
-  "agentTeams.sourceFilter": {
-    "defaultMessage": "团队来源"
-  },
-  "agentTeams.sourceRole": {
-    "defaultMessage": "来源智能体"
-  },
-  "agentTeams.sourceVersion": {
-    "defaultMessage": "角色版本 {version}"
-  },
-  "agentTeams.tags": {
-    "defaultMessage": "标签（每行一个）"
-  },
-  "agentTeams.tagsLabel": {
-    "defaultMessage": "团队标签"
-  },
-  "agentTeams.teamAvatar": {
-    "defaultMessage": "团队头像"
-  },
-  "agentTeams.teamInfo": {
-    "defaultMessage": "团队信息"
-  },
-  "agentTeams.teamName": {
-    "defaultMessage": "团队名称"
-  },
-  "agentTeams.thinking": {
-    "defaultMessage": "角色思考"
-  },
-  "agentTeams.title": {
-    "defaultMessage": "智能体团队"
-  },
-  "agentTeams.tools": {
-    "defaultMessage": "内置工具"
-  },
-  "agentTeams.unknownSave": {
-    "defaultMessage": "保存结果尚未确认，草稿已保留。"
-  },
-  "agentTeams.unsaved": {
-    "defaultMessage": "有未保存的修改"
-  },
-  "agentTeams.uploadAvatar": {
-    "defaultMessage": "上传头像"
-  },
-  "agentTeams.use": {
-    "defaultMessage": "选用团队"
-  },
-  "agentTeams.useExample": {
-    "defaultMessage": "选用团队并填入示例：{example}"
-  },
-  "agentTeams.useHint": {
-    "defaultMessage": "选用后回到对话，由你确认发送任务。"
-  },
-  "agentTeams.useNamed": {
-    "defaultMessage": "选用团队 {name}"
-  },
-  "agentTeams.view": {
-    "defaultMessage": "查看团队 {name}"
+  "settingsCenter.pageImport": {
+    "defaultMessage": "导入与导出"
   },
   "alertBox.compactNow": {
     "defaultMessage": "立即压缩"
@@ -6422,6 +6017,15 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "我们采集的内容："
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "待下载"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "待重启"
+  },
+  "productUpdate.automatic": {
+    "defaultMessage": "自动检查更新"
+  },
   "productUpdate.available": {
     "defaultMessage": "发现新版本 {version}。"
   },
@@ -9983,12 +9587,6 @@
   "userMessage.pending": {
     "defaultMessage": "待发送"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "展开全文"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "收起"
-  },
   "userMessage.removeEditedImage": {
     "defaultMessage": "从本次重发中移除第 {number} 张图片"
   },
@@ -10660,6 +10258,453 @@
   },
   "sessionDraft.stop": {
     "defaultMessage": "停止"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "查看更新"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "已关闭自动检查，仍可手动检查更新。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "关闭更新提醒"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "上次检查：{time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "尚未允许联网，请点击“检查更新”授权联网。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "下次自动检查：{time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新内容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "下载期间可以关闭面板，继续工作。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新偏好与诊断"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "等待自动检查更新。"
+  },
+  "agentTeams.actionFailed": {
+    "defaultMessage": "操作失败，请重试。"
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "添加成员"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "添加 {name}"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "全部团队"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "头像"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "头像图片文件"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "返回团队详情"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "返回团队列表"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "取消"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "取消编辑"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "技能与工具"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "更换头像"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "选择负责人"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "选择成员角色"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "先选择已有智能体，再按需调整本队设置。"
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "协作指令"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "可选：说明怎样交接和检查结果。"
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "确认删除"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "复制团队"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "创建团队"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "创建团队"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "本队已修改"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "默认团队"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "内置团队"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "默认团队"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "委派"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "删除团队"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "删除这个团队？智能体和已有对话会保留。"
+  },
+  "agentTeams.description": {
+    "defaultMessage": "团队用途"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "这个团队适合处理什么任务？"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "团队详情 {name}"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "放弃修改"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "团队将保留上次保存的设置。"
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "放弃未保存的修改？"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "本窗口还有一份团队草稿。"
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "本队分工"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "这个成员负责什么、交付什么？"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "编辑团队"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "编辑"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "编辑负责人 {name}"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "编辑本队成员 {name}"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "仅修改此团队，不会修改智能体库或运行中的成员。"
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "编辑内容"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "编辑团队"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "选择智能体，组成你的第一个团队。"
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "还没有自定义团队，可以创建或复制一个默认团队。"
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "没有找到团队，试试名称或用途。"
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "使用团队并填入草稿"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "填入草稿，不会自动发送。"
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "示例任务"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "示例任务（每行一个）"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "团队示例任务"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "收起示例"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "模型与思考"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "跟随当前对话模型"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "继续编辑"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "负责人"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "接收需求、安排成员、汇总交付。"
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "负责人：{name}"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "仅负责人"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "选择团队，了解分工，再描述你的任务。"
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "团队加载失败，请重试。"
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "正在处理…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "主智能体"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "MCP 服务"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "MCP 工具"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "{count} 位成员 · 按需参与"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "本队名称"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "团队成员"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "成员按需参与，简单任务可直接完成。"
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "我的团队"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "角色来源缺失，请重新选择。"
+  },
+  "agentTeams.model": {
+    "defaultMessage": "角色模型"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "配置模型与来源"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "{name} 的更多操作"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "再看 {count} 条示例"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "更多配置"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "更多团队设置"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "来源角色有新版本可查看。"
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "未设置额外协作指令。"
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "未设置额外分工。"
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "没有匹配的智能体。"
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "我的团队"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "角色指令"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "说明这个成员怎样工作；修改会替换本队的角色指令。"
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "请先读取目标对话，旧角色需要先转换。"
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "保存后从本队移除，原智能体和历史保留。"
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "移除成员"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "更换角色"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "更换为 {name} 并清除此成员的本队设置？"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "请补全必填的名称和角色指令后再保存。"
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "恢复全部角色设置"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "恢复{field}"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "继续编辑"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "重试"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "重试同一保存"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "重试选用"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "查看来源设置"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "角色设置"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "使用角色设置"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "已采用角色版本 {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "保存"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "另存为智能体"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "团队已保存，可在聊天中选用。"
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} 副本"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "团队已保存，尚未选用。"
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "请先确认上一次保存，再修改或开始另一份草稿。"
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "统一保存整个团队，不会启动任务。"
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "保存并选用"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "搜索团队"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "搜索智能体"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "选择 {name}"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "单独使用"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "技能"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "来源与版本"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "更换角色会清除此成员的本队设置；采用同一角色的新版本会保留。"
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "来源智能体已不可用，使用团队前请替换。"
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "团队来源"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "来源智能体"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "角色版本 {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "标签（每行一个）"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "团队标签"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "团队头像"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "团队信息"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "团队名称"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "角色思考"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "智能体团队"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "内置工具"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "保存结果尚未确认，草稿已保留。"
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "有未保存的修改"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "上传头像"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "选用团队"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "选用团队并填入示例：{example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "选用后回到对话，由你确认发送任务。"
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "选用团队 {name}"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "查看团队 {name}"
+  },
+  "userMessage.expandText": {
+    "defaultMessage": "展开全文"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "收起"
   },
   "agentTeams.viewMember": {
     "defaultMessage": "查看成员 {name}"
@@ -11585,49 +11630,68 @@
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "规划协调"
   },
-  "settingsCenter.pageImport": {
-    "defaultMessage": "导入与导出"
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "工具箱"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "待下载"
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "应用内置"
   },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "待重启"
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "内置配套技能"
   },
-  "productUpdate.automatic": {
-    "defaultMessage": "自动检查更新"
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "已启用"
   },
-  "productUpdate.details": {
-    "defaultMessage": "查看更新"
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "工具箱中已禁用"
   },
-  "productUpdate.disabled": {
-    "defaultMessage": "已关闭自动检查，仍可手动检查更新。"
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "已配置 · 未检查连接"
   },
-  "productUpdate.dismiss": {
-    "defaultMessage": "关闭更新提醒"
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "使用时沿用当前对话实际可用的技能。如需从工具箱单独选择，请切换技能范围。"
   },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "上次检查：{time}"
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "服务配置来自工具箱。启用不代表已连接，实际连接状态请在对话工具箱中查看。"
   },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "尚未允许联网，请点击“检查更新”授权联网。"
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "这些技能随 CodeBuddy 附带，与用户在工具箱中安装的技能分开。按需添加即可。"
   },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "下次自动检查：{time}"
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "上一页"
   },
-  "productUpdate.notes": {
-    "defaultMessage": "更新内容"
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "下一页"
   },
-  "productUpdate.panelHint": {
-    "defaultMessage": "下载期间可以关闭面板，继续工作。"
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end}，共 {count} 项"
   },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "CodeBuddy 更新"
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "智能体配置"
   },
-  "productUpdate.preferences": {
-    "defaultMessage": "更新偏好与诊断"
+  "agentTeams.useMode": {
+    "defaultMessage": "使用方式"
   },
-  "productUpdate.waiting": {
-    "defaultMessage": "等待自动检查更新。"
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} 的使用方式"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "团队协作"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "普通委派"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "共享任务、成员沟通与交付验收，显示团队进度；可能增加 Token 消耗和协调时间。"
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "负责人按需调用成员，不启用共享任务和团队进度；仍可能产生子智能体调用费用。"
+  },
+  "agentTeams.modePending": { "defaultMessage": "待生效" },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "开启团队协作"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "不开启（普通委派）"
   }
 }

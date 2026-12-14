@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { AlertCircle, Check, Sparkles, Wrench } from 'lucide-react';
 import { Switch } from '../ui/switch';
 import { getAcpControlClient } from '../../acp/acpConnection';
-import type { View } from '../../utils/navigationUtils';
-import { button, field, primary, t } from './models/mediaServices';
+import { button, field, t } from './models/mediaServices';
 import CapabilityExportSettings from './CapabilityExportSettings';
 
 interface Item {
@@ -32,7 +31,7 @@ async function request<T>(operation: string, input: Record<string, unknown>): Pr
   return (await client.extMethod('_codebuddy/capabilities/' + operation, input)) as T;
 }
 
-export default function CapabilityImportSettings({ onManage }: { onManage: (view: View) => void }) {
+export default function CapabilityImportSettings() {
   const [codexHome, setCodexHome] = useState('');
   const [claudeHome, setClaudeHome] = useState('');
   const [projectDir, setProjectDir] = useState('');
@@ -47,6 +46,8 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
   const [results, setResults] = useState<Result[]>([]);
   const [showLocations, setShowLocations] = useState(false);
   const [detailTab, setDetailTab] = useState('locations');
+  const actionButton =
+    'rounded-full bg-background-secondary px-4 py-2 text-xs hover:bg-background-tertiary disabled:opacity-50 disabled:cursor-not-allowed';
   const labels: Record<string, string> = {
     ready: t('Ready', '可导入', '可匯入'),
     registered: t('Registered', '已添加', '已新增'),
@@ -57,7 +58,7 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
     duplicate: t('Duplicate path', '重复路径', '重複路徑'),
     limited: t('Scan limit reached', '达到扫描上限', '達到掃描上限'),
     error: t('Cannot read', '读取失败', '讀取失敗'),
-    imported: t('Added; enable in management', '已添加，请到管理页启用', '已新增，請到管理頁啟用'),
+    imported: t('Added; enable in Toolbox', '已添加，请到工具箱启用', '已新增，請到工具箱啟用'),
     skipped: t('Already added', '已添加，跳过', '已新增，略過'),
     failed: t('Import failed', '导入失败', '匯入失敗'),
   };
@@ -146,17 +147,12 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
               </h3>
               <p className="text-xs leading-relaxed text-text-secondary">
                 {t(
-                  'Find skills and MCP tools from Codex and Claude Code.',
-                  '查找 Codex、Claude Code 的技能与 MCP 工具。',
-                  '尋找 Codex、Claude Code 的技能與 MCP 工具。'
+                  'Skills and tools from other AI apps on this computer. Imported items stay disabled.',
+                  '这台电脑上其他 AI 应用的技能和工具。导入后默认关闭。',
+                  '這台電腦上其他 AI 應用程式的技能和工具。匯入後預設關閉。'
                 )}
               </p>
             </div>
-            <button className={primary + ' shrink-0 rounded-full'} onClick={() => void discover()}>
-              {scan
-                ? t('Rescan', '重新扫描', '重新掃描')
-                : t('Scan this computer', '扫描这台电脑', '掃描這台電腦')}
-            </button>
           </div>
           <div className="px-5 py-1">
             {scan && !eligible.length && !results.length && (
@@ -165,53 +161,44 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
                 {t('No new content to import', '没有可导入的新内容', '沒有可匯入的新內容')}
               </p>
             )}
-            {scan &&
-              categories.map(({ kind: category, name, Icon }) => {
-                const found = items.filter((i) => i.kind === category);
-                const available = found.filter(selectable);
-                if (scan && !available.length) return null;
-                const checked =
-                  available.length > 0 && available.every((i) => selected.includes(i.id));
-                const selectedCount = available.filter((i) => selected.includes(i.id)).length;
-                return (
-                  <div key={category} className="flex items-center gap-3 py-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-secondary text-text-secondary">
-                      <Icon size={18} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <div className="font-medium">{name}</div>
-                      <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                        {scan
-                          ? `${found.length} ${category === 'skill' ? t('skills', '个技能', '個技能') : t('MCP servers', '个 MCP 服务器', '個 MCP 伺服器')} · ${[...new Set(found.map((i) => sourceName(i.source)))].join('、') || t('No sources found', '未发现来源', '未發現來源')}`
-                          : 'Codex · Claude Code'}
-                      </p>
-                      {scan && (
-                        <p className="mt-1 text-xs text-text-secondary">
-                          {t('Selected', '已选择', '已選取')} {selectedCount} / {available.length}{' '}
-                          {t('available', '个可导入项', '個可匯入項')}
-                        </p>
-                      )}
-                    </div>
-                    <Switch
-                      variant="mono"
-                      aria-label={
-                        category === 'skill'
-                          ? t('Select all skills', '选择全部技能', '選取全部技能')
-                          : t('Select all tools', '选择全部工具', '選取全部工具')
-                      }
-                      disabled={!available.length}
-                      checked={checked}
-                      onCheckedChange={(next) =>
-                        setSelected(
-                          next
-                            ? [...new Set([...selected, ...available.map((i) => i.id)])]
-                            : selected.filter((id) => !found.some((i) => i.id === id))
-                        )
-                      }
-                    />
+            {categories.map(({ kind: category, name, Icon }) => {
+              const found = items.filter((i) => i.kind === category);
+              const available = found.filter(selectable);
+              const checked =
+                available.length > 0 && available.every((i) => selected.includes(i.id));
+              return (
+                <div key={category} className="flex items-center gap-3 py-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-secondary text-text-secondary">
+                    <Icon size={18} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="font-medium">{name}</div>
+                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
+                      {scan
+                        ? `${found.length} ${category === 'skill' ? t('skills', '个技能', '個技能') : t('MCP servers', '个 MCP 服务器', '個 MCP 伺服器')} · ${[...new Set(found.map((i) => sourceName(i.source)))].join('、') || t('No sources found', '未发现来源', '未發現來源')}`
+                        : t('Not scanned yet', '尚未扫描', '尚未掃描')}
+                    </p>
                   </div>
-                );
-              })}
+                  <Switch
+                    variant="mono"
+                    aria-label={
+                      category === 'skill'
+                        ? t('Select all skills', '选择全部技能', '選取全部技能')
+                        : t('Select all tools', '选择全部工具', '選取全部工具')
+                    }
+                    disabled={!available.length}
+                    checked={checked}
+                    onCheckedChange={(next) =>
+                      setSelected(
+                        next
+                          ? [...new Set([...selected, ...available.map((i) => i.id)])]
+                          : selected.filter((id) => !found.some((i) => i.id === id))
+                      )
+                    }
+                  />
+                </div>
+              );
+            })}
           </div>
           {!!results.length && (
             <div role="status" className="mx-5 mb-4 rounded-xl bg-background-secondary p-4">
@@ -237,9 +224,9 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
                   </p>
                   <p className="mt-1 text-xs text-text-secondary">
                     {t(
-                      'Enable imported items in skill or MCP management.',
-                      '导入内容保持关闭，请到技能或 MCP 管理页启用。',
-                      '匯入內容保持關閉，請到技能或 MCP 管理頁啟用。'
+                      'Enable imported items in Toolbox.',
+                      '导入内容保持关闭，请到工具箱启用。',
+                      '匯入內容保持關閉，請到工具箱啟用。'
                     )}
                   </p>
                   {!!failed.length && (
@@ -386,174 +373,184 @@ export default function CapabilityImportSettings({ onManage }: { onManage: (view
               </div>
             </details>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5 pt-2">
-            <div className="flex flex-wrap gap-3 text-xs text-text-secondary">
-              <button className="hover:underline" onClick={() => onManage('skills')}>
-                {t('Manage skills', '管理技能', '管理技能')}
-              </button>
-              <button className="hover:underline" onClick={() => onManage('extensions')}>
-                {t('Manage MCP tools', '管理 MCP 工具', '管理 MCP 工具')}
-              </button>
-            </div>
+          <div className="flex justify-end px-5 pb-5 pt-2">
             {scan && eligible.length > 0 && (
               <button
-                className={primary + ' rounded-full'}
+                className={actionButton}
                 disabled={!selected.length}
                 onClick={() => void apply()}
               >
-                {t('Import selected', '导入所选内容', '匯入所選內容')} ({selected.length})
+                {t('Import these items', '导入这些内容', '匯入這些內容')} ({selected.length})
               </button>
             )}
           </div>
-        </div>
-        <details className="px-1 text-xs text-text-secondary">
-          <summary className="cursor-pointer py-1">
-            {t('Scan locations and details', '扫描位置与详情', '掃描位置與詳情')}
-          </summary>
-          <div className="mt-4 space-y-4">
-            <details
-              open={showLocations}
-              onToggle={(e) => setShowLocations(e.currentTarget.open)}
-              className="rounded-xl bg-background-secondary p-4"
-            >
-              <summary className="cursor-pointer text-text-secondary">
-                {t('Scan locations', '扫描位置', '掃描位置')}
-              </summary>
-              <div className="mt-3 grid gap-3">
-                <label>
-                  Codex Home
-                  <input
-                    className={field}
-                    value={codexHome}
-                    placeholder={t('Auto-detect', '自动发现', '自動探索')}
-                    onChange={(e) => setCodexHome(e.target.value)}
-                  />
-                </label>
-                <label>
-                  Claude Code Home
-                  <input
-                    className={field}
-                    value={claudeHome}
-                    placeholder={t('Auto-detect', '自动发现', '自動探索')}
-                    onChange={(e) => setClaudeHome(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {t('Project directory (optional)', '项目目录（可选）', '專案目錄（選填）')}
-                  <input
-                    className={field}
-                    value={projectDir}
-                    onChange={(e) => setProjectDir(e.target.value)}
-                  />
-                </label>
-                <label>
-                  {t(
-                    'Additional skill directories, one per line',
-                    '额外技能目录，每行一个',
-                    '額外技能目錄，每行一個'
-                  )}
-                  <textarea
-                    className={field}
-                    value={directories.join('\n')}
-                    onChange={(e) => setDirectories(e.target.value.split('\n').filter(Boolean))}
-                  />
-                </label>
+          <div className="mx-5 border-t border-border-subtle py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h4 className="font-medium">{t('Scan details', '扫描详情', '掃描詳情')}</h4>
+              <div className="flex gap-2">
+                <button className={actionButton} onClick={() => void discover()}>
+                  {scan
+                    ? t('Rescan', '重新扫描', '重新掃描')
+                    : t('Scan this computer', '扫描这台电脑', '掃描這台電腦')}
+                </button>
+                <button
+                  className={actionButton}
+                  aria-expanded={showLocations}
+                  onClick={() => setShowLocations(!showLocations)}
+                >
+                  {t('Add directory', '添加目录', '新增目錄')}
+                </button>
               </div>
-            </details>
-            {scan ? (
-              <>
-                <div
-                  role="tablist"
-                  aria-label={t('Scan results', '扫描结果', '掃描結果')}
-                  className="flex flex-wrap gap-1"
-                >
-                  {(['locations', 'ready', 'registered', 'skipped'] as const).map((tab) => (
-                    <button
-                      role="tab"
-                      key={tab}
-                      aria-selected={detailTab === tab}
-                      className={`rounded-lg px-3 py-2 text-xs ${detailTab === tab ? 'bg-background-secondary text-text-primary' : 'text-text-secondary hover:bg-background-secondary'}`}
-                      onClick={() => setDetailTab(tab)}
-                    >
-                      {
+            </div>
+            <div className="mt-4 space-y-4">
+              <details
+                open={showLocations}
+                hidden={!showLocations}
+                onToggle={(e) => setShowLocations(e.currentTarget.open)}
+                className="rounded-xl bg-background-secondary p-4"
+              >
+                <summary className="cursor-pointer text-text-secondary">
+                  {t('Scan locations', '扫描位置', '掃描位置')}
+                </summary>
+                <div className="mt-3 grid gap-3">
+                  <label>
+                    Codex Home
+                    <input
+                      className={field}
+                      value={codexHome}
+                      placeholder={t('Auto-detect', '自动发现', '自動探索')}
+                      onChange={(e) => setCodexHome(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Claude Code Home
+                    <input
+                      className={field}
+                      value={claudeHome}
+                      placeholder={t('Auto-detect', '自动发现', '自動探索')}
+                      onChange={(e) => setClaudeHome(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t('Project directory (optional)', '项目目录（可选）', '專案目錄（選填）')}
+                    <input
+                      className={field}
+                      value={projectDir}
+                      onChange={(e) => setProjectDir(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    {t(
+                      'Additional skill directories, one per line',
+                      '额外技能目录，每行一个',
+                      '額外技能目錄，每行一個'
+                    )}
+                    <textarea
+                      className={field}
+                      value={directories.join('\n')}
+                      onChange={(e) => setDirectories(e.target.value.split('\n').filter(Boolean))}
+                    />
+                  </label>
+                </div>
+              </details>
+              {scan ? (
+                <>
+                  <div
+                    role="tablist"
+                    aria-label={t('Scan results', '扫描结果', '掃描結果')}
+                    className="flex flex-wrap gap-1"
+                  >
+                    {(['locations', 'ready', 'registered', 'skipped'] as const).map((tab) => (
+                      <button
+                        role="tab"
+                        key={tab}
+                        aria-selected={detailTab === tab}
+                        className={`rounded-lg px-3 py-2 text-xs ${detailTab === tab ? 'bg-background-secondary text-text-primary' : 'text-text-secondary hover:bg-background-secondary'}`}
+                        onClick={() => setDetailTab(tab)}
+                      >
                         {
-                          locations: t('Locations', '扫描位置', '掃描位置'),
-                          ready: t('Available', '可导入', '可匯入'),
-                          registered: t('Added', '已添加', '已新增'),
-                          skipped: t('Unavailable', '不可导入', '不可匯入'),
-                        }[tab]
-                      }{' '}
-                      · {detailCounts[tab]}
-                    </button>
-                  ))}
-                </div>
-                <div
-                  role="tabpanel"
-                  aria-label={t('Scan details', '扫描详情', '掃描詳情')}
-                  className="max-h-64 overflow-y-auto divide-y divide-border-subtle rounded-xl border border-border-subtle"
-                >
-                  {detailTab === 'locations' ? (
-                    scan.locations.map((location, index) => (
-                      <div key={index} className="flex items-start justify-between gap-3 px-4 py-3">
-                        <div className="min-w-0">
-                          <p className="break-all">{location.path}</p>
-                          <p className="mt-1 text-xs text-text-secondary">
-                            {sourceName(location.source)}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-xs text-text-secondary">
-                          {labels[location.status] ?? location.status}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <>
-                      {items
-                        .filter((i) =>
-                          detailTab === 'ready'
-                            ? selectable(i)
-                            : detailTab === 'registered'
-                              ? i.status === 'registered'
-                              : !selectable(i) && i.status !== 'registered'
-                        )
-                        .map((item) => (
-                          <div key={item.id} className="px-4 py-3">
-                            <div className="flex items-start justify-between gap-3">
-                              <span className="min-w-0 break-words font-medium">{item.name}</span>
-                              <span className="shrink-0 text-xs text-text-secondary">
-                                {labels[item.status] ?? item.status}
-                              </span>
-                            </div>
-                            <p className="mt-1 break-all text-xs text-text-secondary">
-                              {sourceName(item.source)} · {item.path}
+                          {
+                            locations: t('Locations', '扫描位置', '掃描位置'),
+                            ready: t('Available', '可导入', '可匯入'),
+                            registered: t('Added', '已添加', '已新增'),
+                            skipped: t('Unavailable', '不可导入', '不可匯入'),
+                          }[tab]
+                        }{' '}
+                        · {detailCounts[tab]}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    role="tabpanel"
+                    aria-label={t('Scan details', '扫描详情', '掃描詳情')}
+                    className="max-h-80 overflow-y-auto divide-y divide-border-subtle rounded-xl border border-border-subtle"
+                  >
+                    {detailTab === 'locations' ? (
+                      scan.locations.map((location, index) => (
+                        <div
+                          key={index}
+                          className="flex items-start justify-between gap-3 px-4 py-3"
+                        >
+                          <div className="min-w-0">
+                            <p className="break-all">{location.path}</p>
+                            <p className="mt-1 text-xs text-text-secondary">
+                              {sourceName(location.source)}
                             </p>
-                            {item.detail && (
-                              <p className="mt-1 break-words text-xs text-text-secondary">
-                                {item.detail}
-                              </p>
-                            )}
                           </div>
-                        ))}
-                      {!detailCounts[detailTab as keyof typeof detailCounts] && (
-                        <p className="p-4 text-text-secondary">
-                          {t('No items in this category', '此分类暂无内容', '此分類尚無內容')}
-                        </p>
-                      )}
-                    </>
+                          <span className="shrink-0 text-xs text-text-secondary">
+                            {labels[location.status] ?? location.status}
+                          </span>
+                        </div>
+                      ))
+                    ) : (
+                      <>
+                        {items
+                          .filter((i) =>
+                            detailTab === 'ready'
+                              ? selectable(i)
+                              : detailTab === 'registered'
+                                ? i.status === 'registered'
+                                : !selectable(i) && i.status !== 'registered'
+                          )
+                          .map((item) => (
+                            <div key={item.id} className="px-4 py-3">
+                              <div className="flex items-start justify-between gap-3">
+                                <span className="min-w-0 break-words font-medium">{item.name}</span>
+                                <span className="shrink-0 text-xs text-text-secondary">
+                                  {labels[item.status] ?? item.status}
+                                </span>
+                              </div>
+                              <p className="mt-1 break-all text-xs text-text-secondary">
+                                {sourceName(item.source)} · {item.path}
+                              </p>
+                              {item.detail && (
+                                <p className="mt-1 break-words text-xs text-text-secondary">
+                                  {item.detail}
+                                </p>
+                              )}
+                            </div>
+                          ))}
+                        {!detailCounts[detailTab as keyof typeof detailCounts] && (
+                          <p className="p-4 text-text-secondary">
+                            {t('No items in this category', '此分类暂无内容', '此分類尚無內容')}
+                          </p>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <p className="py-3 text-text-secondary">
+                  {t(
+                    'Scan to see available items and source locations.',
+                    '扫描后会显示可导入内容和来源位置。',
+                    '掃描後會顯示可匯入內容與來源位置。'
                   )}
-                </div>
-              </>
-            ) : (
-              <p className="py-3 text-text-secondary">
-                {t(
-                  'Scan to see available items and source locations.',
-                  '扫描后会显示可导入内容和来源位置。',
-                  '掃描後會顯示可匯入內容與來源位置。'
-                )}
-              </p>
-            )}
+                </p>
+              )}
+            </div>
           </div>
-        </details>
+        </div>
       </fieldset>
       <CapabilityExportSettings />
       {busy && <p role="status">{t('Processing…', '处理中…', '處理中…')}</p>}

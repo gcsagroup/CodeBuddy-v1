@@ -106,4 +106,9 @@ test('compacted human turns keep empty-response validation without a completion 
   assert.equal(empty.at(-1).reason.failure.code,'EMPTY_RESPONSE');
   run.admittedUserMessages=[];
   assert.deepEqual(await Array.fromAsync(handler(options,async function*(){yield reasoning;yield stop;})),[reasoning,stop]);
+  run.userRequestAdmitted = true;
+  options.messages = [{role:'user',source:{kind:'subagent-settled',form:'notice'},content:[]}];
+  const resumed = await Array.fromAsync(handler(options,async function*(){yield reasoning;yield stop;}));
+  assert.equal(resumed.at(-1).reason.failure.code,'EMPTY_RESPONSE',
+    'An admitted request remains protected across native parent continuation');
 });

@@ -177,6 +177,26 @@ export async function selectSessionAgentConfiguration(host, input, configuration
   if (previous.revision !== input.expectedRevision) throw invalid('The conversation agent changed; refresh before selecting');
   if (input.resetMainOverride !== undefined && typeof input.resetMainOverride !== 'boolean') throw invalid('Invalid main model reset');
   const requested = savedAgentConfiguration(configuration);
+  const selected = sessionAgentConfiguration(session);
+  if ((selected.collaboration || requested.collaboration) &&
+      (selected.collaboration !== requested.collaboration || selected.sourceKey !== requested.sourceKey) &&
+      (await host.driver.agentInputIds?.(session.id) ?? []).length) {
+    // A completed team may stop participating without erasing its native
+    // history. Replacing its roster still requires a separate root session.
+    const goal = await host.driver.getGoal?.(session.id);
+    const team = selected.collaboration ? await host.driver.teamState?.(session.id) : undefined;
+    const running = host.active?.has(session.id) || host.driver.isConversationBusy?.(session.id) ||
+      team?.members.some(member => ['busy', 'running', 'provisioning'].includes(member.status));
+    const unfinished = goal && goal.phase !== 'complete' || team?.tasks.some(task => task.status !== 'completed' ||
+      (task.historical !== true && (task.reviewActivity ? task.reviewSettlementCurrent !== true : task.acceptanceCurrent !== true)));
+    const canStartNewTask = !running && !unfinished && (!selected.collaboration || Boolean(team));
+    const removingTeam = selected.collaboration === 'workgroup' && requested.kind === 'agent' && requested.profile === null;
+    if (!(removingTeam && canStartNewTask)) throw invalid(running ? '当前团队仍在执行。请等待成员结束后再取消或更换团队。'
+      : unfinished ? '当前团队还有未完成或未通过验收的任务。请先处理这些任务，再更换团队。'
+      : canStartNewTask ? '所选配置将用于新任务。当前对话的成员、消息和验收记录会保留。'
+      : '暂时无法确认团队状态，请刷新状态后重试。',
+    { reason: 'team_task_boundary', canStartNewTask });
+  }
   const nativeInputs = session.agentSelection ? [] : await host.driver.agentInputIds?.(session.id) ?? [];
   await host.store.updateSession(session.id, saved => {
     if (sessionAgentSelection(saved).revision !== input.expectedRevision) throw invalid('The conversation agent changed; refresh before selecting');

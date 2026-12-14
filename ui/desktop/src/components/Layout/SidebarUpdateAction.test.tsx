@@ -25,7 +25,7 @@ it('shows one transient notification per version while retaining the sidebar act
 });
 it('places the notification in the existing stack and opens update details', () => {
   const host = document.createElement('div');
-  host.className = 'model-connection-center';
+  host.className = 'model-connection-panels';
   document.body.append(host);
   const open = vi.fn();
   const view = render(<SidebarUpdateAction openUpdate={open} />);

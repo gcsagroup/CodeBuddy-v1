@@ -1,4 +1,7 @@
 import './windows-process-errors.mjs';
+// The carrier creates the token in its own process; the parent's loader hook
+// cannot patch it. Load the same checked native contract before runner linking.
+await import('./windows-acl-contract.mjs');
 
 // Run in the native ACL carrier, BEFORE it creates a restricted token. The
 // upstream sandbox requires its children to inherit an existing console.

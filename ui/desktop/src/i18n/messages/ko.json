@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "계획"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "업데이트 보기"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "자동 확인이 꺼져 있습니다. 수동으로는 계속 확인할 수 있습니다."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "업데이트 알림 닫기"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "마지막 확인: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "네트워크 접근이 허용되지 않았습니다. 업데이트 확인을 사용해 접근을 허용하세요."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "다음 자동 확인: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "새로운 기능"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "업데이트를 다운로드하는 동안 이 패널을 닫고 작업을 계속할 수 있습니다."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 업데이트"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "업데이트 환경설정 및 진단"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "자동 업데이트 확인을 기다리는 중입니다."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "초안을 복원하지 못했습니다. 저장된 내용을 보호하려면 편집하기 전에 다시 시도하세요."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "초안 복원 중…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "다시 시도"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "중지"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "도구 상자"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy 내장"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "기본 제공 역할 스킬"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "활성화됨"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "도구 상자에서 비활성화됨"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "설정됨 · 연결 확인 안 됨"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "사용 시 대화에서 사용할 수 있는 스킬을 상속합니다. 도구 상자에서 스킬을 선택하려면 별도 범위를 선택하세요."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "서비스 설정은 도구 상자에서 가져옵니다. 활성화되어 있어도 연결된 것은 아닙니다. 대화의 도구 상자에서 연결 상태를 확인하세요."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy에 포함된 선택적 스킬이며, 도구 상자에 설치한 스킬과는 별개입니다."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "이전"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "다음"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "전체 {count}개 중 {start}–{end}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "에이전트 설정"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "작업 방식"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name}의 작업 모드"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "팀 협업"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "리더 위임"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "공유 작업, 구성원 간 소통, 결과물 검토와 팀 진행 상황을 제공합니다. 토큰과 조율 시간이 더 들 수 있습니다."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "리더가 필요할 때 구성원을 호출하며, 공유 작업이나 팀 진행 상황은 없습니다. 구성원 호출에도 비용이 발생할 수 있습니다."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "대기 중"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "팀 협업 활성화"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "끄기 (리더 위임)"
   }
 }

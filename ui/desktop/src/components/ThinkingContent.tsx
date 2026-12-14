@@ -152,7 +152,7 @@ const ThinkingContent = memo(function ThinkingContent({
         className="codepro-record-trigger codepro-secondary-label relative flex max-w-full min-w-0 min-h-7 items-center gap-1.5 py-1 px-0 text-sm text-text-secondary hover:text-text-primary transition-colors cursor-pointer"
       >
         <ThinkingIcon active={isStreaming} />
-        <span className="shrink-0">{label}</span>
+        <span className={isStreaming ? 'shrink-0 codepro-running-label' : 'shrink-0'}>{label}</span>
         <Expand size={3} isExpanded={expanded} />
         {preview && (
           <span aria-hidden="true" className="order-3 min-w-0 truncate">

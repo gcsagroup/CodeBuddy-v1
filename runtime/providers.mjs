@@ -21,7 +21,7 @@ function modelContext(model) {
   return [model?.max_model_len, model?.contextWindow, model?.context_window, model?.context_length, model?.max_input_tokens, model?.limit?.context].find(value => Number.isSafeInteger(value) && value > 0);
 }
 function modelOutput(model) {
-  return [model?.maxOutputTokens, model?.max_output_tokens, model?.maxTokens, model?.max_tokens, model?.limit?.output, model?.top_provider?.max_completion_tokens].find(value => Number.isSafeInteger(value) && value > 0);
+  return [model?.maxOutputTokens, model?.max_output_tokens, model?.max_output_length, model?.maxTokens, model?.max_tokens, model?.limit?.output, model?.top_provider?.max_completion_tokens].find(value => Number.isSafeInteger(value) && value > 0);
 }
 function declaredThinkingProfile(values, source, defaultValue) {
   if (!Array.isArray(values) || !values.length || !values.every(value =>
@@ -434,9 +434,15 @@ export async function discover(input, stored, { timeoutMs, authPending, refreshM
       "The model endpoint did not return a model list.",
     );
   const models = rawModels.map(model => ollama ? { ...model, id: model?.name } : model);
-  const nonChatModels = ollama ? models.filter(model => Array.isArray(model?.capabilities) &&
-    model.capabilities.length > 0 && model.capabilities.every(value => typeof value === 'string') &&
-    !model.capabilities.includes('completion')).map(model => model.id) : [];
+  const nonChatModels = models.filter(model => {
+    const capabilities = model?.capabilities;
+    if (ollama && Array.isArray(capabilities) && capabilities.length > 0 &&
+        capabilities.every(value => typeof value === 'string') && !capabilities.includes('completion')) return true;
+    const output = model?.output_modalities ?? model?.architecture?.output_modalities;
+    // Only an explicit valid declaration rules out text. Missing metadata does
+    // not establish that a model is unsuitable for an existing connection.
+    return Array.isArray(output) && output.length > 0 && output.every(value => typeof value === 'string') && !output.includes('text');
+  }).map(model => model.id);
   const ids = modelIds(models).filter(id => !nonChatModels.includes(id));
   if (!ids.length && !nonChatModels.length && !(allowEmpty && rawModels.length === 0))
     throw providerError("no_models", "The model endpoint returned no chat models.");

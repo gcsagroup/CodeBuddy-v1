@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
+import { patchWindowsTokenDefaultDacl } from './windows-token-dacl-patch.mjs';
 
 // Alpha2's combined DACL + LABEL call can protect existing descendants' DACLs
 // instead of propagating the workspace capability. Keep the native grants,
@@ -10,11 +10,10 @@ if (process.platform === 'win32') {
   const entry = import.meta.resolve('@deepseek-ai/dsh-sandbox-windows-acl');
   const url = new URL('./types-Cl_DXjhk.js', entry).href;
   const source = readFileSync(new URL(url), 'utf8');
-  if (createHash('sha256').update(source).digest('hex') !== '0bb3a34508785bdc34626542f9358d398fd9f60fdaf4b48201dfdff2122f25fc')
-    throw new Error('Review the pinned Windows ACL propagation contract.');
+  const tokenPatched = patchWindowsTokenDefaultDacl(source);
   const previous = 'const applyResult = api.setNamedSecurityInfoW(path, 1, labelEdit.kind === "keep" ? 4 : 20, null, null, newAcl, labelEdit.kind === "apply" ? labelEdit.acl : null);';
   if (source.split(previous).length !== 2) throw new Error('Native ACL propagation seam changed.');
-  const replacement = source.replace(previous, `let applyResult = api.setNamedSecurityInfoW(path, 1, 4, null, null, newAcl, null);
+  const replacement = tokenPatched.replace(previous, `let applyResult = api.setNamedSecurityInfoW(path, 1, 4, null, null, newAcl, null);
 \tif (applyResult === 0 && labelEdit.kind !== "keep")
 \t\tapplyResult = api.setNamedSecurityInfoW(path, 1, 16, null, null, null, labelEdit.kind === "apply" ? labelEdit.acl : null);`);
   let applied = false;

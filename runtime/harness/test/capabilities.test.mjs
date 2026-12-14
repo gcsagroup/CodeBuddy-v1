@@ -846,7 +846,7 @@ test('steering enters the official inbox before the next model step', async () =
   assert.ok(history.events.some(event => event.type === 'agent/inbox/spliced' && JSON.stringify(event.data).includes('STEERING_SCOPE_17')));
 });
 
-test('native background jobs return handles and actual terminal output within their owning session', async () => {
+test('native background jobs return handles and actual terminal output within their owning session', { timeout: 30000 }, async () => {
   const created = await session();
   const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
   const command = process.platform === 'win32' ? "Start-Sleep -Milliseconds 150; Write-Output 'NATIVE_JOB_OK'" : "sleep 0.15; printf 'NATIVE_JOB_OK'";
@@ -854,9 +854,19 @@ test('native background jobs return handles and actual terminal output within th
   const launched = await driver.callTool(created.sessionId, shell, { description: 'Run isolated background fixture', command, run_in_background: true }, options);
   assert.equal(launched.isError, false, JSON.stringify(launched));
   assert.equal(launched.value.kind, 'background');
-  const read = await driver.callTool(created.sessionId, 'job_output', { job_id: launched.value.jobId, wait: true, timeout_ms: 5000 }, options);
-  assert.equal(read.isError, false, JSON.stringify(read));
-  assert.match(JSON.stringify(read.content), /NATIVE_JOB_OK/);
+  // A timed-out native wait is a running snapshot, not a failed job. Windows
+  // sandbox and shell startup can outlast one wait while other checks run.
+  const deadline = Date.now() + 20000;
+  const output = [];
+  let read;
+  do {
+    read = await driver.callTool(created.sessionId, 'job_output', { job_id: launched.value.jobId, wait: true, timeout_ms: 2000 }, options);
+    assert.equal(read.isError, false, JSON.stringify(read));
+    output.push(...read.content);
+  } while (!['completed', 'failed', 'killed'].includes(read.value?.job?.status) && Date.now() < deadline);
+  assert.equal(read.value?.job?.status, 'completed', JSON.stringify(read));
+  assert.equal(read.value.job.codebuddyProcess?.exit, 0, JSON.stringify(read));
+  assert.match(JSON.stringify(output), /NATIVE_JOB_OK/);
   const outsider = await session();
   const refused = await driver.callTool(outsider.sessionId, 'job_output', { job_id: launched.value.jobId }, options);
   assert.equal(refused.isError, true);
@@ -1015,11 +1025,34 @@ test('memory reuses Harness domain durability with project isolation across rest
 });
 
 test('large retained input does not repeatedly summarize a lone checkpoint before every tool step', async () => {
-  const created = await session({ autoCompactThreshold: 0.35, maxTurns: 3 });
+  // Exercise proactive pressure, not mandatory request-fit recovery. A 32k
+  // window cannot fit this fixture's retained input plus the large checkpoint.
+  const created = await driver.createSession({ cwd: root, provider: { ...provider, contextWindow: 65536 },
+    model: 'fixture-model', options: { autoCompactThreshold: 0.35, maxTurns: 3 } });
   await driver.prompt(created.sessionId, 'fixture_large original');
   await driver.prompt(created.sessionId, 'fixture_limit retained data ' + 'archived record '.repeat(3500), { onPermission: () => true });
   const history = await driver.history(created.sessionId);
   const summaries = history.events.filter(e => e.type === 'compaction/summary');
   assert.ok(summaries.length > 0, 'ordinary historical compaction still occurs');
   assert.ok(summaries.every(e => e.data.shadowedSeqs.length !== 1 || history.events.find(x => x.seq === e.data.shadowedSeqs[0])?.data?.source?.kind !== 'compact-checkpoint'), 'do not pay to recompress an unchanged checkpoint with no new facts');
+});
+
+test('mandatory fit can shrink an oversized checkpoint once while preserving the original retained user input', async () => {
+  const created = await session({ autoCompactThreshold: 0.35, maxTurns: 3 });
+  await driver.prompt(created.sessionId, 'fixture_large original');
+  const input = 'fixture_limit retained data ' + 'archived record '.repeat(3500);
+  await driver.prompt(created.sessionId, input, { onPermission: () => true });
+  const history = await driver.history(created.sessionId);
+  const summaries = history.events.filter(e => e.type === 'compaction/summary');
+  const rewritten = summaries.flatMap(summary => {
+    if (summary.data.shadowedSeqs.length !== 1) return [];
+    const previous = history.events.find(e=>e.seq===summary.data.shadowedSeqs[0]);
+    return previous?.data?.source?.kind === 'compact-checkpoint' ? [{summary,previous}] : [];
+  });
+  assert.equal(rewritten.length,1,'The fixed overflowing fixture needs one checkpoint reduction, not an endless loop');
+  const {summary,previous}=rewritten[0];
+  assert.ok(JSON.stringify(summary.data.summary).length < JSON.stringify(previous.data.content).length);
+  assert.ok(history.events.some(e=>e.type==='user/message'&&e.data.source?.kind==='user'&&e.data.content.some(c=>c.text===input)));
+  const user=history.events.find(e=>e.type==='user/message'&&e.data.source?.kind==='user'&&e.data.content.some(c=>c.text===input));
+  assert.ok(summaries.every(e=>!e.data.shadowedSeqs.includes(user.seq)),'The latest canonical user input must never be summarized');
 });

@@ -18,6 +18,7 @@ import { PanelLeft, Search } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { defineMessages, useIntl } from '../../i18n';
 import { Button } from '../ui/button';
+import { RuntimeNotificationSlot } from '../RuntimeUpdateNotice';
 import ChatSessionsContainer from '../ChatSessionsContainer';
 import SuspenseLoader from '../../suspense-loader';
 import { useChatContext } from '../../contexts/ChatContext';
@@ -303,8 +304,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
           '--navigation-toolbar-inset': isNavExpanded
             ? '24px'
             : needsTrafficLightInset
-              ? '144px'
-              : '64px',
+              ? '184px'
+              : '104px',
         } as React.CSSProperties
       }
     >
@@ -322,6 +323,10 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
         </NavigationSidebar>
 
         <div className="relative w-0 shrink-0" style={{ zIndex: Z_INDEX.HEADER }}>
+          <RuntimeNotificationSlot className={cn(
+            'no-drag absolute top-2',
+            isNavExpanded ? '-left-[88px]' : needsTrafficLightInset ? 'left-[136px]' : 'left-[52px]'
+          )} />
           <Button
             ref={navigationToggleRef}
             onClick={() => isNavExpanded ? setSearchOpen(true) : handleNavigationExpandedChange(true)}

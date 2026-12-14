@@ -12,6 +12,7 @@ import { Compat } from '../compat.mjs';
 import { createConversationDriver } from '../conversation-driver.mjs';
 import { createHarnessDriver } from '../harness/index.mjs';
 import { agentMemberBinding } from '../agent-members.mjs';
+import { withAgentCatalog } from '../agent-configurations.mjs';
 import { agentInputConfiguration } from '../agent-profiles.mjs';
 import { workspaceIdentity } from '../workspaces.mjs';
 import { replyToNoActionReview } from '../harness/test/review-fixture.mjs';
@@ -176,7 +177,10 @@ for (const phase of ['creation-ack', 'pending-notice']) test(`v2 team crash reco
   const open = async () => {
     store = await openStore(join(root, 'host'));
     native = await createHarnessDriver({ dataDir: join(root, 'native'), cwd: root });
-    host = new Compat(store, createConversationDriver(native, store)); await host.initialize();
+    host = new Compat(store, createConversationDriver(native, store));
+    const prepare = host.prepareAgentConfiguration.bind(host);
+    host.prepareAgentConfiguration = (session, configuration) => prepare(session, withAgentCatalog(configuration, undefined));
+    await host.initialize();
     const lease = await host.request('_goose/unstable/workspace/lease/acquire', {
       requestedPath: root, expectedState: 'non-empty-directory', expectedIdentity: workspaceIdentity(root),
     }, connection);

@@ -51,7 +51,7 @@ it('saving limits leaves saved legacy models and custom templates untouched and 
   await screen.findByText('Saved. Applies when the next task is prepared.');
   expect(acpUpsertConfig).toHaveBeenCalledExactlyOnceWith('subagentLimits', { maxDepth: 3, maxActiveSubagents: 10 });
   expect(config.subagentTemplates).toEqual(legacy);
-  expect(dirty).toHaveBeenLastCalledWith(false);
+  await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(false));
   view.unmount();
   expect(dirty).toHaveBeenLastCalledWith(false);
 });

@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Perancangan"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Lihat kemas kini"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Semakan automatik dimatikan. Anda masih boleh menyemak secara manual."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Tutup pemberitahuan kemas kini"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Semakan terakhir: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Akses rangkaian tidak dibenarkan. Gunakan Semak kemas kini untuk membenarkan akses."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Semakan automatik seterusnya: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Perkara baharu"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Anda boleh menutup panel ini dan terus bekerja semasa kemas kini dimuat turun."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Kemas kini CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Keutamaan kemas kini dan diagnostik"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Menunggu semakan kemas kini automatik."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Draf tidak dapat dipulihkan. Cuba lagi sebelum mengedit untuk melindungi kandungan yang disimpan."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Memulihkan draf…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Cuba lagi"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Hentikan"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Kotak alat"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Terbina dalam CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Kemahiran peranan yang disertakan"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Diaktifkan"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Dinyahaktifkan dalam kotak alat"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Dikonfigurasikan · sambungan belum diperiksa"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Kemahiran yang tersedia dalam perbualan diwarisi semasa digunakan. Pilih skop berasingan untuk memilih kemahiran daripada kotak alat anda."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Konfigurasi perkhidmatan berasal daripada kotak alat. Diaktifkan tidak bermakna disambungkan; semak status sambungan dalam kotak alat perbualan."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Kemahiran pilihan yang disertakan dengan CodeBuddy, berasingan daripada kemahiran yang dipasang dalam kotak alat anda."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Sebelumnya"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Seterusnya"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} daripada {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Konfigurasi ejen"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Cara bekerja"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Mod kerja untuk {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Kerjasama pasukan"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Delegasi ketua"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Tugas bersama, komunikasi antara ahli dan semakan hasil dengan kemajuan pasukan. Mungkin menggunakan lebih banyak token dan masa penyelarasan."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Ketua memanggil ahli mengikut keperluan, tanpa tugas bersama atau kemajuan pasukan. Panggilan ahli masih boleh melibatkan kos."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Menunggu"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Aktifkan kerjasama pasukan"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Mati (delegasi ketua)"
   }
 }

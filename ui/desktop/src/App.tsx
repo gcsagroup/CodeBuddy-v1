@@ -19,7 +19,6 @@ import { ExtensionInstallModal } from './components/ExtensionInstallModal';
 import RecipeParamsModalContainer from './components/RecipeParamsModalContainer';
 import { isRecipeParamsCancelled } from './acp/errors';
 import { toast, ToastContainer } from 'react-toastify';
-import { CompletionReminderCard } from './components/CompletionReminderCard';
 import AnnouncementModal from './components/AnnouncementModal';
 import TelemetryConsentPrompt from './components/TelemetryConsentPrompt';
 import OnboardingGuard from './components/onboarding/OnboardingGuard';
@@ -82,7 +81,6 @@ const SessionsView = lazy(() => import('./components/sessions/SessionsView'));
 const SchedulesView = lazy(() => import('./components/schedule/NativeSchedulesView'));
 const RecipesView = lazy(() => import('./components/recipes/RecipesView'));
 const ToolboxView = lazy(() => import('./components/toolbox/ToolboxView'));
-const SkillsView = lazy(() => import('./components/skills/SkillsView'));
 const MediaLibrary = lazy(() =>
   import('./components/media-library/MediaLibrary').then(module => ({ default: module.MediaLibrary }))
 );
@@ -399,7 +397,7 @@ const PermissionRoute = () => {
             navigate(withWorkspaceMode('/recipes', workspaceMode));
             break;
           case 'skills':
-            navigate(withWorkspaceMode('/skills', workspaceMode));
+            navigate(withWorkspaceMode('/toolbox', workspaceMode));
             break;
           default:
             navigate(withWorkspaceMode('/', workspaceMode));
@@ -461,24 +459,6 @@ export function AppInner() {
       navigate(`${pairPath}?resumeSessionId=${encodeURIComponent(sessionId)}`, { state: null });
     };
     const unsubscribePetOpen = window.electron.on('pet-open-session', openPetSession);
-    const unsubscribeCompletion = window.electron.on('task-completion-notice', (event, payload) => {
-      const { sessionId, title, body, messageId, reply } = payload as {
-        sessionId: string; title: string; body: string; messageId: string; reply?: string;
-      };
-      const open = () => openPetSession(event, sessionId);
-      const submit = (text: string) => {
-        open();
-        return deliverMainConversationMessage(sessionId, { msg: text, images: [], messageId });
-      };
-      const showCard = (initialError?: string) => toast(({ closeToast }) => (
-        <CompletionReminderCard title={title} body={body} draft={reply} initialError={initialError}
-          onExpire={closeToast} open={() => { open(); closeToast(); }}
-          send={async text => { await submit(text); closeToast(); }} />
-      ), { toastId: messageId, position: 'bottom-right', autoClose: false, closeOnClick: false,
-        draggable: false, className: 'completion-notice' });
-      if (reply) void submit(reply).catch(error => showCard(String(error)));
-      else showCard();
-    });
     const unsubscribeQuestion = window.electron.on('agent-question-notice', (_event, payload) => {
       const { sessionId, title, questionId } = payload as { sessionId: string; title: string; questionId: string };
       toast.info(
@@ -534,7 +514,6 @@ export function AppInner() {
     });
     return () => {
       unsubscribePetOpen?.();
-      unsubscribeCompletion?.();
       unsubscribeQuestion?.();
       unsubscribePetPause?.();
       unsubscribePetCreate?.();
@@ -952,8 +931,8 @@ export function AppInner() {
                 <Route path="codepro/recipes" element={<RecipesRoute />} />
                 <Route path="toolbox" element={<ToolboxView />} />
                 <Route path="codepro/toolbox" element={<ToolboxView />} />
-                <Route path="skills" element={<SkillsView />} />
-                <Route path="codepro/skills" element={<SkillsView />} />
+                <Route path="skills" element={<Navigate to="/toolbox" replace />} />
+                <Route path="codepro/skills" element={<Navigate to="/codepro/toolbox" replace />} />
                 <Route path="apps" element={<LegacyToolboxRoute />} />
                 <Route path="codepro/apps" element={<LegacyToolboxRoute />} />
                 <Route path="extensions" element={<LegacyToolboxRoute />} />

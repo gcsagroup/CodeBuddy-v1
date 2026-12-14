@@ -21,7 +21,7 @@ function Popup({ title, body }: { title: string; body: string }) {
   return <main className="completion-popup" ref={ref}>
     <button className="completion-popup-close" aria-label={intl.formatMessage({ id: 'dialog.close', defaultMessage: 'Close' })}
       onClick={bridge.dismiss}>×</button>
-    <CompletionReminderCard title={title} body={body} open={bridge.open} send={bridge.reply}
+    <CompletionReminderCard title={title} body={body} open={bridge.open} send={bridge.reply} onDraftChange={bridge.draft}
       onExpire={visible ? bridge.dismiss : undefined} />
   </main>;
 }

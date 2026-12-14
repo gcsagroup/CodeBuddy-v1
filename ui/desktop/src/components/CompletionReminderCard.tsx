@@ -3,7 +3,7 @@ import { useIntl } from '../i18n';
 import { completionIdleMs } from '../utils/completionReminder';
 import { CodeBuddyMark } from './CodeBuddyMark';
 
-export function CompletionReminderCard({ title, body, draft = '', initialError = '', open, send, onExpire }: {
+export function CompletionReminderCard({ title, body, draft = '', initialError = '', open, send, onExpire, compact = false, onDraftChange }: {
   title: string;
   body: string;
   draft?: string;
@@ -11,6 +11,8 @@ export function CompletionReminderCard({ title, body, draft = '', initialError =
   open: () => void;
   send: (text: string) => Promise<void>;
   onExpire?: () => void;
+  compact?: boolean;
+  onDraftChange?: (text: string) => void;
 }) {
   const intl = useIntl();
   const [text, setText] = useState(draft);
@@ -26,20 +28,20 @@ export function CompletionReminderCard({ title, body, draft = '', initialError =
   }, [onExpire, hover, focus, text, sending, error]);
   const placeholder = intl.formatMessage({ id: 'app.completionFollowUp', defaultMessage: 'Add a follow-up…' });
   return (
-    <div className="completion-card" onPointerEnter={() => setHover(true)}
+    <div className={compact ? "completion-card completion-card-compact" : "completion-card"} onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)} onFocus={() => setFocus(true)}
       onBlur={event => setFocus(event.currentTarget.contains(event.relatedTarget))}>
       <div className="completion-card-meta"><CodeBuddyMark className="completion-card-mark" />
         <strong>CodeBuddy</strong>
         <span className="completion-card-status">{intl.formatMessage({
-          id: 'codeProStepSummary.taskCompleted', defaultMessage: 'Task completed',
+          id: 'chat.notification.executionEnded.title', defaultMessage: 'CodeBuddy finished this execution turn.',
         })}</span>
       </div>
       <button type="button" className="completion-card-result" onClick={open}>
-        <strong className="completion-card-title">{title}</strong>
+        <strong className="completion-card-title">{title}</strong>{' '}
         <span className="completion-card-preview">{body}</span>
       </button>
-      <form className="completion-card-reply" onSubmit={async event => {
+      {(!compact || draft || initialError) && <form className="completion-card-reply" onSubmit={async event => {
         event.preventDefault();
         const value = text.trim();
         if (!value || locked.current) return;
@@ -59,11 +61,11 @@ export function CompletionReminderCard({ title, body, draft = '', initialError =
             if (event.key === 'Enter' && (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229))
               event.preventDefault();
           }}
-          onChange={event => setText(event.target.value)} />
+          onChange={event => { setText(event.target.value); onDraftChange?.(event.target.value); }} />
         <button type="submit" disabled={sending || !text.trim()}>
           {intl.formatMessage({ id: 'chatInput.send', defaultMessage: 'Send' })}
         </button>
-      </form>
+      </form>}
       {error && <span role="alert">{error}</span>}
     </div>
   );

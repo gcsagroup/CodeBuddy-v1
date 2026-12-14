@@ -4,6 +4,7 @@ import { shellOutput } from './windows-shell-output.mjs';
 import { projectScriptCall, projectScriptInvocation, resolveProjectScript } from './project-script.mjs';
 import { preparePwshCodec, pwshCodec, windowsPwshCodec } from './windows-pwsh-codec.mjs';
 import { projectSandboxPolicy } from './project-sandbox-policy.mjs';
+import { windowsProcessCleanup } from './windows-process-cleanup.mjs';
 
 // Keep command execution in the native executor. The Windows preparation
 // step can now own a probe, so cancellation must join that step's cleanup.
@@ -36,7 +37,7 @@ export default class CodeBuddyPwshExecutor extends SandboxPwshExecutor {
 
   argv(spec) {
     const preamble = "$ErrorActionPreference='Stop'; $PSNativeCommandUseErrorActionPreference=$true; ";
-    return super.argv({ ...spec, command: preamble + spec.command });
+    return super.argv({ ...spec, command: preamble + (process.platform === 'win32' ? windowsProcessCleanup : '') + '\n' + spec.command });
   }
 
   async execute(spec) {

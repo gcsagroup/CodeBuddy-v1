@@ -12,7 +12,7 @@ test('Windows description bootstrap does not require a Bash package in the distr
   const root = mkdtempSync(path.join(tmpdir(), 'cb-shell-distribution-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   mkdirSync(path.join(root, 'sdk-budget'));
-  for (const file of ['shell-description-contract.mjs', 'sdk-budget/shell-description-patch.mjs']) {
+  for (const file of ['shell-description-contract.mjs', 'job-process-receipt.mjs', 'sdk-budget/shell-description-patch.mjs']) {
     copyFileSync(new URL('../harness/' + file, import.meta.url), path.join(root, file));
   }
   const result = spawnSync(process.execPath, [path.join(root, 'shell-description-contract.mjs')], {
@@ -43,6 +43,10 @@ for (const patch of shellDescriptionPatches) {
       tools: { register(value) { tool = value; } },
     };
     plugin.apply(ctx, { enableRunInBackground: false });
+    if (patch.name.endsWith('-pwsh')) {
+      assert.match(tool.description, /native nonzero exit stops later statements/);
+      assert.match(tool.description, /read the existing log in a separate call/);
+    } else assert.doesNotMatch(tool.description, /PSNativeCommandUseErrorActionPreference/);
     assert.ok(!tool.parameters.required.includes('description'));
     assert.ok(tool.parameters.required.includes('command'));
     const exec = { signal: new AbortController().signal };

@@ -9,6 +9,7 @@ import { Compat } from '../../compat.mjs';
 import { createConversationDriver } from '../../conversation-driver.mjs';
 import { createHarnessDriver } from '../../harness/index.mjs';
 import { agentMemberBinding } from '../../agent-members.mjs';
+import { withAgentCatalog } from '../../agent-configurations.mjs';
 
 const input = JSON.parse(await readFile(process.argv[2], 'utf8'));
 const deadline = setTimeout(() => {
@@ -21,6 +22,9 @@ async function main() {
   const store = await openStore(join(input.root, 'host'));
   const native = await createHarnessDriver({ dataDir: join(input.root, 'native'), cwd: input.root });
   const host = new Compat(store, createConversationDriver(native, store));
+  // This regression targets pre-catalog v2 snapshots, matching the legacy member fixture.
+  const prepare = host.prepareAgentConfiguration.bind(host);
+  host.prepareAgentConfiguration = (session, configuration) => prepare(session, withAgentCatalog(configuration, undefined));
   await host.initialize();
   await store.update(state => {
     state.providers = [{ id: 'fixture', displayName: 'Isolated crash fixture', engine: 'openai_compatible',
@@ -56,7 +60,11 @@ async function main() {
     assert.equal(child.session.header.parentSession, parentId);
     assert.equal(spec.request.parent.ctx.agents.isOwnedBy(child.id, spec.request.parent), true);
     const binding = agentMemberBinding(store, activation.childId);
-    assert.equal(binding.version, 2);
+    if (binding.version !== 2) {
+      const error = new Error(`Crash fixture expected a legacy v2 binding, received v${binding.version}`);
+      captured.reject(error);
+      throw error;
+    }
     assert.equal(binding.parentSessionId, parentId);
     assert.equal(binding.sourceKey, `team:${team.id}:${team.revision}`);
     assert.equal(binding.slotId, 'worker');

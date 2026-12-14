@@ -16,6 +16,51 @@ const fixture = (t, options) => memberFixture(t, { ...options, legacyAdoption: t
 
 const quoted = value => "'" + value.replaceAll("'", "''") + "'";
 const shellName = process.platform === 'win32' ? 'pwsh' : 'bash';
+
+test('inventory refresh does not interrupt an adopted model but meaningful changes invalidate admission', { timeout: 30000 }, async t => {
+  let refreshed = false;
+  const f = await memberFixture(t, { beforeModelResponse: async () => {
+    if (refreshed) return;
+    refreshed = true;
+    await f.store.update(state => {
+      const provider = state.providers[0];
+      provider.models.reverse();
+      provider.models.push('new-unselected-model');
+      provider.inventoryState = { checkedAt: Date.now(), changes: [], capabilities: {} };
+    }, ['providers']);
+  } });
+  const { sessionId } = await f.createRole({ capabilities: 'inherit' });
+  const file = join(f.root, 'inventory-evidence.txt');
+  await writeFile(file, 'Original evidence');
+  const plan = f.plan([{ name: 'read', arguments: { file_path: file } }]);
+  assert.equal((await f.prompt(sessionId, plan)).stopReason, 'end_turn');
+  assert.equal(f.requests.length, 2, 'the same model must continue after the tool response');
+  assert.ok(f.requests.every(request => request.model === 'member-model'));
+  const options = await f.host.sessionOptions(f.store.readSession(sessionId));
+  const configuration = { mainRequest: { model: { providerId: 'fixture', modelId: 'member-model' }, thinkingEffort: 'low' } };
+  const preparedBeforeRefresh = await options.mainAgentRole.prepareModel(configuration);
+  await f.store.update(state => {
+    state.providers[0].models.reverse();
+    state.providers[0].inventoryState.checkedAt++;
+    state.providers[0].inventoryState.noticeId = randomUUID();
+  }, ['providers']);
+  assert.doesNotThrow(preparedBeforeRefresh.assertCurrent, 'background refresh between preparation and admission is not a connection edit');
+  const provider = f.store.read(['providers']).providers[0];
+  for (const mutate of [
+    p => { p.apiUrl += '/changed'; },
+    p => { p.apiKey = 'isolated-fixture-new-key'; },
+    p => { p.enabled = false; },
+    p => { p.models = p.models.filter(model => model !== 'member-model'); },
+    p => { p.outputBudgets = { 'member-model': 2048 }; },
+    p => { p.inventoryState.capabilities['member-model'] = { tools: false }; },
+  ]) {
+    const prepared = await options.mainAgentRole.prepareModel(configuration);
+    await f.store.update(state => mutate(state.providers[0]), ['providers']);
+    assert.throws(prepared.assertCurrent, /Model connections changed/);
+    await f.store.update(state => { state.providers[0] = structuredClone(provider); }, ['providers']);
+  }
+});
+
 async function untilFile(file) {
   const deadline = Date.now() + 30000;
   for (;;) {

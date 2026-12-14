@@ -1,4 +1,8 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { IntlProvider } from 'react-intl';
+import zh from '../../i18n/messages/zh-CN.json';
+const render = (ui: ReactElement) => baseRender(ui, { wrapper: ({children}) => <IntlProvider locale="zh-CN" messages={Object.fromEntries(Object.entries(zh).map(([id,m])=>[id,m.defaultMessage]))}>{children}</IntlProvider> });
+import { act, fireEvent, render as baseRender, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { AgentSelector } from './AgentSelector';
 import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
@@ -8,6 +12,78 @@ import { readThinkingDraft, stageThinkingEffort } from '../../acp/providers';
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('../../acp/acpConnection', () => ({ getAcpControlClient: async () => ({ extMethod: request }) }));
 const profile = { id: 'backend', revision: 1, name: '后端助手', avatar: '🤖', providerId: '', modelId: '', prompt: '检查实际结果', skills: [], tools: [], mcpServers: [] };
+
+it('removes a completed team in the same chat without starting a new conversation', async () => {
+  const team = {id:'finished-team',revision:1,name:'已结束团队',avatar:'🤖',members:[],main:{id:'lead',profile,duty:'',overrides:{}}};
+  let selection = {revision:1,profile,legacy:false,configuration:{kind:'team',key:'team',sourceKey:'team',team,collaboration:'workgroup'}} as unknown;
+  request.mockImplementation(async (method:string,input) => {
+    if (method.endsWith('/list')) return {profiles:[profile],teams:[team]};
+    if (method.endsWith('/current')) return {selection};
+    if (method.endsWith('/agents/select')) {
+      expect(input).toEqual({sessionId:'existing-chat',id:null,expectedRevision:1});
+      selection = {revision:2,profile:null,legacy:false,configuration:{kind:'agent',key:'default',sourceKey:'default',profile:null}};
+      return {selection,pending:true};
+    }
+    return {state:null};
+  });
+  const newTask = vi.fn();
+  render(<AgentSelector sessionId="existing-chat" busy={false} onNewTask={newTask} />);
+  fireEvent.click(await screen.findByRole('button',{name:'移除已结束团队'}));
+  await waitFor(()=>expect(screen.queryByRole('button',{name:'移除已结束团队'})).not.toBeInTheDocument());
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(newTask).not.toHaveBeenCalled();
+  expect(getNextChatAgent()).toBeNull();
+});
+
+it('preserves workgroup mode when reselecting a team and stages a new task only after the user chooses it', async () => {
+  const team = { id:'team-one',revision:1,name:'测试团队',avatar:'🤖',members:[],main:{id:'lead',profile,duty:'',overrides:{}} };
+  const configuration={kind:'team',key:'adopted',sourceKey:'team:team-one:1',team,collaboration:'workgroup'};
+  const selection={revision:1,profile,legacy:false,configuration};
+  const newTask=vi.fn(); let allow=false;
+  request.mockImplementation(async (method:string,input) => {
+    if (method.endsWith('/list')) return {profiles:[profile],teams:[team]};
+    if (method.endsWith('/current')) return {selection};
+    if (method.endsWith('/teams/select')) { expect(input.collaboration).toBe('workgroup'); return {selection,pending:false}; }
+    if (method.endsWith('/agents/select')) throw Object.assign(new Error(allow?'旧记录保留':'当前团队仍在执行'),{data:{reason:'team_task_boundary',canStartNewTask:allow}});
+    return {state:null};
+  });
+  const view = render(<AgentSelector sessionId="team-chat" busy={false} openRequest={1} onNewTask={newTask} />);
+  fireEvent.click(await screen.findByRole('menuitemradio',{name:'测试团队'}));
+  await waitFor(()=>expect(request).toHaveBeenCalledWith('_codebuddy/teams/select',expect.objectContaining({collaboration:'workgroup'})));
+  view.rerender(<AgentSelector sessionId="team-chat" busy={false} openRequest={2} onNewTask={newTask} />);
+  fireEvent.click(await screen.findByRole('menuitemradio',{name:'后端助手'}));
+  expect(await screen.findByRole('alert')).toHaveTextContent('当前团队仍在执行');
+  expect(screen.queryByRole('button',{name:'重新加载'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'使用所选配置开始新任务'})).not.toBeInTheDocument();
+  allow=true; fireEvent.click(screen.getByRole('button',{name:'检查任务状态'}));
+  const start=await screen.findByRole('button',{name:'使用所选配置开始新任务'});
+  expect(newTask).not.toHaveBeenCalled(); expect(getNextChatAgent()).toBeNull();
+  fireEvent.click(start);
+  expect(newTask).toHaveBeenCalledOnce(); expect(getNextChatAgent()).toBe('backend');
+});
+
+it('keeps collaboration on a new-task draft when choosing that team again', async () => {
+  const team={id:'team-one',revision:1,name:'测试团队',avatar:'🤖'};
+  setNextChatAgent({kind:'team',id:team.id,revision:1,collaboration:'workgroup'});
+  request.mockResolvedValue({profiles:[],teams:[team]});
+  render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
+  fireEvent.click(await screen.findByRole('menuitemradio',{name:'测试团队'}));
+  expect(getNextChatAgent()).toEqual({kind:'team',id:team.id,revision:1,collaboration:'workgroup'});
+});
+
+it('keeps the selected team configuration without a duplicate composer mode picker', async () => {
+  const team={id:'team-one',revision:1,name:'测试团队',avatar:'🤖'};
+  const mainOverride={thinkingEffort:'high' as const};
+  const draft={kind:'team' as const,id:team.id,revision:1,mainOverride,collaboration:'workgroup' as const};
+  setNextChatAgent(draft);
+  request.mockResolvedValue({profiles:[],teams:[team]});
+  render(<AgentSelector sessionId={null} busy={false} />);
+  expect(await screen.findByRole('button',{name:'移除测试团队'})).toBeInTheDocument();
+  expect(screen.queryByLabelText('使用方式')).not.toBeInTheDocument();
+  expect(screen.queryByRole('combobox',{name:'测试团队 的使用方式',hidden:true})).not.toBeInTheDocument();
+  expect(getNextChatAgent()).toEqual(draft);
+  expect(request.mock.calls.some(([method])=>method.endsWith('/select'))).toBe(false);
+});
 
 it('consumes a confirmed reset for its source chat even after navigation discards that menu view', async () => {
   const sourceKey = 'backend:1', draftScope = JSON.stringify(['source-chat', sourceKey]);
@@ -36,11 +112,44 @@ beforeEach(() => {
     : { selection: { revision: 0, profile: null, legacy: false } });
 });
 
+it('renders a selected team as one non-expanding chip and clears only its new-chat draft', async () => {
+  const team = { id: 'draft-team', revision: 1, name: '跨端项目开发团队', avatar: '🤝', members: [], main: { id: 'lead', profile, duty: '', overrides: {} } };
+  request.mockResolvedValue({ profiles: [profile], teams: [team] });
+  setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, collaboration: 'workgroup' });
+  render(<AgentSelector sessionId={null} busy={false} />);
+  const chip = await screen.findByLabelText('自定义智能体');
+  expect(chip).toHaveTextContent(team.name);
+  expect(chip).not.toHaveAttribute('aria-haspopup');
+  fireEvent.click(chip);
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: `移除${team.name}` }));
+  expect(getNextChatAgent()).toBeNull();
+  expect(screen.queryByLabelText('自定义智能体')).not.toBeInTheDocument();
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
+
+it('keeps the confirmed chip while removal is pending or rejected by the host', async () => {
+  let reject!: (error: Error) => void;
+  request.mockImplementation(async (method: string) => {
+    if (method.endsWith('/list')) return { profiles: [profile] };
+    if (method.endsWith('/select')) return new Promise((_, fail) => { reject = fail; });
+    return { selection: { revision: 5, profile, legacy: false } };
+  });
+  render(<AgentSelector sessionId="confirmed-chat" busy={false} />);
+  fireEvent.click(await screen.findByRole('button', { name: '移除后端助手' }));
+  expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手');
+  expect(screen.getByRole('button', { name: '移除后端助手' })).toBeDisabled();
+  await waitFor(() => expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'confirmed-chat', id: null, expectedRevision: 5 }));
+  await act(async () => reject(new Error('请等待当前任务结束')));
+  expect(screen.getByRole('alert')).toHaveTextContent('请等待当前任务结束');
+  expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手');
+});
+
 it('shows five recommendations, searches all profiles and keeps creation at the bottom', async () => {
   const presets = Array.from({ length: 7 }, (_, i) => ({ key: `preset-${i}`, profile: { ...profile, id: `preset-${i}`, name: `推荐助手${i}` } }));
   request.mockResolvedValue({ profiles: [], presets });
   const manage = vi.fn();
-  render(<AgentSelector sessionId={null} busy={false} openRequest={1} onManage={manage} />);
+  const view = render(<AgentSelector sessionId={null} busy={false} openRequest={1} onManage={manage} />);
   await screen.findByRole('menuitemradio', { name: '推荐助手0' });
   expect(screen.getAllByRole('menuitemradio')).toHaveLength(6);
   expect(screen.queryByRole('menuitemradio', { name: '推荐助手6' })).not.toBeInTheDocument();
@@ -48,7 +157,9 @@ it('shows five recommendations, searches all profiles and keeps creation at the 
   fireEvent.click(screen.getByRole('menuitemradio', { name: '推荐助手6' }));
   expect(JSON.parse(localStorage.getItem('codebuddy:recent-agents')!)).toEqual(['preset-6']);
   expect(getNextChatAgent()).toBe('preset-6');
-  fireEvent.pointerDown(screen.getByLabelText('自定义智能体'), { button: 0, ctrlKey: false });
+  fireEvent.click(screen.getByLabelText('自定义智能体'));
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  view.rerender(<AgentSelector sessionId={null} busy={false} openRequest={2} onManage={manage} />);
   await screen.findByRole('menuitemradio', { name: '推荐助手0' });
   expect(screen.getByRole('menuitemradio', { name: '推荐助手6' })).toHaveAttribute('data-state', 'checked');
   expect(screen.getAllByRole('menuitemradio')).toHaveLength(7);
@@ -75,9 +186,8 @@ it('selects and cancels the main role in the same conversation using Host revisi
   expect(screen.queryByText('下轮生效')).not.toBeInTheDocument();
   await act(async () => { window.dispatchEvent(new Event('focus')); });
   expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手');
-  fireEvent.pointerDown(screen.getByLabelText('自定义智能体'), { button: 0, ctrlKey: false });
-  fireEvent.click(await screen.findByRole('menuitemradio', { name: '默认助手' }));
-  await waitFor(() => expect(screen.queryByRole('button', { name: '自定义智能体' })).not.toBeInTheDocument());
+  fireEvent.click(screen.getByRole('button', { name: '移除后端助手' }));
+  await waitFor(() => expect(screen.queryByLabelText('自定义智能体')).not.toBeInTheDocument());
   expect(request).toHaveBeenCalledWith('_codebuddy/agents/select', { sessionId: 'conversation-a', id: null, expectedRevision: 1 });
 });
 

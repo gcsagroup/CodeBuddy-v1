@@ -41,6 +41,7 @@ export async function registerDesktopPet(options: {
   preload: string;
   rendererUrl: string;
   builtinDirectory: string;
+  beforeWindowStart?: () => Promise<void>;
   onWindowCreated?: (window: BrowserWindow) => void;
   onWorkingChange?: (working: boolean) => void;
   onQuestion?: (owner: BrowserWindow, task: PetTask, questionId: string) => void;
@@ -655,8 +656,11 @@ export async function registerDesktopPet(options: {
     timer = null;
     drag = null;
   });
+  // Main renderers invoke this IPC on mount; register it before opening them.
+  // Pet windows still wait for the main window's backend binding.
+  await options.beforeWindowStart?.();
   syncWindow();
-  // Windows may already have subscribed while the asset registry was loading.
+  // Publish after the main windows have subscribed.
   broadcast();
 }
 

@@ -1092,6 +1092,7 @@ export class Compat {
     };
     return {
       agentProfile: s.agentProfile,
+      teamCollaboration: sessionAgentConfiguration(s).collaboration === 'workgroup',
       agentMemberSource: {
         configuration: memberConfiguration,
         profiles: inputId => { const configuration = memberConfiguration(inputId); return configuration?.kind === 'agent' ? agentConfigurationMembers(configuration).map(member => member.profile) : []; },
@@ -1145,8 +1146,18 @@ export class Compat {
           const request = configuration.mainRequest;
           if (!request) throw invalid('The adopted main model request is missing');
           const revision = this.configurationRevision, state = this.store.read(['providers', 'config']);
+          // Inventory order, notices and poll timestamps are not connection edits.
+          // Keep the adopted model's availability and capabilities in admission.
+          const modelSnapshot = providers => {
+            const provider = providers.find(value => value.id === request.model.providerId);
+            if (!provider) return null;
+            const { models, inventoryState, ...connection } = provider;
+            return { connection, available: models.includes(request.model.modelId),
+              capability: inventoryState?.capabilities?.[request.model.modelId] ?? {} };
+          };
+          const adoptedModel = modelSnapshot(state.providers);
           const assertCurrent = () => {
-            if (revision !== this.configurationRevision || !isDeepStrictEqual(state.providers, this.store.read(['providers']).providers))
+            if (revision !== this.configurationRevision || !isDeepStrictEqual(adoptedModel, modelSnapshot(this.store.read(['providers']).providers)))
               throw extensionSnapshotChanged('Model connections changed while using the adopted configuration');
           };
           signal?.throwIfAborted();
@@ -1881,11 +1892,19 @@ export class Compat {
       const native = await this.driver.listTools?.() ?? [];
       const names = [...new Set([...native.map(t => t.name), ...AGENT_DRAFT_TOOL_NAMES, 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory', ...GIT_TOOL_NAMES])];
       return {
-        skills: [...managed.skills.filter(s => s.enabled).map(s => ({ name: s.name, description: s.description })),
-          ...DEFAULT_AGENT_SKILLS.map(s => ({ name: s.name, description: s.description, title: s.title, sourceUrl: s.sourceUrl, roleOnly: true }))],
+        skills: [...managed.skills.filter(s => s.availability !== 'shadowed').map(s => ({
+          name: s.name, description: s.description, source: s.scope === 'builtin' ? 'builtin' : 'toolbox',
+          availability: s.enabled ? 'enabled' : 'disabled', disabled: !s.enabled,
+        })), ...DEFAULT_AGENT_SKILLS.map(s => ({ name: s.name, description: s.description, title: s.title,
+          sourceUrl: s.sourceUrl, roleOnly: true, source: 'bundled-role', availability: 'bundled' }))],
         presets: DEFAULT_AGENT_PRESETS,
         tools: names.filter(name => name !== 'skill').map(name => ({ name, description: native.find(t => t.name === name)?.description ?? name })),
-        mcpServers: extensions.filter(e => e.enabled && !['developer', 'git', 'projectmemory'].includes(extensionName(e.extension))).map(e => ({ name: extensionName(e.extension), description: e.extension.description ?? extensionName(e.extension) })),
+        // The editor has no active conversation. Configuration is not a live
+        // connection receipt; never label these entries as connected/ready.
+        mcpServers: extensions.filter(e => !['developer', 'git', 'projectmemory'].includes(extensionName(e.extension))).map(e => ({
+          name: extensionName(e.extension), description: e.extension.description ?? '', source: 'toolbox',
+          availability: e.enabled ? 'configured' : 'disabled', disabled: !e.enabled,
+        })),
       };
     }
     if (method.startsWith('_codebuddy/capabilities/')) {
@@ -2052,12 +2071,12 @@ export class Compat {
         if (Object.hasOwn(p._meta ?? {}, 'customAgentChoice')) {
           const choice = p._meta.customAgentChoice;
           if (Object.hasOwn(p._meta, 'customAgentId') || !choice || !['agent', 'team'].includes(choice.kind) ||
-              Object.keys(choice).some(key => !['kind', 'id', 'revision', 'slotId', 'mainOverride'].includes(key)))
+              Object.keys(choice).some(key => !['kind', 'id', 'revision', 'slotId', 'mainOverride', 'collaboration'].includes(key)))
             throw invalid('Invalid new conversation agent choice');
           let configuration;
           if (choice.kind === 'agent') {
             const profile = agentProfileChoice(this.store, choice.id);
-            if (profile?.revision !== choice.revision || choice.slotId !== undefined || !profile.inference)
+            if (profile?.revision !== choice.revision || choice.slotId !== undefined || choice.collaboration !== undefined || !profile.inference)
               throw invalid('Agent changed; refresh before using this model configuration');
             configuration = roleAgentConfiguration(profile, { mainOverride: validateAgentInference(choice.mainOverride) });
           } else {

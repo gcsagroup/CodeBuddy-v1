@@ -11584,5 +11584,116 @@
   },
   "agentConfiguration.tagPlanning": {
     "defaultMessage": "Perencanaan"
+  },
+  "productUpdate.details": {
+    "defaultMessage": "Lihat pembaruan"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Pemeriksaan otomatis dinonaktifkan. Anda tetap dapat memeriksa secara manual."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Tutup notifikasi pembaruan"
+  },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Pemeriksaan terakhir: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Akses jaringan tidak diizinkan. Gunakan Periksa pembaruan untuk mengizinkan akses."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Pemeriksaan otomatis berikutnya: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Yang baru"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Anda dapat menutup panel ini dan melanjutkan pekerjaan saat pembaruan diunduh."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Pembaruan CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Preferensi pembaruan dan diagnostik"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Menunggu pemeriksaan pembaruan otomatis."
+  },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Draf tidak dapat dipulihkan. Coba lagi sebelum mengedit untuk melindungi konten yang tersimpan."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Memulihkan draf…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Coba lagi"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Hentikan"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Kotak alat"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Bawaan CodeBuddy"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Keterampilan peran bawaan"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Diaktifkan"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Dinonaktifkan di kotak alat"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Dikonfigurasi · koneksi belum diperiksa"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Keterampilan yang tersedia dalam percakapan diwarisi saat digunakan. Pilih cakupan terpisah untuk memilih keterampilan dari kotak alat Anda."
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Konfigurasi layanan berasal dari kotak alat. Diaktifkan bukan berarti terhubung; periksa status koneksi di kotak alat percakapan."
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Keterampilan opsional bawaan CodeBuddy, terpisah dari keterampilan yang terpasang di kotak alat Anda."
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Sebelumnya"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Berikutnya"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} dari {count}"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Konfigurasi agen"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "Cara bekerja"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Mode kerja untuk {name}"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Kolaborasi tim"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Delegasi pemimpin"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Tugas bersama, komunikasi antaranggota, dan peninjauan hasil dengan progres tim. Dapat menggunakan lebih banyak token dan waktu koordinasi."
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Pemimpin memanggil anggota sesuai kebutuhan, tanpa tugas bersama atau progres tim. Panggilan anggota tetap dapat menimbulkan biaya."
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Menunggu"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Aktifkan kolaborasi tim"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Nonaktif (delegasi pemimpin)"
   }
 }

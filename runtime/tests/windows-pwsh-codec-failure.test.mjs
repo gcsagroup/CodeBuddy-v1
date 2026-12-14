@@ -17,7 +17,7 @@ const { LocalJobRegistry } = await sdk('dsh-jobs-local');
 const { default: WindowsSandboxProvider } = await import('../harness/windows-sandbox.mjs');
 const { default: WindowsSubprocessRuntime } = await import('../harness/windows-shell-output.mjs');
 const { default: CodeBuddyPwshExecutor } = await import('../harness/pwsh-executor.mjs');
-const { pwshCodec } = await import('../harness/windows-pwsh-codec.mjs');
+const { pwshCodec, preparePwshCodec } = await import('../harness/windows-pwsh-codec.mjs');
 const { createHarnessDriver } = await import('../harness/index.mjs');
 const windows = { skip: process.platform !== 'win32', timeout: 15000 };
 const versionProbe = 'Write-Output $PSVersionTable.PSVersion.Major';
@@ -94,16 +94,17 @@ test('default pwsh tool preserves structured sandbox unavailability before dispa
   assert.match(result.error.message, /requested command was not started/);
 });
 
-test('a confinement reply delivered after the version deadline cannot launch even the probe', windows, async t => {
+test('a confinement reply delivered after the sandbox preparation deadline cannot launch even the probe', windows, async t => {
   const { ctx, shell, policy, execute } = await fixture(t);
   await ctx.sandbox.confine([shell], policy);
+  ctx.sandbox.internals.preparationTimeoutMs = 1000;
   const worker = [...ctx.sandbox.slots.values()][0].worker;
   const emit = worker.child.emit;
   let held = false;
   t.mock.method(worker.child, 'emit', function (event, ...args) {
     if (event === 'message' && args[0]?.result && !held) {
       held = true;
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5100);
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1100);
     }
     return emit.call(this, event, ...args);
   });
@@ -111,6 +112,21 @@ test('a confinement reply delivered after the version deadline cannot launch eve
   await assert.rejects(execute(), { code: 'SANDBOX_UNAVAILABLE' });
   assert.equal(held, true);
   assert.equal(spawn.mock.callCount(), 0);
+});
+
+test('valid sandbox preparation does not consume the read-only version query budget', { ...windows, timeout: 30000 }, async t => {
+  const { ctx, policy, root } = await fixture(t);
+  const original = ctx.sandbox.confine;
+  t.mock.method(ctx.sandbox, 'confine', async function (...args) {
+    const confined = await original.apply(this, args);
+    await new Promise(resolve => setTimeout(resolve, 5100));
+    return confined;
+  });
+  const spawn = t.mock.method(WindowsSubprocessRuntime.prototype, 'spawn');
+  const spec = ctx.shell.resolve({ command: 'Write-Output USER_PAYLOAD', workdir: root });
+  const argv = await preparePwshCodec(ctx.shell, spec, policy, AbortSignal.timeout(20000));
+  assert.equal(spawn.mock.callCount(), 1, 'Only the restricted read-only version query runs');
+  assert.match(argv.at(-1), /PowerShell runtime changed after preparation/);
 });
 
 test('cancelling a launched version probe drains its real process range without spawning the payload', windows, async t => {

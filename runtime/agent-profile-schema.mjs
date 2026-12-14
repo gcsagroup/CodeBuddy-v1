@@ -68,10 +68,17 @@ export function savedAgentProfile(input) {
 // remain an independent upper bound, including for shell and filesystem tools.
 export const agentCapabilityMode = (profile, field) => profile?.capabilityModes?.[field] ?? (profile?.capabilities === 'inherit' ? 'inherit' : 'selected');
 export const AGENT_COLLABORATION_TOOLS = Object.freeze(['subagent', 'subagent_fork', 'subagent_explorer', 'subagent_browser',
-  'list_agent_library', 'send_message', 'list_agents', 'interrupt_agent']);
+  'list_agent_library', 'inspect_agent_delivery', 'send_message', 'list_agents', 'interrupt_agent', 'wait_agent',
+  'team_task_create', 'team_task_list', 'team_task_get', 'team_task_update', 'team_task_cancel', 'team_task_submit', 'team_task_verify', 'team_task_accept', 'team_task_reassign', 'team_task_review', 'team_goal_verify']);
 export function agentAllowsTool(profile, name) {
   if (!profile) return true;
   if (profile.delegation === false && AGENT_COLLABORATION_TOOLS.includes(name)) return false;
+  // Shell execution can yield a native background job. Its owner must retain
+  // the corresponding read/stop controls; these do not grant process creation
+  // or access to another agent's jobs (the native registry enforces ownership).
+  if (['job_list', 'job_output', 'job_kill'].includes(name) &&
+      agentCapabilityMode(profile, 'tools') !== 'inherit' &&
+      ['pwsh', 'bash'].some(shell => profile.tools.includes(shell))) return true;
   // Discovery only reveals already admitted schemas; it is the transport for
   // deferred tools, not an additional executable capability.
   if (name === 'search_mcp_tools') return agentCapabilityMode(profile, 'tools') === 'inherit' || agentCapabilityMode(profile, 'mcpServers') === 'inherit' || profile.tools.length > 0 || profile.mcpServers.length > 0;

@@ -228,8 +228,16 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0  # v7.0.0
 
+      - name: Prepare Harness dependencies
+        run: source ../../bin/activate-hermit && npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: runtime/harness
+
       - name: Install Dependencies
         run: source ../../bin/activate-hermit && pnpm install --frozen-lockfile
+        working-directory: ui/desktop
+
+      - name: Compile message catalogs
+        run: source ../../bin/activate-hermit && pnpm run i18n:compile
         working-directory: ui/desktop
 
       - name: Run Lint

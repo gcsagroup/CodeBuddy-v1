@@ -3,12 +3,14 @@ import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 import { runtimeContextLoopPatch as patch } from './sdk-budget/runtime-context-patch.mjs';
 import { patchSteeringLoop, steeringJobsPatch } from './steering-patch.mjs';
+import { jobRegistryReceiptPatch, patchJobOutputReceipt } from './job-process-receipt.mjs';
 
 // Agent-loop imports native tools, so their contracts must be installed first.
 await import('./native-schedule-contract.mjs');
 const contracts = [
   { ...patch, transform: source => patchSteeringLoop(patch.transform(source)) },
-  steeringJobsPatch,
+  jobRegistryReceiptPatch,
+  { ...steeringJobsPatch, transform: source => patchJobOutputReceipt(steeringJobsPatch.transform(source)) },
 ].map(contract => {
   const url = import.meta.resolve(contract.name);
   const source = readFileSync(new URL(url), 'utf8');

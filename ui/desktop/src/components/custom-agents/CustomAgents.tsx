@@ -540,7 +540,7 @@ export function CustomAgents() {
               }}
             >
               <DialogTitle asChild>
-                <span className="sr-only">{draft.name || agentText('createTitle')}</span>
+                <div className="agent-configuration-header"><span>{agentText('editorHeading')}</span><strong>{draft.name || agentText('createTitle')}</strong></div>
               </DialogTitle>
               <DialogDescription className="sr-only">{agentText('saveHint')}</DialogDescription>
               <form

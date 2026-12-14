@@ -213,7 +213,7 @@ export function ToolCallExpandable({
     >
       {!collapsible && groupHeading && (
         <div className="codepro-group-heading min-h-6 py-0.5 text-sm text-text-secondary">
-          {label}
+          <span className={live ? 'codepro-running-label' : undefined}>{label}</span>
         </div>
       )}
       {collapsible && (
@@ -245,7 +245,8 @@ export function ToolCallExpandable({
               <span
                 className={cn(
                   'flex items-center font-sans text-sm truncate min-w-0',
-                  compact && (groupHeading ? 'codepro-group-heading' : 'codepro-secondary-label')
+                  compact && (groupHeading ? 'codepro-group-heading' : 'codepro-secondary-label'),
+                  live && 'codepro-running-label'
                 )}
               >
                 {label}

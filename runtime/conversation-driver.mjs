@@ -164,6 +164,7 @@ export function createConversationDriver(driver, store) {
     questions(id) { return driver.questions?.(nativeId(id)) ?? { active: [], settled: [] }; },
     answerQuestion(id, callId, answer) { return driver.answerQuestion(nativeId(id), callId, answer); },
     getGoal(id) { return driver.getGoal?.(nativeId(id)); },
+    teamState(id) { return driver.teamState?.(nativeId(id)); },
     controlGoal(id, options) { return driver.controlGoal(nativeId(id), options); },
     getPlanMode(id) { return driver.getPlanMode(nativeId(id)); },
     setPlanMode(id, options) { return driver.setPlanMode(nativeId(id), options); },

@@ -17,6 +17,24 @@ const {
   verifyArtifact,
   verifySourceSnapshot,
 } = require('./macos-package.cjs');
+const { iconPositions } = require('./macos-dmg.cjs');
+
+test('DMG rejects the persisted default grid and preserves other Finder bytes during repair', () => {
+  // The Dec 11 volume saved Applications first at (95,37) despite Finder
+  // reporting the intended coordinates in the build session.
+  const bytes = Buffer.from('0000000142756431' +
+    '0000000c004100700070006c00690063006100740069006f006e0073496c6f63626c6f62000000100000005f00000025ffffffffffff0000' +
+    '0000000d0043006f0064006500420075006400640079002e006100700070496c6f63626c6f62000000100000010900000025ffffffffffff0000', 'hex');
+  const app = 'CodeBuddy.app';
+  assert.throws(() => iconPositions(bytes, app), /265,37/);
+  const expected = Buffer.from(bytes.toString('hex').replace('0000005f00000025', '000001d8000000ca')
+    .replace('0000010900000025', '000000a8000000ca'), 'hex');
+  const fixed = iconPositions(bytes, app, { repair: true });
+  assert.deepEqual(fixed, expected);
+  assert.deepEqual(iconPositions(fixed, app), expected);
+  for (const invalid of [bytes.subarray(0, -1), Buffer.concat([bytes, bytes]), Buffer.alloc(20)])
+    assert.throws(() => iconPositions(invalid, app, { repair: true }), /Finder/);
+});
 
 test('synchronized source identity requires matching file bytes and rejects traversal', t => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-source-'));

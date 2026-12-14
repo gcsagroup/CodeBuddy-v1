@@ -40,6 +40,7 @@ function main() {
     attached = true;
     const apps = fs.readdirSync(mount).filter((name) => name.endsWith('.app'));
     if (apps.length !== 1) throw new Error(`Expected one app in DMG, found ${apps.length}`);
+    require('./macos-dmg.cjs').verifyLayout(mount, apps[0]);
     const installed = path.join(evidence, 'installed', apps[0]);
     fs.mkdirSync(path.dirname(installed));
     run('ditto', [path.join(mount, apps[0]), installed]);

@@ -2,6 +2,42 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
+const appPosition = [168, 202];
+const linkPosition = [472, 202];
+
+// Finder may show cached positions while the detached image still contains
+// the initial grid. Only accept the two unambiguous, fixed-size Iloc records
+// from this freshly created volume. Never rewrite the tree or its offsets.
+function iconPositions(store, appName, { repair = false } = {}) {
+  const output = Buffer.from(store);
+  if (store.toString('ascii', 4, 8) !== 'Bud1') throw new Error('Invalid Finder layout');
+  for (const [name, [x, y]] of [[appName, appPosition], ['Applications', linkPosition]]) {
+    const key = Buffer.alloc(4 + name.length * 2 + 12);
+    key.writeUInt32BE(name.length);
+    Buffer.from(name, 'utf16le').swap16().copy(key, 4);
+    key.write('Ilocblob', key.length - 12, 'ascii');
+    key.writeUInt32BE(16, key.length - 4);
+    const offset = store.indexOf(key);
+    const data = offset + key.length;
+    if (offset < 0 || offset !== store.lastIndexOf(key) || data + 16 > store.length)
+      throw new Error(`Missing or ambiguous Finder icon record for ${name}`);
+    const left = store.readUInt32BE(data), top = store.readUInt32BE(data + 4);
+    if (left === x && top === y) continue;
+    if (!repair) throw new Error(`Incorrect DMG position for ${name}: ${left},${top}, expected ${x},${y}`);
+    output.writeUInt32BE(x, data);
+    output.writeUInt32BE(y, data + 4);
+  }
+  return output;
+}
+
+function verifyLayout(mount, appName) {
+  if (!fs.lstatSync(path.join(mount, appName)).isDirectory() ||
+      fs.readlinkSync(path.join(mount, 'Applications')) !== '/Applications' ||
+      !fs.statSync(path.join(mount, '.background/background.tiff')).isFile())
+    throw new Error('Invalid DMG installation contents');
+  iconPositions(fs.readFileSync(path.join(mount, '.DS_Store')), appName);
+}
+
 const layoutScript = `on run argv
   set mountPath to item 1 of argv
   set appName to item 2 of argv
@@ -17,9 +53,10 @@ const layoutScript = `on run argv
     set icon size of options to 88
     set text size of options to 13
     set background picture of options to file ".background:background.tiff" of diskFolder
-    set position of item appName of diskFolder to {168, 202}
-    set position of item "Applications" of diskFolder to {472, 202}
     update diskFolder without registering applications
+    delay 1
+    set position of item appName of diskFolder to {${appPosition.join(', ')}}
+    set position of item "Applications" of diskFolder to {${linkPosition.join(', ')}}
     delay 2
     close installWindow
   end tell
@@ -35,16 +72,25 @@ function buildDmg({ app, dmg, build, run }) {
   const mount = path.join(build, 'mounted-image');
   fs.mkdirSync(mount);
   run('hdiutil', ['create', '-ov', '-format', 'UDRW', '-fs', 'HFS+', '-volname', 'CodeBuddy', '-srcfolder', image, writable]);
-  let attached = false;
-  try {
-    run('hdiutil', ['attach', '-readwrite', '-noverify', '-nobrowse', '-mountpoint', mount, writable]);
-    attached = true;
-    run('/usr/bin/osascript', ['-e', layoutScript, mount, path.basename(app)]);
-    if (!fs.existsSync(path.join(mount, '.DS_Store'))) throw new Error('Finder did not save the installation layout');
-  } finally {
-    if (attached) run('hdiutil', ['detach', mount]);
-  }
+  const appName = path.basename(app);
+  const mounted = (file, mode, check) => {
+    run('hdiutil', ['attach', mode, '-nobrowse', '-noautoopen', '-mountpoint', mount, file]);
+    try { check(); } finally { run('hdiutil', ['detach', mount]); }
+  };
+  mounted(writable, '-readwrite', () => {
+    run('/usr/bin/osascript', ['-e', layoutScript, mount, appName]);
+  });
+  // Let Finder flush on detach, then work offline from its window cache.
+  mounted(writable, '-readwrite', () => {
+    const file = path.join(mount, '.DS_Store');
+    if (!fs.lstatSync(file).isFile()) throw new Error('Missing Finder layout file');
+    const original = fs.readFileSync(file);
+    const corrected = iconPositions(original, appName, { repair: true });
+    if (!corrected.equals(original)) fs.writeFileSync(file, corrected);
+    verifyLayout(mount, appName);
+  });
   run('hdiutil', ['convert', writable, '-format', 'UDZO', '-ov', '-o', dmg]);
   run('hdiutil', ['verify', dmg]);
+  mounted(dmg, '-readonly', () => verifyLayout(mount, appName));
 }
-module.exports = { buildDmg };
+module.exports = { buildDmg, iconPositions, verifyLayout };

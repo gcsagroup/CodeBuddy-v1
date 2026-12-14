@@ -72,7 +72,7 @@ export function AgentRolePicker({
               }}
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary">
-                <AgentAvatar avatar={profile.avatar} />
+                <AgentAvatar identity={profile.id} avatar={profile.avatar} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block break-words text-sm font-medium">{profile.name}</span>

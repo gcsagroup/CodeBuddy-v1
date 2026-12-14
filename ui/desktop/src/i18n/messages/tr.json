@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "Kapalı"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "Akıl yürütme kapalı"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

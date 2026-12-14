@@ -5463,7 +5463,7 @@
     "defaultMessage": "时区"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "自定义智能体"
+    "defaultMessage": "智能体与团队"
   },
   "navigation.itemHome": {
     "defaultMessage": "新任务"
@@ -8678,6 +8678,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "关闭"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "思考已关闭"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "开启"
   },
@@ -10491,7 +10494,7 @@
     "defaultMessage": "MCP 工具"
   },
   "agentTeams.memberCount": {
-    "defaultMessage": "{count} 位成员 · 按需参与"
+    "defaultMessage": "共 {count} 人，含负责人"
   },
   "agentTeams.memberName": {
     "defaultMessage": "本队名称"
@@ -11679,13 +11682,13 @@
     "defaultMessage": "团队协作"
   },
   "agentTeams.delegationMode": {
-    "defaultMessage": "普通委派"
+    "defaultMessage": "负责人委派"
   },
   "agentTeams.workgroupHint": {
-    "defaultMessage": "共享任务、成员沟通与交付验收，显示团队进度；可能增加 Token 消耗和协调时间。"
+    "defaultMessage": "共享任务，交叉复核。协调和验收可能增加时间与 Token 用量。"
   },
   "agentTeams.delegationHint": {
-    "defaultMessage": "负责人按需调用成员，不启用共享任务和团队进度；仍可能产生子智能体调用费用。"
+    "defaultMessage": "负责人按需分工并汇总。调用成员仍会消耗 Token。"
   },
   "agentTeams.modePending": {
     "defaultMessage": "待生效"

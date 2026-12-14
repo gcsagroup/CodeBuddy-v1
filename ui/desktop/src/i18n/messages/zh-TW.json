@@ -5463,7 +5463,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "自訂智慧體"
+    "defaultMessage": "智慧體與團隊"
   },
   "navigation.itemHome": {
     "defaultMessage": "新任務"
@@ -8678,6 +8678,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "關閉"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "思考已關閉"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "開啟"
   },
@@ -10491,7 +10494,7 @@
     "defaultMessage": "MCP 工具"
   },
   "agentTeams.memberCount": {
-    "defaultMessage": "{count} 位成員 · 按需參與"
+    "defaultMessage": "共 {count} 人，含負責人"
   },
   "agentTeams.memberName": {
     "defaultMessage": "本團隊名稱"
@@ -11679,13 +11682,13 @@
     "defaultMessage": "團隊協作"
   },
   "agentTeams.delegationMode": {
-    "defaultMessage": "一般委派"
+    "defaultMessage": "負責人委派"
   },
   "agentTeams.workgroupHint": {
-    "defaultMessage": "共用任務、成員溝通與交付驗收，顯示團隊進度；可能增加 Token 消耗和協調時間。"
+    "defaultMessage": "共用任務，交叉複核。協調和驗收可能增加時間與 Token 用量。"
   },
   "agentTeams.delegationHint": {
-    "defaultMessage": "負責人按需呼叫成員，不啟用共用任務和團隊進度；仍可能產生子智慧體呼叫費用。"
+    "defaultMessage": "負責人按需分工並彙整。呼叫成員仍會消耗 Token。"
   },
   "agentTeams.modePending": {
     "defaultMessage": "待生效"

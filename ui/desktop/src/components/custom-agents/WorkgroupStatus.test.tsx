@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { WorkgroupStatus } from './WorkgroupStatus';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
+vi.mock('react-intl', () => ({ useIntl: () => ({ locale: 'zh-CN' }) }));
 vi.mock('./agentApi', () => ({ teamRequest: request }));
 afterEach(() => { cleanup(); request.mockReset(); });
 
@@ -29,7 +30,7 @@ it('shows submission separately from acceptance and displays stale acceptance ho
 });
 
 it('keeps long messages collapsed and names the panel as team collaboration', async () => {
-  const text = 'Team message from member-internal-id: ' + '接口说明与验证结果。'.repeat(100);
+  const text = 'Team message from member-internal-id: Your task task-3 is already assigned. Do not claim it again. Read its current requirements and revision. Implementation ownership of review sources stays unchanged.\n' + '接口说明与验证结果。'.repeat(100);
   request.mockResolvedValue({ state: { members: [], tasks: [], messages: [{ id: 'long', from: 'a', to: 'b', text }] } });
   render(<WorkgroupStatus sessionId="long-message" />);
   fireEvent.click(screen.getByRole('button', { name: '协作进度' }));
@@ -38,9 +39,10 @@ it('keeps long messages collapsed and names the panel as team collaboration', as
   expect(screen.queryByText(/群聊/)).not.toBeInTheDocument();
   fireEvent.keyDown(screen.getByRole('tab', { name: '分工与任务' }), { key: 'ArrowRight' });
   expect(screen.getByRole('tab', { name: /成员消息/ })).toHaveFocus();
-  expect(screen.getByText(text).closest('details')).not.toHaveAttribute('open');
+  expect(screen.getByText(/^接口说明与验证结果/)).toBeInTheDocument();
+  expect(screen.getByText(text.replace('\n', ' ')).closest('details')).not.toHaveAttribute('open');
   fireEvent.click(screen.getByText('展开原文'));
-  expect(screen.getByText(text).closest('details')).toHaveAttribute('open');
+  expect(screen.getByText(text.replace('\n', ' ')).closest('details')).toHaveAttribute('open');
 });
 
 it('does not display a previous conversation response after switching', async () => {
@@ -68,4 +70,25 @@ it('distinguishes settled auxiliary reviews from artifact acceptance and stale s
   expect(screen.getByText('旧审查 · 源任务验收已失效，需要复验')).toBeInTheDocument();
   expect(screen.getByText('报告核验 · 审查活动进行中')).toBeInTheDocument();
   expect(screen.getByText('正式报告 · 缺少验收记录')).toBeInTheDocument();
+});
+
+it('keeps accepted delivery distinct from final verification and reports partial usage', async () => {
+  request.mockResolvedValue({ state: {
+    goalPhase: 'active', finalReviewCurrent: false,
+    activity: {repeatCount:1,recent:[{time:1200,memberId:'b',memberChanged:true,writeObserved:true,previousExit:1}]},
+    members: [
+      {id:'a',name:'lead',status:'idle',usage:{tokens:120,missing:0}},
+      {id:'b',name:'qa',status:'running',usage:{tokens:80,missing:1},lastIssue:{time:1100,code:'TOOL_CALL_REPETITION'}},
+    ],
+    tasks: [{id:'source',subject:'接口',status:'completed',acceptance:{},acceptanceCurrent:true,blockedBy:[]}],
+    messages: [],
+  } });
+  render(<WorkgroupStatus sessionId="verification" />);
+  fireEvent.click(screen.getByRole('button', {name:'协作进度'}));
+  await screen.findByText('最终核对中');
+  expect(screen.getByText('已拦截重复调用')).toBeInTheDocument();
+  fireEvent.click(screen.getByText(/相同命令再次执行/));
+  expect(screen.getByText(/换人执行 .*期间有写入 .*上次退出码 1/)).toBeVisible();
+  expect(screen.getByText(/负责人 120 .*全队含负责人 ≥200/)).toBeInTheDocument();
+  expect(screen.queryByText('目标已完成')).not.toBeInTheDocument();
 });

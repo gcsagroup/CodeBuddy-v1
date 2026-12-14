@@ -83,7 +83,7 @@ const navItemMessages = defineMessages({
     id: 'navigation.itemSessions',
     defaultMessage: 'History',
   },
-  'custom-agents': { id: 'navigation.itemCustomAgents', defaultMessage: 'Custom Agents' },
+  'custom-agents': { id: 'navigation.itemCustomAgents', defaultMessage: 'Agents & Teams' },
   'media-library': {
     id: 'navigation.itemMediaLibrary',
     defaultMessage: 'Media Library',

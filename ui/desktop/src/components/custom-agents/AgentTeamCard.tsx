@@ -1,4 +1,5 @@
 import type { Ref, ReactNode } from 'react';
+import { mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentAvatar } from './AgentAvatar';
 import type { AgentTeam } from './agentApi';
 import { useTeamText } from './teamMessages';
@@ -19,8 +20,14 @@ export function AgentTeamCard({
   modePicker?: ReactNode;
 }) {
   const t = useTeamText();
+  const [lead, ...members] = [team.main, ...team.members].map(slot =>
+    mergeAgentProfileChange(slot.profile, slot.overrides)
+  );
+  const counts = new Map<string, number>();
+  for (const member of members) counts.set(member.name, (counts.get(member.name) ?? 0) + 1);
+  const roster = [...counts].map(([name, count]) => count > 1 ? name + ' × ' + count : name).join(' · ');
   return (
-    <article className="agent-team-library-card">
+    <article className="agent-team-library-card agent-roster-card">
       <button
         ref={viewRef}
         type="button"
@@ -30,31 +37,38 @@ export function AgentTeamCard({
       >
         <span className="agent-library-card-identity">
           <span className="agent-team-card-avatar">
-            <AgentAvatar avatar={team.avatar} className="size-12" />
+            <AgentAvatar identity={team.id} avatar={team.avatar} className="size-12" />
           </span>
           <span className="min-w-0 flex-1">
             <strong className="line-clamp-2 break-words text-base font-semibold leading-6">
               {team.name}
             </strong>
-            {team.tags[0] && (
-              <span className="mt-1 inline-block max-w-full truncate rounded-full bg-background-secondary px-2 py-0.5 text-xs text-text-secondary">
-                {team.tags[0]}
-              </span>
-            )}
+            <span className="mt-1 block truncate text-xs text-text-secondary">
+              {t('memberCount', { count: members.length + 1 })}
+            </span>
           </span>
         </span>
-        <span className="mt-3 line-clamp-2 w-full break-words text-sm leading-6 text-text-secondary">
-          {team.description || t('libraryHint')}
+        {team.description && <span className="mt-2 line-clamp-2 break-words text-sm leading-5">{team.description}</span>}
+        <span className="mt-auto block w-full pt-3 text-xs text-text-secondary">
+          <span className="block truncate">
+            {t('leader')} · {lead.name} · {lead.inference?.model?.modelId ?? t('inheritedModel')}
+          </span>
+          <span aria-hidden="true" className="agent-roster-strip">
+            {[lead, ...members].slice(0, 5).map((person, index) => (
+              <AgentAvatar key={index} identity={person.id} avatar={person.avatar} className="size-7" />
+            ))}
+          </span>
+          {roster && <span title={roster} className="mt-1 block truncate">{roster}</span>}
         </span>
       </button>
-      <div className="agent-team-card-footer flex-wrap gap-3">
+      <div className="agent-team-card-footer">
         <div className="w-full">{modePicker}</div>
         <button
           type="button"
           disabled={!canApply}
           aria-label={`${t('use')} ${team.name}`}
           onClick={onUse}
-          className="agent-library-apply"
+          className="agent-library-apply w-full"
         >
           {t('use')}
         </button>

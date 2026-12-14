@@ -8,9 +8,9 @@ export const teamMessages = defineMessages({
   useMode: { id: 'agentTeams.useMode', defaultMessage: 'How to work' },
   modeFor: { id: 'agentTeams.modeFor', defaultMessage: 'Working mode for {name}' },
   workgroupMode: { id: 'agentTeams.workgroupMode', defaultMessage: 'Team collaboration' },
-  delegationMode: { id: 'agentTeams.delegationMode', defaultMessage: 'Leader delegation' },
-  workgroupHint: { id: 'agentTeams.workgroupHint', defaultMessage: 'Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time.' },
-  delegationHint: { id: 'agentTeams.delegationHint', defaultMessage: 'The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs.' },
+  delegationMode: { id: 'agentTeams.delegationMode', defaultMessage: 'Lead delegation' },
+  workgroupHint: { id: 'agentTeams.workgroupHint', defaultMessage: 'Share tasks and review deliveries together. Coordination may take more time and tokens.' },
+  delegationHint: { id: 'agentTeams.delegationHint', defaultMessage: 'The lead delegates and summarizes. Member calls still use tokens.' },
   defaultAgent: { id: 'agentCard.defaultTemplate', defaultMessage: 'Default template' },
   personalAgent: { id: 'agentCard.personal', defaultMessage: 'My agent' },
   scopeSummary: {
@@ -106,7 +106,7 @@ export const teamMessages = defineMessages({
   },
   memberCount: {
     id: 'agentTeams.memberCount',
-    defaultMessage: '{count} members · used as needed',
+    defaultMessage: '{count} total incl. lead',
   },
   leadOnly: {
     id: 'agentTeams.leadOnly',

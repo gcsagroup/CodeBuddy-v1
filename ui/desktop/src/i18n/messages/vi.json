@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "Tắt"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "Đã tắt suy luận"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

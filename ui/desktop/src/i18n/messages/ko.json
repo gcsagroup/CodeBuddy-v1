@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "꺼짐"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "사고 모드 꺼짐"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

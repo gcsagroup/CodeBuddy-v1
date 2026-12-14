@@ -9,7 +9,7 @@ export function AgentProfilePreview({ profile }: { profile: AgentProfile }) {
   return (
     <div className="flex min-w-0 items-start gap-3 text-sm">
       <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-background-secondary text-2xl">
-        <AgentAvatar avatar={profile.avatar || 'app-logo'} />
+        <AgentAvatar identity={profile.id} avatar={profile.avatar || 'app-logo'} />
       </div>
       <div className="min-w-0 flex-1 space-y-2 [overflow-wrap:anywhere]">
         <div className="font-semibold">{profile.name.trim() || text('createTitle')}</div>

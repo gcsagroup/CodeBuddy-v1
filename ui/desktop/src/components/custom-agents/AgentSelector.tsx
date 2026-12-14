@@ -9,6 +9,7 @@ import {
 } from '../../utils/nextChatAgent';
 import { agentRequest, teamRequest, teamTaskBoundary, type AgentPreset, type AgentProfile, type AgentSelection, type AgentTeam } from './agentApi';
 import { AgentAvatar } from './AgentAvatar';
+import { useTeamText } from './teamMessages';
 import { WorkgroupStatus } from './WorkgroupStatus';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import './AgentSelector.css';
@@ -270,19 +271,24 @@ export function AgentSelector({
     configuration?.kind !== 'team-member' && configuration?.kind !== 'team' && allProfiles.some(
       (profile) => profile.id === selection.profile?.id && (profile.revision ?? 0) > (selection.profile?.revision ?? 0)
     ));
-  const roleSummary = selected?.name;
+  const teamText = useTeamText();
+  const selectedMode = sessionId
+    ? configuration?.kind === 'team' ? configuration.collaboration : null
+    : draftTeam && !draftSlot && typeof draftId === 'object' && draftId?.kind === 'team' ? draftId.collaboration : null;
+  const modeLabel = selectedMode === null ? '' : teamText(selectedMode === 'workgroup' ? 'workgroupMode' : 'delegationMode');
+  const roleSummary = [selected?.name, modeLabel].filter(Boolean).join(' · ');
   return (
     <div className="relative flex min-w-0 items-center gap-1 text-xs text-text-secondary">
       {showSelection && (
         <div
           role="group"
           aria-label="自定义智能体"
-          title={roleSummary ?? '智能体不可用'}
+          title={roleSummary || '智能体不可用'}
           className="codepro-selected-agent inline-flex h-8 min-w-0 max-w-64 items-center gap-1.5 rounded-full px-2 transition-colors hover:bg-background-secondary focus-within:bg-background-secondary"
         >
           <span className="relative flex size-5 shrink-0 items-center justify-center">
             <span className="codepro-selected-agent-avatar flex items-center justify-center" aria-hidden="true">
-              {selected ? <AgentAvatar avatar={selected.avatar} className="size-4" /> : <Bot size={16} />}
+              {selected ? <AgentAvatar identity={selectedTeam?.id ?? draftSlot?.profile.id ?? draftTeam?.id ?? selectedId} avatar={selected.avatar} className="size-4" /> : <Bot size={16} />}
             </span>
             <button
               type="button"
@@ -296,6 +302,7 @@ export function AgentSelector({
             </button>
           </span>
           <span className="min-w-0 truncate">{selected?.name ?? '智能体不可用'}</span>
+          {modeLabel && <span className="max-w-24 shrink-0 truncate text-xs text-text-secondary">· {modeLabel}</span>}
         </div>
       )}
       <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -376,12 +383,12 @@ export function AgentSelector({
                 disabled={saving || !loaded || selection.legacy}
                 className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"
               >
-                <AgentAvatar avatar={profile.avatar} className="size-4 shrink-0" />
+                <AgentAvatar identity={profile.id} avatar={profile.avatar} className="size-4 shrink-0" />
                 <span className="min-w-0 truncate">{profile.name}</span>
               </DropdownMenuRadioItem>
             ))}
             {teams.length > 0 && <DropdownMenuLabel className="text-[11px] font-normal text-text-secondary">团队</DropdownMenuLabel>}
-            {teams.filter(team => !query.trim() || team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, query.trim() ? undefined : 5).map(team => <DropdownMenuRadioItem key={team.id} value={teamKey(team.id)} indicator="none" disabled={saving || !loaded || selection.legacy} className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"><AgentAvatar avatar={team.avatar} className="size-4 shrink-0" /><span className="min-w-0 truncate">{team.name}</span></DropdownMenuRadioItem>)}
+            {teams.filter(team => !query.trim() || team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, query.trim() ? undefined : 5).map(team => <DropdownMenuRadioItem key={team.id} value={teamKey(team.id)} indicator="none" disabled={saving || !loaded || selection.legacy} className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"><AgentAvatar identity={team.id} avatar={team.avatar} className="size-4 shrink-0" /><span className="min-w-0 truncate">{team.name}</span></DropdownMenuRadioItem>)}
             {configuration?.kind === 'team-member' && <DropdownMenuRadioItem value={selectedId} disabled className="h-9 gap-2 rounded-lg py-2 text-xs leading-5">{selected?.name}</DropdownMenuRadioItem>}
             {query.trim() && !visibleProfiles.length && !teams.some(team => team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
               <p className="px-2 py-3 text-xs text-text-secondary">没有匹配的智能体</p>
@@ -409,7 +416,7 @@ export function AgentSelector({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
-      {sessionId && configuration?.kind === 'team' && configuration.collaboration === 'workgroup' && <WorkgroupStatus key={sessionId} sessionId={sessionId} />}
+      {sessionId && configuration?.kind === 'team' && configuration.collaboration === 'workgroup' && <WorkgroupStatus key={sessionId} sessionId={sessionId} team={configuration.team} />}
       {error && (
         <div
           role="alert"

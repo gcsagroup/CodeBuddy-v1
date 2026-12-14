@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "Dimatikan"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "Penaakulan dimatikan"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

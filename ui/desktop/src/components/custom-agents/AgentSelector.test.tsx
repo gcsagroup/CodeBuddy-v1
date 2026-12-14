@@ -119,6 +119,7 @@ it('renders a selected team as one non-expanding chip and clears only its new-ch
   render(<AgentSelector sessionId={null} busy={false} />);
   const chip = await screen.findByLabelText('自定义智能体');
   expect(chip).toHaveTextContent(team.name);
+  expect(chip).toHaveTextContent('团队协作');
   expect(chip).not.toHaveAttribute('aria-haspopup');
   fireEvent.click(chip);
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();

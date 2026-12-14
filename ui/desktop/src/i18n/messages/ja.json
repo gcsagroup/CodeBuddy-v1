@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "オフ"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "思考オフ"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

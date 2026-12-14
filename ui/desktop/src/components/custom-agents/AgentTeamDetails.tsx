@@ -18,6 +18,7 @@ import { useAgentText } from './agentMessages';
 const effortMessages = defineMessages({
   default: { id: 'thinkingEffortPicker.default', defaultMessage: 'Service default' },
   none: { id: 'thinkingEffortPicker.off', defaultMessage: 'Off' },
+  offStatus: { id: 'thinkingEffortPicker.offStatus', defaultMessage: 'Thinking off' },
   minimal: { id: 'thinkingEffortPicker.minimal', defaultMessage: 'Minimal' },
   low: { id: 'thinkingEffortPicker.low', defaultMessage: 'Low' },
   medium: { id: 'thinkingEffortPicker.medium', defaultMessage: 'Medium' },
@@ -117,7 +118,7 @@ export function AgentTeamDetails({
         onClick={() => onViewSlot(item.id)}
       >
         <span className="agent-team-avatar">
-          <AgentAvatar avatar={effective.avatar} />
+          <AgentAvatar identity={item.profile.id} avatar={effective.avatar} />
         </span>
         <span className="min-w-0 flex-1">
           <strong>{effective.name}</strong>
@@ -125,7 +126,7 @@ export function AgentTeamDetails({
           <span className="agent-team-member-model">
             {effective.inference?.model?.modelId ?? t('inheritedModel')}
             {effective.inference?.thinkingEffort
-              ? ' · ' + intl.formatMessage(effortMessages[effective.inference.thinkingEffort])
+              ? ' · ' + (effective.inference.thinkingEffort === 'none' ? intl.formatMessage(effortMessages.offStatus) : t('thinking') + ' ' + intl.formatMessage(effortMessages[effective.inference.thinkingEffort]))
               : ''}
           </span>
         </span>
@@ -160,7 +161,7 @@ export function AgentTeamDetails({
           </button>
           <div className="agent-team-identity">
             <span className="agent-team-avatar agent-team-avatar-large">
-              <AgentAvatar avatar={profile?.avatar ?? team.avatar} className="size-10" />
+              <AgentAvatar identity={slot ? slot.profile.id : team.id} avatar={profile?.avatar ?? team.avatar} className="size-10" />
             </span>
             <div className="min-w-0 flex-1">
               <DialogTitle asChild>
@@ -412,7 +413,7 @@ export function AgentTeamDetails({
               ? t('onlyTeam')
               : preset
                 ? t('defaultHint')
-                : t('memberCount', { count: team.members.length })}
+                : t('memberCount', { count: team.members.length + 1 })}
           </p>
           {profile && slot ? (
             <button

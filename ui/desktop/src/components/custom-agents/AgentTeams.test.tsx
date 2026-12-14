@@ -93,7 +93,7 @@ afterEach(() => setNextChatAgent(null));
 
 it('explicitly opts a new conversation into workgroup collaboration', async () => {
   mount(team, null);
-  fireEvent.change(await screen.findByRole('combobox', { name: '测试团队 的使用方式' }), { target: { value: 'workgroup' } });
+  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '团队协作' }));
   fireEvent.click(await screen.findByRole('button', { name: '选用团队 测试团队' }));
   await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
 });
@@ -102,8 +102,8 @@ it('does not enable collaboration for another team when the user enables one car
   const other = {...team,id:'other-team',name:'另一个团队'};
   request.mockResolvedValue({teams:[team,other],presets:[]});
   mount(team,null);
-  fireEvent.change(await screen.findByRole('combobox',{name:'测试团队 的使用方式'}),{target:{value:'workgroup'}});
-  expect(screen.getByRole('combobox',{name:'另一个团队 的使用方式'})).toHaveValue('delegation');
+  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '团队协作' }));
+  expect(within(screen.getByRole('group',{name:'另一个团队 的使用方式'})).getByRole('radio',{name:'负责人委派'})).toBeChecked();
   fireEvent.click(screen.getByRole('button',{name:'选用团队 另一个团队'}));
   await waitFor(()=>expect(getNextChatAgent()).toEqual({kind:'team',id:other.id,revision:1}));
 });
@@ -115,7 +115,7 @@ it('offers an explicit new task for a completed team boundary without changing t
     return {};
   });
   const view=mount();
-  fireEvent.change(await screen.findByRole('combobox', { name: '测试团队 的使用方式' }), { target: { value: 'workgroup' } });
+  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '团队协作' }));
   fireEvent.click(screen.getByRole('button',{name:'选用团队 测试团队'}));
   const start=await screen.findByRole('button',{name:'使用所选配置开始新任务'});
   expect(getNextChatAgent()).toBeNull(); expect(view.props.onReturn).not.toHaveBeenCalled();

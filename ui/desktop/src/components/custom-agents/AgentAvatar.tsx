@@ -1,10 +1,13 @@
+import { PresetArtwork, presetArtwork } from './PresetArtwork';
 import { CodeBuddyMark } from '../CodeBuddyMark';
 
 export function AgentAvatar({
   avatar,
+  identity,
   className = 'size-8',
 }: {
   avatar: string;
+  identity?: string;
   className?: string;
 }) {
   if (avatar === 'app-logo') return <CodeBuddyMark className={className} />;
@@ -18,6 +21,8 @@ export function AgentAvatar({
         className={className + ' rounded-md object-cover'}
       />
     );
+  const art = identity && presetArtwork.get(identity);
+  if (art && art.avatar === avatar) return <PresetArtwork art={art} className={className} />;
   return (
     <span aria-hidden="true" className={className + ' inline-flex items-center justify-center'}>
       {avatar}

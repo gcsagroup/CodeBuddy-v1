@@ -1116,10 +1116,10 @@
     "defaultMessage": "Delegation"
   },
   "agentTeams.delegationHint": {
-    "defaultMessage": "The leader calls members as needed, without shared tasks or team progress. Member calls can still incur costs."
+    "defaultMessage": "The lead delegates and summarizes. Member calls still use tokens."
   },
   "agentTeams.delegationMode": {
-    "defaultMessage": "Leader delegation"
+    "defaultMessage": "Lead delegation"
   },
   "agentTeams.delete": {
     "defaultMessage": "Delete team"
@@ -1257,7 +1257,7 @@
     "defaultMessage": "MCP tools"
   },
   "agentTeams.memberCount": {
-    "defaultMessage": "{count} members · used as needed"
+    "defaultMessage": "{count} total incl. lead"
   },
   "agentTeams.memberName": {
     "defaultMessage": "Name in this team"
@@ -1497,7 +1497,7 @@
     "defaultMessage": "Showing saved settings. Your unsaved draft is kept."
   },
   "agentTeams.workgroupHint": {
-    "defaultMessage": "Shared tasks, member communication and delivery review with team progress. May use more tokens and coordination time."
+    "defaultMessage": "Share tasks and review deliveries together. Coordination may take more time and tokens."
   },
   "agentTeams.workgroupMode": {
     "defaultMessage": "Team collaboration"
@@ -7077,7 +7077,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Agents & Teams"
   },
   "navigation.itemHome": {
     "defaultMessage": "New Task"
@@ -10375,6 +10375,9 @@
   },
   "thinkingEffortPicker.off": {
     "defaultMessage": "Off"
+  },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "Thinking off"
   },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"

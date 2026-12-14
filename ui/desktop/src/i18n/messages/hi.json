@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "बंद"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "सोच बंद है"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

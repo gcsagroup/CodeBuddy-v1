@@ -1,3 +1,4 @@
+import { ArrowUpRight } from 'lucide-react';
 import { AgentAvatar } from './AgentAvatar';
 import type { AgentProfile } from './agentApi';
 import { useAgentText } from './agentMessages';
@@ -29,7 +30,7 @@ export function AgentCard({
     ? [activeTag, ...tags.filter((tag) => tag !== activeTag)]
     : tags;
   return (
-    <article className="agent-team-library-card">
+    <article className="agent-team-library-card agent-person-card">
       <button
         ref={viewRef}
         type="button"
@@ -39,7 +40,7 @@ export function AgentCard({
       >
         <span className="agent-library-card-identity">
           <span className="agent-team-card-avatar">
-            <AgentAvatar avatar={profile.avatar} className="size-12" />
+            <AgentAvatar identity={profile.id} avatar={profile.avatar} className="size-12" />
           </span>
           <span className="min-w-0 flex-1">
             <span
@@ -64,7 +65,7 @@ export function AgentCard({
             )}
           </span>
         </span>
-        <span className="mt-3 line-clamp-2 w-full break-words text-sm leading-6 text-text-secondary">
+        <span className="mt-3 line-clamp-2 min-h-[2lh] w-full break-words text-sm leading-6 text-text-secondary">
           {description}
         </span>
       </button>
@@ -77,6 +78,7 @@ export function AgentCard({
           className="agent-library-apply"
         >
           {applyLabel}
+          <ArrowUpRight aria-hidden="true" size={15} />
         </button>
       </div>
     </article>

@@ -8909,6 +8909,9 @@
   "thinkingEffortPicker.off": {
     "defaultMessage": "Disattivato"
   },
+  "thinkingEffortPicker.offStatus": {
+    "defaultMessage": "Ragionamento disattivato"
+  },
   "thinkingEffortPicker.on": {
     "defaultMessage": "On"
   },

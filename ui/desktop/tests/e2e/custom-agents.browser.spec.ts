@@ -1,4 +1,4 @@
-import { chromium, expect, test, type Browser } from '@playwright/test';
+import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -21,11 +21,17 @@ test.afterAll(async () => {
   if (cacheDirectory && dirname(resolve(cacheDirectory)) === resolve(tmpdir()) && basename(cacheDirectory).startsWith('codebuddy-custom-agents-vite-')) await rm(cacheDirectory, { recursive: true, force: true });
 });
 
+async function openManualAgentEditor(page: Page) {
+  await page.getByRole('button', { name: '新建智能体' }).click();
+  await expect(page.getByRole('button', { name: '文字创建', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '手动配置', exact: true }).click();
+}
+
 test('capability editor identifies toolbox data and keeps controls visible without nested lists', async () => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html');
-    await page.getByRole('button', { name: '新建智能体' }).click();
+    await openManualAgentEditor(page);
     await page.locator('summary').filter({ hasText: /^技能/ }).click();
     await expect(page.getByRole('checkbox')).toHaveCount(0);
     await page.getByRole('combobox', { name: '技能范围', exact: true }).selectOption('selected');
@@ -44,7 +50,7 @@ test('capability editor identifies toolbox data and keeps controls visible witho
       await page.getByRole('checkbox', { name: 'knowledge', exact: true }).scrollIntoViewIfNeeded();
       await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport();
       await expect(page.locator('.agent-configuration-header')).toBeInViewport({ ratio: 1 });
-      await expect(page.getByText('智能体配置', { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(page.getByRole('heading', { name: '创建智能体', exact: true })).toBeInViewport({ ratio: 1 });
       const header = await page.locator('.agent-configuration-header').boundingBox();
       const dialog = await page.getByRole('dialog').boundingBox();
       expect(header!.y).toBeGreaterThanOrEqual(dialog!.y);
@@ -115,15 +121,15 @@ test('team library asks for collaboration beside the use action and explains cos
   try {
     await page.goto(server.resolvedUrls!.local[0]+'tests/browser-fixtures/custom-agents.html',{waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'智能体团队',exact:true}).click();
-    const picker=page.getByRole('combobox',{name:'协作测试团队 的使用方式'});
-    await expect(picker).toHaveValue('delegation');
-    await expect(page.getByText(/负责人按需调用成员，不启用共享任务/)).toBeVisible();
-    await picker.selectOption('workgroup');
-    await expect(page.getByText(/可能增加 Token 消耗和协调时间/)).toBeVisible();
+    const picker=page.getByRole('group',{name:'协作测试团队 的使用方式'});
+    await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
+    await expect(page.getByText(/负责人按需分工并汇总/)).toBeVisible();
+    await picker.getByText('团队协作', {exact:true}).click();
+    await expect(page.getByText(/可能增加时间与 Token 用量/)).toBeVisible();
     await expect(page.getByRole('button',{name:'选用团队 协作测试团队'})).toBeVisible();
     await page.screenshot({path:test.info().outputPath('team-library-mode.png')});
-    await picker.selectOption('delegation');
-    await expect(picker).toHaveValue('delegation');
+    await picker.getByText('负责人委派', {exact:true}).click();
+    await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
   } finally {await page.close();}
 });
 
@@ -242,18 +248,22 @@ test('review activity settlement remains distinct from report acceptance in the 
     await page.screenshot({path:test.info().outputPath('review-settlement-narrow.png')});
     await page.getByRole('tab',{name:/成员消息/}).click();
     const panel = page.getByRole('dialog',{name:'团队协作进度'});
+    const tabY = async () => (await panel.getByRole('tablist').boundingBox())!.y;
+    const initialY = await tabY();
     const message = panel.locator('details').first();
     await expect(message).not.toHaveAttribute('open','');
     const bounds = await panel.boundingBox();
     expect(bounds!.height).toBeLessThanOrEqual(844*0.7+2);
     await message.locator('summary').click();
     await expect(message).toHaveAttribute('open','');
+    expect(Math.abs(await tabY() - initialY)).toBeLessThanOrEqual(2);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await expect(panel.getByRole('button',{name:'关闭'})).toBeInViewport();
     await page.screenshot({path:test.info().outputPath('team-messages-narrow.png')});
     await panel.getByRole('tabpanel').evaluate(element => { element.scrollTop = element.scrollHeight; });
     expect(await panel.getByRole('tabpanel').evaluate(element => element.scrollTop)).toBeGreaterThan(0);
     await page.getByRole('tab',{name:'分工与任务'}).click();
+    expect(Math.abs(await tabY() - initialY)).toBeLessThanOrEqual(2);
     expect(await panel.getByRole('tabpanel').evaluate(element => element.scrollTop)).toBe(0);
     await page.getByRole('tab',{name:/成员消息/}).click();
     expect(await panel.getByRole('tabpanel').evaluate(element => element.scrollTop)).toBe(0);
@@ -273,7 +283,7 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
   const errors: string[] = []; page.on('pageerror', error => { errors.push(error.message); console.error('Browser page error:', error.message); });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html');
-    await page.getByRole('button', { name: '新建智能体' }).click();
+    await openManualAgentEditor(page);
     await page.locator('summary').filter({ hasText: /^头像$/ }).click();
     const avatars = page.getByRole('group', { name: '头像', exact: true });
     await expect(avatars.getByRole('button').first()).toHaveAccessibleName('头像 应用 Logo');
@@ -324,7 +334,7 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
     await expect(page.getByRole('heading', { name: '研究伙伴' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: '默认模板' })).toBeVisible();
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html?dark');
-    await page.getByRole('button', { name: '新建智能体' }).click();
+    await openManualAgentEditor(page);
     await expect(page.getByLabel('人设提示词')).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('custom-agents-dark.png') });
     expect(errors).toEqual([]);

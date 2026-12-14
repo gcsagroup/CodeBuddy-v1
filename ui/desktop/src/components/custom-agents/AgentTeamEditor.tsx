@@ -169,7 +169,7 @@ export function AgentTeamEditor({
                   onClick={() => onTarget(option.target)}
                 >
                   {option.profile && (
-                    <AgentAvatar avatar={option.profile.avatar} className="size-4 shrink-0" />
+                    <AgentAvatar identity={option.profile.id} avatar={option.profile.avatar} className="size-4 shrink-0" />
                   )}
                   <span className="min-w-0 break-words">
                     {option.main && (

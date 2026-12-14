@@ -642,7 +642,7 @@ export function CustomAgents() {
     </>
   );
   return (
-    <main className="h-full overflow-y-auto [scrollbar-gutter:stable] bg-background-primary text-text-primary">
+    <main className="agent-studio h-full overflow-y-auto [scrollbar-gutter:stable] bg-background-primary text-text-primary">
       <div className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-8">
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border-primary pb-4">
           <WorkspacePageTitle icon={Bot} description={agentText('description')}>
@@ -681,7 +681,7 @@ export function CustomAgents() {
         </header>
         {!draft && !candidateMode && (
           <div
-            className="flex gap-1 border-b border-border-primary"
+            className="agent-studio-tabs flex gap-1"
             aria-label={agentText('categories')}
           >
             {(['agents', 'teams'] as const).map((value) => (
@@ -908,6 +908,7 @@ export function CustomAgents() {
                           <div className="flex flex-wrap items-start gap-2 border-b border-border-primary pb-4 pr-9">
                             <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
                               <AgentAvatar
+                                identity={draft.id}
                                 avatar={draft.avatar}
                                 className="size-16 shrink-0 rounded-2xl bg-background-secondary text-4xl"
                               />
@@ -1112,7 +1113,7 @@ export function CustomAgents() {
                                 <div className="agent-config-body space-y-4">
                                   <details className="codepro-disclosure">
                                     <summary className="flex cursor-pointer items-center gap-3 text-sm">
-                                      <AgentAvatar avatar={draft.avatar} className="size-10" />
+                                      <AgentAvatar identity={draft.id} avatar={draft.avatar} className="size-10" />
                                       {t('avatar')}
                                       <ChevronDown
                                         className="ml-auto size-4 text-text-secondary"

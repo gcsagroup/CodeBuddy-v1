@@ -49,6 +49,7 @@ const i18n = defineMessages({
       'Your previous level is no longer available. Using the current fallback; choose a supported level to replace it.',
   },
   title: { id: 'thinkingEffortPicker.title', defaultMessage: 'Thinking effort' },
+  offStatus: { id: 'thinkingEffortPicker.offStatus', defaultMessage: 'Thinking off' },
   off: { id: 'thinkingEffortPicker.off', defaultMessage: 'Off' },
   on: { id: 'thinkingEffortPicker.on', defaultMessage: 'On' },
   minimal: { id: 'thinkingEffortPicker.minimal', defaultMessage: 'Minimal' },
@@ -162,6 +163,8 @@ function ThinkingEffortSlider({
     intl.formatMessage(
       settings.toggle && effort !== 'off' && effort !== 'default' ? i18n.on : i18n[effort]
     );
+  const compactLabel = (effort: ThinkingEffort) =>
+    effort === 'off' ? intl.formatMessage(i18n.offStatus) : label(effort);
   const commit = (effort: ThinkingEffort) => {
     if (disabled) return;
     queued.current = effort;
@@ -193,7 +196,7 @@ function ThinkingEffortSlider({
   if (settings.options.length === 1)
     return (
       <span className="shrink-0 px-1 text-xs text-text-secondary" title={title}>
-        {label(settings.value)}
+        {compactLabel(settings.value)}
       </span>
     );
   const index = Math.min(levels.length - 1, Math.max(0, Math.round(rangeValue)));
@@ -232,7 +235,7 @@ function ThinkingEffortSlider({
           {triggerContent}
           <span className="inline-grid shrink-0 text-left">
             <span className="col-start-1 row-start-1 flex items-center gap-1">
-              <span className="@max-[24rem]/composer:hidden">{label(settings.value)}</span>
+              <span className="@max-[24rem]/composer:hidden">{compactLabel(settings.value)}</span>
               {saving ? (
                 <LoaderCircle className="size-3 shrink-0 animate-spin" aria-hidden="true" />
               ) : (
@@ -246,7 +249,7 @@ function ThinkingEffortSlider({
                 aria-hidden="true"
                 className="invisible col-start-1 row-start-1 flex items-center gap-1 @max-[24rem]/composer:hidden"
               >
-                {label(effort)}
+                {compactLabel(effort)}
                 <span className="size-3 shrink-0" />
               </span>
             ))}

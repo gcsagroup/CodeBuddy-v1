@@ -1,3 +1,13 @@
+## 2026-12-14 普通委派交付清单与回执
+
+经用户批准，普通团队负责人可在首次 `subagent` 调用中用 `delivery_files` 声明本轮全部交付文件。Harness 在委派准入时固定当前工作区文件元数据，在原生 `agent/turn-stopping` 处核对。文件缺失或清单外文件变化时，原负责人有一次纠正机会，仍不符则报告未完成。目录检查不代表内容或功能验收，不识别修改者，不删除文件，不授予新权限。只核对声明后的工作区，不跟随链接，不含 Git 内部目录。超过 50000 个目录项不接受清单。清单仅对当前活动回合有效，未声明的任务、正式 Team 看板及旧会话不迁移。成员回执由原会话持有，查询须同时使用成员和调用编号。短时间重复生成时，仅普通委派可基于同一回合的原生失败和恢复记录短暂延续单调用恢复，最多八步，原权限、重试预算与验收要求保持不变。
+
+可选的 `owned_files` 只用于普通团队的具名成员，随首次成员绑定保存，恢复时保持原范围。原生 write/edit 在文件意图检查点核实目标，拒绝范围外操作，继续沿用原有授权与工具回执。未声明时维持原规则。Shell 和其他工具仍遵循自身沙箱，文件清单不授予额外权限。
+
+繁體：可選的 `owned_files` 隨普通團隊成員綁定保存，原生寫入與編輯拒絕超出聲明範圍的目標。Shell 及其他工具維持原沙箱。普通團隊負責人可在首次委派時聲明本輪全部交付檔案。Harness 以工作區中繼資料核對缺件及清單外變更，允許更正一次，仍不符則回報未完成。只檢查聲明後的變更，不跟隨連結、不讀取 Git 內部目錄、不刪檔，超過 50000 個項目拒絕聲明。無聲明、正式團隊及舊會話維持原狀。查詢成員回執須攜帶成員與呼叫編號。重複生成後，普通委派單次呼叫復原最多延續八步，權限、重試預算及驗收要求不變。
+
+English: Optional owned_files persists with each named ordinary member binding. Native write and edit intents reject targets outside that scope without granting permissions. Shell and other tools keep their sandbox. On the first ordinary team dispatch the lead may declare the full set of deliverables with `delivery_files`. Harness compares workspace metadata from admission to the native stop boundary, returns discrepancies once and reports incomplete delivery if they persist. It neither attributes changes nor deletes files. It excludes Git internals, does not follow links and rejects declarations above 50000 entries. The live turn owns the check. Undeclared work, board tasks and existing sessions require no migration. Inspect a member receipt by child and call ID together. Recurring failures in ordinary delegation can extend native single-call recovery for up to eight steps within the same turn. Permissions, retry budgets and acceptance criteria are unchanged.
+
 ## 2026-12-11 复用复核任务的通知提示
 
 复用任务仍不自动重复通知。若原生 sourceEvidence 显示同一复核者的结论已失效，模型回执 messageRequired=true，明确新消息未发送，应通过 send_message 通知原复核者。仅消费 TeamDelivery 的 current 字段，不推断自然语言或新建任务，不增加持久化状态；自我复核和仍有效的结论不触发。

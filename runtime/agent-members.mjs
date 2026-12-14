@@ -14,6 +14,20 @@ const address = value => typeof value === 'string' && value.length > 0 && value.
 export const createAgentMemberId = () => prefix + randomUUID();
 export const requiresAgentMemberBinding = id => typeof id === 'string' && id.startsWith(prefix);
 
+export function validatedMemberFiles(files) {
+  if (!Array.isArray(files) || !files.length || files.length > 128) throw invalid('Invalid member file list');
+  const result = files.map(file => {
+    if (typeof file !== 'string' || file.length > 1024) throw invalid('Invalid member file name');
+    const name = file.replaceAll('\\', '/');
+    if (name.split('/').some(part => !part || part === '.' || part === '..' ||
+        part.toLowerCase() === '.git' || /[:\x00-\x1f]/u.test(part)))
+      throw invalid('Member files must contain workspace-relative file names without traversal');
+    return name;
+  }).sort();
+  if (new Set(result).size !== result.length) throw invalid('Duplicate member file');
+  return result;
+}
+
 function savedBinding(input) {
   if (!input || ![1, 2, 3].includes(input.version) || !reservedId.test(input.childId) ||
       !address(input.parentSessionId) || input.parentSessionId === input.childId ||
@@ -22,6 +36,10 @@ function savedBinding(input) {
   const result = { version: input.version, childId: input.childId, parentSessionId: input.parentSessionId,
     ...(input.version === 3 ? { rootInputId: input.rootInputId } : { inputId: input.inputId }),
     toolCallId: input.toolCallId, profile: input.version === 3 && input.profile === null ? null : savedAgentProfile(input.profile) };
+  if (input.ownedFiles !== undefined) {
+    if (!address(input.slotId) || input.version === 1) throw invalid('A member file scope requires a team position');
+    result.ownedFiles = validatedMemberFiles(input.ownedFiles);
+  }
   if (input.version === 3) {
     if (!address(input.adoptionSessionId) || !address(input.adoptionNativeSessionId) ||
         !address(input.adoptionKey) || input.adoptionNativeSessionId === input.childId)

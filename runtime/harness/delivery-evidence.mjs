@@ -36,6 +36,26 @@ export function installDeliveryEvidence(ctx) {
   }
 }
 
+// Presentation only. Equal commands do not establish equal inputs, coverage
+// or intent. Never expose commands, directories or process output in the UI.
+export function teamExecutionActivity(journal) {
+  const seen = new Map(), repeats = [];
+  let lastWrite;
+  for (const item of [...journal].sort((a, b) => a.time - b.time)) {
+    if (item.kind === 'write') { lastWrite = item.time; continue; }
+    if (item.kind !== 'process' || !item.command || item.commandTruncated || !item.cwd) continue;
+    const key = JSON.stringify([item.tool, item.cwd, item.command]);
+    const prior = seen.get(key);
+    if (prior && item.startedAt >= prior.time) {
+      repeats.push({ time: item.time, memberId: item.memberId, previousExit: prior.exit,
+        memberChanged: item.memberId !== prior.memberId,
+        writeObserved: lastWrite > prior.time && lastWrite <= item.startedAt });
+    }
+    seen.set(key, item);
+  }
+  return { repeatCount: repeats.length, recent: repeats.slice(-5).reverse() };
+}
+
 export function deliveryEvidence(events, inheritedEventCount = 0, { limit = 12, includeProcessOutput = false, callId } = {}) {
   const receipts = [], calls = new Map(), senders = new Map();
   let received = 0;

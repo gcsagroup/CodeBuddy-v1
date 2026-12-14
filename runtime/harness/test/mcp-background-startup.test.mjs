@@ -77,7 +77,8 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   const role = { baseline: () => null, input: () => null };
   const { sessionId } = await f.create({ mainAgentRole: role });
   await f.driver.prompt(sessionId, 'Reply without external tools');
-  assert.deepEqual(f.requests[0].tools.map(t => t.function.name).sort(), ['search_mcp_tools','skill']);
+  // The native delegation entry is resident. Connecting MCP schemas are not.
+  assert.deepEqual(f.requests[0].tools.map(t => t.function.name).sort(), ['search_mcp_tools','skill','subagent']);
   assert.match(JSON.stringify(f.requests[0].messages), /inventory-review/);
   assert.match(JSON.stringify(f.requests[0].messages), /Reconcile stock movements/);
   assert.doesNotMatch(JSON.stringify(f.requests[0].messages), /PRIVATE_SKILL_BODY_ONLY_AFTER_LOADING/);

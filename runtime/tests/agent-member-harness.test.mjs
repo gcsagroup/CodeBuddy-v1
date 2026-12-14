@@ -125,6 +125,9 @@ for (const transport of ['http', 'stdio']) test(`${transport} saved members enfo
     let raw = ''; for await (const chunk of req) raw += chunk;
     const message = JSON.parse(raw);
     if (!('id' in message)) { res.writeHead(202).end(); return; }
+    // Each stdio child starts a new transport. Keep its catalog pending
+    // past the fixture's first model response, including on cold resume.
+    if (transport === 'stdio' && message.method === 'tools/list') await delay(350);
     let result;
     if (message.method === 'initialize') result = { protocolVersion: '2025-03-26',
       capabilities: { tools: {} }, serverInfo: { name: 'member-tools', version: '1' } };

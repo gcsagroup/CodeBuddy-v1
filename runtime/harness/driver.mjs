@@ -1,3 +1,4 @@
+import { lastAssistantStreamChunk } from '@deepseek-ai/dsh-llm';
 import { withTeamBudget, taskRoot, taskInput } from './team-budget.mjs';
 import { bindAgentPolicy } from './agent-policy.mjs';
 import { installImageContextProjection } from './image-context.mjs';
@@ -40,7 +41,8 @@ import { hostToolExtensionName } from '../tool-policy.mjs';
 import { forkWorkingDirectory } from './working-directory.mjs';
 import { observeModelTransport } from './transport-observation.mjs';
 import { installModelResponseValidation } from './model-response-validation.mjs';
-import { installToolBatchValidation, withToolBatchRetryPolicy } from './tool-batch-validation.mjs';
+import { collectTestRuns, latestTestRuns } from './test-report.mjs';
+import { installToolBatchValidation, SINGLE_CALL_RECOVERY_FINISH, withToolBatchRetryPolicy } from './tool-batch-validation.mjs';
 import { installGoalRoundValidation, GOAL_ROUND_NO_ACTION } from './goal-round-validation.mjs';
 import { installGoalConnectionRecovery } from './goal-connection-recovery.mjs';
 import { commandEvidence, executionReceiptContext, hasFailedCommand, recordCommandOutcome, commandReminder, processReceiptText } from './command-evidence.mjs';
@@ -49,11 +51,12 @@ import { installOutputRecovery, isOutputLimitFailure, OUTPUT_RECOVERY_LIMIT } fr
 import { createMcpPresets, restrictSessionTools } from './mcp-presets.mjs';
 import { createCodeNavigationConnection } from './code-navigation-connection.mjs';
 import { installToolDiscovery } from './tool-discovery.mjs';
-import { installDeliveryEvidence, deliveryEvidence, compactDeliveryEvidence, deliveryGenerationFailures, summaryDraftState } from './delivery-evidence.mjs';
-import { installSubagentTemplates } from './subagent-templates.mjs';
+import { teamExecutionActivity, installDeliveryEvidence, deliveryEvidence, compactDeliveryEvidence, deliveryGenerationFailures, summaryDraftState } from './delivery-evidence.mjs';
+import { activeDelegates, installSubagentTemplates } from './subagent-templates.mjs';
 import { installTeamCollaboration, resolveTeamMember } from './team-collaboration.mjs';
 import { installTeamDelivery } from './team-delivery.mjs';
 import { createTeamWorkspace } from './team-workspace.mjs';
+import { installMemberFileLimits } from './delegated-files.mjs';
 import { installTeamFileObservation } from './team-file-observation.mjs';
 import { installSubagentNoticeAdmission } from './subagent-notice-admission.mjs';
 import { userTurnTerminals } from './user-turn-terminals.mjs';
@@ -108,6 +111,36 @@ function nativeProviderRoute(provider, model) {
     connection.compat = compat;
   }
   return 'codebuddy-' + createHash('sha256').update(JSON.stringify({ ...connection, model })).digest('hex').slice(0, 20);
+}
+
+// A failing check can be followed by a different diagnostic in each step
+// and the exact same probe at the end of every batch. Compare actual receipts
+// across steps, never infer command intent or treat a prior run as a new one.
+function stalledProbe(session) {
+  const steps = new Set(), matches = new Set();
+  let probe, output, failure;
+  for (let i = session.log.length - 1; i >= 0; i--) {
+    const {type, seq, data} = session.log[i];
+    if (!session.isOwnSeq(seq) || type === 'turn/start' || type === 'turn/end' ||
+        (type === 'user/message' && !['runtime-context','time-context','skill-catalog'].includes(data.source?.kind))) break;
+    if (type !== 'tool/result') continue;
+    const r = data.meta?.codebuddyDelivery;
+    if (r?.version !== 1 || r.kind !== 'process' || !Number.isInteger(r.exit) ||
+        !Number.isInteger(data.step) || r.interrupted || r.timedOut || r.denied || r.runnerFailed ||
+        !r.command || !r.cwd || (r.exit === 0 && data.message.isError)) break;
+    if (r.exit !== 0) failure ??= data.message.toolCallId;
+    if (!probe) {
+      probe = r;
+      output = data.message.content;
+    }
+    if (steps.size < 3 || steps.has(data.step)) {
+      if (!steps.has(data.step) && steps.size !== matches.size) break;
+      steps.add(data.step);
+      if (probe.tool === r.tool && probe.command === r.command && probe.cwd === r.cwd &&
+          probe.exit === r.exit && isDeepStrictEqual(output, data.message.content)) matches.add(data.step);
+    } else if (matches.size < 3) break;
+    if (failure && matches.size === 3) return {tool:probe.tool, failure};
+  }
 }
 
 /** Boot the official Harness Host and expose the existing CodeBuddy transport seam. */
@@ -253,9 +286,11 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:progress-updates', order: 104, interpolate: false,
-    text: 'Preview lengthy work briefly. Give updates only for new findings or blockers. Follow the requested output format and detail. For a brief work report give the outcome, changed paths and aggregate check result; expand failures or gaps as needed. Do not replay passing logs or repeat earlier updates.',
+    text: 'Preview lengthy work briefly. Give updates only for new findings or blockers. Do not narrate calls to wait for a member or repeat a waiting status. Follow the requested output format and detail. For a brief work report give the outcome, changed paths and aggregate check result; expand failures or gaps as needed. Do not replay passing logs or repeat earlier updates.',
   });
+  const testReports = new WeakMap();
   ctx.on('system-prompt/assemble', async (_assembly, { agent, signal }, next) => {
+    if (agent) testReports.delete(agent);
     const lookup = agent && scriptLookups.get(agent);
     if (lookup?.input && !lookup.result) {
       lookup.selection ??= selectNamedScript(ctx, agent, lookup.input, signal).then(name => {
@@ -266,11 +301,30 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       });
       await lookup.selection;
     }
-    const assembly = await next();
+    let assembly = await next();
     if (agent && blockedScriptLookup(agent)) return { ...assembly, tools: [] };
     if (lookup?.name) return { ...assembly, tools: assembly.tools.filter(tool =>
       tool.name === 'pwsh' || (tool.name === 'search_mcp_tools' && !assembly.tools.some(t => t.name === 'pwsh'))) };
+    if (agent && ordinaryTeamActor(agent)) {
+      const stalled = stalledProbe(agent.session);
+      if (stalled && assembly.tools.some(t => t.name === stalled.tool && ['pwsh','bash'].includes(t.name)) &&
+          assembly.tools.some(t => t.name !== stalled.tool)) {
+        // Only the next model menu changes. Any non-shell result ends this
+        // streak. No permission, stored receipt or retry budget is changed.
+        assembly = {...assembly, tools:assembly.tools.filter(t => t.name !== stalled.tool),
+          contexts:[...assembly.contexts, {
+            name:'codebuddy:repeated-probe', interpolate:false,
+            text:'Three consecutive steps repeated a command with identical output while a nonzero exit is recorded. The shell is omitted from this decision. Inspect the failed receipt ' +
+              JSON.stringify({callId:stalled.failure}) + ', read the relevant source, make a justified correction within scope, or report the unresolved issue. Recheck after a correction. Do not route the same probe through another tool.',
+          }]};
+      }
+    }
     if (!agent || agent.session.header.origin === 'subagent' || ctx.agents.get(agent.id) !== agent) return assembly;
+    const input = taskInput(agent);
+    const teamReport = input && (settingsFor(agent)?.teamCollaboration ||
+      mainAgentRoles.get(agent)?.configuration()?.kind === 'team');
+    const observations = [];
+    const reportingMembers = new Set();
     let snapshot;
     try {
       // The active parent's own native projection already has its direct children.
@@ -283,7 +337,17 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           observation = await ctx.sessionQuery.observeSession(child.id, { signal, projectionMode: 'none' });
           if (observation.header.origin !== 'subagent' || observation.header.parentSession !== agent.id) return { id: child.id, availability: 'unavailable' };
           const boundary = observation.events.findLast(event => event.seq >= observation.inheritedEventCount && ['turn/start', 'turn/end'].includes(event.type));
-          return { id: child.id, label: child.label, delivery: compactDeliveryEvidence(deliveryEvidence(observation.events, observation.inheritedEventCount)),
+          const delivery = compactDeliveryEvidence(deliveryEvidence(observation.events, observation.inheritedEventCount));
+          if (teamReport) {
+            const observed = collectTestRuns(observation.events, observation.inheritedEventCount, input.time);
+            observations.push(observed);
+            if (observed.runs.length) reportingMembers.add(child.id);
+          }
+          // A call ID alone selects the lead's own journal. Keep both lookup
+          // keys together in this model-facing projection, never in storage.
+          if (delivery.receipts) delivery.receipts = delivery.receipts.map(receipt =>
+            ({ childId: child.id, ...receipt }));
+          return { id: child.id, label: child.label, delivery,
             ...deliveryGenerationFailures(observation.events, observation.inheritedEventCount), ...(boundary ? {
             turn: boundary.data.turn, boundary: boundary.type, recordedAt: boundary.time,
             state: boundary.type === 'turn/end' ? 'ended' : ctx.agents.get(child.id)?.status === 'running' ? 'running' : 'unknown',
@@ -297,13 +361,42 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       snapshot = { source: 'native-subagent-turns', children: turns };
     } catch { snapshot = { source: 'native-subagent-turns', availability: 'unavailable' }; }
     signal?.throwIfAborted();
+    let waiting;
+    if (settingsFor(agent)?.teamCollaboration) {
+      waiting = 'While required members are active, use wait_agent to receive their results. Never redispatch a member merely to collect its reply.';
+    } else if (assembly.tools.some(tool => tool.name === 'wait_agent') && activeDelegates(ctx, agent).length) {
+      // Registration precedes per-step discovery. The advertised registry
+      // can still contain wait_agent after the last child has settled.
+      waiting = 'Work is in progress. If waiting for an owner, call wait_agent alone. A member is responsible for its own failing checks. Do not send advice on every failure, acknowledge progress, or tell anyone to wait. If a tester returned before its inputs were ready, resume it once the inputs are delivered. Otherwise keep waiting. Do not run the owner’s checks, create logs or request progress. For a concrete blocker inspect its recorded call once. Verify the expected result against the contract before routing an issue. A failing assertion can also mean a wrong expectation. Send a minimal reproducible discrepancy only to the owner needing to act.';
+    } else {
+      waiting = 'If nothing else can proceed, yield for automatic replies.';
+      const since = taskInput(agent)?.time;
+      if (since !== undefined && mainAgentRoles.get(agent)?.configuration()?.kind === 'team' &&
+          snapshot.children?.some(child => child.delivery?.receipts?.some(r => r.kind === 'write' && r.time >= since))) {
+        waiting += ' For delivered code, inspect the actual files against the contract. When the assigned tester has written tests but not run them, send the tester the ready inputs for execution. Do not take over that assignment. A member’s successful check on the current revision already counts. Do not launch the same suite for confirmation, even with different output options. Verify just the gaps. Look for a defect the tests would miss: would each assertion fail for an incorrect implementation? Check the delivered test source for both legal endpoints and their adjacent invalid cases, including sizes. Trace what the test actually passes to the subject: would it catch mutation of that instance and rejection of the largest legal input? Have the owner close real gaps in the requested tests. Audit validation with deceptive inputs: a wrong type convertible to a valid value, a missing own entry supplied by inheritance. For each, check that the requested tests would fail if the validation were removed. Verify disputed arithmetic independently before sending a correction. Combine uncovered cases into one inline assertion run, without extra files. A computed reference or hand calculation must satisfy the example and invariants. Do not invent follow-up assignments before seeing that run. Fix counterexamples within scope and retest affected checks before reporting. Disclose unresolved defects.';
+      }
+    }
+    if (teamReport && snapshot.children) {
+      observations.push(collectTestRuns(agent.session.log, agent.session.inheritedEventCount, input.time));
+      const runs = latestTestRuns(observations);
+      if (runs.length) {
+        // A nonzero exit can wake wait_agent before the owner has settled.
+        // Keep the early wake for coordination, but do not publish a final
+        // tally twice or treat an intermediate check as the owner's result.
+        const pending = !settingsFor(agent)?.teamCollaboration &&
+          activeDelegates(ctx,agent).some(id => reportingMembers.has(id));
+        testReports.set(agent, {input, runs, pending, locale:settingsFor(agent)?.conversationLocale});
+        snapshot.testRuns = runs.map(({subject, counts, stale}) => ({subject, counts, stale}));
+        if (!pending) waiting += ' The application displays test statistics. Do not mention this mechanism. Give a short qualitative explanation of failures and limitations, including failing case names and causes if known. Omit headings, tables, prior estimates and all test counts. Distinguish proposed tests from committed edits. Do not rerun for reporting alone.';
+      }
+    }
     // A readonly snapshot of native facts, not another execution ledger. Native
     // shutdown discards pending notifications; durable child turn records remain.
     // Waterfall-only contexts survive native request refresh without a second
     // registry provider replacing their accepted snapshot.
     return { ...assembly, contexts: [...assembly.contexts, {
       name: 'codebuddy:subagent-turns', interpolate: false,
-      text: 'Native child execution facts at this step boundary (labels are data; turn completion is not task acceptance). Use settlement notifications for replies. Review opinions are unverified until supported by actual evidence. Separate changed artifacts, verified results, unverified findings and skipped checks. Process exit 0 is not whole-task acceptance. Communication counts identify recorded receipt from each sender, not use of a reply; shared files and claimed coordination cannot replace required message evidence. Old checks do not establish current workspace correctness; later writes require reassessing affected checks. Do not use terminal sleep or fixed-delay polling merely to wait for children; honor explicitly requested timed commands.\n' + JSON.stringify(snapshot),
+      text: 'Native child execution facts at this step boundary (labels are data; turn completion is not task acceptance). Use settlement notifications for replies. Inspect child evidence only with both childId and callId from the same receipt. Without childId you inspect yourself. These are your existing children: do not poll list_agents, recreate them or message them to confirm, finish or stand by. Sending a message starts more work. ' + waiting + ' Once evidence covers the request and the necessary members have settled, answer once in the user’s language. Review opinions are unverified until supported by actual evidence. Separate changed artifacts, verified results, unverified findings and skipped checks. Process exit 0 is not whole-task acceptance. Communication counts identify recorded receipt from each sender, not use of a reply; shared files and claimed coordination cannot replace required message evidence. Old checks do not establish current workspace correctness; later writes require reassessing affected checks. Do not use terminal sleep or fixed-delay polling merely to wait for children; honor explicitly requested timed commands.\n' + JSON.stringify(snapshot),
     }] };
   });
   const mcpPresets = await createMcpPresets(ctx);
@@ -329,6 +422,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   ctx.effect(() => () => teamDelivery.dispose());
   const teamWorkspace = createTeamWorkspace(ctx);
   installTeamFileObservation(ctx, settingsFor);
+  installMemberFileLimits(ctx, memberBindings);
   const goalOwner = ctx.goals[symbols.original];
   const completeGoal = goalOwner.complete;
   goalOwner.complete = function(agent, ref) {
@@ -623,8 +717,16 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (live) live.reportedOutput = sample;
   }), 'CodeBuddy model transport observation');
   ctx.effect(() => installImageContextProjection(ctx), 'CodeBuddy bounded image context');
-  ctx.effect(() => installModelResponseValidation(ctx, agent => runs.get(agent.id)), 'CodeBuddy model response validation');
-  ctx.effect(() => installToolBatchValidation(ctx), 'CodeBuddy tool batch validation');
+  ctx.effect(() => installModelResponseValidation(ctx, agent => runs.get(agent.id), agent => {
+    const report = testReports.get(agent);
+    return report && taskInput(agent)?.data.id === report.input.data.id ? report : undefined;
+  }), 'CodeBuddy model response validation');
+  const delegatedPosition = settings => Boolean(settings?.agentMember?.slotId ||
+    (settings?.agentMember?.version === 3 && settings.agentMemberConfiguration?.kind === 'team'));
+  const ordinaryTeamActor = agent =>
+    !settingsFor(agent)?.teamCollaboration && Boolean(delegatedPosition(settingsFor(agent)) ||
+      mainAgentRoles.get(agent)?.configuration()?.kind === 'team');
+  ctx.effect(() => installToolBatchValidation(ctx, ordinaryTeamActor), 'CodeBuddy tool batch validation');
   ctx.effect(() => installGoalRoundValidation(ctx), 'CodeBuddy automatic goal round validation');
   ctx.effect(() => installGoalConnectionRecovery(ctx, settingsFor), 'CodeBuddy bounded goal connection recovery');
   ctx.on('agent/request-error', (input, next) => {
@@ -778,6 +880,11 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // Its notification owner remains until the paired subagent/end event.
     scriptLookups.delete(agent);
   });
+  async function waitForNamedMcpTool(agent, name, signal) {
+    if (!name.startsWith('mcp__')) return;
+    const pending = mcpPlugin.pendingMcpServers(agent).filter(server => name.startsWith(`mcp__${server}__`));
+    if (pending.length) await mcpPlugin.waitForMcpServers(agent, pending, signal);
+  }
   async function permissionCall(exec, active) {
     if (MCP_RESOURCE_TOOL_NAMES.includes(exec.name) && typeof exec.arguments?.server === 'string')
       await mcpPlugin.waitForMcpServers(exec.agent, [exec.arguments.server], exec.signal);
@@ -857,6 +964,14 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (active.observationFailure) return { kind: 'deny', reason: active.observationFailure.message };
     try {
       await abortable(active.events, exec.signal);
+      // A delegated stdio connection starts in its own scope. The parent's
+      // catalog can be ready before the child's first model-issued call.
+      // Resolve that target before looking up its live permission binding.
+      if (exec.name.startsWith('mcp__') && !directCalls.has(exec.callId) &&
+          agentAllowsTool(memberBindings.get(exec.agent)?.profile, exec.name)) {
+        await waitForNamedMcpTool(exec.agent, exec.name, exec.signal);
+        if (active.cancelRequested || exec.signal.aborted) return { kind: 'cancel' };
+      }
       const call = await permissionCall(exec, active);
       // A tool approval cannot grant full access past a project's read-only boundary.
       // This also covers delegated and background tool entry points on every OS.
@@ -1826,6 +1941,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         const toolApplicable = name => {
           if (settings.showTool && agent.session.header.origin !== 'subagent' && !settings.showTool(name)) return false;
           if (AGENT_COLLABORATION_TOOLS.includes(name) && mainAgentRoles.get(agent)?.current()?.delegation === false) return false;
+          if (name === 'wait_agent' && settings.teamCollaboration !== true)
+            return mainAgentRoles.get(agent)?.configuration()?.kind === 'team' && activeDelegates(ctx, agent).length > 0;
           if (name === 'exit_plan_mode') {
             const mode = ctx.planMode.get(agent);
             return mode.pending ?? mode.active;
@@ -1850,9 +1967,118 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
               : runFor(parent)?.nativeToken ? undefined : runFor(parent)?.requestId,
           })) {
             delegationDefinitions.add(definition);
-            if (['list_agent_library', 'inspect_agent_delivery'].includes(definition.name)) readOnlyDefinitions.add(definition);
+            if (['list_agent_library', 'inspect_agent_delivery', 'wait_agent'].includes(definition.name)) readOnlyDefinitions.add(definition);
+            if (definition.name === 'wait_agent') workflowTools.push(definition.name);
             if (settings.teamCollaboration === true && definition.name === 'inspect_agent_delivery') workflowTools.push(definition.name);
           }
+        }
+        // A delegated position may receive the entire specification in its
+        // initial dispatch. Do not require a file read just to discover the
+        // shell. The role and native registry still decide its availability.
+        const delegatedTeamMember = delegatedPosition(settings);
+        if (delegatedTeamMember && settings.teamCollaboration !== true) {
+          if (settings.agentMember?.slotId) workflowTools.push(process.platform === 'win32' ? 'pwsh' : 'bash');
+          scoped.systemPrompt.section({
+            name: 'codebuddy:delegated-quality', order: 105, interpolate: false,
+            text: 'Report once by final answer. It reaches the lead automatically. Only for a necessary early handoff or blocker, use send_message with agent_id set to the parent id and message set to the new information. Work only on your assigned files. Read the shared contract directly. Never poll, sleep, or watch files for a teammate. If an input is missing, finish independent work and return the exact blocker now. The lead can resume you. Do not duplicate another owner’s suite. ' +
+              'Before writing code or tests, preserve the public input and output types shown in examples, even if internal arithmetic uses another type. In the requested test file, exercise the smallest AND largest legal inputs (including collection lengths) and their immediate out-of-range neighbours. Assert the actual successful result at each legal endpoint. In negative cases vary a single condition, including convertible values of the wrong type for each typed parameter. Validate structure separately from values: a JS array hole can read as a valid value via inheritance. For required dense arrays verify Object.hasOwn at each index, and test with an inherited index on a private prototype. ' +
+              'Use exact integer operations throughout for exact integer arithmetic beyond the safe range (JS BigInt, including intermediate sums and comparisons). Keep test helpers synchronous when possible: assert directly in a helper, register table cases at top level, and await nested subtests. Cancellations are unresolved. Assert simple examples literally, then compute complex expectations at test time with a small independent reference. Do not duplicate calculated values as long literal tables. Check invariants independently. Cover each overflow risk with legal inputs. To test non-mutation, snapshot the actual argument, pass that same instance and check it afterwards: const before = structuredClone(input); const result = subject(input); assert.deepStrictEqual(input, before). Passing a fresh copy instead would hide mutations. Never change an expectation merely to match observed output. A missing implementation is not a passing test. Do not create temporary logs or extra deliverables.' +
+              (process.platform === 'win32' ? ' For a standalone node:test file, send only node <file> as the entire PowerShell command unless a specific runner was requested. The tool captures stdout, stderr and exit automatically. A pipe, assignment or redirection can conceal the failing assertions on nonzero exit. Inspect the first failing case and the summary. This does not verify child isolation.' : ''),
+          });
+        }
+        if (settings.teamCollaboration !== true && (delegatedTeamMember || agent.session.header.origin !== 'subagent')) {
+          scoped.systemPrompt.context({
+            name: 'codebuddy:delegated-command-progress', order: 132, required: true, interpolate: false,
+            text: () => {
+              if (!delegatedTeamMember && mainAgentRoles.get(agent)?.configuration()?.kind !== 'team') return '';
+              // A later success in a batch cannot erase an earlier nonzero
+              // exit. Summarize the native observations, never infer coverage.
+              const steps = new Set(), failures = new Set();
+              const { log } = agent.session;
+              let commands = 0, failedCallId, latestCallId, inspected = false;
+              let lastProcess, sameProcess = 0, lastOutput, matchingOutput = true;
+              // A native read or receipt lookup does not supersede a process
+              // result. Match its own invocation, never a filename or stdout.
+              let observations;
+              const observational = callId => {
+                if (!observations) {
+                  observations = new Set();
+                  for (let j = log.length - 1; j >= 0; j--) {
+                    const e = log[j];
+                    if (!agent.session.isOwnSeq(e.seq) || e.type === 'turn/start') break;
+                    if (e.type === 'tool/call' && ['read', 'read_image', 'glob', 'grep', 'inspect_agent_delivery'].includes(e.data.name) &&
+                        readOnlyDefinitions.has(ctx.tools.get(e.data.name, agent))) observations.add(e.data.callId);
+                  }
+                }
+                return observations.has(callId);
+              };
+              for (let i = log.length - 1; i >= 0; i--) {
+                const { type, seq, data } = log[i];
+                // Native context refreshes are journaled as user/message, too.
+                // They are not a new instruction and cannot clear failed checks.
+                if (!agent.session.isOwnSeq(seq) || type === 'turn/start' ||
+                    (type === 'user/message' && !['runtime-context','time-context','skill-catalog'].includes(data.source?.kind))) break;
+                if (type !== 'tool/result') continue;
+                const receipt = data.meta?.codebuddyDelivery;
+                if (receipt?.version !== 1) {
+                  if (!observational(data.message.toolCallId)) break;
+                  if (!commands) inspected = true;
+                  continue;
+                }
+                if (receipt.kind === 'write' && !data.message.isError && !commands) {
+                  const previous = log.findLast(e => e.seq < seq && e.type === 'assistant/message' && agent.session.isOwnSeq(e.seq));
+                  const recovered = previous?.data.stream && lastAssistantStreamChunk(previous.data.stream, 'finish')?.reason.kind === SINGLE_CALL_RECOVERY_FINISH;
+                  return (recovered
+                    ? 'Only the recovered change was recorded. The earlier batch never ran. Do not regenerate it. Check the resulting file with one focused verification before any further edits. '
+                    : 'The write is recorded. Run the affected check now if its inputs are ready and it is yours to run. ') +
+                    'Avoid speculative edits and directory listings. Use failing assertions to identify a focused correction. Do not rework unrelated examples, comments or formatting. Reuse unchanged results.';
+                }
+                if (receipt.kind !== 'process' || !Number.isInteger(receipt.exit) ||
+                    receipt.interrupted || receipt.timedOut || receipt.denied || receipt.runnerFailed) break;
+                if (data.message.isError && receipt.exit === 0) break;
+                // Compare completed invocations, including observations between
+                // them. This is feedback only, never a cache or a replay rule.
+                if (!commands) {
+                  lastProcess = receipt;
+                  lastOutput = data.message.content;
+                }
+                if (commands === sameProcess && receipt.tool === lastProcess.tool &&
+                    receipt.cwd === lastProcess.cwd && receipt.command === lastProcess.command &&
+                    receipt.exit === lastProcess.exit && typeof receipt.command === 'string') {
+                  sameProcess++;
+                  matchingOutput &&= isDeepStrictEqual(data.message.content, lastOutput);
+                }
+                latestCallId ??= data.message.toolCallId;
+                if (receipt.exit !== 0) {
+                  failedCallId ??= data.message.toolCallId;
+                  failures.add(data.step);
+                }
+                steps.add(data.step);
+                commands++;
+              }
+              const summary = `Native receipts: ${commands} commands across ${steps.size} steps, steps with a nonzero exit: ${failures.size}. ` +
+                (sameProcess > 1 ? `The same command in the same directory returned exit ${lastProcess.exit} ${sameProcess} times. ` +
+                  (matchingOutput ? 'Captured results also match. ' : '') +
+                  'Use the current evidence. Another identical run needs a changed input, a time-dependent observation or an explicit repetition requirement. ' : '');
+              const callId = failedCallId ?? latestCallId;
+              const inspect = callId && ctx.tools.get('inspect_agent_delivery', agent)
+                ? 'To recover the stored output, use inspect_agent_delivery(' + JSON.stringify({ callId }) + ') and nextOffset, never rerun just to view another part. Only output captured by the original command is available. '
+                : '';
+              if (failures.size) return summary + inspect +
+                (steps.size >= 3 && failures.size < steps.size
+                  ? 'You have both failing and successful command receipts. Stop printing alternative versions of the same examples. Use a precise assertion on the disputed case, correct the affected artifact if needed, then run the affected check. If blocked, report the unresolved case now. '
+                  : '') +
+                (inspected ? 'Read-only observations do not retest the failure. Use the stored result and address the cause before another run. ' : '') +
+                (steps.size > 1 && failures.size === steps.size ? 'Consecutive command steps returned nonzero. ' : '') +
+                (process.platform === 'win32' ? 'If node --test could not spawn a child, changing directory or redirecting cannot fix it. For a permitted standalone node:test check, run node <file> once in-process and report the isolation limitation. If PowerShell hid diagnostics, use the bare executable without a pipe, assignment or redirection. ' : '') +
+                'Compare the failing input and assertion with the original contract. Distinguish negative tests, wrong expectations, implementation defects and blocked runners. Correct the cause or route a counterexample to its owner before retesting. Do not redirect the same check into more files.';
+              if (sameProcess > 1 || steps.size >= 3 || commands >= 4) return summary +
+                'Several command steps have completed. Do not look up your own successful output again just to confirm it. Report once if complete. If one condition remains unresolved, use a direct assertion that decides it instead of more printouts.';
+              if (delegatedTeamMember && commands && !inspected)
+                return summary + 'If that was your assigned check and the result covers the contract, return the evidence now by final answer. A final confirmation run is unnecessary. Exit 0 alone does not prove coverage.';
+              return '';
+            },
+          });
         }
         if (settings.teamCollaboration === true) {
           // The lead must establish its native goal before dispatching team work,
@@ -1902,7 +2128,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         if (settings.agentMember) installMemberRole(scoped, agent, capabilities.key, settings.agentMember, ctx, settings.agentMemberSource);
         const discovery = childFilter?.allow?.length === 0 ? undefined
           : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, toolApplicable,
-            Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session), workflowTools);
+            Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session), workflowTools,
+            () => mainAgentRoles.get(agent)?.configuration()?.kind === 'team');
         if (discovery) {
           readOnlyDefinitions.add(discovery);
           // Loading tool schemas is internal plumbing, not a project operation.
@@ -2239,10 +2466,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       try {
         return await agent.runMaintenance(async maintenanceSignal => {
           const callSignal = AbortSignal.any([signal, maintenanceSignal]);
-          if (name.startsWith('mcp__')) {
-            const pending = mcpPlugin.pendingMcpServers(agent).filter(server => name.startsWith(`mcp__${server}__`));
-            await mcpPlugin.waitForMcpServers(agent, pending, callSignal);
-          }
+          await waitForNamedMcpTool(agent, name, callSignal);
           const metadata = mcpPlugin.getMcpToolMetadata(ctx, agent, name);
           emit(run, { type: 'tool_call', id: callId, name, internalControl: isInternalControl(agent, name), arguments: args, sessionId, ...(metadata?.mcpApp ? { mcpApp: metadata.mcpApp } : {}) });
           const result = await ctx.tools.execute({ callId, name, arguments: args, agent, signal: callSignal });
@@ -2333,6 +2557,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       const { root } = ctx.agentTeams.membership(agent);
       const members = teamDelivery.members(root);
       const messages = [];
+      const journal = [];
       const seen = new Set();
       for (const member of members) {
         const observed = await ctx.sessionQuery.observeSession(member.id, { projectionMode: 'none' });
@@ -2342,7 +2567,27 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
             if (selected) member.model = selected.data.model;
             else if (member.model === 'unconfigured') delete member.model;
           }
+          // Count only this member's own reported usage. Inherited history
+          // belongs to the parent, and a failed generation may have no bill.
+          const evidence = deliveryEvidence(observed.events, observed.inheritedEventCount, { limit: Number.MAX_SAFE_INTEGER });
+          for (const receipt of evidence.receipts) {
+            if (receipt.isError || receipt.errorOutput !== undefined)
+              member.lastIssue = { time: receipt.time, tool: receipt.tool, exit: receipt.exit };
+            if (receipt.kind === 'write' || receipt.kind === 'process')
+              journal.push({ memberId: member.id, ...receipt });
+          }
+          member.usage = { tokens: 0, missing: 0 };
           for (const event of observed.events.slice(observed.inheritedEventCount)) {
+            if (event.type === 'assistant/message' || event.type === 'assistant/attempt') {
+              const total = event.data.usage?.totalTokens;
+              // The adapter also emits all-zero usage for a missing provider meter.
+              if (Number.isFinite(total) && total > 0) member.usage.tokens += total;
+              else member.usage.missing++;
+              if (event.type === 'assistant/attempt') {
+                const failure = lastAssistantStreamChunk(event.data.stream, 'finish')?.reason?.failure;
+                if (failure?.code && (!member.lastIssue || event.time > member.lastIssue.time)) member.lastIssue = { time: event.time, code: failure.code };
+              }
+            }
             const inputs = event.type === 'user/message' ? [event.data] : event.type === 'agent/inbox/spliced' ? event.data.inserted ?? [] : [];
             for (const input of inputs) {
               if (input.source?.kind !== 'agent-message' || seen.has(input.id)) continue;
@@ -2353,7 +2598,9 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           }
         } finally { observed[Symbol.dispose](); }
       }
-      return { members, tasks: (await teamDelivery.board(root)).tasks,
+      const board = await teamDelivery.board(root);
+      return { members, tasks: board.tasks, activity: teamExecutionActivity(journal), goalPhase: ctx.goals.get(root)?.phase,
+        finalReviewCurrent: board.delivery.finalReview?.current,
         messages: messages.sort((a, b) => a.time - b.time).slice(-40) };
     },
     async controlGoal(sessionId, { action, goalId, revision, objective }) {

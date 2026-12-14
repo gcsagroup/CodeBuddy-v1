@@ -1101,7 +1101,7 @@ export class Compat {
         adoption: binding => agentMemberAdoption(this.store, binding),
         assertReference: binding => assertAgentMemberAdoptionReference(this.store, binding),
         assertAvailable: configuration => assertTeamConfigurationAvailable(this.store, configuration),
-        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId, slotId, adoptionKey, memberRequest, creationThinkingPreference }) => {
+        bind: async ({ childId, parentSessionId, inputId, toolCallId, profileId, slotId, adoptionKey, memberRequest, creationThinkingPreference, ownedFiles }) => {
           const session = this.store.readSession(s.id, { fields: ['id', 'nativeSessionId', 'agentInputs'] });
           if (!session || !Object.hasOwn(session.agentInputs ?? {}, inputId))
             throw invalid('The original native input for this member is no longer available');
@@ -1122,7 +1122,7 @@ export class Compat {
               throw invalid('This role is not in the adopted library or team');
             return bindAgentMember(this.store, { childId, parentSessionId, rootInputId: inputId, toolCallId,
               adoptionSessionId: s.id, adoptionNativeSessionId: rootNativeId, adoptionKey, profile,
-              ...(position ? { slotId, sourceProfile: position.sourceProfile } : {}), memberRequest,
+              ...(position ? { slotId, sourceProfile: position.sourceProfile, ownedFiles } : {}), memberRequest,
               ...(creationThinkingPreference === undefined ? {} : { creationThinkingPreference }) });
           }
           if (parentSessionId !== rootNativeId) throw invalid('Legacy members require their original root parent');
@@ -1132,7 +1132,7 @@ export class Compat {
           agentProfileChoice(this.store, position.sourceProfile.id);
           return bindAgentMember(this.store, { childId, parentSessionId, inputId, toolCallId, profile: position.profile,
             ...(configuration.kind === 'agent' ? {} : { adoptionKey: configuration.key, sourceKey: configuration.sourceKey,
-              slotId: position.id, sourceProfile: position.sourceProfile, memberRequest }) });
+              slotId: position.id, sourceProfile: position.sourceProfile, memberRequest, ownedFiles }) });
         },
         resolveModel: profile => resolveModelChoice(profile.inference?.model, this.store.read(['providers']).providers,
           (providerId, modelId) => this.settings.request('model-capabilities/resolve', { providerId, modelId }), profile.name),

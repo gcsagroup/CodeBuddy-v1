@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { fixture } from './fixtures/agent-member-harness.mjs';
 import { agentInputConfiguration, sessionAgentConfiguration } from '../agent-profiles.mjs';
+const { teamExecutionActivity } = await import('../harness/delivery-evidence.mjs');
 
 test('completed workgroup removal keeps the conversation and history, including after restart', {timeout:60000}, async t => {
   const f = await fixture(t), role = await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
@@ -15,6 +16,8 @@ test('completed workgroup removal keeps the conversation and history, including 
   await f.prompt(sessionId,f.plan([]));
   const before = structuredClone(f.store.readSession(sessionId));
   const board = await f.host.driver.teamState(sessionId);
+  assert.equal(board.members.length, 1);
+  assert.deepEqual(board.members[0].usage, { tokens: 0, missing: 1 }, 'fixture sends no usage receipt');
   const {selection} = await f.request('_codebuddy/agents/current',{sessionId});
   await f.request('_codebuddy/agents/select',{sessionId,id:null,expectedRevision:selection.revision});
   const removed = f.store.readSession(sessionId);
@@ -61,4 +64,18 @@ test('native workgroup can be reselected after a real turn and another team star
   assert.equal((await f.request('_codebuddy/agents/current',{sessionId:next.sessionId})).selection.configuration.team.id,teams[1].id);
   await f.restart();
   assert.equal((await f.request('_codebuddy/agents/current',{sessionId})).selection.configuration.team.id,teams[0].id);
+});
+
+test('repeat display separates observed writes and owner changes without disclosing commands', () => {
+  const check = { kind: 'process', tool: 'pwsh', memberId: 'qa', cwd: '/project', command: 'private command', exit: 0 };
+  const result = teamExecutionActivity([
+    { ...check, time: 4, startedAt: 3, memberId: 'lead' },
+    { ...check, time: 1, startedAt: 0, exit: 1 },
+    { kind: 'write', time: 2 },
+    { ...check, cwd: '/other', time: 5, startedAt: 4 },
+    { ...check, commandTruncated: true, time: 6, startedAt: 5 },
+  ]);
+  assert.deepEqual(result, { repeatCount: 1, recent: [
+    { memberId: 'lead', time: 4, previousExit: 1, writeObserved: true, memberChanged: true },
+  ] });
 });

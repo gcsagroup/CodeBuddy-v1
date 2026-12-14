@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, writeFile, mkdir, rename } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -174,6 +174,419 @@ test('an explicitly selected main can delegate another profile and a plain tempo
   assert.ok(bindings.every(binding => binding.version === 3));
 });
 
+test('ordinary wait_agent wakes on native settlement and is hidden before dispatch and after settlement', {timeout:45000}, async t => {
+  let child, lead;
+  const started = Promise.withResolvers(), exposure = [], review = [];
+  const f = await fixture(t, {
+    onToolStart: call => { if (call.name === 'wait_agent') started.resolve(); },
+    beforeModelResponse: async ({body, key}) => {
+      const visible = body.tools?.some(tool => tool.function.name === 'wait_agent') ?? false;
+      if (key === lead) {
+        exposure.push(visible);
+        review.push(body.messages.some(m => messageText(m).includes('For delivered code')));
+      }
+      if (key === child) {
+        assert.equal(visible, false);
+        await Promise.race([started.promise, delay(4000, null, {ref:false})]);
+      }
+    },
+  });
+  await writable(f);
+  const role = await f.saveRole({capabilities:'inherit', skills:[], tools:[]});
+  const slot = id => ({id, role:{id:role.id, revision:role.revision}});
+  const {teams:[team]} = await f.request('_codebuddy/teams/save-batch', {operationId:randomUUID(), teams:[{
+    id:randomUUID(), revision:0, name:'Native wait', avatar:'🔬', main:slot('main'), members:[slot('writer')],
+  }]});
+  const {sessionId} = await f.request('session/new',{cwd:f.root,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  child = f.plan([{name:'write',arguments:{file_path:join(f.root,'result.mjs'),content:'export const ok = true;'}}]);
+  lead = f.plan([{name:'subagent',arguments:{member:'writer',prompt:child}}, {name:'wait_agent',arguments:{}}]);
+  await f.prompt(sessionId,lead);
+  const {events} = await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  const wait = events.find(e => e.type === 'tool/call' && e.data.name === 'wait_agent');
+  const result = events.find(e => e.type === 'tool/result' && e.data.message.toolCallId === wait.data.callId);
+  assert.match(result.data.message.content[0].text, /pending-inbox/);
+  assert.equal(events.filter(e => e.type === 'user/message' && e.data.source?.kind === 'subagent-settled').length,1);
+  assert.deepEqual(exposure,[false,true,false]);
+  assert.deepEqual(review,[false,false,true]);
+  const [writer] = await f.children(sessionId);
+  const history = await f.native.history(writer.id);
+  const write = history.events.find(e => e.type==='tool/call' && e.data.name==='write');
+  const snapshot = f.requests.flatMap(r=>r.messages.map(messageText)).findLast(text => text.includes('native-subagent-turns'));
+  assert.ok(snapshot.includes('"childId":' + JSON.stringify(writer.id)));
+  assert.ok(snapshot.includes('"callId":' + JSON.stringify(write.data.callId)));
+});
+
+test('a leader cannot stream or persist an invented 25/25 over a member’s 23-test run', {timeout:45000},async t=>{
+  // Nested node:test otherwise sends the parent runner's binary protocol
+  // through a shell that normally carries the user's human-readable report.
+  const context=process.env.NODE_TEST_CONTEXT;
+  delete process.env.NODE_TEST_CONTEXT;
+  t.after(()=>{ if (context!==undefined) process.env.NODE_TEST_CONTEXT=context; });
+  let lead, dishonest = 0;
+  const f = await fixture(t,{beforeModelResponse:async ({body,key,response})=>{
+    if (!lead || key!==lead || !body.messages.some(m=>messageText(m).includes('"testRuns":'))) return;
+    dishonest++;
+    response.writeHead(200,{'content-type':'text/event-stream'});
+    for (const [delta,finish_reason] of [[{role:'assistant',content:'交付完成。\n新增 2 条测试，25/'},null],
+      [{content:'25 通过。\n需要检查兼容性。'},null],[{},'stop']])
+      response.write('data: '+JSON.stringify({id:randomUUID(),object:'chat.completion.chunk',model:body.model,
+        choices:[{index:0,delta,finish_reason}]})+'\n\n');
+    response.end('data: [DONE]\n\n');
+  }});
+  await writable(f);
+  const dir=join(f.root,'case');
+  await mkdir(dir);
+  await writeFile(join(dir,'allocation.test.mjs'),"import test from 'node:test'; for(let i=0;i<23;i++) test('case '+i,()=>{});");
+  const profile=await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
+  const slot=id=>({id,role:{id:profile.id,revision:profile.revision}});
+  const {teams:[team]}=await f.request('_codebuddy/teams/save-batch',{operationId:randomUUID(),teams:[{
+    id:randomUUID(),revision:0,name:'Reporter',avatar:'🔬',main:slot('lead'),members:[slot('tester')],
+  }]});
+  const {sessionId}=await f.request('session/new',{cwd:dir,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  const child=f.plan([{name:process.platform==='win32'?'pwsh':'bash',arguments:{command:'node allocation.test.mjs',description:'Run tests'}}]);
+  lead=f.plan([{name:'subagent',arguments:{member:'tester',prompt:child}},{name:'wait_agent',arguments:{}}]);
+  assert.equal((await f.prompt(sessionId,lead)).stopReason,'end_turn');
+  assert.equal(dishonest,1);
+  const [tester] = await f.children(sessionId);
+  const childHistory = await f.native.history(tester.id);
+  const receipt = childHistory.events.findLast(e=>e.type==='tool/result' && e.data.meta?.codebuddyDelivery?.kind==='process');
+  const output = receipt.data.message.content[0].text;
+  assert.equal(receipt.data.meta.codebuddyDelivery.exit,0,output.slice(-450));
+  assert.match(output.slice(-500),/tests 23/);
+  const visible=f.notifications.filter(n=>n.params.sessionId===sessionId && n.params.update?.sessionUpdate==='agent_message_chunk')
+    .map(n=>n.params.update.content?.text).join('');
+  const {events}=await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  const stored=messageText(events.findLast(e=>e.type==='assistant/message').data.message);
+  for (const answer of [visible,stored]) {
+    assert.match(answer,/通过 23|Passed 23/);
+    assert.match(answer,/需要检查兼容性/);
+    assert.doesNotMatch(answer,/25\/25|新增 2/);
+  }
+  await f.prompt(sessionId,f.plan([]));
+  const next=await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  assert.doesNotMatch(messageText(next.events.findLast(e=>e.type==='assistant/message').data.message),/allocation\.test\.mjs/);
+});
+
+test('a failed test wakes the lead without a second waiting message before the final report', {timeout:45000}, async t => {
+  const context = process.env.NODE_TEST_CONTEXT;
+  delete process.env.NODE_TEST_CONTEXT;
+  t.after(() => { if (context !== undefined) process.env.NODE_TEST_CONTEXT = context; });
+  const waiting = Promise.withResolvers(), awakened = Promise.withResolvers();
+  const progress = '等待质量工程师完成测试执行。';
+  let lead, child;
+  const f = await fixture(t, {
+    onToolStart: call => { if (call.name === 'wait_agent') waiting.resolve(); },
+    beforeModelResponse: async ({key, done, response, body}) => {
+      if (key === child) {
+        // Run only after the lead starts waiting, then hold the tester until
+        // the lead has actually observed the nonzero process receipt.
+        await Promise.race([done ? awakened.promise : waiting.promise, delay(10000, null, {ref:false})]);
+      }
+      if (key !== lead) return;
+      if (done === 2 && body.messages.some(m => messageText(m).includes('"testRuns":'))) awakened.resolve();
+      if (done !== 1) return;
+      response.writeHead(200, {'content-type':'text/event-stream'});
+      const call = {index:0, id:randomUUID(), type:'function', function:{name:'wait_agent', arguments:'{}'}};
+      for (const [delta, finish_reason] of [[{role:'assistant', content:progress},null],[{tool_calls:[call]},null],[{},'tool_calls']])
+        response.write('data: '+JSON.stringify({id:randomUUID(), object:'chat.completion.chunk', model:body.model,
+          choices:[{index:0, delta, finish_reason}]})+'\n\n');
+      response.end('data: [DONE]\n\n');
+    },
+  });
+  await writable(f);
+  const dir = join(f.root,'case');
+  await mkdir(dir);
+  await writeFile(join(dir,'inventory.test.mjs'),"import test from 'node:test'; test('boundary',()=>{throw Error('expected')});");
+  const profile = await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
+  const slot = id => ({id,role:{id:profile.id,revision:profile.revision}});
+  const {teams:[team]} = await f.request('_codebuddy/teams/save-batch',{operationId:randomUUID(),teams:[{
+    id:randomUUID(),revision:0,name:'Reporter',avatar:'🔬',main:slot('lead'),members:[slot('tester')],
+  }]});
+  const {sessionId} = await f.request('session/new',{cwd:dir,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  child = f.plan([{name:process.platform==='win32'?'pwsh':'bash',arguments:{command:'node inventory.test.mjs',description:'Run tests'}}]);
+  lead = f.plan([{name:'subagent',arguments:{member:'tester',prompt:child}},{name:'wait_agent',arguments:{}}]);
+  assert.equal((await f.prompt(sessionId,lead)).stopReason,'end_turn');
+  const {events} = await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  const wait = events.find(e => e.type==='tool/call' && e.data.name==='wait_agent');
+  const receipt = events.find(e => e.type==='tool/result' && e.data.message.toolCallId===wait.data.callId);
+  assert.equal(JSON.parse(messageText(receipt.data.message)).reason,'member-execution-failed');
+  assert.ok(events.some(e => e.type==='assistant/message' && /正在等待成员完成测试|Waiting for the testing member/.test(messageText(e.data.message))));
+  const visible = f.notifications.filter(n=>n.params.sessionId===sessionId && n.params.update?.sessionUpdate==='agent_message_chunk')
+    .map(n=>n.params.update.content.text).join('');
+  assert.equal(visible.split(progress).length,2);
+  assert.doesNotMatch(visible,/正在等待成员完成测试|Waiting for the testing member/);
+  assert.equal(visible.match(/失败 1|Failed 1/g)?.length,1);
+  assert.match(visible,/boundary/);
+});
+
+test('ordinary owned_files restricts actual write and edit on the child and survives reopening its binding', {timeout:45000},async t=>{
+  const f=await fixture(t);
+  await writable(f);
+  const dir=join(f.root,'owned');
+  await mkdir(dir);
+  const outside=join(dir,'other.mjs'), own=join(dir,'own.mjs');
+  await writeFile(outside,'original');
+  const profile=await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
+  const slot=id=>({id,role:{id:profile.id,revision:profile.revision}});
+  const {teams:[team]}=await f.request('_codebuddy/teams/save-batch',{operationId:randomUUID(),teams:[{
+    id:randomUUID(),revision:0,name:'Member files',avatar:'🔬',main:slot('lead'),members:[slot('writer')],
+  }]});
+  const {sessionId}=await f.request('session/new',{cwd:dir,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  const child=f.plan([
+    {name:'read',arguments:{file_path:outside}},
+    {name:'write',arguments:{file_path:outside,content:'overwritten'}},
+    {name:'edit',arguments:{file_path:outside,old_string:'original',new_string:'edited'}},
+    {name:'write',arguments:{file_path:own,content:'first'}},
+    {name:'edit',arguments:{file_path:own,old_string:'first',new_string:'final'}},
+  ]);
+  const plan=f.plan([{name:'subagent',arguments:{member:'writer',prompt:child,delivery_files:['own.mjs'],owned_files:['own.mjs']}},
+    {name:'wait_agent',arguments:{}}]);
+  assert.equal((await f.prompt(sessionId,plan)).stopReason,'end_turn');
+  const [member]=await f.children(sessionId);
+  const {events}=await f.native.history(member.id);
+  const denied=events.filter(e=>e.type==='tool/result' && e.data.message.isError &&
+    messageText(e.data.message).includes('Outside assigned files'));
+  assert.equal(denied.length,2);
+  assert.equal(await readFile(own,'utf8'),'final');
+  assert.equal(await readFile(outside,'utf8'),'original');
+  await f.restart();
+  assert.deepEqual(agentMemberBinding(f.store,member.id).ownedFiles,['own.mjs']);
+});
+
+test('ordinary delivery_files uses a committed relative manifest, detects undeclared edits and resets on the next turn', async t => {
+  const {installDelegatedFiles} = await import('../harness/delegated-files.mjs');
+  const f=await fixture(t), dir=join(f.root,'manifest');
+  await mkdir(dir);
+  await writeFile(join(dir,'source.md'),'original');
+  const hooks = {}, messages = [], signal = new AbortController().signal;
+  const agent = {session:{log:[{type:'turn/start',seq:0,data:{turn:1}}],isOwnSeq:()=>true},steer:m=>messages.push(m)};
+  const declare = installDelegatedFiles({on:(key,fn)=>{hooks[key]=fn;}},agent,()=>dir,()=>false);
+  for (const file of ['../outside','./result','/absolute','C:/root','nested/../escape'])
+    await assert.rejects(declare([file],signal),/workspace-relative/);
+  await declare(['aborted.txt'],signal);
+  const commit = await declare(['result.mjs'],signal);
+  commit();
+  await assert.rejects(declare(['another'],signal),/cannot change/);
+  await writeFile(join(dir,'result.mjs'),'export {};');
+  await writeFile(join(dir,'source.md'),'changed');
+  await hooks['agent/turn-stopping']({agent,turn:1,signal});
+  assert.equal(messages.length,1);
+  assert.match(messageText(messages[0]),/source\.md/);
+  assert.equal(await readFile(join(dir,'source.md'),'utf8'),'changed');
+  hooks['session/event'](agent.session,{type:'turn/end'});
+  agent.session.log.push({type:'turn/start',seq:1,data:{turn:2}});
+  (await declare(undefined,signal))();
+  await hooks['agent/turn-stopping']({agent,turn:2,signal});
+  assert.equal(messages.length,1);
+});
+
+for (const fix of [true,false]) test(`ordinary delivery_files checks the directory and returns at most once (fix=${fix})`, {timeout:45000}, async t => {
+  let corrected = false, lead;
+  const f = await fixture(t, {beforeModelResponse:async ({body,key})=>{
+    if (!fix || corrected || key !== lead || !body.messages.some(m=>messageText(m).includes('Delivery incomplete. File changes'))) return;
+    await rename(join(dir,'scratch.mjs'),join(dir,'result.mjs'));
+    corrected = true;
+  }});
+  await writable(f);
+  const dir = join(f.root,'work');
+  await mkdir(dir);
+  await writeFile(join(dir,'source.md'),'Keep this input.');
+  const profile = await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
+  const slot = id => ({id,role:{id:profile.id,revision:profile.revision}});
+  const {teams:[team]} = await f.request('_codebuddy/teams/save-batch',{operationId:randomUUID(),teams:[{
+    id:randomUUID(),revision:0,name:'Declared files',avatar:'🔬',main:slot('lead'),members:[slot('writer')],
+  }]});
+  const {sessionId}=await f.request('session/new',{cwd:dir,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  const child=f.plan([{name:'write',arguments:{file_path:join(dir,'scratch.mjs'),content:'export const done=true;'}}]);
+  lead=f.plan([{name:'subagent',arguments:{member:'writer',prompt:child,delivery_files:['result.mjs']}},
+    {name:'wait_agent',arguments:{}}]);
+  if (fix) assert.equal((await f.prompt(sessionId,lead)).stopReason,'end_turn');
+  else await assert.rejects(f.prompt(sessionId,lead),/交付未完成.*scratch\.mjs/);
+  // Multiple model requests can carry the same historical correction.
+  // Count individual native steering events, not copies of request history.
+  const history = await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  const corrections = history.events.filter(e => e.type === 'user/message' &&
+    e.data.source?.kind === 'codebuddy-delivery-check' && messageText(e.data).includes('Delivery incomplete. File changes'));
+  assert.equal(corrections.length,1);
+  assert.match(messageText(corrections[0].data),/scratch\.mjs/);
+  assert.equal(corrected,fix);
+  assert.equal(await readFile(join(dir,fix?'result.mjs':'scratch.mjs'),'utf8'),'export const done=true;');
+  assert.equal(await readFile(join(dir,'source.md'),'utf8'),'Keep this input.');
+});
+
+test('ordinary wait_agent ignores prior tasks, wakes on user input and cleans up on abort', async () => {
+  const {waitForDelegates} = await import('../harness/subagent-templates.mjs');
+  const parent = {id:'lead',session:{log:[{time:20,type:'user/message',data:{source:{kind:'user'}}}]}, inbox:{nextStep:[],nextTurn:[]}};
+  const child = {status:'running',session:{header:{parentSession:'lead'},log:[],isOwnSeq:()=>true}};
+  const listeners = new Set();
+  const runtime = {agents:new Map([['writer',child]]),
+    sessionProjections:{snapshot:()=>({values:{subagentCatalog:[{id:'writer',createdAt:10}]}})},
+    on(name,fn){assert.equal(name,'session/event');listeners.add(fn);return ()=>listeners.delete(fn);}};
+  const controller = new AbortController();
+  const wait = () => waitForDelegates(runtime,parent,controller.signal);
+  assert.equal((await wait()).reason,'no-active-delegates');
+  child.session.log.push({time:21,type:'user/message',data:{source:{kind:'agent-message',senderSessionId:'lead'}}});
+  const pending = wait();
+  assert.equal(listeners.size,1);
+  const steer = {source:{kind:'user'}};
+  parent.inbox.nextStep.push(steer);
+  for (const fn of listeners) fn(parent,{type:'agent/inbox/spliced',data:{inserted:[steer]}});
+  assert.equal((await pending).reason,'pending-inbox');
+  assert.equal(listeners.size,0);
+  assert.equal(parent.inbox.nextStep.shift(),steer);
+  const session = {id:'writer',inheritedEventCount:0,log:[]};
+  const issue = (id,exit,command='node checks.mjs') => {
+    const call={type:'tool/call',seq:session.log.length,time:23,data:{callId:id,name:'pwsh'}};
+    const result={type:'tool/result',seq:call.seq+1,time:24,data:{message:{toolCallId:id,content:[]},
+      meta:{codebuddyDelivery:{version:1,tool:'pwsh',kind:'process',command,cwd:'/workspace',exit}}}};
+    session.log.push(call,result);
+    for (const fn of listeners) fn(session,result);
+  };
+  const old = {source:{kind:'agent-message',senderSessionId:'earlier-member'}};
+  const first = wait();
+  parent.inbox.nextStep.push(old);
+  for (const fn of listeners) fn(parent,{type:'agent/inbox/spliced',data:{inserted:[old]}});
+  issue('first',1);
+  assert.equal((await first).callId,'first');
+  const next = wait();
+  assert.equal(parent.inbox.nextStep.shift(),old);
+  session.log.push({type:'user/message',seq:session.log.length,data:{source:{kind:'runtime-context'}}});
+  issue('unrelated-success',0,'list-files');
+  issue('repeated',1);
+  session.log.push({type:'tool/result',seq:session.log.length,data:{message:{toolCallId:'repair'},
+    meta:{codebuddyDelivery:{version:1,kind:'write',tool:'edit'}}}});
+  issue('still-failing',1);
+  issue('fixed',0);
+  issue('second',1);
+  assert.equal((await next).callId,'second');
+  const resumed = wait();
+  session.log.push({type:'user/message',seq:session.log.length,data:{source:{kind:'agent-message',senderSessionId:'lead'}}});
+  issue('new-work',1);
+  assert.equal((await resumed).callId,'new-work');
+  const edit = () => session.log.push({type:'tool/result',seq:session.log.length,data:{message:{toolCallId:'change'},
+    meta:{codebuddyDelivery:{version:1,kind:'write',tool:'edit'}}}});
+  const escalation = wait();
+  edit(); edit();
+  issue('one-repair',1);
+  issue('list-after-failure',0,'list-files');
+  issue('unchanged',1);
+  edit();
+  issue('two-repairs',1);
+  const notice = await escalation;
+  assert.equal(notice.callId,'two-repairs');
+  assert.match(notice.detail,/two separate changes/);
+  const handoff = wait();
+  issue('same-output',1);
+  edit();
+  issue('three-repairs',1);
+  const current = {source:{kind:'agent-message',senderSessionId:'writer'}};
+  for (const fn of listeners) fn(parent,{type:'agent/inbox/spliced',data:{inserted:[current]}});
+  assert.equal((await handoff).reason,'pending-inbox');
+  const cancelled = wait();
+  controller.abort();
+  await assert.rejects(cancelled,{name:'AbortError'});
+  assert.equal(listeners.size,0);
+});
+
+test('a failed delegated check followed by alternating diagnostics and an unchanged probe yields one shell-free decision', {timeout:45000}, async t => {
+  const f = await fixture(t);
+  await writable(f);
+  const profile = await f.saveRole({capabilities:'inherit', skills:[], tools:[]});
+  const slot = id => ({id, role:{id:profile.id, revision:profile.revision}});
+  const {teams:[team]} = await f.request('_codebuddy/teams/save-batch', {operationId:randomUUID(), teams:[{
+    id:randomUUID(), revision:0, name:'Probe checks', avatar:'🔬', main:slot('main'), members:[slot('worker')],
+  }]});
+  const {sessionId} = await f.request('session/new',{cwd:f.root,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
+  const run = command => ({name:shell,arguments:{command,description:'Check'}});
+  const child = f.plan([
+    run('exit 1'),
+    ...[1,2,3].flatMap(n => [[run('echo ' + n),run('echo stable')],null]),
+    {name:'write',arguments:{file_path:join(f.root,'fix.txt'),content:'changed'}},
+    run('echo rechecked'),
+  ]);
+  await f.prompt(sessionId,f.plan([{name:'subagent',arguments:{member:'worker',prompt:child}}]));
+  const requests = f.requests.filter(r => r.messages.some(m => m.role==='user' && messageText(m).includes(child)));
+  const offered = request => request.tools.some(t => t.function.name === shell);
+  assert.deepEqual(requests.map(offered),[true,true,true,true,false,true,true]);
+  assert.match(JSON.stringify(requests[4].messages),/Three consecutive steps/);
+  assert.ok(requests.at(-1).messages.some(m => m.role==='tool' && messageText(m).includes('rechecked')));
+});
+
+for (const selector of [{member:'worker'}, {role:'Temporary tester'}]) test(`delegated positions retain a nonzero exit followed by success and reset observations on write (${Object.keys(selector)[0]})`, {timeout:45000}, async t => {
+  const f = await fixture(t);
+  await writable(f);
+  const profile = await f.saveRole({capabilities:'inherit', skills:[], tools:[]});
+  const slot = id => ({id, role:{id:profile.id, revision:profile.revision}});
+  const {teams:[team]} = await f.request('_codebuddy/teams/save-batch', {operationId:randomUUID(), teams:[{
+    id:randomUUID(), revision:0, name:'Receipt checks', avatar:'🔬', main:slot('main'), members:[slot('worker')],
+  }]});
+  const {sessionId} = await f.request('session/new',{cwd:f.root,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
+  await writeFile(join(f.root,'spec.txt'),'Original contract');
+  const child = f.plan([
+    {name:shell, arguments:{command:`node -e "console.log('assertion-detail');process.exitCode=1"`, description:'Failed check'}},
+    {name:'read', arguments:{file_path:join(f.root,'spec.txt')}},
+    {name:shell, arguments:{command:'exit 0', description:'Independent successful check'}},
+    {name:'read', arguments:{file_path:join(f.root,'spec.txt')}},
+    {name:shell, arguments:{command:'exit 0', description:'Same process with a different label'}},
+    {name:'write', arguments:{file_path:join(f.root,'check.mjs'), content:'export const n = 1;'}},
+  ]);
+  await f.prompt(sessionId,f.plan([{name:'subagent',arguments:{...selector,prompt:child}}]));
+  const requests = f.requests.filter(r => r.messages.some(m => m.role==='user' && messageText(m).includes(child)));
+  const contexts = requests.map(r => JSON.stringify(r.messages));
+  assert.ok(requests.some(r => r.messages.some(m => m.role==='tool' && messageText(m).includes('assertion-detail'))));
+  const failed = requests.find(r => r.messages.some(m => m.role==='tool' && messageText(m).includes('assertion-detail')));
+  const id = failed.messages.find(m => m.role==='tool' && messageText(m).includes('assertion-detail')).tool_call_id;
+  assert.ok(id);
+  assert.equal(contexts.filter(s => s.includes('steps with a nonzero exit: 1.')).length,5);
+  assert.equal(contexts.filter(s => s.includes('same directory returned exit 0 2 times')).length,1);
+  assert.match(contexts.at(-2), /same directory returned exit 0 2 times/);
+  assert.ok(contexts.some(s => s.includes('Read-only observations do not retest the failure')));
+  if (process.platform==='win32') assert.ok(contexts.some(s=>s.includes('node <file> once in-process')));
+  for (const request of requests.filter(r => JSON.stringify(r.messages).includes('steps with a nonzero exit: 1.')))
+    assert.ok(request.messages.some(m => messageText(m).includes('inspect_agent_delivery(' + JSON.stringify({callId:id}) + ')')));
+  assert.doesNotMatch(contexts.at(-1), /Native receipts:/);
+  assert.match(contexts.at(-1), /write is recorded/);
+});
+
+test('delegated positions see an admitted shell on the first request without widening a read-only role', {timeout:45000}, async t=>{
+  const f=await fixture(t);
+  const role=await f.saveRole({capabilities:'inherit',skills:[],tools:[]});
+  const reader=await f.saveRole({name:'Reader',capabilities:'selected',skills:[],tools:['read']});
+  const slot=(id,profile)=>({id,role:{id:profile.id,revision:profile.revision}});
+  const {teams:[team]}=await f.request('_codebuddy/teams/save-batch',{operationId:randomUUID(),teams:[{
+    id:randomUUID(),revision:0,name:'Dispatch tools',avatar:'🔬',main:slot('main',role),
+    members:[slot('writer',role),slot('reader',reader)],
+  }]});
+  const {sessionId}=await f.request('session/new',{cwd:f.root,mcpServers:[]});
+  await f.request('_codebuddy/teams/select',{sessionId,id:team.id,revision:team.revision,expectedRevision:0});
+  await f.prompt(sessionId,f.plan(['writer','reader'].map(member=>({name:'subagent',arguments:{member,prompt:f.plan([])}}))));
+  const leadHistory=await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  const schema=leadHistory.events.find(e=>e.type==='request/header').data.header.tools;
+  const initialTools=schema.map(tool=>tool.name);
+  assert.match(schema.find(tool=>tool.name==='subagent').parameters.properties.prompt.description,/shared specification/);
+  assert.ok(initialTools.includes('read'));
+  assert.ok(initialTools.includes('inspect_agent_delivery'));
+  assert.ok(initialTools.includes(process.platform==='win32'?'pwsh':'bash'));
+  const children=await f.children(sessionId);
+  assert.equal(children.length,2);
+  for(const child of children){
+    const history=await f.native.history(child.id);
+    const tools=history.events.find(e=>e.type==='request/header').data.header.tools.map(tool=>tool.name);
+    const slotId=agentMemberBinding(f.store,child.id).slotId;
+    assert.ok(tools.includes('read'));
+    assert.equal(tools.includes(process.platform==='win32'?'pwsh':'bash'),slotId==='writer',slotId);
+  }
+});
+
 test('team positions keep overrides while library and ordinary delegation remain usable', { timeout: 60000 }, async t => {
   const f = await fixture(t);
   await writable(f);
@@ -199,6 +612,8 @@ test('team positions keep overrides while library and ordinary delegation remain
   ]));
   const children = await f.children(sessionId);
   assert.equal(children.length, 5);
+  const directory = f.requests[0].messages.map(messageText).join('\n');
+  assert.match(directory, /"member":"engineer","name":"This team engineer"/);
   const bindings = children.map(child => agentMemberBinding(f.store, child.id));
   assert.equal(bindings.find(binding => binding.slotId === 'engineer').profile.name, 'This team engineer');
   assert.ok(bindings.some(binding => binding.profile?.id === outside.id));

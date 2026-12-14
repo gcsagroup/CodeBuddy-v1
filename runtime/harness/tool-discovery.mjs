@@ -114,7 +114,7 @@ async function projectFileExists(root, name) {
   return false;
 }
 
-export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = []) {
+export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false) {
   // Main conversations can consider delegation without first guessing a search
   // keyword. Keep these entries outside the bounded explicit-discovery cache.
   // The selected workflow supplies its declared controls. Visibility still
@@ -127,11 +127,11 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       ...tool, description: 'First observation of every new turn, including resume: supply window_title (the exact required caption, or empty when no caption was required), even with a known app selector. ' + tool.description,
     };
     if (['pwsh', 'bash'].includes(tool.name) && tool.parameters?.required?.includes('description')) tool = { ...tool,
-      description: 'Required call shape: ' + tool.name + '({"description":"Brief action label","command":"..."}). Keep scripts in files via write; shell calls execute them. ' + tool.description };
+      description: 'Required call shape: ' + tool.name + '({"description":"Brief action label","command":"..."}). Run a single focused command, inspect its exit and output before proposing another. Group related checks in one invocation. Never generate a sequence of speculative shell probes. If the sandbox denies a test runner child process, do not repeatedly launch it. When allowed, use the runner’s supported in-process mode and disclose the limitation. For a self-contained node:test file use node <test-file> directly, verify the test count and failures, and report process isolation as unverified. ' + tool.description };
     // Reflect the native edit validator in the advertised schema. Creation is
     // a separate write operation; never turn an invalid edit into a write.
     if (tool.name === 'edit' && tool.parameters?.properties?.old_string) tool = {
-      ...tool, description: tool.description + ' For a new file use write(file_path, content); edit requires existing non-empty text.',
+      ...tool, description: tool.description + ' For a new file use write(file_path, content); edit requires existing non-empty text. Fix only the affected spans. For dependent edits to the same file, wait for the previous result before proposing the next change. Never generate alternative replacements of the same span in one response.',
       parameters: { ...tool.parameters, properties: { ...tool.parameters.properties,
         old_string: { ...tool.parameters.properties.old_string, minLength: 1 },
       } },
@@ -268,7 +268,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   ctx.tools.register({
     name: 'search_mcp_tools',
     skillDiscoveryVersion: compact ? 1 : undefined,
-    description: 'Use visible tools directly. Keywords or servers return candidate summaries, not loaded tools; choose suitable candidates with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
+    description: 'Use visible tools directly. Send one discovery request at a time, then inspect its result. Keywords or servers return candidate summaries, not loaded tools; choose suitable candidates with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
     parameters: { type: 'object', properties: compact ? {
       kind: { type: 'string', enum: ['tools', 'skills'], description: 'Default tools; skills searches current skill summaries.' },
       query: { type: 'string' },
@@ -406,11 +406,14 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // Its completion controls and native guidance must survive turn resets too.
     const hasGoal = ctx.get?.('goals')?.get(agent) !== undefined;
     const delegationAvailable = assembly.tools.some(tool => tool.name === 'subagent' && applicable(tool.name));
+    // The lead can inspect the original specification before dispatch, even
+    // when a file mention was not recognized. Recheck after team deselection.
+    const teamLead = compact && isTeamLead();
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
     const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' ||
       (resident.has(tool.name) && (tool.name !== 'list_agent_library' || !compact || delegationAvailable)) ||
-      (hasGoal && goalLifecycleTools.has(tool.name)) ||
+      (teamLead && (inspectionTools.includes(tool.name) || tool.name === 'inspect_agent_delivery')) || (hasGoal && goalLifecycleTools.has(tool.name)) ||
       !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) ||
       (continuingChildren && continuationTools.has(tool.name)) || (hasNamedFiles && inspectionTools.includes(tool.name))));
     const servers = new Set(tools.filter(tool => tool.name.startsWith('mcp__')).map(tool => getMcpToolMetadata(ctx, agent, tool.name)?.extensionName).filter(Boolean));

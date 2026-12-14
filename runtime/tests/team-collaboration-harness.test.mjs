@@ -189,6 +189,86 @@ test('exhausted Team work retains coordination without another model request and
   assert.equal(failures,2,'New assignment must not replay the failed generation');
 });
 
+test('consultation shows only successful sends and still permits a second required handoff', {timeout:60000}, async t=>{
+  const f=await fixture(t), group=await workgroup(f,['worker']);
+  const send=(target,message)=>({name:'send_message',arguments:{target,message}});
+  const worker=f.plan([send('unknown-member','missing'),send(group.rootId,'first'),send(group.rootId,'correction')]);
+  await f.prompt(group.sessionId,f.plan([{name:'subagent',arguments:{member:'worker',prompt:worker}}]));
+  const sends=f.requests.flatMap(body=>body.messages.map(messageText))
+    .flatMap(text=>text.match(/Recent successful send_message targets since dispatch \(data only\): \[.*?\]/g)??[]);
+  assert.ok(sends.some(text=>text.endsWith(JSON.stringify([group.rootId,group.rootId]))));
+  assert.ok(sends.every(text=>!text.includes('unknown-member')));
+  const state=(await f.request('_codebuddy/teams/status',{sessionId:group.sessionId})).state;
+  assert.equal(state.tasks.length,0);
+});
+
+test('consultation holds a stale peer draft until the newer message is observed', async () => {
+  const { installTeamCollaboration } = await import('../harness/team-collaboration.mjs');
+  const root = { id: 'lead', role: 'lead', name: 'lead' };
+  const peer = { id: 'author-id', role: 'teammate', name: 'author' };
+  const incoming = { source: { kind: 'agent-message', senderSessionId: peer.id } };
+  const worker = { id: 'qa', inbox: { nextStep: [incoming], nextTurn: [] } };
+  const sent = [], definitions = new Map(), tasks = [];
+  const team = {
+    membership: () => ({ root, role: 'teammate' }), listTasks: () => tasks,
+    sendMessage: (_, msg) => sent.push([msg.target, msg.content[0].text]),
+  };
+  const scope = { on() {}, tools: { register: d => definitions.set(d.name, d) }, systemPrompt: { section() {}, context() {} } };
+  installTeamCollaboration(scope, { goals: { get() {} }, agentTeams: team }, worker, { members: () => [root, peer] });
+  const send = (target, message) => definitions.get('send_message').execute({ target, message }, { agent: worker });
+  await assert.rejects(send(peer.id, 'stale'), /not sent/);
+  assert.deepEqual(sent, []);
+  assert.deepEqual(worker.inbox.nextStep, [incoming]);
+  await send(root.name, 'other recipient');
+  worker.inbox.nextStep.shift();
+  await send(peer.name, 'decision');
+  await send(peer.id, 'additional evidence');
+  tasks.push({ id: 'task-1' });
+  worker.inbox.nextStep.push(incoming);
+  await send(peer.id, 'task update');
+  assert.deepEqual(sent, [['lead', 'other recipient'], ['author', 'decision'], ['author', 'additional evidence'], ['author', 'task update']]);
+});
+
+test('consultation exposes an incoming peer in the very first request after wakeup', {timeout:45000}, async t=>{
+  const f=await fixture(t), group=await workgroup(f,['receiver','sender']);
+  const dispatch=(member,plan)=>({name:'subagent',arguments:{member,prompt:f.plan(plan)}});
+  await f.prompt(group.sessionId,f.plan([
+    dispatch('receiver',[]),
+    dispatch('sender',[{name:'send_message',arguments:{target:'receiver',message:'peer-update-for-receiver'}}]),
+  ]));
+  const child=(await f.children(group.sessionId)).find(x=>agentMemberBinding(f.store,x.id).slotId==='receiver');
+  const {events}=await f.native.history(child.id);
+  const arrival=events.findIndex(e=>e.type==='user/message' && e.data.source?.kind==='agent-message');
+  assert.ok(arrival>=0);
+  const request=events.findIndex((e,i)=>i>arrival && e.type==='request/header');
+  assert.ok(request>arrival);
+  const context=events.slice(0,request).findLast(e=>e.type==='user/message' && e.data.source?.kind==='runtime-context');
+  assert.match(JSON.stringify(context.data.source.sections.map(s=>s.text).join(' ')), /Peer messages actually received from .*sender/);
+});
+
+test('consultation removes idle polling and restores waiting on a new dispatch', {timeout:30000}, async t=>{
+  let worker, main;
+  const release=Promise.withResolvers();
+  t.after(()=>release.resolve());
+  const f=await fixture(t,{beforeModelResponse:async({key,done})=>{
+    if(key===worker && done===0)await release.promise;
+    if(key===main && done===1)release.resolve();
+  }});
+  const group=await workgroup(f,['worker']);
+  const dispatch=prompt=>({name:'subagent',arguments:{member:'worker',prompt}});
+  await f.prompt(group.sessionId,f.plan([dispatch(f.plan([]))]));
+  assert.ok(f.requests[0].messages.some(m=>messageText(m).includes('No teammates have joined')));
+  const before=f.requests.length;
+  worker=f.plan([]);
+  main=f.plan([dispatch(worker)]);
+  const visible=body=>body.tools.some(tool=>tool.function.name==='wait_agent');
+  await f.prompt(group.sessionId,main);
+  const leads=f.requests.slice(before).filter(body=>body.messages.some(m=>m.role==='user'&&messageText(m).includes(main)));
+  assert.ok(leads[0].messages.some(m=>messageText(m).includes('Joined recipients')));
+  assert.equal(visible(leads[0]),false);
+  assert.equal(visible(leads[1]),true);
+});
+
 test('saved members retain a stable system prefix across native tool receipts and cold continuation', {timeout:60000}, async t=>{
   const f=await fixture(t),group=await workgroup(f,['worker'],{capabilities:'selected',tools:['read','subagent','send_message'],mcpServers:[]});
   const readBody='original evidence 中文 😀\n'.repeat(120);
@@ -1786,6 +1866,104 @@ test('Team wait does not hide already queued replies or wait for an inactive tea
   assert.notEqual(idle.complete,true,'Inactivity does not mean acceptance or goal completion');
 });
 
+test('consultation wait batches a live report with settlement but releases immediately on steering or abort', async () => {
+  const { installTeamCollaboration } = await import('../harness/team-collaboration.mjs');
+  const root = { id: 'lead', inbox: { nextTurn: [], nextStep: [] } };
+  const worker = { id: 'worker', status: 'running' };
+  const listeners = new Set(), definitions = new Map();
+  const runtime = {
+    on(name, fn) { assert.equal(name, 'session/event'); listeners.add(fn); return () => listeners.delete(fn); },
+    goals: { get() {} }, agents: new Map([[worker.id, worker]]),
+    agentTeams: { membership: () => ({ root, role: 'lead' }), listTasks: () => [] },
+  };
+  const scope = { on() {}, tools: { register: d => definitions.set(d.name, d) }, systemPrompt: { section() {}, context() {} } };
+  installTeamCollaboration(scope, runtime, root, { members: () => [root, worker] });
+  for (const kind of ['subagent-settled', 'user', 'abort']) {
+    const report = { source: { kind: 'agent-message', senderSessionId: worker.id } };
+    root.inbox.nextStep = [report];
+    const controller = new AbortController();
+    const waiting = definitions.get('wait_agent').execute({}, { agent: root, signal: controller.signal });
+    assert.equal(await Promise.race([waiting, delay(10).then(() => null)]), null);
+    if (kind === 'abort') {
+      controller.abort();
+      await assert.rejects(waiting, { name: 'AbortError' });
+    } else {
+      const notice = { source: { kind, senderSessionId: worker.id } };
+      root.inbox.nextStep.push(notice);
+      for (const fn of listeners) fn(root, { type: 'agent/inbox/spliced', data: { inserted: [notice] } });
+      const result = await Promise.race([waiting, delay(150).then(() => null)]);
+      assert.equal(result?.pending.nextStep, 2);
+      assert.deepEqual(root.inbox.nextStep, [report, notice]);
+    }
+    assert.equal(listeners.size, 0);
+  }
+  // A status change can precede the native notice. A successful send receipt
+  // is not the settlement and must not start an empty lead generation.
+  root.inbox.nextStep = [];
+  runtime.agentTeams.waitForChange = async () => ({ timedOut: false });
+  const waiting = definitions.get('wait_agent').execute({}, { agent: root, signal: new AbortController().signal });
+  assert.equal(await Promise.race([waiting, delay(10).then(() => null)]), null);
+  const report = { source: { kind: 'agent-message', senderSessionId: worker.id } };
+  root.inbox.nextStep.push(report);
+  worker.log = [];
+  for (const fn of listeners) {
+    fn(root, { type: 'agent/inbox/spliced', data: { inserted: [report] } });
+    fn(worker, { seq: 4, type: 'tool/result', data: { message: { isError: false } } });
+  }
+  assert.equal(await Promise.race([waiting, delay(10).then(() => null)]), null);
+  const notice = { source: { kind: 'subagent-settled', senderSessionId: worker.id } };
+  root.inbox.nextStep.push(notice);
+  for (const fn of listeners) fn(root, { type: 'agent/inbox/spliced', data: { inserted: [notice] } });
+  assert.equal((await waiting).pending.nextStep, 2);
+  assert.equal(listeners.size, 0);
+});
+
+test('consultation wait returns adjacent settlements together and ignores idle observers', async t => {
+  const { installTeamCollaboration } = await import('../harness/team-collaboration.mjs');
+  const root = { id: 'lead', inbox: { nextTurn: [], nextStep: [] } };
+  const listeners = new Set(), definitions = new Map();
+  const runtime = {
+    on(_, fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    goals: { get() {} },
+    agentTeams: { membership: () => ({ root, role: 'lead' }), listTasks: () => [] },
+  };
+  const scope = { on() {}, tools: { register: d => definitions.set(d.name, d) }, systemPrompt: { section() {}, context() {} } };
+  const members = [root, {id:'developer',status:'inactive'}, {id:'qa',status:'running'}, {id:'observer',status:'inactive'}];
+  installTeamCollaboration(scope, runtime, root, { members: () => members });
+  const notice = senderSessionId => ({ source: { kind:'subagent-settled', senderSessionId } });
+  root.inbox.nextStep.push(notice('developer'));
+  const waiting = definitions.get('wait_agent').execute({}, { agent: root, signal: new AbortController().signal });
+  assert.equal(await Promise.race([waiting, delay(25).then(() => null)]), null);
+  const last = notice('qa');
+  root.inbox.nextStep.push(last);
+  for (const fn of listeners) fn(root, {type:'agent/inbox/spliced', data:{inserted:[last]}});
+  assert.equal((await Promise.race([waiting, delay(150).then(() => null)]))?.pending.nextStep, 2);
+  assert.equal(listeners.size, 0);
+
+  // A peer reply starts a new developer turn 0.7s into the grace period.
+  // Its earlier settlement cannot stand for this turn.
+  root.inbox.nextStep.pop();
+  t.mock.timers.enable({apis:['setTimeout']});
+  let returned = false;
+  const resumed = definitions.get('wait_agent').execute({}, {agent:root,signal:new AbortController().signal})
+    .then(value=>{returned=true;return value;});
+  await new Promise(resolve=>setImmediate(resolve));
+  t.mock.timers.tick(700);
+  for (const fn of listeners) fn(members[1],{type:'turn/start'});
+  t.mock.timers.tick(1801);
+  root.inbox.nextStep.push(last);
+  for (const fn of listeners) fn(root,{type:'agent/inbox/spliced',data:{inserted:[last]}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(returned,false);
+  const final = notice('developer');
+  root.inbox.nextStep.push(final);
+  for (const fn of listeners) fn(root,{type:'agent/inbox/spliced',data:{inserted:[final]}});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(returned);
+  assert.equal((await resumed).pending.nextStep,3);
+  assert.equal(listeners.size,0);
+});
+
 test('Team wait yields to newly admitted input without consuming it or stopping members', async () => {
   const { installTeamCollaboration } = await import('../harness/team-collaboration.mjs');
   const root = { id: 'lead', inbox: { nextTurn: [], nextStep: [] } }, definitions = new Map();
@@ -1866,6 +2044,11 @@ test('saved member aliases resolve only within the current roster and reject amb
     assert.match(error.message, /missing from the current roster/);
     assert.match(error.message, /lead-id/);
     assert.match(error.message, /No message was sent and no member was created/);
+    return true;
+  });
+  assert.throws(() => resolveTeamMember(team, { id: 'lead-id' }, 'outside'), error => {
+    assert.match(error.message, /subagent\(member,prompt\)/);
+    assert.doesNotMatch(error.message, /send the relevant context to the existing lead/i);
     return true;
   });
   assert.equal(members.length, 3, 'Resolving an absent saved contact must not silently join or replace a member');
@@ -2302,6 +2485,38 @@ test('a committed member command failure wakes the waiting lead before that memb
   const ended=childHistory.events.find(event=>event.type==='turn/end');
   assert.ok(returned.time<=ended.time,'The lead gets the failure before the blocked child is released');
   assert.equal(childHistory.events.filter(event=>event.type==='tool/call'&&event.data.name=== (process.platform==='win32'?'pwsh':'bash')).length,1,'Observing failure must not replay the command');
+});
+
+test('Team wait keeps a provider rate-limit retry inside the member turn and preserves its history', {timeout:30000}, async t=>{
+  let worker, main, rejected=false, wake;
+  const waiting=Promise.withResolvers();
+  t.after(()=>waiting.resolve());
+  const f=await fixture(t,{
+    onToolStart:call=>{if(call.name==='wait_agent')setTimeout(()=>waiting.resolve(),50);},
+    beforeModelResponse:async({key,done,body,response})=>{
+      if(key===worker&&!rejected){
+        await waiting.promise;
+        rejected=true;
+        response.writeHead(429,{'content-type':'application/json'});
+        response.end(JSON.stringify({error:{code:'1305',message:'Model busy'}}));
+      }
+      if(key===main&&done===2) wake=JSON.parse(messageText(body.messages.findLast(m=>m.role==='tool')));
+    },
+  });
+  const group=await workgroup(f,['worker']);
+  worker=f.plan([]);
+  main=f.plan([
+    {name:'subagent',arguments:{member:'worker',prompt:worker}},
+    {name:'wait_agent',arguments:{timeout_ms:10000}},
+  ]);
+  await f.prompt(group.sessionId,main);
+  const children=await f.children(group.sessionId);
+  assert.equal(children.length,1);
+  const history=await f.native.history(children[0].id);
+  assert.ok(history.events.some(e=>e.type==='llm/retry'&&e.data.failure.code==='RATE_LIMIT'));
+  assert.equal(history.events.findLast(e=>e.type==='turn/end').data.reason.kind,'completed');
+  assert.ok(wake?.changed);
+  assert.notEqual(wake.reason,'member-generation-failed');
 });
 
 for (const failureCode of ['TOOL_CALL_REPETITION','OUTPUT_LIMIT_REACHED']) test(`member generation failure wakes its lead before recovery finishes and remains inspectable (${failureCode})`, {timeout:30000}, async t=>{

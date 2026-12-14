@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "オフ（リーダーによる委任）"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "テンプレートを使う"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "役割"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "得意分野"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "能力の概要"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "何ができるか一文で紹介"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "プレビュー"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "例：コードレビュアー"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "例：フロントエンドの高速化"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "手動設定"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "どんな作業を任せますか？"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "例：ロジックとパフォーマンスを確認するコードレビュアー。"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "新しいチャットで下書きを生成します。確認してから保存できます。"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "下書きを生成"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "チャットで作成"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "カスタムエージェントを作成してください："
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "エージェントの下書き {id} の調整を続けてください。変更前に最新の設定を読み取ってください。"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "チャットで調整を続ける"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "エージェントの下書きを保存"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "確認して調整"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "下書きを読み込み中…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "この下書きは保存済みです。保存してもエージェントの適用や実行は行いません。"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "この下書きは破棄されました。"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "この古いチームの下書きは読み取り専用です。メンバーを個別に保存することはできません。"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "結果が未確認です。元の操作を保持しています。編集前に元の操作を確認してください。"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "元の操作を確認"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "エージェント設定の下書き"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "前回の変更は下書きのリビジョン {revision} に保存済みです。フォームには最新の下書きを表示しています。"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "この下書きは元の会話に属していません。"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "この下書きは変更されたか、現在利用できません。未保存の変更を控えてからキャンセルし、チャットから開き直してください。"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "下書きは終了しましたが、元の操作に一致する受領記録がありません。送信内容は読み取り専用で保持され、再試行や自動コピーは行いません。"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "最新の状態を確認できません。再接続して更新してください。"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "状態を更新"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "保存済み設定を表示"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "変更は復元用にこの端末に保存されます。保存するとライブラリに追加されますが、自動で選択・実行はされません。"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "ローカルの変更を保存または復元できませんでした。新たな送信は行っていません。このウィンドウを開いたまま再試行してください。"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "未完了の変更を復元しました。保存前に確認してください。"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "この端末に変更を保存中…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "変更はこの端末に保存されています"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "保存は完了しましたが、ローカルの復元用コピーを削除できませんでした。開き直すと保存結果を確認し、別のエージェントは作成しません。"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "下書きを再読み込み"
   }
 }

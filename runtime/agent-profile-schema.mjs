@@ -38,6 +38,8 @@ export function validateAgentProfile(input) {
   // Legacy top-level model fields stay ignored. Only the explicit additive
   // inference field opts a role into the new preferences; it grants no access.
   const inference = validateAgentInference(input.inference);
+  if (input.description !== undefined && (typeof input.description !== 'string' || input.description.length > 180))
+    throw invalid('Invalid agent description');
   if (input.tags !== undefined && (!Array.isArray(input.tags) || input.tags.length > 16 ||
       input.tags.some(tag => typeof tag !== 'string' || tag.length > 200 || !tag.trim())))
     throw invalid('Invalid agent tags');
@@ -51,6 +53,7 @@ export function validateAgentProfile(input) {
   }
   if (input.delegation !== undefined && typeof input.delegation !== 'boolean') throw invalid('Invalid agent delegation setting');
   return { name: input.name.trim(), avatar: input.avatar,
+    ...(input.description?.trim() ? { description: input.description.trim() } : {}),
     prompt: input.prompt.trim(), skills: list(input.skills, 'skills'), tools: list(input.tools, 'tools'), mcpServers: list(input.mcpServers, 'MCP services'),
     ...(inference === undefined ? {} : { inference }),
     ...(capabilityModes === undefined ? {} : { capabilityModes }),

@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { mockAgentRecoveryStorage } from '../../test/agentRecoveryStorage';
 import { IntlProvider } from 'react-intl';
 import zh from '../../i18n/messages/zh-CN.json';
 import de from '../../i18n/messages/de.json';
@@ -29,6 +30,9 @@ vi.mock('../../acp/acpConnection', () => ({
   getAcpClient: async () => ({ goose: { providersList_unstable: async () => ({ entries: [] }) } }),
 }));
 vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useLocation: () => route }));
+const { startAgentSession } = vi.hoisted(() => ({ startAgentSession: vi.fn() }));
+vi.mock('../../codepro/startCodeProSession', () => ({ startCodeProSession: startAgentSession }));
+vi.mock('../SessionPermissionSummary', () => ({ useInitialPermissionPreset: () => ['workspace-write'] }));
 const profile = {
   id: 'saved',
   revision: 1,
@@ -68,6 +72,7 @@ async function openAgentMenu(name: string) {
   });
 }
 beforeEach(() => {
+  mockAgentRecoveryStorage();
   navigate.mockReset();
   request.mockReset();
   route.pathname = '/codepro/custom-agents';
@@ -86,6 +91,7 @@ it('saves persona, avatar and capability lists without binding a model', async (
   render(<CustomAgents />);
   await waitFor(() => expect(screen.getByRole('button', { name: '新建智能体' })).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: '新建智能体' }));
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
   const footer = screen.getByRole('button', { name: '保存' }).parentElement!;
   expect(footer.querySelectorAll('button')).toHaveLength(2);
   expect(screen.getByRole('button', { name: '取消' })).toHaveClass('border');
@@ -329,6 +335,37 @@ it('applies an unchanged preset with tags without saving a copy', async () => {
   expect(preset.tags).toEqual(['组件开发', '交互实现']);
 });
 
+it('folds groups independently and reveals matches without losing the original folds', async () => {
+  const user = userEvent.setup();
+  request.mockImplementation(async (method) =>
+    method.endsWith('/list')
+      ? { profiles: [{ ...profile, tags: ['A', 'B', '文案'] }], avatars: ['📚'] }
+      : { ...catalog, presets: [preset] }
+  );
+  render(<CustomAgents />);
+  const mine = await screen.findByRole('button', { name: /我的智能体.*1/ });
+  const defaults = screen.getByRole('button', { name: /默认模板.*1/ });
+  await user.click(mine);
+  expect(mine).toHaveAttribute('aria-expanded', 'false');
+  expect(screen.getByText(profile.name)).not.toBeVisible();
+  expect(screen.getByText(preset.profile.name)).toBeVisible();
+  const search = screen.getByRole('searchbox', { name: '搜索智能体' });
+  fireEvent.change(search, { target: { value: '写作' } });
+  expect(screen.getByText(profile.name)).toBeVisible();
+  fireEvent.change(search, { target: { value: '' } });
+  expect(screen.getByText(profile.name)).not.toBeVisible();
+  await user.click(screen.getByRole('button', { name: '标签' }));
+  await user.click(screen.getByRole('menuitem', { name: '文案' }));
+  expect(screen.getAllByText('文案')).toHaveLength(2);
+  expect(screen.getByText(profile.name)).toBeVisible();
+  expect(screen.queryByText(preset.profile.name)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '文案' }));
+  await user.click(screen.getByRole('menuitem', { name: '清空' }));
+  expect(screen.getByText(profile.name)).not.toBeVisible();
+  expect(screen.getByText(preset.profile.name)).toBeVisible();
+  expect(defaults).toHaveAttribute('aria-expanded', 'true');
+});
+
 it('searches both saved agents and preset tags without changing selection, and retains its filter after editing', async () => {
   request.mockImplementation(async (method) =>
     method.endsWith('/list')
@@ -409,6 +446,7 @@ it.each([null, 'source-chat'])(
 it('does not offer a model binding in the property form and preserves drafts on failure', async () => {
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '后端助手' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), {
     target: { value: '只依据实际执行结果报告。' },
@@ -525,6 +563,7 @@ it('saves without applying and retries a later card application without duplicat
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '写作搭档' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), { target: { value: '简明、严谨。' } });
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
@@ -626,6 +665,7 @@ it('switches manager language without losing an edited draft or reloading its so
     </IntlProvider>
   );
   fireEvent.click(await screen.findByRole('button', { name: 'New agent' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Manual setup' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
     target: { value: 'Draft name' },
   });
@@ -680,7 +720,7 @@ it('shows useful template details before configuration and fills an example with
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
-  expect(screen.getByText(preset.description)).toBeVisible();
+  expect(screen.getByText(preset.description, {selector:'p'})).toBeVisible();
   expect(screen.getByText(preset.profile.prompt, { selector: 'p' })).toBeVisible();
   expect(screen.queryByRole('textbox', { name: '名称' })).not.toBeInTheDocument();
   expect(
@@ -759,6 +799,7 @@ it('keeps an unknown save acknowledgement across overview and library checks and
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '未确认草稿' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), {
     target: { value: '保留这些工作要求。' },
@@ -890,7 +931,51 @@ it('focuses a directly opened create form after its catalog finishes loading', a
   await act(async () => {
     finish(catalog);
   });
-  await waitFor(() => expect(screen.getByRole('textbox', { name: '名称' })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole('textbox', { name: /想让这个/ })).toHaveFocus());
+});
+
+it('keeps both inputs and launches just one separate chat after retrying a failed start', async () => {
+  route.search = '?sessionId=old';
+  request.mockResolvedValueOnce({ profiles: [], avatars: [] })
+    .mockResolvedValueOnce(catalog)
+    .mockResolvedValueOnce({ selection: { revision: 1, profile: null, legacy: false } });
+  window.electron.requestNetworkAccess = vi.fn().mockResolvedValue(true);
+  window.electron.defaultCodeProWorkspacePath = vi.fn().mockResolvedValue('D:/new');
+  window.electron.inspectCodeProWorkspace = vi.fn().mockResolvedValue([{ state: 'missing' }]);
+  startAgentSession.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ session: { id: 'fresh' } });
+  render(<CustomAgents />);
+  fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
+  expect(screen.getByRole('button', { name: '生成草稿' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: '填空模板' })).toHaveAttribute('aria-expanded', 'true');
+  fireEvent.change(screen.getByLabelText('擅长领域'),{target:{value:'工程造价'}});
+  fireEvent.change(screen.getByLabelText(/想让这个/), { target: { value: '检查报价' } });
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  fireEvent.change(screen.getByLabelText('名称'), { target: { value: '报价助手' } });
+  fireEvent.click(screen.getByRole('button', { name: '文字创建' }));
+  expect(screen.getByLabelText(/想让这个/)).toHaveValue('检查报价');
+  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  expect(screen.getByLabelText('名称')).toHaveValue('报价助手');
+  fireEvent.change(screen.getByLabelText('能力简介'), { target: { value: '找出报价明细中的差异' } });
+  fireEvent.click(screen.getByText('预览'));
+  expect(await screen.findByText('找出报价明细中的差异', {selector:'p'})).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '文字创建' }));
+  const generate = screen.getByRole('button', { name: '生成草稿' });
+  const opened = vi.fn();
+  window.addEventListener(AppEvents.ADD_ACTIVE_SESSION, opened, { once: true });
+  fireEvent.click(generate);
+  await screen.findByRole('alert');
+  expect(navigate).not.toHaveBeenCalled();
+  expect(screen.getByLabelText(/想让这个/)).toHaveValue('检查报价');
+  fireEvent.click(generate);
+  fireEvent.click(generate);
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=fresh'));
+  expect(startAgentSession).toHaveBeenCalledTimes(2);
+  expect(startAgentSession).toHaveBeenCalledWith(expect.objectContaining({ skipNextChatAgent: true }));
+  expect(opened.mock.calls[0][0].detail).toEqual({
+    sessionId: 'fresh',
+    workspaceMode: 'codepro',
+    initialMessage: { msg: '帮我创建一个自定义智能体：擅长领域 · 工程造价\n检查报价', images: [] },
+  });
 });
 
 it('keeps a late selection receipt without navigating away from the team view or reusing its old revision', async () => {
@@ -1062,4 +1147,347 @@ it('does not let an older reload overwrite a selection confirmed while that relo
       expectedRevision: 4,
     })
   );
+});
+
+const candidateSource = { sessionId: 'candidate-chat', callId: 'native-create-1' };
+const candidate = {
+  id: 'candidate-1',
+  revision: 1,
+  status: 'pending',
+  sessionId: candidateSource.sessionId,
+  origin: { callId: candidateSource.callId },
+  createdAt: '2026-12-11',
+  teams: [],
+  profiles: [{ ...preset.profile, id: 'candidate-role-1', revision: 0, name: '候选审查员' }],
+};
+function candidateRoute() {
+  route.search =
+    '?sessionId=candidate-chat&candidateId=candidate-1&candidateCallId=native-create-1';
+  request.mockImplementation(async (method: string, input) =>
+    method.endsWith('/draft')
+      ? { draft: candidate }
+      : method.endsWith('/current')
+        ? { selection: { revision: 0, profile: null, legacy: false } }
+        : method.endsWith('/list')
+          ? { profiles: [], avatars: ['🤖'] }
+          : method.endsWith('/catalog')
+            ? catalog
+            : method.endsWith('/apply-draft')
+              ? { profiles: [{ ...input.profiles[0], revision: 1 }], teams: [] }
+              : method.endsWith('/update-draft')
+                ? {
+                    candidateId: candidate.id,
+                    revision: 2,
+                    status: 'pending',
+                    source: candidateSource,
+                    changedFields: ['name'],
+                  }
+                : {}
+  );
+}
+it('opens a native candidate in the existing form and saves unchanged without public save or application', async () => {
+  candidateRoute();
+  render(<CustomAgents />);
+  expect(await screen.findByRole('textbox', { name: '名称' })).toHaveValue('候选审查员');
+  expect(screen.queryByRole('button', { name: /候选审查员 的更多操作/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: /保存智能体|Save agent draft/ }));
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      '_codebuddy/teams/apply-draft',
+      expect.objectContaining({
+        id: 'candidate-1',
+        expectedRevision: 1,
+        source: candidateSource,
+        profiles: [candidate.profiles[0]],
+        teams: [],
+      })
+    )
+  );
+  expect(
+    request.mock.calls.some(
+      ([method]) => method === '_codebuddy/agents/save' || method.endsWith('/select')
+    )
+  ).toBe(false);
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith(
+    '/codepro/pair?resumeSessionId=candidate-chat', { replace: true }
+  ));
+});
+it('cancels candidate form edits back to the source chat without saving or discarding the draft', async () => {
+  candidateRoute();
+  render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), { target: { value: 'Do not persist this edit' } });
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=candidate-chat', { replace: true }));
+  expect(request.mock.calls.some(([method]) => /\/(apply-draft|update-draft|discard-draft|save)$/.test(method))).toBe(false);
+});
+it('persists manual candidate changes before returning an unsent target reference to its source chat', async () => {
+  candidateRoute();
+  render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), {
+    target: { value: '改名审查员' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /AI调整|Continue in chat/ }));
+  await waitFor(() =>
+    expect(request).toHaveBeenCalledWith(
+      '_codebuddy/teams/update-draft',
+      expect.objectContaining({
+        id: 'candidate-1',
+        expectedRevision: 1,
+        changes: { name: '改名审查员' },
+        source: candidateSource,
+      })
+    )
+  );
+  await waitFor(() =>
+    expect(navigate).toHaveBeenCalledWith(
+      '/codepro/pair?resumeSessionId=candidate-chat',
+      expect.objectContaining({
+        state: expect.objectContaining({
+          draftOnly: true,
+          draftTextMode: 'seed-if-empty',
+          noAutoSubmit: true,
+          initialMessage: expect.objectContaining({ msg: expect.stringContaining('candidate-1') }),
+        }),
+      })
+    )
+  );
+  expect(
+    request.mock.calls.some(
+      ([method]) => method === '_codebuddy/agents/save' || method.endsWith('/apply-draft')
+    )
+  ).toBe(false);
+});
+
+it('preserves the exact unresolved update across navigation when a newer draft exists', async () => {
+  candidateRoute();
+  const realTransport = request.getMockImplementation()!;
+  let sent: Record<string, unknown> | undefined;
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/update-draft')) {
+      sent ??= structuredClone(input);
+      throw Error('ACK lost');
+    }
+    return realTransport(method, input);
+  });
+  let view = render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), {
+    target: { value: '暂存名称' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /AI调整|Continue in chat/ }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('ACK lost');
+  expect(navigate).not.toHaveBeenCalled();
+  view.unmount();
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/draft'))
+      return {
+        draft: {
+          ...candidate,
+          revision: 3,
+          profiles: [{ ...candidate.profiles[0], name: '另一轮最新名称' }],
+        },
+      };
+    if (method.endsWith('/update-draft')) {
+      expect(input).toEqual(sent);
+      return {
+        candidateId: candidate.id,
+        revision: 2,
+        status: 'pending',
+        source: candidateSource,
+        changedFields: ['name'],
+      };
+    }
+    return realTransport(method, input);
+  });
+  view = render(<CustomAgents />);
+  expect(await screen.findByRole('textbox', { name: '名称' })).toHaveValue('暂存名称');
+  expect(screen.getByRole('textbox', { name: '名称' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: /重新确认保存结果|Confirm original operation/ }));
+  await waitFor(() =>
+    expect(navigate).toHaveBeenCalledWith(
+      '/codepro/pair?resumeSessionId=candidate-chat',
+      expect.anything()
+    )
+  );
+});
+
+it('separates a recovered update receipt from the latest draft without replaying the old update', async () => {
+  candidateRoute();
+  const realTransport = request.getMockImplementation()!;
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/update-draft')) throw Error('Update ACK lost');
+    return realTransport(method, input);
+  });
+  const first = render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), {
+    target: { value: '已提交名称' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /AI调整|Continue in chat/ }));
+  await screen.findByRole('alert');
+  first.unmount();
+  const operationId = request.mock.calls.find(([method]) => method.endsWith('/update-draft'))![1]
+    .operationId;
+  request.mockClear();
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/draft'))
+      return {
+        draft: {
+          ...candidate,
+          revision: 4,
+          profiles: [{ ...candidate.profiles[0], name: '最新名称' }],
+        },
+        updateResult: {
+          candidateId: candidate.id,
+          revision: 3,
+          status: 'pending',
+          source: candidateSource,
+          changedFields: ['name'],
+        },
+      };
+    return realTransport(method, input);
+  });
+  render(<CustomAgents />);
+  expect(await screen.findByRole('textbox', { name: '名称' })).toHaveValue('最新名称');
+  expect(screen.getByRole('textbox', { name: '名称' })).toBeEnabled();
+  expect(screen.getByText(/草稿版本 3|draft revision 3/)).toBeInTheDocument();
+  expect(request).toHaveBeenCalledWith('_codebuddy/teams/draft', {
+    id: candidate.id,
+    source: candidateSource,
+    operationId,
+  });
+  expect(request.mock.calls.some(([method]) => method.endsWith('/update-draft'))).toBe(false);
+});
+
+it('cancels only local candidate edits and rejects an unrelated Host source', async () => {
+  candidateRoute();
+  const realTransport = request.getMockImplementation()!;
+  const first = render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), {
+    target: { value: '本地未提交名称' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  expect(
+    request.mock.calls.some(([method]) =>
+      /\/(?:discard-draft|update-draft|apply-draft)$/.test(method)
+    )
+  ).toBe(false);
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=candidate-chat', {
+    replace: true,
+  }));
+  first.unmount();
+  request.mockImplementation(async (method: string, input) =>
+    method.endsWith('/draft')
+      ? { draft: { ...candidate, sessionId: 'unrelated-chat' } }
+      : realTransport(method, input)
+  );
+  render(<CustomAgents />);
+  expect(await screen.findByRole('alert')).toHaveTextContent(/来源对话|source conversation/);
+  expect(screen.queryByRole('textbox', { name: '名称' })).not.toBeInTheDocument();
+});
+
+it('does not let a late candidate read overwrite a different candidate', async () => {
+  candidateRoute();
+  const realTransport = request.getMockImplementation()!;
+  let finish!: (value: unknown) => void;
+  request.mockImplementation(async (method: string, input) =>
+    method.endsWith('/draft') && input.id === candidate.id
+      ? new Promise((resolve) => {
+          finish = resolve;
+        })
+      : method.endsWith('/draft')
+        ? {
+            draft: {
+              ...candidate,
+              id: 'candidate-b',
+              profiles: [{ ...candidate.profiles[0], id: 'role-b', name: '候选 B' }],
+            },
+          }
+        : realTransport(method, input)
+  );
+  const view = render(<CustomAgents />);
+  await waitFor(() => expect(finish).toBeTypeOf('function'));
+  route.search = route.search.replace('candidateId=candidate-1', 'candidateId=candidate-b');
+  view.rerender(<CustomAgents />);
+  expect(await screen.findByRole('textbox', { name: '名称' })).toHaveValue('候选 B');
+  await act(async () => {
+    finish({ draft: candidate });
+  });
+  expect(screen.getByRole('textbox', { name: '名称' })).toHaveValue('候选 B');
+});
+
+it('keeps an earlier team candidate read-only rather than saving its member as a role', async () => {
+  candidateRoute();
+  const realTransport = request.getMockImplementation()!;
+  request.mockImplementation(async (method: string, input) =>
+    method.endsWith('/draft')
+      ? { draft: { ...candidate, teams: [{ id: 'team-candidate' }] } }
+      : realTransport(method, input)
+  );
+  render(<CustomAgents />);
+  expect(
+    await screen.findByText(/成员不能单独保存|members cannot be saved separately/)
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('textbox', { name: '名称' })).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: /保存智能体|Save agent draft/ })
+  ).not.toBeInTheDocument();
+});
+
+it('keeps original local edits read-only after another window saves the candidate, without claiming or retrying its receipt', async () => {
+  candidateRoute();
+  route.search = route.search.replace('candidateId=candidate-1', 'candidateId=cross-window-ui');
+  const base = { ...candidate, id: 'cross-window-ui' },
+    realTransport = request.getMockImplementation()!;
+  request.mockImplementation(async (method: string, input) => {
+    if (method.endsWith('/draft')) return { draft: base };
+    if (method.endsWith('/apply-draft')) throw Error('Save ACK lost');
+    return realTransport(method, input);
+  });
+  const first = render(<CustomAgents />);
+  fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), {
+    target: { value: '窗口 A 的原提交' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: /保存智能体|Save agent draft/ }));
+  await screen.findByRole('alert');
+  const operationId = request.mock.calls.find(([method]) => method.endsWith('/apply-draft'))![1]
+    .operationId;
+  first.unmount();
+  request.mockClear();
+  request.mockImplementation(async (method: string, input) =>
+    method.endsWith('/draft')
+      ? {
+          draft: {
+            ...base,
+            revision: 2,
+            status: 'applied',
+            operationId: 'window-b-operation',
+            profiles: [{ ...base.profiles[0], name: '窗口 B 的真实保存' }],
+          },
+          result: {
+            profiles: [{ ...base.profiles[0], name: '窗口 B 的真实保存', revision: 1 }],
+            teams: [],
+          },
+        }
+      : realTransport(method, input)
+  );
+  render(<CustomAgents />);
+  expect(await screen.findByRole('textbox', { name: '名称' })).toHaveValue('窗口 A 的原提交');
+  expect(screen.getByRole('textbox', { name: '名称' })).toBeDisabled();
+  expect(
+    screen.getByText(/原操作没有匹配的回执|no matching receipt for your original operation/)
+  ).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', {
+      name: /重新确认保存结果|Confirm original operation|保存智能体|Save agent draft|AI调整|Continue in chat/,
+    })
+  ).not.toBeInTheDocument();
+  expect(request).toHaveBeenCalledWith('_codebuddy/teams/draft', {
+    id: base.id,
+    source: candidateSource,
+    operationId,
+  });
+  expect(
+    request.mock.calls.some(
+      ([method]) => method.endsWith('/apply-draft') || method.endsWith('/update-draft')
+    )
+  ).toBe(false);
 });

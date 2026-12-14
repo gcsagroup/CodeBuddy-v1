@@ -33,11 +33,14 @@ export type ViewOptions = {
   initialMessage?: UserInput;
   noAutoSubmit?: boolean;
   draftOnly?: boolean;
+  draftSeed?: string;
+  draftTextMode?: 'append' | 'seed-if-empty';
   recipeDeeplink?: string;
   recipeId?: string;
   resumeSessionId?: string;
   pendingScheduleDeepLink?: string;
   section?: string;
+  agentDraft?: { id: string; source: { sessionId: string; callId: string } };
   toolboxItemId?: string;
   toolboxProjectDir?: string;
   backgroundLocation?: Location;
@@ -98,10 +101,19 @@ export const createNavigationHandler = (
         navigateWithinWorkspace('/sessions', options);
         break;
       case 'custom-agents': {
-        const sessionId = options?.resumeSessionId ??
+        const sessionId =
+          options?.resumeSessionId ??
           (currentLocation && ['/pair', '/codepro/pair'].includes(currentLocation.pathname)
-            ? new URLSearchParams(currentLocation.search).get('resumeSessionId') : null);
-        navigateWithinWorkspace(`/custom-agents${sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ''}`, options);
+            ? new URLSearchParams(currentLocation.search).get('resumeSessionId')
+            : null);
+        const query = new URLSearchParams();
+        if (sessionId) query.set('sessionId', sessionId);
+        if (options?.agentDraft) {
+          query.set('sessionId', options.agentDraft.source.sessionId);
+          query.set('candidateId', options.agentDraft.id);
+          query.set('candidateCallId', options.agentDraft.source.callId);
+        }
+        navigateWithinWorkspace(`/custom-agents${query.size ? `?${query}` : ''}`, options);
         break;
       }
       case 'media-library':
@@ -119,7 +131,9 @@ export const createNavigationHandler = (
       case 'toolbox': {
         const toolboxParams = new URLSearchParams();
         if (options?.toolboxItemId) toolboxParams.set('item', options.toolboxItemId);
-        const toolboxSession = options?.resumeSessionId || new URLSearchParams(currentLocation?.search).get('resumeSessionId');
+        const toolboxSession =
+          options?.resumeSessionId ||
+          new URLSearchParams(currentLocation?.search).get('resumeSessionId');
         if (toolboxSession) toolboxParams.set('sessionId', toolboxSession);
         navigateWithinWorkspace(
           `/toolbox${toolboxParams.size ? `?${toolboxParams}` : ''}`,

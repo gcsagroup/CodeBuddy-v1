@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Nonaktif (delegasi pemimpin)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Gunakan templat"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Peran"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Keahlian"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Ringkasan kemampuan"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Apa yang dapat dilakukan agen ini?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Pratinjau"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Mis. Peninjau kode"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Mis. Performa web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Atur manual"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Apa tugas agen ini?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Misalnya, meninjau logika dan kinerja kode."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Draf akan dibuat di obrolan baru. Tinjau sebelum menyimpan."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Buat draf"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Buat melalui chat"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Buatkan agen kustom untuk saya:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Lanjutkan penyesuaian draf agen {id}. Baca konfigurasi terbarunya sebelum mengubahnya."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Lanjutkan di chat"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Simpan draf agen"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Lihat dan sesuaikan"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Memuat draf agen…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Draf ini sudah disimpan. Menyimpan tidak menerapkan atau menjalankan agen."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Draf ini telah dibuang."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Draf tim lama ini hanya dapat dibaca di sini. Anggotanya tidak dapat disimpan secara terpisah."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Hasil belum dikonfirmasi. Operasi asli tetap disimpan; konfirmasikan sebelum mengedit."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Konfirmasi operasi asli"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Draf konfigurasi agen"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Perubahan sebelumnya telah disimpan ke revisi draf {revision}. Formulir menampilkan draf terbaru."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Draf ini bukan milik percakapan sumber."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Draf ini berubah atau tidak tersedia. Simpan salinan perubahan yang belum disimpan, lalu batalkan dan buka kembali dari chat."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Draf telah berakhir, tetapi tidak ada tanda terima yang cocok untuk operasi asli Anda. Konten yang dikirim tetap tersedia sebagai hanya baca; tidak akan dicoba ulang atau disalin otomatis."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Status terbaru belum dapat diperiksa. Hubungkan kembali lalu segarkan."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Segarkan status"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Lihat konfigurasi tersimpan"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Perubahan disimpan di perangkat ini untuk pemulihan. Simpan menambahkan agen ke pustaka tanpa memilih atau menjalankannya."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Perubahan lokal tidak dapat disimpan atau dipulihkan. Tidak ada kiriman baru. Biarkan jendela ini terbuka lalu coba lagi."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Perubahan yang belum selesai telah dipulihkan. Periksa sebelum menyimpan."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Menyimpan perubahan di perangkat ini…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Perubahan disimpan di perangkat ini"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Berhasil disimpan, tetapi salinan pemulihan lokal tidak dapat dibersihkan. Membuka kembali akan memeriksa hasil tersimpan tanpa membuat agen lain."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Baca ulang draf"
   }
 }

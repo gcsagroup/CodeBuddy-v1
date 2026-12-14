@@ -1,6 +1,6 @@
 import type { DroppedFile } from '../hooks/useFileDrop';
 
-export type NewTaskDraftKey = 'code' | 'codepro' | `session:${string}`;
+export type NewTaskDraftKey = 'code' | 'codepro' | `session:${string}` | `agent-review:${string}`;
 export type DraftImage = { id: string; dataUrl: string; isLoading: boolean; error?: string };
 export type NewTaskDraft = {
   permissionPreset?: 'read-only' | 'workspace-write' | 'danger-full-access' | null;

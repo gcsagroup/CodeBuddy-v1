@@ -18,6 +18,7 @@ import type { MessageSubmissionLifecycle } from '../../hooks/useChatSessionTypes
 import { useNavigation } from '../../hooks/useNavigation';
 import { defineMessages, useIntl } from '../../i18n';
 import { isFilesystemRoot, type CodeProWorkspaceInspection } from '../../codepro/projectWorkspace';
+import { inspectLaunchWorkspace } from '../../codepro/inspectLaunchWorkspace';
 import { startCodeProSession } from '../../codepro/startCodeProSession';
 import { CodeProRollbackError } from '../../codepro/failureSemantics';
 import { createSession } from '../../sessions';
@@ -254,24 +255,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
           return;
         }
         const explicitWorkingDir = workingDir || rootContainer;
-        const selectedWorkingDir =
-          explicitWorkingDir || (await window.electron.defaultCodeProWorkspacePath());
-        const candidates = await window.electron.inspectCodeProWorkspace({
-          // The directory chosen at chat creation is the stable project grouping. Paths in the
-          // message are execution targets and must not silently reclassify the conversation.
-          prompt: '',
-          selectedWorkingDir,
-        });
-        if (candidates.length === 0) {
-          throw new Error('No usable project workspace was found');
-        }
-        if (
-          !explicitWorkingDir &&
-          (candidates.find((candidate) => candidate.source === 'selected') ?? candidates[0])
-            .state !== 'missing'
-        ) {
-          throw new Error('The allocated workspace is not empty');
-        }
+        const candidates = await inspectLaunchWorkspace(explicitWorkingDir);
         setPendingStart({
           intent,
           candidates,

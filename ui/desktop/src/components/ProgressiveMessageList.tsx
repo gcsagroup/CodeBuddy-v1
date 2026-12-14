@@ -28,6 +28,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import ThinkingIcon from './ThinkingIcon';
+import { AgentDraftCard, AgentDraftCards, agentDraftReceipt } from './custom-agents/AgentDraftCard';
 import { UserRound } from 'lucide-react';
 import { MainConversationAuthor } from './MainConversationAuthor';
 import { defineMessages, useIntl } from '../i18n';
@@ -1010,6 +1011,12 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
         ? collectMediaJobs(sourceMessages, messages.slice(renderStartIndex, renderEndIndex))
         : (sharedMediaJobs ?? collectMediaJobs(sourceMessages, messages));
     const renderMediaRequest = (request: ReturnType<typeof getToolRequests>[number]) => {
+      const candidate = agentDraftReceipt(request, responses.get(request.id), chat.sessionId);
+      // The outer turn renders result cards outside its collapsible history.
+      if (candidate)
+        return renderRange || isStreamingMessage || presentationPending ? null : (
+          <AgentDraftCard receipt={candidate} readOnly={readOnly} />
+        );
       const job = mediaJobs.get(request.id);
       if (!job || approvals.has(request.id)) return undefined;
       if (job.anchorId !== request.id) return null;
@@ -1022,6 +1029,12 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
       return notification && parseSubagentLifecycle(notification.data) ? notification : undefined;
     };
     const isProcessToolMessage = (item: Message) => {
+      if (
+        getToolRequests(item).some((request) =>
+          agentDraftReceipt(request, responses.get(request.id), chat.sessionId)
+        )
+      )
+        return false;
       if (
         !compactTools ||
         !item.metadata.userVisible ||
@@ -2228,6 +2241,9 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                         />
                       )}
                     <MediaTaskCards jobs={turnMedia} sessionId={chat.sessionId} readOnly={readOnly} />
+                    {!streaming && !pending && (
+                      <AgentDraftCards messages={turn} sessionId={chat.sessionId} readOnly={readOnly} />
+                    )}
                     {(hasTerminalBoundary || (hasAnswerBoundary && answerMessageId && !pending)) && (
                       <CodeProConversationFiles
                         messages={turn}

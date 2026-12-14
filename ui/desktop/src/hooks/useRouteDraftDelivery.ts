@@ -9,7 +9,9 @@ export function useRouteDraftDelivery(text: string | undefined) {
   useLayoutEffect(() => { current.current = location; }, [location]);
   useLayoutEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const consumed = useRef<string | undefined>(undefined);
-  const delivery = useMemo(() => text === undefined || text === '' ? undefined : { id: location.key, text }, [location.key, text]);
+  const seed = (location.state as ViewOptions | null)?.draftSeed;
+  const mode = (location.state as ViewOptions | null)?.draftTextMode ?? 'append';
+  const delivery = useMemo(() => text === undefined || text === '' ? undefined : { id: location.key, text, mode, seed }, [location.key, text, mode, seed]);
   const onDelivered = useCallback((id: string) => {
     const owner = current.current, state = owner.state as ViewOptions | null;
     if (!mounted.current || id !== owner.key || consumed.current === id || !delivery || state?.draftOnly !== true ||

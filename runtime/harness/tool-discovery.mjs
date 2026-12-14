@@ -9,7 +9,8 @@ import { searchMetadata } from '../metadata-search.mjs';
 const optionalNative = new Set(['browser_control', 'generate_image', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
   'web_fetch', 'load_workspace_dependencies', 'todo_write', 'project_memory', 'create_goal', 'get_goal', 'update_goal', 'subagent', 'subagent_explorer', 'subagent_browser', 'list_agents',
   'interrupt_agent', 'send_message', 'job_kill', 'job_list', 'job_output',
-  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'propose_agent_configuration']);
+  'list_mcp_resources', 'list_mcp_resource_templates', 'read_mcp_resource', 'propose_agent_configuration',
+  'propose_custom_agent', 'read_agent_draft', 'update_agent_draft']);
 const deferred = name => optionalNative.has(name) || name.startsWith('mcp__') || name.startsWith('git_') || name === 'github_runtime_status' || /^subagent_(coder|planner|reviewer|tester)$/.test(name);
 // Basic delivery actions remain visible, but only when the scoped registry
 // permits them. Discovery and permission/execution ownership stay unchanged.

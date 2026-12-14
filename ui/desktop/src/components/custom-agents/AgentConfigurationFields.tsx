@@ -89,6 +89,8 @@ export function AgentChoices({
       .filter((name) => !choices.some((c) => c.name === name))
       .map((name) => ({ name, description: t('unavailableOption') })),
   ];
+  const checked = new Set(selected);
+  entries.sort((a, b) => Number(checked.has(b.name)) - Number(checked.has(a.name)));
   const visible = entries.filter((entry) =>
     `${entry.title ?? ''} ${entry.name} ${entry.description ?? ''}`
       .toLocaleLowerCase()
@@ -248,12 +250,16 @@ export function AgentConfigurationFields({
   onChange,
   member = false,
   teamPosition = false,
+  embedded = false,
+  publicOnly = false,
 }: {
   profile: AgentProfile;
   catalog: AgentCatalog;
   onChange: (change: Partial<AgentProfile>) => void;
   member?: boolean;
   teamPosition?: boolean;
+  embedded?: boolean;
+  publicOnly?: boolean;
 }) {
   const t = useAgentText(),
     teamText = useTeamText(),
@@ -333,8 +339,8 @@ export function AgentConfigurationFields({
       <ChevronDown className="size-4 shrink-0 text-text-secondary" aria-hidden="true" />
     </summary>
   );
-  return (
-    <div className="agent-config-group">
+  const fields = (
+    <>
       <details className="codepro-disclosure" onToggle={(e) => setModelOpen(e.currentTarget.open)}>
         {summary(
           t('modelThinking'),
@@ -409,13 +415,18 @@ export function AgentConfigurationFields({
         )}
       </details>
       <details className="codepro-disclosure">
-        {summary(teamText('skills'), scopeSummary('skills'))}
+        {summary(
+          teamText('skills'),
+          publicOnly
+            ? teamText('selectedItems', { count: profile.skills.length })
+            : scopeSummary('skills')
+        )}
         <div className="agent-config-body space-y-4">
-          {scopeControl('skills')}
-          {modeFor('skills') === 'inherit' && (
+          {!publicOnly && scopeControl('skills')}
+          {!publicOnly && modeFor('skills') === 'inherit' && (
             <p className="agent-scope-hint">{t('inheritSkillsHint')}</p>
           )}
-          {modeFor('skills') === 'selected' ? (
+          {publicOnly || modeFor('skills') === 'selected' ? (
             <AgentChoices
               compact
               title={teamText('skills')}
@@ -451,26 +462,27 @@ export function AgentConfigurationFields({
           )}
         </div>
       </details>
-      <details className="codepro-disclosure">
-        {summary(teamText('mcpServers'), scopeSummary('mcpServers'))}
-        <div className="agent-config-body space-y-4">
-          {scopeControl('mcpServers')}
-          <p className="agent-scope-hint">{t('inheritMcpHint')}</p>
-          {modeFor('mcpServers') === 'selected' && (
-            <AgentChoices
-              compact
-              title={teamText('mcpServers')}
-              choices={catalog.mcpServers}
-              selected={profile.mcpServers}
-              onChange={(mcpServers) => onChange({ mcpServers })}
-            />
-          )}
-          {profile.mcpTools !== undefined && (
-            <p className="text-xs text-text-secondary">{t('mcpExactRetained')}</p>
-          )}
-        </div>
-      </details>
-      {hasLegacyScope && (
+      {!publicOnly && (
+        <details className="codepro-disclosure">
+          {summary(teamText('mcpServers'), scopeSummary('mcpServers'))}
+          <div className="agent-config-body space-y-4">
+            {scopeControl('mcpServers')}
+            {modeFor('mcpServers') === 'selected' && (
+              <AgentChoices
+                compact
+                title={teamText('mcpServers')}
+                choices={catalog.mcpServers}
+                selected={profile.mcpServers}
+                onChange={(mcpServers) => onChange({ mcpServers })}
+              />
+            )}
+            {profile.mcpTools !== undefined && (
+              <p className="text-xs text-text-secondary">{t('mcpExactRetained')}</p>
+            )}
+          </div>
+        </details>
+      )}
+      {!publicOnly && hasLegacyScope && (
         <details className="codepro-disclosure">
           {summary(t('legacyScope'), t('restrictedAgent'))}
           <div className="agent-config-body space-y-4">
@@ -523,6 +535,7 @@ export function AgentConfigurationFields({
           </div>
         </details>
       )}
-    </div>
+    </>
   );
+  return embedded ? fields : <div className="agent-config-group">{fields}</div>;
 }

@@ -44,6 +44,7 @@ export function resumeSession(session: Session, setView: setViewType) {
 }
 
 interface CreateSessionOptions {
+  skipNextChatAgent?: boolean;
   workspaceOrigin?: 'default' | 'selected';
   initialPermissionPreset?: Session['goose_mode'];
   recipeDeeplink?: string;
@@ -76,6 +77,7 @@ async function createAcpSession(
           .map((entry) => entry.extension)
       : [];
   const recipeOptions = {
+    ...(options?.skipNextChatAgent ? { skipNextChatAgent: true } : {}),
     ...(options?.extensionConfigs !== undefined ? { extensionSelection: 'custom' as const } : {}),
     ...(options?.workspaceOrigin ? { workspaceOrigin: options.workspaceOrigin } : {}),
     recipeId: options?.recipeId,

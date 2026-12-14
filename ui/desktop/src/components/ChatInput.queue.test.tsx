@@ -8,6 +8,7 @@ import { IntlTestWrapper } from '../i18n/test-utils';
 import { ChatState } from '../types/chatState';
 import type { MessageSubmissionLifecycle } from '../hooks/useChatSessionTypes';
 import type { Message, UserInput } from '../types/message';
+import type { DraftRequest, DraftSnapshot } from '../drafts/types';
 import ChatInput from './ChatInput';
 import { MessageQueue } from './MessageQueue';
 import { updateDesktopOwnership } from '../desktopOwnership';
@@ -19,7 +20,7 @@ import type { ToolboxItem } from '../types/toolbox';
 import * as conversion from '../utils/conversionUtils';
 import { ATTACH_WORKSPACE_IMAGE } from '../workspace-panel/workspaceFilePanel';
 import { conversationMention } from './conversationMention';
-import { clearNewTaskDraft, initializeNewTaskDrafts, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
+import { clearNewTaskDraft, initializeNewTaskDrafts, loadSessionDraft, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/inputQueue', () => ({ inputQueueRequest: vi.fn(async () => ({ version: 1, revision: 0, paused: false, activeRunId: null, items: [], selection: null })) }));
 
@@ -220,6 +221,103 @@ describe('large pasted drafts', () => {
     expect(screen.getByTestId('chat-input')).toHaveValue('existing draft\nUse sync-skill:');
     expect(handleSubmit).not.toHaveBeenCalled();
     expect(localStorage.getItem('queued-messages-skill-draft')).toBeNull();
+    view.rerender(<ChatInput {...props} draftDelivery={{ id: 'route-2', text: 'Use sync-skill:' }} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue('existing draft\nUse sync-skill:\nUse sync-skill:');
+  });
+  it('seeds creation guidance only into an empty composer and permits a new seed after clearing', () => {
+    const handleSubmit = vi.fn();
+    const props = { sessionId: 'creation-seed', handleSubmit, onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
+    const delivery = { text: 'Continue editing this configuration', mode: 'seed-if-empty' as const };
+    const view = render(<ChatInput {...props} draftDelivery={{ ...delivery, id: 'first-entry' }} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue(delivery.text);
+    view.rerender(<ChatInput {...props} draftDelivery={{ ...delivery, id: 'second-entry' }} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue(delivery.text);
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: '' } });
+    view.rerender(<ChatInput {...props} draftDelivery={{ ...delivery, id: 'third-entry' }} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue(delivery.text);
+    expect(handleSubmit).not.toHaveBeenCalled();
+  });
+  it('replaces an untouched creation seed but keeps an edited composer', () => {
+    const props = { sessionId: 'template-seed', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
+    const seed = 'Create an agent: ';
+    const text = seed + 'Artist';
+    const view = render(<ChatInput {...props} draftDelivery={{ id: 'a', text: seed, mode: 'seed-if-empty' }} />, { wrapper: IntlTestWrapper });
+    view.rerender(<ChatInput {...props} draftDelivery={{ id: 'b', text, seed }} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue(text);
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'My own notes' } });
+    view.rerender(<ChatInput {...props} draftDelivery={{ id: 'c', text, seed }} />);
+    expect(screen.getByTestId('chat-input')).toHaveValue('My own notes\n' + text);
+  });
+  it('preserves restored user text and attachments when creation guidance is offered again', () => {
+    const key = 'session:creation-restored' as const;
+    const images = [{ id: 'creation-image', dataUrl: 'data:image/png;base64,YQ==', isLoading: false }];
+    const files = [{ id: 'creation-file', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];
+    updateNewTaskDraft(key, { text: 'My unsent request', images, files });
+    const props = { sessionId: 'creation-restored', newTaskDraftKey: key, handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
+    const delivery = { text: 'Continue editing this configuration', mode: 'seed-if-empty' as const };
+    const first = render(<ChatInput {...props} draftDelivery={{ ...delivery, id: 'old-entry' }} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('My unsent request');
+    first.unmount();
+    const reopened = render(<ChatInput {...props} draftDelivery={{ ...delivery, id: 'new-entry' }} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('My unsent request');
+    expect(screen.getByRole('img')).toHaveAttribute('src', images[0].dataUrl);
+    expect(screen.getByText('notes.txt')).toBeVisible();
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+    reopened.unmount();
+    clearNewTaskDraft(key);
+  });
+  it('leaves a reference-only composer intact when creation guidance is offered', () => {
+    const key = 'session:creation-reference' as const;
+    const reference = conversationMention('linked-chat', 'Existing context').trim();
+    updateNewTaskDraft(key, { text: reference });
+    const props = { sessionId: 'creation-reference', newTaskDraftKey: key, handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
+    const view = render(<ChatInput {...props} draftDelivery={{ id: 'reference-entry', text: 'Create an agent', mode: 'seed-if-empty' }} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByTestId('chat-input')).toHaveValue('');
+    expect(readNewTaskDraft(key).text).toBe(reference);
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+    view.unmount();
+    clearNewTaskDraft(key);
+  });
+  it('consumes a skipped seed after disk restoration without requiring another text write', async () => {
+    const key = 'session:creation-disk-restore' as const;
+    const originalStorage = window.electron.newTaskDraft;
+    const storage = vi.fn(async (request: DraftRequest) => request.action === 'read' ? { [key]: { text: 'Restored user request' } } : {});
+    window.electron.newTaskDraft = storage;
+    await loadSessionDraft(key);
+    const onDraftDelivered = vi.fn();
+    const view = render(<ChatInput sessionId="creation-disk-restore" newTaskDraftKey={key} handleSubmit={vi.fn()} onStop={vi.fn()} setView={vi.fn()} chatState={ChatState.Idle}
+      draftDelivery={{ id: 'disk-entry', text: 'Create an agent', mode: 'seed-if-empty' }} onDraftDelivered={onDraftDelivered} />, { wrapper: IntlTestWrapper });
+    try {
+      expect(screen.getByTestId('chat-input')).toHaveValue('Restored user request');
+      await waitFor(() => expect(onDraftDelivered).toHaveBeenCalledWith('disk-entry'));
+      expect(storage.mock.calls.some(([request]) => request.action === 'update' && Object.prototype.hasOwnProperty.call(request.patch, 'text'))).toBe(false);
+    } finally {
+      view.unmount();
+      window.electron.newTaskDraft = originalStorage;
+      clearNewTaskDraft(key);
+    }
+  });
+  it.each([true, false])('acknowledges an inserted creation seed only after successful text persistence (success=%s)', async success => {
+    const key = `session:creation-write-${success}` as const;
+    const originalStorage = window.electron.newTaskDraft;
+    let resolve!: (value: DraftSnapshot) => void, reject!: (error: Error) => void;
+    const writing = new Promise<DraftSnapshot>((ok, fail) => { resolve = ok; reject = fail; });
+    window.electron.newTaskDraft = vi.fn(async request => request.action === 'update' && request.patch.text === 'Create an agent' ? writing : {});
+    const onDraftDelivered = vi.fn();
+    const view = render(<ChatInput sessionId={`creation-write-${success}`} newTaskDraftKey={key} handleSubmit={vi.fn()} onStop={vi.fn()} setView={vi.fn()} chatState={ChatState.Idle}
+      draftDelivery={{ id: 'write-entry', text: 'Create an agent', mode: 'seed-if-empty' }} onDraftDelivered={onDraftDelivered} />, { wrapper: IntlTestWrapper });
+    try {
+      expect(screen.getByTestId('chat-input')).toHaveValue('Create an agent');
+      expect(onDraftDelivered).not.toHaveBeenCalled();
+      await act(async () => { if (success) resolve({}); else reject(Error('Disk unavailable')); });
+      if (success) await waitFor(() => expect(onDraftDelivered).toHaveBeenCalledWith('write-entry'));
+      else expect(onDraftDelivered).not.toHaveBeenCalled();
+      expect(screen.getByTestId('chat-input')).toHaveValue('Create an agent');
+    } finally {
+      view.unmount();
+      window.electron.newTaskDraft = originalStorage;
+      clearNewTaskDraft(key);
+    }
   });
   it.each(['cold', 'warm'] as const)('keeps an incoming %s resumed draft from replacing text or attachments through its initial-value channel', mode => {
     const key = `session:example-${mode}` as const;

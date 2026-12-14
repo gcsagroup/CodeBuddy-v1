@@ -49,6 +49,24 @@ const profile: AgentProfile = {
 };
 const catalog = { skills: [], tools: [], mcpServers: [] };
 
+it('candidate editing offers installed skills without internal tool or capability controls', () => {
+  const onChange = vi.fn();
+  render(
+    <AgentConfigurationFields
+      profile={profile}
+      catalog={{ ...catalog, skills: [{ name: 'review', title: '代码审查' }] }}
+      publicOnly
+      onChange={onChange}
+    />
+  );
+  expect(screen.queryByText('MCP 服务', { selector: 'summary span' })).not.toBeInTheDocument();
+  expect(screen.queryByText('原有范围设置')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('checkbox', { name: '代码审查' }));
+  expect(onChange).toHaveBeenLastCalledWith({ skills: ['review'] });
+});
+
 it('lets a team member edit delegation while preserving an explicit disabled setting until changed', () => {
   const onChange = vi.fn();
   const view = render(
@@ -195,4 +213,14 @@ it('switches service scope without erasing either saved servers or exact MCP too
   fireEvent.click(screen.getByText('原有范围设置', { selector: 'summary span' }));
   expect(screen.getByRole('textbox', { name: 'MCP 工具清单' })).toHaveValue('');
   expect(screen.getByRole('checkbox', { name: '只允许列出的工具' })).toBeChecked();
+});
+
+it('shows selected skills on the first page without changing the catalog', () => {
+  const choices = Array.from({ length: 9 }, (_, index) => ({ name: 'skill-' + index }));
+  render(<AgentChoices title="技能" choices={choices} selected={['skill-8', 'skill-7']} onChange={vi.fn()} />);
+  const boxes = screen.getAllByRole('checkbox');
+  expect(boxes[0]).toBeChecked();
+  expect(boxes[1]).toBeChecked();
+  expect(boxes[2]).not.toBeChecked();
+  expect(choices[0].name).toBe('skill-0');
 });

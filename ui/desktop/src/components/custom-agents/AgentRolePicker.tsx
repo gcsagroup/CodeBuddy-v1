@@ -23,7 +23,7 @@ export function AgentRolePicker({
   const normalized = query.trim().toLocaleLowerCase();
   const visible = profiles.filter(
     (profile) =>
-      !normalized || `${profile.name} ${profile.prompt}`.toLocaleLowerCase().includes(normalized)
+      !normalized || `${profile.name} ${profile.description ?? ''} ${profile.description || profile.prompt}`.toLocaleLowerCase().includes(normalized)
   );
   return (
     <Dialog

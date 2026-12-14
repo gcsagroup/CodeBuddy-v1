@@ -1,5 +1,6 @@
 import { invalid } from './providers.mjs';
-import { validateAgentProfile } from './agent-profile-schema.mjs';
+import { validateAgentProfile, validateAgentInference } from './agent-profile-schema.mjs';
+import { AGENT_AVATARS } from './agent-presets.mjs';
 import { normalizeTeamDraft, normalizeAgentTeamBatch, isAgentTeamId } from './agent-team-schema.mjs';
 
 const profileFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference', 'tags'];
@@ -9,6 +10,43 @@ const list = { type: 'array', items: { type: 'string', maxLength: 200 }, maxItem
 const reference = object({ id: { type: 'string' }, revision: { type: 'integer', minimum: 1 } }, ['id', 'revision']);
 const inference = object({ model: { anyOf: [{ type: 'null' }, object({ providerId: { type: 'string' }, modelId: { type: 'string' } }, ['providerId', 'modelId'])] },
   thinkingEffort: { enum: [null, 'default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] } });
+export const PUBLIC_AGENT_DRAFT_FIELDS = ['name', 'description', 'avatar', 'prompt', 'skills', 'inference', 'tags'];
+const publicProperties = {
+  description: { type: 'string', maxLength: 180, description: 'One short user-facing sentence about what this agent helps with and delivers. No instructions.' },
+  name: { type: 'string', minLength: 1, maxLength: 80 },
+  avatar: { type: 'string', maxLength: 350000,
+    description: 'Use a listed avatar or an existing uploaded PNG. Omit to preserve the current avatar; new agents default to app-logo.',
+    anyOf: [{ enum: AGENT_AVATARS }, { pattern: '^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$' }] },
+  prompt: { type: 'string', minLength: 1, maxLength: 32000 }, skills: list,
+  inference: { anyOf: [{ type: 'null' }, inference] },
+  tags: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, maxLength: 200 } },
+};
+export const CUSTOM_AGENT_DRAFT_SCHEMA = object({ profile: object(publicProperties, ['name', 'prompt']) }, ['profile']);
+export const READ_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' } }, ['id']);
+export const UPDATE_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' },
+  expectedRevision: { type: 'integer', minimum: 1 }, changes: object(publicProperties) }, ['id', 'expectedRevision', 'changes']);
+
+export function publicAgentDraftProfile(profile) {
+  return Object.fromEntries(['id', 'revision', ...PUBLIC_AGENT_DRAFT_FIELDS]
+    .filter(key => Object.hasOwn(profile, key)).map(key => [key, structuredClone(profile[key])]));
+}
+export function normalizeCustomAgentProposal(input) {
+  assertDraftFields(input, ['profile'], 'custom agent proposal');
+  assertDraftFields(input.profile, PUBLIC_AGENT_DRAFT_FIELDS, 'custom agent fields');
+  return { profiles: [{ key: 'agent', profile: validateAgentProfile({
+    avatar: 'app-logo', skills: [], ...input.profile, tools: [], mcpServers: [], capabilities: 'inherit',
+  }) }] };
+}
+export function applyAgentDraftChanges(profile, changes) {
+  assertDraftFields(changes, PUBLIC_AGENT_DRAFT_FIELDS, 'candidate change fields');
+  if (!Object.keys(changes).length) throw invalid('Candidate changes are required');
+  const next = { ...profile, ...changes };
+  if (Object.hasOwn(changes, 'inference')) {
+    if (changes.inference === null) delete next.inference;
+    else next.inference = { ...profile.inference, ...validateAgentInference(changes.inference) };
+  }
+  return { ...validateAgentProfile(next), id: profile.id, revision: profile.revision };
+}
 const profileProperties = { name: { type: 'string', maxLength: 80 }, avatar: { type: 'string' }, prompt: { type: 'string', maxLength: 32000 },
   skills: list, tools: list, mcpServers: list, mcpTools: list, capabilities: { enum: ['inherit', 'selected'] },
   capabilityModes: object(Object.fromEntries(['skills', 'tools', 'mcpServers'].map(key => [key, { enum: ['inherit', 'selected'] }]))),
@@ -19,7 +57,7 @@ const position = object({ id: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$'
   duty: { type: 'string', maxLength: 4000 }, overrides: object(profileProperties) }, ['id', 'role']);
 export const AGENT_DRAFT_SCHEMA = object({
   profiles: { type: 'array', maxItems: 8, items: object({ key: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' },
-    profile: object(profileProperties, ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers']) }, ['key', 'profile']) },
+    profile: object({ ...profileProperties, description: publicProperties.description }, ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers']) }, ['key', 'profile']) },
   team: object({ name: { type: 'string', maxLength: 80 }, avatar: { type: 'string' }, description: { type: 'string', maxLength: 512 },
     instructions: { type: 'string', maxLength: 16000 }, tags: list, examples: list,
     main: position, members: { type: 'array', maxItems: 32, items: position } }, ['name', 'avatar', 'main', 'members']),
@@ -30,7 +68,7 @@ export function assertDraftFields(value, names, label) {
     throw invalid(`Invalid ${label}`);
 }
 export function strictDraftProfile(value, identity = false) {
-  assertDraftFields(value, [...profileFields, ...(identity ? ['id', 'revision'] : [])], 'candidate agent fields');
+  assertDraftFields(value, [...profileFields, 'description', ...(identity ? ['id', 'revision'] : [])], 'candidate agent fields');
   return validateAgentProfile(value);
 }
 function strictPosition(value, local) {

@@ -29,13 +29,19 @@ const file = z.object({
   error: z.string().optional(),
 });
 const draft = z.object({
-  permissionPreset: z.enum(['read-only', 'workspace-write', 'danger-full-access']).nullable().optional(),
+  permissionPreset: z
+    .enum(['read-only', 'workspace-write', 'danger-full-access'])
+    .nullable()
+    .optional(),
   text: z.string().optional(),
   workingDir: z.string().optional(),
   images: z.array(image).optional(),
   files: z.array(file).optional(),
 });
-const key = z.union([z.enum(['code', 'codepro']), z.string().regex(/^session:.{1,512}$/)]);
+const key = z.union([
+  z.enum(['code', 'codepro']),
+  z.string().regex(/^(?:session|agent-review):.{1,512}$/),
+]);
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('read'), key: key.optional() }),
   z.object({ action: z.literal('update'), key, patch: draft }),
@@ -78,15 +84,17 @@ export class DraftStore {
 
   private async load(directory: string): Promise<NewTaskDraft> {
     const fields = ['text', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
-    const snapshots = await waitForReads(fields.map(async (field) => {
-      try {
-        const value = JSON.parse(await readFile(path.join(directory, `${field}.json`), 'utf8'));
-        return draft.parse({ [field]: value });
-      } catch (error) {
-        if ((error as { code?: string }).code !== 'ENOENT') throw error;
-        return {};
-      }
-    }));
+    const snapshots = await waitForReads(
+      fields.map(async (field) => {
+        try {
+          const value = JSON.parse(await readFile(path.join(directory, `${field}.json`), 'utf8'));
+          return draft.parse({ [field]: value });
+        } catch (error) {
+          if ((error as { code?: string }).code !== 'ENOENT') throw error;
+          return {};
+        }
+      })
+    );
     const result: NewTaskDraft = Object.assign({}, ...snapshots);
     // A process may close while a preview is decoding. Never restore a spinner
     // that has no running reader behind it.
@@ -120,10 +128,18 @@ export class DraftStore {
     // Hash identifiers so paths never depend on caller-controlled separators.
     const targetDirectory = requestedKey?.startsWith('session:')
       ? path.join(this.root, 'sessions', createHash('sha256').update(requestedKey).digest('hex'))
-      : path.join(directory, requestedKey ?? '');
+      : requestedKey?.startsWith('agent-review:')
+        ? path.join(
+            directory,
+            'agent-reviews',
+            createHash('sha256').update(requestedKey).digest('hex')
+          )
+        : path.join(directory, requestedKey ?? '');
     if (request.action === 'read') {
       if (requestedKey) return { [requestedKey]: await this.load(targetDirectory) };
-      const [code, codepro] = await waitForReads(['code', 'codepro'].map(mode => this.load(path.join(directory, mode))));
+      const [code, codepro] = await waitForReads(
+        ['code', 'codepro'].map((mode) => this.load(path.join(directory, mode)))
+      );
       return { code, codepro };
     }
     const modeDirectory = targetDirectory;

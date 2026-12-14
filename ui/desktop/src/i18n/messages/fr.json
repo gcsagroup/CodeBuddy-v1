@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Désactivé (délégation par le responsable)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Utiliser un modèle"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Rôle"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Spécialité"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Présentation"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Que peut faire cet agent ?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Aperçu"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Ex. Relecteur de code"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Ex. Performance web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Configuration manuelle"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Que doit faire votre agent ?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Par exemple, vérifier la logique et les performances du code."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Le brouillon sera généré dans une nouvelle conversation. Vérifiez-le avant de l’enregistrer."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Générer un brouillon"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Créer par discussion"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Crée un agent personnalisé pour moi :"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Continue à ajuster le brouillon de l’agent {id}. Lis sa dernière configuration avant toute modification."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Continuer la discussion"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Enregistrer le brouillon"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Voir et ajuster"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Chargement du brouillon…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Ce brouillon est enregistré. L’enregistrement n’applique ni n’exécute l’agent."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Ce brouillon a été abandonné."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Cet ancien brouillon d’équipe est en lecture seule ici. Ses membres ne peuvent pas être enregistrés séparément."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Le résultat n’est pas confirmé. L’opération initiale est conservée ; confirmez-la avant de modifier."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Confirmer l’opération initiale"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Brouillon de configuration d’agent"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Vos modifications précédentes ont été enregistrées dans la révision {revision} du brouillon. Le formulaire affiche le dernier brouillon."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Ce brouillon n’appartient pas à la conversation d’origine."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Ce brouillon a changé ou est indisponible. Conservez vos modifications non enregistrées, annulez, puis rouvrez-le depuis le chat."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Le brouillon est terminé, mais aucun reçu ne correspond à votre opération initiale. Le contenu envoyé est conservé en lecture seule ; il ne sera ni renvoyé ni copié automatiquement."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Impossible de vérifier le dernier état. Reconnectez-vous et actualisez."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Actualiser l’état"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Voir la configuration enregistrée"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Les modifications sont conservées sur cet appareil pour récupération. Enregistrer ajoute l’agent à la bibliothèque sans le sélectionner ni l’exécuter."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Impossible de conserver ou restaurer les modifications locales. Rien de nouveau n’a été envoyé. Gardez cette fenêtre ouverte et réessayez."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Vos modifications inachevées ont été restaurées. Vérifiez-les avant d’enregistrer."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Conservation des modifications sur cet appareil…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Modifications conservées sur cet appareil"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Enregistrement réussi, mais la copie locale de récupération n’a pas pu être effacée. À la réouverture, le résultat sera vérifié sans créer un autre agent."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Relire le brouillon"
   }
 }

@@ -15,6 +15,19 @@ describe('persistent new-task drafts', () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  it('keeps agent review recovery separate by candidate and live window across a writer restart', async () => {
+    const key = 'agent-review:candidate-a' as const;
+    await store.request(1, { action: 'update', key, patch: { text: 'window A frozen command' } });
+    await store.request(2, { action: 'update', key, patch: { text: 'window B local edit' } });
+    await store.request(1, { action: 'update', key: 'agent-review:other', patch: { text: 'other candidate' } });
+    const reopened = new DraftStore(path.join(root, 'drafts'));
+    expect((await reopened.request(20, { action: 'read', key }))[key]?.text).toBe('window A frozen command');
+    expect((await reopened.request(10, { action: 'read', key }))[key]?.text).toBe('window B local edit');
+    await reopened.request(20, { action: 'clear', key });
+    expect((await reopened.request(10, { action: 'read', key }))[key]?.text).toBe('window B local edit');
+    expect((await reopened.request(20, { action: 'read', key: 'agent-review:other' }))['agent-review:other']?.text).toBe('other candidate');
+  });
+
   it('isolates conversation drafts across windows and restart without changing new-task slots', async () => {
     await store.request(1, { action: 'update', key: 'session:first', patch: { text: 'first unsent' } });
     await store.request(1, { action: 'update', key: 'session:second', patch: { text: 'second unsent' } });

@@ -11687,11 +11687,133 @@
   "agentTeams.delegationHint": {
     "defaultMessage": "负责人按需调用成员，不启用共享任务和团队进度；仍可能产生子智能体调用费用。"
   },
-  "agentTeams.modePending": { "defaultMessage": "待生效" },
+  "agentTeams.modePending": {
+    "defaultMessage": "待生效"
+  },
   "agentTeams.enableWorkgroup": {
     "defaultMessage": "开启团队协作"
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "不开启（普通委派）"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "填空模板"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "角色"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "擅长领域"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "能力简介"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "一句话介绍能帮用户完成什么"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "预览"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "如 代码审查工程师"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "如 前端性能优化"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "手动配置"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "想让这个智能体帮你做什么？"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "例如，一位代码审查助手，重点检查逻辑错误和性能问题。"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "将在新对话中生成草稿，确认后再保存。"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "生成草稿"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "文字创建"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "帮我创建一个自定义智能体："
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "继续调整智能体草稿 {id}。修改前先读取它的最新配置。"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "AI调整"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "保存智能体"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "查看并调整"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "正在读取智能体草稿…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "已保存到我的智能体。"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "此草稿已丢弃。"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "这份旧团队草稿在此只读，成员不能单独保存。"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "结果尚未确认。原操作已保留，请先确认原操作再编辑。"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "重新确认保存结果"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "待保存"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "之前的修改已暂存到草稿版本 {revision}。表单显示的是最新草稿。"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "此草稿不属于来源对话。"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "草稿已变化或当前不可修改。请先保留需要的修改，再取消并从聊天重新打开。"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "草稿已结束，但原操作没有匹配的回执。原提交内容已保留，只读查看；不会重试或自动另建。"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "暂时无法核对最新状态，请重连后刷新。"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "刷新状态"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "查看已保存配置"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "修改会在本机保留以便恢复。保存只会加入智能体库，不会自动选用或运行。"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "未能保留或恢复本机修改，本次未新增提交。请保留此窗口并重试。"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "已恢复上次未完成的修改，请核对后再保存。"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "正在本机保留修改…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "修改已在本机保留"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "配置已保存，但本机恢复记录暂未清理。重开会核对已保存结果，不会重复创建。"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "重新读取草稿"
   }
 }

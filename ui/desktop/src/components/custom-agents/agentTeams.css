@@ -534,6 +534,12 @@
   overflow: clip;
   overscroll-behavior: contain;
 }
+.agent-configuration-dialog.agent-description-dialog {
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+  width: min(36rem, calc(100vw - 2rem));
+  border-radius: 1.125rem;
+}
 .agent-configuration-form {
   display: flex;
   flex: 1;
@@ -541,24 +547,16 @@
   min-height: 0;
   overflow: clip;
 }
+.agent-configuration-dialog.agent-overview-dialog {
+  height: fit-content;
+  max-height: calc(100dvh - 2rem);
+}
 .agent-configuration-header {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.25rem 3.5rem 1rem 1.5rem;
+  padding: 1rem 3.5rem 1rem 1.5rem;
   border-bottom: 1px solid var(--color-border-primary);
-}
-.agent-configuration-header > span {
-  color: var(--color-text-secondary);
-  font-size: 0.75rem;
-  font-weight: 400;
-}
-.agent-configuration-header > strong {
   font-size: 1.125rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: 600;
 }
 .agent-scope-hint {
   color: var(--color-text-secondary);
@@ -642,7 +640,8 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 1.5rem;
+  scrollbar-gutter: stable;
+  padding: 1.25rem 1.5rem;
 }
 .agent-configuration-footer {
   flex-shrink: 0;
@@ -745,8 +744,8 @@ details[open] > .agent-config-row > svg {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 0.875rem;
-  line-height: 1.85;
-  color: var(--color-text-secondary);
+  line-height: 1.8;
+  color: var(--color-text-primary);
 }
 .agent-team-product-editor {
   padding: 1.5rem;

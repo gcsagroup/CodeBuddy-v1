@@ -30,6 +30,88 @@ export const agentMessages = defineMessages({
   nextPage: { id: 'agentConfiguration.nextPage', defaultMessage: 'Next' },
   choicesPage: { id: 'agentConfiguration.choicesPage', defaultMessage: '{start}–{end} of {count}' },
   editorHeading: { id: 'agentConfiguration.editorHeading', defaultMessage: 'Agent configuration' },
+  useForm: { id: 'agentConfiguration.useForm', defaultMessage: 'Use a template' },
+  templateRole: { id: 'agentConfiguration.templateRole', defaultMessage: 'Role' },
+  specialty: { id: 'agentConfiguration.specialty', defaultMessage: 'Specialty' },
+  abilitySummary: { id: 'agentConfiguration.abilitySummary', defaultMessage: 'Capability summary' },
+  abilityHint: { id: 'agentConfiguration.abilityHint', defaultMessage: 'What can this agent deliver?' },
+  profilePreview: { id: 'agentConfiguration.profilePreview', defaultMessage: 'Preview' },
+  roleExample: { id: 'agentConfiguration.roleExample', defaultMessage: 'e.g. Code reviewer' },
+  specialtyExample: { id: 'agentConfiguration.specialtyExample', defaultMessage: 'e.g. Frontend performance' },
+  manualSetup: { id: 'agentConfiguration.manualSetup', defaultMessage: 'Manual setup' },
+  descriptionLabel: { id: 'agentConfiguration.descriptionLabel', defaultMessage: 'What should your agent help you with?' },
+  descriptionExample: { id: 'agentConfiguration.descriptionExample', defaultMessage: 'For example, a code reviewer focused on logic and performance.' },
+  descriptionHelp: { id: 'agentConfiguration.descriptionHelp', defaultMessage: 'A new chat will generate the draft. Review it before saving.' },
+  generateDraft: { id: 'agentConfiguration.generateDraft', defaultMessage: 'Generate draft' },
+  draftStatusUnavailable: { id: 'agentConfiguration.draftStatusUnavailable', defaultMessage: 'Unable to check the latest status. Reconnect and refresh.' },
+  refreshDraftStatus: { id: 'agentConfiguration.refreshDraftStatus', defaultMessage: 'Refresh status' },
+  viewSavedDraft: { id: 'agentConfiguration.viewSavedDraft', defaultMessage: 'View saved configuration' },
+  draftEditorHint: { id: 'agentConfiguration.draftEditorHint', defaultMessage: 'Changes are kept on this device for recovery. Save adds the agent to your library without applying or running it.' },
+  draftRecoveryFailed: { id: 'agentConfiguration.draftRecoveryFailed', defaultMessage: 'Could not preserve or restore your local changes. Nothing new was submitted. Keep this window open and retry.' },
+  draftRecovered: { id: 'agentConfiguration.draftRecovered', defaultMessage: 'Your unfinished changes were restored. Review them before saving.' },
+  draftPreserving: { id: 'agentConfiguration.draftPreserving', defaultMessage: 'Keeping changes on this device…' },
+  draftPreserved: { id: 'agentConfiguration.draftPreserved', defaultMessage: 'Changes kept on this device' },
+  draftCleanupFailed: { id: 'agentConfiguration.draftCleanupFailed', defaultMessage: 'Saved successfully. The local recovery copy could not be cleared; reopening will check the saved result without creating another agent.' },
+  draftReadRetry: { id: 'agentConfiguration.draftReadRetry', defaultMessage: 'Read draft again' },
+  draftTerminalUnknown: {
+    id: 'agentConfiguration.draftTerminalUnknown',
+    defaultMessage:
+      'The draft has ended, but there is no matching receipt for your original operation. Its submitted content is kept read-only; it cannot be retried or copied automatically.',
+  },
+  createThroughChat: {
+    id: 'agentConfiguration.createThroughChat',
+    defaultMessage: 'Create through chat',
+  },
+  createChatPrompt: {
+    id: 'agentConfiguration.createChatPrompt',
+    defaultMessage: 'Create a custom agent for me: ',
+  },
+  continueDraftPrompt: {
+    id: 'agentConfiguration.continueDraftPrompt',
+    defaultMessage:
+      'Continue adjusting agent draft {id}. Read its latest configuration before making changes. ',
+  },
+  continueInChat: { id: 'agentConfiguration.continueInChat', defaultMessage: 'Continue in chat' },
+  saveDraft: { id: 'agentConfiguration.saveDraft', defaultMessage: 'Save agent draft' },
+  viewDraft: { id: 'agentConfiguration.viewDraft', defaultMessage: 'View and adjust' },
+  draftLoading: { id: 'agentConfiguration.draftLoading', defaultMessage: 'Loading agent draft…' },
+  draftApplied: {
+    id: 'agentConfiguration.draftApplied',
+    defaultMessage: 'This draft was saved. Saving does not apply or run the agent.',
+  },
+  draftDiscarded: {
+    id: 'agentConfiguration.draftDiscarded',
+    defaultMessage: 'This draft was discarded.',
+  },
+  draftTeamReadOnly: {
+    id: 'agentConfiguration.draftTeamReadOnly',
+    defaultMessage:
+      'This earlier team draft is read-only here. Its members cannot be saved separately.',
+  },
+  draftUnknown: {
+    id: 'agentConfiguration.draftUnknown',
+    defaultMessage:
+      'The result is not confirmed. Your original operation is kept; retry it before editing.',
+  },
+  draftRetry: { id: 'agentConfiguration.draftRetry', defaultMessage: 'Confirm original operation' },
+  draftPending: {
+    id: 'agentConfiguration.draftPending',
+    defaultMessage: 'Agent configuration draft',
+  },
+  draftUpdateConfirmed: {
+    id: 'agentConfiguration.draftUpdateConfirmed',
+    defaultMessage:
+      'Your previous changes were saved to draft revision {revision}. The form shows the latest draft.',
+  },
+  draftSourceMismatch: {
+    id: 'agentConfiguration.draftSourceMismatch',
+    defaultMessage: 'This draft does not belong to the source conversation.',
+  },
+  draftUnavailable: {
+    id: 'agentConfiguration.draftUnavailable',
+    defaultMessage:
+      'This draft changed or is unavailable. Keep any unsaved changes, then cancel and reopen it from the chat.',
+  },
   title: { id: 'agentConfiguration.title', defaultMessage: 'Agents and teams' },
   description: {
     id: 'agentConfiguration.description',

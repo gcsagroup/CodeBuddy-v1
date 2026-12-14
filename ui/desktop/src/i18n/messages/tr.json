@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Kapalı (liderin görev devretmesi)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Şablon kullan"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Rol"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Uzmanlık"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Yetenek özeti"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Bu ajan ne yapabilir?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Önizleme"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Örn. Kod incelemeci"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Örn. Web performansı"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Elle yapılandır"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Ajan ne yapsın?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Örneğin, kod mantığını ve performansını incele."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Taslak yeni bir sohbette oluşturulacak. Kaydetmeden önce inceleyin."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Taslak oluştur"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Sohbette oluştur"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Benim için özel bir ajan oluştur:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "{id} ajan taslağını düzenlemeye devam et. Değişiklik yapmadan önce en güncel yapılandırmayı oku."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Sohbette devam et"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Ajan taslağını kaydet"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Görüntüle ve düzenle"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Ajan taslağı yükleniyor…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Bu taslak kaydedildi. Kaydetmek ajanı uygulamaz veya çalıştırmaz."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Bu taslak iptal edildi."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Bu eski ekip taslağı burada salt okunurdur. Üyeleri ayrı ayrı kaydedilemez."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Sonuç doğrulanmadı. İlk işlem korunuyor; düzenlemeden önce ilk işlemi doğrulayın."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "İlk işlemi doğrula"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Ajan yapılandırma taslağı"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Önceki değişiklikleriniz taslağın {revision} sürümüne kaydedildi. Form en güncel taslağı gösterir."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Bu taslak kaynak sohbete ait değil."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Bu taslak değişti veya kullanılamıyor. Kaydedilmemiş değişiklikleri saklayın, ardından iptal edip sohbetten yeniden açın."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Taslak sona erdi ancak ilk işleminizle eşleşen bir makbuz yok. Gönderilen içerik salt okunur olarak korunur; yeniden denenmez veya otomatik kopyalanmaz."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "En güncel durum kontrol edilemiyor. Yeniden bağlanıp yenileyin."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Durumu yenile"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Kaydedilen yapılandırmayı görüntüle"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Değişiklikler kurtarma için bu cihazda tutulur. Kaydet, aracıyı seçmeden veya çalıştırmadan kitaplığınıza ekler."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Yerel değişiklikler korunamadı veya geri yüklenemedi. Yeni bir gönderim yapılmadı. Bu pencereyi açık tutup yeniden deneyin."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Tamamlanmamış değişiklikler geri yüklendi. Kaydetmeden önce kontrol edin."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Değişiklikler bu cihazda korunuyor…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Değişiklikler bu cihazda korundu"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Başarıyla kaydedildi ancak yerel kurtarma kopyası temizlenemedi. Yeniden açıldığında başka bir aracı oluşturmadan kayıt sonucu kontrol edilir."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Taslağı yeniden oku"
   }
 }

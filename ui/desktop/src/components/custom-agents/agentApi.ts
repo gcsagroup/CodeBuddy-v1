@@ -7,6 +7,7 @@ export interface AgentProfile {
   capabilityModes?: Partial<Record<'skills' | 'tools' | 'mcpServers', 'inherit' | 'selected'>>;
   mcpTools?: string[];
   delegation?: boolean;
+  description?: string;
   tags?: string[];
 }
 export type AgentEffort = 'default' | 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max';
@@ -25,6 +26,29 @@ export interface AgentTeamDraft extends Omit<AgentTeam, 'main' | 'members'> { ma
 export interface AgentConfigurationDraft {
   id: string; revision: number; status: 'pending' | 'applied' | 'discarded'; createdAt: string;
   profiles: AgentProfile[]; teams: AgentTeamDraft[];
+  sessionId?: string;
+  origin?: { callId: string };
+  operationId?: string;
+}
+export interface AgentDraftSource {
+  sessionId: string;
+  callId: string;
+}
+export interface AgentDraftReference {
+  id: string;
+  source: AgentDraftSource;
+}
+export interface AgentDraftUpdateReceipt {
+  candidateId: string;
+  revision: number;
+  status: 'pending';
+  source: AgentDraftSource;
+  name?: string;
+  changedFields: string[];
+}
+export interface AgentDraftSaveResult {
+  profiles: AgentProfile[];
+  teams: Array<{ id: string; revision: number; name: string }>;
 }
 export type AgentConfiguration = {
   key: string; sourceKey: string; mainOverride?: AgentInference; mainRequest?: AgentInference;

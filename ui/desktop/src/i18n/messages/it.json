@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Disattivato (delega del responsabile)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Usa modello"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Ruolo"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Specialità"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Capacità"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Cosa può fare questo agente?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Anteprima"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Es. Revisore del codice"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Es. Prestazioni web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Configurazione manuale"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Cosa deve fare il tuo agente?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Ad esempio, controllare la logica e le prestazioni del codice."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "La bozza verrà generata in una nuova chat. Controllala prima di salvarla."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Genera bozza"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Crea tramite chat"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Crea un agente personalizzato per me:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Continua a modificare la bozza di agente {id}. Leggi la configurazione più recente prima di cambiarla."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Continua in chat"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Salva bozza di agente"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Visualizza e modifica"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Caricamento della bozza…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Questa bozza è stata salvata. Il salvataggio non applica né esegue l’agente."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Questa bozza è stata scartata."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Questa vecchia bozza di team è di sola lettura qui. I membri non possono essere salvati separatamente."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Il risultato non è confermato. L’operazione originale è conservata; confermala prima di modificare."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Conferma operazione originale"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Bozza di configurazione agente"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Le modifiche precedenti sono state salvate nella revisione {revision} della bozza. Il modulo mostra la bozza più recente."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Questa bozza non appartiene alla conversazione di origine."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Questa bozza è cambiata o non è disponibile. Conserva le modifiche non salvate, annulla e riaprila dalla chat."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "La bozza è terminata, ma non esiste una ricevuta corrispondente all’operazione originale. Il contenuto inviato è conservato in sola lettura; non verrà reinviato né copiato automaticamente."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Impossibile verificare lo stato più recente. Riconnettiti e aggiorna."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Aggiorna stato"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Visualizza configurazione salvata"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Le modifiche vengono conservate su questo dispositivo per il ripristino. Salva aggiunge l’agente alla libreria senza selezionarlo o eseguirlo."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Impossibile conservare o ripristinare le modifiche locali. Non è stato inviato nulla di nuovo. Tieni aperta questa finestra e riprova."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Le modifiche incompiute sono state ripristinate. Controllale prima di salvare."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Conservazione delle modifiche sul dispositivo…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Modifiche conservate sul dispositivo"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Salvataggio riuscito, ma non è stato possibile eliminare la copia locale di ripristino. Alla riapertura verrà verificato il risultato senza creare un altro agente."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Rileggi la bozza"
   }
 }

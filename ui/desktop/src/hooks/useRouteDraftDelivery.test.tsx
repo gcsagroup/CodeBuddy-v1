@@ -16,11 +16,13 @@ function Probe({ captured }: { captured: Captured }) {
     <output data-testid="path">{location.pathname}{location.search}</output>
     <output data-testid="state">{JSON.stringify(state)}</output>
     <output data-testid="key">{location.key}</output>
+    <output data-testid="delivery">{JSON.stringify(delivery)}</output>
     <button onClick={() => delivery && onDelivered(delivery.id)}>Consume</button>
     <button onClick={() => delivery && onDelivered('wrong-route')}>Wrong receipt</button>
     <button onClick={() => { if (delivery) captured.release = () => onDelivered(delivery.id); }}>Hold receipt</button>
     <button onClick={() => captured.release?.()}>Release receipt</button>
     <button onClick={() => navigate('/other?resumeSessionId=B', { state: intent })}>Other target</button>
+    <button onClick={() => navigate('/target?resumeSessionId=A', { state: { ...intent, draftTextMode: 'seed-if-empty' } })}>Seed target</button>
     <button onClick={() => navigate(-1)}>Back</button>
   </>;
 }
@@ -33,6 +35,14 @@ function show(captured: Captured, unmountOnOther = false) {
   }
   return render(<StrictMode><MemoryRouter initialEntries={['/before', { pathname: '/target', search: '?resumeSessionId=A', state: intent }]} initialIndex={1}><Shell /></MemoryRouter></StrictMode>);
 }
+it('defaults to append and delivers the explicitly requested creation seed policy', () => {
+  show({});
+  expect(JSON.parse(screen.getByTestId('delivery').textContent!)).toMatchObject({ mode: 'append' });
+  fireEvent.click(screen.getByRole('button', { name: 'Seed target' }));
+  expect(JSON.parse(screen.getByTestId('delivery').textContent!)).toMatchObject({ mode: 'seed-if-empty', text: intent.initialMessage!.msg });
+  fireEvent.click(screen.getByRole('button', { name: 'Consume' }));
+  expect(JSON.parse(screen.getByTestId('state').textContent!).initialMessage.msg).toBe('');
+});
 it('replaces only the delivered text in the current entry and keeps non-text intent and back navigation intact', async () => {
   show({});
   fireEvent.click(screen.getByRole('button', { name: 'Wrong receipt' }));

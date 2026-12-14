@@ -19,7 +19,7 @@ export function savedAgentCatalog(input) {
 export function captureAgentCatalog(state) {
   return savedAgentCatalog({ version: 1, profiles: [
     ...DEFAULT_AGENT_PRESETS.map(({ profile, description }) => ({ profile, purpose: description })),
-    ...(state.agentProfiles ?? []).map(profile => ({ profile, purpose: profile.prompt.slice(0, 320).replace(/\s+/g, ' ') })),
+    ...(state.agentProfiles ?? []).map(profile => ({ profile, purpose: (profile.description || profile.prompt).slice(0, 320).replace(/\s+/g, ' ') })),
   ] });
 }
 

@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Desativado (delegação do líder)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Usar modelo"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Função"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Especialidade"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Resumo das capacidades"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "O que este agente pode fazer?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Prévia"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Ex. Revisor de código"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Ex. Desempenho web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Configuração manual"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "O que o agente deve fazer?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Por exemplo, revisar a lógica e o desempenho do código."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "O rascunho será gerado em uma nova conversa. Revise antes de salvar."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Gerar rascunho"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Criar pelo chat"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Crie um agente personalizado para mim:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Continue ajustando o rascunho do agente {id}. Leia a configuração mais recente antes de alterá-lo."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Continuar no chat"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Salvar rascunho do agente"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Ver e ajustar"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Carregando rascunho do agente…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Este rascunho foi salvo. Salvar não aplica nem executa o agente."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Este rascunho foi descartado."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Este rascunho antigo de equipe é somente leitura aqui. Seus membros não podem ser salvos separadamente."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "O resultado não está confirmado. A operação original foi mantida; confirme-a antes de editar."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Confirmar operação original"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Rascunho de configuração de agente"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Suas alterações anteriores foram salvas na revisão {revision} do rascunho. O formulário mostra o rascunho mais recente."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Este rascunho não pertence à conversa de origem."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Este rascunho mudou ou está indisponível. Guarde as alterações não salvas, cancele e abra-o novamente pelo chat."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "O rascunho foi encerrado, mas não há um recibo correspondente à sua operação original. O conteúdo enviado é mantido como somente leitura; não será reenviado nem copiado automaticamente."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Não foi possível verificar o estado mais recente. Reconecte e atualize."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Atualizar estado"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Ver configuração salva"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "As alterações ficam neste dispositivo para recuperação. Salvar adiciona o agente à biblioteca sem selecioná-lo ou executá-lo."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Não foi possível preservar ou recuperar as alterações locais. Nada novo foi enviado. Mantenha esta janela aberta e tente novamente."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "As alterações pendentes foram recuperadas. Confira antes de salvar."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Preservando alterações neste dispositivo…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Alterações preservadas neste dispositivo"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Salvo com sucesso, mas a cópia local de recuperação não pôde ser apagada. Ao reabrir, o resultado será verificado sem criar outro agente."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Ler rascunho novamente"
   }
 }

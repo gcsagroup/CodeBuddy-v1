@@ -370,6 +370,7 @@ export interface AcpNewSessionResult {
 }
 
 export interface AcpRecipeOptions {
+  skipNextChatAgent?: boolean;
   extensionSelection?: 'follow' | 'custom';
   sidebarPlacement?: 'tasks' | 'project';
   workspaceOrigin?: 'default' | 'selected';
@@ -390,7 +391,7 @@ export async function acpNewSession(
 ): Promise<AcpNewSessionResult> {
   const client = await getAcpClient();
   const meta: Record<string, unknown> = { client: 'goose-desktop' };
-  const agentId = getNextChatAgent();
+  const agentId = recipe?.skipNextChatAgent ? null : getNextChatAgent();
   if (typeof agentId === 'string') meta.customAgentId = agentId;
   else if (agentId) meta.customAgentChoice = agentId;
   if (recipe?.initialPermissionPreset)

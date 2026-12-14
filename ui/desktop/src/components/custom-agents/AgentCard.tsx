@@ -7,6 +7,7 @@ export function AgentCard({
   profile,
   description,
   tags,
+  activeTag,
   applyLabel,
   disabled,
   onApply,
@@ -16,6 +17,7 @@ export function AgentCard({
   profile: AgentProfile;
   description: string;
   tags: string[];
+  activeTag?: string;
   applyLabel: string;
   disabled: boolean;
   onApply: () => void;
@@ -23,6 +25,9 @@ export function AgentCard({
   viewRef?: Ref<HTMLButtonElement>;
 }) {
   const t = useAgentText();
+  const visibleTags = activeTag && tags.includes(activeTag)
+    ? [activeTag, ...tags.filter((tag) => tag !== activeTag)]
+    : tags;
   return (
     <article className="agent-team-library-card">
       <button
@@ -40,13 +45,14 @@ export function AgentCard({
             <span
               role="heading"
               aria-level={3}
-              className="line-clamp-2 break-words text-base font-semibold leading-6"
+              title={profile.name}
+              className="block truncate text-base font-semibold leading-6"
             >
               {profile.name}
             </span>
             {tags[0] && (
               <span className="mt-1 flex min-w-0 items-center gap-1" title={tags.join(' · ')}>
-                {tags.slice(0, 2).map((tag) => (
+                {visibleTags.slice(0, 2).map((tag) => (
                   <span
                     key={tag}
                     className="min-w-0 truncate rounded-full bg-background-secondary px-2 py-0.5 text-xs text-text-secondary"

@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Mati (delegasi ketua)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Guna templat"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Peranan"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Kepakaran"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Ringkasan keupayaan"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Apa yang boleh dilakukan ejen ini?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Pratonton"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Cth. Penyemak kod"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Cth. Prestasi web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Tetapan manual"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Apakah tugas ejen ini?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Contohnya, menyemak logik dan prestasi kod."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Draf akan dijana dalam sembang baharu. Semak sebelum menyimpan."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Jana draf"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Cipta melalui sembang"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Cipta ejen tersuai untuk saya:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Teruskan pelarasan draf ejen {id}. Baca konfigurasi terkininya sebelum membuat perubahan."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Teruskan dalam sembang"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Simpan draf ejen"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Lihat dan laras"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Memuatkan draf ejen…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Draf ini telah disimpan. Menyimpan tidak menggunakan atau menjalankan ejen."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Draf ini telah dibuang."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Draf pasukan lama ini baca sahaja di sini. Ahlinya tidak boleh disimpan secara berasingan."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Hasil belum disahkan. Operasi asal dikekalkan; sahkannya sebelum menyunting."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Sahkan operasi asal"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Draf konfigurasi ejen"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Perubahan terdahulu telah disimpan pada semakan draf {revision}. Borang memaparkan draf terkini."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Draf ini bukan milik perbualan sumber."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Draf ini telah berubah atau tidak tersedia. Simpan salinan perubahan yang belum disimpan, kemudian batalkan dan buka semula daripada sembang."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Draf telah tamat, tetapi tiada resit yang sepadan untuk operasi asal anda. Kandungan yang dihantar dikekalkan sebagai baca sahaja; ia tidak akan dicuba semula atau disalin secara automatik."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Status terkini tidak dapat disemak. Sambung semula dan muat semula."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Muat semula status"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Lihat konfigurasi tersimpan"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Perubahan disimpan pada peranti ini untuk pemulihan. Simpan menambah ejen ke pustaka tanpa memilih atau menjalankannya."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Perubahan setempat tidak dapat disimpan atau dipulihkan. Tiada penghantaran baharu. Biarkan tetingkap ini terbuka dan cuba lagi."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Perubahan yang belum selesai telah dipulihkan. Semak sebelum menyimpan."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Menyimpan perubahan pada peranti ini…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Perubahan disimpan pada peranti ini"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Berjaya disimpan, tetapi salinan pemulihan setempat tidak dapat dibersihkan. Membuka semula akan menyemak hasil tersimpan tanpa mencipta ejen lain."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Baca semula draf"
   }
 }

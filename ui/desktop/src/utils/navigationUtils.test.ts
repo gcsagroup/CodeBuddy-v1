@@ -32,12 +32,37 @@ describe('getWorkspaceModeFromPath', () => {
 });
 
 describe('createNavigationHandler', () => {
+  it('routes a candidate using its explicit source rather than the current chat', () => {
+    const navigate = vi.fn();
+    const agentDraft = {
+      id: 'candidate/a',
+      source: { sessionId: 'origin-chat', callId: 'native/1' },
+    };
+    createNavigationHandler(navigate, 'codepro')('custom-agents', {
+      resumeSessionId: 'other-chat',
+      agentDraft,
+    });
+    expect(navigate).toHaveBeenCalledWith(
+      '/codepro/custom-agents?sessionId=origin-chat&candidateId=candidate%2Fa&candidateCallId=native%2F1',
+      { state: { resumeSessionId: 'other-chat', agentDraft } }
+    );
+  });
   it('preserves the explicit source chat for custom agents without guessing from another page', () => {
     const navigate = vi.fn();
-    const location = { pathname: '/codepro/pair', search: '?resumeSessionId=source-chat', hash: '', state: null, key: 'source' };
+    const location = {
+      pathname: '/codepro/pair',
+      search: '?resumeSessionId=source-chat',
+      hash: '',
+      state: null,
+      key: 'source',
+    };
     createNavigationHandler(navigate, 'codepro', location)('custom-agents', { section: 'create' });
-    expect(navigate).toHaveBeenLastCalledWith('/codepro/custom-agents?sessionId=source-chat', { state: { section: 'create' } });
-    createNavigationHandler(navigate, 'codepro', { ...location, pathname: '/codepro' })('custom-agents');
+    expect(navigate).toHaveBeenLastCalledWith('/codepro/custom-agents?sessionId=source-chat', {
+      state: { section: 'create' },
+    });
+    createNavigationHandler(navigate, 'codepro', { ...location, pathname: '/codepro' })(
+      'custom-agents'
+    );
     expect(navigate).toHaveBeenLastCalledWith('/codepro/custom-agents', { state: undefined });
   });
   it('keeps settings, sessions, and toolbox inside CodePro', () => {

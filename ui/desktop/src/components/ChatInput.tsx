@@ -241,7 +241,7 @@ interface ChatInputProps {
   queueBlockedReason?: string;
   commandHistory?: string[];
   initialValue?: string;
-  draftDelivery?: { id: string; text: string };
+  draftDelivery?: { id: string; text: string; seed?: string; mode?: 'append' | 'seed-if-empty' };
   onDraftDelivered?: (id: string) => void;
   newTaskDraftKey?: NewTaskDraftKey;
   droppedFiles?: DroppedFile[];
@@ -375,7 +375,7 @@ function ChatInputContent({
   const compactText = useCompactTextInput(displayValue);
   const previousInitialValue = useRef(initialValue);
   const consumedDraftDelivery = useRef<string | undefined>(undefined);
-  const [deliveredDraftId, setDeliveredDraftId] = useState<string>();
+  const [deliveredDraft, setDeliveredDraft] = useState<{ id: string; inserted: boolean }>();
   useEffect(() => {
     if (newTaskDraftKey) updateNewTaskDraft(newTaskDraftKey, { text: draftText });
   }, [draftText, newTaskDraftKey]);
@@ -590,20 +590,34 @@ function ChatInputContent({
   useEffect(() => {
     if (!draftDelivery || consumedDraftDelivery.current === draftDelivery.id) return;
     consumedDraftDelivery.current = draftDelivery.id;
-    inputRevisionRef.current += 1;
-    setDisplayValue((previous) => [previous, draftDelivery.text].filter(Boolean).join('\n'));
-    setDeliveredDraftId(draftDelivery.id);
+    const inserted = draftDelivery.mode !== 'seed-if-empty' || !draftText;
+    if (inserted) {
+      inputRevisionRef.current += 1;
+      setDisplayValue((previous) => {
+        const { text, seed } = draftDelivery;
+        // Only replace the untouched template hint. Keep user edits and attachments.
+        if (seed && (previous === seed || previous === text)) return text;
+        return [previous, text].filter(Boolean).join('\n');
+      });
+    }
+    setDeliveredDraft({ id: draftDelivery.id, inserted });
     textAreaRef.current?.focus();
-  }, [draftDelivery, textAreaRef]);
+  }, [draftDelivery, textAreaRef, draftText]);
 
   useEffect(() => {
-    if (!deliveredDraftId || deliveredDraftId !== draftDelivery?.id || !newTaskDraftKey || !onDraftDelivered) return;
+    if (!deliveredDraft || deliveredDraft.id !== draftDelivery?.id || !onDraftDelivered) return;
+    // A skipped hint changed no text, so there is no new write to acknowledge.
+    if (!deliveredDraft.inserted) {
+      onDraftDelivered(deliveredDraft.id);
+      return;
+    }
+    if (!newTaskDraftKey) return;
     let current = true;
     void waitForDraftTextPersistence(newTaskDraftKey).then(saved => {
-      if (current && saved) onDraftDelivered(deliveredDraftId);
+      if (current && saved) onDraftDelivered(deliveredDraft.id);
     });
     return () => { current = false; };
-  }, [deliveredDraftId, draftDelivery?.id, draftText, newTaskDraftKey, onDraftDelivered]);
+  }, [deliveredDraft, draftDelivery?.id, draftText, newTaskDraftKey, onDraftDelivered]);
 
   useEffect(() => {
     if (!sessionId || sessionLoaded === false || chatState === ChatState.LoadingConversation)

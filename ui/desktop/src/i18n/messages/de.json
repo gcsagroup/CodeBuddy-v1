@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Aus (Delegation durch die Leitung)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Vorlage nutzen"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Rolle"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Fachgebiet"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Kurzbeschreibung"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Was kann der Agent leisten?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Vorschau"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "z. B. Code-Reviewer"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "z. B. Frontend-Performance"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Manuell einrichten"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Wobei soll der Agent helfen?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Zum Beispiel Code auf Logik und Leistung prüfen."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Der Entwurf entsteht in einem neuen Chat. Prüfe ihn vor dem Speichern."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Entwurf erstellen"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Im Chat erstellen"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Erstelle einen benutzerdefinierten Agenten für mich:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Passe den Agentenentwurf {id} weiter an. Lies vor Änderungen seine neueste Konfiguration."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Im Chat fortsetzen"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Agentenentwurf speichern"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Ansehen und anpassen"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Agentenentwurf wird geladen…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Dieser Entwurf wurde gespeichert. Das Speichern wendet den Agenten nicht an und startet ihn nicht."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Dieser Entwurf wurde verworfen."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Dieser ältere Teamentwurf ist hier schreibgeschützt. Seine Mitglieder können nicht einzeln gespeichert werden."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Das Ergebnis ist noch nicht bestätigt. Der ursprüngliche Vorgang bleibt erhalten; bestätige ihn vor dem Bearbeiten."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Ursprünglichen Vorgang bestätigen"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Agentenkonfigurationsentwurf"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Deine vorherigen Änderungen wurden in Entwurfsrevision {revision} gespeichert. Das Formular zeigt den neuesten Entwurf."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Dieser Entwurf gehört nicht zum ursprünglichen Chat."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Dieser Entwurf wurde geändert oder ist nicht verfügbar. Bewahren Sie ungespeicherte Änderungen auf, brechen Sie ab und öffnen Sie ihn erneut im Chat."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Der Entwurf ist abgeschlossen, aber für deinen ursprünglichen Vorgang fehlt ein passender Beleg. Der übermittelte Inhalt bleibt schreibgeschützt erhalten; er wird weder erneut gesendet noch automatisch kopiert."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Der aktuelle Status kann nicht geprüft werden. Verbinden Sie sich erneut und aktualisieren Sie."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Status aktualisieren"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Gespeicherte Konfiguration ansehen"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Änderungen werden zur Wiederherstellung auf diesem Gerät gespeichert. Speichern fügt den Agenten zur Bibliothek hinzu, ohne ihn auszuwählen oder auszuführen."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Lokale Änderungen konnten nicht gesichert oder wiederhergestellt werden. Es wurde nichts Neues gesendet. Lassen Sie dieses Fenster geöffnet und versuchen Sie es erneut."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Ihre unvollständigen Änderungen wurden wiederhergestellt. Prüfen Sie sie vor dem Speichern."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Änderungen werden lokal gesichert…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Änderungen lokal gesichert"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Erfolgreich gespeichert. Die lokale Wiederherstellungskopie konnte nicht gelöscht werden. Beim erneuten Öffnen wird das Ergebnis geprüft, ohne einen weiteren Agenten zu erstellen."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Entwurf erneut lesen"
   }
 }

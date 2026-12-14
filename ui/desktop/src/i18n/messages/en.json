@@ -434,6 +434,12 @@
   "agentCard.personal": {
     "defaultMessage": "My agent"
   },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "What can this agent deliver?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Capability summary"
+  },
   "agentConfiguration.actionFailed": {
     "defaultMessage": "The action failed. Please retry."
   },
@@ -512,6 +518,12 @@
   "agentConfiguration.confirmDelete": {
     "defaultMessage": "Confirm deletion"
   },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Continue adjusting agent draft {id}. Read its latest configuration before making changes."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Continue in chat"
+  },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Duplicate agent"
   },
@@ -524,8 +536,14 @@
   "agentConfiguration.createAgent": {
     "defaultMessage": "New agent"
   },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Create a custom agent for me:"
+  },
   "agentConfiguration.createTag": {
     "defaultMessage": "Create “{tag}”"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Create through chat"
   },
   "agentConfiguration.createTitle": {
     "defaultMessage": "Create agent"
@@ -560,11 +578,77 @@
   "agentConfiguration.description": {
     "defaultMessage": "Use an agent on its own or combine agents into a team. Members participate as needed."
   },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "For example, a code reviewer focused on logic and performance."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "A new chat will generate the draft. Review it before saving."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "What should your agent help you with?"
+  },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Disabled in toolbox"
   },
   "agentConfiguration.discardDraft": {
     "defaultMessage": "Discard this draft"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "This draft was saved. Saving does not apply or run the agent."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Saved successfully. The local recovery copy could not be cleared; reopening will check the saved result without creating another agent."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "This draft was discarded."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Changes are kept on this device for recovery. Save adds the agent to your library without applying or running it."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Loading agent draft…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Agent configuration draft"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Changes kept on this device"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Keeping changes on this device…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Read draft again"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Your unfinished changes were restored. Review them before saving."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Could not preserve or restore your local changes. Nothing new was submitted. Keep this window open and retry."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Confirm original operation"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "This draft does not belong to the source conversation."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Unable to check the latest status. Reconnect and refresh."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "This earlier team draft is read-only here. Its members cannot be saved separately."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "The draft has ended, but there is no matching receipt for your original operation. Its submitted content is kept read-only; it cannot be retried or copied automatically."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "This draft changed or is unavailable. Keep any unsaved changes, then cancel and reopen it from the chat."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "The result is not confirmed. Your original operation is kept; retry it before editing."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Your previous changes were saved to draft revision {revision}. The form shows the latest draft."
   },
   "agentConfiguration.editAgent": {
     "defaultMessage": "Edit agent"
@@ -592,6 +676,9 @@
   },
   "agentConfiguration.enabledState": {
     "defaultMessage": "Enabled"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Generate draft"
   },
   "agentConfiguration.independentInference": {
     "defaultMessage": "Configure model and thinking separately"
@@ -634,6 +721,9 @@
   },
   "agentConfiguration.loadFailed": {
     "defaultMessage": "Could not load agents. Please retry."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Manual setup"
   },
   "agentConfiguration.mcpExactRetained": {
     "defaultMessage": "An existing per-tool restriction is also kept. Changing the server scope does not remove it."
@@ -689,8 +779,14 @@
   "agentConfiguration.previousPage": {
     "defaultMessage": "Previous"
   },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Preview"
+  },
   "agentConfiguration.promptHint": {
     "defaultMessage": "Describe the agent's role, communication style, expertise and rules."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Refresh status"
   },
   "agentConfiguration.reload": {
     "defaultMessage": "Reload"
@@ -710,6 +806,9 @@
   "agentConfiguration.returnDraft": {
     "defaultMessage": "Return to draft"
   },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "e.g. Code reviewer"
+  },
   "agentConfiguration.roleSkillsHint": {
     "defaultMessage": "Optional skills shipped with CodeBuddy, separate from skills installed in your toolbox."
   },
@@ -718,6 +817,9 @@
   },
   "agentConfiguration.saveApply": {
     "defaultMessage": "Save and apply"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Save agent draft"
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Saving alone does not change existing conversations. Save and apply returns to the source conversation."
@@ -757,6 +859,12 @@
   },
   "agentConfiguration.selectedScope": {
     "defaultMessage": "Selected scope only"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Specialty"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "e.g. Frontend performance"
   },
   "agentConfiguration.starterTitle": {
     "defaultMessage": "Start with a task"
@@ -806,6 +914,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Removing a team-specific tool restriction restores the source agent setting."
   },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Role"
+  },
   "agentConfiguration.templates": {
     "defaultMessage": "Default templates"
   },
@@ -842,6 +953,9 @@
   "agentConfiguration.useExample": {
     "defaultMessage": "Apply agent and draft: {example}"
   },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Use a template"
+  },
   "agentConfiguration.versionChanges": {
     "defaultMessage": "View changes from version {from} to {to}"
   },
@@ -856,6 +970,12 @@
   },
   "agentConfiguration.viewAndAdjust": {
     "defaultMessage": "View and customize"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "View and adjust"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "View saved configuration"
   },
   "agentConfiguration.workingStyle": {
     "defaultMessage": "How this agent works"

@@ -11687,11 +11687,133 @@
   "agentTeams.delegationHint": {
     "defaultMessage": "負責人按需呼叫成員，不啟用共用任務和團隊進度；仍可能產生子智慧體呼叫費用。"
   },
-  "agentTeams.modePending": { "defaultMessage": "待生效" },
+  "agentTeams.modePending": {
+    "defaultMessage": "待生效"
+  },
   "agentTeams.enableWorkgroup": {
     "defaultMessage": "開啟團隊協作"
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "不開啟（一般委派）"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "填空範本"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "角色"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "擅長領域"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "能力簡介"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "用一句話說明能幫使用者完成什麼"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "預覽"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "例：程式碼審查工程師"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "例：前端效能最佳化"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "手動設定"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "想讓這個智慧體幫你做什麼？"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "例如，協助審查程式碼的邏輯和效能。"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "將在新對話中產生草稿，確認後再儲存。"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "產生草稿"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "透過聊天建立"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "幫我建立一個自訂智慧體："
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "繼續調整智慧體草稿 {id}。修改前先讀取它的最新設定。"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "繼續聊天調整"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "儲存候選"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "查看並調整"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "正在讀取智慧體草稿…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "此草稿已儲存。儲存不會套用或執行智慧體。"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "此草稿已捨棄。"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "這份舊團隊草稿在此僅供讀取，成員不能個別儲存。"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "結果尚未確認。原操作已保留，請先確認原操作再編輯。"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "確認原操作"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "智慧體設定草稿"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "先前的修改已暫存至草稿版本 {revision}。表單顯示的是最新草稿。"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "此草稿不屬於來源對話。"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "草稿已變更或目前無法修改。請先保留需要的修改，再取消並從聊天重新開啟。"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "草稿已結束，但原操作沒有相符的回執。原提交內容已保留，僅供查看；不會重試或自動另建。"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "暫時無法核對最新狀態，請重新連線後重新整理。"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "重新整理狀態"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "檢視已儲存設定"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "修改會保留在本機以便復原。儲存只會加入智慧體庫，不會自動選用或執行。"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "無法保留或復原本機修改，本次未新增提交。請保留此視窗並重試。"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "已復原上次未完成的修改，請核對後再儲存。"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "正在本機保留修改…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "修改已保留在本機"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "設定已儲存，但本機復原紀錄暫時無法清除。重新開啟會核對已儲存結果，不會重複建立。"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "重新讀取草稿"
   }
 }

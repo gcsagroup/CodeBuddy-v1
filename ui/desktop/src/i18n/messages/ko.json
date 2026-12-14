@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "끄기 (리더 위임)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "템플릿 사용"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "역할"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "전문 분야"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "기능 소개"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "어떤 일을 도울 수 있나요?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "미리 보기"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "예: 코드 리뷰어"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "예: 웹 성능 개선"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "직접 설정"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "어떤 작업을 맡길까요?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "예를 들어 코드의 논리 오류와 성능 문제를 검토합니다."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "새 채팅에서 초안을 만듭니다. 검토한 후 저장하세요."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "초안 생성"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "채팅으로 만들기"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "사용자 지정 에이전트를 만들어 주세요:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "에이전트 초안 {id}의 조정을 계속해 주세요. 변경 전에 최신 설정을 읽어 주세요."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "채팅에서 계속 조정"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "에이전트 초안 저장"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "확인 및 조정"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "에이전트 초안 불러오는 중…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "이 초안은 저장되었습니다. 저장해도 에이전트를 적용하거나 실행하지 않습니다."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "이 초안은 폐기되었습니다."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "이 이전 팀 초안은 여기서 읽기 전용입니다. 구성원을 개별 저장할 수 없습니다."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "결과가 확인되지 않았습니다. 원래 작업을 보존했습니다. 편집하기 전에 원래 작업을 확인하세요."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "원래 작업 확인"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "에이전트 설정 초안"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "이전 변경 사항은 초안 버전 {revision}에 저장되었습니다. 양식에는 최신 초안이 표시됩니다."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "이 초안은 원본 대화에 속하지 않습니다."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "초안이 변경되었거나 사용할 수 없습니다. 저장하지 않은 변경 내용을 따로 보관한 다음 취소하고 채팅에서 다시 여세요."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "초안은 종료되었지만 원래 작업과 일치하는 처리 기록이 없습니다. 제출한 내용은 읽기 전용으로 보존되며 다시 시도하거나 자동 복사하지 않습니다."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "최신 상태를 확인할 수 없습니다. 다시 연결한 뒤 새로 고치세요."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "상태 새로 고침"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "저장된 설정 보기"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "변경 내용은 복구를 위해 이 기기에 보관됩니다. 저장하면 라이브러리에 추가되며 자동으로 선택하거나 실행하지 않습니다."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "로컬 변경 내용을 보관하거나 복구할 수 없습니다. 새로 제출한 내용은 없습니다. 이 창을 열어 두고 다시 시도하세요."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "완료하지 않은 변경 내용을 복구했습니다. 저장하기 전에 확인하세요."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "이 기기에 변경 내용 보관 중…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "변경 내용이 이 기기에 보관됨"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "저장했지만 로컬 복구 사본을 지우지 못했습니다. 다시 열면 저장 결과를 확인하며 다른 에이전트를 만들지 않습니다."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "초안 다시 읽기"
   }
 }

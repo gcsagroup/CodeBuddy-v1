@@ -21,6 +21,22 @@ vi.mock('../acpConnection', () => ({
   getAcpClient: vi.fn(),
 }));
 
+it('leaves the next chat agent untouched when starting a separate creation chat', async () => {
+  const client = {
+    newSession: vi.fn().mockResolvedValue({ sessionId: 'fresh' }),
+    goose: { sessionInfo_unstable: vi.fn().mockResolvedValue({ session: sessionInfo() }) },
+  };
+  vi.mocked(getAcpClient).mockResolvedValue(client as unknown as Awaited<ReturnType<typeof getAcpClient>>);
+  setNextChatAgent('saved');
+  try {
+    await acpNewSession('/tmp', [], { skipNextChatAgent: true });
+    expect(client.newSession.mock.calls[0][0]._meta).toEqual({ client: 'goose-desktop' });
+    expect(getNextChatAgent()).toBe('saved');
+  } finally {
+    setNextChatAgent(null);
+  }
+});
+
 it('persists exactly the submitted team draft and never consumes a newer choice on a late new-session acknowledgement', async () => {
   let finish!: (value: { sessionId: string }) => void;
   const client = {

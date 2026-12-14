@@ -4,8 +4,8 @@ import { DEFAULT_AGENT_TEAMS } from './agent-team-presets.mjs';
 import { agentProfileChoiceFromState, saveAgentProfileInState, selectSessionAgentConfiguration, sessionAgentConfiguration } from './agent-profiles.mjs';
 import { teamAgentConfiguration } from './agent-configurations.mjs';
 import { agentMemberBinding } from './agent-members.mjs';
-import { savedAgentTeam, normalizeAgentTeamBatch, agentConfigurationDigest, effectiveTeamSlot } from './agent-team-schema.mjs';
-import { normalizeAgentDraftProposal, strictAgentDraftBatch, assertDraftFields, assertDraftCapabilityReferences } from './agent-draft-schema.mjs';
+import { savedAgentTeam, normalizeAgentTeamBatch, agentConfigurationDigest, effectiveTeamSlot, isAgentTeamId } from './agent-team-schema.mjs';
+import { normalizeAgentDraftProposal, strictAgentDraftBatch, assertDraftFields, assertDraftCapabilityReferences, applyAgentDraftChanges } from './agent-draft-schema.mjs';
 export { savedAgentTeam, effectiveTeamSlot, validateAgentOverrides, agentConfigurationDigest } from './agent-team-schema.mjs';
 
 export function agentTeamChoiceFromState(state, id) {
@@ -99,6 +99,14 @@ export async function createAgentDraft(store, input, context, catalog) {
   const proposal = normalizeAgentDraftProposal(input), fingerprint = agentConfigurationDigest(proposal);
   if (typeof context.prepareAgentDraft !== 'function') throw invalid('Native candidate provenance is unavailable');
   const { origin, assertCurrent } = await context.prepareAgentDraft();
+  assertCurrent();
+  const sourceKey = agentConfigurationDigest(origin);
+  const prior = store.read(['agentConfigurationDrafts']).agentConfigurationDrafts?.find(item => item.sourceKey === sourceKey);
+  if (prior) {
+    if (prior.fingerprint !== fingerprint) throw invalid('This native proposal already has different content');
+    return structuredClone(prior);
+  }
+  const known = typeof catalog === 'function' ? await catalog() : catalog;
   return store.update(state => {
     assertCurrent();
     state.agentConfigurationDrafts ??= [];
@@ -114,7 +122,7 @@ export async function createAgentDraft(store, input, context, catalog) {
     const teams = proposal.team ? [{ ...proposal.team, id: randomUUID(), revision: 0,
       main: slot(proposal.team.main), members: proposal.team.members.map(slot) }] : [];
     const batch = normalizeAgentTeamBatch({ operationId: randomUUID(), profiles, teams });
-    assertDraftCapabilityReferences(batch, catalog);
+    assertDraftCapabilityReferences(batch, known);
     // Validate the whole prospective save against a detached configuration
     // snapshot; proposing never publishes definitions or a selection.
     const check = structuredClone({ agentProfiles: state.agentProfiles, agentTeams: state.agentTeams, retiredAgentIds: state.retiredAgentIds });
@@ -131,6 +139,70 @@ function draftSaveCommand(input) {
   const command = strictAgentDraftBatch(input);
   const fingerprint = agentConfigurationDigest({ candidate: { id: command.id, revision: command.expectedRevision }, profiles: command.profiles, teams: command.teams });
   return { command, fingerprint };
+}
+export function assertAgentDraftSource(draft, source) {
+  if (source === undefined) return;
+  assertDraftFields(source, ['sessionId', 'callId'], 'candidate source');
+  if (!draft || typeof source.sessionId !== 'string' || typeof source.callId !== 'string' ||
+      draft.sessionId !== source.sessionId || draft.origin?.callId !== source.callId)
+    throw invalid('Candidate source does not match the originating chat and call');
+}
+export function readAgentDraft(store, id, source) {
+  const draft = store.read(['agentConfigurationDrafts']).agentConfigurationDrafts?.find(value => value.id === id);
+  if (!draft) throw invalid('Candidate no longer exists');
+  assertAgentDraftSource(draft, source);
+  return structuredClone(draft);
+}
+function editCommand(input) {
+  assertDraftFields(input, ['id', 'expectedRevision', 'changes', 'operationId'], 'candidate update');
+  if (!isAgentTeamId(input.id) || !Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1)
+    throw invalid('Invalid candidate revision');
+  if (input.operationId !== undefined && !isAgentTeamId(input.operationId)) throw invalid('Invalid candidate operation ID');
+  return agentConfigurationDigest(input);
+}
+function priorDraftEdit(candidate, key, fingerprint) {
+  const prior = candidate.updates?.find(value => value.key === key);
+  if (!prior) return;
+  if (prior.fingerprint !== fingerprint) throw invalid('This update operation already has different content');
+  return structuredClone(prior.receipt);
+}
+// Pending edits and their receipts stay with the existing candidate owner. They
+// do not publish profiles or change the original creation retry identity.
+export async function updateAgentDraft(store, input, context, catalog) {
+  const fingerprint = editCommand(input);
+  let key, assertCurrent = () => {};
+  if (context) {
+    const prepared = await context.prepareAgentDraft();
+    assertCurrent = prepared.assertCurrent;
+    key = `native:${agentConfigurationDigest(prepared.origin)}`;
+  } else {
+    if (!input.operationId) throw invalid('Candidate operation ID is required');
+    key = `human:${input.operationId}`;
+  }
+  assertCurrent();
+  const observed = readAgentDraft(store, input.id);
+  if (context && observed.sessionId !== context.sessionId) throw invalid('Candidate belongs to another originating chat');
+  const replay = priorDraftEdit(observed, key, fingerprint);
+  if (replay) return replay;
+  const known = typeof catalog === 'function' ? await catalog() : catalog;
+  return store.update(state => {
+    assertCurrent();
+    const candidate = state.agentConfigurationDrafts?.find(value => value.id === input.id);
+    if (!candidate) throw invalid('Candidate no longer exists');
+    if (context && candidate.sessionId !== context.sessionId) throw invalid('Candidate belongs to another originating chat');
+    const prior = priorDraftEdit(candidate, key, fingerprint);
+    if (prior) return prior;
+    if (candidate.status !== 'pending') throw invalid('Only pending candidates can be updated');
+    if (candidate.revision !== input.expectedRevision) throw invalid('Candidate changed; refresh before updating');
+    if (candidate.teams.length || candidate.profiles.length !== 1) throw invalid('Only a single-agent candidate can be updated');
+    const profile = applyAgentDraftChanges(candidate.profiles[0], input.changes);
+    assertDraftCapabilityReferences({ profiles: [profile], teams: [] }, known);
+    candidate.profiles = [profile]; candidate.revision++;
+    const receipt = { candidateId: candidate.id, revision: candidate.revision, status: 'pending', name: profile.name,
+      changedFields: Object.keys(input.changes), source: { sessionId: candidate.sessionId, callId: candidate.origin.callId } };
+    (candidate.updates ??= []).push({ key, fingerprint, receipt });
+    return structuredClone(receipt);
+  }, ['agentConfigurationDrafts']);
 }
 export async function applyAgentDraft(store, input, catalog) {
   const { command, fingerprint } = draftSaveCommand(input);
@@ -173,21 +245,37 @@ async function agentDraftRequest(host, action, input) {
     const state = host.store.read(['agentConfigurationDrafts', 'agentConfigurationOperations']);
     const draft = state.agentConfigurationDrafts?.find(item => item.id === input.id);
     if (!draft) throw invalid('Candidate no longer exists');
-    return { draft, ...(draft.status === 'applied' ? { result: state.agentConfigurationOperations?.[draft.operationId]?.result } : {}) };
+    assertAgentDraftSource(draft, input.source);
+    const updateResult = input.operationId === undefined ? undefined : draft.updates?.find(value => value.key === `human:${input.operationId}`)?.receipt;
+    return { draft, ...(updateResult ? { updateResult: structuredClone(updateResult) } : {}),
+      ...(draft.status === 'applied' && (input.operationId === undefined || input.operationId === draft.operationId)
+        ? { result: state.agentConfigurationOperations?.[draft.operationId]?.result } : {}) };
+  }
+  if (action === 'update-draft') {
+    const { source, ...command } = input;
+    const draft = readAgentDraft(host.store, command.id, source);
+    const fingerprint = editCommand(command);
+    const prior = priorDraftEdit(draft, `human:${command.operationId}`, fingerprint);
+    if (prior) return prior;
+    if (!host.agentDraftCatalog) throw invalid('Candidate configuration catalog is unavailable');
+    const cwd = draft.sessionId ? host.store.readSession(draft.sessionId, { fields: ['cwd'] })?.cwd : undefined;
+    return updateAgentDraft(host.store, command, undefined, await host.agentDraftCatalog(cwd));
   }
   if (action === 'apply-draft') {
-    const { command, fingerprint } = draftSaveCommand(input);
+    const { source, ...save } = input;
+    if (source !== undefined) readAgentDraft(host.store, save.id, source);
+    const { command, fingerprint } = draftSaveCommand(save);
     const prior = savedOperation(host.store.read(['agentConfigurationOperations']), command.operationId, fingerprint);
     if (prior) return prior;
     if (!host.agentDraftCatalog) throw invalid('Candidate configuration catalog is unavailable');
     const draft = host.store.read(['agentConfigurationDrafts']).agentConfigurationDrafts?.find(item => item.id === input.id);
     const cwd = draft?.sessionId ? host.store.readSession(draft.sessionId, { fields: ['cwd'] })?.cwd : undefined;
-    return applyAgentDraft(host.store, input, await host.agentDraftCatalog(cwd));
+    return applyAgentDraft(host.store, save, await host.agentDraftCatalog(cwd));
   }
   if (action === 'discard-draft') return discardAgentDraft(host.store, input);
 }
 export async function agentTeamRequest(host, action, input) {
-  if (['drafts', 'draft', 'apply-draft', 'discard-draft'].includes(action)) return agentDraftRequest(host, action, input);
+  if (['drafts', 'draft', 'update-draft', 'apply-draft', 'discard-draft'].includes(action)) return agentDraftRequest(host, action, input);
   if (action === 'list') {
     const state = host.store.read(['agentTeams', 'agentProfiles']);
     return { teams: (state.agentTeams ?? []).map(savedAgentTeam), presets: DEFAULT_AGENT_TEAMS.map(savedAgentTeam) };

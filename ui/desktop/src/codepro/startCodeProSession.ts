@@ -17,6 +17,7 @@ import { normalizeWorkspaceIdentity } from './workspaceIdentity';
 import { CodeProRollbackError } from './failureSemantics';
 
 interface StartCodeProSessionInput {
+  skipNextChatAgent?: boolean;
   workspaceOrigin?: 'default' | 'selected';
   initialPermissionPreset?: Session['goose_mode'];
   candidate: CodeProWorkspaceInspection;
@@ -118,6 +119,7 @@ export async function startCodeProSession(
       suggestedProjectId: confirmation.suggestedProjectId,
     });
     const session = await dependencies.createSession(confirmation.workingDir, {
+      ...(input.skipNextChatAgent ? { skipNextChatAgent: true } : {}),
       ...(input.workspaceOrigin ? { workspaceOrigin: input.workspaceOrigin } : {}),
       allExtensions: input.allExtensions,
       workspaceMode: 'codepro',

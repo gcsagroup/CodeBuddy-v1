@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { act, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -2382,4 +2383,64 @@ it('loads intermediate turn bodies on intersection after a distant jump and expo
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it('waits for the response to finish before showing the agent candidate card', async () => {
+  const call = {
+    ...message(901),
+    content: [
+      {
+        type: 'toolRequest',
+        id: 'native-candidate',
+        metadata: { extensionName: 'harness' },
+        toolCall: { status: 'success', value: { name: 'propose_custom_agent', arguments: {} } },
+      },
+    ],
+  } as Message;
+  const result = {
+    ...message(902),
+    role: 'user',
+    content: [
+      {
+        type: 'toolResponse',
+        id: 'native-candidate',
+        metadata: { extensionName: 'harness' },
+        toolResult: {
+          status: 'success',
+          value: {
+            isError: false,
+            content: [],
+            structuredContent: {
+              kind: 'agent_configuration_draft',
+              version: 1,
+              candidateId: 'candidate-card',
+              revision: 1,
+              status: 'pending',
+              name: 'Native reviewer',
+              newAgents: 1,
+              newTeams: 0,
+              source: { sessionId: 'source-chat', callId: 'native-candidate' },
+            },
+          },
+        },
+      },
+    ],
+  } as Message;
+  const showTurn = (streaming: boolean) => (
+    <MemoryRouter>
+      <ProgressiveMessageList
+        messages={[call, result]}
+        chat={{ sessionId: 'source-chat' }}
+        sessionType="code_pro"
+        readOnly
+        isUserMessage={(m) => m.role === 'user'}
+        isStreamingMessage={streaming}
+      />
+    </MemoryRouter>
+  );
+  const view = render(showTurn(true), { wrapper: IntlTestWrapper });
+  expect(screen.queryByText('Native reviewer')).not.toBeInTheDocument();
+  view.rerender(showTurn(false));
+  expect(await screen.findByText('Native reviewer')).toBeVisible();
+  expect(screen.getByRole('button', { name: /View and adjust/ })).toBeDisabled();
 });

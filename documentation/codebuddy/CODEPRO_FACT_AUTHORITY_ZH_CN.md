@@ -535,6 +535,10 @@ English: Desktop lists candidates and sends native mentions. Harness owns bounde
 
 Agent 辅助创建沿同一配置 owner 生成 `agentConfigurationDrafts` 候选：模型仅可提出新角色/团队，宿主分配稳定身份；`read_agent_catalog` 只读安全元数据，`propose_agent_configuration` 不直接发布、选用或执行。原生普通/PTC 调用来源由 Harness adapter 在真实 exec 内读取公开 inspect，并经 sessions.flush 后才可被 Store 引用；候选来源不代表人工批准。创建候选受原调用取消及身份约束，用户后续确认是独立配置命令，不要求旧 turn 仍开放。确认保存把公共定义、候选终态和同一操作回执写在一次 Store 事务中；公共入口先匹配原成功回执，再读取当前目录，避免丢 ACK 后被无关目录故障挡住。原生输入、任务与权限 owner 均不变。
 
+2026-12-11 经审查的聊天创建增量继续使用上述 owner：`propose_custom_agent` 只接受身份、可选能力简介、指令、标签、模型/思考和技能。简介由角色校验器处理，供卡片和委派目录展示，缺省沿用指令摘要，不改变执行指令或权限。基础工具默认沿用会话；旧提案 schema 和旧角色明确的范围不变。`read_agent_draft`、`update_agent_draft` 只允许本根聊天读取及调整单角色 pending，人工暂存通过同一 `update-draft` owner。更新保留创建来源和内部角色身份，以候选 revision 做 CAS；Store 在同一事务保存变化和不可变的有界操作回执。幂等查询先返回原操作回执，再独立返回最新草稿，不能以较新版本重写历史成功结果。它们不改变公共角色、当前采用值或运行成员。`apply-draft` 仍是候选确认保存的唯一入口，旧团队候选不得在新单角色界面中拆开保存。
+
+聊天配置卡只配对真实 Harness 请求与同 toolCallId 的成功结构化回执；ACP 增量结果未单独携带工具身份时，从已配对请求取身份，不根据正文猜测。卡片和详情消费 Host 最新查询，附带候选创建 sessionId/callId 约束；人工编辑保留本地表单，暂存成功才回原聊天。12 月 11 日故障恢复增量复用已有 Electron DraftStore，作为本地编辑与冻结提交的唯一磁盘 writer：新增 agent-review 命名空间位于原 window-N 恢复槽，记录来源、原 revision 和版本化内容，先确认落盘再发送。它只保存用户未完成意图，不成为配置/执行或保存成功权威；启动先读、核对 Host，不自动重放或授予执行权限。未确认结果沿用原 operationId 和完整正文，不因重试未发出而解除原未知状态；确认后清理失败不否定 Host 成功。保存查询带 operationId 时只返回该操作的成功回执；另一操作造成的候选终态独立展示，不能确认当前未知提交。Skill 只指导模型清楚需求直接生成，是否提问仍由模型决定；字段、版本、资源、身份、取消和保存校验由 Host 执行。详见[实施方案 v2](decisions/2026-12-11-conversational-agent-creation-v2.zh-CN.md)。
+
 原 `agentSelection` 在新路径惰性扩为 v2，既有 v1 角色 key 与 rpcId 绑定保留。`sourceKey` 标识角色/团队版本及可选单用位置；采用 key 加入完整规范化配置及本次主模型采用值。原 `agentInputs` 仍是人工输入配置绑定的唯一入口，同 rpcId 重试不重绑；普通引导沿用当前已采用配置，不提前采用界面待选项。单用位置只保留该有效角色、分工和来源，不携带团队目录、原成员实例或批准。
 
 `main-agent-role.mjs` 在原生 claimed/commit 边界采用完整配置；成员目录读取同一采用值。主模型偏好由现有 Compat 模型 owner 在安全准备阶段解析为冻结的逻辑 `mainRequest`。`main-agent-model.mjs` 在原生模型选择器拍摄装配快照前，调用公开 `sessionController.selectModel`；原生模型切换通知、请求头与实际请求保持同源。定时续行与手动/压力压缩消费该采用配置，不因另一条未接纳输入的准备而换模型。原 agent/request 只复核一致性，不晚于装配阶段猜改路由。专用摘要模型与已有压缩算法仍归原模块。

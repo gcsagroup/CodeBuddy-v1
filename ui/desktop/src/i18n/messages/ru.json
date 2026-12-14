@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Выключено (делегирование руководителем)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "По шаблону"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Роль"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Специализация"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Возможности"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Что умеет этот агент?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Предпросмотр"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Напр. Ревьюер кода"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Напр. Скорость сайта"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Настроить вручную"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Чем должен помочь агент?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Например, проверить логику и производительность кода."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Черновик будет создан в новом чате. Проверьте его перед сохранением."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Создать черновик"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Создать в чате"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Создай для меня пользовательского агента:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Продолжи настройку черновика агента {id}. Перед изменениями прочитай его актуальную конфигурацию."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Продолжить в чате"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Сохранить черновик агента"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Просмотреть и настроить"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Загрузка черновика агента…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Этот черновик сохранён. Сохранение не применяет и не запускает агента."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Этот черновик отклонён."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Этот старый черновик команды доступен только для чтения. Его участников нельзя сохранить по отдельности."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Результат не подтверждён. Исходная операция сохранена; подтвердите её перед редактированием."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Подтвердить исходную операцию"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Черновик конфигурации агента"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Предыдущие изменения сохранены в редакции {revision} черновика. Форма показывает последний черновик."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Этот черновик не относится к исходному чату."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Этот черновик изменён или недоступен. Сохраните несохранённые изменения отдельно, отмените редактирование и снова откройте его в чате."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Черновик завершён, но подтверждения исходной операции нет. Отправленное содержимое сохранено только для чтения; повторной отправки или автоматического копирования не будет."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Не удалось проверить последнее состояние. Подключитесь снова и обновите."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Обновить состояние"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Посмотреть сохранённую конфигурацию"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Изменения хранятся на этом устройстве для восстановления. Сохранение добавляет агента в библиотеку, но не выбирает и не запускает его."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Не удалось сохранить или восстановить локальные изменения. Ничего нового не отправлено. Оставьте это окно открытым и повторите попытку."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Незавершённые изменения восстановлены. Проверьте их перед сохранением."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Сохранение изменений на этом устройстве…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Изменения сохранены на этом устройстве"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Успешно сохранено, но локальную копию восстановления удалить не удалось. При повторном открытии результат будет проверен без создания другого агента."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Перечитать черновик"
   }
 }

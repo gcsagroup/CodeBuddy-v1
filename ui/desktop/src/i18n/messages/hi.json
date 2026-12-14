@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "बंद (प्रमुख द्वारा कार्य सौंपना)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "टेम्पलेट भरें"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "भूमिका"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "विशेषज्ञता"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "क्षमता का सार"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "यह एजेंट क्या कर सकता है?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "पूर्वावलोकन"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "जैसे कोड समीक्षक"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "जैसे वेब प्रदर्शन"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "मैन्युअल सेटअप"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "एजेंट क्या करे?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "जैसे, कोड के तर्क और प्रदर्शन की जाँच।"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "ड्राफ़्ट नई चैट में बनेगा। सहेजने से पहले उसकी समीक्षा करें।"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "ड्राफ़्ट बनाएँ"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "चैट से बनाएँ"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "मेरे लिए एक कस्टम एजेंट बनाएँ:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "एजेंट ड्राफ़्ट {id} में बदलाव जारी रखें। बदलाव करने से पहले उसका नवीनतम कॉन्फ़िगरेशन पढ़ें।"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "चैट में जारी रखें"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "एजेंट ड्राफ़्ट सहेजें"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "देखें और बदलें"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "एजेंट ड्राफ़्ट लोड हो रहा है…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "यह ड्राफ़्ट सहेजा गया है। सहेजने से एजेंट लागू या चलाया नहीं जाता।"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "यह ड्राफ़्ट हटा दिया गया है।"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "टीम का यह पुराना ड्राफ़्ट यहाँ केवल पढ़ा जा सकता है। इसके सदस्यों को अलग से सहेजा नहीं जा सकता।"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "परिणाम की पुष्टि नहीं हुई है। मूल कार्रवाई सुरक्षित है; संपादन से पहले उसकी पुष्टि करें।"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "मूल कार्रवाई की पुष्टि करें"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "एजेंट कॉन्फ़िगरेशन ड्राफ़्ट"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "आपके पिछले बदलाव ड्राफ़्ट संशोधन {revision} में सहेजे गए हैं। फ़ॉर्म नवीनतम ड्राफ़्ट दिखाता है।"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "यह ड्राफ़्ट मूल बातचीत का नहीं है।"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "यह ड्राफ़्ट बदल गया है या उपलब्ध नहीं है। बिना सहेजे बदलाव सुरक्षित रखें, फिर रद्द करें और चैट से दोबारा खोलें।"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "ड्राफ़्ट समाप्त हो गया है, लेकिन आपकी मूल कार्रवाई की कोई मेल खाती रसीद नहीं है। भेजी गई सामग्री केवल पढ़ने के लिए सुरक्षित है; उसे दोबारा भेजा या अपने आप कॉपी नहीं किया जाएगा।"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "नवीनतम स्थिति जाँची नहीं जा सकी। फिर कनेक्ट करें और रीफ़्रेश करें।"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "स्थिति रीफ़्रेश करें"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "सहेजा गया कॉन्फ़िगरेशन देखें"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "बदलाव पुनर्प्राप्ति के लिए इस डिवाइस पर रखे जाते हैं। सहेजने से एजेंट लाइब्रेरी में जुड़ता है, अपने आप चुना या चलाया नहीं जाता।"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "स्थानीय बदलाव सुरक्षित या पुनर्स्थापित नहीं किए जा सके। कुछ नया भेजा नहीं गया। यह विंडो खुली रखें और फिर कोशिश करें।"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "अधूरे बदलाव पुनर्स्थापित किए गए। सहेजने से पहले जाँच लें।"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "इस डिवाइस पर बदलाव सुरक्षित किए जा रहे हैं…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "बदलाव इस डिवाइस पर सुरक्षित हैं"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "सफलतापूर्वक सहेजा गया, लेकिन स्थानीय पुनर्प्राप्ति प्रति हटाई नहीं जा सकी। दोबारा खोलने पर नया एजेंट बनाए बिना सहेजा परिणाम जाँचा जाएगा।"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "ड्राफ़्ट फिर पढ़ें"
   }
 }

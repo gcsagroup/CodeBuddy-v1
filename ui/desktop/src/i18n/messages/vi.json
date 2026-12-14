@@ -11695,5 +11695,125 @@
   },
   "agentTeams.disableWorkgroup": {
     "defaultMessage": "Tắt (trưởng nhóm phân công)"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Dùng mẫu"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Vai trò"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Chuyên môn"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Tóm tắt khả năng"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Trợ lý này làm được gì?"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Xem trước"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "VD: Người đánh giá mã"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "VD: Hiệu suất web"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Thiết lập thủ công"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Bạn cần tác nhân hỗ trợ gì?"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Ví dụ, kiểm tra logic và hiệu năng của mã."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Bản nháp sẽ được tạo trong cuộc trò chuyện mới. Hãy xem lại trước khi lưu."
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Tạo bản nháp"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Tạo qua trò chuyện"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Tạo giúp tôi một tác tử tùy chỉnh:"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Tiếp tục điều chỉnh bản nháp tác tử {id}. Đọc cấu hình mới nhất trước khi thay đổi."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Tiếp tục trong trò chuyện"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Lưu bản nháp tác tử"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Xem và điều chỉnh"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Đang tải bản nháp tác tử…"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Bản nháp này đã được lưu. Việc lưu không áp dụng hay chạy tác tử."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Bản nháp này đã bị loại bỏ."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Bản nháp nhóm cũ này chỉ đọc tại đây. Không thể lưu riêng từng thành viên."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Kết quả chưa được xác nhận. Thao tác gốc được giữ lại; hãy xác nhận trước khi chỉnh sửa."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Xác nhận thao tác gốc"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Bản nháp cấu hình tác tử"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Các thay đổi trước đã được lưu ở phiên bản nháp {revision}. Biểu mẫu hiển thị bản nháp mới nhất."
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Bản nháp này không thuộc cuộc trò chuyện nguồn."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Bản nháp đã thay đổi hoặc không khả dụng. Hãy giữ lại các thay đổi chưa lưu, hủy rồi mở lại từ cuộc trò chuyện."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Bản nháp đã kết thúc nhưng không có biên nhận khớp với thao tác gốc. Nội dung đã gửi được giữ ở chế độ chỉ đọc; sẽ không thử lại hay tự động sao chép."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Không thể kiểm tra trạng thái mới nhất. Hãy kết nối lại và làm mới."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Làm mới trạng thái"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Xem cấu hình đã lưu"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Thay đổi được giữ trên thiết bị này để khôi phục. Lưu sẽ thêm tác nhân vào thư viện mà không tự chọn hoặc chạy."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Không thể giữ hoặc khôi phục thay đổi cục bộ. Không có nội dung mới nào được gửi. Hãy giữ cửa sổ này mở và thử lại."
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Đã khôi phục các thay đổi chưa hoàn tất. Kiểm tra trước khi lưu."
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Đang giữ thay đổi trên thiết bị này…"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Đã giữ thay đổi trên thiết bị này"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Đã lưu thành công nhưng không thể xóa bản khôi phục cục bộ. Khi mở lại, kết quả đã lưu sẽ được kiểm tra mà không tạo tác nhân khác."
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Đọc lại bản nháp"
   }
 }

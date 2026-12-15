@@ -127,8 +127,14 @@ export class CapabilityImport {
             if (!record(metadata) || typeof metadata.name !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(metadata.name) || typeof metadata.description !== 'string' || !metadata.description.trim()) throw Error('Invalid skill name or description');
             candidate.name = metadata.name; candidate.description = metadata.description;
             if (['hooks', 'context', 'agent', 'model', 'allowed-tools'].some(key => metadata[key] !== undefined) || /!`|\$ARGUMENTS|\$\{CLAUDE_/.test(raw)) throw Error('Host-specific skill features require adaptation');
-            const same = existing.skills.find(s => identity(s.displayPath) === identity(canonical));
-            candidate.status = same ? 'registered' : existing.skills.some(s => s.name === candidate.name) ? 'conflict' : 'ready';
+            const matches = existing.skills.filter(s => s.name === candidate.name);
+            let same = matches.some(s => identity(s.displayPath) === identity(canonical));
+            for (const managed of matches) {
+              if (same) break;
+              // An unreadable or unsupported resource must not hide a possible conflict.
+              same = await this.library.matchesImportedSkill(canonical, raw, managed).catch(() => false);
+            }
+            candidate.status = same ? 'registered' : matches.length ? 'conflict' : 'ready';
             candidate.detail = same ? 'Already available in skill management' : candidate.status === 'conflict' ? 'Name exists; sharing preserves source precedence, copying will not overwrite' : 'Imported skills remain disabled';
             items.push(candidate);
           } catch (error) {

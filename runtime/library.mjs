@@ -102,6 +102,17 @@ function skillDocument(metadata, content) {
   return `---\n${require("yaml").stringify(metadata).trimEnd()}\n---\n\n${content}`;
 }
 
+function copiedDocument(parsed, name, enabled) {
+  return skillDocument(
+    {
+      ...parsed.metadata,
+      name,
+      ...(enabled === undefined ? {} : { "disable-model-invocation": !enabled, "user-invocable": enabled }),
+    },
+    parsed.content,
+  );
+}
+
 function inside(root, relative) {
   if (
     typeof relative !== "string" ||
@@ -768,6 +779,19 @@ export class LibraryService {
     return { skills, destinationRoots: roots, diagnostics };
   }
 
+  async matchesImportedSkill(file, raw, managed) {
+    if (managed.scope !== "global" || managed.readOnly) return false;
+    const parsed = documentParts(raw, managed.name);
+    // Match the copy with its current activation flags, including copies enabled later.
+    const expected = copiedDocument(parsed, managed.name, managed.enabled);
+    if (managed.rawDocument !== expected) return false;
+    const files = await tree(path.dirname(file));
+    const instruction = files.find(entry => entry.relativePath === "SKILL.md");
+    if (!instruction || instruction.version !== hash(raw)) return false;
+    instruction.version = hash(expected);
+    return treeVersion(files) === managed.version;
+  }
+
   async exportSkillFiles(skill) {
     // Resolve the catalog-owned source again; callers cannot supply an arbitrary path.
     const current = await this.managedSkill(undefined, skill.source);
@@ -942,10 +966,7 @@ export class LibraryService {
           ? {
               ...file,
               buffer: Buffer.from(
-                skillDocument(
-                  { ...parsed.metadata, name: change.destination.name, ...(change.enabled === false ? { 'disable-model-invocation': true, 'user-invocable': false } : {}) },
-                  parsed.content,
-                ),
+                copiedDocument(parsed, change.destination.name, change.enabled === false ? false : undefined),
               ),
             }
           : file,

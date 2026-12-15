@@ -25,6 +25,27 @@ async function fixture(t) {
 }
 const skill = (name, content = 'Read the project.') => `---\nname: ${name}\ndescription: An import fixture\n---\n${content}\n`;
 
+test('fresh scans recognize copies even after enabling, but preserve real conflicts', async t => {
+  const { put, importer, connection, library } = await fixture(t);
+  const file = await put('.codex/skills/demo/SKILL.md', skill('demo'));
+  const guide = await put('.codex/skills/demo/references/guide.md', 'original');
+  const scan = await importer.scan({}, connection);
+  const result = await importer.apply({ token: scan.token, items: [{ id: scan.items[0].id, mode: 'copy' }] }, connection);
+  assert.equal(result.results[0].status, 'imported');
+  const status = async () => (await importer.scan({}, connection)).items[0].status;
+  assert.equal(await status(), 'registered');
+  const managed = (await library.skillRequest('list', {}, connection)).skills.find(s => s.name === 'demo');
+  const approving = { ask: async (_, request) => ({ decision: 'confirm', nonce: request.nonce }) };
+  const preview = await library.preview({ change: { operation: 'set_enabled', source: managed.source, expectedVersion: managed.version, enabled: true } }, approving);
+  await library.apply(preview.previewToken, approving);
+  assert.equal(await status(), 'registered');
+  await writeFile(guide, 'changed');
+  assert.equal(await status(), 'conflict');
+  await writeFile(guide, 'original');
+  await writeFile(file, skill('demo', 'Different instructions.'));
+  assert.equal(await status(), 'conflict');
+});
+
 test('Codex and Claude scans are inert, redact secrets, and copy skill resources disabled', async t => {
   const { root, put, importer, connection, library, store } = await fixture(t);
   const original = skill('copy-me');
@@ -48,6 +69,8 @@ test('Codex and Claude scans are inert, redact secrets, and copy skill resources
   assert.equal(await readFile(file, 'utf8'), original);
   assert.equal((await importer.apply({ token: scan.token, items: [{ id: item.id, mode: 'copy' }] }, connection)).results[0].status, 'skipped');
   assert.ok(managed.displayPath.startsWith(root));
+  const rescanned = await importer.scan({}, connection);
+  assert.equal(rescanned.items.find(i => i.name === 'copy-me').status, 'registered');
 });
 
 test('sharing registers only selected skills, survives restart, and requires existing enable flow', async t => {

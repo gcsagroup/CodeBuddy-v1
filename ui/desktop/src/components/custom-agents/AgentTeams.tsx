@@ -452,6 +452,14 @@ export function AgentTeams({
       else returnToList();
     });
   }
+  function newMemberOverrides(editor: Editor, source: AgentProfile) {
+    const used = new Set([editor.draft.main, ...editor.draft.members].map(
+      (slot) => slot.overrides?.avatar ?? editor.sources[slot.id]?.avatar
+    ));
+    if (!used.has(source.avatar)) return {};
+    const avatar = avatars.find((item) => item !== 'app-logo' && !used.has(item));
+    return avatar ? { avatar } : {};
+  }
   function chooseRole(source: AgentProfile) {
     if (picker === 'lead') {
       const draft: AgentTeamDraft = {
@@ -483,7 +491,7 @@ export function AgentTeams({
                 ...value.draft,
                 members: [
                   ...value.draft.members,
-                  { id, role: roleReference(source), duty: '', overrides: {} },
+                  { id, role: roleReference(source), duty: '', overrides: newMemberOverrides(value, source) },
                 ],
               },
               sources: { ...value.sources, [id]: structuredClone(source) },

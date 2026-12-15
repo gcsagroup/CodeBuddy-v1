@@ -25,10 +25,13 @@ export function PresetArtwork({ art, className }: { art: Artwork; className: str
   return (
     <svg aria-hidden="true" focusable="false" className={className + ' agent-artwork'} viewBox="0 0 48 48">
       <rect width="48" height="48" rx="14" fill={art.mist} />
-      <path d="M3 35 Q21 45 46 17 V33 Q46 46 33 46 H15 Q5 46 3 35" fill={art.ink} opacity=".1" />
-      {art.team && <rect x="7" y="10" width="32" height="30" rx="9" fill={art.ink} opacity=".34" transform="rotate(-12 23 25)" />}
-      <rect x="9" y="9" width="31" height="31" rx="9" fill={art.team ? art.ink : '#fff'} />
-      <Icon x="13" y="13" size={23} strokeWidth={2.15} color={art.team ? '#fff' : art.ink} />
+      {art.team && (
+        <>
+          <rect x="7" y="10" width="32" height="30" rx="9" fill={art.ink} opacity=".34" transform="rotate(-12 23 25)" />
+          <rect x="9" y="9" width="31" height="31" rx="9" fill={art.ink} />
+        </>
+      )}
+      <Icon x={art.team ? 13 : 11} y={art.team ? 13 : 11} size={art.team ? 23 : 26} strokeWidth={1.9} color={art.team ? '#fff' : art.ink} />
     </svg>
   );
 }

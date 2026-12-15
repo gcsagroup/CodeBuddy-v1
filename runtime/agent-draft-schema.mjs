@@ -1,5 +1,6 @@
 import { invalid } from './providers.mjs';
 import { validateAgentProfile, validateAgentInference } from './agent-profile-schema.mjs';
+import { avatarOptions } from './agent-avatar-library.mjs';
 import { AGENT_AVATARS } from './agent-presets.mjs';
 import { normalizeTeamDraft, normalizeAgentTeamBatch, isAgentTeamId } from './agent-team-schema.mjs';
 
@@ -15,27 +16,34 @@ const publicProperties = {
   description: { type: 'string', maxLength: 180, description: 'One short user-facing sentence about what this agent helps with and delivers. No instructions.' },
   name: { type: 'string', minLength: 1, maxLength: 80 },
   avatar: { type: 'string', maxLength: 350000,
-    description: 'Use a listed avatar or an existing uploaded PNG. Omit to preserve the current avatar; new agents default to app-logo.',
+    description: 'Use a listed avatar or an existing uploaded PNG. Omit to preserve the current avatar.',
     anyOf: [{ enum: AGENT_AVATARS }, { pattern: '^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$' }] },
   prompt: { type: 'string', minLength: 1, maxLength: 32000 }, skills: list,
   inference: { anyOf: [{ type: 'null' }, inference] },
   tags: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, maxLength: 200 } },
 };
-export const CUSTOM_AGENT_DRAFT_SCHEMA = object({ profile: object(publicProperties, ['name', 'prompt']) }, ['profile']);
+export const CUSTOM_AGENT_DRAFT_SCHEMA = object({ profile: object({
+  ...publicProperties,
+  avatar: { ...publicProperties.avatar,
+    description: 'Prefer the auto: family matching the role. Omit for a professional icon. Use a specific listed avatar when requested.',
+    anyOf: [...publicProperties.avatar.anyOf, { enum: avatarOptions }] },
+}, ['name', 'prompt']) }, ['profile']);
 export const READ_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' } }, ['id']);
 export const UPDATE_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' },
   expectedRevision: { type: 'integer', minimum: 1 }, changes: object(publicProperties) }, ['id', 'expectedRevision', 'changes']);
 
 export function publicAgentDraftProfile(profile) {
   return Object.fromEntries(['id', 'revision', ...PUBLIC_AGENT_DRAFT_FIELDS]
-    .filter(key => Object.hasOwn(profile, key)).map(key => [key, structuredClone(profile[key])]));
+    .filter(key => Object.hasOwn(profile, key) && !(key === 'avatar' && profile.avatar.startsWith('data:'))).map(key => [key, structuredClone(profile[key])]));
 }
 export function normalizeCustomAgentProposal(input) {
   assertDraftFields(input, ['profile'], 'custom agent proposal');
   assertDraftFields(input.profile, PUBLIC_AGENT_DRAFT_FIELDS, 'custom agent fields');
-  return { profiles: [{ key: 'agent', profile: validateAgentProfile({
-    avatar: 'app-logo', skills: [], ...input.profile, tools: [], mcpServers: [], capabilities: 'inherit',
-  }) }] };
+  const { avatar, ...fields } = input.profile;
+  const automatic = avatar === undefined || avatarOptions.includes(avatar);
+  return { proposal: { profiles: [{ key: 'agent', profile: validateAgentProfile({
+    skills: [], ...fields, avatar: automatic ? 'app-logo' : avatar, tools: [], mcpServers: [], capabilities: 'inherit',
+  }) }] }, avatarOption: automatic ? avatar ?? 'auto:professional' : undefined };
 }
 export function applyAgentDraftChanges(profile, changes) {
   assertDraftFields(changes, PUBLIC_AGENT_DRAFT_FIELDS, 'candidate change fields');

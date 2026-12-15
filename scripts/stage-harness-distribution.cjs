@@ -156,6 +156,8 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await copy(path.join(runtime, 'office'), path.join(destination, 'runtime/office'));
   await copy(nodeLicense, path.join(destination, 'node/LICENSE'));
   await copyRuntimeSources(runtime, path.join(destination, 'runtime'));
+  const avatarDir = 'ui/desktop/src/assets/agent-avatars';
+  await copy(path.join(repoRoot, avatarDir), path.join(destination, avatarDir));
   const harness = path.join(runtime, 'harness');
   const harnessEntries = await copyHarnessSources(harness, path.join(destination, 'runtime/harness'));
   if (process.platform === 'win32') {

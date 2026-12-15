@@ -8,8 +8,7 @@ import { agentEffortMessages, useAgentText } from './agentMessages';
 import { useTeamText } from './teamMessages';
 import '../ui/disclosure.css';
 
-export const agentFieldClass =
-  'w-full min-w-0 rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary placeholder:text-text-primary/70 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50';
+export const agentFieldClass = 'w-full min-w-0 cbd-field';
 
 export function AgentStringList({
   value,

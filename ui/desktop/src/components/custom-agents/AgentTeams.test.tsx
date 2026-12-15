@@ -658,6 +658,21 @@ it('keeps a draft on return and only discards it after explicit confirmation', a
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
+it('gives a reused role a distinct team avatar without modifying its source', async () => {
+  const view = mount();
+  view.props.avatars.push('🤖', '🎨');
+  view.rerender(<AgentTeams {...view.props} />);
+  fireEvent.click(await screen.findByRole('button', { name: '创建团队' }));
+  fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
+  for (const avatar of ['🤖', '🎨']) {
+    fireEvent.change(screen.getByRole('combobox', { name: '编辑内容' }), { target: { value: 'team' } });
+    fireEvent.click(screen.getAllByRole('button', { name: '添加成员' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
+    expect(screen.getAllByText(avatar).length).toBeGreaterThan(0);
+  }
+  expect(role.avatar).toBe('app-logo');
+});
+
 it('requires choosing a lead and does not create or save a team when the picker is dismissed', async () => {
   mount();
   const create = await screen.findByRole('button', { name: '创建团队' });

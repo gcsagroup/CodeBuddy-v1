@@ -1,4 +1,6 @@
 import test from 'node:test';
+import { agentDraftTools } from '../agent-draft-tools.mjs';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
@@ -24,6 +26,36 @@ async function fixture(t) {
   const context = { sessionId: 'product-session', prepareAgentDraft: async () => ({ origin: source, assertCurrent: () => controller.signal.throwIfAborted() }) };
   return { store, root, context, controller };
 }
+
+test('chat creation assigns local icons once, avoids repeats and preserves explicit choices', async t => {
+  const { store, context, controller } = await fixture(t);
+  const tools = agentDraftTools({ session: { id: context.sessionId }, store });
+  const create = tools.find(tool => tool.name === 'propose_custom_agent');
+  const input = { profile: { name: 'QA', prompt: 'Test changes', avatar: 'auto:testing' } };
+  const call = { ...context, signal: controller.signal };
+  const receipt = await create.execute(input, call);
+  assert.deepEqual(await create.execute(input, call), receipt);
+  const draft = () => store.read(['agentConfigurationDrafts']).agentConfigurationDrafts.at(-1);
+  const first = draft();
+  const icons = await Promise.all(Array.from({ length: 9 }, async (_, i) =>
+    'data:image/png;base64,' + await readFile(new URL(`../../ui/desktop/src/assets/agent-avatars/avatar-${148+i}.png`, import.meta.url), 'base64')));
+  assert.ok(icons.includes(first.profiles[0].avatar));
+  assert.ok(!JSON.stringify(receipt).includes('base64'));
+  const read = tools.find(tool => tool.name === 'read_agent_draft');
+  assert.ok(!JSON.stringify(await read.execute({ id: first.id }, call)).includes('base64'));
+  const saved = await applyAgentDraft(store, command(first));
+  assert.equal(saved.profiles[0].avatar, first.profiles[0].avatar);
+  const next = { ...call, prepareAgentDraft: async () => ({ origin: origin(), assertCurrent() {} }) };
+  for (let i = 1; i < 9; i++) await create.execute(input, next);
+  const agents = store.read(['agentConfigurationDrafts']).agentConfigurationDrafts;
+  assert.equal(new Set(agents.map(entry => entry.profiles[0].avatar)).size, 9);
+  await create.execute({ profile: { ...input.profile, avatar: 'auto:animals' } }, next);
+  const animals = await Promise.all(Array.from({ length: 24 }, async (_, i) =>
+    'data:image/png;base64,' + await readFile(new URL(`../../ui/desktop/src/assets/agent-avatars/avatar-${301+i}.png`, import.meta.url), 'base64')));
+  assert.ok(animals.includes(draft().profiles[0].avatar));
+  await create.execute({ profile: { ...input.profile, avatar: 'app-logo' } }, next);
+  assert.equal(draft().profiles[0].avatar, 'app-logo');
+});
 
 test('draft proposal and confirmation keep optional tags on roles and team position overrides', async t => {
   const f = await fixture(t), tagged = structuredClone(proposal);

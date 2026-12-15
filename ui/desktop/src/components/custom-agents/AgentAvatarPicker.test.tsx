@@ -58,15 +58,27 @@ function mount() {
   return { ...view, onChange, onUpload, user: userEvent.setup() };
 }
 
-it('filters the 120 local avatars by category and search without applying a selection', async () => {
+it('opens new local artwork and confirms only the selected robot', async () => {
+  const { user, onUpload } = mount();
+  await user.click(screen.getByRole('button', { name: 'Change avatar' }));
+  await user.click(screen.getByRole('button', { name: 'Robots' }));
+  const robot = screen.getByRole('button', { name: 'Robot 1' });
+  expect(robot).toHaveTextContent(/^$/);
+  expect(robot.querySelector('img')?.src).toContain('avatar-229.png');
+  await user.click(robot);
+  await user.click(screen.getByRole('button', { name: 'Use this avatar' }));
+  expect(onUpload.mock.calls[0][0].name).toBe('avatar-229.png');
+});
+
+it('filters the 204 local avatars by category and search without applying a selection', async () => {
   const { user, onChange, onUpload } = mount();
   await user.click(screen.getByRole('button', { name: 'Change avatar' }));
   const dialog = screen.getByRole('dialog', { name: 'Choose an avatar' });
   const library = within(dialog).getByRole('group', { name: 'Avatar library' });
-  expect(within(library).getAllByRole('button')).toHaveLength(120);
+  expect(within(library).getAllByRole('button')).toHaveLength(204);
   await user.click(within(dialog).getByRole('button', { name: 'Animal companions' }));
   expect(within(dialog).getByRole('button', { name: 'Animal companions' })).toHaveFocus();
-  expect(within(library).getAllByRole('button')).toHaveLength(20);
+  expect(within(library).getAllByRole('button')).toHaveLength(24);
   await user.type(within(dialog).getByRole('searchbox'), 'fox');
   expect(within(library).getAllByRole('button')).toHaveLength(1);
   await user.click(within(library).getByRole('button', { name: 'Fox' }));
@@ -90,10 +102,10 @@ it('uploads a prepared PNG File only on confirmation and keeps the existing pers
   expect(onUpload).toHaveBeenCalledTimes(1);
   const file = onUpload.mock.calls[0][0];
   expect(file).toBeInstanceOf(File);
-  expect(file.name).toBe('avatar-023.png');
+  expect(file.name).toBe('avatar-303.png');
   expect(file.type).toBe('image/png');
   expect(file.size).toBe(9);
-  expect(candidates[0].src).toMatch(/avatar-023\.png/);
+  expect(candidates[0].src).toMatch(/avatar-303\.png/);
   expect(onChange).not.toHaveBeenCalled();
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
@@ -161,7 +173,7 @@ it('rejects a late conversion from a previous candidate and only confirms the la
   await act(async () => pendingBlobs[1](new Blob(['new'])));
   await user.click(screen.getByRole('button', { name: 'Use this avatar' }));
   expect(onUpload).toHaveBeenCalledTimes(1);
-  expect(onUpload.mock.calls[0][0].name).toBe('avatar-024.png');
+  expect(onUpload.mock.calls[0][0].name).toBe('avatar-304.png');
 });
 
 it('contains keyboard focus in the Radix picker and returns it on cancellation', async () => {

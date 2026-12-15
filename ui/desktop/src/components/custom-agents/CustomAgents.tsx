@@ -25,7 +25,7 @@ import {
   ArrowUpRight,
   Settings2,
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { Dialog, DialogTrigger, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +46,7 @@ import {
 } from './agentApi';
 
 import { AgentProfilePreview } from './AgentProfilePreview';
+import { AgentAvatarPicker, agentAvatarMessages } from './AgentAvatarPicker';
 import { AgentAvatar, readAvatar } from './AgentAvatar';
 import { AgentConfigurationFields, mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentTeams } from './AgentTeams';
@@ -81,8 +82,7 @@ const blank = (): Profile => ({
   mcpServers: [],
   capabilities: 'inherit',
 });
-const fieldClass =
-  'w-full rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-text-secondary';
+const fieldClass = 'w-full cbd-field';
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
 type SelectionTarget = { sessionId: string; selection: AgentSelection };
 const mergeSelectionTarget = (
@@ -125,7 +125,7 @@ export function CustomAgents() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [tab, setTab] = useState<'agents' | 'teams'>('agents');
   const [avatars, setAvatars] = useState<string[]>([]);
-  const [showAllAvatars, setShowAllAvatars] = useState(false);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [catalog, setCatalog] = useState<Catalog>();
   const [draft, setDraft] = useState<Profile | undefined>(() =>
     (location.state as ViewOptions | null)?.section === 'create' ? blank() : undefined
@@ -204,6 +204,7 @@ export function CustomAgents() {
   const [recoveryLibrary, setRecoveryLibrary] = useState(false);
   function beginDraft(profile?: Profile, originId = profile?.id) {
     navigationIntent.current++;
+    setAvatarPickerOpen(false);
     setCreationMode(null);
     setDescription('');
     setPreviewOpen(false);
@@ -245,7 +246,9 @@ export function CustomAgents() {
     },
     [sessionId]
   );
-  const visibleAvatars = showAllAvatars ? avatars : avatars.slice(0, 10);
+  const usedAvatars = new Set(profiles.map((profile) => profile.avatar));
+  const sortedAvatars = [...avatars].sort((a, b) => Number(usedAvatars.has(a)) - Number(usedAvatars.has(b)));
+  const visibleAvatars = sortedAvatars.slice(0, 6);
   const avatarChoices =
     draft && !visibleAvatars.includes(draft.avatar)
       ? [...visibleAvatars, draft.avatar]
@@ -452,6 +455,16 @@ export function CustomAgents() {
   }
   function update<K extends keyof Profile>(key: K, value: Profile[K]) {
     setDraft((d) => (d ? { ...d, [key]: value } : d));
+  }
+  function uploadProfileAvatar(file: File) {
+    const intent = navigationIntent.current;
+    void run(async (current) => {
+      const avatar = await readAvatar(file, {
+        invalid: agentText('avatarHint'),
+        processing: agentText('actionFailed'),
+      });
+      if (current === scope.current && intent === navigationIntent.current) update('avatar', avatar);
+    });
   }
   function copyName(name: string) {
     // Leave room for the translated affix without splitting an emoji or combining mark.
@@ -1170,36 +1183,28 @@ export function CustomAgents() {
                                           onChange={(event) => {
                                             const file = event.target.files?.[0];
                                             event.target.value = '';
-                                            if (file)
-                                              void run(async () => {
-                                                update(
-                                                  'avatar',
-                                                  await readAvatar(file, {
-                                                    invalid: agentText('avatarHint'),
-                                                    processing: agentText('actionFailed'),
-                                                  })
-                                                );
-                                              });
+                                            if (file) uploadProfileAvatar(file);
                                           }}
                                         />
                                       </div>
                                       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                                        {avatars.length > 10 && (
-                                          <button
+                                        <Dialog open={avatarPickerOpen} onOpenChange={setAvatarPickerOpen}>
+                                          <DialogTrigger
                                             type="button"
-                                            aria-expanded={showAllAvatars}
-                                            aria-controls="custom-agent-avatars"
-                                            className="text-xs text-text-secondary underline underline-offset-2 hover:text-text-primary"
-                                            onClick={() => setShowAllAvatars((value) => !value)}
+                                            className="rounded-lg border border-border-primary px-3 py-2 text-sm hover:bg-background-secondary"
                                           >
-                                            {agentText(
-                                              showAllAvatars ? 'collapseAvatars' : 'moreAvatars',
-                                              {
-                                                count: avatars.length,
-                                              }
-                                            )}
-                                          </button>
-                                        )}
+                                            {intl.formatMessage(agentAvatarMessages.title)}
+                                          </DialogTrigger>
+                                          {avatarPickerOpen && (
+                                            <AgentAvatarPicker
+                                              value={draft.avatar}
+                                              avatars={sortedAvatars}
+                                              onChange={(avatar) => update('avatar', avatar)}
+                                              onUpload={uploadProfileAvatar}
+                                              onClose={() => setAvatarPickerOpen(false)}
+                                            />
+                                          )}
+                                        </Dialog>
                                         <p className="text-xs text-text-secondary">
                                           {agentText('avatarHint')}
                                         </p>

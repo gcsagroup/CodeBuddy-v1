@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Search } from 'lucide-react';
 import { defineMessages, useIntl } from '../../i18n';
 import { buttonVariants } from '../ui/button';
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
 import { AgentAvatar } from './AgentAvatar';
-import avatarLicense from '../../assets/agent-avatars/LICENSE-MICROSOFT.txt?raw';
 import {
   agentAvatarCatalog,
   agentAvatarCategories,
@@ -16,7 +15,7 @@ export const agentAvatarMessages = defineMessages({
   title: { id: 'agentAvatar.title', defaultMessage: 'Choose an avatar' },
   description: {
     id: 'agentAvatar.description',
-    defaultMessage: 'Choose from 120 avatars, or keep a current or saved avatar.',
+    defaultMessage: 'Choose from {count} avatars, or keep a current or saved avatar.',
   },
   search: { id: 'agentAvatar.search', defaultMessage: 'Search avatars' },
   all: { id: 'agentAvatar.all', defaultMessage: 'All' },
@@ -33,10 +32,6 @@ export const agentAvatarMessages = defineMessages({
   },
   cancel: { id: 'agentAvatar.cancel', defaultMessage: 'Cancel' },
   confirm: { id: 'agentAvatar.confirm', defaultMessage: 'Use this avatar' },
-  attribution: {
-    id: 'agentAvatar.attribution',
-    defaultMessage: 'Microsoft Fluent Emoji · MIT license',
-  },
   loading: { id: 'agentAvatar.loading', defaultMessage: 'Preparing avatar…' },
   loadFailed: {
     id: 'agentAvatar.loadFailed',
@@ -51,12 +46,11 @@ type Selection =
 
 const categories = [
   'all',
-  'people',
+  'professional',
+  'bots',
+  'portraits',
   'animals',
-  'technology',
-  'work',
-  'nature',
-  'expressions',
+  'abstract',
 ] as const;
 
 export function AgentAvatarPicker({
@@ -74,6 +68,7 @@ export function AgentAvatarPicker({
 }) {
   const intl = useIntl();
   const savedAvatars = [...new Set([value, ...avatars])];
+  const [showSaved, setShowSaved] = useState(savedAvatars.length <= 6);
   const savedLabel = (avatar: string, index: number) =>
     avatar === 'app-logo'
       ? intl.formatMessage(agentAvatarMessages.appLogo)
@@ -133,9 +128,15 @@ export function AgentAvatarPicker({
     };
   }, [selection]);
 
+  const results = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (results.current) results.current.scrollTop = 0;
+  }, [category, query]);
   const normalized = query.trim().toLocaleLowerCase(intl.locale);
+  const avatarName = (avatar: CatalogAvatar) =>
+    intl.formatMessage(avatar.name, { number: avatar.number });
   const visible = agentAvatarCatalog.filter((avatar) => {
-    const label = intl.formatMessage(avatar.name);
+    const label = avatarName(avatar);
     return (
       (category === 'all' || avatar.category === category) &&
       (!normalized ||
@@ -149,14 +150,15 @@ export function AgentAvatarPicker({
     setLoadFailed(false);
     setSelection(next);
   };
+  const avatarGrid = 'grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-0.5';
   const choiceClass = (selected: boolean) =>
-    `flex min-h-20 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-center text-xs leading-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-text-primary ${selected ? 'border-text-primary bg-background-secondary' : 'border-transparent bg-background-secondary/60 hover:border-border-primary'}`;
+    `flex aspect-square min-w-0 items-center justify-center rounded-xl border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${selected ? 'border-blue-500 bg-blue-500/10' : 'border-transparent hover:bg-background-secondary'}`;
 
   return (
-    <DialogContent className="flex max-h-[min(44rem,90dvh)] min-h-0 flex-col gap-3 p-4 sm:max-w-[46rem] sm:p-6">
+    <DialogContent className="flex h-[min(34rem,90dvh)] min-h-0 flex-col gap-3 p-4 sm:max-w-[46rem] sm:p-6">
       <DialogHeader className="mb-0 shrink-0 pr-6 text-left">
         <DialogTitle>{intl.formatMessage(agentAvatarMessages.title)}</DialogTitle>
-        <DialogDescription>{intl.formatMessage(agentAvatarMessages.description)}</DialogDescription>
+        <DialogDescription>{intl.formatMessage(agentAvatarMessages.description, { count: agentAvatarCatalog.length })}</DialogDescription>
       </DialogHeader>
       <label className="relative block shrink-0">
         <Search
@@ -173,7 +175,7 @@ export function AgentAvatarPicker({
         />
       </label>
       <div
-        className="flex shrink-0 gap-2 overflow-x-auto p-1"
+        className="flex max-h-24 shrink-0 flex-wrap gap-1.5 overflow-y-auto p-1"
         role="group"
         aria-label={intl.formatMessage(agentAvatarMessages.categories)}
       >
@@ -194,13 +196,19 @@ export function AgentAvatarPicker({
       <p role="status" className="shrink-0 text-xs text-text-secondary">
         {intl.formatMessage(agentAvatarMessages.resultCount, { count: visible.length })}
       </p>
-      <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-1">
+      <div ref={results} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-1 [scrollbar-gutter:stable]">
         {!normalized && category === 'all' && (
           <div role="group" aria-label={intl.formatMessage(agentAvatarMessages.saved)}>
-            <p className="mb-2 text-xs text-text-secondary">
+            <button
+              type="button"
+              aria-expanded={showSaved}
+              className="mb-2 flex items-center gap-1 rounded-md px-1 py-1 text-xs text-text-secondary hover:bg-background-secondary"
+              onClick={() => setShowSaved((shown) => !shown)}
+            >
               {intl.formatMessage(agentAvatarMessages.saved)}
-            </p>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2">
+              <ChevronDown aria-hidden className={showSaved ? 'size-4 rotate-180' : 'size-4'} />
+            </button>
+            <div className={showSaved ? avatarGrid : 'hidden'}>
               {savedAvatars.map((avatar, index) => {
                 const label = savedLabel(avatar, index);
                 return (
@@ -214,8 +222,7 @@ export function AgentAvatarPicker({
                     )}
                     onClick={() => choose({ kind: 'saved', value: avatar, label })}
                   >
-                    <AgentAvatar avatar={avatar} className="size-9 text-3xl" />
-                    <span className="line-clamp-2 break-words">{label}</span>
+                    <AgentAvatar avatar={avatar} className="size-12 text-4xl" />
                   </button>
                 );
               })}
@@ -225,10 +232,10 @@ export function AgentAvatarPicker({
         <div
           role="group"
           aria-label={intl.formatMessage(agentAvatarMessages.library)}
-          className="grid grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] gap-2"
+          className={avatarGrid}
         >
           {visible.map((avatar) => {
-            const label = intl.formatMessage(avatar.name);
+            const label = avatarName(avatar);
             const selected = selection.kind === 'library' && selection.avatar.id === avatar.id;
             return (
               <button
@@ -245,9 +252,8 @@ export function AgentAvatarPicker({
                   aria-hidden="true"
                   draggable={false}
                   loading="lazy"
-                  className="size-9 object-contain"
+                  className="size-12 object-contain"
                 />
-                <span className="line-clamp-2 break-words">{label}</span>
               </button>
             );
           })}
@@ -257,14 +263,6 @@ export function AgentAvatarPicker({
             {intl.formatMessage(agentAvatarMessages.empty)}
           </p>
         )}
-        <details className="text-xs text-text-secondary">
-          <summary className="cursor-pointer rounded py-1 focus-visible:outline-2 focus-visible:outline-text-primary">
-            {intl.formatMessage(agentAvatarMessages.attribution)}
-          </summary>
-          <pre className="mt-2 whitespace-pre-wrap break-words font-sans leading-5">
-            {avatarLicense}
-          </pre>
-        </details>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-border-primary pt-3">
         <div className="flex min-w-0 items-center gap-2">
@@ -278,7 +276,7 @@ export function AgentAvatarPicker({
           ) : (
             <AgentAvatar avatar={selection.value} className="size-8 text-2xl" />
           )}
-          <span className="text-xs text-text-secondary">{selection.label}</span>
+          <span className="sr-only" aria-live="polite">{selection.label}</span>
         </div>
         <div className="ml-auto flex gap-2">
           <button

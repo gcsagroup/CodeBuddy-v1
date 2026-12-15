@@ -11,6 +11,14 @@ import { saveAgentTeamBatch, effectiveTeamSlot, assertTeamSources, assertTeamCon
 import { agentAllowsTool, validateAgentProfile, saveAgentProfileInState, agentProfileRequest, createAgentSelection, createAgentConfigurationSelection, bindAgentInput, agentInputConfiguration, sessionAgentConfiguration, currentAgentSelection, setSessionAgentMainOverride } from '../agent-profiles.mjs';
 import { teamAgentConfiguration, overrideAgentConfiguration, agentConfigurationMembers, agentConfigurationProfile } from '../agent-configurations.mjs';
 
+test('built-in team positions are distinguishable even when they share a role', () => {
+  for (const team of DEFAULT_AGENT_TEAMS) {
+    const slots = [team.main, ...team.members];
+    const names = slots.map(position => effectiveTeamSlot(position).name);
+    assert.equal(new Set(names).size, slots.length, team.name);
+  }
+});
+
 const role = DEFAULT_AGENT_PRESETS[0].profile;
 const slot = (id, profile = role, overrides = {}) => ({ id, role: { id: profile.id, revision: profile.revision }, duty: '', overrides });
 const draft = (changes = {}) => ({ id: randomUUID(), revision: 0, name: 'Test team', avatar: '🛠️',

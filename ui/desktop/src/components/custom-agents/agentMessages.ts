@@ -118,6 +118,7 @@ export const agentMessages = defineMessages({
     defaultMessage:
       'Use an agent on its own or combine agents into a team. Members participate as needed.',
   },
+  applyShort: { id: 'agentConfiguration.applyShort', defaultMessage: 'Apply' },
   applyCurrent: {
     id: 'agentConfiguration.applyCurrent',
     defaultMessage: 'Apply to this conversation',

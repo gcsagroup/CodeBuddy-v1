@@ -10,7 +10,7 @@ function draftReceipt(draft) {
   return { kind: 'agent_configuration_draft', version: 1, candidateId: draft.id, revision: draft.revision, status: draft.status,
     name: draft.teams[0]?.name ?? profile.name, newAgents: draft.profiles.length, newTeams: draft.teams.length,
     source: { sessionId: draft.sessionId, callId: draft.origin.callId },
-    ...(!draft.teams.length && profile ? { preview: { avatar: profile.avatar, prompt: profile.prompt.slice(0, 180),
+    ...(!draft.teams.length && profile ? { preview: { avatar: profile.avatar.startsWith('data:') ? undefined : profile.avatar, prompt: profile.prompt.slice(0, 180),
       skills: profile.skills, ...(profile.inference ? { inference: profile.inference } : {}) } } : {}),
     guidance: draft.status === 'pending' ? '配置草稿已生成，可从聊天配置卡检查、调整并确认保存。尚未入库、应用或执行。'
       : draft.status === 'applied' ? '此草稿已由用户保存；不要另建副本。保存不代表选用或执行。' : '此草稿已丢弃，未重新创建。' };
@@ -48,8 +48,8 @@ export function agentDraftTools({ session, store, catalog }) {
     description: 'Prepare one reusable custom agent for a user who asked to create it. Use real skill/model references from read_agent_catalog; omit optional choices to inherit defaults. Basic tools are system-managed. Clear requests can be completed in one proposal. Saves only a reviewable draft, not a public agent or selection.',
     inputSchema: CUSTOM_AGENT_DRAFT_SCHEMA,
     async execute(input, context) {
-      admit(context); const proposal = normalizeCustomAgentProposal(input);
-      return draftReceipt(await createAgentDraft(store, proposal, context, catalog));
+      admit(context); const { proposal, avatarOption } = normalizeCustomAgentProposal(input);
+      return draftReceipt(await createAgentDraft(store, proposal, context, catalog, avatarOption));
     },
   }, {
     name: 'read_agent_draft', rootOnly: true,

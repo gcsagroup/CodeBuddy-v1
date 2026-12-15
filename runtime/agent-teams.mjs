@@ -1,5 +1,6 @@
 import { invalid } from './providers.mjs';
 import { randomUUID } from 'node:crypto';
+import { chooseLibraryAvatar } from './agent-avatar-library.mjs';
 import { DEFAULT_AGENT_TEAMS } from './agent-team-presets.mjs';
 import { agentProfileChoiceFromState, saveAgentProfileInState, selectSessionAgentConfiguration, sessionAgentConfiguration } from './agent-profiles.mjs';
 import { teamAgentConfiguration } from './agent-configurations.mjs';
@@ -95,8 +96,9 @@ export async function saveAgentTeamBatch(store, input) {
     ['agentProfiles', 'agentTeams', 'agentConfigurationOperations', 'retiredAgentIds']);
 }
 
-export async function createAgentDraft(store, input, context, catalog) {
-  const proposal = normalizeAgentDraftProposal(input), fingerprint = agentConfigurationDigest(proposal);
+export async function createAgentDraft(store, input, context, catalog, avatarOption) {
+  const proposal = normalizeAgentDraftProposal(input);
+  const fingerprint = agentConfigurationDigest(avatarOption && avatarOption !== 'auto:professional' ? { ...proposal, avatarOption } : proposal);
   if (typeof context.prepareAgentDraft !== 'function') throw invalid('Native candidate provenance is unavailable');
   const { origin, assertCurrent } = await context.prepareAgentDraft();
   assertCurrent();
@@ -118,6 +120,8 @@ export async function createAgentDraft(store, input, context, catalog) {
     }
     const identities = new Map(proposal.profiles.map(item => [item.key, randomUUID()]));
     const profiles = proposal.profiles.map(item => ({ ...item.profile, id: identities.get(item.key), revision: 0 }));
+    // Resolve only once inside the draft transaction, after native replay detection.
+    if (avatarOption) profiles[0].avatar = chooseLibraryAvatar(avatarOption, state);
     const slot = value => ({ ...value, role: value.role.key === undefined ? value.role : { id: identities.get(value.role.key), revision: 1 } });
     const teams = proposal.team ? [{ ...proposal.team, id: randomUUID(), revision: 0,
       main: slot(proposal.team.main), members: proposal.team.members.map(slot) }] : [];

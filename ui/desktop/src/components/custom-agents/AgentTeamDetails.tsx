@@ -107,6 +107,10 @@ export function AgentTeamDetails({
       <div className="agent-team-summary-body">{children}</div>
     </details>
   );
+  const allFollowChat = [team.main, ...team.members].every((item) => {
+    const { inference } = mergeAgentProfileChange(item.profile, item.overrides);
+    return !inference?.model?.modelId && !inference?.thinkingEffort;
+  });
   const member = (item: TeamSlot) => {
     const effective = mergeAgentProfileChange(item.profile, item.overrides);
     return (
@@ -123,12 +127,14 @@ export function AgentTeamDetails({
         <span className="min-w-0 flex-1">
           <strong>{effective.name}</strong>
           <span className="agent-team-member-duty">{item.duty || t('noDuty')}</span>
-          <span className="agent-team-member-model">
-            {effective.inference?.model?.modelId ?? t('inheritedModel')}
-            {effective.inference?.thinkingEffort
-              ? ' · ' + (effective.inference.thinkingEffort === 'none' ? intl.formatMessage(effortMessages.offStatus) : t('thinking') + ' ' + intl.formatMessage(effortMessages[effective.inference.thinkingEffort]))
-              : ''}
-          </span>
+          {!allFollowChat && (
+            <span className="agent-team-member-model">
+              {effective.inference?.model?.modelId ?? t('inheritedModel')}
+              {effective.inference?.thinkingEffort
+                ? ' · ' + (effective.inference.thinkingEffort === 'none' ? intl.formatMessage(effortMessages.offStatus) : t('thinking') + ' ' + intl.formatMessage(effortMessages[effective.inference.thinkingEffort]))
+                : ''}
+            </span>
+          )}
         </span>
         <ChevronRight className="size-3.5 shrink-0 text-text-secondary" aria-hidden="true" />
       </button>
@@ -178,6 +184,9 @@ export function AgentTeamDetails({
                 <p className="agent-team-detail-description">
                   {slot?.id === team.main.id ? t('leader') : t('members')}
                 </p>
+              )}
+              {!profile && allFollowChat && (
+                <p className="agent-team-detail-description text-text-secondary">{t('inheritedModel')}</p>
               )}
               <DialogDescription className="sr-only">
                 {profile

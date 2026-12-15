@@ -18,13 +18,13 @@ export const DEFAULT_AGENT_TEAMS = [
       slot('engineering', 'senior-developer', '按分配范围实现与修复，保留无关改动，完成相关自检并向 QA 交接产物和实际回执。', { name: '工程师', avatar: '🧑‍💻' }),
       slot('qa', 'qa-engineer', '独立复现和验证，可修改测试与夹具；产品缺陷交回工程师修复，复检后报告实际结果与未验证部分。'),
     ] },
-  { id: '842317d0-686a-4aae-969d-606d22000002', revision: 2, name: '问题排查团队', avatar: '🔬',
+  { id: '842317d0-686a-4aae-969d-606d22000002', revision: 3, name: '问题排查团队', avatar: '🔬',
     description: '分别调查证据、评估修复和核对回归，避免只凭一份报告定案。', tags: ['定位问题', '最小修复', '回归验证'],
     examples: ['这个问题偶尔才出现，先查清调用链和证据再修。', '帮我排查这个项目，找出根因并验证修复。'], instructions,
-    main: slot('coordinator', 'senior-developer', '核对症状与复现，综合独立调查，负责修复取舍与最终交付。'),
+    main: slot('coordinator', 'senior-developer', '核对症状与复现，综合独立调查，负责修复取舍与最终交付。', { name: '排查负责人', avatar: '🧭' }),
     members: [
-      slot('evidence', 'senior-developer', '只读调查相关源码与日志，区分事实、推断和未知，给出可核对的位置。'),
-      slot('review', 'senior-developer', '独立反驳根因假设和修复方案，查找遗漏边界及潜在回归，不修改文件。'),
-      slot('verification', 'senior-developer', '按分配范围复现和验证，使用隔离夹具，报告实际命令与结果；不自行扩大产品改动。'),
+      slot('evidence', 'senior-developer', '只读调查相关源码与日志，区分事实、推断和未知，给出可核对的位置。', { name: '源码调查员', avatar: '🔬' }),
+      slot('review', 'senior-developer', '独立反驳根因假设和修复方案，查找遗漏边界及潜在回归，不修改文件。', { name: '方案审查员', avatar: '🧠' }),
+      slot('verification', 'senior-developer', '按分配范围复现和验证，使用隔离夹具，报告实际命令与结果；不自行扩大产品改动。', { name: '复现验证员', avatar: '🎯' }),
     ] },
 ];

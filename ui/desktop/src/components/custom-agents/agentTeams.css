@@ -503,20 +503,20 @@
 .agent-library-apply {
   min-height: 2.25rem;
   padding: 0.375rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--color-blue-100) 55%, var(--color-border-primary));
-  border-radius: 0.625rem;
-  background: color-mix(in srgb, var(--color-blue-100) 16%, var(--color-background-primary));
-  color: var(--color-text-primary);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--color-action);
+  color: var(--color-on-action);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
   transition: background-color 150ms ease;
 }
 .agent-library-apply:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-blue-100) 28%, var(--color-background-primary));
+  background: var(--color-action-hover);
 }
 .agent-library-apply:focus-visible {
-  outline: 2px solid var(--color-blue-200);
+  outline: 2px solid var(--color-action);
   outline-offset: 3px;
 }
 .agent-library-apply:disabled {
@@ -769,7 +769,7 @@ details[open] > .agent-config-row > svg {
 /* Shared library, team and configuration surfaces. */
 .agent-studio {
   --color-text-secondary: color-mix(in srgb, var(--color-text-primary) 82%, var(--color-background-primary));
-  --studio-accent: #4963d9;
+  --studio-accent: var(--color-action);
   --studio-wash: color-mix(in srgb, var(--studio-accent) 7%, var(--color-background-primary));
   background: color-mix(in srgb, var(--color-background-secondary) 46%, var(--color-background-primary));
 }
@@ -782,12 +782,12 @@ details[open] > .agent-config-row > svg {
 }
 .agent-studio .agent-team-surface label:has(> input[type=search]) + button {
   background: var(--studio-accent);
-  color: white;
-  border-radius: 10px;
-  min-height: 2.5rem;
+  color: var(--color-on-action);
+  border-radius: 0.5rem;
+  min-height: 2.25rem;
 }
 .agent-studio .agent-team-surface label:has(> input[type=search]) + button:hover:not(:disabled) {
-  background: #3447ae;
+  background: var(--color-action-hover);
 }
 .agent-studio-tabs {
   width: fit-content;
@@ -803,7 +803,6 @@ details[open] > .agent-config-row > svg {
   box-shadow: 0 1px 4px #18213c1c;
   font-weight: 600;
 }
-.agent-studio input[type=search] { background: var(--color-background-primary); border-radius: 12px; }
 .agent-studio .agent-team-library-card {
   border-radius: 17px;
   box-shadow: 0 2px 4px #0f172a05;
@@ -816,25 +815,75 @@ details[open] > .agent-config-row > svg {
 .agent-studio .agent-team-card-avatar { border-radius: 14px; overflow: hidden; }
 .agent-studio .agent-team-card-view { padding: 18px 18px 12px; }
 .agent-studio .agent-team-card-footer { margin: 0 18px 15px; padding-top: 10px; gap: 12px; }
+.agent-studio .agent-person-card {
+  border-radius: 1rem;
+}
+.agent-studio .agent-person-card:is(:hover, :focus-within) {
+  border-color: color-mix(in srgb, var(--studio-accent) 28%, var(--color-border-primary));
+  box-shadow: 0 4px 14px #1327670b;
+}
+.agent-person-card .agent-team-card-view {
+  gap: 0.625rem;
+  padding: 1rem 1rem 0.75rem;
+}
+.agent-person-card .agent-team-card-view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.agent-person-card .agent-team-card-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  font-size: 1.875rem;
+}
+.agent-person-card .agent-team-card-avatar > * {
+  width: 100%;
+  height: 100%;
+}
+.agent-person-description {
+  line-height: 1.6;
+  min-height: 2lh;
+  text-wrap: balance;
+}
 .agent-studio .agent-person-card .agent-team-card-footer {
-  align-items: flex-end;
-  border-top: 0;
-  padding-top: 0;
+  flex-direction: row;
+  align-items: center;
+  margin: 0 1rem 0.875rem;
+  border: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+.agent-person-tag {
+  border-radius: 0.375rem;
+  padding: 0.125rem 0.4375rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  background: var(--color-background-secondary);
+  color: color-mix(in srgb, var(--color-text-primary) 75%, var(--color-background-primary));
+}
+.agent-person-card .agent-library-apply,
+.agent-roster-card .agent-library-apply,
+.agent-person-tag[data-active=true] {
+  background: var(--studio-wash);
+  color: color-mix(in srgb, var(--studio-accent) 60%, var(--color-text-primary));
 }
 .agent-person-card .agent-library-apply {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  position: relative;
+  min-height: 2rem;
+  min-width: min(4rem, 100%);
+  max-width: 100%;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
   border-color: transparent;
-  padding: 5px 12px;
-  background: var(--studio-wash);
-  color: color-mix(in srgb, var(--studio-accent) 45%, var(--color-text-primary));
-  font-weight: 600;
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
-.agent-studio header .agent-library-apply,
-.agent-roster-card .agent-library-apply { background: #4056c7; color: white; border-color: transparent; }
-.agent-studio header .agent-library-apply:hover:not(:disabled),
-.agent-roster-card .agent-library-apply:hover:not(:disabled) { background: #3447ae; }
+.agent-person-card .agent-library-apply:hover:not(:disabled),
+.agent-roster-card .agent-library-apply:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--studio-accent) 14%, var(--color-background-primary));
+}
 .agent-roster-strip { display: flex; margin: 12px 0 7px; padding-left: 4px; }
 .agent-roster-strip > * {
   background: var(--color-background-secondary);
@@ -847,8 +896,8 @@ details[open] > .agent-config-row > svg {
 .agent-team-dialog .agent-team-member-row { border-radius: 13px; padding: 13px; }
 .agent-team-dialog .agent-team-member-row:hover { background: var(--color-background-secondary); }
 .agent-team-dialog .agent-team-avatar:has(.agent-artwork) { background: transparent; }
-.agent-configuration-dialog :is(input:not([type=checkbox],[type=radio]), textarea, select):focus-visible,
-.agent-studio :is(button,input):focus-visible { outline: 2px solid #7489ed; outline-offset: 2px; }
+.agent-configuration-dialog :is(input:not([type=checkbox],[type=radio]), textarea, select):not(.cbd-field):focus-visible,
+.agent-studio :is(button,input):not(.cbd-field):focus-visible { outline: 2px solid var(--color-action); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .agent-studio .agent-team-library-card { transition: none; }
 }

@@ -1,3 +1,5 @@
+import { SearchableSelect } from '../../ui/SearchableSelect';
+import { connectionLabels } from '../../ui/ModelName';
 import { useEffect, useState, useCallback, useId, useRef } from 'react';
 import { Select } from '../../ui/Select';
 import { Input } from '../../ui/input';
@@ -225,6 +227,19 @@ export const RecipeModelSelector = ({
     [onModelChange, onSelectionChange, selectedProvider]
   );
 
+  const grouped = appearance === 'agent' && onSelectionChange && !isCustomModel;
+  const connections = connectionLabels(
+    providerOptions.filter((p) => p.value).map((p) => ({ id: p.value, label: p.label || p.value }))
+  );
+  const pairs = modelOptions.flatMap((group) =>
+    group.options.map((option) => ({
+      ...option,
+      key: JSON.stringify([option.provider, option.value]),
+    }))
+  );
+  const selectedKey = selectedProvider ? JSON.stringify([selectedProvider, selectedModel]) : '';
+  const unlisted = selectedProvider && !pairs.some((pair) => pair.key === selectedKey);
+
   return (
     <div ref={container} className="space-y-4">
       {fetchError && (
@@ -239,78 +254,139 @@ export const RecipeModelSelector = ({
           })}
         </p>
       ))}
-      <div>
-        <label htmlFor={providerInput} className="block text-sm font-medium text-textStandard mb-2">
-          {intl.formatMessage(i18n.providerLabel)}
-        </label>
-        {appearance !== 'agent' && (
-          <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.providerHint)}</p>
-        )}
-        <Select
-          inputId={providerInput}
-          appearance={appearance}
-          menuPortalTarget={menuPortalTarget}
-          menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
-          menuPlacement="auto"
-          options={providerOptions}
-          value={
-            selectedProvider
-              ? providerOptions.find((opt) => opt.value === selectedProvider) || {
-                  value: selectedProvider,
-                  label: intl.formatMessage(i18n.providerNotListed, { provider: selectedProvider }),
-                }
-              : providerOptions.find((opt) => opt.value === '') || null
-          }
-          onChange={handleProviderChange}
-          placeholder={intl.formatMessage(i18n.selectProvider)}
-          isClearable={appearance !== 'agent'}
-        />
-      </div>
-
-      <div>
-        <div className="flex justify-between items-center mb-2">
-          <label htmlFor={modelInput} className="block text-sm font-medium text-textStandard">
+      {grouped ? (
+        <div>
+          <label htmlFor={modelInput} className="mb-2 block text-sm font-medium">
             {intl.formatMessage(i18n.modelLabel)}
           </label>
-          {isCustomModel && (
-            <button
-              onClick={() => {
-                setIsCustomModel(false);
-              }}
-              className="text-xs text-textSubtle hover:underline"
-              type="button"
-            >
-              {intl.formatMessage(i18n.backToModelList)}
-            </button>
-          )}
-        </div>
-        {appearance !== 'agent' && (
-          <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.modelHint)}</p>
-        )}
-        {isCustomModel ? (
-          <Input
+          <SearchableSelect
+            settingsMenu
+            modelGroups
             id={modelInput}
-            type="text"
-            placeholder={intl.formatMessage(i18n.enterCustomModel)}
-            value={selectedModel || ''}
-            onChange={(e) => onModelChange(e.target.value || undefined)}
-          />
-        ) : (
-          <Select
-            inputId={modelInput}
-            appearance={appearance}
             menuPortalTarget={menuPortalTarget}
-            menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
-            menuPlacement="auto"
-            options={loadingModels ? [] : filteredModelOptions}
-            value={selectedModel ? { value: selectedModel, label: selectedModel } : null}
-            onChange={handleModelChange}
-            placeholder={intl.formatMessage(i18n.selectModel)}
-            isClearable={appearance !== 'agent'}
-            isDisabled={loadingModels || !selectedProvider}
-          />
-        )}
-      </div>
+            disabled={loadingModels}
+            className="w-full cbd-field"
+            value={selectedKey}
+            onValueChange={(key) => {
+              if (!key) {
+                onSelectionChange(undefined, undefined);
+                return;
+              }
+              const next = pairs.find((pair) => pair.key === key);
+              if (!next) return;
+              if (next.value.startsWith('__custom__:')) {
+                if (selectedProvider !== next.provider) onSelectionChange(next.provider, undefined);
+                setIsCustomModel(true);
+              } else onSelectionChange(next.provider, next.value);
+            }}
+          >
+            <option value="">{inheritLabel ?? intl.formatMessage(i18n.useDefaultProvider)}</option>
+            {unlisted && (
+              <option disabled value={selectedKey}>
+                {selectedModel || intl.formatMessage(i18n.selectModel)} ·{' '}
+                {connections.get(selectedProvider) ?? selectedProvider}
+              </option>
+            )}
+            {modelOptions.map((group) => {
+              const id = group.options[0].provider;
+              return (
+                <optgroup key={id} label={connections.get(id) ?? id}>
+                  {group.options.map((option) => {
+                    const key = JSON.stringify([id, option.value]);
+                    return (
+                      <option key={key} value={key}>
+                        {option.label}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              );
+            })}
+          </SearchableSelect>
+        </div>
+      ) : (
+        <>
+          <div>
+            <label
+              htmlFor={providerInput}
+              className="block text-sm font-medium text-textStandard mb-2"
+            >
+              {intl.formatMessage(i18n.providerLabel)}
+            </label>
+            {appearance !== 'agent' && (
+              <p className="text-xs text-textSubtle mb-2">
+                {intl.formatMessage(i18n.providerHint)}
+              </p>
+            )}
+            <Select
+              inputId={providerInput}
+              appearance={appearance}
+              menuPortalTarget={menuPortalTarget}
+              menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
+              menuPlacement="auto"
+              options={providerOptions}
+              value={
+                selectedProvider
+                  ? providerOptions.find((opt) => opt.value === selectedProvider) || {
+                      value: selectedProvider,
+                      label: intl.formatMessage(i18n.providerNotListed, {
+                        provider: selectedProvider,
+                      }),
+                    }
+                  : providerOptions.find((opt) => opt.value === '') || null
+              }
+              onChange={handleProviderChange}
+              placeholder={intl.formatMessage(i18n.selectProvider)}
+              isClearable={appearance !== 'agent'}
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label htmlFor={modelInput} className="block text-sm font-medium text-textStandard">
+                {intl.formatMessage(i18n.modelLabel)}
+              </label>
+              {isCustomModel && (
+                <button
+                  onClick={() => {
+                    setIsCustomModel(false);
+                  }}
+                  className="text-xs text-textSubtle hover:underline"
+                  type="button"
+                >
+                  {intl.formatMessage(i18n.backToModelList)}
+                </button>
+              )}
+            </div>
+            {appearance !== 'agent' && (
+              <p className="text-xs text-textSubtle mb-2">{intl.formatMessage(i18n.modelHint)}</p>
+            )}
+            {isCustomModel ? (
+              <Input
+                id={modelInput}
+                type="text"
+                placeholder={intl.formatMessage(i18n.enterCustomModel)}
+                value={selectedModel || ''}
+                onChange={(e) => onModelChange(e.target.value || undefined)}
+              />
+            ) : (
+              <Select
+                inputId={modelInput}
+                appearance={appearance}
+                menuPortalTarget={menuPortalTarget}
+                menuPosition={menuPortalTarget ? 'fixed' : 'absolute'}
+                menuPlacement="auto"
+                options={loadingModels ? [] : filteredModelOptions}
+                value={selectedModel ? { value: selectedModel, label: selectedModel } : null}
+                onChange={handleModelChange}
+                placeholder={intl.formatMessage(i18n.selectModel)}
+                isClearable={appearance !== 'agent'}
+                isDisabled={loadingModels || !selectedProvider}
+              />
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 };

@@ -1,5 +1,56 @@
 import React from 'react';
-import ReactSelect from 'react-select';
+import ReactSelect, {
+  components,
+  type ContainerProps,
+  type DropdownIndicatorProps,
+  type MenuProps,
+} from 'react-select';
+import { ChevronRight } from 'lucide-react';
+import { cn } from '../../utils';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'framer-motion';
+
+function SettingsMenu(props: MenuProps) {
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
+  const closed = { opacity: 0, scaleY: 0.96 };
+  return (
+    <motion.div
+      data-select-side={present ? props.placement : undefined}
+      className={cn(
+        'absolute inset-x-0 z-[9999]',
+        props.placement === 'top' ? 'bottom-full origin-bottom' : 'top-full origin-top'
+      )}
+      inert={!present}
+      aria-hidden={!present}
+      initial={reduced ? false : closed}
+      animate={{ opacity: 1, scaleY: 1 }}
+      exit={closed}
+      transition={{ duration: reduced ? 0 : present ? 0.17 : 0.115, ease: 'easeOut' }}
+    >
+      <components.Menu {...props} />
+    </motion.div>
+  );
+}
+
+export const settingsSelectComponents = {
+  SelectContainer: (props: ContainerProps) => (
+    <components.SelectContainer {...props}>
+      <AnimatePresence initial={false}>{React.Children.toArray(props.children)}</AnimatePresence>
+    </components.SelectContainer>
+  ),
+  Menu: SettingsMenu,
+  DropdownIndicator: (props: DropdownIndicatorProps) => (
+    <components.DropdownIndicator {...props}>
+      <ChevronRight
+        aria-hidden
+        className={cn(
+          'settings-select-chevron size-4 text-control-muted transition-transform duration-200 motion-reduce:transition-none',
+          props.selectProps.menuIsOpen && 'rotate-90 text-choice-text'
+        )}
+      />
+    </components.DropdownIndicator>
+  ),
+};
 
 export const Select = ({
   controlClassName,
@@ -17,26 +68,34 @@ export const Select = ({
       closeMenuOnSelect={props.closeMenuOnSelect !== false}
       blurInputOnSelect={props.blurInputOnSelect !== false}
       classNames={{
-        container: () => 'w-full cursor-pointer relative',
+        container: () =>
+          cn(
+            'w-full cursor-pointer relative',
+            props.components === settingsSelectComponents && 'settings-select-root'
+          ),
         indicatorSeparator: () => 'h-0',
-        control: ({ isFocused }) =>
+        placeholder: () => 'text-control-muted',
+        control: ({ isFocused, isDisabled, menuIsOpen, selectProps }) => cn(
+          'cbd-select-control',
+          isDisabled && 'cbd-select-disabled',
+          menuIsOpen && selectProps.isSearchable && 'cbd-select-editing',
           controlClassName ??
-          (appearance === 'agent'
-            ? `min-h-10 border border-border-primary rounded-lg w-full min-w-0 px-3 py-2 text-sm bg-background-primary text-text-primary ${isFocused ? 'ring-2 ring-inset ring-blue-500/30' : ''}`
-            : `border ${isFocused ? 'border-border-primary' : 'border-border-primary'} focus:border-border-primary hover:border-border-primary rounded-md w-full px-4 py-2 text-sm text-text-secondary hover:cursor-pointer`),
+          `w-full min-w-0 rounded-lg border bg-background-primary px-3 py-1 text-sm text-text-primary ${
+            isFocused
+              ? 'border-action ring-2 ring-action/20'
+              : 'border-control-border hover:border-control-muted'
+          } ${isDisabled ? 'opacity-50' : 'cursor-pointer'}`
+        ),
         menu: () =>
-          'mt-1 bg-background-primary border border-border-primary rounded-md text-text-secondary shadow-lg select__menu z-[9999] absolute',
-        menuList: () => 'max-h-60 overflow-y-auto py-1',
+          'my-1 bg-background-primary border border-border-primary rounded-xl text-text-primary shadow-default select__menu z-[9999] absolute',
+        menuList: () => 'max-h-60 overflow-y-auto p-1',
         option: ({ isFocused, isSelected, isDisabled }) => {
-          let classes = 'py-2 px-4 text-sm cursor-pointer';
+          let classes = 'rounded-lg py-2 px-3 text-sm cursor-pointer';
 
           if (isDisabled) {
             classes += ' opacity-50 cursor-not-allowed pointer-events-none';
           } else if (isSelected) {
-            classes +=
-              appearance === 'agent'
-                ? ' bg-blue-50 text-blue-800 dark:bg-blue-500/20 dark:text-blue-200 pointer-events-auto'
-                : ' bg-background-inverse text-text-inverse pointer-events-auto';
+            classes += ' bg-choice text-choice-text font-medium pointer-events-auto';
           } else if (isFocused) {
             classes += ' bg-background-secondary text-text-primary pointer-events-auto';
           } else {
@@ -51,6 +110,12 @@ export const Select = ({
       tabSelectsValue={props.tabSelectsValue ?? true}
       openMenuOnFocus={false}
       styles={{
+        control: (base) =>
+          controlClassName
+            ? controlClassName.split(/\s+/).includes('cbd-field')
+              ? { ...base, minHeight: undefined }
+              : base
+            : { ...base, minHeight: appearance === 'agent' ? '2.5rem' : '2.25rem' },
         menuPortal: (base) => ({
           ...base,
           ...(appearance === 'agent' ? { zIndex: 9999, pointerEvents: 'auto' } : {}),

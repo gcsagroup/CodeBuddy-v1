@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
-import { cn } from '../../utils';
 import { defineMessages, useIntl } from '../../i18n';
 
 const messages = defineMessages({
@@ -12,10 +11,8 @@ export default function SettingsMenu({
   items,
   visible = true,
   groups,
-  layout = 'grid',
 }: {
   visible?: boolean;
-  layout?: 'grid' | 'cards';
   groups?: { title: string; ids: string[] }[];
   items: {
     id: string;
@@ -48,37 +45,26 @@ export default function SettingsMenu({
       type="button"
       aria-label={item.title}
       aria-describedby={`${id}-${item.id}`}
-      className={cn(
-        'group w-full min-w-0 rounded-xl border border-border-primary bg-background-primary text-left transition-colors hover:border-border-info hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-border-info',
-        layout === 'cards'
-          ? 'grid grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[auto_1fr] items-center gap-x-3 gap-y-3 p-4'
-          : 'flex min-h-20 items-start gap-3 p-4'
-      )}
+      className="settings-entry"
       onClick={() => {
         setVisited((current) => (current.includes(item.id) ? current : [...current, item.id]));
         setActive(item.id);
       }}
     >
-      <span
-        aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-lg bg-background-secondary text-text-primary group-hover:text-text-info"
-      >
+      <span aria-hidden className="settings-entry-icon">
         {item.icon}
       </span>
-      <span className={layout === 'cards' ? 'contents' : 'min-w-0 flex-1'}>
+      <span className="min-w-0 flex-1">
         <span className="block min-w-0 text-sm font-semibold text-text-primary">{item.title}</span>
         <span
           id={`${id}-${item.id}`}
-          className={cn(
-            'block text-xs leading-relaxed text-text-secondary',
-            layout === 'cards' ? 'col-span-3 self-start border-t border-border-primary pt-3' : 'mt-1'
-          )}
+          className="settings-entry-description"
         >
           {item.dirty ? intl.formatMessage(messages.unsaved) : item.description}
         </span>
       </span>
       <ChevronRight
-        className={cn('size-4 shrink-0 text-text-secondary', layout === 'cards' ? 'col-start-3 row-start-1' : 'mt-1')}
+        className="size-4 shrink-0 text-text-secondary"
         aria-hidden
       />
     </button>
@@ -93,7 +79,7 @@ export default function SettingsMenu({
               className={index === 0 ? 'runtime-feature' : 'runtime-group'}
             >
               <h3>{group.title}</h3>
-              <div className="runtime-entries">
+              <div className="settings-entry-list">
                 {group.ids
                   .map((key) => items.find((item) => item.id === key))
                   .filter((item) => item !== undefined)
@@ -105,11 +91,7 @@ export default function SettingsMenu({
       ) : (
         <div
           hidden={active !== null}
-          className={
-            layout === 'cards'
-              ? 'grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2'
-              : 'settings-entry-grid grid grid-cols-1 gap-3 @min-[36rem]:grid-cols-2'
-          }
+          className="settings-entry-list"
         >
           {items.map(renderEntry)}
         </div>
@@ -141,7 +123,7 @@ export default function SettingsMenu({
             {!item.hideBack && (
               <button
                 type="button"
-                className="flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary"
+                className="settings-back"
                 onClick={() => {
                   setActive(null);
                   window.requestAnimationFrame(() => buttons.current.get(item.id)?.focus());

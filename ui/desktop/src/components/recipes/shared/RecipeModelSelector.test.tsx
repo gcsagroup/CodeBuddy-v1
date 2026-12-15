@@ -120,6 +120,45 @@ describe('RecipeModelSelector', () => {
     expect(onModelChange).not.toHaveBeenCalled();
   });
 
+  it('selects same-name agent models by connection and keeps manual entry available', async () => {
+    const providers = ['east', 'west'].map((id) => providerDetails(id, true));
+    vi.mocked(acpListProviderDetails).mockResolvedValue(providers);
+    vi.mocked(fetchModelsForProviders).mockResolvedValue(
+      providers.map((provider) => ({
+        provider,
+        models: [{ name: 'shared', provider: provider.name }],
+        error: null,
+        warning: null,
+      }))
+    );
+    const change = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <RecipeModelSelector
+        appearance="agent"
+        selectedProvider="east"
+        selectedModel="shared"
+        onProviderChange={vi.fn()}
+        onModelChange={vi.fn()}
+        onSelectionChange={change}
+      />,
+      { wrapper: IntlTestWrapper }
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Model (Optional)' })).toBeEnabled()
+    );
+    const search = screen.getByRole('combobox', { name: 'Model (Optional)' });
+    await user.type(search, 'west');
+    expect(screen.queryByRole('option', { name: /shared.*east/ })).toBeNull();
+    await user.click(await screen.findByRole('option', { name: /shared.*west/ }));
+    expect(change).toHaveBeenLastCalledWith('west', 'shared');
+    await user.click(search);
+    await user.click(await screen.findByRole('option', { name: /Enter a model not listed.*east/ }));
+    expect(screen.getByRole('textbox', { name: 'Model (Optional)' })).toHaveValue('shared');
+    await user.click(screen.getByRole('button', { name: 'Back to model list' }));
+    expect(screen.getAllByRole('combobox')).toHaveLength(1);
+  });
+
   it('keeps agent values on Backspace and resets through the explicit inherited option', async () => {
     const provider = providerDetails('configured', true);
     vi.mocked(acpListProviderDetails).mockResolvedValue([provider]);
@@ -145,7 +184,8 @@ describe('RecipeModelSelector', () => {
       />,
       { wrapper: IntlTestWrapper }
     );
-    const input = await screen.findByRole('combobox', { name: 'Provider (Optional)' });
+    const input = await screen.findByRole('combobox', { name: 'Model (Optional)' });
+    await waitFor(() => expect(input).toBeEnabled());
     await user.click(input);
     await screen.findByRole('listbox');
     await user.keyboard('{Escape}{Backspace}');

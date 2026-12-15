@@ -1,9 +1,8 @@
-import CapabilityImportSettings from './CapabilityImportSettings';
 import './settings-layout.css';
-import PetSettings from '../../pets/PetSettings';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppWindow,
+  Archive,
   Cpu,
   ChevronDown,
   PawPrint,
@@ -15,17 +14,10 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { View, ViewOptions } from '../../utils/navigationUtils';
-import ModelsAndRuntimeSettings from './models/ModelsAndRuntimeSettings';
-import AppSettingsSection from './app/AppSettingsSection';
 import type { ExtensionConfig } from '../../types/extensions';
 import { Dialog, DialogContent, DialogTitle } from '../ui/dialog';
-import ChatSettingsSection from './chat/ChatSettingsSection';
-import KeyboardShortcutsSection from './keyboard/KeyboardShortcutsSection';
-import AuthSettingsSection from './auth/AuthSettingsSection';
 import { trackSettingsTabViewed } from '../../utils/analytics';
 import { defineMessages, useIntl } from '../../i18n';
-import MemorySettingsSection from './memory/MemorySettingsSection';
-import SecurityAndPermissionsSection from './security/SecurityAndPermissionsSection';
 import {
   matchesSettingsQuery,
   resolveSettingsPage,
@@ -33,6 +25,25 @@ import {
   type SettingsGroupId,
   type SettingsPageId,
 } from './settingsNavigation';
+
+const CapabilityImportSettings = lazy(() => import('./CapabilityImportSettings'));
+const PetSettings = lazy(() => import('../../pets/PetSettings'));
+const AppSettingsSection = lazy(() => import('./app/AppSettingsSection'));
+const ChatSettingsSection = lazy(() => import('./chat/ChatSettingsSection'));
+const KeyboardShortcutsSection = lazy(() => import('./keyboard/KeyboardShortcutsSection'));
+const AuthSettingsSection = lazy(() => import('./auth/AuthSettingsSection'));
+const SessionListView = lazy(() => import('../sessions/SessionListView'));
+const MemorySettingsSection = lazy(() => import('./memory/MemorySettingsSection'));
+const SecurityAndPermissionsSection = lazy(() => import('./security/SecurityAndPermissionsSection'));
+export const loadModelSettings = () => import('./models/ModelsAndRuntimeSettings');
+const ModelsAndRuntimeSettings = lazy(loadModelSettings);
+
+const loadingPage = (
+  <div role="progressbar" className="space-y-4 motion-safe:animate-pulse">
+    <div className="h-5 w-32 rounded-md bg-background-secondary" />
+    <div className="h-12 rounded-lg bg-background-secondary" />
+  </div>
+);
 
 const i18n = defineMessages({
   pageImport: { id: 'settingsCenter.pageImport', defaultMessage: 'Import and export' },
@@ -77,6 +88,7 @@ const i18n = defineMessages({
     id: 'settingsCenter.pageChat',
     defaultMessage: 'Behavior and responses',
   },
+  pageArchives: { id: 'settingsCenter.pageArchives', defaultMessage: 'Archived chats' },
   pageMemory: {
     id: 'settingsCenter.pageMemory',
     defaultMessage: 'Memory',
@@ -107,6 +119,7 @@ const pageMessages: Record<SettingsPageId, (typeof i18n)[keyof typeof i18n]> = {
   keyboard: i18n.pageKeyboard,
   models: i18n.pageModels,
   chat: i18n.pageChat,
+  archives: i18n.pageArchives,
   memory: i18n.pageMemory,
   auth: i18n.pageAuth,
   security: i18n.pageSecurity,
@@ -128,6 +141,8 @@ function SettingsPageIcon({ page }: { page: SettingsPageId }) {
       return <Cpu className={className} />;
     case 'chat':
       return <MessageSquare className={className} />;
+    case 'archives':
+      return <Archive className={className} />;
     case 'memory':
       return <Brain className={className} />;
     case 'auth':
@@ -157,6 +172,7 @@ export default function SettingsView({
   const [visitedEditors, setVisitedEditors] = useState<SettingsPageId[]>([initialPage]);
   const [searchQuery, setSearchQuery] = useState('');
   const [navigationOpen, setNavigationOpen] = useState(false);
+  const [importFooter, setImportFooter] = useState<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const compactNavButton = useRef<HTMLButtonElement>(null);
   const [subagentDirty, setSubagentDirty] = useState(false);
@@ -221,7 +237,7 @@ export default function SettingsView({
   const activeContent = (() => {
     switch (activePage) {
       case 'imports':
-        return <CapabilityImportSettings />;
+        return <CapabilityImportSettings footer={importFooter} />;
       case 'pets':
         return <PetSettings />;
       case 'models':
@@ -233,6 +249,8 @@ export default function SettingsView({
         return <KeyboardShortcutsSection />;
       case 'auth':
         return <AuthSettingsSection />;
+      case 'archives':
+        return <SessionListView archiveOnly workspaceMode="unified" />;
       case 'memory':
         return <MemorySettingsSection />;
       case 'app':
@@ -252,6 +270,10 @@ export default function SettingsView({
         data-settings-center
         aria-describedby={undefined}
         onEscapeKeyDown={(event) => {
+          if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-number-draft')) {
+            event.preventDefault();
+            return;
+          }
           if (navigationOpen && compactNavButton.current?.offsetWidth) {
             event.preventDefault();
             setNavigationOpen(false);
@@ -267,8 +289,8 @@ export default function SettingsView({
             data-testid="settings-navigation"
             className="relative z-10 flex min-h-0 shrink-0 flex-col border-b border-border-primary bg-background-secondary sm:w-52 sm:border-r sm:border-b-0 md:w-56"
           >
-            <header className="flex flex-wrap items-center gap-2 px-4 py-3 max-sm:pr-14 sm:block sm:space-y-4 sm:px-4 sm:pt-6">
-              <h1 className="w-full text-base font-semibold tracking-tight text-text-primary sm:px-2 sm:text-xl">
+            <header className="flex flex-wrap items-center gap-2 px-4 py-3 max-sm:pr-14 sm:block sm:space-y-4 sm:px-4 sm:pt-5">
+              <h1 className="w-full app-page-heading sm:px-2">
                 {intl.formatMessage(i18n.title)}
               </h1>
               <button
@@ -346,25 +368,30 @@ export default function SettingsView({
             <header className="max-sm:sr-only shrink-0 border-b border-border-primary px-7 py-5 pr-14">
               <h2 className="app-page-heading">{intl.formatMessage(pageMessages[activePage])}</h2>
             </header>
-            <div ref={contentRef} className="min-h-0 flex-1 overflow-auto overscroll-contain">
-              <div className="mx-auto w-full max-w-4xl px-4 py-5 sm:px-7 sm:py-6 [&_[data-slot=card-title]]:font-semibold [&_[data-slot=card-description]]:mt-1 [&_[data-slot=card-description]]:leading-relaxed">
-                <div data-settings-page={activePage}>{activeContent}</div>
+            <div ref={contentRef} className="min-h-0 flex-1 overflow-auto overscroll-contain [scrollbar-gutter:stable]">
+              <div className="mx-auto w-full max-w-4xl px-4 py-5 sm:pl-7 sm:pr-5">
+                <div data-settings-page={activePage}>
+                  <Suspense key={activePage} fallback={loadingPage}>{activeContent}</Suspense>
+                </div>
                 <div data-settings-page="models" hidden={activePage !== 'models'}>
                   {(activePage === 'models' || visitedEditors.includes('models')) && (
-                    <ModelsAndRuntimeSettings
-                      setView={leaveSettings}
-                      onDirtyChange={setSubagentDirty}
-                      active={activePage === 'models'}
-                    />
+                    <Suspense fallback={loadingPage}>
+                      <ModelsAndRuntimeSettings
+                        setView={leaveSettings}
+                        onDirtyChange={setSubagentDirty}
+                        active={activePage === 'models'}
+                      />
+                    </Suspense>
                   )}
                 </div>
                 <div data-settings-page="chat" hidden={activePage !== 'chat'}>
                   {(activePage === 'chat' || visitedEditors.includes('chat')) && (
-                    <ChatSettingsSection />
+                    <Suspense fallback={loadingPage}><ChatSettingsSection /></Suspense>
                   )}
                 </div>
               </div>
             </div>
+            {activePage === 'imports' && <div ref={setImportFooter} className="shrink-0 empty:hidden" />}
           </main>
         </div>
       </DialogContent>

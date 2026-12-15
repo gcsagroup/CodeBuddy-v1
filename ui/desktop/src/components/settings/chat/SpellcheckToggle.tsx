@@ -67,7 +67,7 @@ export const SpellcheckToggle = () => {
       <div className="flex items-center">
         <Switch
           checked={enabled}
-          disabled={isSaving}
+          busy={isSaving}
           aria-label={intl.formatMessage(i18n.title)}
           onCheckedChange={(checked) => void handleToggle(checked)}
           variant="mono"

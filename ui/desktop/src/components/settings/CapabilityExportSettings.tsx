@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+import { buttonVariants } from '../ui/button';
 import { useState } from 'react';
 import { getAcpControlClient } from '../../acp/acpConnection';
 import { t } from './models/mediaServices';
@@ -28,7 +30,9 @@ export default function CapabilityExportSettings() {
         skills: number;
         tools: number;
       };
-      const data = Uint8Array.from(window.atob(result.data), (character) => character.charCodeAt(0));
+      const data = Uint8Array.from(window.atob(result.data), (character) =>
+        character.charCodeAt(0)
+      );
       if (!(await window.electron.writeFile(destination.filePath, data))) {
         throw Error(t('Could not save the export file', '无法保存导出文件', '無法儲存匯出檔案'));
       }
@@ -44,7 +48,7 @@ export default function CapabilityExportSettings() {
 
   return (
     <section aria-label={t('Export content', '导出内容', '匯出內容')}>
-      <div className="rounded-2xl border border-border-subtle px-5 py-5">
+      <div className="border-t border-border-primary pt-5">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0 space-y-2">
             <h3 className="text-base font-medium">
@@ -59,16 +63,17 @@ export default function CapabilityExportSettings() {
             </p>
           </div>
           <button
-            className="shrink-0 rounded-full bg-background-secondary px-4 py-2 text-sm hover:bg-background-tertiary disabled:opacity-50"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
             disabled={busy || (!skills && !tools)}
             onClick={() => void exportFile()}
           >
             {busy ? t('Exporting…', '正在导出…', '正在匯出…') : t('Export…', '导出…', '匯出…')}
           </button>
         </div>
-        <details className="mt-3 text-xs text-text-secondary">
+        <details className="codepro-disclosure mt-3 text-xs text-text-secondary">
           <summary className="cursor-pointer">
             {t('Choose content and learn more', '选择内容与了解更多', '選擇內容與瞭解更多')}
+            <ChevronDown aria-hidden className="size-4 shrink-0" />
           </summary>
           <fieldset disabled={busy} className="mt-3 flex gap-5">
             <label className="flex items-center gap-2">

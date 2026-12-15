@@ -39,10 +39,6 @@ const i18n = defineMessages({
     id: 'memorySettings.enablePersonalizedMemory',
     defaultMessage: 'Automatically remember my working habits',
   },
-  personalizedMemoryRequiresProjectMemory: {
-    id: 'memorySettings.personalizedMemoryRequiresProjectMemory',
-    defaultMessage: 'Turn on project memory to use automatic personalization.',
-  },
   personalizationOffRetention: {
     id: 'memorySettings.personalizationOffRetention',
     defaultMessage: 'Turning this off stops automatic learning and keeps existing memories.',
@@ -57,12 +53,16 @@ function errorText(error: unknown): string {
 
 export default function MemorySettingsSection() {
   const intl = useIntl();
-  const [memoryEnabled, setMemoryEnabled] = useState(true);
+  const [memoryEnabled, setMemoryEnabled] = useState<boolean | null>(null);
   const [memoryConfigKey, setMemoryConfigKey] = useState(PROJECT_MEMORY_EXTENSION);
-  const [memoryTogglePending, setMemoryTogglePending] = useState(false);
+  const [pendingMemory, setPendingMemory] = useState<boolean | null>(null);
   const [personalizedMemoryEnabled, setPersonalizedMemoryEnabled] = useState(false);
   const [personalizedMemoryEditable, setPersonalizedMemoryEditable] = useState(false);
-  const [personalizedMemoryPending, setPersonalizedMemoryPending] = useState(false);
+  const [pendingPersonalization, setPendingPersonalization] = useState<boolean | null>(null);
+  const showMemoryEnabled = pendingMemory ?? memoryEnabled ?? false;
+  const showPersonalizationEnabled = pendingPersonalization ?? personalizedMemoryEnabled;
+  const showPersonalization = memoryEnabled === true && showMemoryEnabled;
+  const canPersonalize = personalizedMemoryEditable && showPersonalization;
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -73,12 +73,15 @@ export default function MemorySettingsSection() {
             extension.configKey === PROJECT_MEMORY_EXTENSION ||
             extension.name === PROJECT_MEMORY_EXTENSION
         );
+        setMemoryEnabled(projectMemory?.enabled ?? true);
         if (projectMemory) {
-          setMemoryEnabled(projectMemory.enabled);
           setMemoryConfigKey(projectMemory.configKey ?? PROJECT_MEMORY_EXTENSION);
         }
       })
-      .catch((configError) => setError(errorText(configError)));
+      .catch((configError) => {
+        setMemoryEnabled(true);
+        setError(errorText(configError));
+      });
   }, []);
 
   useEffect(() => {
@@ -103,7 +106,8 @@ export default function MemorySettingsSection() {
   }, []);
 
   const setProjectMemoryEnabled = async (enabled: boolean) => {
-    setMemoryTogglePending(true);
+    if (pendingMemory !== null) return;
+    setPendingMemory(enabled);
     setError(null);
     try {
       await setConfigExtensionEnabled(memoryConfigKey, enabled);
@@ -111,13 +115,13 @@ export default function MemorySettingsSection() {
     } catch (toggleError) {
       setError(errorText(toggleError));
     } finally {
-      setMemoryTogglePending(false);
+      setPendingMemory(null);
     }
   };
 
   const setPersonalizationEnabled = async (enabled: boolean) => {
-    if (personalizedMemoryPending || !personalizedMemoryEditable) return;
-    setPersonalizedMemoryPending(true);
+    if (pendingPersonalization !== null || !canPersonalize) return;
+    setPendingPersonalization(enabled);
     setError(null);
     try {
       const snapshot = await savePreferences([
@@ -132,7 +136,7 @@ export default function MemorySettingsSection() {
     } catch (preferenceError) {
       setError(errorText(preferenceError));
     } finally {
-      setPersonalizedMemoryPending(false);
+      setPendingPersonalization(null);
     }
   };
 
@@ -143,7 +147,7 @@ export default function MemorySettingsSection() {
           <CardTitle>{intl.formatMessage(i18n.controls)}</CardTitle>
           <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
         </CardHeader>
-        <CardContent className="divide-y divide-border-subtle px-0">
+        <CardContent className="px-0">
           <div className="flex items-center justify-between gap-6 p-4">
             <div className="flex min-w-0 items-start gap-3">
               <FolderKanban className="mt-0.5 h-5 w-5 shrink-0 text-text-secondary" />
@@ -155,46 +159,52 @@ export default function MemorySettingsSection() {
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
-              {intl.formatMessage(memoryEnabled ? i18n.on : i18n.off)}
+              {intl.formatMessage(showMemoryEnabled ? i18n.on : i18n.off)}
               <Switch
                 aria-label={intl.formatMessage(i18n.enableProjectMemory)}
-                checked={memoryEnabled}
-                disabled={memoryTogglePending}
+                checked={showMemoryEnabled}
+                disabled={memoryEnabled === null}
+                aria-busy={pendingMemory !== null}
                 onCheckedChange={(checked) => void setProjectMemoryEnabled(checked)}
                 variant="mono"
               />
             </div>
           </div>
-          <div className="flex items-center justify-between gap-6 p-4">
-            <div className="flex min-w-0 items-start gap-3">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-text-secondary" />
-              <div>
-                <div className="text-sm font-medium">
-                  {intl.formatMessage(i18n.personalizedMemory)}
+          <div
+            aria-hidden={!showPersonalization}
+            inert={!showPersonalization}
+            className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+              showPersonalization ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+            }`}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="flex items-center justify-between gap-6 border-t border-border-subtle p-4">
+                <div className="flex min-w-0 items-start gap-3">
+                  <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-text-secondary" />
+                  <div>
+                    <div className="text-sm font-medium">
+                      {intl.formatMessage(i18n.personalizedMemory)}
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-text-muted">
+                      {intl.formatMessage(i18n.personalizedMemoryDescription)}
+                    </p>
+                    <p className="mt-1 text-xs text-text-muted">
+                      {intl.formatMessage(i18n.personalizationOffRetention)}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs leading-5 text-text-muted">
-                  {intl.formatMessage(i18n.personalizedMemoryDescription)}
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  {intl.formatMessage(
-                    memoryEnabled
-                      ? i18n.personalizationOffRetention
-                      : i18n.personalizedMemoryRequiresProjectMemory
-                  )}
-                </p>
+                <div className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
+                  {intl.formatMessage(showPersonalizationEnabled ? i18n.on : i18n.off)}
+                  <Switch
+                    aria-label={intl.formatMessage(i18n.enablePersonalizedMemory)}
+                    checked={showPersonalizationEnabled}
+                    aria-busy={pendingPersonalization !== null}
+                    disabled={!canPersonalize}
+                    onCheckedChange={(checked) => void setPersonalizationEnabled(checked)}
+                    variant="mono"
+                  />
+                </div>
               </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2 text-xs text-text-muted">
-              {intl.formatMessage(personalizedMemoryEnabled ? i18n.on : i18n.off)}
-              <Switch
-                aria-label={intl.formatMessage(i18n.enablePersonalizedMemory)}
-                checked={personalizedMemoryEnabled}
-                disabled={
-                  personalizedMemoryPending || !personalizedMemoryEditable || !memoryEnabled
-                }
-                onCheckedChange={(checked) => void setPersonalizationEnabled(checked)}
-                variant="mono"
-              />
             </div>
           </div>
         </CardContent>

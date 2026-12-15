@@ -217,7 +217,7 @@ export const CronPicker: React.FC<CronPickerProps> = ({ schedule, onChange, isVa
             <button
               type="button"
               aria-label={intl.formatMessage(i18n.repeat)}
-              className="flex min-h-8 items-center justify-end gap-2 rounded-lg px-1 py-1 text-sm text-text-secondary outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-primary"
+              className="flex min-h-8 items-center justify-end gap-2 rounded-lg px-1 py-1 text-sm text-control-muted outline-none hover:text-text-primary focus-visible:ring-2 focus-visible:ring-action"
             >
               {intl.formatMessage(
                 period === 'day'
@@ -234,9 +234,9 @@ export const CronPicker: React.FC<CronPickerProps> = ({ schedule, onChange, isVa
           <DropdownMenuContent
             align="end"
             sideOffset={6}
-            className="w-44 rounded-2xl border-border-primary p-1"
+            className="w-44"
           >
-            <DropdownMenuLabel className="px-2.5 py-1.5 text-xs font-normal text-text-secondary">
+            <DropdownMenuLabel className="px-2.5 py-1.5 text-xs font-normal text-control-muted">
               {intl.formatMessage(i18n.frequency)}
             </DropdownMenuLabel>
             <Menu.RadioGroup
@@ -254,7 +254,7 @@ export const CronPicker: React.FC<CronPickerProps> = ({ schedule, onChange, isVa
                 <Menu.RadioItem
                   key={value}
                   value={value}
-                  className="relative flex cursor-default items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-text-primary outline-none data-[state=checked]:bg-background-secondary focus:bg-background-secondary"
+                  className="relative flex cursor-default items-center justify-between rounded-lg px-2.5 py-1.5 text-sm text-text-primary outline-none data-[state=checked]:bg-choice data-[state=checked]:text-choice-text focus:bg-background-secondary"
                 >
                   {intl.formatMessage(
                     value === 'day'

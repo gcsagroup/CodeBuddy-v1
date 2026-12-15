@@ -32,9 +32,28 @@ beforeEach(() => {
     cancelUpdate: vi.fn().mockResolvedValue(undefined),
   });
 });
+it('shows the requested switch state while saving, blocks duplicate writes and rolls back failure', async () => {
+  let rejectSave!: (reason: Error) => void;
+  const save = new Promise<void>((_, reject) => { rejectSave = reject; });
+  vi.mocked(window.electron.getSetting).mockResolvedValueOnce(false);
+  vi.mocked(window.electron.setSetting).mockImplementationOnce(() => save);
+  render(<UpdateSection />);
+  const toggle = screen.getByRole('switch', { name: 'Automatically check for updates' });
+  await waitFor(() => expect(toggle).toBeEnabled());
+  fireEvent.click(toggle);
+  expect(toggle).toBeChecked();
+  expect(toggle).toHaveAttribute('aria-busy', 'true');
+  fireEvent.click(toggle);
+  expect(window.electron.setSetting).toHaveBeenCalledTimes(1);
+  rejectSave(new Error('save failed'));
+  await waitFor(() => expect(toggle).toBeEnabled());
+  expect(toggle).not.toBeChecked();
+  expect(toggle).not.toHaveAttribute('aria-busy');
+});
+
 it('checks, downloads only on click and keeps a deferred update ready without an error', async () => {
   const view = render(<UpdateSection />);
-  expect(screen.getByRole('combobox')).toHaveValue('preview');
+  expect(screen.getByRole('button', { name: 'Update channel' })).toHaveTextContent('Preview releases');
   fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
   await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith('preview'));
   fireEvent.click(await screen.findByRole('button', { name: 'Download update' }));
@@ -48,7 +67,8 @@ it('checks, downloads only on click and keeps a deferred update ready without an
 });
 it('allows selecting stable explicitly and renders a recovered download state', async () => {
   render(<UpdateSection />);
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: 'stable' } });
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Update channel' }), { key: 'Enter' });
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Stable releases' }));
   await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith('stable'));
   await waitFor(() => expect(screen.getByText('Fixes')).toBeInTheDocument());
   const { act } = await import('@testing-library/react');

@@ -5,6 +5,7 @@ import { acpReadConfig, acpUpsertConfig } from '../../../acp/config';
 import type { ProviderDetails } from '../../../types/providers';
 
 vi.mock('../../../i18n', () => ({
+  currentLocale: 'en',
   defineMessages: <T,>(messages: T) => messages,
   useIntl: () => ({
     formatMessage: (message: { defaultMessage: string }) => message.defaultMessage,
@@ -23,7 +24,7 @@ const providers = [
     metadata: { display_name: 'Incomplete', known_models: [{ name: 'hidden' }] },
   },
 ] as ProviderDetails[];
-const save = () => screen.getByRole('button', { name: 'Save compaction settings' });
+const save = () => screen.getByRole('button', { name: 'Save' });
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(acpReadConfig).mockResolvedValue(null);
@@ -33,18 +34,27 @@ beforeEach(() => {
 it('saves a configured optional model and explicitly skips it when cleared', async () => {
   const dirty = vi.fn();
   render(<CompactionSettings providers={providers} onDirtyChange={dirty} />);
-  await waitFor(() => expect(save()).toBeEnabled());
-  const select = screen.getByRole('combobox', { name: 'Optional backup model' });
-  expect(select).toHaveValue('');
-  expect(select).not.toHaveTextContent('Incomplete');
-  fireEvent.change(select, { target: { value: JSON.stringify(['one', 'backup-one']) } });
+  const select = screen.getByRole('combobox', { name: 'Backup model' });
+  await waitFor(() => expect(select).toBeEnabled());
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  fireEvent.keyDown(select, { key: 'ArrowDown' });
+  expect(screen.queryByText(/Incomplete/)).not.toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(acpUpsertConfig).not.toHaveBeenCalled();
+  expect(
+    screen.getByText('Not specified', { selector: '.settings-select__single-value' })
+  ).toBeVisible();
+  fireEvent.keyDown(select, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
   await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(true));
   fireEvent.click(save());
   await screen.findByText('Saved. Applies to the next compaction.');
   expect(acpUpsertConfig).toHaveBeenLastCalledWith('compactionFallbackModel', {
     model: { providerId: 'one', modelId: 'backup-one' },
   });
-  fireEvent.change(select, { target: { value: '' } });
+  fireEvent.keyDown(select, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: 'Not specified' }));
   fireEvent.click(save());
   await waitFor(() =>
     expect(acpUpsertConfig).toHaveBeenLastCalledWith('compactionFallbackModel', { model: null })
@@ -55,7 +65,7 @@ it('blocks saving after a read failure and permits a clean retry without overwri
   vi.mocked(acpReadConfig).mockRejectedValue(Error('offline'));
   render(<CompactionSettings providers={providers} />);
   await screen.findByRole('alert');
-  expect(save()).toBeDisabled();
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   expect(acpUpsertConfig).not.toHaveBeenCalled();
   vi.mocked(acpReadConfig).mockImplementation(async (key) =>
     key === 'compactionFallbackModel'
@@ -64,7 +74,9 @@ it('blocks saving after a read failure and permits a clean retry without overwri
   );
   fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
   await waitFor(() =>
-    expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['one', 'backup-one']))
+    expect(
+      screen.getByText(/backup-one/, { selector: '.settings-select__single-value span' })
+    ).toBeVisible()
   );
 });
 
@@ -75,17 +87,16 @@ it('retains a failed save and a missing saved model instead of silently selectin
       : null
   );
   render(<CompactionSettings providers={providers} />);
-  await waitFor(() =>
-    expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['removed', 'old-model']))
-  );
-  expect(save()).toBeDisabled();
-  fireEvent.change(screen.getByRole('combobox'), {
-    target: { value: JSON.stringify(['one', 'backup-one']) },
-  });
+  await waitFor(() => expect(screen.getByText(/old-model/)).toBeVisible());
+  expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
   vi.mocked(acpUpsertConfig).mockRejectedValue(Error('offline'));
   fireEvent.click(save());
   await screen.findByText('Could not save. Your selection is kept; try again.');
-  expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['one', 'backup-one']));
+  expect(
+    screen.getByText(/backup-one/, { selector: '.settings-select__single-value span' })
+  ).toBeVisible();
 });
 
 it('keeps model-specific legacy settings until an explicit save and preserves a draft across provider updates', async () => {
@@ -96,10 +107,11 @@ it('keeps model-specific legacy settings until an explicit save and preserves a 
   await screen.findByText(
     'Your existing model-specific backups are kept until you save a choice here.'
   );
-  fireEvent.change(screen.getByRole('combobox'), {
-    target: { value: JSON.stringify(['one', 'backup-one']) },
-  });
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
   await act(async () => view.rerender(<CompactionSettings providers={[...providers]} />));
-  expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['one', 'backup-one']));
+  expect(
+    screen.getByText(/backup-one/, { selector: '.settings-select__single-value span' })
+  ).toBeVisible();
   expect(acpUpsertConfig).not.toHaveBeenCalled();
 });

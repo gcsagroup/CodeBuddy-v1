@@ -75,6 +75,7 @@ const mockSettings: Record<string, unknown> = {
   },
   theme: 'light',
   useSystemTheme: true,
+  accentColor: 'blue',
   language: 'system',
   responseStyle: 'concise',
   showPricing: true,

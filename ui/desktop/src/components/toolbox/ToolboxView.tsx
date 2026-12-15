@@ -301,7 +301,8 @@ function ItemCard({
           <div className="toolbox-card-toggle flex w-16 shrink-0 items-center justify-center">
             <Switch
               checked={enabled}
-              disabled={item.locked || toggling || !toggleable}
+              disabled={item.locked || !toggleable}
+              busy={toggling}
               onCheckedChange={() => onToggle(item)}
               variant="mono"
               aria-label={intl.formatMessage(

@@ -111,7 +111,7 @@ export default function ExtensionItem({
             <Switch
               checked={visuallyEnabled}
               onCheckedChange={() => handleToggle(extension)}
-              disabled={isToggling}
+              busy={isToggling}
               variant="mono"
               aria-label={intl.formatMessage(i18n.toggleExtension, {
                 name: getFriendlyTitle(extension, intl),

@@ -321,32 +321,32 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     LANGUAGE_OPTIONS.find((option) => option.value === language) ?? LANGUAGE_OPTIONS[0];
 
   return (
-    <div className="@container space-y-4">
-      <div className="grid gap-4 @min-[40rem]:grid-cols-2">
+    <div className="@container general-settings">
+      <div className="general-preferences">
         <Card className="rounded-lg">
           <CardHeader className="pb-0">
-            <CardTitle className="mb-1">{intl.formatMessage(i18n.themeTitle)}</CardTitle>
+            <CardTitle>{intl.formatMessage(i18n.themeTitle)}</CardTitle>
             <CardDescription>{intl.formatMessage(i18n.themeDesc)}</CardDescription>
           </CardHeader>
-          <CardContent className="mt-auto px-4">
+          <CardContent className="px-4">
             <ThemeSelector className="[&>div]:flex-wrap" hideTitle horizontal />
           </CardContent>
         </Card>
 
         <Card className="rounded-lg">
           <CardHeader className="pb-0">
-            <CardTitle className="mb-1">{intl.formatMessage(i18n.languageTitle)}</CardTitle>
+            <CardTitle>{intl.formatMessage(i18n.languageTitle)}</CardTitle>
             <CardDescription>{intl.formatMessage(i18n.languageDesc)}</CardDescription>
           </CardHeader>
-          <CardContent className="mt-auto px-4">
+          <CardContent className="px-4">
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex w-full max-w-[260px] items-center justify-between gap-2 rounded-md border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary transition-colors hover:border-border-primary">
+              <DropdownMenuTrigger aria-label={intl.formatMessage(i18n.languageTitle)} className="flex max-w-full items-center justify-between gap-2 cbd-field settings-picker">
                 <span className="truncate">
                   {intl.formatMessage(i18n[selectedLanguage.message])}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-[260px]">
+              <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
                 <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
                   {LANGUAGE_OPTIONS.map((option) => (
                     <DropdownMenuRadioItem key={option.value} value={option.value}>
@@ -362,7 +362,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
       <TypographySettings />
       <Card className="rounded-lg">
         <CardHeader className="pb-0">
-          <CardTitle className="">{intl.formatMessage(i18n.appearanceTitle)}</CardTitle>
+          <CardTitle>{intl.formatMessage(i18n.appearanceTitle)}</CardTitle>
           <CardDescription>{intl.formatMessage(i18n.appearanceDesc)}</CardDescription>
         </CardHeader>
         <CardContent className="divide-y divide-border-primary px-4 [&>div]:gap-4 [&>div]:py-3 [&>div:first-child]:pt-0 [&>div:last-child]:pb-0 [&_h3]:text-sm [&_h3]:font-medium">
@@ -451,7 +451,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
               </div>
               <div className="flex items-center">
                 <Switch
-                  disabled={isDockSwitchDisabled}
+                  busy={isDockSwitchDisabled}
                   checked={dockIconEnabled}
                   onCheckedChange={handleDockIconToggle}
                   variant="mono"
@@ -480,7 +480,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
 
           {/* Cost Tracking */}
           {COST_TRACKING_ENABLED && (
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-text-primary">{intl.formatMessage(i18n.costTracking)}</h3>
                 <p className="text-xs text-text-secondary max-w-md mt-[2px]">
@@ -506,7 +506,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
       {!shouldShowUpdates && (
         <Card className="rounded-lg">
           <CardHeader className="pb-0">
-            <CardTitle className="mb-1">{intl.formatMessage(i18n.versionTitle)}</CardTitle>
+            <CardTitle>{intl.formatMessage(i18n.versionTitle)}</CardTitle>
           </CardHeader>
           <CardContent className="pt-4 px-4">
             <div className="flex items-center gap-3">
@@ -524,8 +524,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
         <div ref={updateSectionRef}>
           <Card className="rounded-lg">
             <CardHeader className="pb-0">
-              <CardTitle className="mb-1">{intl.formatMessage(i18n.updatesTitle)}</CardTitle>
-              <CardDescription>{intl.formatMessage(i18n.updatesDesc)}</CardDescription>
+              <CardTitle>{intl.formatMessage(i18n.updatesTitle)}</CardTitle>
             </CardHeader>
             <CardContent className="px-4">
               <UpdateSection />

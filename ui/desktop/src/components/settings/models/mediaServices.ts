@@ -84,7 +84,7 @@ export const modes: Record<string, string> = {
 };
 export const kindOf = (m: Model): Kind => (m.modes[0].endsWith('_image') ? 'image' : 'video');
 export const field =
-  'w-full rounded-lg border border-border-subtle bg-background-primary px-3 py-2 text-sm';
+  'w-full cbd-field';
 export const button =
   'rounded-lg border border-border-subtle px-3 py-2 text-sm hover:bg-background-secondary disabled:opacity-50';
 export const primary = buttonVariants({ className: 'rounded-lg' });

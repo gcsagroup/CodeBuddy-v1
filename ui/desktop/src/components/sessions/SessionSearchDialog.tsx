@@ -44,7 +44,7 @@ export function SessionSearchDialog({ open, onOpenChange, onSelect }: {
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="sm:max-w-xl gap-3" onOpenAutoFocus={event => { event.preventDefault(); input.current?.focus(); }}>
       <DialogTitle>{text('Search conversations', '搜索会话', '搜尋對話')}</DialogTitle>
-      <DialogDescription>{text('Search titles and message text. Archived conversations are available in History.', '搜索标题和聊天正文；归档会话请在历史记录中查看。', '搜尋標題與聊天內文；封存對話請在歷史紀錄中查看。')}</DialogDescription>
+      <DialogDescription>{text('Search titles and message text. Archived conversations are in Settings → Archived chats.', '搜索标题和聊天正文；归档会话请在「设置 → 已归档的聊天」中查看。', '搜尋標題與聊天內文；封存對話請在「設定 → 已封存的聊天」中查看。')}</DialogDescription>
       <div className="flex items-center gap-2 rounded-lg border border-border-primary px-3 py-2">
         <Search size={18} className="shrink-0 text-text-secondary" />
         <input ref={input} className="min-w-0 flex-1 bg-transparent outline-none" value={query}

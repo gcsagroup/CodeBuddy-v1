@@ -918,7 +918,7 @@ export default function SkillManager({
                   <label className="block text-sm">
                     {intl.formatMessage(i18n.destination)}
                     <SearchableSelect
-                      className="mt-1 h-9 w-full rounded-md border border-border-primary bg-background-primary px-3 text-sm"
+                      className="mt-1 w-full cbd-field"
                       value={editor.destinationIndex}
                       onValueChange={(nextValue) =>
                         setEditor({ ...editor, destinationIndex: Number(nextValue) })

@@ -3,13 +3,13 @@ import { vi, it, expect } from 'vitest';
 import ModelContextSettings from './ModelContextSettings';
 import type { ProviderDetails } from '../../../types/providers';
 import { acpReadProviderConfig, acpSaveProviderConfig } from '../../../acp/providers';
-vi.mock('../../../i18n', () => ({ useIntl: () => ({ locale: 'en' }) }));
+vi.mock('../../../i18n', () => ({ currentLocale: 'en', useIntl: () => ({ locale: 'en' }) }));
 vi.mock('../../../acp/providers', () => ({
   acpReadProviderConfig: vi.fn(),
   acpSaveProviderConfig: vi.fn(),
 }));
 it('shows unknown capacity honestly and saves or clears only the selected model', async () => {
-  vi.mocked(acpReadProviderConfig).mockResolvedValue([
+  const initial = [
     {
       key: 'contextWindow:one',
       value: JSON.stringify({ configured: null, contextWindow: 32768, contextSource: 'fallback' }),
@@ -17,16 +17,37 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
       isSecret: false,
       required: false,
     },
-  ]);
+  ];
   vi.mocked(acpSaveProviderConfig).mockResolvedValue();
+  vi.mocked(acpReadProviderConfig)
+    .mockResolvedValueOnce(initial)
+    .mockResolvedValue(
+      initial.map((field) =>
+        field.key === 'contextWindow:one'
+          ? {
+              ...field,
+              value: JSON.stringify({
+                ...JSON.parse(field.value),
+                configured: 131072,
+                contextWindow: 65536,
+                contextSource: 'service',
+              }),
+            }
+          : field
+      )
+    );
   const providers = [
     { name: 'p', metadata: { display_name: 'LAN', known_models: [{ name: 'one' }] } },
   ] as ProviderDetails[];
   render(<ModelContextSettings providers={providers} />);
-  await screen.findByText(/capacity unconfirmed/);
+  const toggle = await screen.findByRole('button', { name: /Context limit/ });
+  await waitFor(() => expect(toggle).toBeEnabled());
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(screen.getByText(/capacity unconfirmed/)).toBeVisible();
   const input = screen.getByLabelText('Context capacity tokens');
   fireEvent.change(input, { target: { value: '131072' } });
-  fireEvent.click(screen.getByText('Save capacity'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenCalledWith(
       'p',
@@ -35,15 +56,17 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
     )
   );
   await screen.findByText(/Saved for the next prompt/);
-  fireEvent.change(input, { target: { value: '' } });
-  fireEvent.click(screen.getByText('Save capacity'));
+  await waitFor(() => expect(toggle).toBeEnabled());
+  expect(toggle).toHaveTextContent('65,536');
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to automatic' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenLastCalledWith('p', [], ['contextWindow:one'])
   );
 });
 
 it('saves a request budget without changing model capacity and can return to automatic defaults', async () => {
-  vi.mocked(acpReadProviderConfig).mockResolvedValue([
+  const initial = [
     {
       key: 'contextWindow:one',
       value: JSON.stringify({ configured: null, contextWindow: 262144, contextSource: 'fallback' }),
@@ -63,19 +86,35 @@ it('saves a request budget without changing model capacity and can return to aut
       isSecret: false,
       required: false,
     },
-  ]);
+  ];
   vi.mocked(acpSaveProviderConfig).mockClear().mockResolvedValue();
+  vi.mocked(acpReadProviderConfig)
+    .mockResolvedValueOnce(initial)
+    .mockResolvedValue(
+      initial.map((field) =>
+        field.key === 'maxTokens:one'
+          ? {
+              ...field,
+              value: JSON.stringify({ ...JSON.parse(field.value), configured: 32768 }),
+            }
+          : field
+      )
+    );
   const providers = [
     { name: 'p', metadata: { display_name: 'LAN', known_models: [{ name: 'one' }] } },
   ] as ProviderDetails[];
   render(<ModelContextSettings providers={providers} />);
-  await screen.findByText(/tokens output capacity/);
+  const toggle = await screen.findByRole('button', { name: /Output per response/ });
+  await waitFor(() => expect(toggle).toBeEnabled());
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  fireEvent.click(toggle);
+  expect(screen.getByText(/Output capacity/)).toBeVisible();
   const input = screen.getByLabelText('Output budget tokens');
   fireEvent.change(input, { target: { value: '131072' } });
-  fireEvent.click(screen.getByText('Save output budget'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   expect(acpSaveProviderConfig).not.toHaveBeenCalled();
   fireEvent.change(input, { target: { value: '32768' } });
-  fireEvent.click(screen.getByText('Save output budget'));
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenCalledWith(
       'p',
@@ -83,9 +122,10 @@ it('saves a request budget without changing model capacity and can return to aut
       []
     )
   );
-  await screen.findByText(/Output budget saved/);
-  fireEvent.change(input, { target: { value: '' } });
-  fireEvent.click(screen.getByText('Save output budget'));
+  await screen.findByText(/Saved for the next prompt/);
+  await waitFor(() => expect(toggle).toBeEnabled());
+  fireEvent.click(toggle);
+  fireEvent.click(screen.getByRole('button', { name: 'Reset to automatic' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenLastCalledWith('p', [], ['maxTokens:one'])
   );

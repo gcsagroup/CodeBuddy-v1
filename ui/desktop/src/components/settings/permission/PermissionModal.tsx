@@ -232,8 +232,8 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
                     </p>
                   </div>
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="col-span-4">
-                      <Button className="w-full" variant="secondary" size="lg">
+                    <DropdownMenuTrigger asChild>
+                      <Button className="settings-picker col-span-4 w-full" variant="secondary" size="lg">
                         {permissionOptions.find(
                           (option) =>
                             option.value === (updatedPermissions[tool.name] || tool.permission)
@@ -241,7 +241,7 @@ export default function PermissionModal({ extensionName, onClose }: PermissionMo
                         <ChevronDownIcon className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent>
+                    <DropdownMenuContent className="settings-picker-menu">
                       {permissionOptions.map((option) => (
                         <DropdownMenuItem
                           key={option.value}

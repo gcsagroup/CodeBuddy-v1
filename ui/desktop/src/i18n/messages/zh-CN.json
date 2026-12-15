@@ -1,6 +1,6 @@
 {
   "settingsCenter.pageImport": {
-    "defaultMessage": "导入与导出"
+    "defaultMessage": "技能与工具迁移"
   },
   "alertBox.compactNow": {
     "defaultMessage": "立即压缩"
@@ -381,10 +381,10 @@
     "defaultMessage": "正在等待图片保存…"
   },
   "chatSettings.responseStylesDescription": {
-    "defaultMessage": "选择工具调用详情默认展开还是折叠。"
+    "defaultMessage": "开启后自动展开工具的执行详情。关闭后只显示摘要，点击可查看详情。"
   },
   "chatSettings.responseStylesTitle": {
-    "defaultMessage": "工具过程显示"
+    "defaultMessage": "工具详情"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "验收目标"
@@ -1563,7 +1563,7 @@
     "defaultMessage": "取消"
   },
   "commonQueries.city": {
-    "defaultMessage": "默认查询城市（可选）"
+    "defaultMessage": "默认城市"
   },
   "commonQueries.country": {
     "defaultMessage": "国家代码（可选，例如 CN）"
@@ -1572,7 +1572,7 @@
     "defaultMessage": "读取设备时间，查询指定城市的天气。"
   },
   "commonQueries.error": {
-    "defaultMessage": "读取或保存失败，请检查城市、两位国家代码及 IANA 时区。"
+    "defaultMessage": "读取或保存失败，请检查城市和时区。"
   },
   "commonQueries.network": {
     "defaultMessage": "允许联网查询城市和天气"
@@ -1590,7 +1590,7 @@
     "defaultMessage": "数据源：Open-Meteo。免费接口限非商业使用，天气模型数据按 CC BY 4.0 标注来源。"
   },
   "commonQueries.timezone": {
-    "defaultMessage": "显示时区（留空使用运行主机时区）"
+    "defaultMessage": "显示时区"
   },
   "commonQueries.title": {
     "defaultMessage": "时间与天气"
@@ -1613,14 +1613,8 @@
   "compaction.failed": {
     "defaultMessage": "上下文压缩失败，原上下文已保留。"
   },
-  "compactionSettings.description": {
-    "defaultMessage": "优先使用当前聊天模型压缩，失败后尝试你指定的兜底模型，最后使用 Qwen Flash。相同模型会自动跳过。"
-  },
   "compactionSettings.empty": {
     "defaultMessage": "添加模型连接后，即可选择自选兜底模型。"
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash 是最后一级兜底，使用已配置的连接。压缩后会确认上下文能放入当前聊天模型的窗口，再继续对话。"
   },
   "compactionSettings.legacy": {
     "defaultMessage": "此前按模型设置的兜底仍会保留；保存本页后，将使用这里的统一选择。"
@@ -1631,20 +1625,26 @@
   "compactionSettings.loading": {
     "defaultMessage": "正在加载压缩设置…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "自选兜底模型（可选）"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "不指定 — 失败后直接使用 Qwen Flash"
-  },
   "compactionSettings.retry": {
     "defaultMessage": "重试"
   },
-  "compactionSettings.save": {
-    "defaultMessage": "保存压缩设置"
-  },
   "compactionSettings.saveError": {
     "defaultMessage": "未能保存，已保留你的选择，请重试。"
+  },
+  "compactionSettings.order": {
+    "defaultMessage": "当前模型压缩失败时，先尝试备用模型，最后尝试可用的 Qwen Flash。"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "备用模型"
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "不指定"
+  },
+  "compactionSettings.apply": {
+    "defaultMessage": "保存"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "取消"
   },
   "compactionSettings.saved": {
     "defaultMessage": "已保存，下次压缩时生效。"
@@ -3750,13 +3750,13 @@
     "defaultMessage": "GitHub 未能更新该 Issue。"
   },
   "globalInstructions.description": {
-    "defaultMessage": "为这台电脑上的所有新会话提供规则。项目规则会覆盖冲突的全局规则。"
+    "defaultMessage": "保存后对这台电脑上的新对话生效。与项目规则冲突时，以项目规则为准。"
   },
   "globalInstructions.placeholder": {
-    "defaultMessage": "在此输入你的全局规则…"
+    "defaultMessage": "例如，默认用中文回答，先给结论，再说明原因。"
   },
   "globalInstructions.title": {
-    "defaultMessage": "CodeBuddy 规则"
+    "defaultMessage": "全局规则"
   },
   "globalInstructions.unavailable": {
     "defaultMessage": "CodeBuddy 主目录不可用。"
@@ -5136,10 +5136,10 @@
     "defaultMessage": "上下文压缩"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "为上下文压缩选择可选的兜底模型。"
+    "defaultMessage": "选择压缩长对话时的备用模型。"
   },
   "modelsAndRuntime.connections": {
-    "defaultMessage": "模型与连接"
+    "defaultMessage": "模型连接"
   },
   "modelsAndRuntime.connectionsUnavailable": {
     "defaultMessage": "无法加载自定义连接。已保存的配置没有被更改。"
@@ -5154,7 +5154,7 @@
     "defaultMessage": "自定义模型连接"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "管理本机、局域网和自建服务的模型连接。"
+    "defaultMessage": "管理模型服务连接。切换聊天模型请用输入框下方的模型菜单。"
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "图片生成"
@@ -5172,10 +5172,10 @@
     "defaultMessage": "重试"
   },
   "modelsAndRuntime.subagents": {
-    "defaultMessage": "子 Agent"
+    "defaultMessage": "子智能体"
   },
   "modelsAndRuntime.subagentsDescription": {
-    "defaultMessage": "设置子智能体的并行数量和递归深度。"
+    "defaultMessage": "设置同时工作的数量和继续委派的层数。"
   },
   "modelsAndRuntime.vision": {
     "defaultMessage": "图像理解"
@@ -5490,7 +5490,7 @@
     "defaultMessage": "归档项目中的对话"
   },
   "navigationPanel.archiveProjectConfirm": {
-    "defaultMessage": "归档「{name}」中的 {count} 个对话？不会改动项目文件，可在历史记录中恢复对话。"
+    "defaultMessage": "归档「{name}」中的 {count} 个对话？不会改动项目文件，可在「设置 → 已归档的聊天」中恢复。"
   },
   "navigationPanel.chats": {
     "defaultMessage": "任务"
@@ -6899,18 +6899,6 @@
   "resetProviderSection.resetDescription": {
     "defaultMessage": "这将清空已选的模型和提供商设置。如果没有可用的默认值，你会被带到欢迎页重新设置。"
   },
-  "responseStyle.conciseDescription": {
-    "defaultMessage": "工具调用默认折叠，只显示所用工具"
-  },
-  "responseStyle.conciseLabel": {
-    "defaultMessage": "精简"
-  },
-  "responseStyle.detailedDescription": {
-    "defaultMessage": "工具调用默认展开，显示详细信息"
-  },
-  "responseStyle.detailedLabel": {
-    "defaultMessage": "详细"
-  },
   "restrictedReadonly.allow": {
     "defaultMessage": "允许"
   },
@@ -7404,7 +7392,7 @@
     "defaultMessage": "密钥已安全地存储在系统密钥库中"
   },
   "securitySettings.description": {
-    "defaultMessage": "控制提示词注入检测。工具权限仍会在执行操作时强制检查。"
+    "defaultMessage": "此处只管理提示注入检测。要调整工具操作权限，请使用聊天输入框下方的权限菜单。"
   },
   "securitySettings.title": {
     "defaultMessage": "安全与权限"
@@ -7839,10 +7827,10 @@
     "defaultMessage": "会话描述更新成功"
   },
   "settings.appearance.description": {
-    "defaultMessage": "配置 CodeBuddy 在你系统中的外观"
+    "defaultMessage": "管理任务提醒、后台行为和用量统计。"
   },
   "settings.appearance.title": {
-    "defaultMessage": "外观"
+    "defaultMessage": "通知与系统"
   },
   "settings.close": {
     "defaultMessage": "关闭"
@@ -7998,13 +7986,13 @@
     "defaultMessage": "版本"
   },
   "settingsCenter.groupAi": {
-    "defaultMessage": "人工智能"
+    "defaultMessage": "智能体"
   },
   "settingsCenter.groupCommon": {
     "defaultMessage": "常用"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "连接与安全"
+    "defaultMessage": "工具与安全"
   },
   "settingsCenter.noSearchResults": {
     "defaultMessage": "没有匹配的设置"
@@ -8016,22 +8004,34 @@
     "defaultMessage": "账号与凭据"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "行为与回答"
+    "defaultMessage": "对话与交互"
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "键盘快捷键"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "已归档的聊天"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "管理聊天"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "删除"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "搜索已归档的聊天"
   },
   "settingsCenter.pageMemory": {
     "defaultMessage": "记忆"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "模型与运行"
+    "defaultMessage": "模型设置"
   },
   "settingsCenter.pagePets": {
     "defaultMessage": "虚拟宠物"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "安全与权限"
+    "defaultMessage": "安全防护"
   },
   "settingsCenter.searchPlaceholder": {
     "defaultMessage": "搜索设置"
@@ -8615,11 +8615,23 @@
   "telemetrySettings.updateError": {
     "defaultMessage": "更新遥测设置失败。"
   },
+  "themeSelector.accent": {
+    "defaultMessage": "强调色"
+  },
+  "themeSelector.black": {
+    "defaultMessage": "黑色"
+  },
+  "themeSelector.blue": {
+    "defaultMessage": "蓝色"
+  },
   "themeSelector.dark": {
     "defaultMessage": "深色"
   },
   "themeSelector.light": {
     "defaultMessage": "浅色"
+  },
+  "themeSelector.saveError": {
+    "defaultMessage": "强调色未能保存，请重试。"
   },
   "themeSelector.system": {
     "defaultMessage": "跟随系统"
@@ -10194,7 +10206,7 @@
     "defaultMessage": "附件：{count}"
   },
   "followUp.description": {
-    "defaultMessage": "运行时将后续消息排队，或引导当前任务。Ctrl+Enter 使用相反方式；正在执行的工具不会因引导被停止。"
+    "defaultMessage": "开启后，新消息会引导 AI 调整当前任务。关闭后，新消息排队等本轮结束再发送。\n按 Ctrl+Enter 可切换发送方式，只对这条消息有效。"
   },
   "followUp.failed": {
     "defaultMessage": "未能保存此设置，请重试。"
@@ -10208,9 +10220,6 @@
   "followUp.localPending": {
     "defaultMessage": "本机待确认的消息（{count}）"
   },
-  "followUp.queue": {
-    "defaultMessage": "排队"
-  },
   "followUp.queuedSend": {
     "defaultMessage": "排队到下一轮（Ctrl+Enter 引导）"
   },
@@ -10220,14 +10229,11 @@
   "followUp.retry": {
     "defaultMessage": "重试"
   },
-  "followUp.steer": {
-    "defaultMessage": "引导"
-  },
   "followUp.steerSend": {
     "defaultMessage": "引导当前任务（Ctrl+Enter 排队）"
   },
   "followUp.title": {
-    "defaultMessage": "后续消息处理方式"
+    "defaultMessage": "后续消息"
   },
   "followUp.unavailable": {
     "defaultMessage": "当前运行时不支持引导，请重启更新后的源码预览，或将这条消息改为排队。"
@@ -10743,7 +10749,7 @@
     "defaultMessage": "选择头像"
   },
   "agentAvatar.description": {
-    "defaultMessage": "从 120 个头像中选择，也可以保留当前或已保存的头像。"
+    "defaultMessage": "从 {count} 个头像中选择，也可以保留当前或已保存的头像。"
   },
   "agentAvatar.search": {
     "defaultMessage": "搜索头像"
@@ -10781,392 +10787,14 @@
   "agentAvatar.confirm": {
     "defaultMessage": "使用此头像"
   },
-  "agentAvatar.attribution": {
-    "defaultMessage": "Microsoft Fluent Emoji · MIT 许可证"
-  },
   "agentAvatar.loading": {
     "defaultMessage": "正在准备头像…"
   },
   "agentAvatar.loadFailed": {
     "defaultMessage": "无法加载此头像。请重新选择以重试，或选择其他头像。"
   },
-  "agentAvatar.category.people": {
-    "defaultMessage": "人物与角色"
-  },
   "agentAvatar.category.animals": {
     "defaultMessage": "动物伙伴"
-  },
-  "agentAvatar.category.technology": {
-    "defaultMessage": "科技"
-  },
-  "agentAvatar.category.work": {
-    "defaultMessage": "创意工作"
-  },
-  "agentAvatar.category.nature": {
-    "defaultMessage": "自然"
-  },
-  "agentAvatar.category.expressions": {
-    "defaultMessage": "表情"
-  },
-  "agentAvatar.name.avatar001": {
-    "defaultMessage": "程序员"
-  },
-  "agentAvatar.name.avatar002": {
-    "defaultMessage": "科学家"
-  },
-  "agentAvatar.name.avatar003": {
-    "defaultMessage": "艺术家"
-  },
-  "agentAvatar.name.avatar004": {
-    "defaultMessage": "教师"
-  },
-  "agentAvatar.name.avatar005": {
-    "defaultMessage": "宇航员"
-  },
-  "agentAvatar.name.avatar006": {
-    "defaultMessage": "医护人员"
-  },
-  "agentAvatar.name.avatar007": {
-    "defaultMessage": "办公伙伴"
-  },
-  "agentAvatar.name.avatar008": {
-    "defaultMessage": "机械师"
-  },
-  "agentAvatar.name.avatar009": {
-    "defaultMessage": "建造者"
-  },
-  "agentAvatar.name.avatar010": {
-    "defaultMessage": "审查者"
-  },
-  "agentAvatar.name.avatar011": {
-    "defaultMessage": "学生"
-  },
-  "agentAvatar.name.avatar012": {
-    "defaultMessage": "园艺师"
-  },
-  "agentAvatar.name.avatar013": {
-    "defaultMessage": "厨师"
-  },
-  "agentAvatar.name.avatar014": {
-    "defaultMessage": "歌手"
-  },
-  "agentAvatar.name.avatar015": {
-    "defaultMessage": "工程伙伴"
-  },
-  "agentAvatar.name.avatar016": {
-    "defaultMessage": "消防员"
-  },
-  "agentAvatar.name.avatar017": {
-    "defaultMessage": "飞行员"
-  },
-  "agentAvatar.name.avatar018": {
-    "defaultMessage": "侦探"
-  },
-  "agentAvatar.name.avatar019": {
-    "defaultMessage": "守卫"
-  },
-  "agentAvatar.name.avatar020": {
-    "defaultMessage": "超级英雄"
-  },
-  "agentAvatar.name.avatar021": {
-    "defaultMessage": "小猫"
-  },
-  "agentAvatar.name.avatar022": {
-    "defaultMessage": "小狗"
-  },
-  "agentAvatar.name.avatar023": {
-    "defaultMessage": "狐狸"
-  },
-  "agentAvatar.name.avatar024": {
-    "defaultMessage": "熊猫"
-  },
-  "agentAvatar.name.avatar025": {
-    "defaultMessage": "考拉"
-  },
-  "agentAvatar.name.avatar026": {
-    "defaultMessage": "小虎"
-  },
-  "agentAvatar.name.avatar027": {
-    "defaultMessage": "狮子"
-  },
-  "agentAvatar.name.avatar028": {
-    "defaultMessage": "兔子"
-  },
-  "agentAvatar.name.avatar029": {
-    "defaultMessage": "小熊"
-  },
-  "agentAvatar.name.avatar030": {
-    "defaultMessage": "青蛙"
-  },
-  "agentAvatar.name.avatar031": {
-    "defaultMessage": "企鹅"
-  },
-  "agentAvatar.name.avatar032": {
-    "defaultMessage": "猫头鹰"
-  },
-  "agentAvatar.name.avatar033": {
-    "defaultMessage": "蜜蜂"
-  },
-  "agentAvatar.name.avatar034": {
-    "defaultMessage": "蝴蝶"
-  },
-  "agentAvatar.name.avatar035": {
-    "defaultMessage": "海豚"
-  },
-  "agentAvatar.name.avatar036": {
-    "defaultMessage": "鲸鱼"
-  },
-  "agentAvatar.name.avatar037": {
-    "defaultMessage": "章鱼"
-  },
-  "agentAvatar.name.avatar038": {
-    "defaultMessage": "小龙"
-  },
-  "agentAvatar.name.avatar039": {
-    "defaultMessage": "独角兽"
-  },
-  "agentAvatar.name.avatar040": {
-    "defaultMessage": "水獭"
-  },
-  "agentAvatar.name.avatar041": {
-    "defaultMessage": "机器人"
-  },
-  "agentAvatar.name.avatar042": {
-    "defaultMessage": "笔记本电脑"
-  },
-  "agentAvatar.name.avatar043": {
-    "defaultMessage": "桌面电脑"
-  },
-  "agentAvatar.name.avatar044": {
-    "defaultMessage": "灵感灯泡"
-  },
-  "agentAvatar.name.avatar045": {
-    "defaultMessage": "大脑"
-  },
-  "agentAvatar.name.avatar046": {
-    "defaultMessage": "齿轮"
-  },
-  "agentAvatar.name.avatar047": {
-    "defaultMessage": "扳手"
-  },
-  "agentAvatar.name.avatar048": {
-    "defaultMessage": "工具搭档"
-  },
-  "agentAvatar.name.avatar049": {
-    "defaultMessage": "探索放大镜"
-  },
-  "agentAvatar.name.avatar050": {
-    "defaultMessage": "显微镜"
-  },
-  "agentAvatar.name.avatar051": {
-    "defaultMessage": "望远镜"
-  },
-  "agentAvatar.name.avatar052": {
-    "defaultMessage": "卫星"
-  },
-  "agentAvatar.name.avatar053": {
-    "defaultMessage": "火箭"
-  },
-  "agentAvatar.name.avatar054": {
-    "defaultMessage": "摇杆"
-  },
-  "agentAvatar.name.avatar055": {
-    "defaultMessage": "游戏手柄"
-  },
-  "agentAvatar.name.avatar056": {
-    "defaultMessage": "相机"
-  },
-  "agentAvatar.name.avatar057": {
-    "defaultMessage": "场记板"
-  },
-  "agentAvatar.name.avatar058": {
-    "defaultMessage": "调色盘"
-  },
-  "agentAvatar.name.avatar059": {
-    "defaultMessage": "麦克风"
-  },
-  "agentAvatar.name.avatar060": {
-    "defaultMessage": "耳机"
-  },
-  "agentAvatar.name.avatar061": {
-    "defaultMessage": "公文包"
-  },
-  "agentAvatar.name.avatar062": {
-    "defaultMessage": "书籍"
-  },
-  "agentAvatar.name.avatar063": {
-    "defaultMessage": "记录笔记"
-  },
-  "agentAvatar.name.avatar064": {
-    "defaultMessage": "任务清单"
-  },
-  "agentAvatar.name.avatar065": {
-    "defaultMessage": "增长图表"
-  },
-  "agentAvatar.name.avatar066": {
-    "defaultMessage": "数据图表"
-  },
-  "agentAvatar.name.avatar067": {
-    "defaultMessage": "目标"
-  },
-  "agentAvatar.name.avatar068": {
-    "defaultMessage": "指南针"
-  },
-  "agentAvatar.name.avatar069": {
-    "defaultMessage": "世界地图"
-  },
-  "agentAvatar.name.avatar070": {
-    "defaultMessage": "全球视野"
-  },
-  "agentAvatar.name.avatar071": {
-    "defaultMessage": "对话气泡"
-  },
-  "agentAvatar.name.avatar072": {
-    "defaultMessage": "思考气泡"
-  },
-  "agentAvatar.name.avatar073": {
-    "defaultMessage": "资料夹"
-  },
-  "agentAvatar.name.avatar074": {
-    "defaultMessage": "书签"
-  },
-  "agentAvatar.name.avatar075": {
-    "defaultMessage": "卷轴"
-  },
-  "agentAvatar.name.avatar076": {
-    "defaultMessage": "报纸"
-  },
-  "agentAvatar.name.avatar077": {
-    "defaultMessage": "日历"
-  },
-  "agentAvatar.name.avatar078": {
-    "defaultMessage": "秒表"
-  },
-  "agentAvatar.name.avatar079": {
-    "defaultMessage": "安全锁"
-  },
-  "agentAvatar.name.avatar080": {
-    "defaultMessage": "钥匙"
-  },
-  "agentAvatar.name.avatar081": {
-    "defaultMessage": "幼苗"
-  },
-  "agentAvatar.name.avatar082": {
-    "defaultMessage": "盆栽"
-  },
-  "agentAvatar.name.avatar083": {
-    "defaultMessage": "四叶草"
-  },
-  "agentAvatar.name.avatar084": {
-    "defaultMessage": "枫叶"
-  },
-  "agentAvatar.name.avatar085": {
-    "defaultMessage": "向日葵"
-  },
-  "agentAvatar.name.avatar086": {
-    "defaultMessage": "樱花"
-  },
-  "agentAvatar.name.avatar087": {
-    "defaultMessage": "木槿"
-  },
-  "agentAvatar.name.avatar088": {
-    "defaultMessage": "小花"
-  },
-  "agentAvatar.name.avatar089": {
-    "defaultMessage": "郁金香"
-  },
-  "agentAvatar.name.avatar090": {
-    "defaultMessage": "常青树"
-  },
-  "agentAvatar.name.avatar091": {
-    "defaultMessage": "棕榈树"
-  },
-  "agentAvatar.name.avatar092": {
-    "defaultMessage": "蘑菇"
-  },
-  "agentAvatar.name.avatar093": {
-    "defaultMessage": "太阳"
-  },
-  "agentAvatar.name.avatar094": {
-    "defaultMessage": "星星"
-  },
-  "agentAvatar.name.avatar095": {
-    "defaultMessage": "闪耀星星"
-  },
-  "agentAvatar.name.avatar096": {
-    "defaultMessage": "彩虹"
-  },
-  "agentAvatar.name.avatar097": {
-    "defaultMessage": "火焰"
-  },
-  "agentAvatar.name.avatar098": {
-    "defaultMessage": "雪花"
-  },
-  "agentAvatar.name.avatar099": {
-    "defaultMessage": "云朵"
-  },
-  "agentAvatar.name.avatar100": {
-    "defaultMessage": "弯月"
-  },
-  "agentAvatar.name.avatar101": {
-    "defaultMessage": "开怀笑脸"
-  },
-  "agentAvatar.name.avatar102": {
-    "defaultMessage": "开心笑脸"
-  },
-  "agentAvatar.name.avatar103": {
-    "defaultMessage": "灿烂笑脸"
-  },
-  "agentAvatar.name.avatar104": {
-    "defaultMessage": "笑出眼泪"
-  },
-  "agentAvatar.name.avatar105": {
-    "defaultMessage": "微笑"
-  },
-  "agentAvatar.name.avatar106": {
-    "defaultMessage": "眨眼"
-  },
-  "agentAvatar.name.avatar107": {
-    "defaultMessage": "温暖笑脸"
-  },
-  "agentAvatar.name.avatar108": {
-    "defaultMessage": "酷酷伙伴"
-  },
-  "agentAvatar.name.avatar109": {
-    "defaultMessage": "书呆子"
-  },
-  "agentAvatar.name.avatar110": {
-    "defaultMessage": "观察家"
-  },
-  "agentAvatar.name.avatar111": {
-    "defaultMessage": "思考脸"
-  },
-  "agentAvatar.name.avatar112": {
-    "defaultMessage": "敬礼"
-  },
-  "agentAvatar.name.avatar113": {
-    "defaultMessage": "星星眼"
-  },
-  "agentAvatar.name.avatar114": {
-    "defaultMessage": "质疑脸"
-  },
-  "agentAvatar.name.avatar115": {
-    "defaultMessage": "惊喜脸"
-  },
-  "agentAvatar.name.avatar116": {
-    "defaultMessage": "拥抱"
-  },
-  "agentAvatar.name.avatar117": {
-    "defaultMessage": "小天使"
-  },
-  "agentAvatar.name.avatar118": {
-    "defaultMessage": "牛仔"
-  },
-  "agentAvatar.name.avatar119": {
-    "defaultMessage": "庆祝礼炮"
-  },
-  "agentAvatar.name.avatar120": {
-    "defaultMessage": "礼物"
   },
   "agentCard.defaultTemplate": {
     "defaultMessage": "默认模板"
@@ -11188,6 +10816,9 @@
   },
   "agentConfiguration.description": {
     "defaultMessage": "单独使用一个智能体，或组合成团队；成员按任务需要参与。"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "应用"
   },
   "agentConfiguration.applyCurrent": {
     "defaultMessage": "应用到当前对话"
@@ -11818,5 +11449,440 @@
   },
   "agentConfiguration.draftReadRetry": {
     "defaultMessage": "重新读取草稿"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "开发"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "终端"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "源码"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "分支"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "调试"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "脚本"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "模块"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "工作流"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "处理器"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "服务器"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "数据库"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "云端"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "网络"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "存储"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "接口"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "容器"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "电路"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "路由"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "网页"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "面板"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "移动端"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "桌面端"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "窗口"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "组件"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "交互"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "平板"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "地球"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "验证"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "排查"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "验收"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "测试"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "清单"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "审查"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "身份"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "锁"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "认证"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "配色"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "矢量"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "画笔"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "图形"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "设计"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "图片"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "相机"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "光圈"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "混合"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "柱状图"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "饼图"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "折线图"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "表格"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "求和"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "计算器"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "二进制"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "筛选"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "趋势"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "笔记"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "阅读"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "教育"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "翻译"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "图书馆"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "报刊"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "写作"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "校对"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "演示"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "导航"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "地图"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "路线"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "里程碑"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "目标"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "看板"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "日历"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "计时"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "团队"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "思考"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "灵感"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "原子"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "研究"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "探索"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "实验"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "基因"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "轨道"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "拼图"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "游戏"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "耳机"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "音乐"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "电影"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "场记"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "录音"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "电台"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "播客"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "声音"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "购物"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "钱包"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "商务"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "机构"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "店铺"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "包裹"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "物流"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "票据"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "标签"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "沟通"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "邮件"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "发送"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "支持"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "协作"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "咖啡"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "晨曦"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "绿叶"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "山峰"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "专业图标"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "机器人"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "机器人 {number}"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "插画人物"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "插画人物 {number}"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "抽象图形"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "抽象图形 {number}"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "橘猫"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "小狗"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "狐狸"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "熊猫"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "考拉"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "老虎"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "狮子"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "兔子"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "棕熊"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "青蛙"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "企鹅"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "猫头鹰"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "蜜蜂"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "章鱼"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "水獭"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "小猪"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "小鼠"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "大象"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "浣熊"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "绵羊"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "小鹿"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "海豹"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "奶牛"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "哈士奇"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "无法读取工具显示设置。"
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "保存规则"
+  },
+  "followUp.steer": {
+    "defaultMessage": "引导"
+  },
+  "followUp.queue": {
+    "defaultMessage": "排队"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "展开"
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "折叠"
   }
 }

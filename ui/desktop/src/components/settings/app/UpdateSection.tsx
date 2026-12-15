@@ -1,4 +1,14 @@
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { Switch } from '../../ui/switch';
+import '../../ui/disclosure.css';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../../ui/dropdown-menu';
 import { Button } from '../../ui/button';
 import { defineMessages, useIntl } from '../../../i18n';
 import type { UpdateChannel, UpdateState } from '../../../update/types';
@@ -57,6 +67,7 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
     currentVersion: window.electron.getVersion(),
   });
   const [automatic, setAutomatic] = useState<boolean | undefined>();
+  const [savingAutomatic, setSavingAutomatic] = useState(false);
   const [localError, setLocalError] = useState('');
   const busy = ['checking', 'downloading', 'installing'].includes(state.phase);
   useEffect(() => {
@@ -94,79 +105,118 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
             : messages[state.phase],
           { version: state.version, percent: state.percent ?? 0 }
         );
+  const preferences = (
+    <>
+      <div className="flex min-h-14 items-center justify-between gap-4 border-t border-border-primary py-3">
+        <div className="space-y-1">
+          <span>{intl.formatMessage(messages.automatic)}</span>
+          {automatic && state.nextCheckAt && (
+            <p className="text-xs text-text-secondary">
+              {intl.formatMessage(messages.nextCheck, { time: new Date(state.nextCheckAt).toLocaleString() })}
+            </p>
+          )}
+        </div>
+        <Switch
+          aria-label={intl.formatMessage(messages.automatic)}
+          checked={automatic === true}
+          disabled={automatic === undefined}
+          busy={savingAutomatic}
+          onCheckedChange={async (enabled) => {
+            setSavingAutomatic(true);
+            setAutomatic(enabled);
+            try {
+              await window.electron.setSetting('automaticUpdateChecks', enabled);
+            } catch {
+              setAutomatic(!enabled);
+              setLocalError(intl.formatMessage(messages.failed));
+            } finally {
+              setSavingAutomatic(false);
+            }
+          }}
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-primary py-3">
+        <span>{intl.formatMessage(messages.channel)}</span>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={intl.formatMessage(messages.channel)}
+            disabled={busy}
+            className="cbd-field settings-picker ml-auto flex max-w-full items-center justify-between gap-3"
+          >
+            <span className="truncate">{intl.formatMessage(messages[state.channel])}</span>
+            <ChevronDown className="size-4 shrink-0" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
+            <DropdownMenuRadioGroup value={state.channel} onValueChange={(value) => check(value as UpdateChannel)}>
+              <DropdownMenuRadioItem value="stable">{intl.formatMessage(messages.stable)}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="preview">{intl.formatMessage(messages.preview)}</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </>
+  );
+  const summaryClass = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm py-3 text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-action [&::-webkit-details-marker]:hidden';
+  const arrow = <ChevronDown aria-hidden className="size-4 shrink-0" />;
   return (
-    <div className="space-y-3 py-4">
-      <p>{intl.formatMessage(messages.version, { version: state.currentVersion })}</p>
-      <details open={compact ? undefined : true}>
-      <summary className="cursor-pointer text-sm text-text-secondary">{intl.formatMessage(messages.preferences)}</summary>
-      <div className="space-y-3 pt-3">
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={automatic === true} disabled={automatic === undefined}
-          onChange={async event => {
-            const enabled = event.target.checked;
-            setAutomatic(undefined);
-            try { await window.electron.setSetting('automaticUpdateChecks', enabled); setAutomatic(enabled); }
-            catch { setAutomatic(!enabled); setLocalError(intl.formatMessage(messages.failed)); }
-          }} />
-        {intl.formatMessage(messages.automatic)}
-      </label>
-      <label className="flex items-center gap-3 text-sm">
-        {intl.formatMessage(messages.channel)}
-        <select
-          aria-label={intl.formatMessage(messages.channel)}
-          className="rounded border bg-background-primary p-2"
-          disabled={busy}
-          value={state.channel}
-          onChange={(event) => check(event.target.value as UpdateChannel)}
-        >
-          <option value="stable">{intl.formatMessage(messages.stable)}</option>
-          <option value="preview">{intl.formatMessage(messages.preview)}</option>
-        </select>
-      </label>
-      {state.lastCheckedAt && <p className="text-xs text-text-secondary">{intl.formatMessage(messages.lastChecked, { time: new Date(state.lastCheckedAt).toLocaleString() })}</p>}
-      {automatic !== false && state.nextCheckAt && <p className="text-xs text-text-secondary">{intl.formatMessage(messages.nextCheck, { time: new Date(state.nextCheckAt).toLocaleString() })}</p>}
-      </div></details>
-      <p role="status" className="text-sm text-text-secondary">
-        {['available', 'downloading', 'ready', 'installing', 'checking'].includes(state.phase) ? message
-          : state.checkStatus === 'checking' && state.phase === 'idle' ? intl.formatMessage(messages.checking)
-          : state.checkStatus === 'network-blocked' ? intl.formatMessage(messages.networkBlocked)
-          : automatic === false ? intl.formatMessage(messages.disabled)
-          : state.checkStatus === 'waiting' ? intl.formatMessage(messages.waiting) : message}
-      </p>
+    <div className="text-sm">
+      <div className="flex flex-wrap items-center gap-3 pb-3">
+        <div className="min-w-0 flex-[1_1_14rem] space-y-1">
+          <p>{intl.formatMessage(messages.version, { version: state.currentVersion })}</p>
+          <p role="status" className="text-xs leading-relaxed text-text-secondary">
+            {['available', 'downloading', 'ready', 'installing', 'checking'].includes(state.phase) ? message
+              : state.checkStatus === 'checking' && state.phase === 'idle' ? intl.formatMessage(messages.checking)
+              : state.checkStatus === 'network-blocked' ? intl.formatMessage(messages.networkBlocked)
+              : automatic === false ? intl.formatMessage(messages.disabled)
+              : state.checkStatus === 'waiting' ? intl.formatMessage(messages.waiting) : message}
+          </p>
+          {state.lastCheckedAt && (
+            <p className="text-xs text-text-secondary">
+              {intl.formatMessage(messages.lastChecked, { time: new Date(state.lastCheckedAt).toLocaleString() })}
+            </p>
+          )}
+        </div>
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => check()}>
+            {intl.formatMessage(messages.check)}
+          </Button>
+          {(state.phase === 'available' || (state.phase === 'error' && state.version)) && (
+            <Button size="sm" onClick={() => void run(() => window.electron.downloadUpdate())}>
+              {intl.formatMessage(messages.download)}
+            </Button>
+          )}
+          {state.phase === 'ready' && (
+            <Button size="sm" onClick={() => void run(() => window.electron.installUpdate())}>
+              {intl.formatMessage(messages.install)}
+            </Button>
+          )}
+          {state.phase === 'downloading' && (
+            <Button variant="secondary" size="sm" onClick={() => void window.electron.cancelUpdate()}>
+              {intl.formatMessage(messages.cancel)}
+            </Button>
+          )}
+        </div>
+      </div>
       {(state.error || state.checkError || localError) && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="pb-3 text-sm text-red-600">
           {state.error || state.checkError || localError}
         </p>
       )}
       {state.phase === 'downloading' && (
-        <progress className="w-full" max={100} value={state.percent ?? 0} />
+        <progress className="w-full accent-action" max={100} value={state.percent ?? 0} />
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" disabled={busy} onClick={() => check()}>
-          {intl.formatMessage(messages.check)}
-        </Button>
-        {(state.phase === 'available' || (state.phase === 'error' && state.version)) && (
-          <Button size="sm" onClick={() => void run(() => window.electron.downloadUpdate())}>
-            {intl.formatMessage(messages.download)}
-          </Button>
-        )}
-        {state.phase === 'ready' && (
-          <Button size="sm" onClick={() => void run(() => window.electron.installUpdate())}>
-            {intl.formatMessage(messages.install)}
-          </Button>
-        )}
-        {state.phase === 'downloading' && (
-          <Button variant="secondary" size="sm" onClick={() => void window.electron.cancelUpdate()}>
-            {intl.formatMessage(messages.cancel)}
-          </Button>
-        )}
-      </div>
       {state.notes && (
-        <details open={compact ? undefined : true} className="text-sm text-text-secondary">
-          <summary className="cursor-pointer">{intl.formatMessage(messages.notes)}</summary>
-          <div className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap">{state.notes}</div>
+        <details open={!compact} className="codepro-disclosure settings-disclosure border-t border-border-primary text-text-secondary">
+          <summary className={summaryClass}>{intl.formatMessage(messages.notes)}{arrow}</summary>
+          <div className="max-h-48 overflow-auto whitespace-pre-wrap pb-3">{state.notes}</div>
         </details>
       )}
+      {compact ? (
+        <details className="codepro-disclosure settings-disclosure border-t border-border-primary">
+          <summary className={summaryClass}>{intl.formatMessage(messages.preferences)}{arrow}</summary>
+          {preferences}
+        </details>
+      ) : preferences}
     </div>
   );
 }

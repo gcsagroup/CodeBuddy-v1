@@ -4,9 +4,7 @@
 .history-search { min-height: 42px; background: var(--color-background-secondary); border-color: transparent; }
 .history-search:focus-within { background: var(--color-background-primary); border-color: var(--color-border-primary); }
 .history-filters { padding-bottom: 16px; border-bottom: 1px solid var(--color-border-secondary); }
-.history-project-filter .select__menu { border-radius: 12px; padding: 4px; box-shadow: 0 12px 32px rgb(0 0 0 / 12%); }
-.history-project-filter [role="option"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 7px; font-size: 12px; }
-.history-project-filter [role="option"][aria-selected="true"] { background: var(--color-background-secondary); color: var(--color-text-primary); font-weight: 600; }
+.history-project-filter [role="option"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .history-row { padding: 14px 16px; gap: 12px; }
 .history-row-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; background: var(--color-background-secondary); color: var(--color-text-muted); }
 .history-project { display: inline-flex; align-items: center; gap: 5px; }
@@ -19,4 +17,40 @@
   .history-project-filter { flex: 1; width: auto; }
   .history-row-icon { display: none; }
   .history-row { padding: 12px; }
+}
+
+.settings-archives .history-search,
+.archive-filter .settings-select__control {
+  min-height: 36px;
+  margin: 0;
+  padding-block: 6px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 10px;
+  background: var(--color-background-primary);
+}
+.settings-archives .history-search { border-radius: 999px; }
+.archive-filter { position: relative; min-width: 0; }
+.archive-filter > svg {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  color: var(--color-text-secondary);
+  z-index: 1;
+}
+.archive-filter .settings-select__control { padding-left: 36px; }
+.archive-filter .settings-select__control--is-focused,
+.settings-archives .history-search:focus-within { border-color: var(--color-action); }
+.archive-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 9px;
+  transition: background-color 150ms ease;
 }

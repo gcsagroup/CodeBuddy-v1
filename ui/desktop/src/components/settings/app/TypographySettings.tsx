@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { ChevronDown, Minus, Plus, RotateCcw } from 'lucide-react';
 import { defineMessages, useIntl } from '../../../i18n';
 import { useTypography } from '../../../contexts/TypographyContext';
 import type { Settings } from '../../../utils/settings';
@@ -11,6 +11,14 @@ import {
   type Typography,
 } from '../../../utils/typography';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../../ui/dropdown-menu';
 
 const messages = defineMessages({
   title: { id: 'typography.title', defaultMessage: 'Typography' },
@@ -42,6 +50,7 @@ export function TypographySettings() {
   const preferences = useTypography();
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [edit, setEdit] = useState<{ key: keyof Typography; text: string }>();
   async function save<K extends keyof Typography>(key: K, value: Settings[K]) {
     setSaving(true);
     setError(false);
@@ -66,6 +75,17 @@ export function TypographySettings() {
           const zoom = key === 'windowZoom';
           const { min, max, step } = zoom ? zoomRange : key === 'textSize' ? textSizeRange : codeSizeRange;
           const value = preferences[key];
+          const draft = edit?.key === key ? edit.text : undefined;
+          const unit = zoom ? '%' : 'px';
+          const range = zoom ? `${min}–${max}% (±${step}%)` : `${min}–${max} px`;
+          const number = Number(draft);
+          const valid = draft !== undefined && /^\d+$/.test(draft) &&
+            number >= min && number <= max && (number - min) % step === 0;
+          const current = valid ? number : value;
+          function apply(next: number) {
+            setEdit(undefined);
+            if (next !== value) void save(key, next);
+          }
           const setting = intl.formatMessage(zoom ? messages.zoom : key === 'textSize' ? messages.text : messages.size);
           return (
             <div
@@ -80,14 +100,27 @@ export function TypographySettings() {
                 {key === 'textSize' && <p className="mt-2 text-sm leading-normal">{intl.formatMessage(messages.sample)}</p>}
                 {key === 'codeFontSize' && <code className="mt-2 block leading-normal" style={{ fontSize: 'var(--code-font-size)' }}>const ready = true;</code>}
               </div>
-              <div className="flex items-center gap-1" role="group" aria-label={setting}>
+              <div
+                className="flex items-center gap-1"
+                role="group"
+                aria-label={setting}
+                onMouseDown={(event) => {
+                  // Let +/- apply the draft in one write, without committing on blur first.
+                  if (draft !== undefined && (event.target as Element).closest('button')) {
+                    event.preventDefault();
+                  }
+                }}
+              >
+                {draft !== undefined && !valid && (
+                  <span className="text-xs text-text-secondary">{range}</span>
+                )}
                 {value !== defaultTypography[key] && (
                   <button
                     type="button"
                     className={iconButton}
                     disabled={saving}
                     aria-label={intl.formatMessage(messages.reset, { setting })}
-                    onClick={() => void save(key, defaultTypography[key])}
+                    onClick={() => apply(defaultTypography[key])}
                   >
                     <RotateCcw size={15} />
                   </button>
@@ -96,22 +129,51 @@ export function TypographySettings() {
                   <button
                     type="button"
                     className={iconButton}
-                    disabled={saving || value <= min}
+                    disabled={saving || current <= min}
                     aria-label={intl.formatMessage(messages.less, { setting })}
-                    onClick={() => void save(key, value - step)}
+                    onClick={() => apply(current - step)}
                   >
                     <Minus size={15} />
                   </button>
-                  <output className="min-w-12 text-center text-sm tabular-nums">
-                    {value}
-                    {zoom ? '%' : ' px'}
-                  </output>
+                  <label className="flex h-8 w-14 items-center justify-center rounded-md text-sm tabular-nums hover:bg-background-secondary focus-within:bg-background-secondary">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label={setting}
+                      data-number-draft={draft !== undefined ? '' : undefined}
+                      title={range}
+                      aria-invalid={draft !== undefined && draft !== '' && !valid}
+                      className="min-w-0 bg-transparent text-right outline-none! aria-invalid:text-red-600"
+                      style={{ width: zoom ? '3.25ch' : '2.25ch' }}
+                      readOnly={saving}
+                      value={draft ?? String(value)}
+                      onChange={(event) => {
+                        const text = event.target.value;
+                        if (/^\d*$/.test(text)) setEdit({ key, text });
+                      }}
+                      onBlur={() => {
+                        if (draft !== undefined) apply(current);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.nativeEvent.isComposing) return;
+                        if (event.key === 'Escape') {
+                          event.stopPropagation();
+                          event.preventDefault();
+                          setEdit(undefined);
+                        } else if (event.key === 'Enter') {
+                          event.preventDefault();
+                          event.currentTarget.blur();
+                        }
+                      }}
+                    />
+                    <span className={zoom ? 'select-none' : 'ml-1 select-none'}>{unit}</span>
+                  </label>
                   <button
                     type="button"
                     className={iconButton}
-                    disabled={saving || value >= max}
+                    disabled={saving || current >= max}
                     aria-label={intl.formatMessage(messages.more, { setting })}
-                    onClick={() => void save(key, value + step)}
+                    onClick={() => apply(current + step)}
                   >
                     <Plus size={15} />
                   </button>
@@ -120,21 +182,33 @@ export function TypographySettings() {
             </div>
           );
         })}
-        <label className="flex flex-wrap items-center justify-between gap-3 pt-3 text-sm font-medium">
-          {intl.formatMessage(messages.font)}
-          <select
-            className="max-w-full rounded-lg border border-border-primary bg-background-primary px-2 py-1.5 text-sm font-normal"
-            value={preferences.uiFont}
-            disabled={saving}
-            onChange={(event) => void save('uiFont', event.target.value as Typography['uiFont'])}
-          >
-            {(['default', 'system', 'serif'] as const).map((font) => (
-              <option key={font} value={font}>
-                {intl.formatMessage(messages[font])}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 text-sm">
+          <span className="font-medium">{intl.formatMessage(messages.font)}</span>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              aria-label={intl.formatMessage(messages.font)}
+              disabled={saving}
+              className="cbd-field settings-picker flex max-w-full items-center justify-between gap-3"
+            >
+              <span className="truncate">{intl.formatMessage(messages[preferences.uiFont])}</span>
+              <ChevronDown className="size-4 shrink-0" aria-hidden />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
+              <DropdownMenuRadioGroup
+                value={preferences.uiFont}
+                onValueChange={(font) => {
+                  if (font !== preferences.uiFont) void save('uiFont', font as Typography['uiFont']);
+                }}
+              >
+                {(['default', 'system', 'serif'] as const).map((font) => (
+                  <DropdownMenuRadioItem key={font} value={font}>
+                    {intl.formatMessage(messages[font])}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         {error && (
           <p role="alert" className="mt-2 text-sm">
             {intl.formatMessage(messages.failed)}

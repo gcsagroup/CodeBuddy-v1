@@ -1,262 +1,343 @@
+import { connectionLabels } from '../../ui/ModelName';
+import { useEffect, useId, useState } from 'react';
+import { Pencil } from 'lucide-react';
 import { selectNativeText } from '../../../utils/nativeLocalization';
 import { SearchableSelect } from '../../ui/SearchableSelect';
-import { useEffect, useId, useMemo, useState } from 'react';
 import type { ProviderDetails } from '../../../types/providers';
 import { acpReadProviderConfig, acpSaveProviderConfig } from '../../../acp/providers';
 import { useIntl } from '../../../i18n';
 import { Button } from '../../ui/button';
 import { Input } from '../../ui/input';
 
+type ContextProfile = {
+  configured: number | null;
+  contextWindow: number;
+  contextSource: string;
+};
+type OutputProfile = {
+  configured: number | null;
+  capacityTokens: number | null;
+  capacitySource: string;
+  defaultTokens: number;
+};
+type Budget = 'contextWindow' | 'maxTokens';
+
 export default function ModelContextSettings({ providers }: { providers: ProviderDetails[] }) {
   const { locale } = useIntl();
+  const t = (en: string, cn: string, tw: string) => selectNativeText(locale, en, cn, tw);
   const fieldId = useId();
-  const zh = locale.startsWith('zh');
   const [selection, setSelection] = useState('');
+  const [editing, setEditing] = useState<Budget | null>(null);
   const [value, setValue] = useState('');
-  const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [outputValue, setOutputValue] = useState('');
-  const [outputStatus, setOutputStatus] = useState('');
-  const [outputCapacity, setOutputCapacity] = useState<number | null>(null);
-  const [outputReady, setOutputReady] = useState(false);
-  const choices = useMemo(
-    () =>
-      providers.flatMap((p) =>
-        p.metadata.known_models.map((m) => ({
-          key: JSON.stringify([p.name, m.name]),
-          provider: p.name,
-          model: m.name,
-          label: `${p.metadata.display_name} / ${m.name}`,
-        }))
-      ),
-    [providers]
-  );
-  const active = choices.find((c) => c.key === selection);
+  const [error, setError] = useState('');
+  const [feedback, setFeedback] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [profiles, setProfiles] = useState<{ context?: ContextProfile; output?: OutputProfile }>();
+  const groups = providers.map((p) => ({
+    id: p.name,
+    label: p.metadata.display_name || p.name,
+    models: p.metadata.known_models.map((m) => ({
+      key: JSON.stringify([p.name, m.name]),
+      provider: p.name,
+      model: m.name,
+    })),
+  }));
+  const labels = connectionLabels(groups);
+  const choices = groups.flatMap((group) => group.models);
+  const active = choices.find((c) => c.key === selection) ?? choices[0];
+  const provider = active?.provider;
+  const model = active?.model;
   useEffect(() => {
-    if (!choices.some((c) => c.key === selection)) setSelection(choices[0]?.key ?? '');
-  }, [choices, selection]);
+    setEditing(null);
+    setFeedback('');
+  }, [provider, model]);
+
   useEffect(() => {
     let cancelled = false;
-    setReady(false);
-    setValue('');
-    setStatus('');
-    setOutputReady(false);
-    setOutputValue('');
-    setOutputStatus('');
-    setOutputCapacity(null);
-    if (!active) return;
-    void acpReadProviderConfig(active.provider)
+    setProfiles(undefined);
+    setError('');
+    if (!provider || !model) return;
+    void acpReadProviderConfig(provider)
       .then((fields) => {
         if (cancelled) return;
-        const field = fields.find((f) => f.key === `contextWindow:${active.model}`);
-        if (!field?.value) return;
-        const current = JSON.parse(field.value) as {
-          configured: number | null;
-          contextWindow: number;
-          contextSource: string;
-        };
-        setValue(current.configured == null ? '' : String(current.configured));
-        setStatus(
-          `${current.contextWindow.toLocaleString()} tokens · ${current.contextSource === 'fallback' ? (zh ? 'CodeBuddy 默认预算，容量未确认' : 'CodeBuddy default budget; capacity unconfirmed') : current.contextSource === 'service' ? (zh ? '服务端容量' : 'Service capacity') : current.contextSource === 'catalog' ? (zh ? 'CodeBuddy 模型目录' : 'CodeBuddy model catalog') : zh ? '手动配置' : 'Configured'}`
-        );
-        setReady(true);
-        const output = fields.find((f) => f.key === `maxTokens:${active.model}`);
-        if (output?.value) {
-          const budget = JSON.parse(output.value) as {
-            configured: number | null;
-            capacityTokens: number | null;
-            capacitySource: string;
-            defaultTokens: number;
-          };
-          setOutputValue(budget.configured === null ? '' : String(budget.configured));
-          setOutputCapacity(budget.capacityTokens);
-          setOutputStatus(
-            budget.capacityTokens === null
-              ? zh
-                ? `默认请求额度 ${budget.defaultTokens.toLocaleString()} tokens；服务输出容量未确认`
-                : `${budget.defaultTokens.toLocaleString()} tokens default; output capacity unavailable`
-              : zh
-                ? `已知输出容量 ${budget.capacityTokens.toLocaleString()} tokens（${budget.capacitySource === 'service' ? '服务端' : '模型目录'}）`
-                : `${budget.capacityTokens.toLocaleString()} tokens output capacity (${budget.capacitySource})`
-          );
-          setOutputReady(true);
-        }
+        const read = (key: Budget) => fields.find((f) => f.key === key + ':' + model)?.value;
+        const context = read('contextWindow');
+        const output = read('maxTokens');
+        setProfiles({
+          context: context ? JSON.parse(context) : undefined,
+          output: output ? JSON.parse(output) : undefined,
+        });
       })
-      .catch((error) => {
-        if (!cancelled) setStatus(String(error));
+      .catch((reason) => {
+        if (!cancelled) setError(String(reason));
       });
     return () => {
       cancelled = true;
     };
-  }, [active, zh]);
-  const save = async () => {
-    if (!active || !ready) return;
-    const number = Number(value);
-    if (value.trim() && (!Number.isSafeInteger(number) || number < 8192 || number > 10_000_000)) {
-      setStatus(
-        zh ? '请输入 8192–10000000 之间的整数' : 'Enter an integer between 8192 and 10000000'
-      );
-      return;
-    }
-    setBusy(true);
-    try {
-      const key = `contextWindow:${active.model}`;
-      await acpSaveProviderConfig(
-        active.provider,
-        value.trim() ? [{ key, value: String(number) }] : [],
-        value.trim() ? [] : [key]
-      );
-      setStatus(
-        zh
-          ? '已保存，下次发送时生效；不会超过服务已声明的容量'
-          : 'Saved for the next prompt; capped by service-reported capacity'
-      );
-    } catch (error) {
-      setStatus(String(error));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const saveOutput = async () => {
-    if (!active || !outputReady) return;
-    const number = Number(outputValue);
-    if (
-      outputValue.trim() &&
-      (!Number.isSafeInteger(number) ||
-        number < 1 ||
-        (outputCapacity !== null && number > outputCapacity))
-    ) {
-      setOutputStatus(
-        zh
-          ? '请输入不超过已知输出容量的正整数'
-          : 'Enter a positive integer within the known output capacity'
-      );
-      return;
-    }
-    setBusy(true);
-    try {
-      const key = `maxTokens:${active.model}`;
-      await acpSaveProviderConfig(
-        active.provider,
-        outputValue.trim() ? [{ key, value: String(number) }] : [],
-        outputValue.trim() ? [] : [key]
-      );
-      setOutputStatus(
-        zh
-          ? '输出额度已保存，下次发送时生效；模型和思考强度保持不变'
-          : 'Output budget saved for the next prompt; model and thinking effort are unchanged'
-      );
-    } catch (error) {
-      setOutputStatus(String(error));
-    } finally {
-      setBusy(false);
-    }
-  };
-  if (!choices.length)
+  }, [provider, model, revision]);
+
+  const title = t('Context capacity', '上下文容量', '上下文容量');
+  if (!active)
     return (
-      <section className="runtime-sheet space-y-2">
-        <h3 className="runtime-title">
-          {selectNativeText(locale, 'Context capacity', '上下文容量', '上下文容量')}
-        </h3>
+      <section className="space-y-2">
+        <h3 className="runtime-title">{title}</h3>
         <p className="text-sm text-text-secondary">
-          {selectNativeText(
-            locale,
-            'A model from a configured connection is required.',
-            '需要先在「模型与连接」中配置一个模型。',
-            '需要先在「模型與連線」中設定一個模型。'
+          {t(
+            'Configure a model connection first.',
+            '请先在「模型连接」中添加模型。',
+            '請先在「模型連線」中新增模型。'
           )}
         </p>
       </section>
     );
-  return (
-    <section className="runtime-sheet space-y-4">
-      <h3 className="runtime-title">{zh ? '模型上下文容量' : 'Model context capacity'}</h3>
-      <p className="text-sm text-text-muted">
-        {zh
-          ? '优先读取服务容量。缺少信息时可填写部署的实际上限；留空恢复自动识别。CodeBuddy 按此预算检查压缩。'
-          : 'Uses service capacity. Enter the deployment limit when metadata is missing; leave blank for automatic discovery. CodeBuddy checks compaction against this budget.'}
-      </p>
-      <div className="space-y-1.5">
-        <label htmlFor={fieldId} className="text-sm font-semibold">
-          {selectNativeText(locale, 'Model', '模型', '模型')}
-        </label>
-        <SearchableSelect
-          id={fieldId}
-          aria-label={zh ? '上下文容量模型' : 'Context capacity model'}
-          value={selection}
-          disabled={busy}
-          onValueChange={(nextValue) => setSelection(nextValue)}
-          className="w-full rounded border bg-background-default p-2"
+
+  const { context, output } = profiles ?? {};
+  const format = (n: number) => n.toLocaleString(locale) + ' tokens';
+  const source = (key: string) => {
+    if (key === 'service') return t('Service', '服务端', '服務端');
+    if (key === 'catalog') return t('Catalog', '模型目录', '模型目錄');
+    if (key === 'configured') return t('Custom', '自定义', '自訂');
+    return t('Default', '默认', '預設');
+  };
+
+  async function save(kind: Budget, next: string) {
+    if (busy || !provider || !model) return;
+    const isContext = kind === 'contextWindow';
+    const n = Number(next);
+    const min = isContext ? 8192 : 1;
+    const max = isContext ? 10_000_000 : output?.capacityTokens;
+    if (next && (!Number.isSafeInteger(n) || n < min || (max != null && n > max))) {
+      const range =
+        max == null ? '≥ 1' : min.toLocaleString(locale) + '–' + max.toLocaleString(locale);
+      setError(t('Enter an integer', '请输入整数', '請輸入整數') + ' (' + range + ')');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const key = kind + ':' + model;
+      await acpSaveProviderConfig(
+        provider,
+        next ? [{ key, value: String(n) }] : [],
+        next ? [] : [key]
+      );
+      setEditing(null);
+      setFeedback(
+        t('Saved for the next prompt', '已保存，下次发送时生效', '已儲存，下次傳送時生效')
+      );
+      // The service may cap the saved value. Read back its effective limit.
+      setRevision((v) => v + 1);
+    } catch (reason) {
+      setError(String(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function budgetCard(kind: Budget) {
+    const isContext = kind === 'contextWindow';
+    const label = isContext
+      ? t('Context limit', '上下文上限', '上下文上限')
+      : t('Output per response', '单次输出上限', '單次輸出上限');
+    const configured = isContext ? context?.configured : output?.configured;
+    const current = isContext
+      ? context?.contextWindow
+      : (output?.configured ?? output?.defaultTokens);
+    const origin = isContext
+      ? context?.contextSource
+      : configured != null
+        ? 'configured'
+        : output?.capacitySource;
+    const expanded = editing === kind;
+    const panel = fieldId + '-' + kind;
+    const hint = isContext
+      ? t(
+          'Includes chat history, input and output. The service limit still applies.',
+          '包括历史消息、本次输入和输出，不能超过服务端上限。',
+          '包含歷史訊息、本次輸入和輸出，不能超過服務端上限。'
+        )
+      : t(
+          'Some models count reasoning. Available context may limit output.',
+          '部分模型会计入思考用量，实际输出还受剩余上下文限制。',
+          '部分模型會計入思考用量，實際輸出還受剩餘上下文限制。'
+        );
+    return (
+      <div
+        key={kind}
+        className={
+          'min-w-0 rounded-xl border transition-colors ' +
+          (expanded
+            ? 'border-action bg-background-primary'
+            : 'border-border-subtle bg-background-secondary/50 hover:border-control-muted')
+        }
+      >
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={panel}
+          disabled={busy || current == null}
+          className="group block w-full rounded-xl px-5 py-4 text-left enabled:cursor-pointer focus-visible:outline-2 focus-visible:outline-action"
+          onClick={() => {
+            setEditing(expanded ? null : kind);
+            setValue(String(configured ?? ''));
+            setFeedback('');
+            setError('');
+          }}
         >
-          {choices.map((c) => (
-            <option key={c.key} value={c.key}>
-              {c.label}
-            </option>
-          ))}
-        </SearchableSelect>
+          <span className="flex items-center gap-2 text-sm">
+            <span className="font-medium text-text-primary">{label}</span>
+            {current != null && (
+              <>
+                <span className="text-xs text-control-muted">{source(origin ?? 'unknown')}</span>
+                <Pencil
+                  aria-hidden
+                  className="ml-auto size-3.5 shrink-0 text-control-muted transition-colors group-hover:text-text-primary"
+                />
+              </>
+            )}
+          </span>
+          <span className="mt-2 flex flex-wrap items-baseline gap-x-2">
+            {current == null ? (
+              <span className="text-sm text-control-muted">
+                {profiles || error ? t('Unavailable', '不可用', '無法使用') : '…'}
+              </span>
+            ) : (
+              <>
+                <span className="text-xl leading-8 font-semibold tracking-tight text-text-primary tabular-nums">
+                  {current.toLocaleString(locale)}
+                </span>
+                <span className="text-sm text-control-muted">tokens</span>
+              </>
+            )}
+          </span>
+        </button>
+        <div
+          id={panel}
+          inert={!expanded}
+          aria-hidden={!expanded}
+          className={
+            'grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ' +
+            (expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')
+          }
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="space-y-3 px-5 pb-4">
+              <p id={panel + '-hint'} className="text-xs leading-5 text-control-muted">
+                {hint}{' '}
+                {isContext &&
+                  context?.contextSource === 'fallback' &&
+                  t(
+                    'Service capacity unconfirmed.',
+                    '服务端未提供容量，当前使用默认值。',
+                    '服務端未提供容量，目前使用預設值。'
+                  )}
+                {!isContext &&
+                  (output?.capacityTokens != null
+                    ? t('Output capacity', '已知上限', '已知上限') +
+                      ' ' +
+                      format(output.capacityTokens)
+                    : t('Service limit unknown.', '服务端未提供上限。', '服務端未提供上限。'))}
+              </p>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Input
+                  type="number"
+                  step={1}
+                  min={isContext ? 8192 : 1}
+                  max={isContext ? 10000000 : (output?.capacityTokens ?? undefined)}
+                  aria-label={
+                    isContext
+                      ? t('Context capacity tokens', '上下文容量 tokens', '上下文容量 tokens')
+                      : t('Output budget tokens', '单次输出额度 tokens', '單次輸出額度 tokens')
+                  }
+                  aria-describedby={panel + '-hint'}
+                  className="basis-full [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  value={expanded ? value : String(configured ?? '')}
+                  disabled={busy || !expanded}
+                  onChange={(event) => {
+                    setValue(event.target.value);
+                    setError('');
+                  }}
+                  placeholder={t('Automatic', '自动', '自動')}
+                />
+                <Button
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() => {
+                    setEditing(null);
+                    setError('');
+                  }}
+                >
+                  {t('Cancel', '取消', '取消')}
+                </Button>
+                {configured != null && (
+                  <Button variant="outline" disabled={busy} onClick={() => void save(kind, '')}>
+                    {t('Reset to automatic', '恢复自动', '恢復自動')}
+                  </Button>
+                )}
+                <Button
+                  disabled={busy || !value || value === String(configured)}
+                  onClick={() => void save(kind, value)}
+                >
+                  {t('Save', '保存', '儲存')}
+                </Button>
+              </div>
+              {expanded && error && (
+                <p role="alert" className="text-sm text-red-600">
+                  {error}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="runtime-budget">
-        <label htmlFor={fieldId + '-capacity'}>
-          {selectNativeText(
-            locale,
-            'Context limit (tokens)',
-            '上下文上限（tokens）',
-            '上下文上限（tokens）'
-          )}
+    );
+  }
+
+  return (
+    <section className="runtime-sheet @container space-y-4">
+      <h3 className="runtime-title">{title}</h3>
+      <div className="flex flex-wrap items-center gap-3">
+        <label htmlFor={fieldId} className="text-sm font-medium">
+          {t('Model', '模型', '模型')}
         </label>
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            id={fieldId + '-capacity'}
-            className="min-w-32 flex-1"
-            aria-label={zh ? '上下文容量 tokens' : 'Context capacity tokens'}
-            type="number"
-            min={8192}
-            max={10000000}
-            step={1}
-            value={value}
-            disabled={!ready || busy}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={zh ? '自动识别' : 'Automatic'}
-          />
-          <Button disabled={busy || !ready} onClick={() => void save()}>
-            {zh ? '保存容量' : 'Save capacity'}
-          </Button>
+        <div className="min-w-0 basis-56 flex-1">
+          <SearchableSelect
+            modelGroups
+            settingsMenu
+            id={fieldId}
+            aria-label={t('Context capacity model', '上下文容量模型', '上下文容量模型')}
+            value={active.key}
+            disabled={busy}
+            onValueChange={setSelection}
+            className="w-full cbd-field"
+          >
+            {groups.map((group) => (
+              <optgroup key={group.id} label={labels.get(group.id)}>
+                {group.models.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.model}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </SearchableSelect>
         </div>
       </div>
-      <p role="status" className="text-sm text-text-muted">
-        {status}
-      </p>
-      <div className="runtime-budget border-t border-border-subtle pt-4">
-        <h4 className="text-sm font-semibold">
-          {zh ? '单次输出额度' : 'Single-response output budget'}
-        </h4>
-        <p className="text-sm text-text-muted">
-          {zh
-            ? '限制一次模型调用的输出，部分模型的思考也计入其中。留空使用自动值，最终额度还受剩余上下文空间影响。'
-            : 'Limits one model response, including reasoning on some models. Leave blank for automatic defaults; the remaining context may further limit the response.'}
-        </p>
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            className="min-w-32 flex-1"
-            aria-label={zh ? '单次输出额度 tokens' : 'Output budget tokens'}
-            type="number"
-            min={1}
-            max={outputCapacity ?? undefined}
-            step={1}
-            value={outputValue}
-            disabled={!outputReady || busy}
-            onChange={(e) => setOutputValue(e.target.value)}
-            placeholder={zh ? '自动' : 'Automatic'}
-          />
-          <Button disabled={busy || !outputReady} onClick={() => void saveOutput()}>
-            {zh ? '保存输出额度' : 'Save output budget'}
-          </Button>
-        </div>
-        <p role="status" className="text-sm text-text-muted">
-          {outputStatus}
-        </p>
+      <div className="grid items-start gap-3 @min-[34rem]:grid-cols-2">
+        {budgetCard('contextWindow')}
+        {budgetCard('maxTokens')}
       </div>
+      {feedback && (
+        <p role="status" className="text-xs text-control-muted">
+          {feedback}
+        </p>
+      )}
+      {!editing && error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

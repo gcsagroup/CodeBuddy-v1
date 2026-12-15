@@ -324,11 +324,11 @@ export const DictationSettings = () => {
           </p>
         </div>
         <DropdownMenu onOpenChange={(open) => open && refreshStatuses()}>
-          <DropdownMenuTrigger className="flex items-center gap-2 px-3 py-1.5 text-sm border border-border-primary rounded-md hover:border-border-primary transition-colors text-text-primary bg-background-primary">
+          <DropdownMenuTrigger className="settings-picker cbd-field flex items-center justify-between gap-2">
             {getProviderLabel(provider)}
             <ChevronDown className="w-4 h-4" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-max min-w-[250px] max-w-[350px]">
+          <DropdownMenuContent align="end" className="settings-picker-menu w-max min-w-[250px] max-w-[350px]">
             <DropdownMenuRadioGroup
               value={provider ?? 'disabled'}
               onValueChange={handleProviderChange}

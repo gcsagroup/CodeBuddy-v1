@@ -43,6 +43,7 @@ describe('external backend settings save boundaries', () => {
     expect(screen.getByRole('switch')).not.toBeChecked();
     fireEvent.click(screen.getByRole('switch'));
     await waitFor(() => expect(screen.getByRole('switch')).toBeChecked());
+    expect(screen.getByLabelText('Backend Base URL')).toBeVisible();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 

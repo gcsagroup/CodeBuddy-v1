@@ -258,7 +258,7 @@ export function MediaLibrary() {
             </div>
           </div>
           <fieldset disabled={selecting || deleting || Boolean(confirmation)} className="flex min-w-0 flex-wrap gap-2 rounded-lg bg-background-secondary p-2">
-            <input className="min-w-0 flex-[1_1_12rem] rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm"
+            <input className="min-w-0 flex-[1_1_12rem] cbd-field min-h-8"
               aria-label={t('Search media', '搜索素材', '搜尋素材')} placeholder={t('Search prompt, project or conversation', '搜索描述、项目或对话', '搜尋描述、專案或對話')}
               value={search} onChange={event => setSearch(event.target.value)} />
             <select className={buttonClass + ' bg-background-primary'} aria-label={t('Media type', '素材类型', '素材類型')} value={kind} onChange={event => setKind(event.target.value)}>

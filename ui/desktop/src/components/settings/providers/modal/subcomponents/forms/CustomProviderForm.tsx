@@ -2,12 +2,14 @@ import { SearchableSelect, SHORT_LIST_LIMIT } from '../../../../../ui/Searchable
 import React, { useEffect, useRef, useState } from 'react';
 import { Input } from '../../../../../ui/input';
 import { Switch } from '../../../../../ui/switch';
-import { Select } from '../../../../../ui/Select';
+import { Select, settingsSelectComponents } from '../../../../../ui/Select';
 import { Button } from '../../../../../ui/button';
 import { SecureStorageNotice } from '../SecureStorageNotice';
 import type { UpdateCustomProviderRequest } from '../../../../../../types/providers';
 import type { ProviderTemplateDto } from '@aaif/goose-sdk';
-import { Plus, X, Trash2, ExternalLink, Search, Settings } from 'lucide-react';
+import '../../../../../ui/disclosure.css';
+import { selectNativeText } from '../../../../../../utils/nativeLocalization';
+import { ChevronDown, ChevronRight, Plus, X, Trash2, ExternalLink, Search, Settings } from 'lucide-react';
 import { cn } from '../../../../../../utils';
 import ProviderCatalogPicker from '../ProviderCatalogPicker';
 import { defineMessages, useIntl } from '../../../../../../i18n';
@@ -105,18 +107,6 @@ const i18n = defineMessages({
     defaultMessage:
       'When enabled, override the API path and fill in the version suffix. When disabled, keep the API URL path and append only protocol endpoints such as /chat/completions and /models.',
   },
-  authentication: {
-    id: 'customProviderForm.authentication',
-    defaultMessage: 'Authentication',
-  },
-  authHint: {
-    id: 'customProviderForm.authHint',
-    defaultMessage: "Local LLMs like Ollama typically don't require an API key.",
-  },
-  requiresApiKey: {
-    id: 'customProviderForm.requiresApiKey',
-    defaultMessage: 'This provider requires an API key',
-  },
   apiKey: {
     id: 'customProviderForm.apiKey',
     defaultMessage: 'API Key',
@@ -148,10 +138,6 @@ const i18n = defineMessages({
   attachments: {
     id: 'customProviderForm.attachments',
     defaultMessage: 'Attachments',
-  },
-  supportsStreaming: {
-    id: 'customProviderForm.supportsStreaming',
-    defaultMessage: 'Provider supports streaming responses',
   },
   customHeaders: {
     id: 'customProviderForm.customHeaders',
@@ -193,10 +179,6 @@ const i18n = defineMessages({
   apiUrlRequired: {
     id: 'customProviderForm.apiUrlRequired',
     defaultMessage: 'API URL is required',
-  },
-  apiKeyRequired: {
-    id: 'customProviderForm.apiKeyRequired',
-    defaultMessage: 'API key is required',
   },
   modelsRequired: {
     id: 'customProviderForm.modelsRequired',
@@ -303,11 +285,6 @@ const i18n = defineMessages({
     id: 'customProviderForm.customOpenAiEndpoint',
     defaultMessage: 'Custom OpenAI endpoint',
   },
-  credentialsNotVerified: {
-    id: 'customProviderForm.credentialsNotVerified',
-    defaultMessage:
-      "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address.",
-  },
   modelUnavailable: {
     id: 'customProviderForm.modelUnavailable',
     defaultMessage: 'The selected model could not complete a test request.',
@@ -332,7 +309,6 @@ type CompactProviderPreset = {
   displayName: string;
   apiUrl: string;
   basePath?: string;
-  requiresAuth: boolean;
 };
 
 const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
@@ -342,7 +318,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: '',
     apiUrl: '',
-    requiresAuth: true,
   },
   {
     id: 'local_ollama',
@@ -351,7 +326,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     displayName: 'Local Ollama',
     apiUrl: 'http://127.0.0.1:11434',
     basePath: '/v1',
-    requiresAuth: false,
   },
   {
     id: 'openai',
@@ -360,7 +334,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     displayName: 'OpenAI',
     apiUrl: 'https://api.openai.com',
     basePath: '/v1/responses',
-    requiresAuth: true,
   },
   {
     id: 'deepseek',
@@ -368,7 +341,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: 'DeepSeek',
     apiUrl: 'https://api.deepseek.com',
-    requiresAuth: true,
   },
   {
     id: 'siliconflow',
@@ -376,7 +348,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: 'SiliconFlow',
     apiUrl: 'https://api.siliconflow.cn/v1',
-    requiresAuth: true,
   },
   {
     id: 'moonshot',
@@ -384,7 +355,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: 'Kimi / Moonshot',
     apiUrl: 'https://api.moonshot.cn/v1',
-    requiresAuth: true,
   },
   {
     id: 'zhipu',
@@ -392,7 +362,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: 'Zhipu AI',
     apiUrl: 'https://open.bigmodel.cn/api/paas/v4/chat/completions',
-    requiresAuth: true,
   },
   {
     id: 'alibaba_model_studio',
@@ -400,7 +369,6 @@ const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
     engine: 'openai_compatible',
     displayName: 'Alibaba Cloud Model Studio',
     apiUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    requiresAuth: true,
   },
 ];
 
@@ -464,9 +432,7 @@ export default function CustomProviderForm({
   const [autoAppendApiVersion, setAutoAppendApiVersion] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [models, setModels] = useState('');
-  const [requiresAuth, setRequiresAuth] = useState(
-    compactSetup ? DEFAULT_COMPACT_PROVIDER_PRESET.requiresAuth : false
-  );
+  const keepExistingAuth = initialData ? (initialData.requires_auth ?? true) : false;
   const [supportsStreaming, setSupportsStreaming] = useState(true);
   const [headers, setHeaders] = useState<{ key: string; value: string }[]>([]);
   const [newHeaderKey, setNewHeaderKey] = useState('');
@@ -533,7 +499,6 @@ export default function CustomProviderForm({
       setModels(initialData.models.join(', '));
       setSelectedModel(initialData.models[0] ?? '');
       setSupportsStreaming(initialData.supports_streaming ?? true);
-      setRequiresAuth(initialData.requires_auth ?? true);
 
       if (initialData.headers) {
         const headerList = Object.entries(initialData.headers).map(([key, value]) => ({
@@ -556,7 +521,6 @@ export default function CustomProviderForm({
     setBasePath('');
     setAutoAppendApiVersion(false);
     setSupportsStreaming(template.supportsStreaming);
-    setRequiresAuth(true);
 
     const formatToEngine: Record<string, string> = {
       openai: 'openai_compatible',
@@ -573,6 +537,7 @@ export default function CustomProviderForm({
 
   const handleClearTemplate = () => {
     setSelectedTemplate(null);
+    setApiKey('');
     setDisplayName(suggestName(defaultName));
     setNameEdited(false);
     setApiUrl('');
@@ -580,27 +545,17 @@ export default function CustomProviderForm({
     setModels('');
     setEngine('openai_compatible');
     setSupportsStreaming(true);
-    setRequiresAuth(false);
     setStep('choice');
-  };
-
-  const handleRequiresAuthChange = (checked: boolean) => {
-    setRequiresAuth(checked);
-    resetConnectionTest();
-    if (!checked) {
-      setApiKey('');
-      clearFieldError('apiKey');
-    }
   };
 
   const buildRequest = (modelList: string[]): UpdateCustomProviderRequest => ({
     engine,
     display_name: displayName,
     api_url: apiUrl,
-    api_key: apiKey,
+    api_key: apiKey.trim(),
     models: modelList,
     supports_streaming: supportsStreaming,
-    requires_auth: requiresAuth,
+    requires_auth: Boolean(apiKey.trim()) || keepExistingAuth,
     headers: Object.fromEntries(
       headers
         .filter((header) => header.key.trim() && header.value.trim())
@@ -633,7 +588,12 @@ export default function CustomProviderForm({
       const knownMessages: Record<string, string> = {
         custom_provider_invalid_credentials: intl.formatMessage(connectionMessages.invalidCredentials),
         custom_provider_api_key_required: intl.formatMessage(connectionMessages.apiKeyRequiredForConnection),
-        custom_provider_credentials_not_verified: intl.formatMessage(i18n.credentialsNotVerified),
+        custom_provider_credentials_not_verified: selectNativeText(
+          intl.locale,
+          'This address works without a key. Check the API address or create a connection with the key left blank.',
+          '此地址无需密钥也能访问。请核对 API 地址，或新建连接并留空密钥。',
+          '此位址無需金鑰也能存取。請核對 API 位址，或新增連線並留空金鑰。'
+        ),
         custom_provider_endpoint_unreachable: intl.formatMessage(connectionMessages.endpointUnreachable),
         custom_provider_model_unavailable: intl.formatMessage(i18n.modelUnavailable),
         custom_provider_model_list_unavailable: intl.formatMessage(connectionMessages.modelListUnavailable),
@@ -729,9 +689,6 @@ export default function CustomProviderForm({
     const errors: Record<string, string> = {};
     if (!displayName.trim()) errors.displayName = intl.formatMessage(i18n.displayNameRequired);
     if (!apiUrl.trim()) errors.apiUrl = intl.formatMessage(i18n.apiUrlRequired);
-    const existingHadAuth = initialData && (initialData.requires_auth ?? true);
-    if (requiresAuth && !apiKey.trim() && !existingHadAuth)
-      errors.apiKey = intl.formatMessage(i18n.apiKeyRequired);
     const modelList = models
       .split(',')
       .map((m) => m.trim())
@@ -952,6 +909,7 @@ export default function CustomProviderForm({
           </label>
           <Select
             inputId="provider-select"
+            components={settingsSelectComponents}
             aria-label={intl.formatMessage(i18n.providerType)}
             aria-invalid={!!validationErrors.providerType}
             aria-describedby={validationErrors.providerType ? 'provider-select-error' : undefined}
@@ -1011,7 +969,6 @@ export default function CustomProviderForm({
                     setAutoAppendApiVersion(Boolean(preset.basePath));
                     if (!initialData && !nameEdited)
                       setDisplayName(suggestName(preset.displayName || defaultName));
-                    setRequiresAuth(preset.requiresAuth);
                     setApiKey('');
                   }
                 } else {
@@ -1095,97 +1052,31 @@ export default function CustomProviderForm({
         </div>
       )}
 
-      {/* Base Path */}
-      {isEditable && (
-        <div>
-          <label
-            htmlFor="base-path-enabled"
-            className="flex items-center justify-between text-sm font-medium text-text-primary mb-2"
-          >
-            {intl.formatMessage(i18n.apiBasePath)}
-            <Switch id="base-path-enabled" variant="mono" checked={autoAppendApiVersion} onCheckedChange={(checked) => {
-              setAutoAppendApiVersion(checked);
-              resetConnectionTest();
-            }} />
-          </label>
-          {autoAppendApiVersion && <>
-          <Input
-            id="base-path"
-            aria-label={intl.formatMessage(i18n.apiBasePath)}
-            value={basePath}
-            onChange={(e) => {
-              setBasePath(e.target.value);
-              resetConnectionTest();
-            }}
-            placeholder={intl.formatMessage(i18n.apiBasePathPlaceholder)}
-          />
-          </>}
-          <p className="text-xs text-textSubtle mt-1">{intl.formatMessage(i18n.apiBasePathHint)}</p>
-        </div>
-      )}
-
-      {/* Authentication */}
       <div>
-        <label className="block text-sm font-medium text-text-primary mb-2">
-          {intl.formatMessage(i18n.authentication)}
+        <label
+          htmlFor="api-key"
+          className="mb-2 flex items-center gap-1 text-sm font-medium text-text-primary"
+        >
+          {intl.formatMessage(i18n.apiKey)}
+          <span className="font-normal text-text-secondary">
+            {keepExistingAuth
+              ? null
+              : selectNativeText(intl.locale, '(optional)', '（可选）', '（選填）')}
+            {selectedTemplate?.envVar && ` (${selectedTemplate.envVar})`}
+          </span>
         </label>
-        <p className="text-sm text-text-secondary mb-3">{intl.formatMessage(i18n.authHint)}</p>
-        <div className="flex items-center space-x-2">
-          <input
-            type="checkbox"
-            id="requires-auth"
-            checked={requiresAuth}
-            onChange={(e) => handleRequiresAuthChange(e.target.checked)}
-            className="rounded border-border-primary"
-          />
-          <label htmlFor="requires-auth" className="text-sm text-text-secondary">
-            {intl.formatMessage(i18n.requiresApiKey)}
-          </label>
-        </div>
-
-        {requiresAuth && (
-          <div className="mt-3">
-            <label
-              htmlFor="api-key"
-              className="flex items-center text-sm font-medium text-text-primary mb-2"
-            >
-              {intl.formatMessage(i18n.apiKey)}
-              {selectedTemplate?.envVar && (
-                <span className="text-textSubtle ml-1 font-normal">
-                  ({selectedTemplate.envVar})
-                </span>
-              )}
-              {!initialData && (
-                <span aria-hidden="true" className="text-red-500 ml-1">
-                  *
-                </span>
-              )}
-            </label>
-            <Input
-              id="api-key"
-              type="password"
-              value={apiKey}
-              onChange={(e) => {
-                setApiKey(e.target.value);
-                if (e.target.value.trim()) clearFieldError('apiKey');
-                resetConnectionTest();
-              }}
-              placeholder={
-                initialData
-                  ? intl.formatMessage(i18n.apiKeyPlaceholderExisting)
-                  : intl.formatMessage(i18n.apiKeyPlaceholderNew)
-              }
-              aria-invalid={!!validationErrors.apiKey}
-              aria-describedby={validationErrors.apiKey ? 'api-key-error' : undefined}
-              className={validationErrors.apiKey ? 'border-red-500' : ''}
-            />
-            {validationErrors.apiKey && (
-              <p id="api-key-error" className="text-red-500 text-sm mt-1">
-                {validationErrors.apiKey}
-              </p>
-            )}
-          </div>
-        )}
+        <Input
+          id="api-key"
+          type="password"
+          value={apiKey}
+          onChange={(e) => {
+            setApiKey(e.target.value);
+            resetConnectionTest();
+          }}
+          placeholder={intl.formatMessage(
+            keepExistingAuth ? i18n.apiKeyPlaceholderExisting : i18n.apiKeyPlaceholderNew
+          )}
+        />
       </div>
 
       {compactSetup && isEditable && (
@@ -1287,96 +1178,133 @@ export default function CustomProviderForm({
         </div>
       )}
 
-      {/* Streaming */}
       {isEditable && (
-        <div className="flex items-center space-x-2 mb-10">
-          <input
-            type="checkbox"
-            id="supports-streaming"
-            checked={supportsStreaming}
-            onChange={(e) => setSupportsStreaming(e.target.checked)}
-            className="rounded border-border-primary"
-          />
-          <label htmlFor="supports-streaming" className="text-sm text-text-secondary">
-            {intl.formatMessage(i18n.supportsStreaming)}
-          </label>
-        </div>
-      )}
-
-      {/* Custom headers */}
-      {isEditable && (
-        <div>
-          <label className="text-sm font-medium text-textStandard mb-2 block">
-            {intl.formatMessage(i18n.customHeaders)}
-          </label>
-          <p className="text-xs text-textSubtle mb-4">
-            {intl.formatMessage(i18n.customHeadersHint)}
-          </p>
-          <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-            {headers.map((header, index) => (
-              <React.Fragment key={index}>
+        <details className="codepro-disclosure group/advanced">
+          <summary className="flex cursor-pointer list-none items-center justify-between py-2 text-sm font-medium text-text-primary">
+            {selectNativeText(intl.locale, 'Advanced settings', '高级设置', '進階設定')}
+            <ChevronRight
+              aria-hidden
+              className="size-4 text-text-secondary transition-transform duration-200 group-open/advanced:rotate-90 motion-reduce:transition-none"
+            />
+          </summary>
+          <div className="space-y-5 pt-3">
+            <label
+              htmlFor="supports-streaming"
+              className="flex cursor-pointer items-center justify-between text-sm font-medium text-text-primary"
+            >
+              {selectNativeText(intl.locale, 'Streaming responses', '流式响应', '串流回應')}
+              <Switch
+                id="supports-streaming"
+                checked={supportsStreaming}
+                onCheckedChange={setSupportsStreaming}
+              />
+            </label>
+            <div>
+              <label
+                htmlFor="base-path-enabled"
+                className="flex cursor-pointer items-center justify-between text-sm font-medium text-text-primary mb-2"
+              >
+                {intl.formatMessage(i18n.apiBasePath)}
+                <Switch
+                  id="base-path-enabled"
+                  variant="mono"
+                  checked={autoAppendApiVersion}
+                  onCheckedChange={(checked) => {
+                    setAutoAppendApiVersion(checked);
+                    resetConnectionTest();
+                  }}
+                />
+              </label>
+              {autoAppendApiVersion && (
                 <Input
-                  value={header.key}
-                  onChange={(e) => handleHeaderChange(index, 'key', e.target.value)}
+                  id="base-path"
+                  aria-label={intl.formatMessage(i18n.apiBasePath)}
+                  value={basePath}
+                  onChange={(e) => {
+                    setBasePath(e.target.value);
+                    resetConnectionTest();
+                  }}
+                  placeholder={intl.formatMessage(i18n.apiBasePathPlaceholder)}
+                />
+              )}
+              <p className="text-xs text-textSubtle mt-1">
+                {intl.formatMessage(i18n.apiBasePathHint)}
+              </p>
+            </div>
+            <div>
+              <label className="text-sm font-medium text-textStandard mb-2 block">
+                {intl.formatMessage(i18n.customHeaders)}
+              </label>
+              <p className="text-xs text-textSubtle mb-4">
+                {intl.formatMessage(i18n.customHeadersHint)}
+              </p>
+              <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
+                {headers.map((header, index) => (
+                  <React.Fragment key={index}>
+                    <Input
+                      value={header.key}
+                      onChange={(e) => handleHeaderChange(index, 'key', e.target.value)}
+                      placeholder={intl.formatMessage(i18n.headerNamePlaceholder)}
+                      className="w-full text-textStandard border-borderSubtle hover:border-borderStandard"
+                    />
+                    <Input
+                      value={header.value}
+                      onChange={(e) => handleHeaderChange(index, 'value', e.target.value)}
+                      placeholder={intl.formatMessage(i18n.valuePlaceholder)}
+                      className="w-full text-textStandard border-borderSubtle hover:border-borderStandard"
+                    />
+                    <Button
+                      onClick={() => handleRemoveHeader(index)}
+                      variant="ghost"
+                      type="button"
+                      className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
+                    >
+                      <X className="h-3 w-3 text-gray-400 group-hover:text-white group-hover:drop-shadow-sm transition-all" />
+                    </Button>
+                  </React.Fragment>
+                ))}
+
+                <Input
+                  value={newHeaderKey}
+                  onChange={(e) => {
+                    setNewHeaderKey(e.target.value);
+                    clearHeaderValidation();
+                  }}
+                  onKeyDown={handleHeaderKeyDown}
                   placeholder={intl.formatMessage(i18n.headerNamePlaceholder)}
-                  className="w-full text-textStandard border-borderSubtle hover:border-borderStandard"
+                  className={cn(
+                    'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
+                    invalidHeaderFields.key && 'border-red-500 focus:border-red-500'
+                  )}
                 />
                 <Input
-                  value={header.value}
-                  onChange={(e) => handleHeaderChange(index, 'value', e.target.value)}
+                  value={newHeaderValue}
+                  onChange={(e) => {
+                    setNewHeaderValue(e.target.value);
+                    clearHeaderValidation();
+                  }}
+                  onKeyDown={handleHeaderKeyDown}
                   placeholder={intl.formatMessage(i18n.valuePlaceholder)}
-                  className="w-full text-textStandard border-borderSubtle hover:border-borderStandard"
+                  className={cn(
+                    'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
+                    invalidHeaderFields.value && 'border-red-500 focus:border-red-500'
+                  )}
                 />
                 <Button
-                  onClick={() => handleRemoveHeader(index)}
+                  onClick={handleAddHeader}
                   variant="ghost"
                   type="button"
-                  className="group p-2 h-auto text-iconSubtle hover:bg-transparent"
+                  className="flex items-center justify-start gap-1 px-2 pr-4 text-sm rounded-full text-textStandard bg-background-primary border border-borderSubtle hover:border-borderStandard transition-colors min-w-[60px] h-9 [&>svg]:!size-4"
                 >
-                  <X className="h-3 w-3 text-gray-400 group-hover:text-white group-hover:drop-shadow-sm transition-all" />
+                  <Plus /> {intl.formatMessage(i18n.add)}
                 </Button>
-              </React.Fragment>
-            ))}
-
-            <Input
-              value={newHeaderKey}
-              onChange={(e) => {
-                setNewHeaderKey(e.target.value);
-                clearHeaderValidation();
-              }}
-              onKeyDown={handleHeaderKeyDown}
-              placeholder={intl.formatMessage(i18n.headerNamePlaceholder)}
-              className={cn(
-                'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
-                invalidHeaderFields.key && 'border-red-500 focus:border-red-500'
+              </div>
+              {headerValidationError && (
+                <div className="mt-2 text-red-500 text-sm">{headerValidationError}</div>
               )}
-            />
-            <Input
-              value={newHeaderValue}
-              onChange={(e) => {
-                setNewHeaderValue(e.target.value);
-                clearHeaderValidation();
-              }}
-              onKeyDown={handleHeaderKeyDown}
-              placeholder={intl.formatMessage(i18n.valuePlaceholder)}
-              className={cn(
-                'w-full text-textStandard border-borderSubtle hover:border-borderStandard',
-                invalidHeaderFields.value && 'border-red-500 focus:border-red-500'
-              )}
-            />
-            <Button
-              onClick={handleAddHeader}
-              variant="ghost"
-              type="button"
-              className="flex items-center justify-start gap-1 px-2 pr-4 text-sm rounded-full text-textStandard bg-background-primary border border-borderSubtle hover:border-borderStandard transition-colors min-w-[60px] h-9 [&>svg]:!size-4"
-            >
-              <Plus /> {intl.formatMessage(i18n.add)}
-            </Button>
+            </div>
           </div>
-          {headerValidationError && (
-            <div className="mt-2 text-red-500 text-sm">{headerValidationError}</div>
-          )}
-        </div>
+        </details>
       )}
 
       <SecureStorageNotice />
@@ -1392,8 +1320,11 @@ export default function CustomProviderForm({
           <p className="font-medium">{intl.formatMessage(submitError.rejected ? i18n.verificationFailed : i18n.verificationUnconfirmed)}</p>
           <p className="mt-1">{submitError.message}</p>
           <p className="mt-1">{intl.formatMessage(submitError.rejected ? i18n.notSaved : i18n.saveUnconfirmed)}</p>
-          {submitError.details && <details className="mt-2">
-            <summary className="cursor-pointer">{intl.formatMessage(i18n.diagnosticDetails)}</summary>
+          {submitError.details && <details className="codepro-disclosure settings-disclosure mt-2">
+            <summary className="cursor-pointer">
+              {intl.formatMessage(i18n.diagnosticDetails)}
+              <ChevronDown aria-hidden className="size-4 shrink-0" />
+            </summary>
             <p className="mt-1 break-words font-mono text-xs">{submitError.details}</p>
           </details>}
         </div>

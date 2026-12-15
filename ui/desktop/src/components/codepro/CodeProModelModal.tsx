@@ -942,7 +942,7 @@ export function CodeProModelModal({
                     id="custom-image-model"
                     variant="mono"
                     checked={customVisionEnabled}
-                    disabled={saving}
+                    busy={saving}
                     onCheckedChange={(checked) => {
                       setCustomVisionDraft(checked);
                       setOperationError('');

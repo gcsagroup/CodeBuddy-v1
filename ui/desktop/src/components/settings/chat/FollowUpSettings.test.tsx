@@ -13,22 +13,22 @@ it('saves the selected policy and reflects the main-process broadcast', async ()
     changed({} as Parameters<typeof changed>[0], value);
   });
   render(<FollowUpSettings />, { wrapper: IntlTestWrapper });
-  const queue = screen.getByRole('button', { name: 'Queue' });
-  await waitFor(() => expect(queue).toBeEnabled());
-  fireEvent.click(queue);
-  await waitFor(() => expect(queue).toHaveAttribute('aria-pressed', 'true'));
+  const toggle = screen.getByRole('switch');
+  await waitFor(() => expect(toggle).toBeEnabled());
+  fireEvent.click(toggle);
+  await waitFor(() => expect(toggle).not.toBeChecked());
   expect(save).toHaveBeenCalledWith('followUpMode', 'queue');
   act(() => changed({} as Parameters<typeof changed>[0], 'steer'));
-  expect(screen.getByRole('button', { name: 'Steer' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('switch')).toBeChecked();
 });
 
 it('does not display a new policy as saved when persistence fails', async () => {
   vi.spyOn(window.electron, 'getSetting').mockResolvedValue('steer');
   vi.spyOn(window.electron, 'setSetting').mockRejectedValue(new Error('Storage unavailable'));
   render(<FollowUpSettings />, { wrapper: IntlTestWrapper });
-  const queue = screen.getByRole('button', { name: 'Queue' });
-  await waitFor(() => expect(queue).toBeEnabled());
-  fireEvent.click(queue);
+  const toggle = screen.getByRole('switch');
+  await waitFor(() => expect(toggle).toBeEnabled());
+  fireEvent.click(toggle);
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not save');
-  expect(screen.getByRole('button', { name: 'Steer' })).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('switch')).toBeChecked();
 });

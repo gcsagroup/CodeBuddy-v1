@@ -171,6 +171,18 @@ it.each(['completed', 'failed', 'cancelled'])(
   }
 );
 
+it('shows the current image model and opens its menu even for a single choice', async () => {
+  render(<ImageGenerationSettings />, { wrapper: IntlTestWrapper });
+  const picker = await screen.findByRole('combobox', {
+    name: t('Default image model', '默认图片模型', '預設圖片模型'),
+  });
+  expect(screen.getByText('ComfyUI · Auto')).toBeVisible();
+  fireEvent.keyDown(picker, { key: 'ArrowDown' });
+  expect(await screen.findByRole('option', { name: 'ComfyUI · Auto' })).toBeVisible();
+  fireEvent.keyDown(picker, { key: 'Escape' });
+  expect(picker).toHaveAttribute('aria-expanded', 'false');
+});
+
 it('does not offer a video default or a video-only provider', async () => {
   render(<ImageGenerationSettings />, { wrapper: IntlTestWrapper });
   fireEvent.click(await screen.findByText(t('Add service', '添加服务', '新增服務')));

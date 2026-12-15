@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, ChevronDown } from 'lucide-react';
 import { defineMessages, useIntl } from '../../../../i18n';
 
 const messages = defineMessages({
@@ -55,9 +55,10 @@ export default function ExtensionError({
           { status }
         )}
       </p>
-      <details className="mt-2 min-w-0">
+      <details className="codepro-disclosure settings-disclosure mt-2 min-w-0">
         <summary className="cursor-pointer font-medium">
           {intl.formatMessage(messages.details)}
+          <ChevronDown aria-hidden className="size-4 shrink-0" />
         </summary>
         <pre
           className="mt-2 max-h-[18vh] overflow-y-auto whitespace-pre-wrap text-xs [overflow-wrap:anywhere]"

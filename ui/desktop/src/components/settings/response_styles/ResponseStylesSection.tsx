@@ -1,9 +1,18 @@
+import { Wrench } from 'lucide-react';
 import { AppEvents } from '../../../constants/events';
 import { useEffect, useState } from 'react';
 import { defineMessages, useIntl } from '../../../i18n';
-import { all_response_styles, ResponseStyleSelectionItem } from './ResponseStyleSelectionItem';
+import { ChatPreferenceSwitch } from '../chat/ChatPreferenceSwitch';
 
 const i18n = defineMessages({
+  expanded: { id: 'chatSettings.expanded', defaultMessage: 'Expanded' },
+  collapsed: { id: 'chatSettings.collapsed', defaultMessage: 'Collapsed' },
+  title: { id: 'chatSettings.responseStylesTitle', defaultMessage: 'Expand tool details by default' },
+  description: {
+    id: 'chatSettings.responseStylesDescription',
+    defaultMessage: 'When off, tool details stay collapsed until you open them.',
+  },
+  loadError: { id: 'chatSettings.loadError', defaultMessage: 'Could not load the display preference.' },
   saveError: {
     id: 'codeProModels.saveError',
     defaultMessage: 'Failed to save. Try again later.',
@@ -12,21 +21,22 @@ const i18n = defineMessages({
 
 export const ResponseStylesSection = () => {
   const intl = useIntl();
-  const [currentStyle, setCurrentStyle] = useState('concise');
+  const [currentStyle, setCurrentStyle] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const loadError = intl.formatMessage(i18n.loadError);
   useEffect(() => {
     async function loadResponseStyle() {
       try {
         const savedStyle = await window.electron.getSetting('responseStyle');
-        setCurrentStyle(savedStyle);
-      } catch (error) {
-        console.error('Error loading response style:', error);
+        setCurrentStyle(savedStyle ?? 'concise');
+      } catch {
+        setError(loadError);
       }
     }
     void loadResponseStyle();
-  }, []);
+  }, [loadError]);
 
   const handleStyleChange = async (newStyle: string) => {
     if (isSaving || newStyle === currentStyle) return;
@@ -47,16 +57,16 @@ export const ResponseStylesSection = () => {
 
   return (
     <div className="space-y-2">
-      {all_response_styles.map((style) => (
-        <ResponseStyleSelectionItem
-          key={style.key}
-          style={style}
-          currentStyle={currentStyle}
-          showDescription={true}
-          disabled={isSaving}
-          handleStyleChange={handleStyleChange}
-        />
-      ))}
+      <ChatPreferenceSwitch
+        icon={Wrench}
+        status={currentStyle === null ? undefined : intl.formatMessage(currentStyle === 'detailed' ? i18n.expanded : i18n.collapsed)}
+        title={intl.formatMessage(i18n.title)}
+        description={intl.formatMessage(i18n.description)}
+        checked={currentStyle === 'detailed'}
+        disabled={currentStyle === null}
+        busy={isSaving}
+        onChange={(checked) => void handleStyleChange(checked ? 'detailed' : 'concise')}
+      />
       {error && (
         <p role="alert" className="text-xs text-red-500 px-2 pt-1">
           {error}

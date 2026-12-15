@@ -458,7 +458,7 @@ export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({
       <Dialog open={archiveIds !== null} onOpenChange={open => { if (!open && !archiveBusy) setArchiveIds(null); }}>
         <DialogContent><DialogHeader>
           <DialogTitle>{intl.formatMessage({ id: 'navigationPanel.archiveProjectChats', defaultMessage: 'Archive conversations in project' })}</DialogTitle>
-          <DialogDescription>{intl.formatMessage({ id: 'navigationPanel.archiveProjectConfirm', defaultMessage: 'Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History.' }, { count: archiveIds?.length ?? 0, name: displayName })}</DialogDescription>
+          <DialogDescription>{intl.formatMessage({ id: 'navigationPanel.archiveProjectConfirm', defaultMessage: 'Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored in Settings → Archived chats.' }, { count: archiveIds?.length ?? 0, name: displayName })}</DialogDescription>
         </DialogHeader><DialogFooter>
           <button disabled={archiveBusy} onClick={() => setArchiveIds(null)}>{intl.formatMessage({ id: 'common.cancel', defaultMessage: 'Cancel' })}</button>
           <button disabled={archiveBusy || !archiveIds?.length} onClick={() => void confirmArchive()}>{intl.formatMessage({ id: 'sessions.action.archive', defaultMessage: 'Archive session' })}</button>
@@ -810,7 +810,7 @@ export const Navigation: React.FC<NavigationProps> = ({
         <div data-task-drop data-drop-active={dropTarget === 'tasks' || undefined}
           className={cn('min-h-32 flex-auto shrink-0 rounded-lg transition-colors', dropTarget === 'tasks' && 'bg-background-tertiary ring-1 ring-inset ring-blue-400')}><NavigationChatsSection newChat={{ label: intl.formatMessage(i18n.newTaskChat), open: () => openDraft('') }}
           menuItems={<DropdownMenuItem onSelect={() => handleNavClick('/sessions')}>
-            {intl.formatMessage({ id: 'navigation.itemSessions', defaultMessage: 'History' })}
+            {intl.formatMessage({ id: 'navigation.manageChats', defaultMessage: 'Manage chats' })}
           </DropdownMenuItem>}>
           {recentTaskSessions.length === 0 ? (
             <div className="px-3 py-2 text-xs text-text-secondary">

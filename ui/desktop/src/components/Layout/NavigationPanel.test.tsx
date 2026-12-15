@@ -195,14 +195,13 @@ describe('NavigationHeaderSlot', () => {
 });
 
 describe('task-oriented navigation', () => {
-  it('places the media library immediately after history', () => {
+  it('keeps history out of top-level navigation', () => {
     expect(
       [...NAV_ITEMS, SETTINGS_NAV_ITEM].map(({ id, path, label }) => ({ id, path, label }))
     ).toEqual([
       { id: 'home', path: '/', label: 'New Task' },
       { id: 'scheduler', path: '/schedules', label: 'Automatic Tasks' },
       { id: 'toolbox', path: '/toolbox', label: 'Toolbox' },
-      { id: 'sessions', path: '/sessions', label: 'History' },
       { id: 'media-library', path: '/media-library', label: 'Media Library' },
       { id: 'custom-agents', path: '/custom-agents', label: 'Custom Agents' },
       { id: 'settings', path: '/settings', label: 'Settings' },

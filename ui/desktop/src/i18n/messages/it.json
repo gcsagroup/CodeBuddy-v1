@@ -768,10 +768,10 @@
     "defaultMessage": "In attesa del salvataggio delle immagini..."
   },
   "chatSettings.responseStylesDescription": {
-    "defaultMessage": "Scegli come CodeBuddy deve formattare e definire lo stile delle sue risposte"
+    "defaultMessage": "Se disattivato, fai clic per vedere i dettagli."
   },
   "chatSettings.responseStylesTitle": {
-    "defaultMessage": "Stili di risposta"
+    "defaultMessage": "Espandi i dettagli degli strumenti"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -7142,18 +7142,6 @@
   "resetProviderSection.resetDescription": {
     "defaultMessage": "Questa operazione cancellerà le impostazioni del modello e del provider selezionati. Se non sono disponibili impostazioni predefinite, verrai indirizzato alla schermata di benvenuto per configurarle nuovamente."
   },
-  "responseStyle.conciseDescription": {
-    "defaultMessage": "Le chiamate agli strumenti sono chiuse per impostazione predefinita e mostrano solo lo strumento utilizzato"
-  },
-  "responseStyle.conciseLabel": {
-    "defaultMessage": "Conciso"
-  },
-  "responseStyle.detailedDescription": {
-    "defaultMessage": "Le chiamate agli strumenti sono mostrate aperte per impostazione predefinita per esporre i dettagli"
-  },
-  "responseStyle.detailedLabel": {
-    "defaultMessage": "Dettagliato"
-  },
   "restrictedReadonly.allow": {
     "defaultMessage": "Allow"
   },
@@ -8858,11 +8846,23 @@
   "telemetrySettings.updateError": {
     "defaultMessage": "Impossibile aggiornare le impostazioni di telemetria."
   },
+  "themeSelector.accent": {
+    "defaultMessage": "Colore principale"
+  },
+  "themeSelector.black": {
+    "defaultMessage": "Nero"
+  },
+  "themeSelector.blue": {
+    "defaultMessage": "Blu"
+  },
   "themeSelector.dark": {
     "defaultMessage": "Scuro"
   },
   "themeSelector.light": {
     "defaultMessage": "Chiaro"
+  },
+  "themeSelector.saveError": {
+    "defaultMessage": "Impossibile salvare il colore. Riprova."
   },
   "themeSelector.system": {
     "defaultMessage": "Sistema"
@@ -10608,7 +10608,7 @@
     "defaultMessage": "Allegati: {count}"
   },
   "followUp.description": {
-    "defaultMessage": "Queue messages for the next turn, or steer the current task. Ctrl+Enter uses the other mode."
+    "defaultMessage": "Se disattivato, i messaggi attendono la fine del turno. Ctrl+Invio inverte la scelta una volta."
   },
   "followUp.failed": {
     "defaultMessage": "Could not save this preference. Please try again."
@@ -10622,9 +10622,6 @@
   "followUp.localPending": {
     "defaultMessage": "Messaggi locali non confermati ({count})"
   },
-  "followUp.queue": {
-    "defaultMessage": "Queue"
-  },
   "followUp.queuedSend": {
     "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
   },
@@ -10634,14 +10631,11 @@
   "followUp.retry": {
     "defaultMessage": "Retry"
   },
-  "followUp.steer": {
-    "defaultMessage": "Steer"
-  },
   "followUp.steerSend": {
     "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
   },
   "followUp.title": {
-    "defaultMessage": "Follow-up messages"
+    "defaultMessage": "Aggiungi nuovi messaggi al compito in corso"
   },
   "followUp.unavailable": {
     "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
@@ -10698,7 +10692,7 @@
     "defaultMessage": "Scegli un avatar"
   },
   "agentAvatar.description": {
-    "defaultMessage": "Scegli tra 120 avatar o mantieni un avatar attuale o salvato."
+    "defaultMessage": "Scegli tra {count} avatar o mantieni un avatar attuale o salvato."
   },
   "agentAvatar.search": {
     "defaultMessage": "Cerca avatar"
@@ -10736,392 +10730,14 @@
   "agentAvatar.confirm": {
     "defaultMessage": "Usa questo avatar"
   },
-  "agentAvatar.attribution": {
-    "defaultMessage": "Microsoft Fluent Emoji · Licenza MIT"
-  },
   "agentAvatar.loading": {
     "defaultMessage": "Preparazione dell’avatar…"
   },
   "agentAvatar.loadFailed": {
     "defaultMessage": "Impossibile caricare questo avatar. Selezionalo di nuovo per riprovare o scegli un altro avatar."
   },
-  "agentAvatar.category.people": {
-    "defaultMessage": "Persone e ruoli"
-  },
   "agentAvatar.category.animals": {
     "defaultMessage": "Compagni animali"
-  },
-  "agentAvatar.category.technology": {
-    "defaultMessage": "Tecnologia"
-  },
-  "agentAvatar.category.work": {
-    "defaultMessage": "Lavoro creativo"
-  },
-  "agentAvatar.category.nature": {
-    "defaultMessage": "Natura"
-  },
-  "agentAvatar.category.expressions": {
-    "defaultMessage": "Espressioni"
-  },
-  "agentAvatar.name.avatar001": {
-    "defaultMessage": "Technologist"
-  },
-  "agentAvatar.name.avatar002": {
-    "defaultMessage": "Scientist"
-  },
-  "agentAvatar.name.avatar003": {
-    "defaultMessage": "Artist"
-  },
-  "agentAvatar.name.avatar004": {
-    "defaultMessage": "Teacher"
-  },
-  "agentAvatar.name.avatar005": {
-    "defaultMessage": "Astronaut"
-  },
-  "agentAvatar.name.avatar006": {
-    "defaultMessage": "Health worker"
-  },
-  "agentAvatar.name.avatar007": {
-    "defaultMessage": "Office worker"
-  },
-  "agentAvatar.name.avatar008": {
-    "defaultMessage": "Mechanic"
-  },
-  "agentAvatar.name.avatar009": {
-    "defaultMessage": "Construction worker"
-  },
-  "agentAvatar.name.avatar010": {
-    "defaultMessage": "Judge"
-  },
-  "agentAvatar.name.avatar011": {
-    "defaultMessage": "Student"
-  },
-  "agentAvatar.name.avatar012": {
-    "defaultMessage": "Farmer"
-  },
-  "agentAvatar.name.avatar013": {
-    "defaultMessage": "Cook"
-  },
-  "agentAvatar.name.avatar014": {
-    "defaultMessage": "Singer"
-  },
-  "agentAvatar.name.avatar015": {
-    "defaultMessage": "Factory worker"
-  },
-  "agentAvatar.name.avatar016": {
-    "defaultMessage": "Firefighter"
-  },
-  "agentAvatar.name.avatar017": {
-    "defaultMessage": "Pilot"
-  },
-  "agentAvatar.name.avatar018": {
-    "defaultMessage": "Detective"
-  },
-  "agentAvatar.name.avatar019": {
-    "defaultMessage": "Guard"
-  },
-  "agentAvatar.name.avatar020": {
-    "defaultMessage": "Person superhero"
-  },
-  "agentAvatar.name.avatar021": {
-    "defaultMessage": "Cat face"
-  },
-  "agentAvatar.name.avatar022": {
-    "defaultMessage": "Dog face"
-  },
-  "agentAvatar.name.avatar023": {
-    "defaultMessage": "Fox"
-  },
-  "agentAvatar.name.avatar024": {
-    "defaultMessage": "Panda"
-  },
-  "agentAvatar.name.avatar025": {
-    "defaultMessage": "Koala"
-  },
-  "agentAvatar.name.avatar026": {
-    "defaultMessage": "Tiger face"
-  },
-  "agentAvatar.name.avatar027": {
-    "defaultMessage": "Lion"
-  },
-  "agentAvatar.name.avatar028": {
-    "defaultMessage": "Rabbit face"
-  },
-  "agentAvatar.name.avatar029": {
-    "defaultMessage": "Bear"
-  },
-  "agentAvatar.name.avatar030": {
-    "defaultMessage": "Frog"
-  },
-  "agentAvatar.name.avatar031": {
-    "defaultMessage": "Penguin"
-  },
-  "agentAvatar.name.avatar032": {
-    "defaultMessage": "Owl"
-  },
-  "agentAvatar.name.avatar033": {
-    "defaultMessage": "Honeybee"
-  },
-  "agentAvatar.name.avatar034": {
-    "defaultMessage": "Butterfly"
-  },
-  "agentAvatar.name.avatar035": {
-    "defaultMessage": "Dolphin"
-  },
-  "agentAvatar.name.avatar036": {
-    "defaultMessage": "Whale"
-  },
-  "agentAvatar.name.avatar037": {
-    "defaultMessage": "Octopus"
-  },
-  "agentAvatar.name.avatar038": {
-    "defaultMessage": "Dragon face"
-  },
-  "agentAvatar.name.avatar039": {
-    "defaultMessage": "Unicorn"
-  },
-  "agentAvatar.name.avatar040": {
-    "defaultMessage": "Otter"
-  },
-  "agentAvatar.name.avatar041": {
-    "defaultMessage": "Robot"
-  },
-  "agentAvatar.name.avatar042": {
-    "defaultMessage": "Laptop"
-  },
-  "agentAvatar.name.avatar043": {
-    "defaultMessage": "Desktop computer"
-  },
-  "agentAvatar.name.avatar044": {
-    "defaultMessage": "Light bulb"
-  },
-  "agentAvatar.name.avatar045": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar046": {
-    "defaultMessage": "Gear"
-  },
-  "agentAvatar.name.avatar047": {
-    "defaultMessage": "Wrench"
-  },
-  "agentAvatar.name.avatar048": {
-    "defaultMessage": "Hammer and wrench"
-  },
-  "agentAvatar.name.avatar049": {
-    "defaultMessage": "Magnifying glass tilted left"
-  },
-  "agentAvatar.name.avatar050": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar051": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar052": {
-    "defaultMessage": "Satellite"
-  },
-  "agentAvatar.name.avatar053": {
-    "defaultMessage": "Rocket"
-  },
-  "agentAvatar.name.avatar054": {
-    "defaultMessage": "Joystick"
-  },
-  "agentAvatar.name.avatar055": {
-    "defaultMessage": "Video game"
-  },
-  "agentAvatar.name.avatar056": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar057": {
-    "defaultMessage": "Clapper board"
-  },
-  "agentAvatar.name.avatar058": {
-    "defaultMessage": "Artist palette"
-  },
-  "agentAvatar.name.avatar059": {
-    "defaultMessage": "Microphone"
-  },
-  "agentAvatar.name.avatar060": {
-    "defaultMessage": "Headphone"
-  },
-  "agentAvatar.name.avatar061": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar062": {
-    "defaultMessage": "Books"
-  },
-  "agentAvatar.name.avatar063": {
-    "defaultMessage": "Memo"
-  },
-  "agentAvatar.name.avatar064": {
-    "defaultMessage": "Clipboard"
-  },
-  "agentAvatar.name.avatar065": {
-    "defaultMessage": "Chart increasing"
-  },
-  "agentAvatar.name.avatar066": {
-    "defaultMessage": "Bar chart"
-  },
-  "agentAvatar.name.avatar067": {
-    "defaultMessage": "Bullseye"
-  },
-  "agentAvatar.name.avatar068": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar069": {
-    "defaultMessage": "World map"
-  },
-  "agentAvatar.name.avatar070": {
-    "defaultMessage": "Globe with meridians"
-  },
-  "agentAvatar.name.avatar071": {
-    "defaultMessage": "Speech balloon"
-  },
-  "agentAvatar.name.avatar072": {
-    "defaultMessage": "Thought balloon"
-  },
-  "agentAvatar.name.avatar073": {
-    "defaultMessage": "File folder"
-  },
-  "agentAvatar.name.avatar074": {
-    "defaultMessage": "Bookmark"
-  },
-  "agentAvatar.name.avatar075": {
-    "defaultMessage": "Scroll"
-  },
-  "agentAvatar.name.avatar076": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar077": {
-    "defaultMessage": "Calendar"
-  },
-  "agentAvatar.name.avatar078": {
-    "defaultMessage": "Stopwatch"
-  },
-  "agentAvatar.name.avatar079": {
-    "defaultMessage": "Locked with key"
-  },
-  "agentAvatar.name.avatar080": {
-    "defaultMessage": "Key"
-  },
-  "agentAvatar.name.avatar081": {
-    "defaultMessage": "Seedling"
-  },
-  "agentAvatar.name.avatar082": {
-    "defaultMessage": "Potted plant"
-  },
-  "agentAvatar.name.avatar083": {
-    "defaultMessage": "Four leaf clover"
-  },
-  "agentAvatar.name.avatar084": {
-    "defaultMessage": "Maple leaf"
-  },
-  "agentAvatar.name.avatar085": {
-    "defaultMessage": "Sunflower"
-  },
-  "agentAvatar.name.avatar086": {
-    "defaultMessage": "Cherry blossom"
-  },
-  "agentAvatar.name.avatar087": {
-    "defaultMessage": "Hibiscus"
-  },
-  "agentAvatar.name.avatar088": {
-    "defaultMessage": "Blossom"
-  },
-  "agentAvatar.name.avatar089": {
-    "defaultMessage": "Tulip"
-  },
-  "agentAvatar.name.avatar090": {
-    "defaultMessage": "Evergreen tree"
-  },
-  "agentAvatar.name.avatar091": {
-    "defaultMessage": "Palm tree"
-  },
-  "agentAvatar.name.avatar092": {
-    "defaultMessage": "Mushroom"
-  },
-  "agentAvatar.name.avatar093": {
-    "defaultMessage": "Sun"
-  },
-  "agentAvatar.name.avatar094": {
-    "defaultMessage": "Star"
-  },
-  "agentAvatar.name.avatar095": {
-    "defaultMessage": "Glowing star"
-  },
-  "agentAvatar.name.avatar096": {
-    "defaultMessage": "Rainbow"
-  },
-  "agentAvatar.name.avatar097": {
-    "defaultMessage": "Fire"
-  },
-  "agentAvatar.name.avatar098": {
-    "defaultMessage": "Snowflake"
-  },
-  "agentAvatar.name.avatar099": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar100": {
-    "defaultMessage": "Crescent moon"
-  },
-  "agentAvatar.name.avatar101": {
-    "defaultMessage": "Grinning face"
-  },
-  "agentAvatar.name.avatar102": {
-    "defaultMessage": "Grinning face with smiling eyes"
-  },
-  "agentAvatar.name.avatar103": {
-    "defaultMessage": "Beaming face with smiling eyes"
-  },
-  "agentAvatar.name.avatar104": {
-    "defaultMessage": "Face with tears of joy"
-  },
-  "agentAvatar.name.avatar105": {
-    "defaultMessage": "Slightly smiling face"
-  },
-  "agentAvatar.name.avatar106": {
-    "defaultMessage": "Winking face"
-  },
-  "agentAvatar.name.avatar107": {
-    "defaultMessage": "Smiling face with smiling eyes"
-  },
-  "agentAvatar.name.avatar108": {
-    "defaultMessage": "Smiling face with sunglasses"
-  },
-  "agentAvatar.name.avatar109": {
-    "defaultMessage": "Nerd face"
-  },
-  "agentAvatar.name.avatar110": {
-    "defaultMessage": "Face with monocle"
-  },
-  "agentAvatar.name.avatar111": {
-    "defaultMessage": "Thinking face"
-  },
-  "agentAvatar.name.avatar112": {
-    "defaultMessage": "Saluting face"
-  },
-  "agentAvatar.name.avatar113": {
-    "defaultMessage": "Star-struck"
-  },
-  "agentAvatar.name.avatar114": {
-    "defaultMessage": "Face with raised eyebrow"
-  },
-  "agentAvatar.name.avatar115": {
-    "defaultMessage": "Face with hand over mouth"
-  },
-  "agentAvatar.name.avatar116": {
-    "defaultMessage": "Hugging face"
-  },
-  "agentAvatar.name.avatar117": {
-    "defaultMessage": "Smiling face with halo"
-  },
-  "agentAvatar.name.avatar118": {
-    "defaultMessage": "Cowboy hat face"
-  },
-  "agentAvatar.name.avatar119": {
-    "defaultMessage": "Party popper"
-  },
-  "agentAvatar.name.avatar120": {
-    "defaultMessage": "Wrapped gift"
   },
   "agentCard.defaultTemplate": {
     "defaultMessage": "Modello predefinito"
@@ -11155,6 +10771,9 @@
   },
   "agentConfiguration.appLogo": {
     "defaultMessage": "Logo dell’app"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "Applica"
   },
   "agentConfiguration.applyCurrent": {
     "defaultMessage": "Applica a questa conversazione"
@@ -11818,5 +11437,440 @@
   },
   "agentConfiguration.draftReadRetry": {
     "defaultMessage": "Rileggi la bozza"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "Professioni"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "Robot {number}"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "Ritratti"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "Ritratti {number}"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "Astratti"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "Astratti {number}"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "Gatto"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "Cane"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "Volpe"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "Tigre"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "Leone"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "Coniglio"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "Orso"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "Rana"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "Pinguino"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "Gufo"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "Ape"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "Polpo"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "Lontra"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "Maiale"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "Topo"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "Elefante"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "Procione"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "Pecora"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "Cervo"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "Foca"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "Mucca"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "Husky"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "Impossibile caricare la preferenza di visualizzazione."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "Salva regole"
+  },
+  "followUp.steer": {
+    "defaultMessage": "Guida"
+  },
+  "followUp.queue": {
+    "defaultMessage": "In coda"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "Espanso"
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "Compresso"
   }
 }

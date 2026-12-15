@@ -113,9 +113,7 @@ export function ExtensionMenu({
               return (
                 <div
                   key={extension.name}
-                  className={`flex items-center justify-between px-2 py-2 transition-all duration-300 ${
-                    isToggling ? 'cursor-wait opacity-70' : 'cursor-pointer'
-                  }`}
+                  className="flex cursor-pointer items-center justify-between px-2 py-2"
                   onClick={() => !isToggling && onToggle(extension)}
                   title={extension.description || extension.name}
                 >
@@ -127,7 +125,7 @@ export function ExtensionMenu({
                       checked={extension.enabled}
                       onCheckedChange={() => onToggle(extension)}
                       variant="mono"
-                      disabled={isToggling}
+                      busy={isToggling}
                     />
                   </div>
                 </div>

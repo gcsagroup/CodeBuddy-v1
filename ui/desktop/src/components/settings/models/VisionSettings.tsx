@@ -1,6 +1,7 @@
+import { connectionLabels } from '../../ui/ModelName';
 import { SearchableSelect } from '../../ui/SearchableSelect';
-import { useEffect, useState } from 'react';
-import { ScanEye } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Button } from '../../ui/button';
 import distribution from '../../../../../../runtime/default-model.json';
 import {
   readCodeProModelRouting,
@@ -9,7 +10,7 @@ import {
   type CodeProVisionRoute,
 } from '../../../acp/codeproModelRouting';
 import type { ProviderDetails } from '../../../types/providers';
-import { button, field, primary, t } from './mediaServices';
+import { t } from './mediaServices';
 
 const defaultVisionModel =
   'visionModelId' in distribution && typeof distribution.visionModelId === 'string'
@@ -22,6 +23,24 @@ const modeLabel = (mode: CodeProVisionRoute['mode']) =>
     always: t('Dedicated model', '专用模型识图', '專用模型識圖'),
     auto: t('Main model first', '主模型优先', '主模型優先'),
     disabled: t('Main model only', '仅用主模型', '僅用主模型'),
+  })[mode];
+const modeDescription = (mode: CodeProVisionRoute['mode']) =>
+  ({
+    auto: t(
+      'Use a backup if image support is unconfirmed.',
+      '主模型未确认支持识图时，使用备用模型。',
+      '主模型未確認支援識圖時，使用備用模型。'
+    ),
+    always: t(
+      'A dedicated model reads images for the main model.',
+      '专用模型识别图片，主模型根据结果回答。',
+      '專用模型辨識圖片，主模型根據結果回答。'
+    ),
+    disabled: t(
+      'Never send images to a backup model.',
+      '仅由主模型识图，不使用备用模型。',
+      '僅由主模型識圖，不使用備用模型。'
+    ),
   })[mode];
 const modelKey = (route: Pick<CodeProVisionRoute, 'providerId' | 'modelId'>) =>
   JSON.stringify([route.providerId, route.modelId]);
@@ -50,17 +69,23 @@ export default function VisionSettings({ providers }: { providers: ProviderDetai
     };
   }, [attempt]);
 
-  const models = providers.flatMap((p) => {
+  const groups = providers.map((p) => {
     const ids = new Set(p.metadata.known_models?.map((m) => m.name));
     if (p.name === distribution.providerId) ids.add(defaultVisionModel);
     if (saved?.providerId === p.name && saved.modelId) ids.add(saved.modelId);
-    return [...ids].map((modelId) => ({
-      providerId: p.name,
-      modelId,
-      connection: p.metadata.display_name || p.name,
-    }));
+    return {
+      id: p.name,
+      label: p.metadata.display_name || p.name,
+      models: [...ids].map((modelId) => ({
+        providerId: p.name,
+        modelId,
+      })),
+    };
   });
-  const chosen = models.find((m) => draft && modelKey(m) === modelKey(draft));
+  const labels = connectionLabels(groups);
+  const models = groups.flatMap((group) => group.models);
+  const modelsByKey = new Map(models.map((model) => [modelKey(model), model]));
+  const chosen = draft && modelsByKey.get(modelKey(draft));
   const save = async () => {
     if (!draft) return;
     setBusy(true);
@@ -84,132 +109,150 @@ export default function VisionSettings({ providers }: { providers: ProviderDetai
     (saved.enabled !== draft.enabled ||
       saved.mode !== draft.mode ||
       modelKey(saved) !== modelKey(draft));
+  const fieldId = useId();
   return (
-    <div className="runtime-sheet w-full space-y-5 text-text-primary">
-      <header className="flex items-center gap-3">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-background-secondary text-text-secondary">
-          <ScanEye size={19} aria-hidden="true" />
-        </span>
-        <h3 className="runtime-title text-lg font-semibold">{t('Image understanding', '图像理解', '圖像理解')}</h3>
-      </header>
+    <section className="runtime-sheet w-full space-y-2 text-text-primary">
+      <h3 className="runtime-title">{t('Image understanding', '图像理解', '圖像理解')}</h3>
       {draft && (
-        <section className="space-y-5">
-          <fieldset disabled={busy} className="min-w-0 space-y-3">
-            <legend className="text-sm font-semibold">
-              {t('How to read images', '识图方式', '識圖方式')}
-            </legend>
-            <div className="grid gap-1 rounded-xl border border-border-subtle bg-background-secondary p-1 sm:grid-cols-3">
-              {modes.map((mode) => (
-                <label
-                  key={mode}
-                  className={
-                    'relative flex cursor-pointer items-center justify-center rounded-lg px-2 py-2 text-center text-sm focus-within:ring-2 focus-within:ring-text-info ' +
-                    (draft.mode === mode
-                      ? 'bg-background-primary font-semibold text-text-primary shadow-sm'
-                      : 'text-text-secondary hover:text-text-primary')
-                  }
-                >
-                  <input
-                    className="sr-only"
-                    type="radio"
-                    name="vision-mode"
-                    value={mode}
-                    checked={draft.mode === mode}
-                    onChange={() => {
-                      const builtin = models.find(
-                        (m) =>
-                          m.providerId === distribution.providerId &&
-                          m.modelId === defaultVisionModel
-                      );
-                      setDraft({
-                        providerId: draft.providerId ?? builtin?.providerId,
-                        modelId: draft.modelId ?? builtin?.modelId,
-                        enabled: mode !== 'disabled',
-                        mode,
-                      });
-                      setError('');
-                    }}
-                  />
-                  {modeLabel(mode)}
-                </label>
-              ))}
-            </div>
-            <p className="text-sm text-text-secondary">
-              {draft.mode === 'always'
-                ? t(
-                    'The selected model reads images and screenshots. The main model decides what to do.',
-                    '所选模型负责识别图片和截图，主模型负责判断。',
-                    '所選模型負責辨識圖片和截圖，主模型負責判斷。'
-                  )
-                : draft.mode === 'auto'
-                  ? t(
-                      'Use the current chat model when it is confirmed to support images; otherwise use the backup model below.',
-                      '当前聊天模型已确认支持图片时，直接识图；否则使用下方备用模型。',
-                      '目前聊天模型已確認支援圖片時，直接識圖；否則使用下方備用模型。'
-                    )
-                  : t(
-                      'Images go directly to the chat model if it supports them.',
-                      '当前聊天模型支持图片时，直接接收图片。',
-                      '目前聊天模型支援圖片時，直接接收圖片。'
+        <>
+          <fieldset disabled={busy} className="min-w-0">
+            <legend className="sr-only">{t('How to read images', '识图方式', '識圖方式')}</legend>
+            <div className="divide-y divide-border-subtle">
+              {modes.map((mode) => {
+                const selected = draft.mode === mode;
+                const expanded = selected && draft.enabled;
+                const modelLabel =
+                  mode === 'auto'
+                    ? t('Backup image model', '备用识图模型', '備用識圖模型')
+                    : t('Vision model', '识图模型', '識圖模型');
+                return (
+                  <div
+                    key={mode}
+                    className="grid items-center gap-x-5 @min-[42rem]:grid-cols-[minmax(0,1fr)_40%]"
+                  >
+                    <label className="flex cursor-pointer items-start gap-3 py-4">
+                      <input
+                        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-action"
+                        type="radio"
+                        name={fieldId}
+                        aria-labelledby={fieldId + mode}
+                        aria-describedby={fieldId + mode + '-description'}
+                        value={mode}
+                        checked={draft.mode === mode}
+                        onChange={() => {
+                          const builtin = models.find(
+                            (m) =>
+                              m.providerId === distribution.providerId &&
+                              m.modelId === defaultVisionModel
+                          );
+                          setDraft({
+                            providerId: draft.providerId ?? builtin?.providerId,
+                            modelId: draft.modelId ?? builtin?.modelId,
+                            enabled: mode !== 'disabled',
+                            mode,
+                          });
+                          setError('');
+                        }}
+                      />
+                      <span className="grid gap-1">
+                        <span id={fieldId + mode} className="text-sm font-medium">
+                          {modeLabel(mode)}
+                        </span>
+                        <span
+                          id={fieldId + mode + '-description'}
+                          className="text-[0.8125rem] leading-relaxed text-control-muted"
+                        >
+                          {modeDescription(mode)}
+                        </span>
+                      </span>
+                    </label>
+                    {mode !== 'disabled' && (
+                      <div
+                        inert={!expanded}
+                        aria-hidden={!expanded}
+                        className={
+                          'grid min-w-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ' +
+                          (expanded ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')
+                        }
+                      >
+                        <div className="min-h-0 overflow-clip has-[[role=listbox]]:overflow-visible focus-within:overflow-visible">
+                          <div className="pb-4 pl-7 @min-[42rem]:p-0">
+                            <SearchableSelect
+                              modelGroups
+                              settingsMenu
+                              id={fieldId + mode + '-model'}
+                              aria-label={modelLabel}
+                              disabled={busy || !expanded}
+                              className="w-full cbd-field"
+                              value={expanded && chosen ? modelKey(draft) : ''}
+                              onValueChange={(nextValue) => {
+                                const model = modelsByKey.get(nextValue);
+                                if (model)
+                                  setDraft({
+                                    ...draft,
+                                    providerId: model.providerId,
+                                    modelId: model.modelId,
+                                  });
+                                setError('');
+                              }}
+                            >
+                              {(!expanded || !chosen) && (
+                                <option value="">
+                                  {mode === 'auto'
+                                    ? t('Choose a backup model', '选择备用模型', '選擇備用模型')
+                                    : t('Choose a vision model', '选择识图模型', '選擇識圖模型')}
+                                </option>
+                              )}
+                              {groups.map((group) => (
+                                <optgroup key={group.id} label={labels.get(group.id)}>
+                                  {group.models.map((m) => (
+                                    <option key={modelKey(m)} value={modelKey(m)}>
+                                      {m.modelId}
+                                    </option>
+                                  ))}
+                                </optgroup>
+                              ))}
+                            </SearchableSelect>
+                          </div>
+                        </div>
+                      </div>
                     )}
-            </p>
-            {draft.enabled && (
-              <label className="block space-y-1.5 pt-2 text-sm">
-                <span>{draft.mode === 'auto'
-                  ? t('Backup image model', '备用识图模型', '備用識圖模型')
-                  : t('Vision model', '识图模型', '識圖模型')}</span>
-                <SearchableSelect
-                  aria-label={t('Vision model', '识图模型', '識圖模型')}
-                  disabled={busy}
-                  className={field}
-                  value={chosen ? modelKey(draft) : ''}
-                  onValueChange={(nextValue) => {
-                    const model = models.find(
-                      (m) => modelKey(m) === nextValue
-                    );
-                    if (model)
-                      setDraft({ ...draft, providerId: model.providerId, modelId: model.modelId });
-                    setError('');
-                  }}
-                >
-                  {!chosen && (
-                    <option value="">{t('Choose a model', '选择模型', '選擇模型')}</option>
-                  )}
-                  {models.map((m) => (
-                    <option
-                      key={modelKey(m)}
-                      value={modelKey(m)}
-                    >
-                      {m.modelId} · {m.connection}
-                    </option>
-                  ))}
-                </SearchableSelect>
-              </label>
-            )}
+                  </div>
+                );
+              })}
+            </div>
           </fieldset>
-          <div className="flex justify-end border-t border-border-subtle pt-4">
-            <button
-              className={primary}
-              disabled={busy || !dirty || (draft.enabled && !chosen)}
-              onClick={() => void save()}
-            >
-              {busy
-                ? t('Saving…', '保存中…', '儲存中…')
-                : t('Save settings', '保存设置', '儲存設定')}
-            </button>
-          </div>
-        </section>
+          {dirty && (
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() => {
+                  setDraft(saved);
+                  setError('');
+                }}
+              >
+                {t('Cancel', '取消', '取消')}
+              </Button>
+              <Button disabled={busy || (draft.enabled && !chosen)} onClick={() => void save()}>
+                {busy
+                  ? t('Saving…', '保存中…', '儲存中…')
+                  : t('Save settings', '保存设置', '儲存設定')}
+              </Button>
+            </div>
+          )}
+        </>
       )}
       {error && (
-        <div role="alert" className="rounded-lg border border-border-subtle p-3 text-sm">
-          {error}{' '}
+        <div role="alert" className="space-y-2 text-sm">
+          <p>{error}</p>
           {!saved && (
-            <button className={button} onClick={() => setAttempt((n) => n + 1)}>
+            <Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>
               {t('Retry', '重试', '重試')}
-            </button>
+            </Button>
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

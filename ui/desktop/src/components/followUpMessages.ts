@@ -1,10 +1,10 @@
 import { defineMessages } from '../i18n';
 
 export const followUpMessages = defineMessages({
-  title: { id: 'followUp.title', defaultMessage: 'Follow-up messages' },
-  description: { id: 'followUp.description', defaultMessage: 'Queue messages for the next turn, or steer the current task. Ctrl+Enter uses the other mode.' },
-  queue: { id: 'followUp.queue', defaultMessage: 'Queue' },
+  title: { id: 'followUp.title', defaultMessage: 'Add new messages to the current task' },
+  description: { id: 'followUp.description', defaultMessage: 'When off, messages wait until the current turn ends. Ctrl+Enter reverses this for one message.' },
   steer: { id: 'followUp.steer', defaultMessage: 'Steer' },
+  queue: { id: 'followUp.queue', defaultMessage: 'Queue' },
   steerSend: { id: 'followUp.steerSend', defaultMessage: 'Steer the current task (Ctrl+Enter to queue)' },
   queuedSend: { id: 'followUp.queuedSend', defaultMessage: 'Queue for the next turn (Ctrl+Enter to steer)' },
   admitted: { id: 'followUp.admitted', defaultMessage: 'Received; waiting for the current task to process' },

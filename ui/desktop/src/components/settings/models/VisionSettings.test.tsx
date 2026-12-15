@@ -28,8 +28,14 @@ it('shows main-model-first as the first choice and describes the configured mode
   ] as unknown as ProviderDetails[]} />, { wrapper: IntlTestWrapper });
   expect(await screen.findByRole('radio', { name: 'Main model first' })).toBeChecked();
   expect(screen.getAllByRole('radio')[0]).toHaveAccessibleName('Main model first');
-  expect(screen.getByText('Backup image model')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
+  expect(screen.getByRole('combobox', { name: 'Backup image model' })).toBeEnabled();
+  fireEvent.click(screen.getByRole('radio', { name: 'Main model only' }));
+  expect(screen.queryByRole('combobox')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.getByRole('radio', { name: 'Main model first' })).toBeChecked();
+  expect(screen.getByRole('combobox', { name: 'Backup image model' })).toBeEnabled();
+  expect(saveCodeProModelRouting).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: 'Save settings' })).toBeNull();
 });
 it('offers the built-in vision model to an existing connection and saves only the intended route', async () => {
   const existing = { ...DISABLED_CODEPRO_MODEL_ROUTING, maxParallelCoders: 3 };
@@ -41,7 +47,8 @@ it('offers the built-in vision model to an existing connection and saves only th
     wrapper: IntlTestWrapper,
   });
   fireEvent.click(await screen.findByRole('radio', { name: 'Dedicated model' }));
-  expect(screen.getByRole('option', { name: /CUA-S1-Qwen3.5-4B/ })).toBeDefined();
+  fireEvent.keyDown(screen.getByRole('combobox', { name: 'Vision model' }), { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /CUA-S1-Qwen3.5-4B/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
   await waitFor(() =>
     expect(saveCodeProModelRouting).toHaveBeenCalledWith({
@@ -59,6 +66,35 @@ it('offers the built-in vision model to an existing connection and saves only th
   fireEvent.click(screen.getByRole('radio', { name: 'Main model only' }));
   expect(screen.queryByRole('combobox')).toBeNull();
   fireEvent.click(screen.getByRole('radio', { name: 'Dedicated model' }));
-  expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['custom_codebuddy_lan', 'CUA-S1-Qwen3.5-4B']));
-  expect(screen.getByRole('button', { name: 'Save settings' })).toBeDisabled();
+  const selected = screen.getByText('CUA-S1-Qwen3.5-4B', {
+    selector: '.settings-select__single-value span',
+  }).closest('[title]');
+  expect(selected).toHaveTextContent(/^CUA-S1-Qwen3.5-4B$/);
+  expect(selected).toHaveAttribute('title', 'CUA-S1-Qwen3.5-4B · CodeBuddy LAN');
+  expect(screen.queryByRole('button', { name: 'Save settings' })).toBeNull();
+});
+
+it('keeps duplicate model names distinguishable and searchable by connection', async () => {
+  vi.mocked(readCodeProModelRouting).mockResolvedValue(DISABLED_CODEPRO_MODEL_ROUTING);
+  const providers = ['Studio', 'Office'].map((name) => ({
+    name,
+    metadata: {
+      display_name: name + ' cloud',
+      known_models: ['hy4', 'small', 'large', 'medium'].map((model) => ({ name: model })),
+    },
+  })) as unknown as ProviderDetails[];
+  render(<VisionSettings providers={providers} />, { wrapper: IntlTestWrapper });
+  fireEvent.click(await screen.findByRole('radio', { name: 'Dedicated model' }));
+  const input = screen.getByRole('combobox', { name: 'Vision model' });
+  fireEvent.keyDown(input, { key: 'ArrowDown' });
+  await waitFor(() => expect(screen.getByRole('option', { name: /hy4.*Studio cloud/ })).toBeVisible());
+  fireEvent.change(input, { target: { value: 'Office cloud' } });
+  expect(screen.queryByRole('option', { name: /Studio cloud/ })).toBeNull();
+  fireEvent.click(screen.getByRole('option', { name: /hy4.*Office cloud/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save settings' }));
+  await waitFor(() => expect(saveCodeProModelRouting).toHaveBeenCalledWith(
+    expect.objectContaining({
+      visionRoute: { providerId: 'Office', modelId: 'hy4', mode: 'always', enabled: true },
+    })
+  ));
 });

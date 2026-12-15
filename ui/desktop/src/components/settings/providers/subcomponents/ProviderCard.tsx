@@ -76,7 +76,7 @@ export const ProviderCard = function ProviderCard({
           isConfigured={provider?.is_configured || false}
           statusControl={!isOnboarding && provider.provider_type === 'Custom' ? (
             <span className="shrink-0" onClick={event => event.stopPropagation()}>
-              <Switch variant="mono" checked={enabled} disabled={saving} aria-label={`${metadata.display_name} ${selectNativeText(intl.locale, 'connection', '连接', '連線')}`}
+              <Switch variant="mono" checked={enabled} busy={saving} aria-label={`${metadata.display_name} ${selectNativeText(intl.locale, 'connection', '连接', '連線')}`}
                 onCheckedChange={async (next) => {
                   setSaving(true); setFailure('');
                   try { await acpSetProviderEnabled(provider.name, next); setSavedEnabled(next); onEnabledChanged?.(); }

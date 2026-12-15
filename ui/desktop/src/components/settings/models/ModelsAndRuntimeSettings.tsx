@@ -49,18 +49,6 @@ const i18n = defineMessages({
     id: 'modelsAndRuntime.auxiliaryVision',
     defaultMessage: 'Backup image model settings',
   },
-  codeBuddyModel: {
-    id: 'modelsAndRuntime.codeBuddyModel',
-    defaultMessage: 'CodeBuddy model',
-  },
-  codeBuddyModelDescription: {
-    id: 'modelsAndRuntime.codeBuddyModelDescription',
-    defaultMessage: 'The first-party CodeBuddy model is still in development.',
-  },
-  inDevelopment: {
-    id: 'modelsAndRuntime.inDevelopment',
-    defaultMessage: 'In development',
-  },
   customConnections: {
     id: 'modelsAndRuntime.customConnections',
     defaultMessage: 'Custom model connections',
@@ -191,10 +179,6 @@ export default function ModelsAndRuntimeSettings({
       </Card>
 
       <ExternalBackendSection />
-
-      <p className="text-xs text-text-muted">
-        {intl.formatMessage(i18n.codeBuddyModel)} · {intl.formatMessage(i18n.inDevelopment)}
-      </p>
     </div>
   );
   return (
@@ -206,11 +190,11 @@ export default function ModelsAndRuntimeSettings({
             ids: ['connections', 'generation', 'speech'],
           },
           {
-            title: selectNativeText(intl.locale, 'Model roles', '模型分工', '模型分工'),
+            title: selectNativeText(intl.locale, 'Vision and delegation', '识图与协作', '識圖與協作'),
             ids: ['vision', 'subagents'],
           },
           {
-            title: selectNativeText(intl.locale, 'Context', '上下文', '上下文'),
+            title: selectNativeText(intl.locale, 'Context management', '上下文管理', '上下文管理'),
             ids: ['compaction', 'context'],
           },
         ]}

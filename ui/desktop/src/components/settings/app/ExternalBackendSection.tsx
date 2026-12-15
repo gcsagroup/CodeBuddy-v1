@@ -1,26 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { Switch } from '../../ui/switch';
 import { Input } from '../../ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
 import { AlertCircle } from 'lucide-react';
+import { selectNativeText } from '../../../utils/nativeLocalization';
 import { ExternalBackendConfig, defaultSettings } from '../../../utils/settings';
 import { defineMessages, useIntl } from '../../../i18n';
 import { normalizeAcpHttpBaseUrl } from '../../../acp/url';
 
 const i18n = defineMessages({
-  title: {
-    id: 'externalBackendSection.title',
-    defaultMessage: 'External Backend (ACP)',
-  },
-  description: {
-    id: 'externalBackendSection.description',
-    defaultMessage:
-      'By default CodeBuddy starts a local backend. Use this to connect to an external ACP-compatible backend.',
-  },
-  useExternalServer: {
-    id: 'externalBackendSection.useExternalServer',
-    defaultMessage: 'Use external backend',
-  },
   useExternalServerDescription: {
     id: 'externalBackendSection.useExternalServerDescription',
     defaultMessage: 'Connect to an ACP-compatible backend running elsewhere.',
@@ -81,10 +68,6 @@ const i18n = defineMessages({
     id: 'externalBackendSection.urlBaseError',
     defaultMessage:
       'URL must be the backend base URL before /acp, without query parameters or fragments',
-  },
-  noteLabel: {
-    id: 'externalBackendSection.noteLabel',
-    defaultMessage: 'Note:',
   },
   saveError: {
     id: 'codeProModels.saveError',
@@ -187,118 +170,101 @@ export default function ExternalBackendSection() {
   };
 
   return (
-    <section id="external-backend" className="space-y-4 pr-4 mt-1">
-      <Card className="pb-2">
-        <CardHeader className="pb-0">
-          <CardTitle>{intl.formatMessage(i18n.title)}</CardTitle>
-          <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-4 space-y-4 px-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-text-primary text-xs">
-                {intl.formatMessage(i18n.useExternalServer)}
-              </h3>
-              <p className="text-xs text-text-secondary max-w-md mt-[2px]">
-                {intl.formatMessage(i18n.useExternalServerDescription)}
+    <section id="external-backend" className="space-y-4">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 id="external-server-title" className="text-base font-semibold text-text-primary">
+            {selectNativeText(intl.locale, 'External server', '外部服务器', '外部伺服器')}
+          </h3>
+          <p id="external-server-hint" className="mt-1 text-xs text-text-secondary">
+            {intl.formatMessage(
+              config.enabled ? i18n.restartNote : i18n.useExternalServerDescription
+            )}
+          </p>
+        </div>
+        <div className="flex items-center">
+          <Switch
+            aria-labelledby="external-server-title"
+            aria-describedby="external-server-hint"
+            checked={config.enabled}
+            onCheckedChange={(checked) =>
+              saveConfig(
+                checked ? { ...config, enabled: true } : { ...savedConfig.current, enabled: false }
+              )
+            }
+            busy={isSaving}
+            variant="mono"
+          />
+        </div>
+      </div>
+
+      {saveError && (
+        <p role="alert" className="text-xs text-red-500">
+          {saveError}
+        </p>
+      )}
+
+      {config.enabled && (
+        <>
+          <div className="space-y-2">
+            <label htmlFor="external-url" className="text-text-primary text-xs">
+              {intl.formatMessage(i18n.serverUrl)}
+            </label>
+            <Input
+              id="external-url"
+              type="url"
+              placeholder="http://127.0.0.1:3000"
+              value={config.url}
+              onChange={(e) => handleUrlChange(e.target.value)}
+              onBlur={handleUrlBlur}
+              disabled={isSaving}
+              className={urlError ? 'border-red-500' : ''}
+            />
+            {urlError && (
+              <p className="text-xs text-red-500 flex items-center gap-1">
+                <AlertCircle size={12} />
+                {urlError}
               </p>
-            </div>
-            <div className="flex items-center">
-              <Switch
-                checked={config.enabled}
-                onCheckedChange={(checked) =>
-                  saveConfig(
-                    checked
-                      ? { ...config, enabled: true }
-                      : { ...savedConfig.current, enabled: false }
-                  )
-                }
-                disabled={isSaving}
-                variant="mono"
-              />
-            </div>
+            )}
+            <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.serverUrlHelp)}</p>
           </div>
 
-          {saveError && (
-            <p role="alert" className="text-xs text-red-500">
-              {saveError}
+          <div className="space-y-2">
+            <label htmlFor="external-secret" className="text-text-primary text-xs">
+              {intl.formatMessage(i18n.secretKey)}
+            </label>
+            <Input
+              id="external-secret"
+              type="password"
+              placeholder={intl.formatMessage(i18n.secretKeyPlaceholder)}
+              value={config.secret}
+              onChange={(e) => updateField('secret', e.target.value)}
+              onBlur={() => saveConfig(config)}
+              disabled={isSaving}
+            />
+            <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.secretKeyHelp)}</p>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="external-cert-fingerprint" className="text-text-primary text-xs">
+              {intl.formatMessage(i18n.certFingerprint)}
+            </label>
+            <Input
+              id="external-cert-fingerprint"
+              type="text"
+              placeholder={intl.formatMessage(i18n.certFingerprintPlaceholder)}
+              value={config.certFingerprint || ''}
+              onChange={(e) => handleCertFingerprintChange(e.target.value)}
+              onBlur={handleCertFingerprintBlur}
+              disabled={isSaving}
+              className="font-mono text-xs"
+            />
+            <p className="text-xs text-text-secondary">
+              {intl.formatMessage(i18n.certFingerprintHelp)}
             </p>
-          )}
-
-          {config.enabled && (
-            <>
-              <div className="space-y-2">
-                <label htmlFor="external-url" className="text-text-primary text-xs">
-                  {intl.formatMessage(i18n.serverUrl)}
-                </label>
-                <Input
-                  id="external-url"
-                  type="url"
-                  placeholder="http://127.0.0.1:3000"
-                  value={config.url}
-                  onChange={(e) => handleUrlChange(e.target.value)}
-                  onBlur={handleUrlBlur}
-                  disabled={isSaving}
-                  className={urlError ? 'border-red-500' : ''}
-                />
-                {urlError && (
-                  <p className="text-xs text-red-500 flex items-center gap-1">
-                    <AlertCircle size={12} />
-                    {urlError}
-                  </p>
-                )}
-                <p className="text-xs text-text-secondary">
-                  {intl.formatMessage(i18n.serverUrlHelp)}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="external-secret" className="text-text-primary text-xs">
-                  {intl.formatMessage(i18n.secretKey)}
-                </label>
-                <Input
-                  id="external-secret"
-                  type="password"
-                  placeholder={intl.formatMessage(i18n.secretKeyPlaceholder)}
-                  value={config.secret}
-                  onChange={(e) => updateField('secret', e.target.value)}
-                  onBlur={() => saveConfig(config)}
-                  disabled={isSaving}
-                />
-                <p className="text-xs text-text-secondary">
-                  {intl.formatMessage(i18n.secretKeyHelp)}
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="external-cert-fingerprint" className="text-text-primary text-xs">
-                  {intl.formatMessage(i18n.certFingerprint)}
-                </label>
-                <Input
-                  id="external-cert-fingerprint"
-                  type="text"
-                  placeholder={intl.formatMessage(i18n.certFingerprintPlaceholder)}
-                  value={config.certFingerprint || ''}
-                  onChange={(e) => handleCertFingerprintChange(e.target.value)}
-                  onBlur={handleCertFingerprintBlur}
-                  disabled={isSaving}
-                  className="font-mono text-xs"
-                />
-                <p className="text-xs text-text-secondary">
-                  {intl.formatMessage(i18n.certFingerprintHelp)}
-                </p>
-              </div>
-
-              <div className="bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-md p-3">
-                <p className="text-xs text-amber-800 dark:text-amber-200">
-                  <strong>{intl.formatMessage(i18n.noteLabel)}</strong>{' '}
-                  {intl.formatMessage(i18n.restartNote)}
-                </p>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+          </div>
+        </>
+      )}
     </section>
   );
 }

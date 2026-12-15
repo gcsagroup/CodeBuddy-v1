@@ -1,4 +1,3 @@
-import { ShieldCheck } from 'lucide-react';
 import { SecurityToggle } from './SecurityToggle';
 import { Card, CardContent, CardDescription, CardHeader } from '../../ui/card';
 import { defineMessages, useIntl } from '../../../i18n';
@@ -21,15 +20,8 @@ export default function SecurityAndPermissionsSection() {
   return (
     <section aria-label={intl.formatMessage(i18n.title)}>
       <Card className="@container gap-0 border-border-primary py-0 shadow-none">
-        <CardHeader className="border-b border-border-primary px-4 py-4 @sm:px-5">
-          <div className="flex items-start gap-3">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background-secondary">
-              <ShieldCheck className="size-5 text-text-secondary" aria-hidden="true" />
-            </span>
-            <CardDescription className="self-center leading-relaxed">
-              {intl.formatMessage(i18n.description)}
-            </CardDescription>
-          </div>
+        <CardHeader>
+          <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
         </CardHeader>
         <CardContent className="px-4 @sm:px-5">
           <SecurityToggle />

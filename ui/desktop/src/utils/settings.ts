@@ -57,6 +57,7 @@ export interface Settings extends Typography {
   // UI preferences (migrated from localStorage)
   theme: 'dark' | 'light';
   useSystemTheme: boolean;
+  accentColor: 'blue' | 'black';
   language: LanguageSetting;
   responseStyle: string;
   followUpMode: 'queue' | 'steer';
@@ -102,6 +103,7 @@ export const defaultSettings: Settings = {
   // UI preferences
   theme: 'light',
   useSystemTheme: true,
+  accentColor: 'blue',
   language: 'zh-CN',
   responseStyle: 'concise',
   followUpMode: 'steer',

@@ -55,18 +55,38 @@ it('reorders the owning project immediately after its existing conversation is p
 });
 
 describe('new session sidebar refresh', () => {
-  it('returns to a new task only when the deleted conversation is currently open', async () => {
+  it.each([AppEvents.SESSION_DELETED, AppEvents.SESSION_ARCHIVED])(
+    'returns to a new task only when %s concerns the open chat',
+    async (event) => {
+      mocks.location = { pathname: '/codepro/pair', search: '?resumeSessionId=existing' };
+      mocks.list.mockResolvedValue([]);
+      const hook = renderHook(() => useNavigationSessions());
+      await act(async () => {
+        window.dispatchEvent(new CustomEvent(event, { detail: { sessionId: 'other' } }));
+      });
+      expect(mocks.navigate).not.toHaveBeenCalled();
+      await act(async () => {
+        window.dispatchEvent(new CustomEvent(event, { detail: { sessionId: 'existing' } }));
+      });
+      expect(mocks.navigate).toHaveBeenCalledWith('/codepro', { replace: true });
+      hook.unmount();
+    }
+  );
+  beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); mocks.get.mockReset().mockResolvedValue({ id: "existing", workingDir: "D:/fixture", name: "Existing", messageCount: 1 }); mocks.list.mockReset(); mocks.navigate.mockClear(); mocks.location = { pathname: '/codepro', search: '' }; });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('does not redirect when archive finishes after switching chats', async () => {
     mocks.location = { pathname: '/codepro/pair', search: '?resumeSessionId=existing' };
     mocks.list.mockResolvedValue([]);
     const hook = renderHook(() => useNavigationSessions());
-    await act(async () => { window.dispatchEvent(new CustomEvent(AppEvents.SESSION_DELETED, { detail: { sessionId: 'other' } })); });
+    mocks.location = { pathname: '/codepro/pair', search: '?resumeSessionId=other' };
+    hook.rerender();
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_ARCHIVED, { detail: { sessionId: 'existing' } }));
+    });
     expect(mocks.navigate).not.toHaveBeenCalled();
-    await act(async () => { window.dispatchEvent(new CustomEvent(AppEvents.SESSION_DELETED, { detail: { sessionId: 'existing' } })); });
-    expect(mocks.navigate).toHaveBeenCalledWith('/codepro', { replace: true });
     hook.unmount();
   });
-  beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); mocks.get.mockReset().mockResolvedValue({ id: "existing", workingDir: "D:/fixture", name: "Existing", messageCount: 1 }); mocks.list.mockReset(); mocks.navigate.mockClear(); mocks.location = { pathname: '/codepro', search: '' }; });
-  afterEach(() => { vi.useRealTimers(); });
 
   it('restores an unarchived task to the sidebar without creating or opening another chat', async () => {
     const restored = { id: 'archived-chat', name: 'Restored task', workingDir: '', messageCount: 2 };

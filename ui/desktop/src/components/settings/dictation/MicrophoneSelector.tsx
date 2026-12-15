@@ -217,11 +217,11 @@ export const MicrophoneSelector = ({
             </div>
           ) : (
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-2 px-3 py-1.5 text-sm border border-border-primary rounded-md hover:border-border-primary transition-colors text-text-primary bg-background-primary max-w-[220px]">
+              <DropdownMenuTrigger className="settings-picker cbd-field flex items-center justify-between gap-2 max-w-[220px]">
                 <span className="truncate">{selectedLabel()}</span>
                 <ChevronDown className="w-4 h-4 shrink-0" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-max min-w-[250px] max-w-[350px]">
+              <DropdownMenuContent align="end" className="settings-picker-menu w-max min-w-[250px] max-w-[350px]">
                 <DropdownMenuRadioGroup
                   value={selectedDeviceId ?? 'system_default'}
                   onValueChange={(v) => onDeviceChange(v === 'system_default' ? null : v)}

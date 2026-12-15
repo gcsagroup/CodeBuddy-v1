@@ -20,6 +20,9 @@ describe('CustomProviderForm local connection setup', () => {
     await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
     await user.click(screen.getByRole('option', { name: 'OpenAI' }));
     expect(screen.getByRole('textbox', { name: 'API URL' })).toHaveValue('https://api.openai.com');
+    const advanced = screen.getByText('Advanced settings');
+    expect(advanced.closest('details')).not.toHaveAttribute('open');
+    await user.click(advanced);
     expect(screen.getByRole('textbox', { name: 'API Base Path (optional)' })).toHaveValue('/v1/responses');
     await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
     await user.click(screen.getByRole('option', { name: 'OpenAI-compatible API' }));
@@ -32,6 +35,7 @@ describe('CustomProviderForm local connection setup', () => {
     const discoverModels = vi.fn().mockResolvedValue(['fixture']);
     render(<CustomProviderForm initialData={null} isEditable compactSetup discoverModels={discoverModels}
       onSubmit={vi.fn()} onCancel={vi.fn()} />, { wrapper: IntlTestWrapper });
+    await user.click(screen.getByText('Advanced settings'));
     const toggle = screen.getByRole('switch', { name: 'API Base Path (optional)' });
     expect(toggle).not.toBeChecked();
     await user.type(screen.getByRole('textbox', { name: 'API URL' }), 'https://example.test/gateway');
@@ -39,7 +43,7 @@ describe('CustomProviderForm local connection setup', () => {
     await user.click(toggle);
     await user.type(screen.getByRole('textbox', { name: 'API Base Path (optional)' }), '/custom/v1');
     await user.click(screen.getByRole('button', { name: 'Load models' }));
-    expect(discoverModels).toHaveBeenLastCalledWith(expect.objectContaining({ auto_append_api_version: true, base_path: '/custom/v1' }));
+    expect(discoverModels).toHaveBeenLastCalledWith(expect.objectContaining({ requires_auth: true, auto_append_api_version: true, base_path: '/custom/v1' }));
     await user.click(toggle);
     expect(screen.queryByRole('textbox', { name: 'API Base Path (optional)' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Load models' }));
@@ -240,6 +244,35 @@ describe('CustomProviderForm local connection setup', () => {
     expect(createButton).toHaveTextContent('Verifying…');
     expect(screen.getByRole('textbox', { name: 'API URL' })).toBeDisabled();
     finishSubmit?.();
+  });
+
+  it('keeps stored authentication and advanced values when editing with a blank key', async () => {
+    const onSubmit = vi.fn();
+    const user = userEvent.setup();
+    const initialData = {
+      engine: 'openai_compatible',
+      display_name: 'Gateway',
+      api_url: 'https://example.test',
+      api_key: '',
+      models: ['fixture'],
+      requires_auth: true,
+      supports_streaming: false,
+      headers: { 'X-Project': 'demo' },
+      auto_append_api_version: true,
+      base_path: '/custom/v1',
+    };
+    render(
+      <CustomProviderForm initialData={initialData} isEditable compactSetup
+        onSubmit={onSubmit} onCancel={vi.fn()} />,
+      { wrapper: IntlTestWrapper }
+    );
+    await user.click(screen.getByText('Advanced settings'));
+    const streaming = screen.getByRole('switch', { name: 'Streaming responses' });
+    expect(streaming).not.toBeChecked();
+    await user.click(streaming);
+    await user.click(screen.getByText('Advanced settings'));
+    await user.click(screen.getByRole('button', { name: 'Verify and save' }));
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ ...initialData, supports_streaming: true });
   });
 
   it('keeps an edited local connection on the Ollama engine', async () => {

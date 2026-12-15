@@ -1,8 +1,33 @@
 import { useState } from 'react';
-import { AlertCircle, Check, Sparkles, Wrench } from 'lucide-react';
-import { Switch } from '../ui/switch';
+import { motion, useReducedMotion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import {
+  BookOpen,
+  Bug,
+  ChevronDown,
+  FileCheck,
+  FlaskConical,
+  MessagesSquare,
+  Network,
+  Package,
+  Palette,
+  PawPrint,
+  PlugZap,
+  Search,
+  Users,
+  PanelsTopLeft,
+} from 'lucide-react';
 import { getAcpControlClient } from '../../acp/acpConnection';
-import { button, field, t } from './models/mediaServices';
+import '../ui/disclosure.css';
+import { buttonVariants } from '../ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../ui/dropdown-menu';
+import { field, t } from './models/mediaServices';
 import CapabilityExportSettings from './CapabilityExportSettings';
 
 interface Item {
@@ -16,6 +41,36 @@ interface Item {
   requiredVariables?: string[];
   status: string;
 }
+const skillIcons = new Map([
+  ['architecture-designer', Network],
+  ['code-review-and-quality', FileCheck],
+  ['diagnosing-bugs', Bug],
+  ['frontend-design', Palette],
+  ['grill-me', MessagesSquare],
+  ['grilling', MessagesSquare],
+  ['hatch-pet', PawPrint],
+  ['jtbd-usability-testing', Users],
+  ['source-driven-development', BookOpen],
+  ['test-driven-development', FlaskConical],
+  ['web-design-guidelines', PanelsTopLeft],
+]);
+
+function ImportItemIcon({ item }: { item: Item }) {
+  const Icon = item.kind === 'mcp' ? PlugZap : (skillIcons.get(item.name) ?? Package);
+  const tone =
+    item.kind === 'mcp'
+      ? 'bg-[#f4eff8] text-[#8d6ba9] dark:bg-[#362b43] dark:text-[#c7aadf]'
+      : 'bg-[#edf6f2] text-[#428276] dark:bg-[#213b34] dark:text-[#95cabb]';
+  return (
+    <span
+      aria-hidden
+      className={`flex size-9 shrink-0 items-center justify-center rounded-[11px] ${tone}`}
+    >
+      <Icon className="size-4" />
+    </span>
+  );
+}
+
 interface Scan {
   token: string;
   items: Item[];
@@ -31,7 +86,7 @@ async function request<T>(operation: string, input: Record<string, unknown>): Pr
   return (await client.extMethod('_codebuddy/capabilities/' + operation, input)) as T;
 }
 
-export default function CapabilityImportSettings() {
+export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivElement | null }) {
   const [codexHome, setCodexHome] = useState('');
   const [claudeHome, setClaudeHome] = useState('');
   const [projectDir, setProjectDir] = useState('');
@@ -41,13 +96,15 @@ export default function CapabilityImportSettings() {
   const [mode, setMode] = useState('copy');
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState('all');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'scan' | 'import' | null>(null);
+  const busy = pending !== null;
   const [error, setError] = useState('');
   const [results, setResults] = useState<Result[]>([]);
+  const [receiptId, setReceiptId] = useState(0);
+  const reduceMotion = useReducedMotion();
   const [showLocations, setShowLocations] = useState(false);
   const [detailTab, setDetailTab] = useState('locations');
-  const actionButton =
-    'rounded-full bg-background-secondary px-4 py-2 text-xs hover:bg-background-tertiary disabled:opacity-50 disabled:cursor-not-allowed';
+  const actionButton = buttonVariants({ variant: 'outline', size: 'sm' });
   const labels: Record<string, string> = {
     ready: t('Ready', '可导入', '可匯入'),
     registered: t('Registered', '已添加', '已新增'),
@@ -58,40 +115,43 @@ export default function CapabilityImportSettings() {
     duplicate: t('Duplicate path', '重复路径', '重複路徑'),
     limited: t('Scan limit reached', '达到扫描上限', '達到掃描上限'),
     error: t('Cannot read', '读取失败', '讀取失敗'),
-    imported: t('Added; enable in Toolbox', '已添加，请到工具箱启用', '已新增，請到工具箱啟用'),
+    imported: t('Imported', '已导入', '已匯入'),
     skipped: t('Already added', '已添加，跳过', '已新增，略過'),
     failed: t('Import failed', '导入失败', '匯入失敗'),
   };
   async function discover() {
-    setBusy(true);
+    setPending('scan');
     setError('');
-    setSelected([]);
-    setResults([]);
-    setScan(undefined);
+    let nextScan: Scan | undefined;
     try {
-      setScan(
-        await request<Scan>('scan', {
-          codexHome: codexHome || undefined,
-          claudeHome: claudeHome || undefined,
-          projectDir: projectDir || undefined,
-          directories,
-        })
-      );
+      nextScan = await request<Scan>('scan', {
+        codexHome: codexHome || undefined,
+        claudeHome: claudeHome || undefined,
+        projectDir: projectDir || undefined,
+        directories,
+      });
     } catch (e) {
       setError(String(e));
     } finally {
-      setBusy(false);
+      setScan(nextScan);
+      setSelected([]);
+      setResults([]);
+      setKind('all');
+      setQuery('');
+      setDetailTab('locations');
+      setPending(null);
     }
   }
   async function apply() {
     if (!scan || !selected.length) return;
-    setBusy(true);
+    setPending('import');
     setError('');
     try {
       const response = await request<{ results: Result[] }>('import', {
         token: scan.token,
         items: selected.map((id) => ({ id, mode })),
       });
+      setReceiptId((id) => id + 1);
       setResults(response.results);
       const added = new Set(response.results.filter((r) => r.status !== 'failed').map((r) => r.id));
       setScan({
@@ -104,21 +164,61 @@ export default function CapabilityImportSettings() {
     } catch (e) {
       setError(String(e));
     } finally {
-      setBusy(false);
+      setPending(null);
     }
   }
-  const visible =
-    scan?.items.filter(
-      (item) =>
-        (kind === 'all' || item.kind === kind) &&
-        `${item.name} ${item.source} ${item.path}`.toLowerCase().includes(query.toLowerCase())
-    ) ?? [];
+  const items = scan?.items ?? [];
+  const candidates = items.filter((item) => item.status === 'ready' || item.status === 'conflict');
+  const visible = candidates.filter(
+    (item) =>
+      (kind === 'all' || item.kind === kind) &&
+      `${item.name} ${item.source} ${item.path}`.toLowerCase().includes(query.toLowerCase())
+  );
   const selectable = (item: Item) =>
     item.status === 'ready' || (item.status === 'conflict' && mode === 'share');
-  const items = scan?.items ?? [];
-  const eligible = items.filter(selectable);
+  const selectedItems = candidates.filter((item) => selected.includes(item.id));
+  const selectedSkills = selectedItems.some((item) => item.kind === 'skill');
+  const selectedMcp = selectedItems.some((item) => item.kind === 'mcp');
+  const hasConflicts = visible.some((item) => item.status === 'conflict');
+  const copyLabel = t('Copy', '复制导入', '複製匯入');
+  const shareLabel = t('Share directory', '共享原目录', '共用原目錄');
+  const availableIds = visible.filter(selectable).map((item) => item.id);
+  const allVisibleSelected =
+    availableIds.length > 0 && availableIds.every((id) => selected.includes(id));
+
   const imported = results.filter((r) => r.status === 'imported');
   const failed = results.filter((r) => r.status === 'failed');
+  const skipped = results.filter((r) => r.status === 'skipped');
+  const importedKinds = imported.map((result) => items.find((item) => item.id === result.id)?.kind);
+  const skills = importedKinds.filter((kind) => kind === 'skill').length;
+  const services = importedKinds.filter((kind) => kind === 'mcp').length;
+  const counts = [
+    skills &&
+      t(`${skills} skill${skills === 1 ? '' : 's'}`, `${skills} 个技能`, `${skills} 個技能`),
+    services &&
+      t(
+        `${services} MCP service${services === 1 ? '' : 's'}`,
+        `${services} 个 MCP 服务`,
+        `${services} 個 MCP 服務`
+      ),
+  ]
+    .filter(Boolean)
+    .join(t(' and ', '、', '、'));
+  const resultLabels = [
+    failed.length && t(`${failed.length} failed`, `失败 ${failed.length}`, `失敗 ${failed.length}`),
+    imported.length &&
+      (skills + services === imported.length
+        ? t(`Imported ${counts}`, `已导入 ${counts}`, `已匯入 ${counts}`)
+        : t(
+            `${imported.length} imported`,
+            `已导入 ${imported.length} 项`,
+            `已匯入 ${imported.length} 項`
+          )),
+    skipped.length &&
+      t(`${skipped.length} skipped`, `已跳过 ${skipped.length}`, `已略過 ${skipped.length}`),
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const sourceName = (source: string) =>
     ({
       codex: 'Codex',
@@ -126,220 +226,322 @@ export default function CapabilityImportSettings() {
       shared: t('Shared directory', '共享目录', '共用目錄'),
       custom: t('Custom directory', '自定义目录', '自訂目錄'),
     })[source] ?? source;
-  const categories = [
-    { kind: 'skill', name: t('Skills', '技能', '技能'), Icon: Sparkles },
-    { kind: 'mcp', name: t('Tools', '工具', '工具'), Icon: Wrench },
-  ] as const;
+
   const detailCounts = {
     locations: scan?.locations.length ?? 0,
-    ready: eligible.length,
+
     registered: items.filter((i) => i.status === 'registered').length,
     skipped: items.filter((i) => !selectable(i) && i.status !== 'registered').length,
   };
+  const importActions = selected.length > 0 && (
+    <div className="border-t border-border-subtle bg-background-primary">
+      <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-3 px-4 py-3 text-sm sm:px-7">
+        <span className="min-w-0 text-xs leading-5 text-text-secondary">
+          {selectedSkills && (mode === 'copy' ? copyLabel : shareLabel)}
+          {selectedSkills && <span aria-hidden> · </span>}
+          {t('Enable in Toolbox after import.', '导入后需在工具箱启用', '匯入後需在工具箱啟用')}
+        </span>
+        <button
+          type="button"
+          disabled={busy}
+          className={buttonVariants({ size: 'sm' })}
+          onClick={() => void apply()}
+        >
+          {pending === 'import'
+            ? t('Importing…', '导入中…', '匯入中…')
+            : t('Import selected', '导入所选', '匯入所選')}{' '}
+          ({selected.length})
+        </button>
+      </div>
+    </div>
+  );
   return (
-    <section className="max-w-3xl space-y-5 text-sm">
+    <section className="space-y-4 text-sm">
       <fieldset disabled={busy} className="min-w-0 space-y-4">
-        <div className="overflow-hidden rounded-2xl border border-border-subtle">
-          <div className="flex items-center justify-between gap-5 px-5 py-5">
+        <div className="overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
             <div className="space-y-2">
               <h3 className="text-base font-medium">
                 {t('Import from other apps', '从其他应用导入', '從其他應用程式匯入')}
               </h3>
-              <p className="text-xs leading-relaxed text-text-secondary">
-                {t(
-                  'Skills and tools from other AI apps on this computer. Imported items stay disabled.',
-                  '这台电脑上其他 AI 应用的技能和工具。导入后默认关闭。',
-                  '這台電腦上其他 AI 應用程式的技能和工具。匯入後預設關閉。'
-                )}
-              </p>
-            </div>
-          </div>
-          <div className="px-5 py-1">
-            {scan && !eligible.length && !results.length && (
-              <p className="mb-4 flex items-center gap-2 text-xs text-text-secondary">
-                <Check size={15} />
-                {t('No new content to import', '没有可导入的新内容', '沒有可匯入的新內容')}
-              </p>
-            )}
-            {categories.map(({ kind: category, name, Icon }) => {
-              const found = items.filter((i) => i.kind === category);
-              const available = found.filter(selectable);
-              const checked =
-                available.length > 0 && available.every((i) => selected.includes(i.id));
-              return (
-                <div key={category} className="flex items-center gap-3 py-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background-secondary text-text-secondary">
-                    <Icon size={18} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="font-medium">{name}</div>
-                    <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                      {scan
-                        ? `${found.length} ${category === 'skill' ? t('skills', '个技能', '個技能') : t('MCP servers', '个 MCP 服务器', '個 MCP 伺服器')} · ${[...new Set(found.map((i) => sourceName(i.source)))].join('、') || t('No sources found', '未发现来源', '未發現來源')}`
-                        : t('Not scanned yet', '尚未扫描', '尚未掃描')}
-                    </p>
-                  </div>
-                  <Switch
-                    variant="mono"
-                    aria-label={
-                      category === 'skill'
-                        ? t('Select all skills', '选择全部技能', '選取全部技能')
-                        : t('Select all tools', '选择全部工具', '選取全部工具')
-                    }
-                    disabled={!available.length}
-                    checked={checked}
-                    onCheckedChange={(next) =>
-                      setSelected(
-                        next
-                          ? [...new Set([...selected, ...available.map((i) => i.id)])]
-                          : selected.filter((id) => !found.some((i) => i.id === id))
-                      )
-                    }
-                  />
-                </div>
-              );
-            })}
-          </div>
-          {!!results.length && (
-            <div role="status" className="mx-5 mb-4 rounded-xl bg-background-secondary p-4">
-              <div className="flex items-start gap-2">
-                {failed.length ? (
-                  <AlertCircle size={18} className="mt-0.5 shrink-0" />
-                ) : (
-                  <Check size={18} className="mt-0.5 shrink-0 text-green-600 dark:text-green-400" />
-                )}
-                <div>
-                  <p className="font-medium">
-                    {t('Added', '已添加', '已新增')}{' '}
-                    {
-                      imported.filter((r) => items.find((i) => i.id === r.id)?.kind === 'skill')
-                        .length
-                    }{' '}
-                    {t('skills and', '个技能和', '個技能和')}{' '}
-                    {
-                      imported.filter((r) => items.find((i) => i.id === r.id)?.kind === 'mcp')
-                        .length
-                    }{' '}
-                    {t('tools', '个工具', '個工具')}
-                  </p>
-                  <p className="mt-1 text-xs text-text-secondary">
-                    {t(
-                      'Enable imported items in Toolbox.',
-                      '导入内容保持关闭，请到工具箱启用。',
-                      '匯入內容保持關閉，請到工具箱啟用。'
-                    )}
-                  </p>
-                  {!!failed.length && (
-                    <p className="mt-2 font-medium">
-                      {failed.length}{' '}
-                      {t(
-                        'failed; selections kept for retry',
-                        '项导入失败，已保留选择，可重试',
-                        '項匯入失敗，已保留選取，可重試'
-                      )}
-                    </p>
-                  )}
-                  <details className="mt-2">
-                    <summary className="cursor-pointer text-xs">
-                      {t('View import results', '查看导入结果', '查看匯入結果')}
-                    </summary>
-                    <ul className="mt-2 max-h-40 space-y-2 overflow-y-auto break-words text-xs">
-                      {results.map((result) => (
-                        <li key={result.id}>
-                          {items.find((i) => i.id === result.id)?.name}:{' '}
-                          {labels[result.status] ?? result.status}
-                          {result.detail ? ` — ${result.detail}` : ''}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </div>
-              </div>
-            </div>
-          )}
-          {scan && items.some((i) => i.status === 'ready' || i.status === 'conflict') && (
-            <details className="mx-5 mb-4">
-              <summary className="cursor-pointer text-xs text-text-secondary">
-                {t(
-                  'Choose items and import mode',
-                  '选择具体内容与导入方式',
-                  '選取個別內容與匯入方式'
-                )}
-              </summary>
-              <div className="mt-4 space-y-3">
-                <label>
-                  {t('Skill import mode', '技能导入方式', '技能匯入方式')}
-                  <select
-                    className={field}
-                    value={mode}
-                    onChange={(e) => {
-                      setMode(e.target.value);
-                      setSelected([]);
-                    }}
-                  >
-                    <option value="copy">
-                      {t(
-                        'Copy — managed independently',
-                        '复制导入，由 CodeBuddy 独立管理',
-                        '複製匯入，由 CodeBuddy 獨立管理'
-                      )}
-                    </option>
-                    <option value="share">
-                      {t(
-                        'Share original directory — source changes apply',
-                        '共享原目录，源文件更新会生效',
-                        '共用原目錄，來源更新會生效'
-                      )}
-                    </option>
-                  </select>
-                </label>
-                <p className="text-text-secondary">
+              {!scan && (
+                <p className="text-xs text-text-secondary">
                   {t(
-                    'MCP is copied as a disabled connection. Review commands, addresses and credentials in MCP management before enabling. Login sessions and built-in tools are not imported.',
-                    'MCP 复制为关闭的连接；启用前到工具管理检查命令、地址和凭据。不会导入登录状态或应用内置工具。',
-                    'MCP 複製為停用連線；啟用前到工具管理檢查命令、位址與憑證。不匯入登入狀態或應用程式內建工具。'
+                    'Scan for skills and MCP connections.',
+                    '查找本机已有的技能和 MCP 连接。',
+                    '尋找本機已有的技能和 MCP 連線。'
                   )}
                 </p>
-                <div className="flex gap-2">
-                  <input
-                    className={field}
-                    aria-label={t('Search imports', '搜索导入项', '搜尋匯入項')}
-                    placeholder={t('Search name or source', '搜索名称或来源', '搜尋名稱或來源')}
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                  />
-                  <select
-                    className={field}
-                    aria-label={t('Import category', '导入类别', '匯入類別')}
-                    value={kind}
-                    onChange={(e) => setKind(e.target.value)}
+              )}
+            </div>
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <button
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                aria-expanded={showLocations}
+                onClick={() => setShowLocations(!showLocations)}
+              >
+                {t('Add directory', '添加目录', '新增目錄')}
+              </button>
+              <button
+                className={actionButton}
+                onClick={() => void discover()}
+                aria-busy={pending === 'scan'}
+              >
+                <span className="grid">
+                  <span
+                    aria-hidden={pending === 'scan'}
+                    className={pending === 'scan' ? 'invisible col-start-1 row-start-1' : ''}
                   >
-                    <option value="all">{t('All', '全部', '全部')}</option>
-                    <option value="skill">{t('Skills', '技能', '技能')}</option>
-                    <option value="mcp">MCP</option>
-                  </select>
+                    {scan
+                      ? t('Rescan', '重新扫描', '重新掃描')
+                      : t('Scan this computer', '扫描这台电脑', '掃描這台電腦')}
+                  </span>
+                  {pending === 'scan' && (
+                    <span className="col-start-1 row-start-1">
+                      {t('Scanning…', '扫描中…', '掃描中…')}
+                    </span>
+                  )}
+                </span>
+              </button>
+            </div>
+          </div>
+          {error && (
+            <p role="alert" className="break-words">
+              {error}
+            </p>
+          )}
+          <details
+            open={showLocations}
+            hidden={!showLocations}
+            onToggle={(e) => setShowLocations(e.currentTarget.open)}
+            className="codepro-disclosure rounded-xl bg-background-secondary p-4"
+          >
+            <summary className="cursor-pointer text-text-secondary">
+              {t('Scan locations', '扫描位置', '掃描位置')}
+              <ChevronDown aria-hidden className="size-4 shrink-0" />
+            </summary>
+            <div className="mt-3 grid gap-3">
+              <label>
+                Codex Home
+                <input
+                  className={field}
+                  value={codexHome}
+                  placeholder={t('Auto-detect', '自动发现', '自動探索')}
+                  onChange={(e) => setCodexHome(e.target.value)}
+                />
+              </label>
+              <label>
+                Claude Code Home
+                <input
+                  className={field}
+                  value={claudeHome}
+                  placeholder={t('Auto-detect', '自动发现', '自動探索')}
+                  onChange={(e) => setClaudeHome(e.target.value)}
+                />
+              </label>
+              <label>
+                {t('Project directory (optional)', '项目目录（可选）', '專案目錄（選填）')}
+                <input
+                  className={field}
+                  value={projectDir}
+                  onChange={(e) => setProjectDir(e.target.value)}
+                />
+              </label>
+              <label>
+                {t(
+                  'Additional skill directories, one per line',
+                  '额外技能目录，每行一个',
+                  '額外技能目錄，每行一個'
+                )}
+                <textarea
+                  className={field}
+                  value={directories.join('\n')}
+                  onChange={(e) => setDirectories(e.target.value.split('\n').filter(Boolean))}
+                />
+              </label>
+            </div>
+          </details>
+          {scan && !candidates.length && !results.length && (
+            <p className="py-3 text-text-secondary">
+              {t('No new content to import', '没有可导入的新内容', '沒有可匯入的新內容')}
+            </p>
+          )}
+          {!!results.length && (
+            <details key={receiptId} open={failed.length > 0} className="codepro-disclosure">
+              <summary className="cursor-pointer select-none py-3 font-semibold">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>{t('Import results', '导入结果', '匯入結果')}</span>
+                  <span role="status" className="text-xs font-normal text-text-secondary">
+                    {resultLabels}
+                    {imported.length > 0 &&
+                      t(' · Enable in Toolbox', ' · 可在工具箱启用', ' · 可在工具箱啟用')}
+                  </span>
+                </span>
+                <ChevronDown aria-hidden className="size-4 shrink-0" />
+              </summary>
+              <div className="space-y-2 pb-3">
+                <ul className="max-h-60 overflow-y-auto pr-2">
+                  {[...failed, ...skipped, ...imported].map((result) => {
+                    const item = items.find((item) => item.id === result.id);
+                    return (
+                      <li key={result.id} className="flex items-center gap-3 px-2 py-2">
+                        {item && <ImportItemIcon item={item} />}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="min-w-0 break-all font-medium" title={item?.path}>
+                              {item?.name ?? result.id}
+                            </span>
+                            {result.status !== 'imported' && (
+                              <span
+                                className={
+                                  result.status === 'failed'
+                                    ? 'shrink-0 text-xs text-red-600 dark:text-red-400'
+                                    : 'shrink-0 text-xs text-text-secondary'
+                                }
+                              >
+                                {labels[result.status]}
+                              </span>
+                            )}
+                          </div>
+                          {result.detail && (
+                            <p className="mt-1 break-words text-xs text-text-secondary">
+                              {result.detail}
+                            </p>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </details>
+          )}
+          {scan && candidates.length > 0 && (
+            <details open className="codepro-disclosure">
+              <summary className="cursor-pointer py-3 font-medium">
+                <span className="flex items-baseline gap-2">
+                  <span className="font-semibold">
+                    {t('Available to import', '可导入内容', '可匯入內容')}
+                  </span>
+                  <span className="text-xs font-normal tabular-nums text-text-secondary">
+                    {visible.length}
+                  </span>
+                </span>
+                <ChevronDown aria-hidden className="size-4 shrink-0" />
+              </summary>
+              <div className="space-y-3 pb-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  <label className="relative flex min-w-0 flex-[1_1_14rem] items-center">
+                    <Search
+                      size={16}
+                      aria-hidden
+                      className="pointer-events-none absolute left-3 text-text-secondary"
+                    />
+                    <input
+                      type="search"
+                      className="cbd-field h-9 w-full min-w-0 pl-9"
+                      aria-label={t('Search imports', '搜索导入项', '搜尋匯入項')}
+                      placeholder={t('Search name or source', '搜索名称或来源', '搜尋名稱或來源')}
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                    />
+                  </label>
+                  <div
+                    role="group"
+                    aria-label={t('Import category', '导入类别', '匯入類別')}
+                    className="flex items-center rounded-lg bg-background-secondary p-1"
+                  >
+                    {['all', 'skill', 'mcp'].map((filter) => (
+                      <button
+                        key={filter}
+                        type="button"
+                        aria-pressed={kind === filter}
+                        className="min-h-7 cursor-pointer rounded-md px-3 text-xs text-text-secondary hover:text-text-primary aria-pressed:bg-background-primary aria-pressed:text-text-primary aria-pressed:shadow-sm"
+                        onClick={() => setKind(filter)}
+                      >
+                        {filter === 'all'
+                          ? t('All', '全部', '全部')
+                          : filter === 'skill'
+                            ? t('Skills', '技能', '技能')
+                            : 'MCP'}
+                      </button>
+                    ))}
+                  </div>
+                  {availableIds.length > 0 && (
+                    <button
+                      type="button"
+                      className="ml-auto cursor-pointer rounded-md px-2 py-2 text-xs font-medium text-choice-text hover:bg-background-secondary"
+                      onClick={() =>
+                        setSelected(
+                          allVisibleSelected
+                            ? selected.filter((id) => !availableIds.includes(id))
+                            : [...new Set([...selected, ...availableIds])]
+                        )
+                      }
+                    >
+                      {allVisibleSelected
+                        ? t('Deselect results', '取消当前全选', '取消目前全選')
+                        : t('Select available results', '全选可导入项', '全選可匯入項')}
+                    </button>
+                  )}
                 </div>
-                <button
-                  className={button}
-                  onClick={() =>
-                    setSelected([
-                      ...new Set([...selected, ...visible.filter(selectable).map((i) => i.id)]),
-                    ])
-                  }
-                >
-                  {t('Select available results', '选择当前可导入项', '選取目前可匯入項')}
-                </button>
-                <div className="max-h-96 overflow-y-auto divide-y divide-border-subtle rounded-lg border border-border-subtle">
+                <div className="max-h-96 overflow-y-auto">
                   {!visible.length && (
-                    <p className="p-3">
-                      {t('No matching items', '没有匹配的内容', '沒有符合的內容')}
+                    <p className="py-4 text-center text-sm text-text-secondary">
+                      {query
+                        ? t('No matches', '没有匹配的内容', '沒有符合的內容')
+                        : kind === 'mcp'
+                          ? t(
+                              'No MCP connections to import',
+                              '没有可导入的 MCP 连接',
+                              '沒有可匯入的 MCP 連線'
+                            )
+                          : t('No skills to import', '没有可导入的技能', '沒有可匯入的技能')}
                     </p>
                   )}
                   {visible.map((item) => (
-                    <label key={item.id} className="flex items-start gap-3 p-3">
+                    <label
+                      key={item.id}
+                      title={item.path}
+                      className={
+                        selectable(item)
+                          ? 'flex cursor-pointer items-center gap-3 px-2 py-3 hover:text-choice-text'
+                          : 'flex items-center gap-3 px-2 py-3 text-text-secondary'
+                      }
+                    >
+                      <ImportItemIcon item={item} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-x-2">
+                          <span className="break-all font-semibold">{item.name}</span>
+                          {item.status !== 'ready' && (
+                            <span className="ml-auto text-xs">
+                              {labels[item.status] ?? item.status}
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-0.5 block truncate text-xs text-text-secondary">
+                          {item.kind === 'skill' ? t('Skill', '技能', '技能') : 'MCP'} ·{' '}
+                          {sourceName(item.source)}
+                        </span>
+                        {item.status === 'conflict' && (
+                          <span className="block text-xs text-text-secondary">
+                            {t(
+                              'Copying will not overwrite existing files. Sharing keeps source priority.',
+                              '复制不会覆盖同名文件，共享时保留原来源优先级。',
+                              '複製不會覆蓋同名檔案，共用時保留原來源優先順序。'
+                            )}
+                          </span>
+                        )}
+                        {!!item.requiredVariables?.length && (
+                          <span className="block text-xs">
+                            {t('Configure variables', '需配置变量', '需設定變數')}:{' '}
+                            {item.requiredVariables.join(', ')}
+                          </span>
+                        )}
+                      </span>
                       <input
                         type="checkbox"
-                        className="mt-1"
+                        className="mr-1 size-4 shrink-0 cursor-pointer accent-action disabled:cursor-default"
                         disabled={!selectable(item)}
                         checked={selected.includes(item.id)}
                         onChange={(e) =>
@@ -350,215 +552,171 @@ export default function CapabilityImportSettings() {
                           )
                         }
                       />
-                      <span className="min-w-0 flex-1">
-                        <strong>{item.name}</strong> · {item.source} ·{' '}
-                        {item.kind === 'skill' ? t('Skill', '技能', '技能') : 'MCP'}
-                        <span className="block text-text-secondary">
-                          {labels[item.status] ?? item.status}
-                        </span>
-                        <span className="block break-all text-xs">{item.path}</span>
-                        {item.detail && (
-                          <span className="block text-xs text-text-secondary">{item.detail}</span>
-                        )}
-                        {!!item.requiredVariables?.length && (
-                          <span className="block text-xs">
-                            {t('Configure variables', '需配置变量', '需設定變數')}:{' '}
-                            {item.requiredVariables.join(', ')}
-                          </span>
-                        )}
-                      </span>
                     </label>
                   ))}
                 </div>
+                {(selectedSkills || hasConflicts) && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+                    <div className="min-w-0 flex-[1_1_14rem]">
+                      <p>{t('Skill import mode', '技能导入方式', '技能匯入方式')}</p>
+                      <p className="mt-1 text-xs leading-5 text-text-secondary">
+                        {mode === 'copy'
+                          ? t(
+                              'CodeBuddy manages a separate copy.',
+                              '由 CodeBuddy 独立管理，不影响原文件。',
+                              '由 CodeBuddy 獨立管理，不影響原始檔。'
+                            )
+                          : t(
+                              'Changes to the original files apply here.',
+                              '原目录中的修改会同步生效。',
+                              '原目錄中的修改會同步生效。'
+                            )}
+                      </p>
+                    </div>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        disabled={busy}
+                        aria-label={t('Skill import mode', '技能导入方式', '技能匯入方式')}
+                        className="cbd-field settings-picker ml-auto flex items-center justify-between gap-3"
+                      >
+                        {mode === 'copy' ? copyLabel : shareLabel}
+                        <ChevronDown className="size-4" aria-hidden />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="settings-picker-menu">
+                        <DropdownMenuRadioGroup
+                          value={mode}
+                          onValueChange={(value) => {
+                            if (value === mode) return;
+                            setMode(value);
+                            if (value === 'copy') {
+                              const allowed = new Set(
+                                items
+                                  .filter((item) => item.status === 'ready')
+                                  .map((item) => item.id)
+                              );
+                              setSelected((current) => current.filter((id) => allowed.has(id)));
+                            }
+                          }}
+                        >
+                          <DropdownMenuRadioItem value="copy">{copyLabel}</DropdownMenuRadioItem>
+                          <DropdownMenuRadioItem value="share">{shareLabel}</DropdownMenuRadioItem>
+                        </DropdownMenuRadioGroup>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                )}
+                {selectedMcp && (
+                  <p className="text-xs leading-5 text-text-secondary">
+                    {t(
+                      'MCP connections start disabled. Check commands, addresses and credentials in Toolbox before enabling. Login sessions and built-in tools are excluded.',
+                      'MCP 连接导入后默认关闭。启用前请到工具箱核对命令、地址和凭据。不会导入登录状态或内置工具。',
+                      'MCP 連線匯入後預設停用。啟用前請到工具箱核對指令、位址和憑證。不會匯入登入狀態或內建工具。'
+                    )}
+                  </p>
+                )}
               </div>
             </details>
           )}
-          <div className="flex justify-end px-5 pb-5 pt-2">
-            {scan && eligible.length > 0 && (
-              <button
-                className={actionButton}
-                disabled={!selected.length}
-                onClick={() => void apply()}
+          {scan && (
+            <motion.details
+              layout={reduceMotion ? false : 'position'}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
+              className="codepro-disclosure"
+            >
+              <summary className="cursor-pointer py-3 text-sm text-text-secondary">
+                <span>{t('Scan details', '扫描详情', '掃描詳情')}</span>
+                <ChevronDown aria-hidden className="size-4 shrink-0" />
+              </summary>
+
+              <div
+                role="tablist"
+                aria-label={t('Scan results', '扫描结果', '掃描結果')}
+                className="mb-3 flex flex-wrap gap-1"
               >
-                {t('Import these items', '导入这些内容', '匯入這些內容')} ({selected.length})
-              </button>
-            )}
-          </div>
-          <div className="mx-5 border-t border-border-subtle py-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h4 className="font-medium">{t('Scan details', '扫描详情', '掃描詳情')}</h4>
-              <div className="flex gap-2">
-                <button className={actionButton} onClick={() => void discover()}>
-                  {scan
-                    ? t('Rescan', '重新扫描', '重新掃描')
-                    : t('Scan this computer', '扫描这台电脑', '掃描這台電腦')}
-                </button>
-                <button
-                  className={actionButton}
-                  aria-expanded={showLocations}
-                  onClick={() => setShowLocations(!showLocations)}
-                >
-                  {t('Add directory', '添加目录', '新增目錄')}
-                </button>
+                {(['locations', 'registered', 'skipped'] as const).map((tab) => (
+                  <button
+                    role="tab"
+                    key={tab}
+                    aria-selected={detailTab === tab}
+                    className={`rounded-lg px-3 py-2 text-xs ${detailTab === tab ? 'bg-background-secondary text-text-primary' : 'text-text-secondary hover:bg-background-secondary'}`}
+                    onClick={() => setDetailTab(tab)}
+                  >
+                    {
+                      {
+                        locations: t('Locations', '扫描位置', '掃描位置'),
+
+                        registered: t('Added', '已添加', '已新增'),
+                        skipped: t('Unavailable', '不可导入', '不可匯入'),
+                      }[tab]
+                    }{' '}
+                    · {detailCounts[tab]}
+                  </button>
+                ))}
               </div>
-            </div>
-            <div className="mt-4 space-y-4">
-              <details
-                open={showLocations}
-                hidden={!showLocations}
-                onToggle={(e) => setShowLocations(e.currentTarget.open)}
-                className="rounded-xl bg-background-secondary p-4"
+              <div
+                role="tabpanel"
+                aria-label={t('Scan details', '扫描详情', '掃描詳情')}
+                className="max-h-80 overflow-y-auto "
               >
-                <summary className="cursor-pointer text-text-secondary">
-                  {t('Scan locations', '扫描位置', '掃描位置')}
-                </summary>
-                <div className="mt-3 grid gap-3">
-                  <label>
-                    Codex Home
-                    <input
-                      className={field}
-                      value={codexHome}
-                      placeholder={t('Auto-detect', '自动发现', '自動探索')}
-                      onChange={(e) => setCodexHome(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Claude Code Home
-                    <input
-                      className={field}
-                      value={claudeHome}
-                      placeholder={t('Auto-detect', '自动发现', '自動探索')}
-                      onChange={(e) => setClaudeHome(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {t('Project directory (optional)', '项目目录（可选）', '專案目錄（選填）')}
-                    <input
-                      className={field}
-                      value={projectDir}
-                      onChange={(e) => setProjectDir(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    {t(
-                      'Additional skill directories, one per line',
-                      '额外技能目录，每行一个',
-                      '額外技能目錄，每行一個'
-                    )}
-                    <textarea
-                      className={field}
-                      value={directories.join('\n')}
-                      onChange={(e) => setDirectories(e.target.value.split('\n').filter(Boolean))}
-                    />
-                  </label>
-                </div>
-              </details>
-              {scan ? (
-                <>
-                  <div
-                    role="tablist"
-                    aria-label={t('Scan results', '扫描结果', '掃描結果')}
-                    className="flex flex-wrap gap-1"
-                  >
-                    {(['locations', 'ready', 'registered', 'skipped'] as const).map((tab) => (
-                      <button
-                        role="tab"
-                        key={tab}
-                        aria-selected={detailTab === tab}
-                        className={`rounded-lg px-3 py-2 text-xs ${detailTab === tab ? 'bg-background-secondary text-text-primary' : 'text-text-secondary hover:bg-background-secondary'}`}
-                        onClick={() => setDetailTab(tab)}
-                      >
-                        {
-                          {
-                            locations: t('Locations', '扫描位置', '掃描位置'),
-                            ready: t('Available', '可导入', '可匯入'),
-                            registered: t('Added', '已添加', '已新增'),
-                            skipped: t('Unavailable', '不可导入', '不可匯入'),
-                          }[tab]
-                        }{' '}
-                        · {detailCounts[tab]}
-                      </button>
-                    ))}
-                  </div>
-                  <div
-                    role="tabpanel"
-                    aria-label={t('Scan details', '扫描详情', '掃描詳情')}
-                    className="max-h-80 overflow-y-auto divide-y divide-border-subtle rounded-xl border border-border-subtle"
-                  >
-                    {detailTab === 'locations' ? (
-                      scan.locations.map((location, index) => (
-                        <div
-                          key={index}
-                          className="flex items-start justify-between gap-3 px-4 py-3"
-                        >
-                          <div className="min-w-0">
-                            <p className="break-all">{location.path}</p>
-                            <p className="mt-1 text-xs text-text-secondary">
-                              {sourceName(location.source)}
-                            </p>
+                {detailTab === 'locations' ? (
+                  scan.locations.map((location, index) => (
+                    <div key={index} className="flex items-start justify-between gap-3 px-4 py-3">
+                      <div className="min-w-0">
+                        <p className="break-all">{location.path}</p>
+                        <p className="mt-1 text-xs text-text-secondary">
+                          {sourceName(location.source)}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-xs text-text-secondary">
+                        {labels[location.status] ?? location.status}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <>
+                    {items
+                      .filter((i) =>
+                        detailTab === 'registered'
+                          ? i.status === 'registered'
+                          : !selectable(i) && i.status !== 'registered'
+                      )
+                      .map((item) => (
+                        <div key={item.id} className="px-4 py-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <span className="min-w-0 break-words font-medium">{item.name}</span>
+                            <span className="shrink-0 text-xs text-text-secondary">
+                              {labels[item.status] ?? item.status}
+                            </span>
                           </div>
-                          <span className="shrink-0 text-xs text-text-secondary">
-                            {labels[location.status] ?? location.status}
-                          </span>
-                        </div>
-                      ))
-                    ) : (
-                      <>
-                        {items
-                          .filter((i) =>
-                            detailTab === 'ready'
-                              ? selectable(i)
-                              : detailTab === 'registered'
-                                ? i.status === 'registered'
-                                : !selectable(i) && i.status !== 'registered'
-                          )
-                          .map((item) => (
-                            <div key={item.id} className="px-4 py-3">
-                              <div className="flex items-start justify-between gap-3">
-                                <span className="min-w-0 break-words font-medium">{item.name}</span>
-                                <span className="shrink-0 text-xs text-text-secondary">
-                                  {labels[item.status] ?? item.status}
-                                </span>
-                              </div>
-                              <p className="mt-1 break-all text-xs text-text-secondary">
-                                {sourceName(item.source)} · {item.path}
-                              </p>
-                              {item.detail && (
-                                <p className="mt-1 break-words text-xs text-text-secondary">
-                                  {item.detail}
-                                </p>
-                              )}
-                            </div>
-                          ))}
-                        {!detailCounts[detailTab as keyof typeof detailCounts] && (
-                          <p className="p-4 text-text-secondary">
-                            {t('No items in this category', '此分类暂无内容', '此分類尚無內容')}
+                          <p className="mt-1 break-all text-xs text-text-secondary">
+                            {sourceName(item.source)} · {item.path}
                           </p>
-                        )}
-                      </>
+                          {item.status === 'unsupported' && item.detail && (
+                            <p className="mt-1 break-words text-xs text-text-secondary">
+                              {item.detail}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    {!detailCounts[detailTab as keyof typeof detailCounts] && (
+                      <p className="p-4 text-text-secondary">
+                        {t('No items in this category', '此分类暂无内容', '此分類尚無內容')}
+                      </p>
                     )}
-                  </div>
-                </>
-              ) : (
-                <p className="py-3 text-text-secondary">
-                  {t(
-                    'Scan to see available items and source locations.',
-                    '扫描后会显示可导入内容和来源位置。',
-                    '掃描後會顯示可匯入內容與來源位置。'
-                  )}
-                </p>
-              )}
-            </div>
-          </div>
+                  </>
+                )}
+              </div>
+            </motion.details>
+          )}
         </div>
       </fieldset>
-      <CapabilityExportSettings />
-      {busy && <p role="status">{t('Processing…', '处理中…', '處理中…')}</p>}
-      {error && (
-        <p role="alert" className="break-words">
-          {error}
-        </p>
-      )}
+      <motion.div
+        layout={reduceMotion ? false : 'position'}
+        transition={{ duration: 0.2, ease: 'easeOut' }}
+      >
+        <CapabilityExportSettings />
+      </motion.div>
+      {footer ? createPortal(importActions, footer) : importActions}
     </section>
   );
 }

@@ -21,8 +21,33 @@
 }
 
 @theme {
+  /* Desktop controls only. Keep the host and embedded MCP theme contract intact. */
+  --color-action: #4059c4;
+  --color-action-hover: #344bad;
+  --color-on-action: #fff;
+  --color-choice: #edf2ff;
+  --color-choice-text: #304ba9;
+  --color-control-border: #cdd4e0;
+  --color-control-muted: #616d80;
+  --color-dialog-scrim: rgb(20 30 52 / 28%);
   --breakpoint-md: 930px;
   --animate-spin: spin 1.35s linear infinite;
+}
+
+/* Monochrome follows the resolved theme independently of the preference. */
+:root[data-accent='black'] {
+  --color-action: #24262b;
+  --color-action-hover: #383b42;
+  --color-on-action: #fff;
+  --color-choice: #eceef1;
+  --color-choice-text: #22252a;
+}
+:root.dark[data-accent='black'] {
+  --color-action: #f2f3f5;
+  --color-action-hover: #dce0e6;
+  --color-on-action: #22252a;
+  --color-choice: #444951;
+  --color-choice-text: #fff;
 }
 
 /* Small loaders keep their existing accessible labels and button geometry. */
@@ -236,6 +261,15 @@ div.animate-spin.rounded-full, span.animate-spin.rounded-full {
 }
 
 .dark {
+  --color-action: #afc1ff;
+  --color-action-hover: #c4d1ff;
+  --color-on-action: #19254c;
+  --color-choice: #344368;
+  --color-choice-text: #e0e8ff;
+  --color-control-border: #5c6574;
+  --color-control-muted: #b6c0d1;
+  --color-dialog-scrim: rgb(5 9 16 / 56%);
+
   /* Legacy aliases */
   --text-inverse: var(--color-black);
   --text-danger: var(--color-red-100);
@@ -266,6 +300,15 @@ div.animate-spin.rounded-full, span.animate-spin.rounded-full {
    6. BASE LAYER + FONTS + ANIMATIONS + COMPONENTS
    Everything below is standard Tailwind @layer base / component styles.
    ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  .cbd-field {
+    @apply min-h-9 rounded-lg border border-control-border bg-background-primary px-3 py-1 text-sm text-text-primary transition-colors placeholder:text-control-muted disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .cbd-field:where(:hover:not(:disabled)) { @apply border-control-muted; }
+  .cbd-field:focus-within { @apply border-action ring-2 ring-action/20 outline-none; }
+  textarea.cbd-field { @apply py-2; }
+}
 
 @layer base {
   * {

@@ -5,32 +5,28 @@
   --runtime-ink: var(--color-text-primary);
   color: var(--runtime-ink);
 }
-.runtime-overview {
+.runtime-overview:not([hidden]) {
   display: grid;
-  gap: 28px 20px;
-}
-.runtime-overview[hidden] {
-  display: none;
+  gap: 20px 16px;
 }
 .runtime-overview h3 {
-  font-size: 0.8rem;
-  font-weight: 650;
-  margin: 0 0 0.7rem 0.12rem;
+  margin: 0 0 10px;
 }
-.runtime-feature .runtime-entries {
+.runtime-feature .settings-entry-list {
   display: grid;
   gap: 12px;
 }
 .runtime-feature button {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
   min-height: 138px;
   gap: 14px;
   padding: 18px 20px;
   border-radius: 14px;
   color: white;
-  border-color: transparent;
+  border: 1px solid transparent;
   background-color: #223f4c;
 }
 .runtime-feature button[data-entry='connections'] {
@@ -39,16 +35,45 @@
 .runtime-feature button[data-entry='speech'] {
   background-image: radial-gradient(ellipse at 95% 5%, #7773a266, transparent 65%), linear-gradient(120deg, #35364f, #494365);
 }
-.runtime-feature button[data-entry='generation'] {
+.runtime-feature button[data-entry='generation'],
+.runtime-image-picker .runtime-image-control {
   background-image:
     linear-gradient(95deg, rgba(26, 25, 53, 0.93), rgba(34, 35, 72, 0.54)),
     url('../../../images/media-landscape.jpg');
   background-size: cover;
   background-position: center 54%;
 }
+.runtime-image-picker .runtime-image-control {
+  background-color: #222342;
+  background-position: center 22%;
+  border-radius: 14px;
+  padding: 46px 48px 18px 20px;
+  color: #edf0f3;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.runtime-image-control.settings-select__control--is-focused {
+  outline: 2px solid var(--color-action);
+  outline-offset: 3px;
+}
+.runtime-image-control .settings-select__indicators {
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+}
+.runtime-image-control .settings-select__indicators svg,
+.runtime-image-control .settings-select__placeholder {
+  color: white;
+}
+.runtime-image-control.settings-select__control--is-disabled .settings-select__indicators {
+  visibility: hidden;
+}
 .runtime-feature button > span:first-child {
   width: 36px;
   height: 36px;
+  border-radius: 8px;
   color: white;
   background: #ffffff19;
   border: 1px solid #ffffff38;
@@ -56,6 +81,7 @@
 .runtime-feature button > span:nth-child(2) {
   grid-column: 1 / -1;
   grid-row: 2;
+  align-self: start;
 }
 .runtime-feature button > span:nth-child(2) > span:first-child {
   font-size: 1.04rem;
@@ -63,6 +89,7 @@
 }
 .runtime-feature button > span:nth-child(2) > span:last-child {
   color: #edf0f3;
+  font-size: 0.8125rem;
   line-height: 1.5;
 }
 .runtime-feature button > svg {
@@ -71,76 +98,9 @@
   align-self: center;
   color: #f0f4f6;
 }
-.runtime-feature button:hover {
+.runtime-feature button:hover,
+.runtime-image-picker .runtime-image-control:hover {
   box-shadow: 0 3px 12px #152a4124;
-}
-.runtime-group .runtime-entries {
-  border: 1px solid var(--runtime-edge);
-  border-radius: 12px;
-  background: var(--runtime-panel);
-}
-.runtime-group button {
-  align-items: center;
-  min-height: 80px;
-  gap: 12px;
-  padding: 13px 15px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.runtime-group button:first-child {
-  border-radius: 12px 12px 0 0;
-}
-.runtime-group button:last-child {
-  border-radius: 0 0 12px 12px;
-}
-.runtime-group button + button {
-  border-top: 1px solid var(--runtime-edge);
-}
-.runtime-group button:hover {
-  background: var(--runtime-soft);
-}
-.runtime-group button > span:first-child {
-  color: var(--color-text-info);
-}
-.runtime-group button > svg {
-  margin-top: 0;
-}
-.runtime-settings [data-detail] {
-  max-width: 54rem;
-}
-.runtime-settings [data-detail] > button:first-of-type {
-  min-height: 30px;
-  padding: 2px 8px;
-  margin-left: -8px;
-  border-radius: 6px;
-}
-.runtime-settings [data-detail] > button:first-of-type:hover {
-  background: var(--runtime-soft);
-}
-.runtime-settings .runtime-sheet,
-.runtime-settings [data-detail] [data-slot='card'] {
-  border: 1px solid var(--runtime-edge);
-  border-radius: 14px;
-  background: var(--runtime-panel);
-  box-shadow: none;
-}
-.runtime-settings .runtime-sheet {
-  padding: clamp(16px, 3cqi, 24px);
-}
-.runtime-settings [data-detail] [data-slot='card-header'] {
-  padding-inline: 20px;
-  gap: 6px;
-}
-.runtime-settings [data-detail] [data-slot='card-content'] {
-  padding-inline: 20px;
-}
-.runtime-settings [data-detail] [data-slot='card-title'],
-.runtime-settings .runtime-title {
-  font-size: 1.13rem;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
 }
 .runtime-settings .runtime-actions {
   display: flex;
@@ -149,17 +109,6 @@
   padding-top: 14px;
   border-top: 1px solid var(--runtime-edge);
 }
-.runtime-budget {
-  display: grid;
-  gap: 10px;
-}
-.runtime-budget label {
-  font-size: 0.86rem;
-  font-weight: 600;
-}
-.runtime-budget [role='status']:empty {
-  display: none;
-}
 @container (min-width: 38rem) {
   .runtime-overview {
     grid-template-columns: 1fr 1fr;
@@ -167,7 +116,7 @@
   .runtime-feature {
     grid-column: 1 / -1;
   }
-  .runtime-feature .runtime-entries {
+  .runtime-feature .settings-entry-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 14px;
   }

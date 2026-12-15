@@ -4,19 +4,16 @@ import {
   Boxes,
   Braces,
   Cloud,
-  Image as ImageIcon,
   Network,
   Plus,
   Settings2,
   Sparkles,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle } from '../../ui/dialog';
-import landscape from '../../../images/media-landscape.jpg';
 import MediaServiceForm from './MediaServiceForm';
 import MediaServiceTest from './MediaServiceTest';
 import {
   button,
-  field,
   hints,
   kindOf,
   mediaRequest,
@@ -110,46 +107,45 @@ export default function ImageGenerationSettings() {
               const label = t('Default image model', '默认图片模型', '預設圖片模型');
               const selected = state.defaults[kind];
               return (
-                <div key={kind} className="min-w-0 rounded-xl border border-border-subtle">
-                  <div aria-hidden="true" className={'h-16 overflow-hidden rounded-t-xl'}>
-                    <img src={landscape} alt="" className="h-full w-full object-cover object-top" />
+                <div key={kind} className="runtime-image-picker relative min-w-0">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[18px] right-12 left-5 z-10 truncate text-[1.04rem] leading-6 font-semibold text-white"
+                  >
+                    {label}
                   </div>
-                  <label className="block space-y-2 p-3 text-sm font-medium">
-                    <span className="flex items-center gap-2">
-                      <ImageIcon size={16} /> {label}
-                    </span>
-                    <SearchableSelect
-                      className={field}
-                      aria-label={label}
-                      disabled={busy || !selected}
-                      value={JSON.stringify(selected)}
-                      onValueChange={(nextValue) =>
-                        void mutate('default', { kind, ...JSON.parse(nextValue) })
-                      }
-                    >
-                      {!selected && (
-                        <option value="null">
-                          {t(
-                            'Add a compatible service',
-                            '请先添加支持此类型的服务',
-                            '請先新增支援此類型的服務'
-                          )}
-                        </option>
-                      )}
-                      {state.services.flatMap((s) =>
-                        s.models
-                          .filter((m) => kindOf(m) === kind)
-                          .map((m) => (
-                            <option
-                              key={JSON.stringify([s.id, m.id])}
-                              value={JSON.stringify({ service: s.id, model: m.id })}
-                            >
-                              {s.name} · {m.label}
-                            </option>
-                          ))
-                      )}
-                    </SearchableSelect>
-                  </label>
+                  <SearchableSelect
+                    settingsMenu
+                    className="runtime-image-control"
+                    aria-label={label}
+                    disabled={busy || !selected}
+                    value={JSON.stringify(selected ?? null)}
+                    onValueChange={(nextValue) =>
+                      void mutate('default', { kind, ...JSON.parse(nextValue) })
+                    }
+                  >
+                    {!selected && (
+                      <option value="null">
+                        {t(
+                          'Add a compatible service',
+                          '请先添加支持此类型的服务',
+                          '請先新增支援此類型的服務'
+                        )}
+                      </option>
+                    )}
+                    {state.services.flatMap((s) =>
+                      s.models
+                        .filter((m) => kindOf(m) === kind)
+                        .map((m) => (
+                          <option
+                            key={JSON.stringify([s.id, m.id])}
+                            value={JSON.stringify({ service: s.id, model: m.id })}
+                          >
+                            {s.name} · {m.label}
+                          </option>
+                        ))
+                    )}
+                  </SearchableSelect>
                 </div>
               );
             })}

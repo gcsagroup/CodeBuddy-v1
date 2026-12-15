@@ -38,11 +38,11 @@ vi.mock('./auth/AuthSettingsSection', () => ({ default: () => <div>auth-settings
 vi.mock('./memory/MemorySettingsSection', () => ({ default: () => <div>memory-settings</div> }));
 
 describe('SettingsView', () => {
-  it('protects subagent drafts when a model dialog navigates outside settings', () => {
+  it('protects subagent drafts when a model dialog navigates outside settings', async () => {
     const setView = vi.fn();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<SettingsView onClose={vi.fn()} setView={setView} viewOptions={{}} />);
-    fireEvent.change(screen.getByLabelText('Subagent draft'), { target: { value: 'Keep this' } });
+    fireEvent.change(await screen.findByLabelText('Subagent draft'), { target: { value: 'Keep this' } });
     fireEvent.click(screen.getByRole('button', { name: 'Configure providers' }));
     expect(confirm).toHaveBeenCalledOnce();
     expect(setView).not.toHaveBeenCalled();
@@ -52,11 +52,11 @@ describe('SettingsView', () => {
     expect(setView).toHaveBeenCalledWith('ConfigureProviders', undefined);
     confirm.mockRestore();
   });
-  it('preserves the model editor across categories and confirms before closing an unsaved subagent', () => {
+  it('preserves the model editor across categories and confirms before closing an unsaved subagent', async () => {
     const onClose = vi.fn();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     render(<SettingsView onClose={onClose} setView={vi.fn()} viewOptions={{}} />);
-    fireEvent.change(screen.getByLabelText('Subagent draft'), {
+    fireEvent.change(await screen.findByLabelText('Subagent draft'), {
       target: { value: 'Keep my draft' },
     });
     fireEvent.click(screen.getByTestId('settings-nav-chat'));
@@ -96,13 +96,13 @@ describe('SettingsView', () => {
     expect(screen.queryByTestId('settings-models-tab')).not.toBeInTheDocument();
   });
 
-  it('shows model connections without depending on the bundled GGUF runtime', () => {
+  it('shows model connections without depending on the bundled GGUF runtime', async () => {
     render(<SettingsView onClose={vi.fn()} setView={vi.fn()} viewOptions={{}} />);
 
-    expect(screen.getByTestId('models-and-runtime')).toHaveTextContent('model-connections');
+    expect(await screen.findByTestId('models-and-runtime')).toHaveTextContent('model-connections');
   });
 
-  it('searches settings destinations and opens the matching page', () => {
+  it('searches settings destinations and opens the matching page', async () => {
     render(<SettingsView onClose={vi.fn()} setView={vi.fn()} viewOptions={{}} />);
 
     fireEvent.change(screen.getByTestId('settings-search'), { target: { value: 'endpoint' } });
@@ -110,7 +110,7 @@ describe('SettingsView', () => {
     expect(screen.queryByTestId('settings-nav-memory')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('settings-nav-models'));
-    expect(screen.getByTestId('models-and-runtime')).toBeInTheDocument();
+    expect(await screen.findByTestId('models-and-runtime')).toBeInTheDocument();
   });
 
   it('finds a settings page by the translated name displayed in navigation', () => {
@@ -125,21 +125,21 @@ describe('SettingsView', () => {
     expect(screen.queryByTestId('settings-nav-models')).not.toBeInTheDocument();
   });
 
-  it('maps legacy deep links into the new information architecture', () => {
+  it('maps legacy deep links into the new information architecture', async () => {
     render(
       <SettingsView onClose={vi.fn()} setView={vi.fn()} viewOptions={{ section: 'memory' }} />
     );
 
     expect(screen.getByTestId('settings-nav-memory')).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('memory-settings')).toBeInTheDocument();
+    expect(await screen.findByText('memory-settings')).toBeInTheDocument();
   });
 
-  it('keeps the raw configuration editor out of general settings', () => {
+  it('keeps the raw configuration editor out of general settings', async () => {
     render(<SettingsView onClose={vi.fn()} setView={vi.fn()} viewOptions={{}} />);
 
     fireEvent.click(screen.getByTestId('settings-nav-app'));
 
-    expect(screen.getByText('general-settings')).toBeInTheDocument();
+    expect(await screen.findByText('general-settings')).toBeInTheDocument();
     expect(screen.queryByText('Configuration Editor')).not.toBeInTheDocument();
   });
 });

@@ -2,10 +2,13 @@ import React, { createContext, useContext, useEffect, useState, useCallback } fr
 import { applyThemeTokens, buildMcpHostStyles } from '../theme/theme-tokens';
 import type { McpUiHostStyles } from '@modelcontextprotocol/ext-apps/app-bridge';
 
+import type { Settings } from '../utils/settings';
+
 type ThemePreference = 'light' | 'dark' | 'system';
 type ResolvedTheme = 'light' | 'dark';
 
 interface ThemeContextValue {
+  accentColor: Settings['accentColor'];
   userThemePreference: ThemePreference;
   setUserThemePreference: (pref: ThemePreference) => void;
   resolvedTheme: ResolvedTheme;
@@ -40,6 +43,31 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
+  const [accentColor, setAccentColor] = useState<Settings['accentColor']>('blue');
+
+  useEffect(() => {
+    let acceptInitial = true;
+    const unsubscribe = window.electron.on('accent-color-changed', (_event, value) => {
+      if (value !== 'blue' && value !== 'black') return;
+      acceptInitial = false;
+      setAccentColor(value);
+    });
+    window.electron
+      .getSetting('accentColor')
+      .then((value) => {
+        if (acceptInitial) setAccentColor(value === 'black' ? 'black' : 'blue');
+      })
+      .catch((error) => console.warn('Failed to load accent color', error));
+    return () => {
+      acceptInitial = false;
+      unsubscribe?.();
+    };
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = accentColor;
+  }, [accentColor]);
+
   // Start with light theme to avoid flash, will update once settings load
   const [userThemePreference, setUserThemePreferenceState] = useState<ThemePreference>('light');
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
@@ -146,6 +174,7 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   }, [resolvedTheme]);
 
   const value: ThemeContextValue = {
+    accentColor,
     userThemePreference,
     setUserThemePreference,
     resolvedTheme,

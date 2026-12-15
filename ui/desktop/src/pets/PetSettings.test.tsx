@@ -58,6 +58,23 @@ describe('pet settings', () => {
       preferences: { visible: true },
     });
   });
+  it('previews an animation locally and sends only size changes to the host', async () => {
+    render(<PetSettings />);
+    const animation = await screen.findByRole('button', { name: 'Preview animation' });
+    fireEvent.keyDown(animation, { key: 'ArrowDown' });
+    expect(await screen.findByRole('menuitemradio', { name: 'Idle' })).toBeChecked();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Wave' }));
+    await waitFor(() => expect(animation).toHaveAttribute('aria-expanded', 'false'));
+    expect(animation).toHaveTextContent('Wave');
+    expect(request).toHaveBeenCalledTimes(1);
+
+    const size = screen.getByRole('button', { name: 'Pet size' });
+    fireEvent.keyDown(size, { key: 'Enter' });
+    expect(await screen.findByRole('menuitemradio', { name: '160' })).toBeChecked();
+    fireEvent.click(screen.getByRole('menuitemradio', { name: '192' }));
+    await waitFor(() => expect(size).toHaveAttribute('aria-expanded', 'false'));
+    expect(request).toHaveBeenLastCalledWith({ action: 'configure', preferences: { size: 192 } });
+  });
   it('starts with no selection, previews without enabling, and activates only the chosen pet', async () => {
     request.mockResolvedValue({
       ...snapshot,

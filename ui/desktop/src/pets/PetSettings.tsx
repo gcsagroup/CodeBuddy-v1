@@ -1,4 +1,13 @@
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import { buttonVariants } from '../components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../components/ui/dropdown-menu';
 import { currentLocale } from '../i18n';
 import { selectNativeText } from '../utils/nativeLocalization';
 import { PetSprite } from './PetSprite';
@@ -6,8 +15,40 @@ import './petSettings.css';
 import { petStates, type PetAnimation, type PetPreferences, type PetSnapshot } from './petTypes';
 
 const t = (en: string, cn: string, tw: string) => selectNativeText(currentLocale, en, cn, tw);
-const button =
-  'rounded-lg border border-border-subtle px-3 py-2 text-sm hover:bg-background-muted disabled:opacity-50';
+const button = buttonVariants({ variant: 'outline', size: 'sm' });
+
+function PetPicker({
+  label, value, options, disabled, onChange,
+}: {
+  label: string;
+  value: string;
+  options: { value: string; label: string }[];
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        aria-label={label}
+        disabled={disabled}
+        className="cbd-field settings-picker flex items-center justify-between gap-2"
+      >
+        {options.find((item) => item.value === value)?.label ?? value}
+        <ChevronDown className="size-4 shrink-0" aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="settings-picker-menu general-picker-menu pet-picker-menu">
+        <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
+          {options.map((item) => (
+            <DropdownMenuRadioItem key={item.value} value={item.value}>
+              {item.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export default function PetSettings() {
   const [snapshot, setSnapshot] = useState<PetSnapshot | null>(null);
   const [previewId, setPreviewId] = useState<string>();
@@ -98,21 +139,16 @@ export default function PetSettings() {
               ))}
         </p>
         <div className="pet-settings-preview-actions">
-        <label className="flex items-center gap-2 text-sm">
-          {t('Preview animation', '预览动作', '預覽動作')}
-          <select
-            className="rounded border border-border-subtle bg-background-primary p-1"
-            value={animation}
-            disabled={!pet}
-            onChange={(e) => setAnimation(e.target.value as PetAnimation)}
-          >
-            {petStates.map((state, i) => (
-              <option key={state} value={state}>
-                {names[i]}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="flex items-center gap-2 text-sm">
+            {t('Preview animation', '预览动作', '預覽動作')}
+            <PetPicker
+              label={t('Preview animation', '预览动作', '預覽動作')}
+              value={animation}
+              disabled={!pet}
+              options={petStates.map((value, i) => ({ value, label: names[i] }))}
+              onChange={(value) => setAnimation(value as PetAnimation)}
+            />
+          </div>
         <button
           className={button}
           disabled={!pet}
@@ -124,22 +160,16 @@ export default function PetSettings() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <label className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           {t('Size', '大小', '大小')}
-          <select
-            aria-label={t('Pet size', '宠物大小', '寵物大小')}
-            value={preferences.size}
+          <PetPicker
+            label={t('Pet size', '宠物大小', '寵物大小')}
+            value={String(preferences.size)}
             disabled={busy}
-            className="rounded border border-border-subtle bg-background-primary p-1"
-            onChange={(e) => void configure({ size: Number(e.target.value) })}
-          >
-            {[96, 128, 160, 192, 256].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={[96, 128, 160, 192, 256].map(String).map((value) => ({ value, label: value }))}
+            onChange={(value) => void configure({ size: Number(value) })}
+          />
+        </div>
         <label
           className="flex items-center gap-2"
           title={t(
@@ -225,15 +255,6 @@ export default function PetSettings() {
           </article>
         ))}
       </div>
-      <p className="text-xs text-text-muted">
-        {t(
-          'Your main Agent uses available image tools and the built-in pet tool. Validated pets appear here for preview; choose Set as desktop pet to activate one.',
-          '主 Agent 调用可用的生图能力与内置宠物工具制作。通过检查后自动加入此处供预览，点击“设为桌面宠物”才启用。',
-          '主 Agent 呼叫可用的生圖能力與內建寵物工具製作。通過檢查後自動加入此處供預覽，點擊「設為桌面寵物」才啟用。'
-        )}
-        <br />
-        <span className="select-text break-all">{snapshot.creationDirectory}</span>
-      </p>
       {(error || snapshot.errors.length > 0) && (
         <div role="alert" className="rounded border border-border-subtle p-3 text-sm">
           {t(

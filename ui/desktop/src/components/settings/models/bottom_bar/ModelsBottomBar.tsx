@@ -1,3 +1,4 @@
+import { connectionLabels, ModelName } from '../../../ui/ModelName';
 import { useEffect, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import {
@@ -299,6 +300,10 @@ export default function ModelsBottomBar({
     else setView('configureProviders');
   };
   const query = modelQuery.trim().toLocaleLowerCase();
+  const labels = connectionLabels(providers.map(p => ({
+    id: p.name, label: p.metadata.display_name || p.name,
+  })));
+  const currentSource = currentProvider ? labels.get(currentProvider) : undefined;
   const visibleProviders = [...providers]
     .sort((a, b) => Number(b.name === currentProvider) - Number(a.name === currentProvider))
     .map((provider) => {
@@ -307,7 +312,8 @@ export default function ModelsBottomBar({
       );
       const models = [...provider.metadata.known_models]
         .filter(
-          (model) => !query || connectionMatches || model.name.toLocaleLowerCase().includes(query)
+          (model) => !query || connectionMatches || model.name.toLocaleLowerCase().includes(query) ||
+            getModelDisplayName(model.name).toLocaleLowerCase().includes(query)
         )
         .sort((a, b) =>
           provider.name === currentProvider
@@ -342,7 +348,7 @@ export default function ModelsBottomBar({
                       <Bot className="size-4 shrink-0" aria-hidden="true" />
                     )}
                     <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden">
-                      {getModelDisplayName(currentModel)}
+                      <ModelName name={getModelDisplayName(currentModel)} source={currentSource} showSource={providers.length > 1} />
                     </span>
                     {currentDisabled && <span title={disabledNotice} className="text-text-danger">{selectNativeText(intl.locale, 'Disabled', '已停用', '已停用')}</span>}
                   </>
@@ -482,7 +488,7 @@ export default function ModelsBottomBar({
                         <button
                           type="button"
                           aria-expanded={expanded}
-                          aria-label={`${provider.metadata.display_name} (${intl.formatNumber(models.length)})`}
+                          aria-label={`${labels.get(provider.name)} (${intl.formatNumber(models.length)})`}
                           disabled={!!query}
                           onClick={() => {
                             setExpandedProviders((previous) => ({
@@ -497,8 +503,8 @@ export default function ModelsBottomBar({
                           ) : (
                             <ChevronRight className="size-3 shrink-0" aria-hidden="true" />
                           )}
-                          <span className="min-w-0 flex-1 truncate">
-                            {provider.metadata.display_name}
+                          <span className="min-w-0 flex-1 truncate" title={labels.get(provider.name)}>
+                            {labels.get(provider.name)}
                           </span>
                           <span>({intl.formatNumber(models.length)})</span>
                         </button>
@@ -522,7 +528,7 @@ export default function ModelsBottomBar({
                                 className={`flex min-h-[29px] w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[11px] leading-4 hover:bg-background-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring disabled:opacity-60 ${selected ? 'bg-background-secondary' : ''}`}
                               >
                                 <span className="min-w-0 flex-1 truncate">
-                                  {getModelDisplayName(model.name)}
+                                  <ModelName name={getModelDisplayName(model.name)} source={labels.get(provider.name)} />
                                 </span>
                                 {switching === identity(selection) ? (
                                   <LoaderCircle

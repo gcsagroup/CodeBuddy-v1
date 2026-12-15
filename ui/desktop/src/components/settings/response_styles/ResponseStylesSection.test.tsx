@@ -22,15 +22,16 @@ describe('ResponseStylesSection persistence', () => {
     const changed = vi.fn();
     window.addEventListener(AppEvents.RESPONSE_STYLE_CHANGED, changed);
     render(<ResponseStylesSection />);
-    const detailed = await screen.findByRole('radio', { name: 'Detailed' });
-    await waitFor(() => expect(screen.getByRole('radio', { name: 'Concise' })).toBeChecked());
+    const toggle = screen.getByRole('switch');
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).not.toBeChecked();
 
-    fireEvent.click(detailed);
+    fireEvent.click(toggle);
 
     await waitFor(() =>
       expect(window.electron.setSetting).toHaveBeenCalledWith('responseStyle', 'detailed')
     );
-    await waitFor(() => expect(detailed).toBeChecked());
+    await waitFor(() => expect(toggle).toBeChecked());
     expect(changed).toHaveBeenCalledOnce();
     window.removeEventListener(AppEvents.RESPONSE_STYLE_CHANGED, changed);
   });
@@ -40,13 +41,14 @@ describe('ResponseStylesSection persistence', () => {
     const changed = vi.fn();
     window.addEventListener(AppEvents.RESPONSE_STYLE_CHANGED, changed);
     render(<ResponseStylesSection />);
-    const concise = await screen.findByRole('radio', { name: 'Concise' });
-    await waitFor(() => expect(concise).toBeChecked());
+    const toggle = screen.getByRole('switch');
+    await waitFor(() => expect(toggle).toBeEnabled());
+    expect(toggle).not.toBeChecked();
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Detailed' }));
+    fireEvent.click(toggle);
 
     await waitFor(() => expect(window.electron.setSetting).toHaveBeenCalledOnce());
-    await waitFor(() => expect(concise).toBeChecked());
+    await waitFor(() => expect(toggle).not.toBeChecked());
     expect(changed).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent('Failed to save. Try again later.');
     window.removeEventListener(AppEvents.RESPONSE_STYLE_CHANGED, changed);

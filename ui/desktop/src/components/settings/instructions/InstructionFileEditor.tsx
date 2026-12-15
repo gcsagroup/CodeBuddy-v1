@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { defineMessages, useIntl } from '../../../i18n';
 import { errorMessage } from '../../../utils/conversionUtils';
+import { selectNativeText } from '../../../utils/nativeLocalization';
 import { Check } from '../../icons';
 import { Button } from '../../ui/button';
 import { RuleFileImport } from './RuleFileImport';
@@ -74,7 +75,7 @@ const FileInfo = ({ filePath, found }: { filePath: string; found: boolean }) => 
   const intl = useIntl();
 
   return (
-    <div className="mb-2 break-all text-xs leading-relaxed text-text-secondary">
+    <div className="break-all text-xs leading-relaxed text-text-secondary">
       {found ? (
         <div className="text-text-secondary">
           <Check className="inline-block size-3.5" aria-hidden="true" />{' '}
@@ -88,6 +89,7 @@ const FileInfo = ({ filePath, found }: { filePath: string; found: boolean }) => 
 };
 
 export interface InstructionFileEditorActions {
+  importAction?: ReactNode;
   isSaving: boolean;
   saveFile: () => Promise<void>;
   saveSuccess: boolean;
@@ -123,6 +125,7 @@ export const InstructionFileEditor = ({
   const [legacySource, setLegacySource] = useState<{ name: string; content: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [beforeImport, setBeforeImport] = useState<string | null>(null);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [saveError, setSaveError] = useState('');
   const saving = useRef(false);
@@ -132,6 +135,7 @@ export const InstructionFileEditor = ({
       setIsLoading(true);
       try {
         setInstructionFilePath(agentsFilePath);
+        setBeforeImport(null);
         setInstructionFile('');
         setInstructionFileFound(false);
         setLoadedInstructionFile('');
@@ -197,6 +201,7 @@ export const InstructionFileEditor = ({
         setSaveError(intl.formatMessage(i18n.failedToSave));
         return false;
       }
+      setBeforeImport(null);
       setSaveSuccess(true);
       setInstructionFileFound(true);
       setInstructionFile(text);
@@ -231,34 +236,8 @@ export const InstructionFileEditor = ({
             <ErrorDisplay error={new Error(instructionFileReadError)} />
           ) : (
             <div className="space-y-2">
-              <FileInfo filePath={instructionFilePath} found={instructionFileFound} />
-              {allowRuleImport && (
-                <RuleFileImport
-                  key={instructionFilePath}
-                  disabled={isSaving || isLoading}
-                  currentText={instructionFile}
-                  onImport={(text) => {
-                    const present = instructionFile
-                      .replace(/\r\n/g, '\n')
-                      .includes(text.replace(/\r\n/g, '\n').trim());
-                    return persistFile(
-                      present
-                        ? instructionFile
-                        : instructionFile
-                          ? `${instructionFile}\n\n${text}`
-                          : text
-                    );
-                  }}
-                  onAppend={(text) => {
-                    setInstructionFile((current) =>
-                      current
-                        ? `${current}${current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'}${text}`
-                        : text
-                    );
-                    setSaveSuccess(false);
-                    setSaveError('');
-                  }}
-                />
+              {!allowRuleImport && (
+                <FileInfo filePath={instructionFilePath} found={instructionFileFound} />
               )}
               {legacySource && !instructionFileFound && (
                 <div className="flex items-start justify-between gap-4 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3">
@@ -273,7 +252,10 @@ export const InstructionFileEditor = ({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setInstructionFile(legacySource.content)}
+                    onClick={() => {
+                      setBeforeImport(null);
+                      setInstructionFile(legacySource.content);
+                    }}
                   >
                     {intl.formatMessage(i18n.importLegacy)}
                   </Button>
@@ -283,7 +265,11 @@ export const InstructionFileEditor = ({
                 disabled={isSaving || isLoading}
                 value={instructionFile}
                 className={`w-full border rounded-md p-2 text-sm resize-y bg-background-primary text-text-primary border-border-primary focus:outline-none focus:ring-2 focus:ring-blue-500 ${textareaClassName}`}
-                onChange={(event) => setInstructionFile(event.target.value)}
+                onChange={(event) => {
+                  setBeforeImport(null);
+                  setInstructionFile(event.target.value);
+                  setSaveSuccess(false);
+                }}
                 placeholder={placeholder ?? intl.formatMessage(i18n.placeholder)}
               />
             </div>
@@ -291,7 +277,39 @@ export const InstructionFileEditor = ({
         </div>
       </div>
 
-      {renderActions({ isSaving, saveFile, saveSuccess })}
+      {renderActions({
+        isSaving,
+        saveFile,
+        saveSuccess,
+        importAction: allowRuleImport && (
+          <>
+            <RuleFileImport
+              disabled={isLoading || isSaving || !!instructionFileReadError}
+              currentText={instructionFile}
+              onApply={(draft) => {
+                setBeforeImport(instructionFile);
+                setInstructionFile(draft);
+                setSaveSuccess(false);
+                setSaveError('');
+              }}
+            />
+            {beforeImport !== null && (
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={isSaving}
+                onClick={() => {
+                  setInstructionFile(beforeImport);
+                  setBeforeImport(null);
+                  setSaveError('');
+                }}
+              >
+                {selectNativeText(intl.locale, 'Undo import', '撤销导入', '復原匯入')}
+              </Button>
+            )}
+          </>
+        ),
+      })}
     </>
   );
 };

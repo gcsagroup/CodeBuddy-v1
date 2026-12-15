@@ -208,10 +208,19 @@ export function useNavigationSessions() {
     };
   }, [sessionWorkspaceMode]);
 
+  const leaveRemovedChat = useCallback((sessionId: string) => {
+    if (!sessionId) return;
+    if (lastSessionIdRef.current === sessionId) lastSessionIdRef.current = null;
+    if (currentSessionId === sessionId) {
+      navigate(withWorkspaceMode('/', workspaceMode), { replace: true });
+    }
+  }, [currentSessionId, navigate, workspaceMode]);
+
   useEffect(() => {
     const archived = (event: Event) => {
       const { sessionId } = (event as CustomEvent<{ sessionId: string }>).detail;
       setRecentSessions((previous) => previous.filter((session) => session.id !== sessionId));
+      leaveRemovedChat(sessionId);
       void fetchSessions();
     };
     window.addEventListener(AppEvents.SESSION_ARCHIVED, archived);
@@ -220,7 +229,7 @@ export function useNavigationSessions() {
       window.removeEventListener(AppEvents.SESSION_ARCHIVED, archived);
       window.removeEventListener(AppEvents.SESSION_UNARCHIVED, fetchSessions);
     };
-  }, [fetchSessions]);
+  }, [fetchSessions, leaveRemovedChat]);
 
   useEffect(() => {
     let fetchVersion = 0;
@@ -230,11 +239,7 @@ export function useNavigationSessions() {
 
       setRecentSessions((prev) => prev.filter((session) => session.id !== sessionId));
       setPinnedItems((prev) => prev.filter((session) => session.id !== sessionId));
-      if (currentSessionId === sessionId) navigate(withWorkspaceMode('/', workspaceMode), { replace: true });
-
-      if (lastSessionIdRef.current === sessionId) {
-        lastSessionIdRef.current = null;
-      }
+      leaveRemovedChat(sessionId);
       const version = ++fetchVersion;
       acpListRecentSessions(MAX_RECENT_SESSIONS, sessionWorkspaceMode)
         .then((sessions) => {
@@ -266,7 +271,7 @@ export function useNavigationSessions() {
       window.removeEventListener(AppEvents.SESSION_RENAMED, handleSessionRenamed);
       fetchVersion++;
     };
-  }, [sessionWorkspaceMode, currentSessionId, navigate, workspaceMode]);
+  }, [sessionWorkspaceMode, leaveRemovedChat]);
 
   const handleNavClick = useCallback(
     (path: string) => {

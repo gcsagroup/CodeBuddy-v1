@@ -102,7 +102,7 @@ describe('provider form validation feedback', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
-  it('focuses a missing key and clears its error when authentication is no longer required', async () => {
+  it('allows a blank key for a new local connection without an authentication checkbox', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
     render(
@@ -116,15 +116,9 @@ describe('provider form validation feedback', () => {
       screen.getByRole('textbox', { name: 'Available Models (comma-separated)' }),
       'alpha'
     );
-    await user.click(screen.getByRole('checkbox', { name: 'This provider requires an API key' }));
+    expect(screen.queryByRole('checkbox')).toBeNull();
     fireEvent.change(screen.getByLabelText(/^API Key/), { target: { value: '   ' } });
     await user.click(screen.getByRole('button', { name: 'Verify and add' }));
-    await waitFor(() => expect(screen.getByLabelText(/^API Key/)).toHaveFocus());
-    expect(screen.getByRole('alert')).toHaveTextContent('API key is required');
-    expect(onSubmit).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('checkbox', { name: 'This provider requires an API key' }));
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Verify and add' }));
-    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ api_key: '', requires_auth: false });
   });
 });

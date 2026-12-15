@@ -1,9 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  deleteCodeProMemory,
-  listCodeProMemory,
-} from '../../../acp/memory';
+import { deleteCodeProMemory, listCodeProMemory } from '../../../acp/memory';
 import { getConfiguredExtensions, setConfigExtensionEnabled } from '../../../acp/extensions';
 import { readPreferences, savePreferences } from '../../../acp/preferences';
 import MemorySettingsSection from './MemorySettingsSection';
@@ -111,8 +108,37 @@ describe('MemorySettingsSection', () => {
       expect(setConfigExtensionEnabled).toHaveBeenCalledWith('projectmemory', false)
     );
     expect(toggle).not.toBeChecked();
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
+    fireEvent.click(toggle);
+    expect(
+      await screen.findByRole('switch', { name: 'Automatically remember my working habits' })
+    ).toBeEnabled();
+    expect(savePreferences).not.toHaveBeenCalled();
     expect(deleteCodeProMemory).not.toHaveBeenCalled();
     expect(listCodeProMemory).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['Enable project memory', false],
+    ['Automatically remember my working habits', true],
+  ] as const)('responds immediately and rolls back a failed save for %s', async (name, target) => {
+    let fail!: (error: Error) => void;
+    const pending = new Promise<never>((_, reject) => {
+      fail = reject;
+    });
+    const save = target ? vi.mocked(savePreferences) : vi.mocked(setConfigExtensionEnabled);
+    save.mockReturnValueOnce(pending);
+    render(<MemorySettingsSection />);
+    const toggle = await screen.findByRole('switch', { name });
+    await waitFor(() => expect(toggle).toBeEnabled());
+    fireEvent.click(toggle);
+    expect(toggle).toBeEnabled();
+    expect(toggle).toHaveAttribute('aria-checked', String(target));
+    fireEvent.click(toggle);
+    expect(save).toHaveBeenCalledOnce();
+    fail(new Error('Write failed'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Write failed');
+    expect(toggle).toHaveAttribute('aria-checked', String(!target));
   });
 
   it('shows controls without listing or deleting saved records', async () => {

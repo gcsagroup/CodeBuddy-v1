@@ -1,6 +1,7 @@
 import { defineMessages, useIntl } from '../../../i18n';
+import { FileText } from 'lucide-react';
 import { Check } from '../../icons';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '../../ui/card';
 import { Button } from '../../ui/button';
 import { InstructionFileEditor } from '../instructions/InstructionFileEditor';
 
@@ -31,8 +32,8 @@ const i18n = defineMessages({
     defaultMessage: 'Saving...',
   },
   save: {
-    id: 'goosehintsModal.save',
-    defaultMessage: 'Save',
+    id: 'globalInstructions.save',
+    defaultMessage: 'Save rules',
   },
 });
 
@@ -43,8 +44,11 @@ export const GlobalInstructionsSection = () => {
   return (
     <Card className="border-border-primary shadow-none">
       <CardHeader className="border-b border-border-primary">
-        <CardTitle className="font-semibold">{intl.formatMessage(i18n.title)}</CardTitle>
-        <CardDescription>{intl.formatMessage(i18n.description)}</CardDescription>
+        <h3 className="flex items-center gap-3 text-sm font-medium text-text-primary">
+          <FileText className="size-5 text-text-secondary" aria-hidden />
+          {intl.formatMessage(i18n.title)}
+        </h3>
+        <CardDescription className="pl-8">{intl.formatMessage(i18n.description)}</CardDescription>
       </CardHeader>
       <CardContent>
         {typeof homeDirectory === 'string' && homeDirectory.trim() ? (
@@ -52,11 +56,15 @@ export const GlobalInstructionsSection = () => {
             allowRuleImport
             directory={homeDirectory}
             placeholder={intl.formatMessage(i18n.placeholder)}
-            textareaClassName="min-h-56 max-h-[55vh] font-mono leading-relaxed"
-            renderActions={({ isSaving, saveFile, saveSuccess }) => (
-              <div className="mt-3 flex flex-wrap items-center justify-end gap-3 border-t border-border-primary pt-3">
+            textareaClassName="h-36 min-h-24 max-h-[55vh] leading-relaxed"
+            renderActions={({ isSaving, saveFile, saveSuccess, importAction }) => (
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
+                <div className="mr-auto flex flex-wrap items-center gap-2">{importAction}</div>
                 {saveSuccess && (
-                  <span role="status" className="mr-auto flex items-center gap-1 text-sm text-green-700 dark:text-green-300">
+                  <span
+                    role="status"
+                    className="flex items-center gap-1 text-sm text-green-700 dark:text-green-300"
+                  >
                     <Check className="h-4 w-4" />
                     {intl.formatMessage(i18n.savedSuccessfully)}
                   </span>
@@ -68,7 +76,10 @@ export const GlobalInstructionsSection = () => {
             )}
           />
         ) : (
-          <p role="alert" className="rounded-lg border border-border-primary bg-background-secondary p-3 text-sm text-red-700 dark:text-red-300">
+          <p
+            role="alert"
+            className="rounded-lg border border-border-primary bg-background-secondary p-3 text-sm text-red-700 dark:text-red-300"
+          >
             {intl.formatMessage(i18n.unavailable)}
           </p>
         )}

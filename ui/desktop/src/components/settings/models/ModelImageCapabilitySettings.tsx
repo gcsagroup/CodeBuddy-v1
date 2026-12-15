@@ -120,7 +120,7 @@ export default function ModelImageCapabilitySettings({
     }
   };
   const selectClass =
-    'h-10 min-w-0 rounded-md border border-border-primary bg-background-primary px-3 text-sm text-text-primary';
+    'min-w-0 cbd-field';
   return (
     <Card className="rounded-lg">
       <CardHeader className="pb-3">

@@ -2346,6 +2346,7 @@ const validSettingKeys: Set<string> = new Set([
   'keyboardShortcuts',
   'theme',
   'useSystemTheme',
+  'accentColor',
   'language',
   'responseStyle',
   'followUpMode',
@@ -2384,12 +2385,20 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
   if (key === 'automaticUpdateChecks' && typeof value !== 'boolean') throw new Error('Invalid update setting');
 
   if (key === 'windowZoom' || key === 'textSize' || key === 'codeFontSize' || key === 'uiFont') return saveTypography(key, value);
+  if (key === 'accentColor' && value !== 'blue' && value !== 'black') {
+    throw new Error('Invalid accent color');
+  }
   if (key === 'followUpMode' && value !== 'queue' && value !== 'steer') throw new Error('Invalid follow-up mode');
   const settings = getSettings();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (settings as any)[key] = value;
   fsSync.writeFileSync(SETTINGS_FILE, JSON.stringify(settings, null, 2));
 
+  if (key === 'accentColor') {
+    for (const win of windowMap.values()) {
+      if (!win.isDestroyed()) win.webContents.send('accent-color-changed', value);
+    }
+  }
   if (key === 'followUpMode') for (const win of windowMap.values()) {
     if (!win.isDestroyed()) win.webContents.send('follow-up-mode-changed', value);
   }

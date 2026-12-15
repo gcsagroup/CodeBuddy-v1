@@ -130,29 +130,26 @@ describe('ModelsAndRuntimeSettings', () => {
     ]);
     render(<ModelsAndRuntimeSettings setView={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Context compaction' }));
-    await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Optional backup model' })).toHaveTextContent(
-        'backup-one'
-      )
-    );
-    fireEvent.change(screen.getByRole('combobox'), {
-      target: { value: JSON.stringify(['studio', 'backup-one']) },
-    });
+    const select = screen.getByRole('combobox', { name: 'Backup model' });
+    await waitFor(() => expect(select).toBeEnabled());
+    fireEvent.keyDown(select, { key: 'ArrowDown' });
+    fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Context compaction' }));
-    expect(screen.getByRole('combobox')).toHaveValue(JSON.stringify(['studio', 'backup-one']));
-    fireEvent.click(screen.getByRole('button', { name: 'Save compaction settings' }));
+    expect(screen.getByText(/backup-one/, { selector: '.settings-select__single-value' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText('Saved. Applies to the next compaction.');
     expect(acpUpsertConfig).toHaveBeenLastCalledWith('compactionFallbackModel', {
       model: { providerId: 'studio', modelId: 'backup-one' },
     });
   });
 
-  it('shows only first-party and custom connection choices in the settings page', async () => {
+  it('shows the external server switch below model connections without placeholder models', async () => {
     render(<ModelsAndRuntimeSettings setView={vi.fn()} />);
     expect(screen.queryByTestId('custom-provider-grid')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Models and connections' }));
-    expect(screen.getByText(/CodeBuddy model.*In development/)).toBeInTheDocument();
+    expect(screen.queryByText(/CodeBuddy model.*In development/)).not.toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'External server' })).toBeVisible();
     expect(screen.getByText('Custom model connections')).toBeInTheDocument();
     expect(screen.queryByText('current-model-settings')).not.toBeInTheDocument();
     await waitFor(() =>

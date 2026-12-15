@@ -1,3 +1,4 @@
+import { connectionLabels } from '../../ui/ModelName';
 import { SearchableSelect } from '../../ui/SearchableSelect';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { acpReadConfig, acpUpsertConfig } from '../../../acp/config';
@@ -8,22 +9,14 @@ import { Button } from '../../ui/button';
 const key = 'compactionFallbackModel';
 const messages = defineMessages({
   title: { id: 'compactionSettings.title', defaultMessage: 'Context compaction' },
-  description: {
-    id: 'compactionSettings.description',
-    defaultMessage:
-      'Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped.',
+  order: {
+    id: 'compactionSettings.order',
+    defaultMessage: 'If the chat model fails, try this backup before Qwen Flash, when available.',
   },
-  model: { id: 'compactionSettings.model', defaultMessage: 'Optional backup model' },
-  none: {
-    id: 'compactionSettings.none',
-    defaultMessage: 'Not specified — use Qwen Flash directly after a failure',
-  },
-  last: {
-    id: 'compactionSettings.last',
-    defaultMessage:
-      'Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue.',
-  },
-  save: { id: 'compactionSettings.save', defaultMessage: 'Save compaction settings' },
+  backup: { id: 'compactionSettings.backup', defaultMessage: 'Backup model' },
+  skip: { id: 'compactionSettings.skip', defaultMessage: 'Not specified' },
+  apply: { id: 'compactionSettings.apply', defaultMessage: 'Save' },
+  cancel: { id: 'compactionSettings.cancel', defaultMessage: 'Cancel' },
   saved: {
     id: 'compactionSettings.saved',
     defaultMessage: 'Saved. Applies to the next compaction.',
@@ -83,6 +76,7 @@ export default function CompactionSettings({
         })),
     [providers]
   );
+  const labels = connectionLabels(groups);
   const available =
     !choice || groups.some((group) => group.models.some((model) => model.value === choice));
   const hasModels = groups.some((group) => group.models.length > 0);
@@ -143,41 +137,48 @@ export default function CompactionSettings({
   };
   return (
     <section
-      className="runtime-sheet space-y-4"
+      className="runtime-sheet w-full max-w-lg space-y-4"
       aria-busy={busy || (!ready && status !== 'load-error')}
     >
       <h3 className="runtime-title">{intl.formatMessage(messages.title)}</h3>
-      <p className="text-sm text-text-muted">{intl.formatMessage(messages.description)}</p>
-      <div className="space-y-1">
-        <label htmlFor={fieldId} className="block text-sm text-text-primary">
-          {intl.formatMessage(messages.model)}
+      <div className="grid min-w-0 gap-2">
+        <label htmlFor={fieldId} className="text-sm font-medium text-text-primary">
+          {intl.formatMessage(messages.backup)}
         </label>
         <SearchableSelect
+          modelGroups
+          settingsMenu
           id={fieldId}
+          aria-label={intl.formatMessage(messages.backup)}
           value={choice}
-          disabled={!ready || busy}
-          className="h-10 w-full min-w-0 rounded-md border border-border-primary bg-background-primary px-3 text-sm text-text-primary"
+          disabled={!ready || busy || (!hasModels && !choice)}
+          className="w-full cbd-field"
           onValueChange={(nextValue) => {
             setChoice(nextValue);
             setStatus(null);
           }}
         >
-          <option value="">{intl.formatMessage(messages.none)}</option>
+          <option value="">{intl.formatMessage(messages.skip)}</option>
           {!available && (
             <option value={choice} disabled>
-              {JSON.parse(choice)[1]} — {intl.formatMessage(messages.unavailable)}
+              {JSON.parse(choice)[1]}
             </option>
           )}
           {groups.map((group) => (
-            <optgroup key={group.id} label={group.label}>
+            <optgroup key={group.id} label={labels.get(group.id)}>
               {group.models.map((model) => (
                 <option key={model.id} value={model.value}>
-                  {model.id} · {group.label}
+                  {model.id}
                 </option>
               ))}
             </optgroup>
           ))}
         </SearchableSelect>
+        {ready && !legacy && available && hasModels && (
+          <p className="text-[0.8125rem] leading-relaxed text-control-muted">
+            {intl.formatMessage(messages.order)}
+          </p>
+        )}
       </div>
       {!available && (
         <p role="alert" className="text-sm text-text-secondary">
@@ -190,14 +191,25 @@ export default function CompactionSettings({
       {legacy && (
         <p className="text-sm text-text-secondary">{intl.formatMessage(messages.legacy)}</p>
       )}
-      <p className="rounded-lg bg-background-secondary px-3 py-2 text-xs leading-relaxed text-text-secondary">
-        {intl.formatMessage(messages.last)}
-      </p>
-      <div className="runtime-actions">
-        <Button disabled={!ready || !available || busy} onClick={() => void save()}>
-          {intl.formatMessage(messages.save)}
-        </Button>
-      </div>
+      {ready && (legacy || choice !== savedChoice) && (
+        <div className="flex justify-end gap-2">
+          {choice !== savedChoice && (
+            <Button
+              variant="outline"
+              disabled={busy}
+              onClick={() => {
+                setChoice(savedChoice);
+                setStatus(null);
+              }}
+            >
+              {intl.formatMessage(messages.cancel)}
+            </Button>
+          )}
+          <Button disabled={!available || busy} onClick={() => void save()}>
+            {intl.formatMessage(messages.apply)}
+          </Button>
+        </div>
+      )}
       {!ready && status !== 'load-error' && (
         <p role="status" className="text-sm text-text-muted">
           {intl.formatMessage(messages.loading)}

@@ -4,6 +4,7 @@ export type SettingsPageId =
   | 'models'
   | 'chat'
   | 'security'
+  | 'archives'
   | 'memory'
   | 'auth'
   | 'keyboard'
@@ -29,6 +30,7 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       'import',
       'export',
       '导出',
+      '导入与导出',
       '匯出',
       'skills',
       'MCP',
@@ -68,6 +70,7 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       '通知',
       '更新',
       '主题',
+      '强调色', '蓝色', '黑色', '费用', '休眠', 'accent', 'sleep', 'cost',
     ],
   },
   {
@@ -93,10 +96,13 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       'model',
       'provider',
       'local inference',
+      '外部服务器', '外部伺服器', 'external server', 'backend', 'ACP',
       'ollama',
       'endpoint',
       'runtime',
       '模型',
+      '模型与运行', '子智能体', '子 Agent', '子智能體', 'subagent', 'context',
+      '上下文', '压缩', '輸出', '输出', '图片', '识图', '语音', '服务商',
       '本地部署',
       '本機部署',
       '端点',
@@ -124,6 +130,7 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       '規則',
       'agents.md',
       '聊天',
+      '行为与回答', '消息', '后续消息', '工具详情', '展开', '折叠', '插话', '排队', '引导', 'queue', 'steer',
       '模式',
       '回答',
       '行为',
@@ -141,7 +148,14 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
     group: 'connections',
     label: 'Security and permissions',
     description: 'Prompt-injection detection and action-time tool permissions',
-    keywords: ['prompt injection', 'permission', 'security', '提示注入', '权限', '權限', '安全'],
+    keywords: ['prompt injection', 'permission', 'security', '提示注入', '权限', '安全与权限', '防护', '權限', '安全'],
+  },
+  {
+    id: 'archives',
+    group: 'common',
+    label: 'Archived chats',
+    description: 'Search and restore archived conversations',
+    keywords: ['history', '归档', '封存', '恢复', '還原', '历史记录', '歷史紀錄', '聊天'],
   },
   {
     id: 'memory',
@@ -201,6 +215,7 @@ const legacySectionToPage: Record<string, SettingsPageId> = {
   prompts: 'chat',
   keyboard: 'keyboard',
   auth: 'auth',
+  archives: 'archives',
   memory: 'memory',
 };
 

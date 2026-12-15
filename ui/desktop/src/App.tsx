@@ -38,7 +38,7 @@ interface PairRouteState {
   recipeDeeplink?: string;
   recipeId?: string;
 }
-import type { SettingsViewOptions } from './components/settings/SettingsView';
+import SettingsView, { loadModelSettings, type SettingsViewOptions } from './components/settings/SettingsView';
 import { parsePetMessage, parsePetComposerAction } from './pets/petMessage';
 import { AppLayout } from './components/Layout/AppLayout';
 import { ChatProvider, DEFAULT_CHAT_TITLE } from './contexts/ChatContext';
@@ -72,7 +72,6 @@ import { CodeProHub } from './components/codepro/CodeProHub';
 import { CodeProRouteGuard } from './codepro/CodeProRouteGuard';
 import { getLegacyToolboxRedirect } from './utils/toolboxRouting';
 
-const SettingsView = lazy(() => import('./components/settings/SettingsView'));
 const ProviderSettings = lazy(() => import('./components/settings/providers/ProviderSettingsPage'));
 const PermissionSettingsView = lazy(() => import('./components/settings/permission/PermissionSetting'));
 const LauncherView = lazy(() => import('./components/LauncherView'));
@@ -427,6 +426,16 @@ const ConfigureProvidersRoute = () => {
 };
 
 export function AppInner() {
+  useEffect(() => {
+    if (!window.requestIdleCallback) return;
+    const idle = window.requestIdleCallback(() => {
+      void loadModelSettings().catch(() => {
+        // Opening settings will retry the optional preload.
+      });
+    });
+    return () => window.cancelIdleCallback(idle);
+  }, []);
+
   const intl = useIntl();
   const [fatalError, setFatalError] = useState<string | null>(null);
 

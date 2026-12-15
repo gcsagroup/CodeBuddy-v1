@@ -90,6 +90,41 @@ describe('history management filters and archive actions', () => {
     vi.unstubAllGlobals();
   });
 
+  it('shows only recoverable chats in settings without history controls', async () => {
+    render(<SessionListView archiveOnly workspaceMode="unified" />, { wrapper: IntlTestWrapper });
+    expect(await screen.findByText('Archived project A')).toBeVisible();
+    expect(screen.queryByText('Recent project A')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Search archived chats' })).toBeEnabled();
+    await userEvent.click(screen.getByTitle('Unarchive session'));
+    expect(acpUnarchiveSession).toHaveBeenCalledWith('Archived project A');
+  });
+
+  it('groups managed tasks under No project and keeps selected folders filterable', async () => {
+    vi.mocked(acpListSessions).mockResolvedValueOnce({
+      nextCursor: null,
+      sessions: [
+        { ...session('Task', 'D:/work/2026-12-14-abcdef', now, now), sidebarPlacement: 'tasks' },
+        { ...session('Project', 'D:/work/demo', now, now), sidebarPlacement: 'project' },
+      ],
+    });
+    render(<SessionListView archiveOnly workspaceMode="unified" />, { wrapper: IntlTestWrapper });
+    expect(await screen.findByRole('heading', { name: 'No project' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'demo' })).toBeVisible();
+    expect(screen.queryByText(/2026-12-14-abcdef/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByText('All time'));
+    expect(screen.getByRole('combobox', { name: 'Date filter' })).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('combobox', { name: 'Date filter' })).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(screen.getByText('All projects'));
+    await userEvent.click(await screen.findByRole('option', { name: 'No project' }));
+    expect(screen.queryByText('Project')).not.toBeInTheDocument();
+    expect(screen.getByText('Task')).toBeVisible();
+    await userEvent.click(screen.getByTitle('Permanently delete'));
+    expect(await screen.findByRole('dialog')).toBeVisible();
+    expect(acpDeleteSession).not.toHaveBeenCalled();
+  });
+
   it('hides archived sessions by default and exposes a recoverable archived view', async () => {
     render(<SessionListView onSelectSession={vi.fn()} workspaceMode="unified" />, {
       wrapper: IntlTestWrapper,

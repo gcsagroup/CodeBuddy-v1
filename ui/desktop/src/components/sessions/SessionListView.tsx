@@ -9,6 +9,7 @@ import {
   MessageSquareText,
   AlertCircle,
   Folder,
+  CalendarDays,
   Edit2,
   Trash2,
   Download,
@@ -30,6 +31,7 @@ import {
 } from '../ui/dropdown-menu';
 import { Button } from '../ui/button';
 import { ScrollArea } from '../ui/scroll-area';
+import { groupNavigationSessions } from '../../utils/projectSessions';
 import { formatMessageTimestamp } from '../../utils/timeUtils';
 import { MainPanelLayout } from '../Layout/MainPanelLayout';
 import { groupSessionsByDate, sessionActivityAt } from '../../utils/dateUtils';
@@ -77,6 +79,8 @@ const i18n = defineMessages({
     id: 'sessions.chatHistoryDesc',
     defaultMessage: 'View and search your past conversations with CodeBuddy. {shortcut} to search.',
   },
+  archiveDelete: { id: 'sessions.archiveDelete', defaultMessage: 'Delete' },
+  archiveSearch: { id: 'sessions.archiveSearch', defaultMessage: 'Search archived chats' },
   searchPlaceholder: { id: 'sessions.searchPlaceholder', defaultMessage: 'Search history...' },
   errorLoading: { id: 'sessions.error.loading', defaultMessage: 'Error Loading Sessions' },
   tryAgain: { id: 'sessions.error.tryAgain', defaultMessage: 'Try Again' },
@@ -334,14 +338,15 @@ function useDebounce<T>(value: T, delay: number): T {
   return debouncedValue;
 }
 
-interface SessionListViewProps {
-  onSelectSession: (sessionId: string) => void;
-  workspaceMode: SessionWorkspaceMode;
-}
+type SessionListViewProps = { workspaceMode: SessionWorkspaceMode } & (
+  | { archiveOnly: true; onSelectSession?: never }
+  | { archiveOnly?: false; onSelectSession: (sessionId: string) => void }
+);
 
 const SessionItem = React.memo(function SessionItem({
   session,
   historyView,
+  archiveOnly,
   onSelectSession,
   actionsBusy,
   onEditClick,
@@ -354,7 +359,8 @@ const SessionItem = React.memo(function SessionItem({
 }: {
   session: SessionListItem;
   historyView: HistoryView;
-  onSelectSession: (id: string) => void;
+  archiveOnly?: boolean;
+  onSelectSession?: (id: string) => void;
   actionsBusy: boolean;
   onEditClick: (session: SessionListItem) => void;
   onDuplicateClick: (session: SessionListItem) => void;
@@ -398,7 +404,7 @@ const SessionItem = React.memo(function SessionItem({
   );
 
   const handleCardClick = useCallback(() => {
-    if (!session.archivedAt) onSelectSession(session.id);
+    if (!session.archivedAt) onSelectSession?.(session.id);
   }, [session.id, session.archivedAt, onSelectSession]);
 
   const handleExportClick = useCallback(
@@ -416,6 +422,47 @@ const SessionItem = React.memo(function SessionItem({
   );
 
   const displayName = session.name;
+  if (archiveOnly) {
+    const activity = Date.parse(sessionActivityAt(session));
+    return (
+      <article className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <div className="min-w-0 flex-1 basis-40">
+          <div className="truncate text-sm font-medium text-text-primary" title={displayName}>
+            {displayName}
+          </div>
+          {Number.isFinite(activity) && (
+            <time className="mt-1 block text-xs text-text-muted" dateTime={new Date(activity).toISOString()}>
+              {intl.formatDate(activity, { year: 'numeric', month: 'short', day: 'numeric' })}
+              {' · '}
+              {intl.formatTime(activity, { hour: '2-digit', minute: '2-digit' })}
+            </time>
+          )}
+        </div>
+        <div className="ml-auto flex items-center gap-2">
+          <button
+            type="button"
+            className="archive-action bg-background-secondary text-text-primary hover:bg-background-tertiary"
+            onClick={handleArchiveClick}
+            disabled={actionsBusy}
+            title={intl.formatMessage(i18n.unarchiveSession)}
+          >
+            {isArchiving && <LoaderCircle className="size-3.5 animate-spin" />}
+            {intl.formatMessage(i18n.restore)}
+          </button>
+          <button
+            type="button"
+            className="archive-action bg-red-500/10 text-red-700 hover:bg-red-500/20 dark:text-red-300"
+            onClick={handleDeleteClick}
+            disabled={actionsBusy}
+            title={intl.formatMessage(i18n.permanentDelete)}
+          >
+            {intl.formatMessage(i18n.archiveDelete)}
+          </button>
+        </div>
+      </article>
+    );
+  }
+
 
   return (
     <article className="history-row flex min-w-0 flex-wrap items-center gap-3 border-b border-border-primary px-4 py-3 last:border-b-0 hover:bg-background-secondary/40">
@@ -535,7 +582,7 @@ const SessionItem = React.memo(function SessionItem({
 });
 
 const SessionListView: React.FC<SessionListViewProps> = React.memo(
-  ({ onSelectSession, workspaceMode }) => {
+  ({ onSelectSession, workspaceMode, archiveOnly }) => {
     const intl = useIntl();
     const [sessions, setSessions] = useState<SessionListItem[]>([]);
     const [isPrefetchingSessions, setIsPrefetchingSessions] = useState(false);
@@ -557,7 +604,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
     const [archivingSessionId, setArchivingSessionId] = useState<string | null>(null);
     const mutationRef = useRef(false);
     const [deleting, setDeleting] = useState(false);
-    const [historyView, setHistoryView] = useState<HistoryView>('active');
+    const [historyView, setHistoryView] = useState<HistoryView>(archiveOnly ? 'archived' : 'active');
     const [projectFilter, setProjectFilter] = useState('all');
     const [dateFilter, setDateFilter] = useState<HistoryDateFilter>('all');
 
@@ -589,21 +636,44 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
       return () => window.removeEventListener('keydown', focusSearch);
     }, []);
 
-    const projectOptions = useMemo(
-      () => Array.from(new Set([...sessions.map((session) => session.workingDir),
-        ...(projectFilter === 'all' ? [] : [projectFilter])])).sort(),
-      [sessions, projectFilter]
+    const defaultRoot = archiveOnly ? window.appConfig?.get('CODEBUDDY_WORKSPACE_ROOT') : '';
+    const archiveProjects = useMemo(() => {
+      const paths = new Map<string, string>();
+      const labels = new Map<string, string>();
+      if (archiveOnly) {
+        const { projects } = groupNavigationSessions(
+          sessions.filter((session) => session.archivedAt),
+          typeof defaultRoot === 'string' ? defaultRoot : ''
+        );
+        for (const project of projects) {
+          labels.set(project.path, project.label);
+          for (const session of project.sessions) paths.set(session.id, project.path);
+        }
+      }
+      return { paths, labels };
+    }, [archiveOnly, defaultRoot, sessions]);
+    const projectPath = useCallback(
+      (session: SessionListItem) =>
+        archiveOnly ? (archiveProjects.paths.get(session.id) ?? '') : session.workingDir,
+      [archiveOnly, archiveProjects]
     );
+    const projectOptions = useMemo(() => {
+      const options = new Set(
+        sessions.filter((session) => !archiveOnly || session.archivedAt).map(projectPath)
+      );
+      if (projectFilter !== 'all') options.add(projectFilter);
+      return Array.from(options).sort();
+    }, [sessions, projectFilter, archiveOnly, projectPath]);
     const visibleSessions = useMemo(() => {
       const now = Date.now();
       return sessions.filter((session) => {
         const isArchived = Boolean(session.archivedAt);
         if (historyView === 'active' && isArchived) return false;
         if (historyView === 'archived' && !isArchived) return false;
-        if (projectFilter !== 'all' && session.workingDir !== projectFilter) return false;
+        if (projectFilter !== 'all' && projectPath(session) !== projectFilter) return false;
         return matchesDateFilter(session, dateFilter, now);
       });
-    }, [dateFilter, historyView, projectFilter, sessions]);
+    }, [dateFilter, historyView, projectFilter, projectPath, sessions]);
     const hasManagementFilter =
       historyView !== 'active' || projectFilter !== 'all' || dateFilter !== 'all';
 
@@ -620,12 +690,13 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
       if (historyView !== 'archived') return [];
       const groups = new Map<string, SessionListItem[]>();
       for (const session of visibleSessions) {
-        const entries = groups.get(session.workingDir) ?? [];
+        const path = projectPath(session);
+        const entries = groups.get(path) ?? [];
         entries.push(session);
-        groups.set(session.workingDir, entries);
+        groups.set(path, entries);
       }
       return Array.from(groups, ([path, items]) => ({ path, sessions: items }));
-    }, [historyView, visibleSessions]);
+    }, [historyView, projectPath, visibleSessions]);
 
     const previousSearchTermRef = useRef('');
     useEffect(() => {
@@ -1002,7 +1073,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
       if (searchTerm !== resultKeyword || isSearching) {
         return <div role="status" className="flex items-center justify-center gap-2 py-12 text-text-secondary"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />{intl.formatMessage({ id: 'mentionPopover.loading', defaultMessage: 'Searching…' })}</div>;
       }
-      if (visibleSessions.length === 0) {
+      if (visibleSessions.length === 0 && (!archiveOnly || !isPrefetchingSessions)) {
         if (
           historyView === 'archived' &&
           !debouncedSearchTerm &&
@@ -1045,27 +1116,29 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
             ? archiveGroups.map((group) => ({
                 ...group,
                 label:
+                  archiveProjects.labels.get(group.path) ||
                   group.path.split(/[\\/]/).filter(Boolean).pop() ||
                   intl.formatMessage(i18n.noProject),
               }))
             : visibleDateGroups.map((group) => ({ ...group, path: group.label }))
           ).map((group) => (
             <section key={group.path} className="space-y-2">
-              <div className="flex min-w-0 items-center gap-2 px-1 text-sm text-text-secondary">
+              <div className={archiveOnly ? "flex min-w-0 items-center gap-2 text-sm text-text-primary" : "flex min-w-0 items-center gap-2 px-1 text-sm text-text-secondary"}>
                 {historyView === 'archived' && <Folder className="size-4 shrink-0" />}
                 <h2 className="truncate font-medium" title={group.path}>
                   {group.label}
                 </h2>
-                <span className="ml-auto shrink-0 text-xs">
+                <span className="ml-auto shrink-0 text-xs text-text-muted">
                   {intl.formatMessage(i18n.count, { count: group.sessions.length })}
                 </span>
               </div>
-              <div className="overflow-hidden rounded-xl border border-border-primary bg-background-primary">
+              <div className={archiveOnly ? "divide-y divide-border-subtle border-t border-border-subtle" : "overflow-hidden rounded-xl border border-border-primary bg-background-primary"}>
                 {group.sessions.map((session) => (
                   <SessionItem
                     key={session.id}
                     session={session}
                     historyView={historyView}
+                    archiveOnly={archiveOnly}
                     onSelectSession={onSelectSession}
                     actionsBusy={Boolean(archivingSessionId) || deleting}
                     onEditClick={handleEditSession}
@@ -1092,6 +1165,91 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
         </div>
       );
     };
+
+    const deleteDialog = (
+      <ConfirmationModal
+        isOpen={showDeleteConfirmation}
+        title={intl.formatMessage(i18n.deleteTitle)}
+        message={intl.formatMessage(i18n.deleteMessage, { name: sessionToDelete?.name ?? '' })}
+        confirmLabel={intl.formatMessage(i18n.deleteTitle)}
+        cancelLabel={intl.formatMessage(i18n.cancel)}
+        confirmVariant="destructive"
+        isSubmitting={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={handleCancelDelete}
+      />
+    );
+    const searchField = (
+      <label className="history-search mb-3 flex items-center gap-2 rounded-lg border border-border-primary px-3 py-2 text-text-secondary focus-within:ring-1 focus-within:ring-border-active">
+        <Search className="size-4 shrink-0" />
+        <input
+          ref={searchInputRef}
+          type="search"
+          value={searchTerm}
+          onChange={(event) => handleSearch(event.target.value)}
+          aria-label={intl.formatMessage(archiveOnly ? i18n.archiveSearch : i18n.searchPlaceholder)}
+          placeholder={intl.formatMessage(archiveOnly ? i18n.archiveSearch : i18n.searchPlaceholder)}
+          className="min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none"
+        />
+        {(isSearching || isPrefetchingSessions) && <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden="true" />}
+      </label>
+    );
+    const projectField = (
+      <div className={archiveOnly ? "history-project-filter min-w-0" : "history-project-filter min-w-0 w-full sm:w-64"}>
+        <SearchableSelect
+          settingsMenu={archiveOnly}
+          aria-label={intl.formatMessage(i18n.projectFilter)}
+          value={projectFilter}
+          onValueChange={(nextValue) => setProjectFilter(nextValue)}
+          className="w-full cbd-field"
+        >
+          <option value="all">{intl.formatMessage(i18n.allProjects)}</option>
+          {projectOptions.map((workingDir) => (
+            <option key={workingDir} value={workingDir}>
+              {workingDir
+                ? archiveProjects.labels.get(workingDir) ?? `${workingDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || workingDir} · ${workingDir}`
+                : intl.formatMessage(i18n.noProject)}
+            </option>
+          ))}
+        </SearchableSelect>
+      </div>
+    );
+    const dateField = (
+      <SearchableSelect
+        settingsMenu={archiveOnly}
+        aria-label={intl.formatMessage(i18n.dateFilter)}
+        value={dateFilter}
+        onValueChange={(value) => setDateFilter(value as HistoryDateFilter)}
+        className="cbd-field"
+      >
+        <option value="all">{intl.formatMessage(i18n.allDates)}</option>
+        <option value="today">{intl.formatMessage(i18n.today)}</option>
+        <option value="7d">{intl.formatMessage(i18n.lastSevenDays)}</option>
+        <option value="30d">{intl.formatMessage(i18n.lastThirtyDays)}</option>
+      </SearchableSelect>
+    );
+
+    if (archiveOnly) {
+      return (
+        <section className="settings-archives @container space-y-6">
+          <div className="grid grid-cols-2 items-center gap-2 @min-[36rem]:grid-cols-[minmax(0,1fr)_9rem_12rem]">
+            <div className="col-span-2 min-w-0 @min-[36rem]:col-span-1">{searchField}</div>
+            <div className="archive-filter">
+              <CalendarDays aria-hidden="true" />
+              {dateField}
+            </div>
+            <div className="archive-filter">
+              <Folder aria-hidden="true" />
+              {projectField}
+            </div>
+          </div>
+          <div aria-busy={isSearching || isPrefetchingSessions}>
+            {isLoading ? <LoaderCircle className="mx-auto size-5 animate-spin" /> : renderActualContent()}
+          </div>
+          {deleteDialog}
+        </section>
+      );
+    }
 
     return (
       <>
@@ -1124,19 +1282,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
                   <Archive className="mt-0.5 size-4 shrink-0" />
                   <p>{intl.formatMessage(i18n.archiveNotice)}</p>
                 </div>
-                <label className="history-search mb-3 flex items-center gap-2 rounded-lg border border-border-primary px-3 py-2 text-text-secondary focus-within:ring-1 focus-within:ring-border-active">
-                  <Search className="size-4 shrink-0" />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={searchTerm}
-                    onChange={(event) => handleSearch(event.target.value)}
-                    aria-label={intl.formatMessage(i18n.searchPlaceholder)}
-                    placeholder={intl.formatMessage(i18n.searchPlaceholder)}
-                    className="min-w-0 flex-1 bg-transparent text-sm text-text-primary outline-none"
-                  />
-                  {(isSearching || isPrefetchingSessions) && <LoaderCircle className="size-4 shrink-0 animate-spin" aria-hidden="true" />}
-                </label>
+                {searchField}
                 <div className="history-filters flex flex-wrap items-center gap-2">
                   <div
                     role="tablist"
@@ -1188,34 +1334,8 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
                       </button>
                     ))}
                   </div>
-                  <div className="history-project-filter min-w-0 w-full sm:w-64">
-                  <SearchableSelect
-                    aria-label={intl.formatMessage(i18n.projectFilter)}
-                    value={projectFilter}
-                    onValueChange={(nextValue) => setProjectFilter(nextValue)}
-                    className="w-full rounded-lg border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary"
-                  >
-                    <option value="all">{intl.formatMessage(i18n.allProjects)}</option>
-                    {projectOptions.map((workingDir) => (
-                      <option key={workingDir} value={workingDir}>
-                        {workingDir
-                          ? `${workingDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop() || workingDir} · ${workingDir}`
-                          : intl.formatMessage(i18n.noProject)}
-                      </option>
-                    ))}
-                  </SearchableSelect>
-                  </div>
-                  <select
-                    aria-label={intl.formatMessage(i18n.dateFilter)}
-                    value={dateFilter}
-                    onChange={(event) => setDateFilter(event.target.value as HistoryDateFilter)}
-                    className="rounded-md border border-border-primary bg-background-primary px-3 py-2 text-sm text-text-primary"
-                  >
-                    <option value="all">{intl.formatMessage(i18n.allDates)}</option>
-                    <option value="today">{intl.formatMessage(i18n.today)}</option>
-                    <option value="7d">{intl.formatMessage(i18n.lastSevenDays)}</option>
-                    <option value="30d">{intl.formatMessage(i18n.lastThirtyDays)}</option>
-                  </select>
+                  {projectField}
+                  {dateField}
                 </div>
               </div>
             </div>
@@ -1287,17 +1407,7 @@ const SessionListView: React.FC<SessionListViewProps> = React.memo(
           onSave={handleModalSave}
         />
 
-        <ConfirmationModal
-          isOpen={showDeleteConfirmation}
-          title={intl.formatMessage(i18n.deleteTitle)}
-          message={intl.formatMessage(i18n.deleteMessage, { name: sessionToDelete?.name ?? '' })}
-          confirmLabel={intl.formatMessage(i18n.deleteTitle)}
-          cancelLabel={intl.formatMessage(i18n.cancel)}
-          confirmVariant="destructive"
-          isSubmitting={deleting}
-          onConfirm={handleConfirmDelete}
-          onCancel={handleCancelDelete}
-        />
+        {deleteDialog}
       </>
     );
   }

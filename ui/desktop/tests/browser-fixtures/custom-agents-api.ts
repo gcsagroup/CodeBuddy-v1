@@ -1,4 +1,5 @@
 import { AGENT_AVATARS, DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from '../../../../runtime/agent-presets.mjs';
+import { DEFAULT_AGENT_TEAMS } from '../../../../runtime/agent-team-presets.mjs';
 
 let profiles: Record<string, unknown>[] = [];
 let selectorCleared = false;
@@ -7,7 +8,16 @@ const selectorTeam={id:'selector-team',revision:1,name:'协作测试团队',avat
 let selectorSelection={revision:1,profile:DEFAULT_AGENT_PRESETS[0].profile,legacy:false,configuration:{kind:'team',key:'selector',sourceKey:'team:selector-team:1',team:selectorTeam,collaboration:'workgroup'}};
 export async function getAcpControlClient() {
   return { extMethod: async (method: string, input: Record<string, unknown>) => {
-    if (new URLSearchParams(location.search).has('selector')) {
+    const options = new URLSearchParams(window.location.search);
+    if (options.has('from-chat')) {
+      if (method.endsWith('/agents/current')) return { selection: selectorSelection };
+      if (method.endsWith('/teams/select')) {
+        throw Object.assign(new Error('Current conversation is retained'), {
+          data: { reason: 'team_task_boundary', canStartNewTask: true },
+        });
+      }
+    }
+    if (options.has('selector')) {
       if(method.endsWith('/agents/list')) return {profiles:[DEFAULT_AGENT_PRESETS[0].profile],teams:[selectorTeam]};
       if(method.endsWith('/agents/current')) return {selection:selectorCleared ? clearedSelection : selectorSelection};
       if(method.endsWith('/teams/select')) {
@@ -26,7 +36,7 @@ export async function getAcpControlClient() {
       {id:'running',subject:'报告核验',status:'in_progress',reviewActivity:{sources:[{taskId:'report'}]},reviewSettlementCurrent:false,acceptance:null,blockedBy:[]},
       {id:'report',subject:'正式报告',status:'in_progress',submission:{},acceptance:null,blockedBy:[]},
     ]} };
-    if (method.endsWith('/teams/list')) return {teams:[selectorTeam],presets:[]};
+    if (method.endsWith('/teams/list')) return {teams:[],presets:DEFAULT_AGENT_TEAMS};
     if (method.endsWith('/list')) return { profiles, avatars: AGENT_AVATARS };
     if (method.endsWith('/catalog')) return {
       skills: [{ name: 'research', description: '整理资料与核对引用。', source: 'toolbox', availability: 'enabled' }, { name: 'writing', description: '清晰表达复杂内容。', source: 'toolbox', availability: 'disabled', disabled: true }, ...DEFAULT_AGENT_SKILLS.map(skill => ({ ...skill, roleOnly: true, source: 'bundled-role', availability: 'bundled' }))],

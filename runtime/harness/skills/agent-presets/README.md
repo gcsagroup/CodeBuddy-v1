@@ -1,6 +1,6 @@
 # 自定义智能体配套 Skill
 
-这些资源随 CodeBuddy 提供，使用锁定版本的 DSH Skill 注册表与文件解析器加载。默认模板可直接选用；浏览和选用不创建用户定义、会话或目录，自定义后保存才生成可编辑的独立副本。六个默认模板的当前版本为 revision 2，旧会话和用户副本不自动更新。
+这些资源随 CodeBuddy 提供，使用锁定版本的 DSH Skill 注册表与文件解析器加载。13 个默认模板可直接选用。浏览和选用不创建用户定义、会话或目录，自定义后保存才生成可编辑的独立副本。每个模板独立维护版本，旧会话和用户副本不自动更新。
 
 | 默认模板 | 配套 Skill |
 | --- | --- |
@@ -10,6 +10,13 @@
 | 产品经理 | write-spec、synthesize-research |
 | 数据分析师 | explore-data、validate-data、data-visualization |
 | 内容创作专家 | content-creation、brand-review |
+| 交付负责人 | write-spec、code-review |
+| 架构师 | write-spec、code-review |
+| QA 工程师 | testing-strategy、code-review |
+| 代码审查员 | code-review、testing-strategy |
+| 接口测试工程师 | testing-strategy、code-review |
+| 性能评测工程师 | debug、validate-data |
+| 技术文档工程师 | write-spec、testing-strategy |
 
 配套技能不是每题必读清单。视觉创作、产品评审、实施交付和营销写作各有适用范围，角色按当前用户任务选取。普通润色不需要工程流程，内部说明不必套营销模板，单项计算不必绘图。技能目录不授予外部服务访问，也不代表依赖或连接器已经安装。
 
@@ -18,6 +25,8 @@ Skill 在所选主角色的原生 Agent 作用域注册。未选用角色时不�
 只注入可用技能的摘要，正文由模型按任务调用 `skill` 后读取。沿用对话能力的角色也可单独调整配套 Skill；该设置不会自动启用 MCP、改变模型、安装依赖或增加工具授权。
 
 ## 来源与适配
+
+代码审查、接口测试、性能评测和技术文档四个角色改编了 Agency Agents 的工作方法，沿用现有配套技能。见[固定版本与改编范围](agency-agents.json)和[完整版权及 MIT 许可](LICENSE.agency-agents.txt)。
 
 - `frontend-design`：<https://github.com/anthropics/skills>，固定 revision `ca45fc496a3436251f191354091d557da31c15b5`。Apache-2.0，许可证保存在对应目录的 `LICENSE.txt`。
 - 其余十四个 Skill：<https://github.com/anthropics/knowledge-work-plugins>，固定 revision `2574e29377c7173d0cecffef29a6ecbd7f8ccb5d`。Apache-2.0，完整许可证为 `LICENSE.knowledge-work-plugins.txt`。

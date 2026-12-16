@@ -292,7 +292,7 @@ export async function agentTeamRequest(host, action, input) {
     const state = await host.driver.teamState(session.id) ?? null;
     if (state) state.members = state.members.map(member => {
       const binding = agentMemberBinding(host.store, member.id);
-      return binding?.memberRequest ? { ...member, displayName: binding.profile.name, model: binding.memberRequest.model } : member;
+      return binding?.memberRequest ? { ...member, slotId: binding.slotId, displayName: binding.profile.name, model: binding.memberRequest.model } : member;
     });
     if (state) {
       // Cold status reads do not prepare model/runtime settings. Resolve only

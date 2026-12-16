@@ -355,12 +355,16 @@ export function RunningSubagents({ sessionId }: { sessionId: string }) {
 export function useObservedSubagentModels(sessionId: string | null) {
   const cache = useContext(SubagentCatalogContext);
   return useMemo(() => {
-    if (!sessionId || !cache?.enabled || cache.parentSessionId !== sessionId) return;
-    return (cache.children ?? [])
+    if (!sessionId || !cache?.enabled || cache.parentSessionId !== sessionId ||
+      !cache.children || (cache.error && !cache.children.length)) return;
+    return cache.children
       .filter((entry) => ['one-shot', 'continuable'].includes(entry.mode))
       .map((entry) => ({
         id: entry.id,
         label: entry.label ?? entry.id,
+        turnObserved: Boolean(cache.turns[entry.id]?.turn),
+        turnStatus: cache.turns[entry.id]?.turn?.status,
+        pending: !cache.turns[entry.id],
         requestModel: cache.turns[entry.id]?.requestModel,
         memberSource: cache.turns[entry.id]?.memberSource,
         stale: Boolean(cache.error || cache.turns[entry.id]?.error),

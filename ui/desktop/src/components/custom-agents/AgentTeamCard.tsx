@@ -54,7 +54,7 @@ export function AgentTeamCard({
             {t('leader')} · {lead.name} · {lead.inference?.model?.modelId ?? t('inheritedModel')}
           </span>
           <span aria-hidden="true" className="agent-roster-strip">
-            {[lead, ...members].slice(0, 5).map((person, index) => (
+            {[lead, ...members].slice(0, 6).map((person, index) => (
               <AgentAvatar key={index} identity={person.id} avatar={person.avatar} className="size-7" />
             ))}
           </span>

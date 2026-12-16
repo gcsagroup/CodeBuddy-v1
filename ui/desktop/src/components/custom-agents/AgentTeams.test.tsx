@@ -98,6 +98,34 @@ it('explicitly opts a new conversation into workgroup collaboration', async () =
   await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
 });
 
+it('keeps the unsent team mode and model through search, member preview and re-selection', async () => {
+  const choice = { kind: 'team' as const, id: team.id, revision: team.revision,
+    collaboration: 'workgroup' as const, mainOverride: { thinkingEffort: 'none' as const,
+      model: { providerId: 'fixture', modelId: 'selected' } } };
+  setNextChatAgent(choice);
+  const { props } = mount(team, null);
+  const view = await screen.findByRole('button', { name: '查看团队 测试团队' });
+  const search = screen.getByRole('searchbox', { name: '搜索团队' });
+  fireEvent.change(search, { target: { value: '无匹配' } });
+  expect(view).not.toBeInTheDocument();
+  fireEvent.change(search, { target: { value: '' } });
+  const restored = screen.getByRole('button', { name: '查看团队 测试团队' });
+  fireEvent.click(restored);
+  const dialog = screen.getByRole('dialog');
+  expect(within(dialog).getByRole('radio', { name: '团队协作' })).toBeChecked();
+  fireEvent.click(within(dialog).getAllByRole('button', { name: '查看成员 开发角色' })[1]);
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() => expect(screen.getAllByRole('button', { name: '查看成员 开发角色' })[1]).toHaveFocus());
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() => expect(restored).toHaveFocus());
+  expect(props.onReturn).not.toHaveBeenCalled();
+  expect(getNextChatAgent()).toEqual(choice);
+  fireEvent.click(screen.getByRole('button', { name: '选用团队 测试团队' }));
+  await waitFor(() => expect(props.onReturn).toHaveBeenCalledOnce());
+  expect(getNextChatAgent()).toEqual(choice);
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
+
 it('does not enable collaboration for another team when the user enables one card', async () => {
   const other = {...team,id:'other-team',name:'另一个团队'};
   request.mockResolvedValue({teams:[team,other],presets:[]});
@@ -122,6 +150,49 @@ it('offers an explicit new task for a completed team boundary without changing t
   fireEvent.click(start);
   expect(getNextChatAgent()).toEqual({kind:'team',id:team.id,revision:team.revision,collaboration:'workgroup'});
   expect(view.props.onSingleUse).toHaveBeenCalledOnce();
+});
+
+it('keeps a permitted new task action inside the team dialog and drops an outdated choice', async () => {
+  request.mockImplementation(async (method) => {
+    if (method.endsWith('/list')) return { teams: [team], presets: [] };
+    if (method.endsWith('/current')) return { selection: { revision: 0, profile: null, legacy: false } };
+    if (method.endsWith('/select')) throw Object.assign(new Error('当前记录保留'), {
+      data: { reason: 'team_task_boundary', canStartNewTask: true },
+    });
+    return {};
+  });
+  const view = mount();
+  fireEvent.click(await screen.findByRole('button', { name: '查看团队 测试团队' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  const start = { name: '使用所选配置开始新任务' };
+  fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
+  expect(await dialog.findByRole('button', start)).toHaveFocus();
+  expect(getNextChatAgent()).toBeNull();
+  fireEvent.click(dialog.getByRole('radio', { name: '团队协作' }));
+  expect(dialog.queryByRole('button', start)).not.toBeInTheDocument();
+  expect(view.props.onSingleUse).not.toHaveBeenCalled();
+  fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
+  fireEvent.click(await dialog.findByRole('button', start));
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' });
+  expect(view.props.onSingleUse).toHaveBeenCalledOnce();
+  expect(view.props.onReturn).not.toHaveBeenCalled();
+});
+
+it('keeps an unfinished team in its conversation without offering a new task', async () => {
+  request.mockImplementation(async (method) => {
+    if (method.endsWith('/list')) return { teams: [team], presets: [] };
+    throw Object.assign(new Error('仍有任务未验收'), {
+      data: { reason: 'team_task_boundary', canStartNewTask: false },
+    });
+  });
+  const view = mount();
+  fireEvent.click(await screen.findByRole('button', { name: '查看团队 测试团队' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
+  expect(await dialog.findByRole('alert')).toHaveTextContent('仍有任务未验收');
+  expect(screen.queryByText('使用所选配置开始新任务')).not.toBeInTheDocument();
+  expect(getNextChatAgent()).toBeNull();
+  expect(view.props.onSingleUse).not.toHaveBeenCalled();
 });
 
 function selectPosition(id: string) {
@@ -225,6 +296,18 @@ it('keeps browsing read-only and restores focus to the same filtered team after 
   expect(request.mock.calls.some(([method]) => /save-batch|\/select|\/position/.test(method))).toBe(
     false
   );
+});
+
+it('preserves a model override only when reselecting the same position in a draft', async () => {
+  const choice = { kind: 'team' as const, id: team.id, revision: team.revision, slotId: 'review',
+    mainOverride: { thinkingEffort: 'none' as const } };
+  setNextChatAgent(choice);
+  const view = mount(team, null);
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  openMemberMenu();
+  fireEvent.click(screen.getByRole('menuitem', { name: '单独使用' }));
+  await waitFor(() => expect(view.props.onSingleUse).toHaveBeenCalledOnce());
+  expect(getNextChatAgent()).toEqual(choice);
 });
 
 it('opens a team member in a new chat without changing the source conversation', async () => {

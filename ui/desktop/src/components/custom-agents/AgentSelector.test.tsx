@@ -62,6 +62,18 @@ it('preserves workgroup mode when reselecting a team and stages a new task only 
   expect(newTask).toHaveBeenCalledOnce(); expect(getNextChatAgent()).toBe('backend');
 });
 
+it('resets a draft position model without turning its compound menu key into a role ID', async () => {
+  const team = { id: 'd', revision: 2, avatar: '🤖', name: '排查', main: { id: 'lead', profile, overrides: {} },
+    members: [{ id: 'review', profile, overrides: { name: '反证审查员' } }] };
+  const token = { kind: 'team' as const, id: team.id, revision: team.revision, slotId: 'review' };
+  setNextChatAgent({ ...token, mainOverride: { thinkingEffort: 'none' } });
+  request.mockResolvedValue({ profiles: [], teams: [team] });
+  render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
+  fireEvent.click(await screen.findByRole('menuitem', { name: '恢复配置中的模型与思考' }));
+  await waitFor(() => expect(getNextChatAgent()).toEqual(token));
+  expect(await screen.findByLabelText('自定义智能体')).toHaveTextContent('反证审查员 · 排查');
+});
+
 it('keeps collaboration on a new-task draft when choosing that team again', async () => {
   const team={id:'team-one',revision:1,name:'测试团队',avatar:'🤖'};
   setNextChatAgent({kind:'team',id:team.id,revision:1,collaboration:'workgroup'});
@@ -69,6 +81,16 @@ it('keeps collaboration on a new-task draft when choosing that team again', asyn
   render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
   fireEvent.click(await screen.findByRole('menuitemradio',{name:'测试团队'}));
   expect(getNextChatAgent()).toEqual({kind:'team',id:team.id,revision:1,collaboration:'workgroup'});
+});
+
+it('does not carry a previous team’s mode or model into a different quick selection', async () => {
+  const team = { id: 'team-two', revision: 1, name: '另一个团队', avatar: '🤖' };
+  setNextChatAgent({ kind: 'team', id: 'team-one', revision: 1, collaboration: 'workgroup',
+    mainOverride: { thinkingEffort: 'high' } });
+  request.mockResolvedValue({ profiles: [], teams: [team] });
+  render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
+  fireEvent.click(await screen.findByRole('menuitemradio', { name: team.name }));
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
 });
 
 it('keeps the selected team configuration without a duplicate composer mode picker', async () => {

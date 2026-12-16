@@ -55,6 +55,9 @@ test('accepted tasks need final independent project review; valid evidence survi
   assert.equal(JSON.stringify(f.tasks), before, 'Review must not mutate task ownership or acceptance');
   assert.equal((await f.delivery.board(f.root)).delivery.finalReview.current, true);
   f.goal.phase = 'complete'; f.goal.revision++;
+  f.root.session.append('goal/change',{version:1,operation:'complete',goal:{...f.goal}});
+  assert.equal((await f.delivery.board(f.root)).delivery.finalReview.current,true,
+    'Native completion still validates its immediately preceding final review');
   await assert.rejects(f.verify(), /active native root goal/);
   assert.equal(f.goal.phase, 'complete', 'Review must not restart historical goals');
 });
@@ -199,6 +202,28 @@ async function finishPreviousGoal(f) {
   f.goal.id = 'goal-two'; f.goal.revision = 1;
   f.root.session.append('goal/change', { version: 1, operation: 'create', goal: { ...f.goal } });
 }
+
+test('editing a completed goal cannot seal work added after its actual completion', async t => {
+  const f=await fixture(t);
+  await f.verify();
+  f.goal.phase='complete';f.goal.revision++;
+  f.root.session.append('goal/change',{version:1,operation:'complete',goal:{...f.goal}});
+  const later={...f.task,id:'task-2',revision:1};
+  f.tasks.push(later);
+  f.root.session.append('team/task',{version:2,teamId:f.root.id,task:later});
+  f.goal.revision++;
+  f.root.session.append('goal/change',{version:1,operation:'edit',goal:{...f.goal}});
+  assert.equal((await f.delivery.board(f.root)).delivery.finalReview.current,false,
+    'An old completion cannot verify a changed task board');
+  f.goal.id='goal-two';f.goal.phase='active';f.goal.revision=1;
+  f.root.session.append('goal/change',{version:1,operation:'create',goal:{...f.goal}});
+  f.restart();
+  const board=await f.delivery.board(f.root);
+  assert.equal(board.tasks.find(x=>x.id==='task-1').historical,true);
+  assert.notEqual(board.tasks.find(x=>x.id==='task-2').historical,true,
+    'Only a real native completion seals task revisions, never an edit retaining phase complete');
+  assert.throws(()=>f.delivery.assertComplete(f.root),/task-2 has not passed acceptance/);
+});
 
 test('a new goal does not reopen sealed historical tasks when replacing their files, including cold recovery', async t => {
   const f = await fixture(t);

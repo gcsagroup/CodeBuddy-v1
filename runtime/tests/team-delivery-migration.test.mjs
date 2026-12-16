@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, writeFile } from
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { installTeamDelivery, teamDeliveryRecord } from '../harness/team-delivery.mjs';
-import { Session, appendPluginRecord } from '../harness/node_modules/@deepseek-ai/dsh-session/lib/index.js';
+import { Session, appendPluginRecord, pluginRecordOf } from '../harness/node_modules/@deepseek-ai/dsh-session/lib/index.js';
 
 test('a check spanning an artifact edit cannot verify it live or restore its acceptance', async t => {
   const temporary=await mkdtemp(join(tmpdir(),'codebuddy-evidence-order-'));
@@ -109,6 +109,7 @@ test('review settlement recovers a committed source without replay, waits for li
   const reviewer={id:'reviewer',status:'running',inbox:{nextTurn:[],nextStep:[]}};
   const runtime={
     on:(name,callback)=>{hooks.set(name,callback);return()=>hooks.delete(name);},
+    workingDirectory:{get:()=>tmpdir()},
     agents:new Map([['reviewer',reviewer]]),jobs:{list:()=>[]},
     agentTeams:{membership:()=>({root,role:'lead'}),listTasks:()=>[...tasks.values()],listMembers:()=>[],getTask:(_,id)=>tasks.get(id),
       updateTask:async(caller,request)=>{
@@ -151,7 +152,98 @@ test('review settlement recovers a committed source without replay, waits for li
   assert.equal((await delivery.view(root,tasks.get('task-2'))).reviewSettlementCurrent,false);
   await assert.rejects(delivery.assertDependencies(root,{blockedBy:['task-2']}),/has not passed acceptance/);
   assert.throws(()=>delivery.assertComplete(root),/has not passed acceptance/);
+  const repaired={...source,revision:6,status:'in_progress'};
+  const repairStart=commit(repaired);
+  const repairEnd=commit({...repaired,revision:7,status:'completed'});
+  const repairCheck={...check,callId:'repair-check',startedAt:repairStart.time+1,time:repairStart.time+2};
+  appendPluginRecord(root.session,recordType,{version:4,kind:'acceptance',taskId:source.id,revision:7,submissionRevision:6,
+    taskEventSeq:repairEnd.seq,ownerId:source.ownerId,artifacts:[],checks:[repairCheck],verifications:[{
+      kind:'task-verification',verdict:'passed',teamId:root.id,taskId:source.id,revision:6,
+      remaining_issues:[],coverage:[{requirement:source.description,status:'passed'}],
+      reviewerId:'reviewer',sessionId:'reviewer',artifacts:[],checks:[repairCheck],
+    }]});
+  for(const cold of [false,true]){
+    if(cold){delivery.dispose();root.session=new Session('lead',root.session.log);delivery=installTeamDelivery(runtime,()=>({teamCollaboration:true}));}
+    const before=JSON.stringify(root.session.log);
+    await delivery.assertDependencies(root,{blockedBy:['task-1']});
+    assert.equal((await delivery.view(root,tasks.get('task-1'))).acceptanceCurrent,true);
+    assert.equal((await delivery.view(root,tasks.get('task-2'))).reviewSettlementCurrent,false,
+      'Fresh source acceptance cannot revive an auxiliary receipt bound to an earlier revision');
+    await assert.rejects(delivery.assertDependencies(root,{blockedBy:['task-2']}),/source revision/);
+    assert.equal(JSON.stringify(root.session.log),before,'Inspection preserves the original settled revision');
+  }
+  let board=await delivery.board(root);
+  assert.equal(board.tasks.find(task=>task.id==='task-2').historical,true,
+    'A superseded auxiliary review remains history rather than blocking a fresh accepted delivery');
+  assert.equal(board.tasks.find(task=>task.id==='task-2').reviewSettlementCurrent,false);
+  delivery.assertComplete(root);
+  runtime.goals={get:()=>({id:'follow-up',revision:1,phase:'active'})};
+  const dependent={id:'task-3',revision:1,status:'pending',blockedBy:['task-2']};
+  commit(dependent);
+  board=await delivery.board(root);
+  assert.notEqual(board.tasks.find(task=>task.id==='task-2').historical,true,
+    'An explicit dependency restores the original review gate, not the newer source proof');
+  await assert.rejects(delivery.assertDependencies(root,dependent),/source revision/);
+  tasks.delete(dependent.id);
+  commit({...tasks.get('task-2'),revision:4,status:'in_progress'});
+  assert.deepEqual((await delivery.reconcileReviews(root)).completed,['task-2']);
+  assert.equal((await delivery.view(root,tasks.get('task-2'))).reviewSettlementCurrent,true);
+  assert.deepEqual(teamDeliveryRecord(root,'task-2',3,'review-settlement').sources,[{taskId:'task-1',revision:4}],
+    'Reconciliation appends a new settlement and preserves the original receipt');
+  delivery.assertComplete(root);
   delivery.dispose();
+});
+
+test('multi-source review history requires authentic earlier receipts and every current source acceptance', async () => {
+  const root={id:'lead',session:new Session('lead')},tasks=new Map(),type='plugin:codebuddy/team-delivery';
+  const commit=task=>{tasks.set(task.id,task);return root.session.append('team/task',{version:2,teamId:root.id,task});};
+  const accept=(id,revision)=>{
+    const task={id,revision:revision-1,status:'in_progress',ownerId:'author',subject:id,description:'Verified '+id,blockedBy:[],writeScopes:[]};
+    const start=commit(task),end=commit({...task,revision,status:'completed'});
+    const checks=[{sessionId:'qa',callId:id+'-'+revision,startedAt:start.time+1,time:start.time+2,exit:0}];
+    appendPluginRecord(root.session,type,{version:4,kind:'acceptance',taskId:id,revision,submissionRevision:revision-1,taskEventSeq:end.seq,
+      ownerId:'author',artifacts:[],checks,verifications:[{kind:'task-verification',verdict:'passed',teamId:root.id,taskId:id,revision:revision-1,
+        remaining_issues:[],coverage:[{requirement:task.description,status:'passed'}],reviewerId:'qa',sessionId:'qa',artifacts:[],checks}]});
+  };
+  const settle=(id,revisions)=>{
+    const created=commit({id,revision:1,status:'pending',subject:'Review',description:'Check both sources',blockedBy:[],writeScopes:[]});
+    appendPluginRecord(root.session,type,{version:2,kind:'review-activity',taskId:id,revision:1,taskEventSeq:created.seq,sources:[{taskId:'a'},{taskId:'b'}]});
+    const ended=commit({...tasks.get(id),revision:2,status:'completed',ownerId:'qa'});
+    appendPluginRecord(root.session,type,{version:2,kind:'review-settlement',taskId:id,revision:2,taskEventSeq:ended.seq,ownerId:'qa',
+      sources:['a','b'].map((taskId,i)=>({taskId,revision:revisions[i]}))});
+  };
+  accept('a',4);accept('b',4);settle('review',[4,4]);
+  const runtime={on:()=>()=>{},workingDirectory:{get:()=>tmpdir()},agents:new Map(),jobs:{list:()=>[]},agentTeams:{membership:()=>({root,role:'lead'}),
+    listTasks:()=>[...tasks.values()],getTask:(_,id)=>tasks.get(id),listMembers:()=>[]}};
+  const delivery=installTeamDelivery(runtime,()=>({teamCollaboration:true}));
+  try{
+    assert.equal((await delivery.view(root,tasks.get('review'))).reviewSettlementCurrent,true);
+    accept('a',7);
+    assert.equal((await delivery.board(root)).tasks.find(t=>t.id==='review').historical,true);
+    assert.equal((await delivery.view(root,tasks.get('review'))).reviewSettlementCurrent,false);
+    const pristine=structuredClone(root.session.log);
+    for(const sources of [{},[null],[],[{taskId:'a',revision:0},{taskId:'b',revision:4}],
+      [{taskId:'a',revision:7},{taskId:'b',revision:4}],
+      [{taskId:'a',revision:Number.MAX_SAFE_INTEGER+1},{taskId:'b',revision:4}]]){
+      const damaged=structuredClone(pristine);
+      const record=damaged.map(pluginRecordOf).find(r=>r?.type===type&&r.data.kind==='review-settlement');
+      record.data.sources=sources;root.session=new Session(root.id,damaged);
+      const view=(await delivery.board(root)).tasks.find(t=>t.id==='review');
+      assert.equal(view.reviewSettlementCurrent,false);
+      assert.notEqual(view.historical,true,'Malformed or future-linked history must remain visible and cannot unlock work');
+      await assert.rejects(delivery.assertDependencies(root,{blockedBy:['review']}),/has not settled/);
+    }
+    root.session=new Session(root.id,pristine);
+    commit({...tasks.get('b'),revision:5,status:'pending'});
+    assert.notEqual((await delivery.board(root)).tasks.find(t=>t.id==='review').historical,true,
+      'One fresh source does not hide another unaccepted source');
+    accept('b',7);
+    assert.equal((await delivery.board(root)).tasks.find(t=>t.id==='review').historical,true);
+    settle('backdated-review',[4,4]);
+    const invalid=(await delivery.board(root)).tasks.find(t=>t.id==='backdated-review');
+    assert.equal(invalid.reviewSettlementCurrent,false);
+    assert.notEqual(invalid.historical,true,'A newly written settlement cannot claim an obsolete source revision');
+  }finally{delivery.dispose();}
 });
 
 test('a changing task board does not publish mixed-revision counts as current', async () => {
@@ -191,6 +283,42 @@ test('historical self-acceptance cannot unlock dependencies or complete a workgr
   assert.throws(()=>delivery.assertComplete(root),/lacks independent verification/);
   assert.equal(JSON.stringify(root.session.log),before,'Legacy evidence must not be rewritten');
   delivery.dispose();
+});
+
+test('status retains the latest committed transfer without giving an old receipt to a task tool', async t => {
+  const root = { id: 'lead', session: new Session('lead') };
+  let task;
+  function change(revision, ownerId, status = 'in_progress') {
+    task = { id: 'work', revision, ownerId, ownerName: ownerId, status, blockedBy: [] };
+    return root.session.append('team/task', { version: 2, teamId: root.id, task });
+  }
+  function transfer(seq, revision, previousOwner, target) {
+    appendPluginRecord(root.session, 'plugin:codebuddy/team-delivery', {
+      version: 2, kind: 'handoff', taskId: 'work', revision, previousOwner, target, reason: 'Continue the work',
+      previousEvidence: { receipts: [] }, previousSubmission: null, taskEventSeq: seq,
+    });
+  }
+  const runtime = { on: () => () => {}, agents: new Map(), agentTeams: {
+    membership: () => ({ root, role: 'lead' }), listTasks: () => [task], listMembers: () => [],
+  } };
+  const delivery = installTeamDelivery(runtime, () => ({ teamCollaboration: true }));
+  t.after(() => delivery.dispose());
+  const status = async () => (await delivery.board(root, { forStatus: true })).tasks[0];
+  change(2, 'first');
+  transfer(change(3, 'second').seq, 3, 'first', 'second');
+  transfer(change(4, 'third').seq, 4, 'second', 'third');
+  assert.equal((await status()).handoff.revision, 4);
+  change(5, 'third');
+  transfer(0, 5, 'third', 'uncommitted');
+  change(6, 'third', 'completed');
+  const before = JSON.stringify(root.session.log);
+  assert.deepEqual((await status()).handoff, {
+    revision: 4, previousOwner: 'second', target: 'third', reason: 'Continue the work',
+  });
+  assert.equal((await delivery.view(root, task)).handoff, null);
+  assert.equal((await delivery.board(root)).tasks[0].handoff, null);
+  assert.equal((await status()).acceptance, null);
+  assert.equal(JSON.stringify(root.session.log), before);
 });
 
 test('proofs require their exact committed task event and cannot revive after a truncated journal', () => {

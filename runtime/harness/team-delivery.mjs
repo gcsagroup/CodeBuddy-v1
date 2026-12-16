@@ -83,6 +83,25 @@ export function teamDeliveryRecord(root, taskId, revision, kind) {
   })?.data;
 }
 
+// The progress panel keeps the most recent transfer after a new submission.
+// Never attach prior evidence or use this projection for live task operations.
+function showLastHandoffs(root, tasks) {
+  const remaining = new Map(tasks.map(task => [task.id, task]));
+  for (const task of tasks) task.handoff = null;
+  const { log, inheritedEventCount = 0 } = root.session;
+  for (let i = log.length - 1; i >= inheritedEventCount && remaining.size; i--) {
+    const record = pluginRecordOf(log[i]);
+    if (record?.type !== recordType || record.data.kind !== 'handoff') continue;
+    const { taskId, revision, previousOwner, target, reason } = record.data;
+    const task = remaining.get(taskId);
+    if (!task || !Number.isSafeInteger(revision) || revision > task.revision) continue;
+    const commit = record.data.version === 1 ? record.seq + 1 : record.data.taskEventSeq;
+    if (commit < inheritedEventCount || teamDeliveryRecord(root, taskId, revision, 'handoff') !== record.data) continue;
+    task.handoff = { revision, previousOwner, target, reason };
+    remaining.delete(taskId);
+  }
+}
+
 const artifactKey = path => process.platform === 'win32' ? path.toLowerCase() : path;
 
 function artifactInputs(runtime, root, taskId, revision, files) {
@@ -219,9 +238,23 @@ export function installTeamDelivery(runtime, settingsFor) {
       record.data.kind === 'review-activity' && record.data.taskId === task.id && record.data.revision <= task.revision);
     const record = candidate && teamDeliveryRecord(root, task.id, candidate.data.revision, 'review-activity');
     if (record?.version !== 2 || !Array.isArray(record.sources) || !record.sources.length ||
-        record.sources.some(source => typeof source.taskId !== 'string' || source.taskId === task.id) ||
+        record.sources.some(source => typeof source?.taskId !== 'string' || !source.taskId || source.taskId === task.id) ||
         new Set(record.sources.map(source => source.taskId)).size !== record.sources.length) return undefined;
     return record;
+  };
+  const validReviewSettlement = (root, activity, settlement) => {
+    if (settlement?.version !== 2 || !Array.isArray(settlement.sources) || !settlement.sources.length ||
+        settlement.sources.some(source => typeof source?.taskId !== 'string' || !source.taskId ||
+          !Number.isSafeInteger(source.revision) || source.revision < 1) ||
+        JSON.stringify(settlement.sources.map(source => source.taskId)) !== JSON.stringify(activity.sources.map(source => source.taskId))) return false;
+    return settlement.sources.every(source => {
+      const prior = root.session.log.findLast(event => event.seq >= (root.session.inheritedEventCount ?? 0) &&
+        event.seq < settlement.taskEventSeq && event.type === 'team/task' && event.data.teamId === root.id && event.data.task.id === source.taskId);
+      if (prior?.data.task.status !== 'completed' || prior.data.task.revision !== source.revision) return false;
+      const acceptance = teamDeliveryRecord(root, source.taskId, source.revision, 'acceptance');
+      return Boolean(acceptance && root.session.log.map(pluginRecordOf).some(record =>
+        record?.type === recordType && record.data === acceptance && record.seq < settlement.taskEventSeq));
+    });
   };
   const releaseCreated = runtime.on('codebuddy/team-task-created', ({ root, request, event }) => {
     const sources = reviewCreations.get(request);
@@ -315,12 +348,21 @@ export function installTeamDelivery(runtime, settingsFor) {
       for (const ref of references) {
         const receipts = await sessionEvidence(runtime, root, ref.sessionId, proof.signal);
         const receipt = receipts.find(receipt => receipt.callId === ref.callId);
-        if (receipt?.kind !== 'task-verification' || receipt.isError || receipt.teamId !== root.id ||
-            receipt.taskId !== current.id || receipt.revision !== current.revision || receipt.reviewerId !== ref.sessionId)
-          throw new Error('Acceptance must reference team_task_verify for this exact task revision, not a process receipt. Ask an independent member to inspect the requirements and artifacts, run the affected checks and record its verdict with team_task_verify.');
         const latest = receipts.findLast(item => item.kind === 'task-verification' && item.taskId === current.id && item.revision === current.revision);
-        if (latest !== receipt || !reviewPassed(receipt))
-          throw new Error('The reviewer has not passed this submission in its latest verification. Resolve the reported defects and obtain a current verification.');
+        if (!receipt || receipt !== latest || receipt.isError || receipt.teamId !== root.id ||
+            receipt.reviewerId !== ref.sessionId || !reviewPassed(receipt)) {
+          // Surface only a lookup hint. Never replace an explicit check or accept a mixed list.
+          const lookup = `Read team_task_get for ${current.id} revision ${current.revision} and inspect its reviews before retrying.`;
+          const message = 'Acceptance must reference team_task_verify for this exact task revision, not a process receipt. ' + lookup;
+          if (!latest || latest.isError || latest.teamId !== root.id || latest.reviewerId !== ref.sessionId)
+            throw new Error(message + ' If no current verification exists, ask an independent member to inspect the requirements and artifacts, run the affected checks and record a verdict with team_task_verify.');
+          const reference = JSON.stringify({ sessionId: ref.sessionId, callId: latest.callId });
+          if (!reviewPassed(latest))
+            throw new Error(`${message} The reviewer's latest verification ${reference} did not pass (needs_work). Resolve its findings and obtain a current verification.`);
+          if (JSON.stringify(latest.artifacts) !== JSON.stringify(artifacts))
+            throw new Error('Verified artifacts changed; submit and verify the current version.');
+          throw new Error(`${message} This reviewer's latest verification reference is ${reference}. Use only current verification references in checks; do not include their process calls or superseded reviews.`);
+        }
         if (JSON.stringify(receipt.artifacts) !== JSON.stringify(artifacts))
           throw new Error('Verified artifacts changed; submit and verify the current version.');
         for (const check of receipt.checks ?? []) {
@@ -474,14 +516,14 @@ export function installTeamDelivery(runtime, settingsFor) {
     const activity = reviewActivity(root, task);
     if (activity) {
       const settlement = teamDeliveryRecord(root, task.id, task.revision, 'review-settlement');
-      if (task.status !== 'completed' || settlement?.version !== 2 || !Array.isArray(settlement.sources) ||
-          JSON.stringify(settlement.sources.map(source => source.taskId)) !== JSON.stringify(activity.sources.map(source => source.taskId)) ||
-          settlement.sources.some(source => !teamDeliveryRecord(root, source.taskId, source.revision, 'acceptance')))
+      if (task.status !== 'completed' || !validReviewSettlement(root, activity, settlement))
         throw new Error(`Review activity ${task.id} has not settled.`);
-      for (const { taskId } of activity.sources) {
+      for (const { taskId, revision } of settlement.sources) {
         const source = runtime.agentTeams.getTask(root, taskId);
         if (reviewActivity(root, source)) throw new Error('A review activity cannot be a review source.');
         assertAccepted(root, source);
+        if (source.revision !== revision)
+          throw new Error(`Review activity ${task.id} belongs to an earlier source revision. Preserve its historical result; use the current source acceptance for the new delivery.`);
       }
       return;
     }
@@ -554,9 +596,11 @@ export function installTeamDelivery(runtime, settingsFor) {
     if (result.reviewActivity) {
       const { root } = runtime.agentTeams.membership(caller);
       try { assertAccepted(root, task); result.reviewSettlementCurrent = true; }
-      catch {
+      catch (error) {
         result.reviewSettlementCurrent = false;
-        try {
+        if (task.status === 'completed') {
+          result.reviewSettlementPendingReason = error.message;
+        } else try {
           reviewSettlementSources(root, task, result.reviewActivity);
           result.reviewSettlementPendingReason = task.status === 'in_progress'
             ? 'Sources are accepted and the reviewer is settled. Native reconciliation runs before the next lead step; no repeated review or source reopening is needed.'
@@ -597,7 +641,7 @@ export function installTeamDelivery(runtime, settingsFor) {
     }
     return result;
   }
-  async function board(caller, { reviewIndex = false, signal } = {}) {
+  async function board(caller, { reviewIndex = false, forStatus = false, signal } = {}) {
     const { root } = runtime.agentTeams.membership(caller);
     const nativeTasks = runtime.agentTeams.listTasks(caller);
     const currentIds = new Set(goalTasks(root).map(task => task.id));
@@ -606,6 +650,7 @@ export function installTeamDelivery(runtime, settingsFor) {
     const tasks = await Promise.all(nativeTasks.map(task => currentView(caller, task,
       reviewIndex && task.status !== 'completed' ? { reviewReceipts: reviews.filter(review => review.taskId === task.id) } : {})));
     for (const task of tasks) if (!currentIds.has(task.id)) task.historical = true;
+    if (forStatus) showLastHandoffs(root, tasks);
     const latest = runtime.agentTeams.listTasks(caller);
     const stable = latest.length === tasks.length && tasks.every(task => latest.some(current => current.id === task.id && current.revision === task.revision));
     const recorded = new Set(), current = new Set(), accepted = new Set();
@@ -624,7 +669,7 @@ export function installTeamDelivery(runtime, settingsFor) {
     }
     return { tasks, delivery: {
       teamId: root.id, observedAt: new Date().toISOString(), taskRevisionsStable: stable, finalReview: goalReviewView(root),
-      scope: 'Distinct files referenced by current-goal tasks, not a directory inventory or proof of complete requirement coverage. Tasks marked historical retain exact revisions sealed by a previous native completed goal; they do not require replay for this goal. Explicit current dependencies and reopened revisions remain in scope. Unsubmitted files are not counted. Current counts require unchanged evidence; a changed task board has unknown current counts. These observations do not accept tasks or complete the goal.',
+      scope: 'Distinct files referenced by current-goal tasks, not a directory inventory or proof of complete requirement coverage. Historical tasks retain revisions sealed by a previous native completed goal or completed auxiliary reviews superseded by a newer independently accepted source. They do not require replay. Explicit current dependencies and reopened revisions remain in scope. Unsubmitted files are not counted. Current counts require unchanged evidence; a changed task board has unknown current counts. These observations do not accept tasks or complete the goal.',
       artifactCounts: { recorded: recorded.size, current: stable ? current.size : null, independentlyAccepted: stable ? accepted.size : null },
       tasksWithoutCurrentEvidence: stable ? tasks.filter(task => !task.historical && task.submissionCurrent !== true && task.acceptanceCurrent !== true && task.reviewSettlementCurrent !== true).map(task => task.id) : null,
     } };
@@ -739,7 +784,6 @@ export function installTeamDelivery(runtime, settingsFor) {
   function goalTasks(root) {
     const tasks = runtime.agentTeams.listTasks(root);
     const goal = runtime.goals?.get(root);
-    if (!goal) return tasks;
     const observed = new Map(), historical = new Map();
     // A native completed goal seals the task revisions it delivered. Later
     // goals may replace the same files without rewriting that historical work.
@@ -748,8 +792,28 @@ export function installTeamDelivery(runtime, settingsFor) {
       if (event.seq < (root.session.inheritedEventCount ?? 0)) continue;
       if (event.type === 'team/task' && event.data.teamId === root.id)
         observed.set(event.data.task.id, event.data.task);
-      if (event.type === 'goal/change' && event.data.goal?.phase === 'complete' && event.data.goal.id !== goal.id)
+      if (goal && event.type === 'goal/change' && event.data.operation === 'complete' && event.data.goal?.phase === 'complete' && event.data.goal.id !== goal.id)
         for (const task of observed.values()) if (task.status === 'completed') historical.set(task.id, task.revision);
+    }
+    // A completed auxiliary review describes the source revision it settled.
+    // A later independently accepted source supersedes that activity; it does
+    // not silently update the old receipt. Explicit dependencies below still
+    // bring the original activity back into scope and require its own validity.
+    for (const task of tasks) {
+      const activity = reviewActivity(root, task);
+      const settled = teamDeliveryRecord(root, task.id, task.revision, 'review-settlement');
+      if (task.status !== 'completed' || !activity || !validReviewSettlement(root, activity, settled)) continue;
+      try {
+        let replaced = false;
+        for (const source of settled.sources) {
+          if (!teamDeliveryRecord(root, source.taskId, source.revision, 'acceptance')) throw new Error('Missing historical source acceptance.');
+          const current = runtime.agentTeams.getTask(root, source.taskId);
+          if (reviewActivity(root, current) || current.revision < source.revision) throw new Error('Invalid review source.');
+          assertAccepted(root, current);
+          replaced ||= current.revision > source.revision;
+        }
+        if (replaced) historical.set(task.id, task.revision);
+      } catch { /* Unverified or missing sources retain the existing gate. */ }
     }
     const current = new Set(tasks.filter(task => task.status !== 'completed' || historical.get(task.id) !== task.revision).map(task => task.id));
     // Explicit dependencies/review sources still require current evidence,
@@ -772,7 +836,7 @@ export function installTeamDelivery(runtime, settingsFor) {
     return [...latest.values()].filter(record => !reviewPassed(record) &&
       !candidate?.resolves?.some(ref => ref.sessionId === record.reviewerId && ref.callId === record.callId));
   }
-  function assertGoalReviewed(root) {
+  function assertGoalReviewed(root, expectedGoalRevision) {
     const goal = runtime.goals.get(root);
     if (!goal) throw new Error('A native goal is required for final workgroup review.');
     const records = goalReviewRecords(root, goal.id);
@@ -786,7 +850,7 @@ export function installTeamDelivery(runtime, settingsFor) {
       }))));
     if (latest.reviewerId === root.id || !runtime.agentTeams.listMembers(root).some(member => member.id === latest.reviewerId))
       throw new Error('Final project review requires a current Team member other than the lead.');
-    if (latest.goalRevision !== goal.revision || JSON.stringify(latest.tasks) !== JSON.stringify(taskRevisions(root)))
+    if (latest.goalRevision !== (expectedGoalRevision ?? goal.revision) || JSON.stringify(latest.tasks) !== JSON.stringify(taskRevisions(root)))
       throw new Error('The goal or task board changed after final review. Reconcile the current delivery and record team_goal_verify again; unchanged checks remain reusable.');
     for (const artifact of latest.requirements) assertArtifactCurrent(artifact, 'A referenced requirement changed after final review.');
     return latest;
@@ -795,12 +859,18 @@ export function installTeamDelivery(runtime, settingsFor) {
     const goal = runtime.goals?.get(root);
     if (!goal) return null;
     const latest = goalReviewRecords(root, goal.id).at(-1);
-    if (goal.phase !== 'active') return { required: false, goalId: goal.id, phase: goal.phase,
+    if (goal.phase !== 'active' && goal.phase !== 'complete') return { required: false, goalId: goal.id, phase: goal.phase,
       ...(latest ? { reference: { sessionId: latest.reviewerId, callId: latest.callId } } : {}) };
     try {
+      const completed = goal.phase === 'complete' ? root.session.log.findLast(event =>
+        event.seq >= (root.session.inheritedEventCount ?? 0) && event.type === 'goal/change' &&
+        event.data.operation === 'complete' && event.data.goal?.id === goal.id) : undefined;
+      if (goal.phase === 'complete' && (!completed || completed.data.goal.revision !== goal.revision))
+        throw new Error('The completed goal was changed or has no native completion receipt. A follow-up delivery needs its own active native goal and current final review.');
       for (const task of goalTasks(root)) assertAccepted(root, task);
-      const record = assertGoalReviewed(root);
+      const record = assertGoalReviewed(root, completed ? completed.data.goal.revision - 1 : goal.revision);
       return { current: true, reference: { sessionId: record.reviewerId, callId: record.callId },
+        ...(completed ? { required: false, phase: goal.phase } : {}),
         goalId: goal.id, goalRevision: goal.revision, scope: 'Final semantic assessment; task acceptance and current artifacts remain separately required.' };
     } catch (error) {
       return { current: false, goalId: goal.id, goalRevision: goal.revision, reason: error.message,

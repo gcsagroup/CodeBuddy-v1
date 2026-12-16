@@ -85,11 +85,20 @@ test('default templates are read-only catalog entries and become independent pro
   const f = await fixture(t);
   const before = f.store.read(['agentProfiles']);
   const catalog = await f.request('catalog');
-  assert.equal(catalog.presets.length, 9);
+  assert.equal(catalog.presets.length, 13);
+  assert.equal(new Set(catalog.presets.map(item => item.profile.id)).size, 13);
+  assert.deepEqual(Object.fromEntries(catalog.presets.map(({ key, profile }) => [key, profile.revision])), {
+    'senior-developer': 2, 'frontend-developer': 3, 'ui-designer': 5, 'product-manager': 2,
+    'data-analyst': 2, 'content-creator': 2, 'delivery-coordinator': 1, 'software-architect': 1,
+    'qa-engineer': 3, 'code-reviewer': 2, 'api-tester': 2, 'performance-benchmarker': 3, 'technical-writer': 3,
+  });
   assert.deepEqual(f.store.read(['agentProfiles']), before, 'viewing default templates must not seed user data');
   for (const preset of catalog.presets) {
     assert.equal(preset.profile.capabilities, 'inherit');
     assert.equal(Object.hasOwn(preset.profile, 'modelId'), false);
+    assert.equal(preset.profile.inference, undefined);
+    assert.deepEqual(preset.profile.tools, []);
+    assert.deepEqual(preset.profile.mcpServers, []);
     assert.ok(preset.profile.skills.every(name => catalog.skills.some(skill => skill.name === name)));
   }
   const { id, revision, ...copy } = catalog.presets[0].profile;
@@ -101,7 +110,7 @@ test('default templates are read-only catalog entries and become independent pro
   assert.deepEqual(first.skills, catalog.presets[0].profile.skills);
   await f.request('delete', { id: first.id });
   const again = await f.request('catalog');
-  assert.equal(again.presets.length, 9);
+  assert.deepEqual(again.presets, catalog.presets);
   assert.deepEqual((await f.request('list')).profiles.map(p => p.id), [second.id], 'deleted copies are not regenerated');
 });
 

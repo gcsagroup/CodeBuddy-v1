@@ -113,6 +113,8 @@ it('shares request model observations with menu consumers without extra reads an
   expect(readSubagentConversation).toHaveBeenCalledTimes(reads);
   expect(screen.getByTestId('models')).toHaveTextContent('original-model');
   expect(screen.getByTestId('models')).toHaveTextContent('Saved role');
+  expect(screen.getByTestId('models')).toHaveTextContent('"turnObserved":true');
+  expect(screen.getByTestId('models')).toHaveTextContent('"turnStatus":"completed"');
   vi.mocked(readSubagentConversation).mockResolvedValue({ sessionId: parent, childSessionId: 'review', throughSeq: 2,
     hasMore: false, events: [] });
   await act(async () => { await vi.advanceTimersByTimeAsync(5000); });

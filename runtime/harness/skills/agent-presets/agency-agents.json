@@ -1,0 +1,36 @@
+{
+  "repository": "https://github.com/msitarzewski/agency-agents",
+  "revision": "dca2ec4dfad654e7e0b355786aa79566ecdeb7d1",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 AgentLand Contributors",
+  "licenseFile": "LICENSE.agency-agents.txt",
+  "licenseSha256": "9a45258434d5cedf0af73c9ad4771373701225038d246c49219026c33677f66f",
+  "target": "runtime/agent-presets.mjs",
+  "adaptation": "Selected methods rewritten in Chinese for CodeBuddy. No upstream scripts, tools, credentials, targets, or automatic actions are bundled.",
+  "files": [
+    {
+      "upstreamPath": "engineering/engineering-code-reviewer.md",
+      "sha256": "7509fcc3ea1dda46511b2801996305bf3d4a125576f9655ff0b63df25602f446",
+      "role": "code-reviewer",
+      "scope": "Prioritized findings, concrete reproduction and fixes"
+    },
+    {
+      "upstreamPath": "testing/testing-api-tester.md",
+      "sha256": "ab91de9188d48bd9c417282c33673a37b066215e90e08c0f1b270d036084e3bb",
+      "role": "api-tester",
+      "scope": "Contract checks with positive, negative and compatibility cases"
+    },
+    {
+      "upstreamPath": "testing/testing-performance-benchmarker.md",
+      "sha256": "16a841f67392d084b773c6d9f05341d093e9017f3e116f6df0de59a5a3f59c34",
+      "role": "performance-benchmarker",
+      "scope": "Comparable baselines, repeated samples and bottleneck analysis"
+    },
+    {
+      "upstreamPath": "engineering/engineering-technical-writer.md",
+      "sha256": "bf5c809977e10904b988ab8b218853ce8dfa38b2cbd89a7d2cfadba44ac25761",
+      "role": "technical-writer",
+      "scope": "Reader-focused setup steps and verified examples"
+    }
+  ]
+}

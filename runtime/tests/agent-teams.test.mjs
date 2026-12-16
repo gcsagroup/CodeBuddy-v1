@@ -176,7 +176,7 @@ test('multi-object team saves are atomic, compare revisions, reject untrusted ro
 test('read-only default teams reuse shipped profiles without seeding the library and copy through canonical references', async t => {
   const f = await fixture(t);
   const list = await agentTeamRequest({ store: f.store }, 'list', {});
-  assert.equal(list.presets.length, 2);
+  assert.equal(list.presets.length, 4);
   assert.deepEqual(list.teams, []);
   for (const team of DEFAULT_AGENT_TEAMS) for (const position of [team.main, ...team.members])
     assert.ok(DEFAULT_AGENT_PRESETS.some(preset => preset.profile.id === position.profile.id));
@@ -187,6 +187,34 @@ test('read-only default teams reuse shipped profiles without seeding the library
   assert.equal((await f.save(copy)).teams[0].members.length, source.members.length);
   await assert.rejects(agentTeamRequest({ store: f.store }, 'delete', { id: source.id, expectedRevision: source.revision }), /read-only/);
   assert.deepEqual(f.store.read(['agentProfiles']).agentProfiles, undefined);
+});
+
+test('built-in teams bind the intended lead and optional positions in either mode without selecting a model', () => {
+  const troubleshoot = DEFAULT_AGENT_TEAMS.find(team => team.name === '问题排查团队');
+  assert.deepEqual([troubleshoot.main, ...troubleshoot.members.slice(0, 3)].map(slot => slot.overrides.name),
+    ['排查负责人', '源码调查员', '方案审查员', '复现验证员']);
+  const expected = {
+    开发交付团队: [6, 'delivery-coordinator', 'product-manager', 'software-architect', 'senior-developer', 'qa-engineer'],
+    问题排查团队: [6, 'senior-developer', 'senior-developer', 'senior-developer', 'senior-developer', 'performance-benchmarker'],
+    界面优化团队: [4, 'ui-designer', 'frontend-developer', 'qa-engineer'],
+    版本验收团队: [3, 'delivery-coordinator', 'code-reviewer', 'api-tester', 'performance-benchmarker', 'technical-writer', 'qa-engineer'],
+  };
+  const keys = new Map(DEFAULT_AGENT_PRESETS.map(item => [item.profile.id, item.key]));
+  for (const [name, [revision, ...roles]] of Object.entries(expected)) {
+    const team = DEFAULT_AGENT_TEAMS.find(entry => entry.name === name);
+    assert.ok(team?.examples.length);
+    for (const collaboration of [undefined, 'workgroup']) {
+      const selection = agentTeamConfigurationChoice({}, { id: team.id, revision, collaboration });
+      assert.equal(selection.collaboration, collaboration);
+      const members = agentConfigurationMembers(selection);
+      const profiles = [agentConfigurationProfile(selection), ...members.map(entry => entry.profile)];
+      assert.deepEqual(profiles.map(profile => keys.get(profile.id)), roles);
+      assert.deepEqual(profiles.map(profile => profile.revision),
+        roles.map(key => DEFAULT_AGENT_PRESETS.find(preset => preset.key === key).profile.revision));
+      assert.ok(profiles.every(profile => !profile.inference && profile.capabilities === 'inherit'));
+      assert.ok(members.every(member => member.duty && member.profile.prompt.includes(member.duty)));
+    }
+  }
 });
 
 test('coding team positions remain independent editable roles and QA can execute scoped verification', async t => {

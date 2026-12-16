@@ -1,6 +1,7 @@
 import {
   ChartColumn, Compass, CodeXml, FilePenLine, GitBranch, Layers3, PanelsTopLeft,
-  PenTool, ScanSearch, ShieldCheck, UsersRound, type LucideIcon,
+  PenTool, ScanSearch, ShieldCheck, UsersRound, GitPullRequest, Cable, Gauge, BookOpen,
+  PanelsLeftBottom, ClipboardCheck, type LucideIcon,
 } from 'lucide-react';
 
 type Artwork = { avatar: string; icon: LucideIcon; ink: string; mist: string; team?: boolean };
@@ -16,8 +17,14 @@ export const presetArtwork = new Map<string, Artwork>([
   ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2de7', { avatar: '🧭', icon: Compass, ink: '#4e48b9', mist: '#e4e2ff' }],
   ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2de8', { avatar: '🧠', icon: GitBranch, ink: '#795330', mist: '#f6e7ce' }],
   ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2de9', { avatar: '🔬', icon: ShieldCheck, ink: '#147453', mist: '#cef1da' }],
+  ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2dea', { avatar: '🦉', icon: GitPullRequest, ink: '#6535ad', mist: '#ebdfff' }],
+  ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2deb', { avatar: '🌍', icon: Cable, ink: '#056c93', mist: '#cbf0ff' }],
+  ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2dec', { avatar: '📊', icon: Gauge, ink: '#aa4711', mist: '#ffe3cc' }],
+  ['99e4f2a0-20aa-4ed6-b5c1-44405f0b2ded', { avatar: '🧑‍🏫', icon: BookOpen, ink: '#0b7164', mist: '#d3f3e5' }],
   ['842317d0-686a-4aae-969d-606d22000001', { avatar: '🛠️', icon: UsersRound, ink: '#364cc0', mist: '#dae4ff', team: true }],
   ['842317d0-686a-4aae-969d-606d22000002', { avatar: '🔬', icon: ScanSearch, ink: '#096e67', mist: '#c4f0e4', team: true }],
+  ['842317d0-686a-4aae-969d-606d22000003', { avatar: '🧑‍🎨', icon: PanelsLeftBottom, ink: '#964088', mist: '#f7ddf6', team: true }],
+  ['842317d0-686a-4aae-969d-606d22000004', { avatar: '🎯', icon: ClipboardCheck, ink: '#346044', mist: '#d7f2d4', team: true }],
 ]);
 
 export function PresetArtwork({ art, className }: { art: Artwork; className: string }) {

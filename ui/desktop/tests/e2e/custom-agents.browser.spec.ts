@@ -1,3 +1,4 @@
+/* global getComputedStyle, innerWidth */
 import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
@@ -72,9 +73,15 @@ test('reply notification does not promote an ended turn to completed project acc
     await expect(page.getByText('CodeBuddy 本轮执行已结束。')).toBeVisible();
     await expect(page.getByText('浏览器验收失败，仍有未完成工作。')).toBeVisible();
     await expect(page.getByText('任务已完成', {exact:true})).toHaveCount(0);
-    await page.setViewportSize({width:375,height:812});
-    await expect(page.getByRole('textbox')).toBeVisible();
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await page.getByRole('textbox').fill('保留这条追问');
+    for (const [width, height] of [[1280, 900], [390, 844], [375, 812], [195, 422]]) {
+      await page.setViewportSize({width,height});
+      await page.getByRole('textbox').click({trial:true});
+      await page.locator('button[type=submit]').click({ trial: true });
+      await page.locator('.completion-card-result').click({ trial: true });
+      await expect(page.getByRole('textbox')).toHaveValue('保留这条追问');
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
   } catch (error) {
     console.error('Unfinished notification fixture requests:', [...pending]);
     throw error;
@@ -121,16 +128,60 @@ test('team library asks for collaboration beside the use action and explains cos
   try {
     await page.goto(server.resolvedUrls!.local[0]+'tests/browser-fixtures/custom-agents.html',{waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'智能体团队',exact:true}).click();
-    const picker=page.getByRole('group',{name:'协作测试团队 的使用方式'});
+    const picker=page.getByRole('group',{name:'界面优化团队 的使用方式'});
     await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
-    await expect(page.getByText(/负责人按需分工并汇总/)).toBeVisible();
+    await expect(picker.getByText(/负责人按需分工并汇总/)).toBeVisible();
     await picker.getByText('团队协作', {exact:true}).click();
-    await expect(page.getByText(/可能增加时间与 Token 用量/)).toBeVisible();
-    await expect(page.getByRole('button',{name:'选用团队 协作测试团队'})).toBeVisible();
+    await expect(picker.getByText(/可能增加时间与 Token 用量/)).toBeVisible();
+    await expect(page.getByRole('button',{name:'选用团队 界面优化团队'})).toBeVisible();
     await page.screenshot({path:test.info().outputPath('team-library-mode.png')});
     await picker.getByText('负责人委派', {exact:true}).click();
     await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
   } finally {await page.close();}
+});
+
+test('member activity reflects the latest start and end events', async () => {
+  for (const [locale, started, ended] of [
+    ['zh-CN', 'QA 开始工作', 'QA 已结束'],
+    ['zh-TW', 'QA 開始工作', 'QA 已結束'],
+    ['en', 'QA started working', 'QA ended'],
+  ]) {
+    // Each page has its own session storage for disclosure preferences.
+    const page = await browser.newPage({ viewport: { width: 390, height: 700 } });
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    try {
+      await page.goto(
+        server.resolvedUrls!.local[0] +
+          'tests/browser-fixtures/custom-agents.html?member-activity&locale=' + locale
+      );
+      const group = page.locator('[data-process-group]');
+      const heading = group.locator('.codepro-group-heading');
+      const toggle = group.getByRole('button').filter({ has: page.locator('.codepro-group-heading') });
+      await expect(heading).toHaveText(started);
+      await page.getByRole('button', { name: 'Finish review' }).click();
+      await expect(heading).toHaveText(ended);
+      await expect(heading).toBeInViewport();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      const records = group.getByRole('region');
+      for (const name of [started, ended]) {
+        await expect(records.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 });
+      }
+      await page.screenshot({
+        path: test.info().outputPath('member-activity-' + locale + '.png'),
+        animations: 'disabled',
+      });
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await toggle.click();
+      await expect(records).toBeHidden();
+      await expect(heading).toHaveText(ended);
+      expect(errors).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  }
 });
 
 test('hidden transcript preserves disclosure and catches up with received messages', async () => {
@@ -271,6 +322,18 @@ test('review activity settlement remains distinct from report acceptance in the 
     await message.locator('summary').click();
     await page.setViewportSize({width:1280,height:900});
     await page.screenshot({path:test.info().outputPath('team-messages-desktop.png')});
+    await page.setViewportSize({ width: 195, height: 422 });
+    const taskTab = panel.getByRole('tab', { name: '分工与任务' });
+    await taskTab.click();
+    await page.keyboard.press('Tab');
+    const body = panel.getByRole('tabpanel');
+    await expect(body).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(body.getByRole('list', { name: '团队成员' })).toBeInViewport();
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('team-members-doubled.png') });
+    await page.keyboard.press('Home');
+    await expect(body.getByText('辅助审查 · 审查活动已结束')).toBeInViewport();
     await page.getByRole('button',{name:'关闭'}).click();
     await expect(page.getByRole('dialog',{name:'团队协作进度'})).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -288,15 +351,20 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
     const avatars = page.getByRole('group', { name: '头像', exact: true });
     await expect(avatars.getByRole('button').first()).toHaveAccessibleName('头像 应用 Logo');
     await expect(avatars.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(avatars.getByRole('button').last()).toHaveAccessibleName('上传头像');
-    await expect(avatars.getByRole('button', { name: '头像 🦉', exact: true })).toHaveCount(0);
-    await page.getByRole('button', { name: /更多头像/ }).click();
-    await avatars.getByRole('button', { name: '头像 🦉', exact: true }).click();
-    await page.getByRole('button', { name: '收起头像' }).click();
-    await expect(avatars.getByRole('button', { name: '头像 🦉', exact: true })).toHaveAttribute('aria-pressed', 'true');
-    await expect(avatars.getByRole('button', { name: '头像 🐼', exact: true })).toHaveCount(0);
-    await expect(avatars.getByRole('button').last()).toHaveText('上传头像');
+    await expect(avatars.getByRole('button', { name: '上传头像' })).toBeVisible();
+    await page.getByRole('button', { name: '选择头像', exact: true }).click();
+    const gallery = page.getByRole('dialog', { name: '选择头像' });
+    await gallery.getByRole('button', { name: '专业图标' }).click();
+    const icon = gallery.getByRole('button', { name: '调试', exact: true });
+    await icon.click();
+    await expect(icon).toHaveAttribute('aria-pressed', 'true');
+    await gallery.getByRole('button', { name: '使用此头像' }).click();
+    await expect(gallery).toHaveCount(0);
+    const uploaded = avatars.getByRole('button', { name: '头像 自定义图片' });
+    await expect(uploaded).toHaveAttribute('aria-pressed', 'true');
+    const libraryImage = await uploaded.locator('img').getAttribute('src');
     await page.getByLabel('头像图片文件').setInputFiles(resolve('src/images/mark.png'));
+    await expect(uploaded.locator('img')).not.toHaveAttribute('src', libraryImage!);
     await expect(page.getByRole('button', { name: '头像 自定义图片' })).toHaveAttribute('aria-pressed', 'true');
     await page.getByLabel('名称', { exact: true }).fill('研究伙伴');
     await expect(page.getByLabel('模型', { exact: true })).toHaveCount(0);
@@ -346,7 +414,7 @@ test('default templates include real skill bindings and remain usable at desktop
   const errors: string[] = []; page.on('pageerror', error => { errors.push(error.message); console.error('Browser page error:', error.message); });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html');
-    await expect(page.getByRole('button', { name: /^立即使用 / })).toHaveCount(9);
+    await expect(page.getByRole('button', { name: /^立即使用 / })).toHaveCount(13);
     await page.screenshot({ path: test.info().outputPath('agent-presets-desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -370,8 +438,148 @@ test('default templates include real skill bindings and remain usable at desktop
     await page.screenshot({ path: test.info().outputPath('unified-agent-cards.png'), fullPage: true });
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html?dark');
     await page.setViewportSize({ width: 1280, height: 1000 });
-    await expect(page.getByRole('button', { name: /^立即使用 / })).toHaveCount(9);
+    await expect(page.getByRole('button', { name: /^立即使用 / })).toHaveCount(13);
     await page.screenshot({ path: test.info().outputPath('agent-presets-dark.png'), fullPage: true });
     expect(errors).toEqual([]);
   } finally { await page.close(); }
 });
+
+const translations = [
+  { locale: 'zh-CN', role: '代码审查员', roleView: '查看智能体', example: '检查分页有没有漏掉或重复显示的条目。',
+    teams: '智能体团队', team: '界面优化团队', view: '查看团队', use: '选用团队', mode: '团队协作' },
+  { locale: 'zh-TW', role: '程式碼審查員', roleView: '查看智慧體', example: '檢查分頁是否遺漏或重複顯示項目。',
+    teams: '智慧體團隊', team: '介面最佳化團隊', view: '查看團隊', use: '選用團隊', mode: '團隊協作' },
+  { locale: 'en', role: 'Code Reviewer', roleView: 'View agent', example: 'Check whether pagination skips or repeats any items.',
+    teams: 'Agent teams', team: 'UI Improvement Team', view: 'View team', use: 'Select team', mode: 'Team collaboration' },
+];
+
+const uiTeamChoice = JSON.stringify({
+  kind: 'team', id: '842317d0-686a-4aae-969d-606d22000003', revision: 4, collaboration: 'workgroup',
+});
+
+const startTask: Record<string, string> = {
+  'zh-CN': '使用所选配置开始新任务',
+  'zh-TW': '使用所選設定開始新任務',
+  en: 'Start a new task with this selection',
+};
+
+for (const copy of translations) {
+  test(`team boundary keeps the next step in the active dialog in ${copy.locale}`, async () => {
+    const page = await browser.newPage({ viewport: { width: 390, height: 680 } });
+    try {
+      await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html?from-chat&locale=' + copy.locale);
+      await page.getByRole('button', { name: copy.teams, exact: true }).click();
+      const view = page.getByRole('button', { name: copy.view + ' ' + copy.team, exact: true });
+      await view.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByText(copy.mode, { exact: true }).click();
+      await dialog.getByRole('button', { name: copy.use, exact: true }).click();
+      const start = dialog.getByRole('button', { name: startTask[copy.locale], exact: true });
+      await expect(start).toBeFocused();
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await start.click({ trial: true });
+      const route = page.getByTestId('location');
+      await expect(route).toHaveText('/custom-agents?sessionId=selector-chat');
+      await expect(route).toHaveAttribute('data-choice', 'null');
+      await page.screenshot({ path: test.info().outputPath('team-change-' + copy.locale + '.png') });
+      await page.keyboard.press('Escape');
+      await expect(view).toBeFocused();
+      await expect(page.getByRole('button', { name: startTask[copy.locale] })).toHaveCount(0);
+      await view.click();
+      await dialog.getByRole('button', { name: copy.use, exact: true }).focus();
+      await page.keyboard.press('Enter');
+      await expect(start).toBeFocused();
+      await expect.poll(() => start.evaluate(el => {
+        const style = getComputedStyle(el);
+        return el.matches(':focus-visible') && style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) > 0;
+      })).toBe(true);
+      await expect(start).toBeInViewport({ ratio: 1 });
+      await page.screenshot({ path: test.info().outputPath('team-change-keyboard-' + copy.locale + '.png') });
+      await page.keyboard.press('Enter');
+      await expect(route).toHaveText('/');
+      await expect(route).toHaveAttribute('data-choice', uiTeamChoice);
+    } finally {
+      await page.close();
+    }
+  });
+}
+
+for (const copy of translations) for (const theme of ['light', 'dark']) {
+  test(`preset library previews and adopts the selected team in ${copy.locale} ${theme}`, async () => {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const problems: string[] = [];
+    page.on('pageerror', error => problems.push(error.message));
+    page.on('console', message => {
+      if (message.type() === 'error' || message.type() === 'warning') problems.push(message.location().url + ' ' + message.text());
+    });
+    page.on('request', request => {
+      if (request.method() !== 'GET' || new URL(request.url()).hostname !== '127.0.0.1') {
+        problems.push(request.method() + ' ' + new URL(request.url()).pathname);
+      }
+    });
+    try {
+      await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html?locale=' +
+        copy.locale + (theme === 'dark' ? '&dark' : ''));
+      const route = page.getByTestId('location');
+      const search = page.getByRole('searchbox');
+      const dialog = page.getByRole('dialog');
+      const roleButton = page.getByRole('button', { name: copy.roleView + ' ' + copy.role, exact: true });
+      await expect(page.getByRole('article')).toHaveCount(13);
+      await search.fill(copy.role);
+      await expect(page.getByRole('article')).toHaveCount(1);
+      await roleButton.click();
+      await expect(dialog.getByText(copy.example, { exact: true })).toBeVisible();
+      await expect(dialog.locator('svg.agent-artwork').first()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(roleButton).toBeFocused();
+      await search.clear();
+      await expect(page.getByRole('article')).toHaveCount(13);
+      await page.getByRole('button', { name: copy.teams, exact: true }).click();
+      await expect(page.getByRole('article')).toHaveCount(4);
+      await search.fill(copy.team);
+      await expect(page.getByRole('article')).toHaveCount(1);
+      const preview = page.getByRole('button', { name: copy.view + ' ' + copy.team, exact: true });
+      await preview.focus();
+      await page.keyboard.press('Enter');
+      await expect(dialog.getByRole('heading', { name: copy.team, exact: true })).toBeFocused();
+      await expect(dialog.locator('.agent-team-member-row')).toHaveCount(3);
+      await dialog.getByText(copy.mode, { exact: true }).click();
+      await expect(dialog.getByRole('radio', { name: copy.mode })).toBeChecked();
+      const member = dialog.locator('.agent-team-member-row').last();
+      await member.click();
+      await page.keyboard.press('Escape');
+      await expect(member).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(preview).toBeFocused();
+      await expect(route).toHaveAttribute('data-choice', 'null');
+      await search.clear();
+      await expect(page.getByRole('article')).toHaveCount(4);
+      await preview.click();
+      const use = dialog.getByRole('button', { name: copy.use, exact: true });
+      // 640×450 and 195×422 exercise the CSS space available at double zoom.
+      for (const [width, height] of [[1280, 900], [390, 844], [640, 450], [195, 422]]) {
+        await page.setViewportSize({ width, height });
+        const options = dialog.locator('.agent-mode-picker label');
+        await expect(options).toHaveCount(2);
+        for (const option of await options.all()) {
+          await option.locator('span').click({ timeout: 4000 });
+          await expect(option.getByRole('radio')).toBeChecked();
+        }
+        await expect(dialog.getByRole('radio', { name: copy.mode })).toBeChecked();
+        await expect(use).toBeInViewport({ ratio: 1 });
+        await use.click({ trial: true });
+        const overflow = await page.evaluate(() => {
+          const elements = document.querySelectorAll<HTMLElement>('.agent-studio,.agent-team-dialog,.agent-team-detail-body,.agent-team-detail-footer');
+          return Array.from(elements).filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.className);
+        });
+        expect.soft(overflow, 'Horizontal overflow at ' + width).toEqual([]);
+        await page.screenshot({ path: test.info().outputPath('team-' + width + '.png') });
+      }
+      await use.click();
+      await expect(route).toHaveAttribute('data-choice', uiTeamChoice);
+      expect(problems).toEqual([]);
+    } finally {
+      await page.close();
+    }
+  });
+}

@@ -22,8 +22,12 @@ interface WorkgroupState {
     id: string;
     name: string;
     displayName?: string;
+    slotId?: string;
     status: string;
+    lastTurnReason?: string;
     model?: string;
+    leadReceivedMessage?: boolean;
+    leadReceivedEndNotice?: boolean;
     usage?: { tokens: number; missing: number };
     lastIssue?: { time: number; tool?: string; code?: string };
   }[];
@@ -35,6 +39,7 @@ interface WorkgroupState {
     subject: string;
     status: string;
     ownerName?: string;
+    handoff?: { revision?: number; previousOwner: string | null; target: string; reason: string } | null;
     writeScopes?: string[];
     submission: { artifacts?: { path: string }[] } | null;
     acceptance: {
@@ -58,6 +63,10 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
     running: t('Working', '执行中', '執行中'),
     provisioning: t('Starting', '启动中', '啟動中'),
     failed: t('Failed', '执行失败', '執行失敗'),
+    aborted: t('Turn stopped', '本轮已停止', '本輪已停止'),
+    interrupted: t('Interrupted', '已中断', '已中斷'),
+    blocked: t('Blocked', '受阻', '受阻'),
+    limited: t('Output limit reached', '达到输出限制', '已達輸出限制'),
     pending: t('Unassigned', '待领取', '待領取'),
     in_progress: t('In progress', '进行中', '進行中'),
   };
@@ -84,7 +93,10 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
           setError('');
         }
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : unavailableMessage);
+        if (active) {
+          setState(null);
+          setError(cause instanceof Error && cause.message ? `${unavailableMessage} · ${cause.message}` : unavailableMessage);
+        }
       } finally {
         if (active) timer = setTimeout(() => void refresh(), 2000);
       }
@@ -95,8 +107,19 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
       clearTimeout(timer);
     };
   }, [open, sessionId, unavailableMessage]);
+  const memberById = (id: string) => state?.members.find(item => item.id === id || item.name === id);
+  const memberStatus = (member: WorkgroupState['members'][number]) => {
+    if (['inactive', 'idle', 'failed'].includes(member.status)) {
+      if (member.lastTurnReason === 'error') return 'failed';
+      if (member.lastTurnReason && ['aborted', 'interrupted', 'blocked', 'limited'].includes(member.lastTurnReason))
+        return member.lastTurnReason;
+    }
+    return member.status;
+  };
   const name = (id: string) => {
-    const member = state?.members.find((item) => item.id === id || item.name === id);
+    const member = memberById(id);
+    const slot = member?.slotId && team?.members.find(item => item.id === member.slotId);
+    if (slot) return slot.overrides.name ?? slot.profile.name;
     return (
       member?.displayName ??
       (member?.name === 'lead'
@@ -110,10 +133,13 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
   const members = state?.members ?? [];
   const tasks = (state?.tasks ?? []).filter((task) => !task.historical);
   const deliveries = tasks.filter((task) => !task.reviewActivity);
-  const accepted = deliveries.filter(
-    (task) => task.acceptance && task.acceptanceCurrent !== false
-  ).length;
-  const allAccepted = deliveries.length > 0 && accepted === deliveries.length;
+  // The native board validates the receipt against the current artifacts and reviewers.
+  const settled = (task: WorkgroupState['tasks'][number]) =>
+    task.status === 'completed' && (task.reviewActivity
+      ? task.reviewSettlementCurrent === true
+      : Boolean(task.acceptance && task.acceptanceCurrent === true));
+  const accepted = deliveries.filter(settled).length;
+  const allAccepted = deliveries.length > 0 && tasks.every(settled);
   const issues = members
     .flatMap((member) => (member.lastIssue ? [{ member, ...member.lastIssue }] : []))
     .sort((a, b) => b.time - a.time);
@@ -121,32 +147,53 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
   const total = members.reduce((sum, member) => sum + (member.usage?.tokens ?? 0), 0);
   const incomplete = members.some((member) => !member.usage || member.usage.missing > 0);
   const lead = members.find((member) => member.name === 'lead');
+  const sentMessages = new Set(state?.messages.filter(message => message.to === lead?.id).map(message => message.from));
   const activeMembers = members.filter((member) =>
     ['busy', 'running', 'provisioning'].includes(member.status)
   );
-  const stage = members.some((member) => member.status === 'failed')
-    ? t('Member failed', '成员执行失败', '成員執行失敗')
-    : state?.goalPhase === 'paused'
-      ? t('Paused', '目标已暂停', '目標已暫停')
-      : state?.goalPhase === 'complete'
-        ? t('Goal complete', '目标已完成', '目標已完成')
-        : allAccepted && state?.goalPhase === 'active'
-          ? state.finalReviewCurrent
-            ? t('Finishing', '正在收尾', '正在收尾')
-            : t('Final verification', '最终核对中', '最終核對中')
-          : activeMembers.length
-            ? activeMembers.map((member) => name(member.id)).join(' · ') + ' ' + statuses.running
-            : t('Team activity', '协作记录', '協作記錄');
+  function stageLabel() {
+    if (!activeMembers.length && lead && memberStatus(lead) === 'aborted')
+      return t('Team turn stopped', '团队本轮已停止', '團隊本輪已停止');
+    if (members.some(member => memberStatus(member) === 'failed'))
+      return t('Member failed', '成员执行失败', '成員執行失敗');
+    if (state?.goalPhase === 'paused') return t('Paused', '目标已暂停', '目標已暫停');
+    if (state?.goalPhase === 'complete') {
+      if (state.finalReviewCurrent === false || tasks.some(task => !settled(task)))
+        return t('Verification needed', '仍需核对验收', '仍需核對驗收');
+      if (!activeMembers.length) return t('Goal complete', '目标已完成', '目標已完成');
+    }
+    if (allAccepted && state?.goalPhase === 'active') {
+      return state.finalReviewCurrent
+        ? t('Finishing', '正在收尾', '正在收尾')
+        : t('Final verification', '最终核对中', '最終核對中');
+    }
+    return activeMembers.length
+      ? activeMembers.map(member => name(member.id)).join(' · ') + ' ' + statuses.running
+      : t('Team activity', '协作记录', '協作記錄');
+  }
+  const stage = stageLabel();
   const taskStatus = (task: WorkgroupState['tasks'][number]) => {
+    if (task.status === 'in_progress' && task.ownerName && !task.submission && !task.acceptance) {
+      const owner = memberById(task.ownerName);
+      const status = owner && memberStatus(owner);
+      if (status === 'aborted')
+        return t('Assigned, execution stopped', '已分派，执行已停止', '已分派，執行已停止');
+      if (status === 'failed')
+        return t('Assigned, execution failed', '已分派，执行失败', '已分派，執行失敗');
+      if (status && ['interrupted', 'blocked', 'limited'].includes(status))
+        return t('Assigned, ', '已分派，', '已分派，') + statuses[status];
+    }
     if (task.reviewActivity)
-      return task.reviewSettlementCurrent
+      return settled(task)
         ? t('Review ended', '审查活动已结束', '審查活動已結束')
         : task.status === 'completed'
           ? t('Source needs recheck', '源任务验收已失效，需要复验', '來源任務驗收已失效，需要複驗')
           : t('Reviewing', '审查活动进行中', '審查活動進行中');
     if (task.acceptanceCurrent === false)
       return t('Recheck needed', '验收已失效，需要复验', '驗收已失效，需要複驗');
-    if (task.acceptance) return t('Accepted', '已验收', '已驗收');
+    if (task.acceptance) return settled(task)
+      ? t('Accepted', '已验收', '已驗收')
+      : t('Acceptance unconfirmed', '验收有效性未确认', '驗收有效性未確認');
     if (task.submissionCurrent === false)
       return t('Submission changed', '提交内容已变化', '提交內容已變更');
     if (task.submission) return t('Awaiting acceptance', '已提交，待验收', '已提交，待驗收');
@@ -192,9 +239,9 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
         <Popover.Content side="top" align="end" sideOffset={8} collisionPadding={12} asChild>
           <section
             aria-label={t('Team progress', '团队协作进度', '團隊協作進度')}
-            className="z-50 flex h-[min(34rem,70vh,var(--radix-popover-content-available-height))] w-[min(29rem,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-border bg-background-primary text-sm text-text-primary shadow-xl"
+            className="codepro-team-progress z-[calc(var(--toastify-z-index,9999)+1)] flex h-[min(34rem,70vh,var(--radix-popover-content-available-height))] w-[min(29rem,calc(100vw-24px))] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background-primary text-sm text-text-primary shadow-xl"
           >
-            <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-3">
+            <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 bg-background-primary px-4 pt-3">
               <h2 className="truncate font-semibold">
                 {team?.name || t('Team collaboration', '团队协作', '團隊協作')}
               </h2>
@@ -221,7 +268,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
             )}
             {state && (
               <>
-                <div className="shrink-0 px-4 pt-1">
+                <div className="codepro-team-overview shrink-0 px-4 pt-1">
                   <div className="flex items-center justify-between gap-2 text-xs text-text-secondary">
                     <span className="truncate font-medium text-text-primary" title={stage}>
                       {stage}
@@ -317,6 +364,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                 <div
                   key={tab}
                   role="tabpanel"
+                  tabIndex={0}
                   id={panelId}
                   aria-labelledby={`${panelId}-${tab}`}
                   className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 [overflow-wrap:anywhere]"
@@ -338,13 +386,11 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                             .map((id) => state.tasks.find((item) => item.id === id))
                             .filter(
                               (item) =>
-                                item && (!item.acceptance || item.acceptanceCurrent === false)
+                                item && !settled(item)
                             );
-                          const ok = task.reviewActivity
-                            ? task.reviewSettlementCurrent
-                            : task.acceptance && task.acceptanceCurrent !== false;
+                          const ok = settled(task);
                           const attention =
-                            task.acceptanceCurrent === false ||
+                            Boolean(task.acceptance && !ok) ||
                             task.submissionCurrent === false ||
                             waiting.length > 0;
                           const files = (task.submission ?? task.acceptance)?.artifacts ?? [];
@@ -369,6 +415,17 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                   <div className="mt-1 text-xs text-text-secondary">
                                     {name(task.ownerName)}
                                   </div>
+                                )}
+                                {task.handoff && (
+                                  <details className="mt-1 text-xs text-text-secondary">
+                                    <summary className="cursor-pointer">
+                                      {t('Handoff', '任务交接', '任務交接')} ·{' '}
+                                      {task.handoff.previousOwner ? name(task.handoff.previousOwner) : statuses.pending}
+                                      {' → '}{name(task.handoff.target)}
+                                      {task.handoff.revision != null && ` · r${task.handoff.revision}`}
+                                    </summary>
+                                    <p>{task.handoff.reason}</p>
+                                  </details>
                                 )}
                                 {files.length > 0 && (
                                   <details className="mt-1 text-xs text-text-secondary">
@@ -419,7 +476,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                         {members.map((member) => (
                           <li
                             key={member.id}
-                            className="flex min-w-0 items-center justify-between gap-2 text-xs"
+                            className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs"
                           >
                             <span className="truncate" title={name(member.id)}>
                               {name(member.id)}
@@ -431,8 +488,14 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                               {member.model}
                             </span>
                             <span className="shrink-0">
-                              {statuses[member.status] ?? member.status}
+                              {statuses[memberStatus(member)] ?? member.status}
                             </span>
+                            {member !== lead && (member.leadReceivedMessage || sentMessages.has(member.id)) && (
+                              <span>{t('Messaged the lead', '已向负责人发消息', '已向負責人傳訊息')}</span>
+                            )}
+                            {member !== lead && member.leadReceivedEndNotice && (
+                              <span>{t('Lead received a turn-end notice', '负责人收到过回合结束通知', '負責人收到過回合結束通知')}</span>
+                            )}
                           </li>
                         ))}
                       </ul>

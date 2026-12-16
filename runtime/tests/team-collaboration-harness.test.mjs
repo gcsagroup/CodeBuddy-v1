@@ -7,6 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixture, messageText } from './fixtures/agent-member-harness.mjs';
 import { agentMemberBinding } from '../agent-members.mjs';
 import { browserTool } from '../browser-tool.mjs';
+import { DEFAULT_AGENT_TEAMS } from '../agent-team-presets.mjs';
 const { compactTaskEvidence, projectTeamHistory, reusedReviewNotification } = await import('../harness/team-collaboration.mjs');
 
 test('reused review with a stale native verdict requires notifying its reviewer, not another task', () => {
@@ -123,6 +124,44 @@ test('task cancellation cannot discard assigned or previously released work or b
   assert.equal(task.status,'pending');
 });
 
+for (const ending of ['aborted', 'error']) test(`team status distinguishes a member turn ending in ${ending} from an accepted delivery after restart`, { timeout: 45000 }, async t => {
+  let child, main;
+  const started = Promise.withResolvers(), release = Promise.withResolvers();
+  const f = await fixture(t, { beforeModelResponse: async ({ key, done, response }) => {
+    if (key === child) {
+      started.resolve();
+      if (ending === 'error') {
+        response.writeHead(400, { 'content-type': 'application/json' });
+        response.end(JSON.stringify({ error: { type: 'invalid_request_error', message: 'Member request rejected' } }));
+      } else await release.promise;
+    } else if (key === main && done === 2 && ending === 'aborted') await release.promise;
+  } });
+  const team = DEFAULT_AGENT_TEAMS.find(item => item.name === '界面优化团队');
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0, collaboration: 'workgroup' });
+  const status = async () => (await f.request('_codebuddy/teams/status', { sessionId })).state;
+  child = f.plan([]);
+  main = f.plan([
+    { name: 'team_task_create', arguments: { subject: 'Check the form', description: 'Review without editing.' } },
+    { name: 'subagent', arguments: { member: 'frontend', task_id: 'task-1', prompt: child, teamSize: 2 } },
+    { name: 'wait_agent', arguments: {} },
+  ]);
+  const running = f.prompt(sessionId, main);
+  try {
+    await started.promise;
+    if (ending === 'aborted') await f.request('session/cancel', { sessionId });
+    await running;
+  } finally { release.resolve(); }
+  for (const cold of [false, true]) {
+    if (cold) await f.restart();
+    const { members, tasks } = await status();
+    const member = members.find(item => item.slotId === 'frontend');
+    assert.equal(member?.lastTurnReason, ending);
+    assert.equal(tasks[0].status, 'in_progress', 'Stopping a turn does not cancel the outstanding task');
+    assert.ok(!tasks[0].acceptanceCurrent);
+  }
+});
+
 test('review settlement explains live member work without reopening sources or changing task state', {timeout:60000}, async t=>{
   let reviewer;
   const ready=Promise.withResolvers(),release=Promise.withResolvers();
@@ -167,7 +206,11 @@ test('exhausted Team work retains coordination without another model request and
     {name:'subagent',arguments:{member:'worker',task_id:'task-1',prompt:failurePlan,teamSize:2}},
   ]));
   assert.equal(failures,2,'One request and one same-step recovery; no executed tool was lost');
+  const lastTurn = async () => (await f.request('_codebuddy/teams/status', { sessionId: group.sessionId })).state
+    .members.find(member => member.slotId === 'worker')?.lastTurnReason;
+  assert.equal(await lastTurn(), 'limited', 'Do not label an output limit as a failed or completed handoff');
   await f.restart();
+  assert.equal(await lastTurn(), 'limited');
   const workerRequests=()=>f.requests.filter(r=>r.messages.some(m=>m.role==='user'&&messageText(m).includes(failurePlan))).length;
   const before=workerRequests();
   const coordination=f.plan([{name:'read',arguments:{file_path:'missing.txt'}}]);
@@ -187,6 +230,7 @@ test('exhausted Team work retains coordination without another model request and
   assert.equal(rejected.length,0,JSON.stringify(rejected.map(e=>e.data.message)));
   assert.equal(await readFile(join(f.root,'next.txt'),'utf8'),'New native assignment remains usable.');
   assert.equal(failures,2,'New assignment must not replay the failed generation');
+  assert.equal(await lastTurn(), 'completed', 'The prior limit must not mask the new turn');
 });
 
 test('consultation shows only successful sends and still permits a second required handoff', {timeout:60000}, async t=>{
@@ -697,7 +741,9 @@ test('lead accepts independent verification using its model-visible receipt refe
     {name:shell,arguments:{command:'node -e "require(\'node:assert/strict\').equal(JSON.parse(require(\'node:fs\').readFileSync(\'result.json\',\'utf8\')).value,42)"'}},
     verifyTask('task-1',3,'Checked the exact required value independently.'),
     {name:'team_task_accept',arguments:({body})=>{
-      visible=JSON.parse(messageText(body.messages.findLast(message=>message.role==='tool')));
+      const toolResults = body.messages.filter(message => message.role === 'tool').slice(-2).map(messageText);
+      assert.doesNotThrow(() => { visible = JSON.parse(toolResults.at(-1)); },
+        'Expected a verification receipt after the native check: ' + toolResults.join('\n').slice(-1600));
       return {task_id:'task-1',expected_revision:3,review:'Use the returned verification reference.',
         checks:[visible.reference??{sessionId:'missing-reference',callId:'missing-reference'}]};
     }},
@@ -863,6 +909,13 @@ test('unrelated successful commands cannot accept a report without an independen
   const receipt=(await f.native.history(group.rootId)).events.findLast(e=>e.type==='tool/result'&&e.data.message.toolCallId===positive);
   assert.equal(receipt.data.message.isError,false,messageText(receipt.data.message));
   assert.equal(receipt.data.meta.codebuddyDelivery.reviewerId,group.rootId);
+  // A process ID in the same list as a valid review must still fail, but the
+  // lead should be able to repair the reference without repeating the review.
+  const mixed=await call('team_task_accept',{task_id:'task-1',expected_revision:3,review:'Mixed references',
+    checks:[{sessionId:group.rootId,callId:positive},{sessionId:group.rootId,callId:await last(shell)}]});
+  assert.equal(mixed.isError,true);
+  assert.ok(messageText(mixed).includes(JSON.stringify({sessionId:group.rootId,callId:positive})));
+  assert.match(messageText(mixed),/team_task_get/);
   for (const report of [
     {remaining_issues:['README still describes the implemented frontend as a placeholder'],coverage:[{requirement:'Documentation matches implementation',status:'passed'}]},
     {remaining_issues:[],coverage:[{requirement:'Required browser interaction',status:'unverified'}]},
@@ -879,6 +932,9 @@ test('unrelated successful commands cannot accept a report without an independen
   const superseded=await accept(positive);
   assert.equal(superseded.isError,true,'An earlier passing verdict must not override the same reviewer\'s later rejection');
   assert.match(messageText(superseded),/latest verification/);
+  assert.match(messageText(superseded),/needs_work/);
+  assert.ok(messageText(superseded).includes(await last('team_task_verify')));
+  assert.ok(!messageText(superseded).includes(positive));
   await f.prompt(group.sessionId,f.plan([check,verifyTask('task-1',3,'Rechecked the full source requirement and resolved the coverage concern.')]));
   const current=await last('team_task_verify');
   const accepted=await accept(current);
@@ -1548,6 +1604,10 @@ for(const disconnectLead of [false,true]) test(`workgroup closes the native goal
     const first = f.requests.length;
     await f.prompt(group.sessionId, f.plan([]));
     const context = messageText(f.requests[first].messages.findLast(message => messageText(message).includes('Current native Team tasks requiring lead follow-up')) ?? { content: [] });
+    assert.match(context,/native goal is already complete/);
+    assert.match(context,/create_goal with that follow-up objective/);
+    assert.doesNotMatch(context,/record team_goal_verify against the current root goal/,
+      'A completed goal must not invite a final review that the native owner rejects');
     return JSON.parse(context.split('Current native Team tasks requiring lead follow-up (JSON data):\n')[1].split('\n')[0]);
   };
   assert.deepEqual(await followup(), [], 'Cold resume must not invent follow-up for current accepted work');
@@ -1557,6 +1617,7 @@ for(const disconnectLead of [false,true]) test(`workgroup closes the native goal
   const stale = await followup();
   assert.deepEqual(stale.map(task => task.id).sort(), ['task-1', 'task-2'], 'The lead must see all changed deliveries together after restart, without rediscovering them through failed actions');
   assert.ok(stale.every(task => task.status === 'completed' && task.acceptanceCurrent === false));
+  assert.equal((await f.request('_codebuddy/teams/status',{sessionId:group.sessionId})).state.finalReviewCurrent,false);
   assert.equal((await f.native.getGoal(group.rootId)).phase, 'complete', 'A read-only current projection must not rewrite a historical Goal');
 });
 
@@ -2718,6 +2779,10 @@ for (const status of [401, 408]) test(`failed member is settled and another fixe
   assert.match(messageText(transferredResult),/Claim an assigned ready/);
   assert.ok(f.requests.every(body => body.model === 'member-model'));
   const state = (await f.request('_codebuddy/teams/status', { sessionId: group.sessionId })).state;
+  assert.equal(state.tasks[0].revision, 5);
+  assert.deepEqual(state.tasks[0].handoff, {
+    revision: 3, previousOwner: original.id, target: target('second'), reason: handoff.reason,
+  }, 'The progress panel must still show the committed transfer after submission and acceptance');
   assert.equal(state.tasks[0].acceptanceCurrent, true);
   assert.equal(state.members.length, 3);
   assert.ok(state.messages.some(message => message.text.includes(replacement)));
@@ -2777,6 +2842,16 @@ test('native Team routes peer work through saved members without changing their 
   const state = (await f.request('_codebuddy/teams/status', { sessionId })).state;
   assert.equal(state.tasks.length, 1);
   assert.equal(state.members.filter(member => member.role === 'teammate' && member.model === 'member-model').length, 2);
+  const peers = state.members.filter(member => member.role === 'teammate');
+  assert.deepEqual(peers.map(member => member.slotId).sort(), ['consumer', 'producer']);
+  const inbox = history.events.flatMap(event => event.type === 'user/message' ? [event.data] :
+    event.type === 'agent/inbox/spliced' ? event.data.inserted ?? [] : []);
+  assert.ok(inbox.some(input => input.source?.kind === 'subagent-settled'));
+  for (const peer of peers) {
+    const received = kind => inbox.some(input => input.source?.kind === kind && input.source.senderSessionId === peer.id);
+    assert.equal(Boolean(peer.leadReceivedEndNotice), received('subagent-settled'));
+    assert.equal(Boolean(peer.leadReceivedMessage), received('agent-message'));
+  }
   const consumer = children.find(child => agentMemberBinding(f.store, child.id).slotId === 'consumer');
   const producerChild = children.find(child => agentMemberBinding(f.store, child.id).slotId === 'producer');
   const rootId = f.host.driver.nativeSessionId(sessionId);

@@ -2,6 +2,7 @@ import React from 'react';
 import { WorkHistoryWindow } from '../../src/components/WorkHistoryWindow';
 import ProgressiveMessageList from '../../src/components/ProgressiveMessageList';
 import type { Message } from '../../src/types/message';
+import { createAcpSessionNotificationAdapter } from '../../src/acp/sessionNotificationAdapter';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { CustomAgents } from '../../src/components/custom-agents/CustomAgents';
@@ -13,12 +14,52 @@ import { getNextChatAgent } from '../../src/utils/nextChatAgent';
 import { CompletionReminderCard } from '../../src/components/CompletionReminderCard';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import { IntlProvider } from 'react-intl';
-import messages from '../../src/i18n/messages/zh-CN.json';
+import cn from '../../src/i18n/messages/zh-CN.json';
+import tw from '../../src/i18n/messages/zh-TW.json';
+import en from '../../src/i18n/messages/en.json';
+const options = new URLSearchParams(window.location.search);
+const locale = options.get('locale') ?? 'zh-CN';
+const messages = locale === 'en' ? en : locale === 'zh-TW' ? tw : cn;
 const translatedMessages = Object.fromEntries(Object.entries(messages).map(([id, message]) => [id, message.defaultMessage]));
 import '../../src/styles/main.css';
 import '../../src/components/extension-toast.css';
-applyThemeTokens(new URLSearchParams(location.search).has('dark') ? 'dark' : 'light');
-function Location() { const location = useLocation(); return <output data-testid="location">{location.pathname + location.search}</output>; }
+applyThemeTokens(options.has('dark') ? 'dark' : 'light');
+function Location() {
+  const location = useLocation();
+  return <output data-testid="location" data-choice={JSON.stringify(getNextChatAgent())}>
+    {location.pathname + location.search}
+  </output>;
+}
+function MemberActivityFixture() {
+  const [ended, setEnded] = React.useState(false);
+  const sessionId = 'member-activity';
+  const [created] = React.useState(() => Date.now() / 1000);
+  const adapter = createAcpSessionNotificationAdapter([{
+    id: 'question', role: 'user', created,
+    metadata: { userVisible: true, agentVisible: true },
+    content: [{ type: 'text', text: 'Check this change' }],
+  }]);
+  for (const phase of ended ? ['start', 'end'] : ['start']) {
+    adapter.apply({
+      sessionId,
+      update: {
+        sessionUpdate: 'session_info_update',
+        _meta: { goose: { subagentLifecycle: {
+          type: 'subagent_lifecycle', schema_version: 1, event_id: 'qa-' + phase,
+          session_id: sessionId, child_session_id: 'qa-session', activation_id: 'review',
+          label: 'QA', phase, created_at: phase === 'start' ? created : Date.now() / 1000,
+        } } },
+      },
+    });
+  }
+  return <>
+    <button onClick={() => setEnded(true)}>Finish review</button>
+    <ProgressiveMessageList
+      messages={adapter.getMessages()} chat={{sessionId}} sessionType="code_pro"
+      isUserMessage={message => message.role === 'user'} isStreamingMessage
+    />
+  </>;
+}
 function HistoryWindowFixture() {
   const [visible,setVisible]=React.useState(true);
   const rows=React.useMemo(()=>Array.from({length:240},(_,i)=><p key={i} style={{height:40}}>Record {i}</p>),[]);
@@ -44,4 +85,7 @@ function SelectionFixture() {
     {started ? <output data-testid="new-task-choice">{JSON.stringify(getNextChatAgent())}</output> : <div className="flex items-center gap-2 rounded-2xl border p-4"><button aria-label="添加智能体" onClick={()=>setOpenRequest(value=>value+1)}>＋</button><AgentSelector sessionId="selector-chat" busy={false} openRequest={openRequest} onNewTask={()=>setStarted(true)} /></div>}
   </div>;
 }
-createRoot(document.getElementById('root')!).render(<IntlProvider locale="zh-CN" messages={translatedMessages}><MemoryRouter initialEntries={['/custom-agents']}><div style={{ height: 'calc(100vh - 24px)' }}>{new URLSearchParams(location.search).has('history-window') ? <HistoryWindowFixture /> : new URLSearchParams(location.search).has('hidden-history') ? <HiddenHistoryFixture /> : new URLSearchParams(location.search).has('selector') ? <SelectionFixture /> : new URLSearchParams(location.search).has('completion') ? <div style={{ width: 'min(360px, 100%)' }}><CompletionReminderCard title="项目工作台" body="浏览器验收失败，仍有未完成工作。" open={() => {}} send={async () => {}} /></div> : new URLSearchParams(location.search).has('workgroup') ? <WorkgroupStatus sessionId="fixture-review" /> : <CustomAgents />}</div><Location /></MemoryRouter></IntlProvider>);
+const initialRoute = options.has('from-chat')
+  ? '/custom-agents?sessionId=selector-chat'
+  : '/custom-agents';
+createRoot(document.getElementById('root')!).render(<IntlProvider locale={locale} messages={translatedMessages}><MemoryRouter initialEntries={[initialRoute]}><div style={{ height: 'calc(100vh - 24px)' }}>{options.has('member-activity') ? <MemberActivityFixture /> : options.has('history-window') ? <HistoryWindowFixture /> : options.has('hidden-history') ? <HiddenHistoryFixture /> : options.has('selector') ? <SelectionFixture /> : options.has('completion') ? <div style={{ width: 'min(360px, 100%)' }}><CompletionReminderCard title="项目工作台" body="浏览器验收失败，仍有未完成工作。" open={() => {}} send={async () => {}} /></div> : options.has('workgroup') ? <WorkgroupStatus sessionId="fixture-review" /> : <CustomAgents />}</div><Location /></MemoryRouter></IntlProvider>);

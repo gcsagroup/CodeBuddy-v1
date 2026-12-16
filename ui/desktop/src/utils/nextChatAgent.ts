@@ -6,6 +6,12 @@ export type NextChatAgent = string | { kind: 'agent' | 'team'; id: string; revis
 let nextAgentId: NextChatAgent | null = null;
 
 export function getNextChatAgent(): NextChatAgent | null { return nextAgentId; }
+export function matchingAgentDraft(kind: 'agent' | 'team', identity: { id?: string; revision?: number }, slotId?: string) {
+  const draft = nextAgentId;
+  return draft && typeof draft === 'object' && draft.kind === kind &&
+    draft.id === identity.id && draft.revision === identity.revision && draft.slotId === slotId
+    ? draft : undefined;
+}
 export function setNextChatAgent(id: NextChatAgent | null): void {
   nextAgentId = typeof id === 'object' && id !== null ? Object.freeze({ ...id,
     ...(id.mainOverride ? { mainOverride: Object.freeze({ ...id.mainOverride, ...(id.mainOverride.model ? { model: Object.freeze({ ...id.mainOverride.model }) } : {}) }) } : {}) }) : id;

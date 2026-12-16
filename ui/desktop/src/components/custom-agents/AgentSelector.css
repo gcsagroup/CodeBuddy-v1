@@ -8,6 +8,67 @@
   transition: opacity 140ms ease;
 }
 
+/* The selected team, its progress button and the model picker can together
+   exceed a split pane. Give the team a row before icons overlap Send or Stop. */
+@container composer (width < 36rem) {
+  .composer-actions:has(.composer-agent[data-team]) {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+  .composer-actions:has(.composer-agent[data-team]) .composer-options { display: contents; }
+  .composer-agent[data-team] {
+    order: -1;
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+  .composer-actions:has(.composer-agent[data-team]) .composer-primary {
+    margin-inline-start: auto;
+    flex: 1 1 7.5rem;
+  }
+}
+@container composer (width < 15rem) {
+  .composer-actions { display: flex; flex-wrap: wrap; row-gap: 0.25rem; }
+  .composer-actions .composer-options { display: contents; }
+  .composer-actions .composer-primary { margin-inline-start: auto; flex: 1 1 7.5rem; }
+  .composer-agent:has(.codepro-selected-agent) {
+    order: -1;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+  }
+}
+
+/* The available space depends on the trigger position as well as the window. */
+.codepro-team-progress {
+  container: team-progress / size;
+}
+
+@container team-progress (width < 18rem) {
+  .codepro-team-progress > :is(header, .codepro-team-overview, [role="tabpanel"], footer) {
+    padding-inline: 0.5rem;
+  }
+  .codepro-team-progress > header { padding-top: 0.25rem; }
+  .codepro-team-progress [role="tab"] {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.125rem;
+    padding-inline: 0.125rem;
+    white-space: nowrap;
+  }
+  .codepro-team-progress [role="tab"] svg { display: none; }
+}
+
+/* A short popover needs one scroll area. The fixed header and footer around the
+   tab panel can otherwise squeeze its text out of view at double zoom. */
+@container team-progress (height < 16rem) {
+  .codepro-team-progress > [role="tabpanel"] {
+    flex: none;
+    overflow: visible;
+    padding-block: 0.5rem;
+  }
+  .codepro-team-progress > [role="tabpanel"] > p { padding-block: 0.25rem; }
+}
+
 .codepro-selected-agent:hover .codepro-selected-agent-remove,
 .codepro-selected-agent:focus-within .codepro-selected-agent-remove {
   opacity: 1;

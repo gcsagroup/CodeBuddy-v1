@@ -32,7 +32,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
-import { setNextChatAgent } from '../../utils/nextChatAgent';
+import { matchingAgentDraft, setNextChatAgent } from '../../utils/nextChatAgent';
 import {
   getWorkspaceModeFromPath,
   withWorkspaceMode,
@@ -40,6 +40,7 @@ import {
 } from '../../utils/navigationUtils';
 import {
   agentRequest as request,
+  teamTaskBoundary,
   type AgentProfile as Profile,
   type AgentPreset,
   type AgentSelection,
@@ -50,6 +51,7 @@ import { AgentAvatarPicker, agentAvatarMessages } from './AgentAvatarPicker';
 import { AgentAvatar, readAvatar } from './AgentAvatar';
 import { AgentConfigurationFields, mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentTeams } from './AgentTeams';
+import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
 import { AgentCard } from './AgentCard';
 import { AgentTagsInput } from './AgentTagsInput';
 import { draftReference } from './agentDraftReview';
@@ -59,7 +61,9 @@ import { useAgentText } from './agentMessages';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AcpTransportError } from '../../acp/createWebSocketStream';
 import { useIntl } from '../../i18n';
+import { selectNativeText } from '../../utils/nativeLocalization';
 import { agentStarterKeys, agentStarterMessages } from './agentPresetPresentation';
+import { presentPreset, presetExamples } from './presetDisplay';
 
 interface Choice {
   name: string;
@@ -126,7 +130,11 @@ export function CustomAgents() {
   const [tab, setTab] = useState<'agents' | 'teams'>('agents');
   const [avatars, setAvatars] = useState<string[]>([]);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
-  const [catalog, setCatalog] = useState<Catalog>();
+  const [sourceCatalog, setCatalog] = useState<Catalog>();
+  const catalog = sourceCatalog && {
+    ...sourceCatalog,
+    presets: sourceCatalog.presets?.map(preset => presentPreset(preset, intl.locale)),
+  };
   const [draft, setDraft] = useState<Profile | undefined>(() =>
     (location.state as ViewOptions | null)?.section === 'create' ? blank() : undefined
   );
@@ -195,6 +203,9 @@ export function CustomAgents() {
   const [saveState, setSaveState] = useState<
     { status: 'unknown' } | { status: 'confirmed'; profile: Profile }
   >();
+  const confirmedDraft = saveState?.status === 'confirmed' &&
+    JSON.stringify(draft) === JSON.stringify(saveState.profile) ? saveState.profile : undefined;
+  const [pendingExample, setPendingExample] = useState<string>();
   const saving = useRef(false);
   const draftBaseline = useRef<Profile | undefined>(undefined);
   const [basicOpen, setBasicOpen] = useState(Boolean(draft && !draft.name));
@@ -204,6 +215,8 @@ export function CustomAgents() {
   const [recoveryLibrary, setRecoveryLibrary] = useState(false);
   function beginDraft(profile?: Profile, originId = profile?.id) {
     navigationIntent.current++;
+    setError(previous => previous?.nextTask ? undefined : previous);
+    setPendingExample(undefined);
     setAvatarPickerOpen(false);
     setCreationMode(null);
     setDescription('');
@@ -254,13 +267,23 @@ export function CustomAgents() {
       ? [...visibleAvatars, draft.avatar]
       : visibleAvatars;
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ message?: string; operation: 'load' | 'action' }>();
+  const [error, setError] = useState<{
+    message?: string;
+    operation: 'load' | 'action';
+    nextTask?: PendingSelection;
+  }>();
   const [notice, setNotice] = useState<'savedHint' | 'savedNotApplied' | 'copyScopeHint'>();
   const [agentQuery, setAgentQuery] = useState('');
   const [tagFilter, setTagFilter] = useState('');
   const [collapsed, setCollapsed] = useState({ mine: false, presets: false });
   const [filteredCollapsed, setFilteredCollapsed] = useState({ mine: false, presets: false });
   const [deleteId, setDeleteId] = useState<string>();
+  // A confirmation belongs to the view that requested it, including replies still in flight.
+  useLayoutEffect(() => {
+    navigationIntent.current++;
+    setError(previous => previous?.nextTask ? undefined : previous);
+    setPendingExample(undefined);
+  }, [tab, customizing, deleteId, agentQuery, tagFilter, collapsed, filteredCollapsed]);
   const targetReady = !sessionId || target?.sessionId === sessionId;
   const legacy = Boolean(sessionId && target?.sessionId === sessionId && target.selection.legacy);
   const load = useCallback(async () => {
@@ -367,6 +390,25 @@ export function CustomAgents() {
       setProfiles((items) => [...items.filter((p) => p.id !== profile.id), profile]);
     return profile;
   }
+  function returnToComposer(example?: string, destination: string | null = sessionId) {
+    const mode = getWorkspaceModeFromPath(location.pathname);
+    if (example === undefined) {
+      navigate(destination ? returnPath : withWorkspaceMode('/', mode));
+      return;
+    }
+    const query = destination ? `?resumeSessionId=${encodeURIComponent(destination)}` : '';
+    navigate(withWorkspaceMode(`/pair${query}`, mode), {
+      state: {
+        initialMessage: { msg: example, images: [] },
+        draftOnly: true,
+        noAutoSubmit: true,
+      },
+    });
+  }
+  function startNewTask(example?: string) {
+    setError(undefined);
+    returnToComposer(example, null);
+  }
   async function applyProfile(profile: Profile, current: number, example?: string) {
     if (!profile.id || current !== scope.current) return;
     const intent = navigationIntent.current;
@@ -376,35 +418,30 @@ export function CustomAgents() {
       const fresh = await request<{ selection: AgentSelection }>('current', { sessionId });
       if (current !== scope.current) return;
       acceptSelection(fresh.selection);
-      const result = await request<{ selection: AgentSelection }>('select', {
-        sessionId,
-        id: profile.id,
-        expectedRevision: fresh.selection.revision,
-      });
+      let result: { selection: AgentSelection };
+      try {
+        result = await request('select', {
+          sessionId,
+          id: profile.id,
+          expectedRevision: fresh.selection.revision,
+        });
+      } catch (cause) {
+        if (!teamTaskBoundary(cause)?.canStartNewTask) throw cause;
+        if (current === scope.current && intent === navigationIntent.current) {
+          setError({ operation: 'action', nextTask: { choice: profile.id, name: profile.name, example } });
+        }
+        return;
+      }
       notifyAgentSelectionReceipt(sessionId, fresh.selection, result.selection);
       if (current === scope.current) acceptSelection(result.selection);
-    } else setNextChatAgent(profile.id);
-    if (current === scope.current && intent === navigationIntent.current) {
-      if (example === undefined) navigate(returnPath);
-      else
-        navigate(
-          withWorkspaceMode(
-            `/pair${sessionId ? `?resumeSessionId=${encodeURIComponent(sessionId)}` : ''}`,
-            getWorkspaceModeFromPath(location.pathname)
-          ),
-          {
-            state: {
-              initialMessage: { msg: example, images: [] },
-              draftOnly: true,
-              noAutoSubmit: true,
-            },
-          }
-        );
-    }
+    } else if (!matchingAgentDraft('agent', profile)) setNextChatAgent(profile.id);
+    if (current === scope.current && intent === navigationIntent.current) returnToComposer(example);
   }
   async function saveDraft(apply: boolean, example?: string) {
     if (!draft || busy || saving.current || saveState?.status === 'unknown') return;
     if (!validateDraft()) return;
+    // A save receipt confirms the copy, not the selection. Keep the last example for retry.
+    if (apply && !pristine) setPendingExample(example);
     saving.current = true;
     try {
       await run(async (current) => {
@@ -415,11 +452,7 @@ export function CustomAgents() {
           await applyProfile(original, current, example);
           return;
         }
-        let saved =
-          saveState?.status === 'confirmed' &&
-          JSON.stringify(draft) === JSON.stringify(saveState.profile)
-            ? saveState.profile
-            : undefined;
+        let saved = confirmedDraft;
         if (!saved) {
           try {
             saved = await saveProfile(draft, current);
@@ -518,10 +551,20 @@ export function CustomAgents() {
     (profiles.some((p) => p.id === lastViewedAgent.current) || detailPreset)
   );
   const pristine = hasOriginal && JSON.stringify(draft) === JSON.stringify(draftBaseline.current);
+  const needsSave = !pristine && !confirmedDraft;
+  function chooseExample(example: string) {
+    if (!needsSave) {
+      void saveDraft(true, example);
+      return;
+    }
+    // Browsing examples cannot create a copy. Only the explicit form submission may save edits.
+    if (validateDraft()) setPendingExample(previous => previous === example ? undefined : example);
+  }
   const starters = detailPreset
-    ? (agentStarterKeys[detailPreset.key] ?? []).map((key) =>
-        intl.formatMessage(agentStarterMessages[key])
-      )
+    ? [
+        ...presetExamples(detailPreset.key, intl.locale),
+        ...(agentStarterKeys[detailPreset.key] ?? []).map(key => intl.formatMessage(agentStarterMessages[key])),
+      ]
     : [];
   function validateDraft() {
     const invalid = editorForm.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
@@ -613,10 +656,12 @@ export function CustomAgents() {
             })}
           </p>
         )}
-      {error && (
+      {error?.nextTask ? (
+        <NewTaskOffer selection={error.nextTask} busy={busy} onStart={startNewTask} />
+      ) : error && (
         <div role="alert" className="rounded-xl border border-red-400/40 p-4 text-sm">
           {error.message || agentText(error.operation === 'load' ? 'loadFailed' : 'actionFailed')}{' '}
-          <button className="ml-3 underline" onClick={() => void load()} disabled={busy}>
+          <button type="button" className="ml-3 underline" onClick={() => void load()} disabled={busy}>
             {agentText('reload')}
           </button>
         </div>
@@ -708,10 +753,7 @@ export function CustomAgents() {
                     ? 'border-b-2 border-text-primary font-medium'
                     : 'text-text-secondary hover:text-text-primary')
                 }
-                onClick={() => {
-                  if (value !== tab) navigationIntent.current++;
-                  setTab(value);
-                }}
+                onClick={() => setTab(value)}
               >
                 {value === 'agents' ? agentText('agents') : t('title')}
               </button>
@@ -731,26 +773,8 @@ export function CustomAgents() {
               sessionId={sessionId}
               target={target?.sessionId === sessionId ? target.selection : undefined}
               onSelectionConfirmed={acceptSelection}
-              onReturn={(example) => {
-                if (example === undefined) navigate(returnPath);
-                else
-                  navigate(
-                    withWorkspaceMode(
-                      `/pair${sessionId ? `?resumeSessionId=${encodeURIComponent(sessionId)}` : ''}`,
-                      getWorkspaceModeFromPath(location.pathname)
-                    ),
-                    {
-                      state: {
-                        initialMessage: { msg: example, images: [] },
-                        draftOnly: true,
-                        noAutoSubmit: true,
-                      },
-                    }
-                  );
-              }}
-              onSingleUse={() =>
-                navigate(withWorkspaceMode('/', getWorkspaceModeFromPath(location.pathname)))
-              }
+              onReturn={returnToComposer}
+              onSingleUse={startNewTask}
               onCopyRole={(profile) => {
                 beginDraft({ ...profile, id: undefined, revision: undefined });
                 setTab('agents');
@@ -829,7 +853,7 @@ export function CustomAgents() {
                   e.preventDefault();
                   if (textCreation) void describeInChat();
                   else if (candidateMode) void candidateAction(false);
-                  else void saveDraft(!customizing);
+                  else void saveDraft(!customizing, customizing ? undefined : pendingExample);
                 }}
                 className="agent-configuration-form"
               >
@@ -921,7 +945,7 @@ export function CustomAgents() {
                           <div className="flex flex-wrap items-start gap-2 border-b border-border-primary pb-4 pr-9">
                             <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
                               <AgentAvatar
-                                identity={draft.id}
+                                identity={draft.id ?? detailPreset?.profile.id}
                                 avatar={draft.avatar}
                                 className="size-16 shrink-0 rounded-2xl bg-background-secondary text-4xl"
                               />
@@ -1036,6 +1060,19 @@ export function CustomAgents() {
                                 <h3 className="text-sm font-semibold">
                                   {agentText('starterTitle')}
                                 </h3>
+                                {needsSave && (
+                                  <p id="agent-example-hint" role="status" className="text-sm text-text-secondary">
+                                    {pendingExample
+                                      ? selectNativeText(intl.locale,
+                                          'Example selected. “Save and apply” saves a copy even if you later cancel the new task.',
+                                          '已选示例。点击「保存并应用」会保存副本，即使之后取消新任务，副本也会保留。',
+                                          '已選取範例。點選「儲存並套用」會儲存副本，即使之後取消新任務，副本也會保留。')
+                                      : selectNativeText(intl.locale,
+                                          'Choose an example, then select “Save and apply” to save a copy and fill the draft.',
+                                          '选择示例后，点击「保存并应用」才会保存副本并填入草稿。',
+                                          '選取範例後，點選「儲存並套用」才會儲存副本並填入草稿。')}
+                                  </p>
+                                )}
                                 <ul className="agent-detail-starters">
                                   {starters.map((example) => (
                                     <li key={example}>
@@ -1047,14 +1084,18 @@ export function CustomAgents() {
                                           legacy ||
                                           saveState?.status === 'unknown'
                                         }
-                                        aria-label={agentText('useExample', { example })}
-                                        onClick={() => void saveDraft(true, example)}
+                                        aria-label={needsSave ? example : agentText('useExample', { example })}
+                                        aria-describedby={needsSave ? 'agent-example-hint' : undefined}
+                                        aria-pressed={needsSave ? pendingExample === example : undefined}
+                                        aria-current={!needsSave && pendingExample === example ? 'true' : undefined}
+                                        onClick={() => chooseExample(example)}
                                       >
                                         <span>{example}</span>
-                                        <ArrowUpRight
-                                          className="size-4 shrink-0"
-                                          aria-hidden="true"
-                                        />
+                                        {pendingExample === example ? (
+                                          <Check className="size-4 shrink-0" aria-hidden="true" />
+                                        ) : (
+                                          !needsSave && <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                                        )}
                                       </button>
                                     </li>
                                   ))}
@@ -1345,14 +1386,7 @@ export function CustomAgents() {
                         disabled={!targetReady || legacy || saveState?.status === 'unknown'}
                         className="agent-library-apply"
                       >
-                        {pristine
-                          ? applyLabel
-                          : agentText(
-                              saveState?.status === 'confirmed' &&
-                                JSON.stringify(draft) === JSON.stringify(saveState.profile)
-                                ? 'retryApply'
-                                : 'saveApply'
-                            )}
+                        {pristine ? applyLabel : agentText(confirmedDraft ? 'retryApply' : 'saveApply')}
                       </button>
                     )}
                   </div>

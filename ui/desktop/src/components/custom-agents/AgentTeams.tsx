@@ -24,7 +24,10 @@ import {
   type TeamSlot,
   type TeamSlotDraft,
 } from './agentApi';
-import { setNextChatAgent, type NextChatAgent } from '../../utils/nextChatAgent';
+import { matchingAgentDraft, setNextChatAgent } from '../../utils/nextChatAgent';
+import { useIntl } from '../../i18n';
+import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
+import { presentTeam } from './presetDisplay';
 import { AppEvents } from '../../constants/events';
 import { TeamModePicker } from './TeamModePicker';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
@@ -104,20 +107,22 @@ export function AgentTeams({
   sessionId: string | null;
   target?: AgentSelection;
   onReturn: (example?: string) => void;
-  onSingleUse: () => void;
+  onSingleUse: (example?: string) => void;
   onCopyRole: (profile: AgentProfile) => void;
   onSelectionConfirmed?: (selection: AgentSelection) => void;
 }) {
   const t = useTeamText();
   const agentText = useAgentText();
+  const { locale } = useIntl();
   const [workgroupChoices, setWorkgroupChoices] = useState<Record<string, boolean>>({});
-  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ?? (
-    target?.configuration?.kind === 'team' && target.configuration.team.id === team.id &&
-    target.configuration.collaboration === 'workgroup'
-  );
-  const chooseWorkgroup = (team: AgentTeam, enabled: boolean) =>
+  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ?? (sessionId
+    ? target?.configuration?.kind === 'team' && target.configuration.team.id === team.id &&
+      target.configuration.collaboration === 'workgroup'
+    : matchingAgentDraft('team', team)?.collaboration === 'workgroup');
+  const [nextTaskChoice, setNextTaskChoice] = useState<PendingSelection>();
+  const chooseWorkgroup = (team: AgentTeam, enabled: boolean) => {
     setWorkgroupChoices(previous => ({...previous, [team.id]: enabled}));
-  const [nextTaskChoice, setNextTaskChoice] = useState<NextChatAgent>();
+  };
   const generation = useRef(0),
     inFlight = useRef(false),
     form = useRef<globalThis.HTMLFormElement>(null);
@@ -155,16 +160,21 @@ export function AgentTeams({
   const [query, setQuery] = useState(''),
     [busy, setBusy] = useState(false),
     [loaded, setLoaded] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<'all' | 'mine' | 'preset'>('all');
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [deleteTarget, setDeleteTarget] = useState<Pick<AgentTeam, 'id' | 'revision'>>();
   const [view, setView] = useState<{ id: string; slotId?: string }>();
   const viewRef = useRef(view),
     activeRef = useRef(active);
+  const choiceIntent = useRef(0);
   useLayoutEffect(() => {
     viewRef.current = active ? view : undefined;
     activeRef.current = active;
-  }, [active, view]);
+    // Returning to the same details after editing must not revive an earlier choice.
+    choiceIntent.current++;
+    setNextTaskChoice(undefined);
+  }, [active, view, editing, picker, deleteTarget, query, sourceFilter, workgroupChoices]);
   useEffect(() => {
     if (!active) {
       setPicker(undefined);
@@ -172,7 +182,6 @@ export function AgentTeams({
       setDeleteTarget(undefined);
     }
   }, [active]);
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'mine' | 'preset'>('all');
   const viewButtons = useRef(new Map<string, HTMLButtonElement>()),
     detailHeading = useRef<globalThis.HTMLHeadingElement>(null),
     selectNeedsRefresh = useRef(false),
@@ -197,6 +206,7 @@ export function AgentTeams({
     const current = ++generation.current;
     setBusy(true);
     setError('');
+    setNextTaskChoice(undefined);
     try {
       const result = await teamRequest<{ teams: AgentTeam[]; presets: AgentTeam[] }>('list');
       if (current === generation.current) {
@@ -244,12 +254,17 @@ export function AgentTeams({
   async function apply(team: AgentTeam, current: number, slotId?: string, example?: string) {
     const workgroup = usesWorkgroup(team);
     if (current !== generation.current) return;
-    setNextTaskChoice(undefined);
+    const intent = choiceIntent.current;
     const originView = viewRef.current,
       originEditor = editorRef.current,
       originEditing = editingRef.current;
+    const stillHere = () => current === generation.current && activeRef.current &&
+      viewRef.current === originView && editorRef.current === originEditor &&
+      editingRef.current === originEditing;
     if (slotId) {
-      setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId });
+      if (sessionId || !matchingAgentDraft('team', team, slotId)) {
+        setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId });
+      }
       onSingleUse();
       return;
     }
@@ -263,29 +278,34 @@ export function AgentTeams({
         onSelectionConfirmed?.(selection);
         if (selection.legacy) throw new Error(t('readChat'));
       }
-      const result = await teamRequest<{ selection: AgentSelection }>('select', {
-        sessionId,
-        id: team.id,
-        revision: team.revision,
-        expectedRevision: selection.revision,
-        ...(workgroup ? { collaboration: 'workgroup' } : {}),
-      }).catch((cause) => {
+      let result: { selection: AgentSelection };
+      try {
+        result = await teamRequest('select', {
+          sessionId,
+          id: team.id,
+          revision: team.revision,
+          expectedRevision: selection.revision,
+          ...(workgroup ? { collaboration: 'workgroup' } : {}),
+        });
+      } catch (cause) {
         selectNeedsRefresh.current = true;
-        if (current === generation.current && teamTaskBoundary(cause)?.canStartNewTask)
-          setNextTaskChoice({ kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' } : {}) });
-        throw cause;
-      });
+        if (!teamTaskBoundary(cause)?.canStartNewTask) throw cause;
+        if (stillHere() && intent === choiceIntent.current) setNextTaskChoice({
+          choice: { kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' } : {}) },
+          name: team.name,
+          example,
+        });
+        return;
+      }
       selectNeedsRefresh.current = false;
       notifyAgentSelectionReceipt(sessionId, selection, result.selection);
       onSelectionConfirmed?.(result.selection);
-    } else setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' as const } : {}) });
-    if (
-      current === generation.current &&
-      activeRef.current &&
-      viewRef.current === originView &&
-      editorRef.current === originEditor &&
-      editingRef.current === originEditing
-    ) {
+    } else {
+      const mainOverride = matchingAgentDraft('team', team)?.mainOverride;
+      setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision,
+        ...(mainOverride ? { mainOverride } : {}), ...(workgroup ? { collaboration: 'workgroup' } : {}) });
+    }
+    if (stillHere()) {
       if (example === undefined) onReturn();
       else onReturn(example);
     }
@@ -563,11 +583,22 @@ export function AgentTeams({
           .toLocaleLowerCase()
           .includes(query.trim().toLocaleLowerCase())
     );
-  const viewed = [...teams, ...presets].find((team) => team.id === view?.id);
+  const sourceTeam = [...teams, ...presets].find((team) => team.id === view?.id);
+  const viewed = sourceTeam && presentTeam(sourceTeam, locale);
   const detailOpen = active && !editing && Boolean(viewed);
+  const startNewTask = active && nextTaskChoice && (
+    <NewTaskOffer
+      selection={nextTaskChoice}
+      busy={busy}
+      onStart={example => {
+        setNextTaskChoice(undefined);
+        onSingleUse(example);
+      }}
+    />
+  );
   const visibleTeams = matching([
     ...(sourceFilter === 'preset' ? [] : teams),
-    ...(sourceFilter === 'mine' ? [] : presets),
+    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, locale))),
   ]);
   return (
     <section
@@ -590,9 +621,7 @@ export function AgentTeams({
           {notice}
         </p>
       )}
-      {error && nextTaskChoice && <button type="button" className="text-sm underline" onClick={() => {
-        setNextChatAgent(nextTaskChoice); setNextTaskChoice(undefined); setError(''); onSingleUse();
-      }}>使用所选配置开始新任务</button>}
+      {!detailOpen && !editing && !deleteTarget && startNewTask}
       {busy && !detailOpen && (
         <p role="status" className="flex items-center gap-2 text-sm text-text-secondary">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
@@ -639,11 +668,11 @@ export function AgentTeams({
         />
       ) : (
         <>
-          {viewed && (
+          {viewed && sourceTeam && (
             <AgentTeamDetails
               key={viewed.id}
               team={viewed}
-              modePicker={<TeamModePicker name={viewed.name} workgroup={usesWorkgroup(viewed)} disabled={busy} onChange={enabled => chooseWorkgroup(viewed, enabled)} />}
+              modePicker={<TeamModePicker compare name={viewed.name} workgroup={usesWorkgroup(viewed)} disabled={busy} onChange={enabled => chooseWorkgroup(viewed, enabled)} />}
               headingRef={detailHeading}
               profiles={profiles}
               preset={presets.some((team) => team.id === viewed.id)}
@@ -661,6 +690,7 @@ export function AgentTeams({
                       {error}
                     </p>
                   )}
+                  {startNewTask}
                   {notice && (
                     <p role="status" className="mb-4 text-sm text-text-secondary">
                       {notice}
@@ -676,7 +706,7 @@ export function AgentTeams({
               }
               onBack={() => returnToList(viewed.id)}
               onUse={() => void run((current) => apply(viewed, current))}
-              onCopy={() => startEditor(viewed, true)}
+              onCopy={() => startEditor(sourceTeam, true)}
               onDelete={() => {
                 setError('');
                 setDeleteTarget({ id: viewed.id, revision: viewed.revision });
@@ -686,23 +716,23 @@ export function AgentTeams({
               }
               onEdit={() =>
                 startEditor(
-                  viewed,
+                  sourceTeam,
                   presets.some((team) => team.id === viewed.id)
                 )
               }
               onEditSlot={(slotId) =>
                 startEditor(
-                  viewed,
+                  sourceTeam,
                   presets.some((team) => team.id === viewed.id),
                   slotId
                 )
               }
               onSingleUse={(slotId) => void run((current) => apply(viewed, current, slotId))}
-              onCopyRole={(slotId) => copyRole(viewed, slotId)}
+              onCopyRole={(slotId) => copyRole(sourceTeam, slotId)}
             />
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="relative min-w-48 flex-1">
+            <label className="relative min-w-0 flex-[1_1_12rem]">
               <span className="sr-only">{t('search')}</span>
               <Search
                 className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"

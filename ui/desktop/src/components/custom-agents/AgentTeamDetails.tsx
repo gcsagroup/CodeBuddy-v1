@@ -80,9 +80,14 @@ export function AgentTeamDetails({
     localHeading = useRef<globalThis.HTMLHeadingElement>(null);
   const heading = headingRef ?? localHeading;
   const menuNavigation = useRef(false);
+  const memberButtons = useRef(new Map<string, HTMLButtonElement>());
+  const lastSlot = useRef<string | undefined>(undefined);
   const [allExamples, setAllExamples] = useState(false);
   useEffect(() => {
-    if (active) heading.current?.focus();
+    if (!active) return;
+    const origin = !slotId && lastSlot.current ? memberButtons.current.get(lastSlot.current) : null;
+    (origin ?? heading.current)?.focus();
+    lastSlot.current = slotId;
   }, [active, team.id, slotId, heading]);
   const slot = [team.main, ...team.members].find((item) => item.id === slotId);
   const profile = slot && mergeAgentProfileChange(slot.profile, slot.overrides);
@@ -116,6 +121,10 @@ export function AgentTeamDetails({
     return (
       <button
         key={item.id}
+        ref={button => {
+          if (button) memberButtons.current.set(item.id, button);
+          else memberButtons.current.delete(item.id);
+        }}
         type="button"
         className="agent-team-member-row"
         aria-label={t('viewMember', { name: effective.name })}
@@ -155,6 +164,12 @@ export function AgentTeamDetails({
           heading.current?.focus();
         }}
         onCloseAutoFocus={(event) => event.preventDefault()}
+        onEscapeKeyDown={event => {
+          if (profile) {
+            event.preventDefault();
+            onViewSlot(undefined);
+          }
+        }}
       >
         <header className="agent-team-detail-header">
           <button
@@ -362,8 +377,8 @@ export function AgentTeamDetails({
             </>
           ) : (
             <>
-              {modePicker}
               {!!team.description && <p className="agent-team-purpose">{team.description}</p>}
+              {modePicker}
               <section className="agent-team-section">
                 <h3>{t('leader')}</h3>
                 {member(team.main)}

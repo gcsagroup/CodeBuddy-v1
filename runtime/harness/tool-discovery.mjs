@@ -22,7 +22,8 @@ const residentTools = new Set(['read_agent_catalog']);
 const goalLifecycleTools = new Set(['get_goal', 'update_goal']);
 const continuationTools = new Set(['send_message', 'list_agents']);
 // Both prompt variants must retain the execution boundary before skill loading.
-const desktopTaskGuidance = 'Inspect a named application, window, or on-screen form via desktop MCP; clarify ambiguous targets. Consult the computer-use skill when available; do not substitute shell UI scripts or search unrelated files. Use current control receipts; request screenshots only for unresolved visual details. Shell status and titles alone cannot verify delivery.';
+const requestedServerGuidance = 'Honor the user’s requested MCP service. Discover it by exact server name. If unavailable, explain and ask before substituting another service.';
+const desktopTaskGuidance = 'Inspect a named application, window, or on-screen form via desktop MCP; clarify ambiguous targets. Use the built-in computer-use skill only if consistent with the user’s requested service; do not substitute shell UI scripts or search unrelated files. Use current control receipts; request screenshots only for unresolved visual details. Shell status and titles alone cannot verify delivery.';
 // Real Ollama Cloud calls emitted null for optional nullable values and strings
 // for referenced objects. Advertise omission and inline acyclic local references;
 // the registry retains the original schema and validates the actual call.
@@ -114,13 +115,13 @@ async function projectFileExists(root, name) {
   return false;
 }
 
-export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false) {
-  // Main conversations can consider delegation without first guessing a search
-  // keyword. Keep these entries outside the bounded explicit-discovery cache.
+export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false, isDefaultChat = () => false) {
+  // Re-evaluate the adopted role for every assembly, including a switch back
+  // to ordinary chat. A discovery request must not grant or execute a tool.
   // The selected workflow supplies its declared controls. Visibility still
   // intersects the live scoped registry and applicability below, never grants.
   const resident = new Set([...residentTools, ...workflowTools]);
-  if (compact) { resident.add('subagent'); resident.add('list_agent_library'); }
+  const delegationTools = new Set(['subagent', 'list_agent_library']);
   const discoverable = compact ? name => name !== 'search_mcp_tools' && name !== 'exit_plan_mode' : deferred;
   const project = tool => {
     if (tool.name === 'mcp__qwen_computer__get_app_state' && tool.parameters?.properties?.window_title) tool = {
@@ -148,10 +149,12 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   }
   const previous = agent.session.requestHeader()?.tools ?? [];
   const restoringContinuation = hasContinuableChildren();
+  let delegationLoaded = compact && previous.some(t => t.name === 'search_mcp_tools') &&
+    previous.some(t => delegationTools.has(t.name));
   // Older headers contained the whole catalog. Only restore headers written
   // by discovery, otherwise reopening an old conversation reloads every tool.
   const selected = new Set(previous.some(tool => tool.name === 'search_mcp_tools')
-    ? previous.filter(tool => discoverable(tool.name) && !resident.has(tool.name) &&
+    ? previous.filter(tool => discoverable(tool.name) && !resident.has(tool.name) && !(compact && delegationTools.has(tool.name)) &&
       !(restoringContinuation && continuationTools.has(tool.name))).slice(-16).map(tool => tool.name) : []);
   let namedFiles = [], fileProbe;
   let correctionName;
@@ -159,10 +162,11 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   const inspectionTools = ['read', process.platform === 'win32' ? 'pwsh' : 'bash'];
   if (compact) {
     const boundary = agent.session.log.findLast(event => event.type === 'turn/start' || event.type === 'turn/end');
-    if (boundary?.type !== 'turn/start') selected.clear();
+    if (boundary?.type !== 'turn/start') { selected.clear(); delegationLoaded = false; }
     ctx.on('session/event', (session, event) => {
       if (session === agent.session && event.type === 'turn/end') {
         selected.clear();
+        delegationLoaded = false;
         computerSkillLoaded = false;
         namedFiles = [];
         fileProbe = undefined;
@@ -173,6 +177,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // Harness owns scoped inventory and publication; bodies stay deferred.
   }
   function select(name) {
+    if (compact && delegationTools.has(name)) { delegationLoaded = true; return; }
     if (resident.has(name)) return;
     selected.delete(name);
     selected.add(name);
@@ -217,7 +222,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     const visible = ctx.tools.view(agent).visible;
     const names = [...visible.keys()].filter(name => discoverable(name) && applicable(name));
     const code = result.error?.info?.code;
-    if (code === 'UNKNOWN_TOOL') {
+    if (code === 'UNKNOWN_TOOL' || (result.isError && !visible.has(exec.name))) {
       const matches = names.filter(name => name.toLowerCase() === exec.name.toLowerCase());
       correctionName = matches.length === 1 ? matches[0] : undefined;
       if (correctionName) select(correctionName);
@@ -258,7 +263,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     for (const name of names) if (desktopEntryTools.has(name)) select(name);
   });
   // Restricted observers/reviewers must keep their exact tool boundary.
-  if (!available().length && !pendingMcpServers(agent).length) return;
+  if (!available().length && !mcpServerStates(agent).length) return;
   ctx.systemPrompt.section({ name: 'codebuddy:tool-call-correction', order: 101, interpolate: false, text: () => {
     if (!correctionName) return '';
     const tool = available().find(t => t.name === correctionName);
@@ -268,6 +273,8 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   ctx.tools.register({
     name: 'search_mcp_tools',
     skillDiscoveryVersion: compact ? 1 : undefined,
+    // The skill publisher reads this at assembly time, after role adoption.
+    compactSkillNames: () => compact && isDefaultChat() && !isTeamLead(),
     description: 'Use visible tools directly. Send one discovery request at a time, then inspect its result. Keywords or servers return candidate summaries, not loaded tools; choose suitable candidates with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
     parameters: { type: 'object', properties: compact ? {
       kind: { type: 'string', enum: ['tools', 'skills'], description: 'Default tools; skills searches current skill summaries.' },
@@ -310,9 +317,12 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
           guidance: 'Summaries only. Load applicable skills with skill({name:"exact-name"}) before acting. If no match, try alternate keywords or browse with an empty query and offset.' };
       }
       const pending = pendingMcpServers(agent);
-      const requested = pending.filter(server => servers.includes(server) || names.some(name => name.startsWith(`mcp__${server}__`)));
+      const matchesServer = server => servers.length ? servers.includes(server)
+        : names.some(name => name.startsWith(`mcp__${server}__`));
+      const requested = pending.filter(matchesServer);
       await waitForMcpServers(agent, requested, exec?.signal);
-      const tools = available().filter(tool => !servers.length || names.includes(tool.name) ||
+      const serverStatuses = mcpServerStates(agent).filter(server => matchesServer(server.serverName));
+      const tools = available().filter(tool => !servers.length || (!tool.name.startsWith('mcp__') && names.includes(tool.name)) ||
         servers.includes(getMcpToolMetadata(ctx, agent, tool.name)?.extensionName));
       const { terms, matches: ranked } = searchMetadata(tools, query);
       const exact = tools.filter(tool => terms.includes(tool.name.toLowerCase()));
@@ -333,25 +343,31 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       return { discoveryOnly: true, stage: load ? 'schemas_loaded' : 'candidates',
         ...(repeated.length ? { schemas: repeated.map(project) } : {}),
         ...(load ? { guidance: 'Tool definitions only; none of these tools has executed. Call the loaded tool with its schema, then use its actual result. Never report values from schema discovery as service results.' } : {}),
-        pendingServers: pendingMcpServers(agent), serverStatuses: mcpServerStates(agent).filter(server => servers.includes(server.serverName) || names.some(name => name.startsWith(`mcp__${server.serverName}__`))), tools: load ? page.map(project) : [],
+        pendingServers: pendingMcpServers(agent), serverStatuses, tools: load ? page.map(project) : [],
         ...(!load && page.length ? { candidates: page.map(tool => ({ name: tool.name, description: (tool.description ?? '').replace(/\s+/g, ' ').slice(0, 240) })), guidance: 'Candidates are not loaded. Compare their purposes with the task; load only suitable exact names. If none fits, answer with existing capabilities or report the gap.' } : {}),
         totalMatches: matches.length, ...(offset + page.length < matches.length ? { nextOffset: offset + page.length } : {}), missingNames: requestedNames.filter(name => !tools.some(tool => tool.name === name)),
         ...(!matches.length ? { availableNativeTools: tools.filter(tool => optionalNative.has(tool.name)).map(tool => tool.name),
-          guidance: pendingMcpServers(agent).length ? 'Some selected MCP servers are still connecting. Use servers with an exact pending server name to wait, then search. Pending is not missing or disabled.' : 'No match in this session. Choose an available tool; repeating the same search cannot install or enable one.' } : {}) };
+          guidance: servers.length || serverStatuses.length ? requestedServerGuidance : pendingMcpServers(agent).length ? 'Some selected MCP servers are still connecting. Use servers with an exact pending server name to wait, then search. Pending is not missing or disabled.' : 'No match in this session. Choose an available tool; repeating the same search cannot install or enable one.' } : {}) };
     },
   });
   ctx.systemPrompt.section({ name: 'codebuddy:mcp-discovery', order: 99, interpolate: false,
     text: () => {
       const catalog = available();
       const count = catalog.length;
-      const pending = pendingMcpServers(agent);
+      const states = mcpServerStates(agent);
+      const pending = states.filter(s => s.status === 'connecting').map(s => s.serverName);
+      // Only scoped service identities, never endpoint errors, stderr or credentials.
+      const failed = states.filter(s => s.status === 'error').map(s => s.serverName);
+      const unavailable = failed.length ? 'Unavailable MCP: ' + JSON.stringify(failed).slice(0, 320) + '. ' + requestedServerGuidance : '';
       if (compact) {
+        const brief = isDefaultChat() && !selected.size && !computerSkillLoaded && !delegationLoaded;
         const pendingIndex = [];
         for (const server of pending) {
           if ([...pendingIndex, server].join(', ').length > 320) break;
           pendingIndex.push(server);
         }
-        const hints = pending.length ? ['Pending MCP: ' + pendingIndex.join(', ') + '. Search returns all pending names; wait with servers when needed.'] : [];
+        const hints = pending.length ? ['Pending MCP: ' + pendingIndex.join(', ') + (brief ? '. Wait via servers.' : '. Search returns all pending names; wait with servers when needed.')] : [];
+        if (unavailable) hints.push(unavailable);
         // Only identifiers belong in the resident index. Full descriptions stay
         // in paginated discovery results so installing tools cannot grow the prompt.
         const servers = [...new Set(catalog.map(tool => getMcpToolMetadata(ctx, agent, tool.name)?.extensionName).filter(Boolean))].sort();
@@ -362,13 +378,15 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
             if (next.length > 320) break;
             index = next;
           }
-          hints.push(`${servers.length} connected MCP services. Index (may be partial): ${index}. Search capabilities with search_mcp_tools; empty query and offset browse all permitted tools. Descriptions load only in search results.`);
+          hints.push(brief ? 'MCP (partial): ' + index : `${servers.length} connected MCP services. Index (may be partial): ${index}. Search capabilities with search_mcp_tools; empty query and offset browse all permitted tools. Descriptions load only in search results.`);
         }
         if (!computerSkillLoaded && catalog.some(tool => tool.name === 'skill') &&
           (catalog.some(tool => tool.name === 'mcp__qwen_computer__get_app_state') || pending.includes('qwen_computer'))) {
           const discovery = pending.includes('qwen_computer')
             ? '{"names":["skill"],"servers":["qwen_computer"]}' : '{"names":["skill"]}';
-          hints.push(desktopTaskGuidance + ` Load the skill tool with search_mcp_tools(${discovery}), then call skill({"name":"computer-use"}) to reveal the connected desktop tools.`);
+          hints.push(brief ?
+            `For a named application, window, or on-screen form clarify ambiguity, use desktop MCP and current control receipts, do not substitute shell UI scripts or unrelated files. Screenshots only for unresolved visuals. Unless another service was requested: search_mcp_tools(${discovery}) then skill({"name":"computer-use"}).` :
+            desktopTaskGuidance + ` For built-in control, load the skill tool with search_mcp_tools(${discovery}), then call skill({"name":"computer-use"}) to reveal the connected desktop tools.`);
         }
         if (!catalog.some(tool => tool.name === 'skill') && !selected.has('mcp__qwen_computer__get_app_state')) {
           const readers = catalog.filter(tool => ['mcp__qwen_computer__get_app_state', 'mcp__qwen_computer__list_apps'].includes(tool.name));
@@ -376,7 +394,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
         }
         return hints.join('\n');
       }
-      return (pending.length ? `Selected MCP servers connecting in the background: ${JSON.stringify(pending)}. Their tools are not missing or disabled. To use one, call search_mcp_tools with servers containing its exact name; this waits for its actual catalog. ` : '') + (count ? `${count} tools are available through search_mcp_tools. Call tools already present in the current tool schemas directly; search only for missing schemas. Native names: ${available().filter(t => optionalNative.has(t.name)).map(t => t.name).join(', ')}. Search other capabilities by keywords; use English names/keywords for discovery.${pending.includes('qwen_computer') || available().some(t => t.name.startsWith('mcp__qwen_computer__')) ? ' ' + desktopTaskGuidance : ''}` : '');
+      return (unavailable ? unavailable + '\n' : '') + (pending.length ? `Selected MCP servers connecting in the background: ${JSON.stringify(pending)}. Their tools are not missing or disabled. To use one, call search_mcp_tools with servers containing its exact name; this waits for its actual catalog. ` : '') + (count ? `${count} tools are available through search_mcp_tools. Call tools already present in the current tool schemas directly; search only for missing schemas. Native names: ${available().filter(t => optionalNative.has(t.name)).map(t => t.name).join(', ')}. Search other capabilities by keywords; use English names/keywords for discovery.${pending.includes('qwen_computer') || available().some(t => t.name.startsWith('mcp__qwen_computer__')) ? ' ' + desktopTaskGuidance : ''}` : '');
     },
   });
   ctx.systemPrompt.section({ name: 'codebuddy:desktop-availability', order: 100, interpolate: false,
@@ -384,7 +402,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       if (!computerSkillLoaded) return '';
       const names = available().filter(t => t.name.startsWith('mcp__qwen_computer__')).map(t => t.name);
       return names.length
-        ? `Current desktop tool registry (complete for this chat): ${names.join(', ')}. Entry tool schemas are loaded. Desktop names absent from this registry are unavailable; searching aliases will not add a capability. ${names.includes('mcp__qwen_computer__open_path') ? 'Use open_path for a known local document/folder, then observe its result.' : 'open_path is unavailable in this connection. Use an observed desktop launcher or file manager for navigation; do not search for open_path or substitute shell UI automation. For an exact provided path, navigate there directly in the file manager; do not enumerate its parent first just to confirm existence. Filesystem discovery is useful when the target path is unknown.'} Reuse each action's returned after-state; list_apps is needed only for target discovery or changed/ambiguous window identity.`
+        ? `Built-in desktop tools (not other MCP services): ${names.join(', ')}. Entry tool schemas are loaded. For a different requested service, use search_mcp_tools with its exact servers entry and ask before substituting. ${names.includes('mcp__qwen_computer__open_path') ? 'Use open_path for a known local document/folder, then observe its result.' : 'open_path is unavailable in this connection. Use an observed desktop launcher or file manager for navigation; do not search for open_path or substitute shell UI automation. For an exact provided path, navigate there directly in the file manager; do not enumerate its parent first just to confirm existence. Filesystem discovery is useful when the target path is unknown.'} Reuse each action's returned after-state; list_apps is needed only for target discovery or changed/ambiguous window identity.`
         : 'Current desktop tool registry: no computer-control tools are available in this chat. Do not keep searching for desktop tool aliases or launch GUI programs through the confined shell. The user can open Toolbox from this conversation, enable computer control if disabled, then use Add to this conversation and check its connection. The existing conversation supports adding tools while idle; do not claim a new conversation is required. A global enabled switch does not prove this session selected or connected the extension. Filesystem reading can still answer the independent file-listing part.';
     },
   });
@@ -409,10 +427,14 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // The lead can inspect the original specification before dispatch, even
     // when a file mention was not recognized. Recheck after team deselection.
     const teamLead = compact && isTeamLead();
+    const deferDelegation = compact && isDefaultChat() && !teamLead && !hasGoal &&
+      !continuingChildren && !delegationLoaded;
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
     const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' ||
       (resident.has(tool.name) && (tool.name !== 'list_agent_library' || !compact || delegationAvailable)) ||
+      (compact && !deferDelegation && delegationTools.has(tool.name) &&
+        (tool.name !== 'list_agent_library' || delegationAvailable)) ||
       (teamLead && (inspectionTools.includes(tool.name) || tool.name === 'inspect_agent_delivery')) || (hasGoal && goalLifecycleTools.has(tool.name)) ||
       !discoverable(tool.name) || (!compact && deliveryTools.has(tool.name)) || selected.has(tool.name) ||
       (continuingChildren && continuationTools.has(tool.name)) || (hasNamedFiles && inspectionTools.includes(tool.name))));
@@ -421,6 +443,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     // server tools, without mutating shared connection scopes or their registry.
     const active = new Set(tools.map(t => t.name));
     const sections = assembly.sections?.filter(section => {
+      if (deferDelegation && section.name === 'codebuddy:custom-subagent-catalog') return false;
       if (section.name === 'codebuddy:desktop-receipts') {
         return tools.some(tool => tool.name.startsWith('mcp__') || tool.name === 'browser_control');
       }
@@ -442,13 +465,28 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     });
     if (compact && !selected.size && !hasNamedFiles && sections) {
       for (const [index, section] of sections.entries()) {
-        if (section.name === 'codebuddy:conversation-language') sections[index] = { ...section, text: 'Match the requested language and detail. Reuse established results; update changed or uncertain facts. When the user specifies an exact answer format, return it alone.' };
+        if (section.name === 'codebuddy:conversation-language') sections[index] = { ...section, text: deferDelegation ?
+          'Match language and format. No task: briefly chat, no tools, forms or workspace details. If asked to use a tool, you MUST call it before answering. The automatic clock, environment and skill snapshots never count. Report missing capabilities.' :
+          'Match the requested language and detail. Reuse established results; update changed or uncertain facts. When the user specifies an exact answer format, return it alone.' };
       }
     }
-    const contexts = compact && !selected.size && !hasNamedFiles ? assembly.contexts?.filter(context =>
-      !['working-directory:current', 'sandbox:policy', 'approval:policy'].includes(context.name)) : assembly.contexts;
+    const contexts = assembly.contexts?.filter(context => {
+      if (deferDelegation && context.name === 'codebuddy:adopted-agent-catalog') return false;
+      return !compact || selected.size || hasNamedFiles ||
+        !['working-directory:current', 'sandbox:policy', 'approval:policy'].includes(context.name);
+    });
     return { ...assembly, ...(contexts ? { contexts } : {}), ...(sections ? { sections } : {}), tools: tools.map(tool => {
-      if (hasNamedFiles && tool.name === 'search_mcp_tools')
+      if (deferDelegation && tool.name === 'read_agent_catalog') return project({ ...tool,
+        description: 'Read available settings before creating or editing a custom agent or team.' });
+      // Once schemas are visible the normal guidance directs the model to
+      // call them. Repeating the initial search hint can cause lookup loops.
+      if (deferDelegation && !selected.size && tool.name === 'search_mcp_tools') {
+        const hint = delegationAvailable ? ' Delegate independent work via subagent' +
+          (assembly.tools.some(t => t.name === 'list_agent_library' && applicable(t.name)) ? ' and list_agent_library' : '') + '.' : '';
+        return project({ ...tool, description: (hasNamedFiles ? 'Workspace files: ' + JSON.stringify(namedFiles) + '. ' : '') +
+          'Use visible tools directly. For a requested tool not listed, search English keywords, load names:[exact_name] or query:"@code" for files. Wait for pending MCP via servers. Discovery grants no permission.' + hint });
+      }
+      if (hasNamedFiles && !selected.size && tool.name === 'search_mcp_tools')
         return project({ ...tool, description: 'Files found in the workspace: ' + JSON.stringify(namedFiles) + '. Search missing tools; load by exact name.' });
       return project(tool);
     }) };

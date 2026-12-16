@@ -49,6 +49,10 @@ test('official Office skills use the relocatable payload through Harness shell',
     assert.match(loaded.value.content, /SKILL.md/,'advanced guidance stays discoverable');
     assert.match(loaded.value.content, /Do not embed a long script inside shell JSON/);
     assert.match(loaded.value.content, /-I -B -X utf8/);
+    if (name === 'office-xlsx') {
+      assert.match(loaded.value.content, /default_format_properties.*Arial/);
+      assert.match(loaded.value.content, /openpyxl for existing workbooks/);
+    }
     assert.ok(loaded.value.content.length < 5200,'common instructions must remain bounded');
   }
   const imageSession = await driver.createSession({ cwd: root,

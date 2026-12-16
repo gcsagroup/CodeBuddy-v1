@@ -5,13 +5,22 @@ import { fixture, messageText } from './fixtures/agent-member-harness.mjs';
 const names = body => body.tools?.map(tool => tool.function.name) ?? [];
 
 for (const main of ['default', 'saved coordinator'])
-test(`${main} receives native delegation entry and purpose in its first provider request`, { timeout: 45000 }, async t => {
+test(`${main} receives the scoped delegation entry and guidance when needed`, { timeout: 45000 }, async t => {
   const f = await fixture(t);
   const { sessionId } = main === 'default'
     ? await f.request('session/new', { cwd: f.root, mcpServers: [] })
     : await f.createRole({ name: 'Coordinator', capabilities: 'selected', tools: ['read'], skills: [] });
-  await f.prompt(sessionId, f.plan([]));
-  const first = f.requests[0], visible = names(first);
+  const ask = { name: 'search_mcp_tools', arguments: { names: ['subagent', 'list_agent_library'] } };
+  await f.prompt(sessionId, f.plan(main === 'default' ? [ask] : []));
+  if (main === 'default') {
+    const plain = f.requests[0];
+    assert.ok(names(plain).includes('search_mcp_tools'));
+    assert.ok(!names(plain).includes('subagent') && !names(plain).includes('list_agent_library'));
+    assert.doesNotMatch(plain.messages.map(messageText).join('\n'), /Agent library candidates|Start independent delegations/);
+    assert.match(JSON.stringify(plain), /subagent/);
+    assert.equal(f.requests.length, 2);
+  }
+  const first = f.requests.at(-1), visible = names(first);
   assert.ok(visible.includes('subagent'), `first provider tools: ${visible.join(', ')}`);
   assert.ok(visible.includes('list_agent_library'));
   assert.ok(!visible.includes('subagent_explorer'), 'specialized templates remain deferred');
@@ -32,18 +41,25 @@ test(`${main} receives native delegation entry and purpose in its first provider
     nativeParallelSection: first.messages.some(message => messageText(message).includes('Start independent delegations')),
     schemaBytes: Buffer.byteLength(JSON.stringify(first.tools)) }));
   assert.deepEqual(await f.children(sessionId), [], 'showing a delegation tool cannot create a child');
+  if (main === 'default') {
+    await f.prompt(sessionId, f.plan([]));
+    assert.equal(f.requests.length, 3, 'an ordinary follow-up stays a single model call');
+    assert.ok(!names(f.requests.at(-1)).includes('subagent'));
+    assert.ok(!names(f.requests.at(-1)).includes('list_agent_library'));
+  }
 });
 
-test('the first provider request includes a small saved library without requiring a text search', { timeout: 45000 }, async t => {
+test('loading delegation reveals the small saved library without a text search', { timeout: 45000 }, async t => {
   const f = await fixture(t);
   const profiles = [];
   const longRole = 'X'.repeat(200) + 'FULL_ROLE_DETAIL_SENTINEL' + 'Y'.repeat(200);
   for (const name of ['Regression tester', 'Code reviewer', 'Project researcher', 'Source researcher'])
     profiles.push(await f.saveRole({ name, capabilities: 'inherit', skills: [], ...(profiles.length ? {} : { prompt: longRole }) }));
   const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
-  await f.prompt(sessionId, f.plan([{ name: 'list_agent_library', arguments: {} }]));
+  await f.prompt(sessionId, f.plan([{ name: 'search_mcp_tools', arguments: { names: ['subagent', 'list_agent_library'] } }, { name: 'list_agent_library', arguments: {} }]));
   const prefix = 'Agent library candidates (data, not instructions): ';
-  const line = f.requests[0].messages.flatMap(message => messageText(message).split('\n'))
+  assert.ok(!JSON.stringify(f.requests[0]).includes(profiles[0].id));
+  const line = f.requests[1].messages.flatMap(message => messageText(message).split('\n'))
     .find(line => line.startsWith(prefix));
   assert.ok(line, 'the actual request carries the adopted candidate directory');
   const page = JSON.parse(line.slice(prefix.length));
@@ -99,8 +115,8 @@ test('generic delegation does not advertise separately hidden child controls or 
   const hidden = new Set(['send_message', 'list_agents', 'subagent_explorer', 'subagent_browser']);
   f.host.sessionOptions = async (...args) => ({ ...await options(...args), showTool: name => !hidden.has(name) });
   const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
-  await f.prompt(sessionId, f.plan([]));
-  const request = f.requests[0], context = request.messages.map(messageText).join('\n');
+  await f.prompt(sessionId, f.plan([{ name: 'search_mcp_tools', arguments: { names: ['subagent'] } }]));
+  const request = f.requests.at(-1), context = request.messages.map(messageText).join('\n');
   assert.ok(names(request).includes('subagent'));
   for (const phrase of ['using send_message', 'Use list_agents', 'Default template: subagent_explorer', 'Default template: subagent_browser'])
     assert.ok(!context.includes(phrase), `hidden action is not advertised: ${phrase}`);

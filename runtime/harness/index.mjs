@@ -14,3 +14,9 @@ await import('./goal-subagent-wait-contract.mjs');
 await import('./team-creation-contract.mjs');
 const driver = await import('./driver.mjs');
 export const { HARNESS_VERSION, HARNESS_REFERENCE_COMMIT, createHarnessDriver } = driver;
+
+// Prime the same lazy dependency as Pi's chat serializer after the service
+// starts listening. No client, credentials or request is created here.
+export async function warmChatTransport() {
+  await import('openai');
+}

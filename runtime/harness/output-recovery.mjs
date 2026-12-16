@@ -9,6 +9,8 @@ export const OUTPUT_RECOVERY_KEY = 'codebuddyOutputRecovery';
 export const OUTPUT_RECOVERY_LIMIT = 2;
 const recordType = 'plugin:codebuddy/output-recovery';
 const lengthFailures = new Set([OUTPUT_LIMIT, 'OUTPUT_TRUNCATED', 'OUTPUT_LENGTH_STOP', 'LOCAL_OUTPUT_BUDGET_EXHAUSTED']);
+export const isOutputLimitedTurn = reason => reason.kind === 'max-tokens' ||
+  reason.kind === 'error' && lengthFailures.has(reason.error.code);
 const budgetSchema = z.object({
   requestedTokens: z.number().int().positive(), effectiveTokens: z.number().int().nonnegative(),
   capacityTokens: z.number().int().positive(), contextLimit: z.number().int().positive(),
@@ -75,7 +77,7 @@ export const outputRecoveryProjection = {
     }
     if (event.type === 'turn/end' && event.data.turn === state.turn) {
       const reason = event.data.reason;
-      return { ...state, retryPending: false, limited: reason.kind === 'max-tokens' || reason.kind === 'error' && lengthFailures.has(reason.error.code) };
+      return { ...state, retryPending: false, limited: isOutputLimitedTurn(reason) };
     }
     if (event.type === 'assistant/message' && event.data.turn === state.turn)
       return state.retryPending ? { ...state, retryPending: false } : state;

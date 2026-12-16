@@ -113,6 +113,7 @@ export class WorkspaceService {
     this.leaseLifetimeMs = leaseLifetimeMs;
     this.pending = new Map();
     this.sessions = new Map();
+    this.projectFiles = new Map();
     this.tail = Promise.resolve();
   }
 
@@ -447,20 +448,30 @@ export class WorkspaceService {
     };
   }
 
-  async listProjects() {
+  async listProjects({ reuseMetadata = false } = {}) {
     if (!this.projectDirectory)
       throw invalid("The project metadata directory is not configured");
     await mkdir(this.projectDirectory, { recursive: true });
     const entries = await readdir(this.projectDirectory, {
       withFileTypes: true,
     });
-    return Promise.all(
-      entries
-        .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
-        .map((entry) =>
-          this.readProject(path.join(this.projectDirectory, entry.name)),
-        ),
-    );
+    const files = entries.filter(e => e.isFile() && e.name.endsWith(".md"))
+      .map(e => path.join(this.projectDirectory, e.name));
+    if (!reuseMetadata) return Promise.all(files.map(file => this.readProject(file)));
+    // The picker and create call run back to back. Recheck directory membership
+    // and file identity each time, without reopening every unchanged project.
+    const next = new Map();
+    const projects = await Promise.all(files.map(async file => {
+      const info = await lstat(file, { bigint: true });
+      if (!info.isFile()) throw invalid("Project source changed during listing");
+      const key = [info.dev, info.ino, info.size, info.mtimeNs, info.ctimeNs].join(':');
+      const prior = this.projectFiles.get(file);
+      const source = prior?.key === key ? prior.source : await this.readProject(file);
+      next.set(file, { key, source });
+      return structuredClone(source);
+    }));
+    this.projectFiles = next;
+    return projects;
   }
 
   createManagedProject(root, folder, title, projectId, { reuseDirectory = false } = {}) {
@@ -538,7 +549,9 @@ export class WorkspaceService {
 
   projectRequest(action, input, approvedProject) {
     return this.serial(async () => {
-      const projects = await this.listProjects();
+      const projects = await this.listProjects({
+        reuseMetadata: !approvedProject && (action === 'list' || action === 'create'),
+      });
       if (approvedProject && JSON.stringify(projects.find(p => p.path === input.path)) !== JSON.stringify(approvedProject))
         throw invalid('Project changed during approval');
       return this.writeProject(action, input, projects);

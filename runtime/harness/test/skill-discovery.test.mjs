@@ -149,7 +149,9 @@ for (const count of [10, 100, 1000]) test(`final provider request stays bounded 
   const { sessionId } = await driver.createSession({ cwd: root, model: 'fixture', provider: { id: 'fixture', baseUrl: `http://127.0.0.1:${server.address().port}/v1`, contextWindow: 65536 }, options: { mainAgentRole: { baseline: () => null, input: () => null } } });
   assert.equal((await driver.prompt(sessionId, 'hello')).stopReason, 'end_turn');
   assert.equal(requests.length, 1, 'greeting must not add discovery/model calls');
-  assert.ok(JSON.stringify(requests[0]).length < 15000, 'complete durable source metadata must not leak into the provider request');
+  assert.match(JSON.stringify(requests[0]), /fixture-0\b/);
+  assert.doesNotMatch(JSON.stringify(requests[0]), /Summary details|Start independent delegations/);
+  assert.ok(JSON.stringify(requests[0]).length < 6500, 'complete durable source metadata must not leak into the provider request');
   assert.doesNotMatch(JSON.stringify(requests[0]), /PRIVATE_BODY_/);
   assert.equal((await driver.listSkills(sessionId)).filter(skill => skill.name.startsWith('fixture-')).length, count);
 });

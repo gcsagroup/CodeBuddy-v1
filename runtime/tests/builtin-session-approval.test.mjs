@@ -55,6 +55,20 @@ const cases = [
   ['project_memory', { action: 'retain', subject: 'Fixture', content: 'Candidate only' }, { action: 'recall' }],
 ];
 
+test('a missing tool cannot prompt for authorization or grant access to another tool', async t => {
+  const f = await fixture(t), session = await f.session();
+  const [name, args] = cases[0];
+  const unknown = await f.invoke(session, name + '_missing', args);
+  assert.equal(unknown.isError, true);
+  assert.match(JSON.stringify(unknown), /unknown tool/i);
+  assert.equal(f.questions.length, 0);
+  assert.equal(f.dispatches.length, 0);
+  const known = await f.invoke(session, name, args);
+  assert.equal(known.isError, false);
+  assert.equal(f.questions.length, 1);
+  assert.equal(f.dispatches.length, 1);
+});
+
 test('builtin grants are per tool and conversation and survive equivalent next-turn configuration', { timeout: 30000 }, async t => {
   const f = await fixture(t), s = await f.session();
   for (const [name, first, next] of cases) {

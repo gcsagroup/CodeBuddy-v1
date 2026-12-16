@@ -12,7 +12,7 @@ import { registerToolSessionApproval, toolSessionApprovalScope } from './tool-se
 import { abortable } from './harness/abortable.mjs';
 
 export const IMAGE_TOOL_NAME = 'generate_image';
-export const DEFAULT_COMFYUI_URL = 'http://192.168.50.203:8188';
+export const DEFAULT_COMFYUI_URL = 'http://127.0.0.1:8188';
 const refreshes = new Map();
 const refreshStartedAt = new Map();
 const receiptWrites = new Map();

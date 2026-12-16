@@ -77,10 +77,12 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   const role = { baseline: () => null, input: () => null };
   const { sessionId } = await f.create({ mainAgentRole: role });
   await f.driver.prompt(sessionId, 'Reply without external tools');
-  // The native delegation entry is resident. Connecting MCP schemas are not.
-  assert.deepEqual(f.requests[0].tools.map(t => t.function.name).sort(), ['search_mcp_tools','skill','subagent']);
+  // Default chat exposes delegation on demand, independently of MCP startup.
+  assert.deepEqual(f.requests[0].tools.map(t => t.function.name).sort(), ['search_mcp_tools','skill']);
   assert.match(JSON.stringify(f.requests[0].messages), /inventory-review/);
-  assert.match(JSON.stringify(f.requests[0].messages), /Reconcile stock movements/);
+  const summaries = await f.driver.callTool(sessionId, 'search_mcp_tools', {kind:'skills', query:'inventory-review'}, {onPermission:()=>true});
+  assert.match(JSON.stringify(summaries.value.skills), /Reconcile stock movements/);
+  assert.doesNotMatch(JSON.stringify(summaries.value), /PRIVATE_SKILL_BODY_ONLY_AFTER_LOADING/);
   assert.doesNotMatch(JSON.stringify(f.requests[0].messages), /PRIVATE_SKILL_BODY_ONLY_AFTER_LOADING/);
   f.release();
   const result = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'] }, { onPermission: async () => true });
@@ -89,6 +91,10 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   const scopedQuery = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'], query: 'probe tool' }, { onPermission: async () => true });
   assert.deepEqual(scopedQuery.value.tools, []);
   assert.deepEqual(scopedQuery.value.candidates.map(tool => tool.name), ['mcp__slow__probe'], 'keywords must not broaden an explicitly scoped server search');
+  const mismatch = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['unavailable'], names: ['mcp__slow__probe'] }, { onPermission: async () => true });
+  assert.deepEqual(mismatch.value.tools, [], 'a different server cannot satisfy an exact MCP selection');
+  assert.deepEqual(mismatch.value.serverStatuses, [], 'conflicting names must not report the wrong service as ready');
+  assert.match(mismatch.value.guidance, /ask before substituting/i);
   const mixed = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'], names: ['skill'] }, { onPermission: async () => true });
   assert.deepEqual(mixed.value.tools.map(tool => tool.name), ['skill'], 'waiting for an MCP must still allow an explicit native tool request');
   await f.driver.prompt(sessionId, 'Explain what a warehouse ledger records in one sentence');
@@ -177,4 +183,19 @@ test('failed background subprocess reports its diagnostic without repeated autom
   assert.deepEqual(f.driver.extensionStatus(id)[0], status);
   await f.driver.prompt(id, 'Continue despite the failed optional connection');
   assert.equal(f.requests.length, 1);
+  const prompt = JSON.stringify(f.requests[0].messages);
+  assert.match(prompt, /Unavailable MCP.*broken/);
+  assert.match(prompt, /ask before substituting/i);
+  assert.doesNotMatch(prompt, /fixture initialization failure/);
+});
+
+test('startup timeout stops a stalled initialization independently of the tool timeout', { timeout: 15000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.create({ mcpServers: [{ ...f.mcp, startupTimeoutMs: 650, timeout: 30000 }] });
+  const result = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'] }, { onPermission: async () => true });
+  assert.ok(f.wire.includes('initialize'));
+  assert.equal(result.value.serverStatuses[0]?.status, 'error');
+  assert.deepEqual(result.value.tools, []);
+  assert.match(result.value.guidance, /ask before substituting/i);
+  assert.equal(f.calls.length, 0);
 });

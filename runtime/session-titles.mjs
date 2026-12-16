@@ -22,12 +22,12 @@ export function proposeFirstTurnTitle(host, original, users, updates, signal, ea
   const user = users.filter(update => !update._meta?.goose?.scheduled && update.content?.type === 'text')
     .map(update => update.content.text).join('\n').trim().slice(0, 6000);
   if (!user) return;
-  const assistant = updates.filter(update => update.sessionUpdate === 'agent_message_chunk' && update.content?.type === 'text')
+  const assistant = early ? '' : updates.filter(update => update.sessionUpdate === 'agent_message_chunk' && update.content?.type === 'text')
     .map(update => update.content.text).join('').trim().slice(0, 6000);
-  // A tool turn often has no assistant prose until its final answer. Its
-  // original topic is already available; do not serialize naming after it.
+  // Intermediate tool narration cannot establish the outcome. Name the
+  // requested topic immediately without treating progress as a final reply.
   try {
-    return Promise.resolve(host.driver.generateTitle(original.id, { user, assistant, ...(early && !assistant ? { topicOnly: true } : {}) }, signal)).catch(() => undefined);
+    return Promise.resolve(host.driver.generateTitle(original.id, { user, assistant, ...(early ? { topicOnly: true } : {}) }, signal)).catch(() => undefined);
   } catch {
     // Naming is optional metadata: synchronous adapter errors must not abort
     // the tool turn any more than a rejected model request would.

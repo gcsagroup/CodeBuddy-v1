@@ -6,13 +6,16 @@ const pending = item => item.state === 'pending';
 const terminal = item => ['consumed', 'removed'].includes(item.state);
 const stepInput = item => item.mode === 'steer' || item.deliveryTarget === 'next-step';
 function pausePending(q) {
+  let changed = q.paused !== true || Object.hasOwn(q, 'selection');
   q.paused = true; delete q.selection;
   for (const item of q.items) if (pending(item) && stepInput(item)) {
     // This input never reached native admission. Keep it editable, but do
     // not steer a different run or start a new one without user action.
     if (item.mode === 'steer') delete item.mode;
     delete item.deliveryTarget; delete item.targetRunId;
+    changed = true;
   }
+  return changed;
 }
 function validateItem(item) {
   if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 200 ||
@@ -62,9 +65,13 @@ export class InputQueue {
     await this.store.update(({ sessions }) => {
       for (const { inputQueue: q } of sessions) {
         if (!q) continue;
-        pausePending(q);
-        for (const item of q.items) if (['dispatching', 'admitted'].includes(item.state)) item.state = 'uncertain';
-        q.revision++;
+        let changed = pausePending(q);
+        for (const item of q.items) if (item.state === 'dispatching' || item.state === 'admitted') {
+          item.state = 'uncertain';
+          changed = true;
+        }
+        // A stable revision lets the store skip rewriting the entire profile on restart.
+        if (changed) q.revision++;
       }
     }, ['sessions'], { sessionField: 'inputQueue' });
   }

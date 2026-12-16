@@ -18,7 +18,7 @@ test('interactive discovery defers schemas while preserving native skill summary
   installToolDiscovery({
     tools: { schemas: () => catalog, register: tool => { search = tool; }, get: () => search },
     systemPrompt: { section() {} }, on: (name, handler) => hooks.set(name, handler),
-  }, agent, undefined, name => name !== 'edit', true);
+  }, agent, undefined, name => name !== 'edit', true, undefined, [], undefined, () => true);
   const assemble = async () => hooks.get('system-prompt/assemble')({}, {}, async () => ({
     tools: [...catalog, search], sections: [{ name: 'codebuddy:session-instructions', text: 'Always follow the project rules.' }],
   }));
@@ -43,6 +43,8 @@ test('interactive discovery defers schemas while preserving native skill summary
   assert.deepEqual(repeated.schemas, [catalog[0]], 'Repeated loading exposes the current callable schema without granting a masked tool');
   assert.deepEqual(repeated.missingNames, ['edit']);
   assert.equal(repeated.discoveryOnly, true);
+  assert.equal((await assemble()).tools.find(t => t.name === search.name).description, search.description,
+    'after discovery restore direct invocation guidance instead of inviting another lookup');
   assert.match(receipt.guidance, /none of these tools has executed/);
   assert.deepEqual((await assemble()).tools.map(t => t.name), ['read', 'skill', 'search_mcp_tools']);
   assert.deepEqual(await step(), messages);
@@ -294,10 +296,10 @@ test('first provider request can inspect a supplied workspace filename without a
   const session=await driver.createSession({cwd:root,provider:{id:'fixture',baseUrl:`http://127.0.0.1:${server.address().port}/v1`,contextWindow:65536},
     model:'fixture',options:{mainAgentRole:{baseline:()=>null,input:()=>null}}});
   await driver.prompt(session.sessionId,'Compare 1.0.0 to 2.0.0, 3.3.1, 4.3.1 and 5.0.0 in package/api.ts',{onPermission:()=>true});
-  assert.deepEqual(names?.sort(), ['read','skill',process.platform==='win32'?'pwsh':'bash','search_mcp_tools','subagent'].sort());
+  assert.deepEqual(names?.sort(), ['read','skill',process.platform==='win32'?'pwsh':'bash','search_mcp_tools'].sort());
   names = undefined;
   await driver.prompt(session.sessionId,'Hello',{onPermission:()=>true});
-  assert.deepEqual(names.sort(),['search_mcp_tools','skill','subagent']);
+  assert.deepEqual(names.sort(),['search_mcp_tools','skill']);
 });
 
 test('wrong tool casing and missing arguments recover without replaying or granting execution', {timeout:60000}, async t => {
@@ -336,7 +338,7 @@ test('wrong tool casing and missing arguments recover without replaying or grant
     assert.match(JSON.stringify(turns[1].messages), /previous tool call was rejected/);
     assert.match(JSON.stringify(turns[2].messages), /previous tool call was rejected/);
   }
-  assert.deepEqual(approvals,[shell.toUpperCase(),shell,shell],'all proposals retain the normal execution approval gate');
+  assert.deepEqual(approvals,[shell,shell],'reject unknown names before asking, and retain approval for every registered tool attempt');
   if(allow)assert.equal((await readFile(path.join(cwd,'proof.txt'),'utf8')).trim(),'DISCOVERY_SCHEMA_OK','invalid calls are not dispatched or replayed');
   else await assert.rejects(readFile(path.join(cwd,'proof.txt')), {code:'ENOENT'});
  }

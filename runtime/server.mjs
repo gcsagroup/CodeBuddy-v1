@@ -4,13 +4,13 @@ import { WebSocketServer } from "ws";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import path from "node:path";
 import { openStore } from "./store.mjs";
-import { createConversationDriver } from "./conversation-driver.mjs";
 import { createMcpAppProxy } from "./mcp-app-proxy.mjs";
 import { acquireProfileLock } from "./profile-lock.mjs";
 import { createSourceStatus } from './source-status.mjs';
 import { clientDisconnectedError } from './session-connection.mjs';
 import { publicRpcError } from './error-presentation.mjs';
 import { createSpeechPlaybackServer } from './speech-playback.mjs';
+import { useDesktopCredentialReader } from './secrets.mjs';
 
 const previewSource = process.env.CODEBUDDY_HARNESS_PREVIEW === '1'
   ? createSourceStatus(path.dirname(fileURLToPath(import.meta.url))).catch(() => undefined)
@@ -30,30 +30,40 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
   if (typeof secret !== "string" || secret.length < 16)
     throw Error("A local server secret of at least 16 characters is required");
   const profileLock = await acquireProfileLock(path.resolve(dataDir));
+  const releaseReader = useDesktopCredentialReader();
   let compat, appProxy;
   try {
-    // Keep the lease until both startup operations settle, including on failure.
-    const [runtime, profile] = await Promise.allSettled([
-      import("./compat.mjs").then(module => {
-        onRuntimeLoaded?.();
-        return module;
-      }),
+    // The conversation driver imports the provider SDKs. Start reading the profile
+    // without waiting for them, and keep the lease until every operation settles.
+    // Native scheduling requires the Host even for a new profile. Overlap
+    // module linking with profile I/O, but construct the Host only after the
+    // profile and source checks. Injected drivers need no native bootstrap.
+    const [profile, runtime, conversation, harness] = await Promise.allSettled([
       openStore(profileLock.directory, {
         defaultModel,
         onTiming: timing => console.info(`[Store ${timing.operation ?? 'commit'} timing]`, JSON.stringify(timing)),
       }),
+      import("./compat.mjs").then(module => {
+        onRuntimeLoaded?.();
+        return module;
+      }),
+      import("./conversation-driver.mjs"),
+      driver ? undefined : import("./harness/index.mjs"),
     ]);
     if (runtime.status === 'rejected') throw runtime.reason;
+    if (conversation.status === 'rejected') throw conversation.reason;
     if (profile.status === 'rejected') throw profile.reason;
+    if (harness.status === 'rejected') throw harness.reason;
     const { Compat } = runtime.value;
+    const { createConversationDriver } = conversation.value;
     const store = profile.value;
     traceStartup('profile-and-imports-ready');
     let warmup;
     if (!driver) {
       let loaded;
       const get = () =>
-        (loaded ??= import("./harness/index.mjs").then((m) =>
-          m.createHarnessDriver({
+        (loaded ??= Promise.resolve().then(() =>
+          harness.value.createHarnessDriver({
             dataDir: path.join(dataDir, "harness"),
             projectFolders: {
               writeAccess: (cwd, target, sessionId) => compat.workspaces.linkedWriteAccess(cwd, target, compat.driver.productSessionId(sessionId)),
@@ -67,6 +77,10 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
       // Model metadata and remote MCP prewarming check desktop consent separately.
       warmup = () => {
         const started = performance.now();
+        setImmediate(() => {
+          if (!stopping) void harness.value.warmChatTransport()
+            .catch(() => { /* The real request reports transport errors. */ });
+        });
         void get().then(() => console.info('[Harness host ready]', JSON.stringify({ elapsedMs: Math.round(performance.now() - started) })))
           .catch(() => console.error('[Harness host startup failed]'));
         void compat.prepareStartup().catch(() => console.error('[Harness startup preparation failed]'));
@@ -445,6 +459,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
                 if (server.listening)
                   await new Promise((resolve) => server.close(resolve));
               } finally {
+                releaseReader();
                 profileLock.close();
               }
             }
@@ -462,6 +477,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
     try {
       await appProxy?.close();
     } finally {
+      releaseReader();
       profileLock.close();
     }
     throw error;
@@ -479,7 +495,6 @@ if (
   const service = await createCompatServer({
     dataDir: path.resolve(arg("--data-dir", ".preview-data/backend")),
     secret: process.env.CODEBUDDY_SERVER__SECRET_KEY,
-    defaultModel: (await import('./default-model.json', { with: { type: 'json' } })).default,
   });
   const url = await service.listen(
     Number(arg("--port", "39127")),

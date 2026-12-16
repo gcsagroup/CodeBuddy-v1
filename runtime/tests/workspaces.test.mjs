@@ -27,6 +27,24 @@ import { fileURLToPath } from "node:url";
 const leaseMethod = (action) => `_goose/unstable/workspace/lease/${action}`;
 const sourceMethod = (action) => `_goose/unstable/sources/${action}`;
 
+test('new chats reuse unchanged metadata without hiding external changes or project conflicts', async t => {
+  const projectDirectory = await mkdtemp(path.join(os.tmpdir(), 'cb-launch-projects-'));
+  t.after(() => rm(projectDirectory, { recursive: true, force: true }));
+  const service = new WorkspaceService({}, { projectDirectory });
+  const entry = { name: 'one', description: 'original', content: '', target: { scope: 'global' } };
+  const { source } = await service.projectRequest('create', entry);
+  const reads = t.mock.method(service, 'readProject');
+  const list = async () => (await service.projectRequest('list', {})).sources;
+  (await list())[0].name = 'client mutation';
+  await assert.rejects(service.projectRequest('create', entry), /already exists/);
+  assert.equal(reads.mock.callCount(), 1);
+  const text = await readFile(source.path, 'utf8');
+  await writeFile(source.path, text.replace('original', 'modified externally'));
+  assert.equal((await list())[0].description, 'modified externally');
+  await rm(source.path);
+  assert.deepEqual(await list(), []);
+});
+
 async function fixture(t, options = {}) {
   const root = await realpath(
     await mkdtemp(path.join(os.tmpdir(), "codebuddy-workspace-")),

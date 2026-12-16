@@ -27,6 +27,7 @@ export const privateNavigation = {
 };
 export const Config = Schema.union(UpstreamConfig.list.map(option => Schema.object({
   ...option.dict, toolCallTimeoutMs: Schema.number().min(1).max(2_147_483_647).default(DEFAULT_MCP_TIMEOUT_MS),
+  startupTimeoutMs: Schema.number().min(1).max(3600000),
   allowedTools: Schema.union([Schema.const(null), Schema.array(String)]).default(null),
   selectedTools: Schema.union([Schema.const(null), Schema.array(String)]).default(null),
   deniedTools: Schema.array(String).default([]),
@@ -466,7 +467,7 @@ async function applyConnection(ctx, config, navigation) {
       if (!current.connecting && transport.sessionId && sessionExpired(error)) disconnected(current);
     };
     try {
-      current.connection = current.client.connect(transport, { timeout, ...(navigation ? { signal: current.startupAbort.signal } : {}) });
+      current.connection = current.client.connect(transport, { timeout: config.startupTimeoutMs ?? timeout, ...(navigation ? { signal: current.startupAbort.signal } : {}) });
       await current.connection;
       phases.initializeMs = Math.round(performance.now() - started);
       if (disposed || generation !== current || current.closed || current.down || current.startupAbort?.signal.aborted) throw Error('MCP connection closed during startup');
@@ -580,7 +581,12 @@ async function applyConnection(ctx, config, navigation) {
   // Publish the private close capability before anything can spawn. Even if
   // Cordis unloads a failed plugin, its owner retains the actual close result.
   if (navigation) config.onConnection(entry.navigation);
-  attempt = connect(true);
+  // A stdio start can block synchronously while Windows loads the executable.
+  // Publish the pending connection first. Targeted discovery still joins it,
+  // and connect rechecks disposal before it can start a child.
+  attempt = config.backgroundStart && !navigation && config.transport === 'stdio'
+    ? new Promise(resolve => setImmediate(resolve)).then(() => connect(true))
+    : connect(true);
   entry.ready = attempt.catch(() => {});
   if (config.backgroundStart) return;
   try { await attempt; } catch (error) { await dispose(); throw error; }

@@ -81,3 +81,10 @@ test('restart repairs only unclaimed placeholders and keeps order, including a m
   assert.deepEqual(rows.map(row => row.title), ['小猫图片', '原始标题', '新对话', '已命名', '新对话', '新对话', '新对话']);
   assert.ok(rows.every(row => row.updatedAt === 'old-time'));
 });
+
+test('early tool titles exclude unfinished progress even when the assistant has started speaking', async () => {
+  const { host, calls } = fixture();
+  const progress = [{ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text: '我先加载这两个技能。' } }];
+  await proposeFirstTurnTitle(host, original, users, progress, signal, true);
+  assert.deepEqual(calls, [{ user: users[0].content.text, assistant: '', topicOnly: true }]);
+});

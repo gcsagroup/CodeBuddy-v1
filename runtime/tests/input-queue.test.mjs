@@ -53,6 +53,7 @@ test('stop signals the observed owner before persistence and never aborts its su
   const cancelled = [];
   const unused = { handles: () => false };
   const host = {
+    handleRequest: Compat.prototype.handleRequest,
     sessionMutations: new Map(), store: f.store, session: Compat.prototype.session,
     inputQueue: f.queue, active, driver: { cancel(id) { cancelled.push(active.get(id)); } },
     workspaces: unused, transcription: unused, reviews: unused, conversations: unused, apps: unused,
@@ -172,6 +173,40 @@ test('startup recovers every saved queue in one durable write and preserves unre
   assert.equal(store.sessionVersion('other'), unchangedVersion);
 });
 
+test('restart writes only queues with recovery work and a second cold open is read-only', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'codebuddy-queue-reopen-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const initial = await openStore(root);
+  const queue = { version: 1, paused: true, revision: 7, commands: {}, items: [] };
+  const stable = { ...queue, items: [{ ...item('p'), state: 'pending' }, { ...item('u'), state: 'uncertain' }] };
+  await initial.update(({ sessions }) => sessions.push(
+    { id: 'stable', inputQueue: stable, title: '历史 🧭' },
+    { id: 'sent', inputQueue: { ...queue, items: [{ ...item('s'), state: 'dispatching' }] } },
+    { id: 'next', inputQueue: { ...queue, items: [{ ...item('n'), state: 'pending', deliveryTarget: 'next-step', targetRunId: 'past' }] } },
+    { id: 'selected', inputQueue: { ...queue, selection: { ids: ['p'] } } },
+    { id: 'active', inputQueue: { ...queue, paused: false } },
+  ), ['sessions']);
+  let writes = 0;
+  for (let restart = 0; restart < 2; restart++) {
+    const store = await openStore(root, { replaceFile: async (from, to) => {
+      writes++;
+      await rename(from, to);
+    } });
+    await new InputQueue(store, {}).initialize();
+    assert.equal(writes, 1);
+    assert.deepEqual(store.readSession('stable').inputQueue, stable);
+    assert.equal(store.readSession('stable').title, '历史 🧭');
+    assert.equal(store.readSession('sent').inputQueue.items[0].state, 'uncertain');
+    assert.deepEqual(store.readSession('next').inputQueue.items, [{ ...item('n'), state: 'pending' }]);
+    assert.equal(store.readSession('selected').inputQueue.selection, undefined);
+    for (const id of ['sent', 'next', 'selected', 'active']) {
+      const saved = store.readSession(id).inputQueue;
+      assert.equal(saved.revision, 8);
+      assert.equal(saved.paused, true);
+    }
+  }
+});
+
 test('queue polling reads committed queue metadata without cloning transcript payloads', async t => {
   const f = await fixture(t);
   const history = [{ sessionUpdate: 'tool_call_update', toolCallId: 'old-tool',
@@ -188,8 +223,10 @@ test('queue polling reads committed queue metadata without cloning transcript pa
     return readSession(id, options);
   };
   await f.queue.initialize();
-  const host = { sessionMutations: new Map(), store: f.store, session: Compat.prototype.session, inputQueue: f.queue };
-  const get = () => Compat.prototype.request.call(host, '_codebuddy/session/input-queue', { sessionId: 's', action: 'get' });
+  const host = Object.assign(Object.create(Compat.prototype), {
+    sessionMutations: new Map(), store: f.store, inputQueue: f.queue,
+  });
+  const get = () => host.request('_codebuddy/session/input-queue', { sessionId: 's', action: 'get' });
   assert.deepEqual((await get()).items, []);
   await f.store.updateSession('s', s => { s.inputQueue = { version: 1, revision: 7, paused: true,
     items: [{ ...item('pending'), state: 'pending' }], commands: {} }; });

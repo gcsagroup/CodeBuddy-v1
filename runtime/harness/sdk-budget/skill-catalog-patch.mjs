@@ -24,7 +24,7 @@ export const skillCatalogPatch = {
     source = replace(source, '\tconst catalogDescriptionMaxLength = config.catalogDescriptionMaxLength',
       '\tif (config.catalogIndexMaxCharacters !== undefined) assertPositiveInteger("catalogIndexMaxCharacters", config.catalogIndexMaxCharacters, 256);\n\tconst catalogDescriptionMaxLength = config.catalogDescriptionMaxLength');
     source = replace(source, '\t\tconst history = catalogHistory(agent);',
-      '\t\tconst presentation = config.catalogIndexMaxCharacters !== undefined && ctx.tools.get("search_mcp_tools", agent)?.skillDiscoveryVersion === 1 ? `discovery-v1:${config.catalogIndexMaxCharacters}` : undefined;\n\t\tconst history = catalogHistory(agent);');
+      '\t\tconst discovery = ctx.tools.get("search_mcp_tools", agent);\n\t\tconst presentation = config.catalogIndexMaxCharacters !== undefined && discovery?.skillDiscoveryVersion === 1 ? `${discovery.compactSkillNames?.() ? "names-v1" : "discovery-v1"}:${config.catalogIndexMaxCharacters}` : undefined;\n\t\tconst history = catalogHistory(agent);');
     source = replace(source, 'if (history.visibleDigest === digest)',
       'if (history.visibleDigest === digest && history.visiblePresentation === presentation)');
     source = replace(source, 'if (existing !== void 0 && digestCatalogEntries(existing.entries) === digest)',

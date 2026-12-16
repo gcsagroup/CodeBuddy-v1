@@ -106,7 +106,7 @@ export function TypographySettings() {
                 aria-label={setting}
                 onMouseDown={(event) => {
                   // Let +/- apply the draft in one write, without committing on blur first.
-                  if (draft !== undefined && (event.target as Element).closest('button')) {
+                  if (draft !== undefined && event.target instanceof window.Element && event.target.closest('button')) {
                     event.preventDefault();
                   }
                 }}

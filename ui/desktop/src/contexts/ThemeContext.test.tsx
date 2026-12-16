@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { IpcRendererEvent } from 'electron';
 import { afterEach, expect, it, vi } from 'vitest';
 import ThemeSelector from '../components/GooseSidebar/ThemeSelector';
 import { IntlTestWrapper } from '../i18n/test-utils';
@@ -36,7 +37,7 @@ it('keeps a newer accent broadcast when the startup read resolves late', async (
   expect(save).toHaveBeenCalledWith('accentColor', 'black');
   const notify = on.mock.calls.find(([key]) => key === 'accent-color-changed')![1];
   await act(async () => {
-    notify({} as Electron.IpcRendererEvent, 'black');
+    notify({} as IpcRendererEvent, 'black');
     finish('blue');
   });
   expect(black).toBeChecked();

@@ -62,8 +62,8 @@ it('opens child transcript links in the owning workspace and returns to the chil
       return { document: { path: 'note.txt', content: 'one\ntwo', version: 'v1' } };
     return {};
   });
-  Element.prototype.scrollTo = vi.fn();
-  Element.prototype.scrollIntoView = vi.fn();
+  window.Element.prototype.scrollTo = vi.fn();
+  window.Element.prototype.scrollIntoView = vi.fn();
   Object.assign(window.electron, { workspacePanel: invoke, platform: 'win32' });
   const scope = { sessionId: 'root-test', root: 'D:/fixture' };
   render(<WorkspacePanelContent scope={scope} expanded width={560} onExpandedChange={vi.fn()} />, {

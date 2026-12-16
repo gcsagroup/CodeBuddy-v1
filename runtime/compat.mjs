@@ -55,7 +55,7 @@ import { SUBAGENT_TEMPLATES_KEY, validateSubagentTemplates, resolveSubagentModel
 import { SUBAGENT_LIMITS_KEY, DEFAULT_SUBAGENT_LIMITS, validateSubagentLimits } from './subagent-limits.mjs';
 import { COMPACTION_FALLBACKS_KEY, COMPACTION_MODEL_KEY, validateCompactionFallbacks, validateCompactionFallbackModel, resolveCompactionFallbacks } from './compaction-settings.mjs';
 import { codeproInstructions } from "./task-tools.mjs";
-import { openTranscriptJournal, withLiveTranscript } from "./transcripts.mjs";
+import { openTranscriptJournal, replayTextChunks, withLiveTranscript } from "./transcripts.mjs";
 import { ProjectMemory } from "./memory.mjs";
 import {
   publicToolName,
@@ -219,6 +219,7 @@ function mainLocalToolAvailable(turn, name) {
 // Early preview versions reused assistant ids. Project only collisions on replay.
 function replayTranscript(session) {
   const byMessage = new Map();
+  let remapped = false;
   let turn = 0;
   let userId;
   let previousWasUser = false;
@@ -253,6 +254,7 @@ function replayTranscript(session) {
     }
     const projectedId = occurrences.get(turn);
     if (projectedId === id) return update;
+    remapped = true;
     return {
       ...update,
       ...(update.messageId != null ? { messageId: projectedId } : {}),
@@ -290,44 +292,7 @@ function replayTranscript(session) {
     usageOffsets.set(update.messageId, offset + 1);
     return [{ ...update, messageId: [...occurrences.values()][offset] }];
   });
-  return { updates, usageUpdates };
-}
-
-// History needs the assembled text, whereas live delivery keeps every delta.
-// Merge only adjacent assistant text/thought chunks with identical envelopes.
-// User chunks retain their echo/deduplication semantics; tools and all other
-// records remain exact ordering boundaries. The stored journal is never edited.
-function* replayTextChunks(updates) {
-  // Bound newly assembled frames; an already-large original stays unchanged.
-  const maxTextCharacters = 64 * 1024;
-  let head, signature, texts, textCharacters = 0;
-  const assembled = () => texts.length === 1 ? head
-    : { ...head, content: { ...head.content, text: texts.join('') } };
-  for (const update of updates) {
-    const id = update.messageId ?? update._meta?.goose?.messageId;
-    const eligible = typeof id === 'string' && id.length > 0 &&
-      ['agent_message_chunk', 'agent_thought_chunk'].includes(update.sessionUpdate) &&
-      update.content?.type === 'text' && typeof update.content.text === 'string';
-    let nextSignature;
-    if (eligible) {
-      const { content, ...envelope } = update;
-      const { text: _text, ...attributes } = content;
-      nextSignature = JSON.stringify([envelope, attributes]);
-    }
-    if (head && nextSignature !== undefined && nextSignature === signature &&
-        textCharacters + update.content.text.length <= maxTextCharacters) {
-      texts.push(update.content.text);
-      textCharacters += update.content.text.length;
-      continue;
-    }
-    if (head) yield assembled();
-    head = eligible ? update : undefined;
-    signature = nextSignature;
-    texts = eligible ? [update.content.text] : [];
-    textCharacters = eligible ? update.content.text.length : 0;
-    if (!eligible) yield update;
-  }
-  if (head) yield assembled();
+  return { updates, usageUpdates, remapped };
 }
 
 const NAVIGATION_WORKSPACE_MOVE = Symbol('navigation-workspace-move');
@@ -442,7 +407,9 @@ export class Compat {
       onUpdate: ({ snapshot, notifications }) => {
         for (const c of this.connections) {
           if (c.background) continue;
-          c.notify("session/update", {
+          // Only observers that can receive the matching prompt release may
+          // learn live occupancy. Run snapshots themselves remain broadcast.
+          if (c.sessionIds?.has(snapshot.sessionId) && this.active.has(snapshot.sessionId)) c.notify("session/update", {
             sessionId: snapshot.sessionId,
             update: {
               sessionUpdate: "session_info_update",
@@ -2213,7 +2180,8 @@ export class Compat {
         const legacy = s.legacyHistory ? updatesFromConversation(
           await loadLegacyConversation(this.store.directory, s.legacyHistory), s.createdAt,
         ) : undefined;
-        let current = this.session(s.id);
+        const readHistory = () => this.session(s.id, { forReplay: !legacy });
+        let current = readHistory();
         // Older ordinary chats kept terminal failures only in the native log.
         const lastInput = current.updates?.findLastIndex(u => u.sessionUpdate === 'user_message_chunk') ?? -1;
         const lastInputId = current.updates?.[lastInput]?.messageId;
@@ -2239,7 +2207,7 @@ export class Compat {
             // history or publish arbitrary exception details to the client/log.
             console.warn('[Session terminal inspection unavailable]');
           } finally { clearTimeout(timer); }
-          if (current.updatedAt !== this.session(s.id, { fields: ['updatedAt'] }).updatedAt) current = this.session(s.id);
+          if (current.updatedAt !== this.session(s.id, { fields: ['updatedAt'] }).updatedAt) current = readHistory();
         }
         const imageRepairs = new Map();
         for (const update of [...(current.updates ?? []), ...(initialLiveReplay?.updates ?? [])]) {
@@ -2264,7 +2232,7 @@ export class Compat {
         // and replay synchronous so old history cannot interleave with live data.
         // Without asynchronous image repair, this detached snapshot is already
         // current. Avoid copying the full transcript twice for every open.
-        if (imageRepairs.size || historicalTerminals.length) current = this.session(s.id);
+        if (imageRepairs.size || historicalTerminals.length) current = readHistory();
         if (current.cwd !== s.cwd || (current.nativeSessionId ?? current.id) !== (s.nativeSessionId ?? s.id))
           throw invalid("Session changed while image previews were being prepared; retry");
         const liveReplay = this.active.get(s.id)?.replay;
@@ -2305,8 +2273,8 @@ export class Compat {
         });
         transcript.updates = transcript.updates.map(publicErrorUpdate);
         transcript.usageUpdates = transcript.usageUpdates.map(publicErrorUpdate);
-        updateCount =
-          transcript.updates.length + transcript.usageUpdates.length;
+        updateCount = transcript.updates.length + transcript.usageUpdates.length +
+          (current.replayMergedCount ?? 0);
         checkpoint("projectionMs");
         // Reset the renderer at the replay boundary after asynchronous validation.
         // Live updates already represented by this transcript must not be rendered twice.
@@ -2315,7 +2283,11 @@ export class Compat {
             sessionId: s.id,
             update: { sessionUpdate: "session_info_update", _meta: { goose: { transcriptReplayStarted: true } } },
           });
-          for (const update of replayTextChunks(transcript.updates)) {
+          // A live tail or remapped ids can create new adjacent text runs.
+          // Legacy and unprojected stores still need the original assembly.
+          const assembled = !legacy && !liveReplay && !transcript.remapped &&
+            current.replayMergedCount !== undefined;
+          for (const update of assembled ? transcript.updates : replayTextChunks(transcript.updates)) {
             connection.notify("session/update", { sessionId: s.id, update });
             dispatchedUpdates++;
           }
@@ -2484,33 +2456,34 @@ export class Compat {
       return { accepted: true };
     }
     if (method === "session/cancel") {
-      this.session(p.sessionId);
-      let active = this.active.get(p.sessionId);
+      const session = this.session(p.sessionId, { fields: ['id', 'cwd'] });
+      const active = this.active.get(p.sessionId);
       const desktopToken = p._meta?.['codebuddy/desktop-control-token'];
       // Escape stops desktop use, not the owning Harness task.
       if (desktopToken !== undefined) {
         if (matchesDesktopCancel(active, desktopToken)) this.desktop.pause(p.sessionId, desktopToken, 'escape');
         return {};
       }
-      if (!queueSwitch) {
-        await this.inputQueue.pause(p.sessionId);
-        active = this.active.get(p.sessionId);
-      }
-      if (active) {
+      // Fence queue admission synchronously, but never wait for disk to signal this owner.
+      const pause = queueSwitch ? undefined : this.inputQueue.pause(p.sessionId);
+      const interrupt = async () => {
+        if (!active) return;
         active.userRequestedStop = true; // Presentation only; native cancellation still owns settlement.
         active.controller.abort();
-        if (active.driverStarted) await this.driver.cancel(p.sessionId);
+        if (active.driverStarted && this.active.get(p.sessionId) === active) await this.driver.cancel(p.sessionId);
         // Stop only this conversation's outstanding generation jobs. Native
         // cancellation releases tool waits; per-job receipts own remote state.
-        const session = this.session(p.sessionId);
         const options = { cwd: session.cwd, dataDir: this.store.directory, sessionId: session.id };
         await Promise.allSettled([ (async () => {
           const tool = comfyuiTool({...options,...mediaOptions(this.store,'image')});
           const jobs = await tool.jobs();
+          const current = this.active.get(p.sessionId);
+          if (current && current !== active) return;
           await Promise.allSettled(jobs.filter(job => !['completed', 'failed', 'cancelled'].includes(job.status))
             .map(job => tool.execute({ operation: 'cancel', job_id: job.job_id })));
         })() ]);
-      }
+      };
+      await Promise.all([pause, interrupt()]);
       return {};
     }
     if (method === '_goose/unstable/desktop/control') {

@@ -45,6 +45,90 @@ async function until(check) {
   }
 }
 
+test('stop signals the observed owner before persistence and never aborts its successor', async t => {
+  const f = await fixture(t);
+  const original = { controller: new AbortController(), driverStarted: true };
+  const replacement = { controller: new AbortController(), driverStarted: true };
+  const active = new Map([['s', original]]);
+  const cancelled = [];
+  const unused = { handles: () => false };
+  const host = {
+    sessionMutations: new Map(), store: f.store, session: Compat.prototype.session,
+    inputQueue: f.queue, active, driver: { cancel(id) { cancelled.push(active.get(id)); } },
+    workspaces: unused, transcription: unused, reviews: unused, conversations: unused, apps: unused,
+  };
+  const gate = Promise.withResolvers();
+  const entered = Promise.withResolvers();
+  const update = f.store.updateSession;
+  f.store.updateSession = async (...args) => {
+    entered.resolve();
+    await gate.promise;
+    return update(...args);
+  };
+  const stopping = Compat.prototype.request.call(host, 'session/cancel', { sessionId: 's' });
+  await Promise.race([entered.promise, stopping]);
+  const interruptedBeforeSave = original.controller.signal.aborted;
+  active.set('s', replacement);
+  gate.resolve();
+  await stopping;
+  assert.equal(interruptedBeforeSave, true);
+  assert.deepEqual(cancelled, [original]);
+  assert.equal(replacement.controller.signal.aborted, false);
+});
+
+test('stop during dispatch persistence leaves the unsent message pending', async t => {
+  const f = await fixture(t);
+  const update = f.store.updateSession;
+  let stopping;
+  f.store.updateSession = async (...args) => {
+    await update(...args);
+    if (!stopping && f.queue.read('s').items[0]?.state === 'dispatching') stopping = f.queue.pause('s');
+  };
+  await f.request({ action: 'enqueue', items: [item('later')] });
+  await f.idle();
+  await stopping;
+  assert.equal(f.queue.snapshot('s').paused, true);
+  assert.equal(f.queue.snapshot('s').items[0].state, 'pending');
+  assert.deepEqual(f.calls, []);
+});
+
+test('a failed stop write keeps pending input paused until explicit resume', async t => {
+  const f = await fixture(t);
+  const owner = f.hold();
+  await f.request({ action: 'enqueue', items: [item('later')] });
+  const update = f.store.updateSession;
+  f.store.updateSession = async () => { throw new Error('disk unavailable'); };
+  await assert.rejects(f.queue.pause('s'), /disk unavailable/);
+  f.store.updateSession = update;
+  owner.release();
+  await f.idle();
+  assert.equal(f.queue.snapshot('s').paused, true);
+  assert.deepEqual(f.calls, []);
+  await f.request({ action: 'resume' });
+  await f.idle();
+  assert.deepEqual(f.calls.map(batch => batch.map(row => row.id)), [['later']]);
+});
+
+test('a failed dispatch write followed by a failed pause write stays stopped without rejecting the background worker', async t => {
+  const f = await fixture(t);
+  const owner = f.hold();
+  await f.request({ action: 'enqueue', items: [item('later')] });
+  const update = f.store.updateSession;
+  let attempts = 0;
+  f.store.updateSession = async () => { attempts++; throw new Error('volume full'); };
+  owner.release();
+  await f.idle();
+  assert.equal(attempts, 2);
+  f.store.updateSession = update;
+  f.queue.kick('s');
+  await f.idle();
+  assert.equal(f.queue.snapshot('s').paused, true);
+  assert.deepEqual(f.calls, []);
+  await f.request({ action: 'resume' });
+  await f.idle();
+  assert.deepEqual(f.calls.map(batch => batch.map(row => row.id)), [['later']]);
+});
+
 test('startup recovers every saved queue in one durable write and preserves unrelated history', async t => {
   const temp = await realpath(tmpdir());
   const root = await mkdtemp(join(temp, 'codebuddy-queue-startup-'));
@@ -208,6 +292,26 @@ test('steering does not release a paused legacy queue or target a different run'
   assert.equal(f.queue.read('s').paused, true);
   assert.equal(f.queue.read('s').items.find(row => row.id === 'queued').state, 'pending');
   assert.deepEqual(f.calls, []);
+});
+
+test('a run ending during guide persistence leaves an editable draft, not a new turn', async t => {
+  const f = await fixture(t), owner = f.hold();
+  const update = f.store.updateSession;
+  f.store.updateSession = async (...args) => {
+    await update(...args);
+    owner.release();
+  };
+  await f.request({ action: 'enqueue', expectedRunId: 'run', items: [{ ...item('late'), mode: 'steer' }] });
+  await f.idle();
+  assert.deepEqual(f.calls, []);
+  assert.deepEqual(f.steering, []);
+  const snapshot = f.queue.snapshot('s');
+  assert.equal(snapshot.paused, true);
+  assert.equal(snapshot.items[0].state, 'pending');
+  await f.request({ action: 'edit', id: 'late', content: 'amended draft' });
+  await f.request({ action: 'resume' });
+  await f.idle();
+  assert.deepEqual(f.calls.flat().map(row => row.content), ['amended draft']);
 });
 
 test('a delayed guide cannot start a new turn after its selected run ends', async t => {

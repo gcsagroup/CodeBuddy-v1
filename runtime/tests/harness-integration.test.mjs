@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { createCompatServer } from '../server.mjs';
+import { openStore } from '../store.mjs';
 import { createHarnessDriver } from '../harness/index.mjs';
 import { zSessionNotification } from '../../ui/node_modules/@agentclientprotocol/sdk/dist/schema/zod.gen.js';
 import { zGooseToolCallResponse_unstable } from '../../ui/sdk/src/generated/zod.gen.ts';
@@ -172,6 +173,48 @@ test('missing MCP credentials preserve normal chat and recover after configurati
   const tools = await client.request(ext('tools/list'), { sessionId });
   assert.ok(!tools.tools.some(tool => tool.name.startsWith('mcp__github_official__')));
   assert.equal(remote.initializations(), count);
+});
+
+test('split history: simultaneous ACP streams isolate stop, steering, retry and restart', { timeout: 60000 }, async t => {
+  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'cbd-split-streams-')));
+  const dataDir = path.join(root, 'backend');
+  const model = await fixtureServer(root);
+  const seed = await openStore(dataDir, { splitHistory: true });
+  const text = 'long history '.repeat(100000);
+  await seed.update(s => {
+    s.sessions.push({ id: 'prior', cwd: root, updates: [{ sessionUpdate: 'agent_message_chunk', content: { type: 'text', text } }] });
+  });
+  const app = await createCompatServer({ dataDir, secret });
+  const client = await connect(await app.listen(0));
+  let closed = false;
+  t.after(async () => { if (!closed) { client.close(); await app.close(); } await model.close(); });
+  await client.request('initialize', { protocolVersion: 1, clientCapabilities: {} });
+  const configured = await client.request(ext('providers/custom/create'), {
+    engine: 'openai_compatible', displayName: 'Local streams', apiUrl: model.url,
+    requiresAuth: false, models: ['bridge-model'], supportsStreaming: true, headers: {},
+  });
+  await client.request(ext('defaults/save'), { providerId: configured.providerId, modelId: 'bridge-model' });
+  const create = async () => (await client.request('session/new', { cwd: root, mcpServers: [] })).sessionId;
+  const a = await create(), b = await create();
+  const prompt = (sessionId, text) => client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] });
+  const queue = (sessionId, command = { action: 'get' }) => client.request('_codebuddy/session/input-queue', { sessionId, ...command });
+  const both = Promise.all([prompt(a, 'bridge_fixture_slow A'), prompt(b, 'bridge_fixture_slow B')]);
+  both.catch(() => {});
+  await Promise.all([a, b].map(id => client.waitFor(m => m.params?.sessionId === id && m.params.update?.content?.text === 'bridge pending')));
+  const running = await queue(b);
+  assert.ok(running.activeRunId);
+  const steer = { action: 'enqueue', revision: running.revision, commandId: 'correct-b', expectedRunId: running.activeRunId,
+    items: [{ id: 'correction-b', content: 'bridge_fixture_chat correction', mode: 'steer', images: [] }] };
+  await Promise.all([client.request('session/cancel', { sessionId: a }), queue(b, steer)]);
+  assert.deepEqual((await both).map(result => result.stopReason), ['cancelled', 'end_turn']);
+  await queue(b, steer);
+  assert.equal((await queue(a)).activeRunId, null);
+  assert.equal((await queue(b)).activeRunId, null);
+  assert.equal((await prompt(a, 'bridge_fixture_chat follow-up')).stopReason, 'end_turn');
+  client.close(); await app.close(); closed = true;
+  const fresh = await openStore(dataDir);
+  assert.ok(fresh.readSession('prior').updates[0].content.text === text);
+  assert.deepEqual(fresh.readSession(b).inputQueue.items.map(i => [i.id, i.state]), [['correction-b', 'consumed']]);
 });
 
 test('ACP facade runs official Harness with permissions, cancellation and restart persistence', async t => {

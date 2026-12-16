@@ -128,7 +128,7 @@ export async function bindAgentInput(store, sessionId, requestId, { profile, con
     session.agentSelection.profiles[key] ??= value;
     session.agentInputs = { ...session.agentInputs, [requestId]: key };
     return value;
-  }, { durable: true });
+  }, { durable: true, omitUpdates: true });
 }
 
 export function agentInputProfile(session, requestId) {
@@ -158,7 +158,9 @@ export function agentBaselineConfiguration(session) {
 
 export async function currentAgentSelection(host, sessionId) {
   const committedInputs = await host.driver.agentInputIds?.(sessionId, { committedOnly: true }) ?? [];
-  const session = host.session(sessionId), selection = sessionAgentSelection(session);
+  // Read one detached configuration snapshot without cloning the transcript.
+  const session = host.session(sessionId, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
+  const selection = sessionAgentSelection(session);
   const effectiveConfiguration = committedInputs.length ? agentInputConfiguration(session, committedInputs.at(-1)) : agentBaselineConfiguration(session);
   let unavailable = [];
   try { unavailable = await host.driver.mainAgentUnavailable?.(sessionId, selection.profile) ?? []; }

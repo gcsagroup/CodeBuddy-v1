@@ -333,6 +333,12 @@ for (const failFinalization of [false, true]) test(`prompt release follows real 
     } };
   };
   const notices = [], observerNotices = [], releaseFacts = [];
+  const unrelatedOccupancy = [];
+  f.compat.connections.add({ sessionIds: new Set(['another-chat']), notify(method, params) {
+    const meta = params.update?._meta?.goose;
+    if (method === 'session/update' && params.sessionId === id && meta && Object.hasOwn(meta, 'activeRunId'))
+      unrelatedOccupancy.push(meta.activeRunId);
+  } });
   const record = (list, method, params) => {
     list.push({ method, params });
     if (params.update?.status?.data?.terminal_message_id) terminal.resolve();
@@ -373,6 +379,7 @@ for (const failFinalization of [false, true]) test(`prompt release follows real 
   assert.equal(f.compat.active.has(id), false);
   assert.equal(f.driver.isConversationBusy(id), false);
   assert.deepEqual(releaseFacts, [false, false], 'Both live observers see release only after deletion');
+  assert.deepEqual(unrelatedOccupancy, [], 'An unrelated observer cannot receive an orphan active run');
   for (const list of [notices, observerNotices]) {
     const terminals = list.filter(notice => notice.params.update?.status?.data?.terminal_message_id);
     assert.equal(terminals.length, 1, 'The original and loaded observer receive the same authoritative terminal once');

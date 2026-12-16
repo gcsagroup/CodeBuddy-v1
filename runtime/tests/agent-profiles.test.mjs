@@ -6,11 +6,32 @@ import path from 'node:path';
 import { openStore } from '../store.mjs';
 import { Compat } from '../compat.mjs';
 import { permissionDriver } from './fixtures/permission-driver.mjs';
-import { workspaceAgent, agentAllowsTool, validateAgentProfile, bindAgentInput, agentInputProfile, createAgentSelection } from '../agent-profiles.mjs';
+import { workspaceAgent, agentAllowsTool, validateAgentProfile, bindAgentInput, agentInputProfile, createAgentSelection, currentAgentSelection } from '../agent-profiles.mjs';
 import { resolveSessionExtensions } from '../session-extensions.mjs';
 import { toolEnabled } from '../tool-policy.mjs';
 
 const profile = { name: 'Research partner', avatar: '🔬', providerId: 'fixture', modelId: 'fixed', prompt: 'ROLE_MARKER: Explain evidence carefully.', skills: ['research'], tools: ['read', 'skill'], mcpServers: ['approved'] };
+
+test('reading the current agent keeps committed and pending roles distinct without loading chat history', async () => {
+  const saved = { ...profile, id: 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', revision: 1 };
+  const session = { agentProfile: saved, get updates() { throw new Error('unexpected transcript read'); } };
+  const host = {
+    driver: { agentInputIds: async () => ['previous'] },
+    session: (_, { fields } = {}) => structuredClone(fields
+      ? Object.fromEntries(fields.map(key => [key, session[key]])) : session),
+  };
+  const legacy = await currentAgentSelection(host, 'chat');
+  assert.equal(legacy.effective.id, saved.id);
+  assert.equal(legacy.pending, false);
+  session.agentSelection = createAgentSelection(saved);
+  session.agentInputs = { previous: session.agentSelection.baseline };
+  const pending = await currentAgentSelection(host, 'chat');
+  assert.equal(pending.selection.profile.id, saved.id);
+  assert.equal(pending.effective, null);
+  assert.equal(pending.pending, true);
+  session.agentInputs.previous = session.agentSelection.selected;
+  assert.equal((await currentAgentSelection(host, 'chat')).pending, false);
+});
 
 test('optional agent tags retain legacy absence and cannot grant a capability', () => {
   assert.equal(Object.hasOwn(validateAgentProfile(profile), 'tags'), false);

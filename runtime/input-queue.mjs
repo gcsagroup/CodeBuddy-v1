@@ -7,7 +7,10 @@ const terminal = item => ['consumed', 'removed'].includes(item.state);
 const stepInput = item => item.mode === 'steer' || item.deliveryTarget === 'next-step';
 function pausePending(q) {
   q.paused = true; delete q.selection;
-  for (const item of q.items) if (pending(item) && item.deliveryTarget === 'next-step') {
+  for (const item of q.items) if (pending(item) && stepInput(item)) {
+    // This input never reached native admission. Keep it editable, but do
+    // not steer a different run or start a new one without user action.
+    if (item.mode === 'steer') delete item.mode;
     delete item.deliveryTarget; delete item.targetRunId;
   }
 }
@@ -31,14 +34,16 @@ export class InputQueue {
     this.workers = new Map();
     this.clients = new Map();
     this.wakeups = new Map();
+    this.stops = new Map();
   }
   // Polling must stay independent of transcript size. The store still returns
   // a detached copy of the latest committed queue, not a cached queue snapshot.
   read(id) { return this.store.readSession(id, { fields: ['inputQueue'] })?.inputQueue ?? empty(); }
+  updateQueue(id, mutate) { return this.store.updateSession(id, mutate, { omitUpdates: true }); }
   snapshot(id) {
     const q = this.read(id);
     const active = this.active(id);
-    return { version: 1, revision: q.revision, paused: q.paused, steering: typeof this.steer === 'function',
+    return { version: 1, revision: q.revision, paused: q.paused || this.stops.has(id), steering: typeof this.steer === 'function',
       activeRunId: active?.run?.runId ?? active?.desktopControlToken ?? null,
       items: q.items.filter(item => !terminal(item)), selection: q.selection ?? null };
   }
@@ -70,7 +75,7 @@ export class InputQueue {
     const nativePending = q.items.some(item => item.deliveryTarget === 'next-step' && item.state === 'uncertain')
       ? new Set(await this.inputIds(id, false)) : new Set();
     if (!q.items.some(item => !terminal(item) && (ids.has(item.id) || nativePending.has(item.id)))) return;
-    await this.store.updateSession(id, s => {
+    await this.updateQueue(id, s => {
       for (const item of s.inputQueue.items) {
         if (ids.has(item.id)) item.state = 'consumed';
         else if (item.deliveryTarget === 'next-step' && nativePending.has(item.id)) item.state = 'admitted';
@@ -81,7 +86,7 @@ export class InputQueue {
   consumed(id, requestId) {
     return this.serial(id, async () => {
       if (!this.read(id).items.some(item => item.id === requestId && !terminal(item))) return;
-      await this.store.updateSession(id, s => {
+      await this.updateQueue(id, s => {
         s.inputQueue.items.find(item => item.id === requestId).state = 'consumed';
         s.inputQueue.revision++;
       });
@@ -93,6 +98,7 @@ export class InputQueue {
     if (command.action === 'get') return this.serial(id, async () => {
       await this.reconcile(id); return { ...this.snapshot(id), commandApplied: Boolean(command.commandId && this.read(id).commands[command.commandId]) };
     });
+    const observedStop = this.stops.get(id);
     const result = await this.serial(id, async () => {
       if (typeof command.commandId !== 'string' || !command.commandId || command.commandId.length > 200)
         throw fail('A stable command ID is required', 'QUEUE_INVALID');
@@ -109,7 +115,7 @@ export class InputQueue {
       const runId = current?.run?.runId ?? current?.desktopControlToken ?? null;
       if (command.action === 'next-step' && (!current || current.controller?.signal.aborted || command.expectedRunId !== runId))
         throw fail('当前执行已变化，请刷新后重试。');
-      await this.store.updateSession(id, session => {
+      await this.updateQueue(id, session => {
         const q = session.inputQueue ??= empty();
         const find = itemId => {
           const item = q.items.find(row => row.id === itemId);
@@ -134,8 +140,9 @@ export class InputQueue {
               if (item.mode === 'steer' && (!this.steer ||
                   (command.expectedRunId !== null && typeof command.expectedRunId !== 'string')))
                 throw fail('A steering target is required', 'QUEUE_INVALID');
-              if (item.mode === 'steer' && (command.expectedRunId !== runId || current?.controller?.signal.aborted))
-                throw fail('当前执行已变化，请刷新后重试。');
+              if (item.mode === 'steer' && (command.expectedRunId !== runId || current?.controller?.signal.aborted ||
+                  this.stops.has(id) || this.active(id) !== current))
+                throw fail('当前执行已变化，这条消息未发送。');
               q.items.push({ id: item.id, content: item.content, images: item.images,
                 timestamp: item.timestamp ?? Date.now(), desktopGeneration: item.desktopGeneration ?? '',
                 ...(item.mode === 'steer' ? { mode: 'steer', targetRunId: command.expectedRunId } : {}),
@@ -195,22 +202,35 @@ export class InputQueue {
         q.commands[command.commandId] = fingerprint;
         q.revision++;
       });
+      if (command.action === 'resume' && this.stops.get(id) === observedStop) this.stops.delete(id);
       return this.snapshot(id);
     });
     this.kick(id);
     return result;
   }
   async pause(id) {
-    return this.serial(id, () => this.store.updateSession(id, session => {
+    // On write failure stay fenced until a new, explicit resume commits.
+    const stop = {};
+    this.stops.set(id, stop);
+    await this.serial(id, () => this.updateQueue(id, session => {
       const q = session.inputQueue ??= empty();
       pausePending(q); q.revision++;
     }));
+    if (this.stops.get(id) === stop) this.stops.delete(id);
   }
   kick(id) {
     this.wakeups.get(id)?.();
-    if (this.workers.has(id) || this.closing()) return;
-    const work = this.drain(id).catch(async () => { await this.pause(id); }).finally(() => {
+    if (this.stops.has(id) || this.workers.has(id) || this.closing()) return;
+    const work = this.drain(id).catch(async () => {
+      try { await this.pause(id); }
+      catch {
+        // Detached worker: pause already fenced dispatch before attempting I/O.
+        // Direct stop requests still report persistence errors to their caller.
+        console.warn('Input queue paused in memory because the pause could not be saved.');
+      }
+    }).finally(() => {
       this.workers.delete(id);
+      if (this.stops.has(id)) return;
       const q = this.read(id);
       if (!q.items.some(item => item.state === 'uncertain') &&
           ((!q.paused && (q.selection || q.items.some(pending))) ||
@@ -226,7 +246,7 @@ export class InputQueue {
       if (finished) await this.serial(id, async () => {
         await this.reconcile(id);
         const nativePending = new Set(await this.inputIds(id, false));
-        await this.store.updateSession(id, session => {
+        await this.updateQueue(id, session => {
           const q = session.inputQueue;
           for (const item of q.items) if (item.state === 'admitted' && item.targetRunId === (active.run?.runId ?? active.desktopControlToken) &&
               !(item.deliveryTarget === 'next-step' && nativePending.has(item.id))) {
@@ -240,23 +260,31 @@ export class InputQueue {
   async deliverSteering(id, active, itemId) {
     const delivery = await this.serial(id, async () => {
       const q = this.read(id), item = q.items.find(row => row.id === itemId);
-      if (this.active(id) !== active || !item || !pending(item) || !stepInput(item) || q.selection) return;
+      if (this.stops.has(id) || this.active(id) !== active || !item || !pending(item) || !stepInput(item) || q.selection) return;
       const runId = active.run?.runId ?? active.desktopControlToken;
       if (item.targetRunId !== runId) {
-        await this.store.updateSession(id, s => {
+        await this.updateQueue(id, s => {
           const row = s.inputQueue.items.find(row => row.id === itemId);
           if (row.deliveryTarget === 'next-step') {
             // No native admission was attempted. Like DSH's unavailable queue
             // upgrade, leave the original message waiting for its next turn.
             delete row.deliveryTarget; delete row.targetRunId;
-          } else { row.state = 'uncertain'; s.inputQueue.paused = true; }
+          } else { pausePending(s.inputQueue); }
           s.inputQueue.revision++;
         });
         return;
       }
-      await this.store.updateSession(id, s => {
+      await this.updateQueue(id, s => {
         s.inputQueue.items.find(row => row.id === itemId).state = 'dispatching'; s.inputQueue.revision++;
       });
+      if (this.stops.has(id) || this.active(id) !== active || active.controller?.signal.aborted) {
+        await this.updateQueue(id, s => {
+          s.inputQueue.items.find(row => row.id === itemId).state = 'pending';
+          pausePending(s.inputQueue);
+          s.inputQueue.revision++;
+        });
+        return;
+      }
       return { ...item };
     });
     if (!delivery) return;
@@ -267,7 +295,7 @@ export class InputQueue {
     } finally {
       await this.serial(id, async () => {
         await this.reconcile(id);
-        await this.store.updateSession(id, s => {
+        await this.updateQueue(id, s => {
           const q = s.inputQueue, item = q.items.find(row => row.id === itemId);
           if (item.state === 'dispatching') item.state = admitted ? 'admitted' : 'uncertain';
           if (!admitted) q.paused = true;
@@ -283,7 +311,7 @@ export class InputQueue {
       const q = this.read(id), active = this.active(id);
       const item = !q.selection && !q.items.some(row => row.state === 'uncertain') &&
         q.items.find(row => pending(row) && stepInput(row));
-      if (active && item) { await this.deliverSteering(id, active, item.id); continue; }
+      if (active && item && !this.stops.has(id)) { await this.deliverSteering(id, active, item.id); continue; }
       const wake = Promise.withResolvers();
       this.wakeups.set(id, wake.resolve);
       try { await Promise.race([outcome, wake.promise]); }
@@ -294,7 +322,7 @@ export class InputQueue {
     return result.result;
   }
   async drain(id) {
-    while (!this.closing()) {
+    while (!this.closing() && !this.stops.has(id)) {
       let q = this.read(id);
       if (q.items.some(item => item.state === 'uncertain')) return;
       const active = this.active(id);
@@ -306,7 +334,7 @@ export class InputQueue {
       if (staleAdmissions.some(item => item.deliveryTarget !== 'next-step' || !nativePending.has(item.id))) {
         await this.serial(id, async () => {
           await this.reconcile(id);
-          await this.store.updateSession(id, s => {
+          await this.updateQueue(id, s => {
             for (const item of s.inputQueue.items) if (item.state === 'admitted' && staleTargets.has(item.id) &&
                 item.targetRunId === staleTargets.get(item.id) &&
                 !(item.deliveryTarget === 'next-step' && nativePending.has(item.id))) {
@@ -331,10 +359,17 @@ export class InputQueue {
         await this.waitForActive(id, active);
         continue;
       }
+      if (q.items.some(item => pending(item) && item.mode === 'steer')) {
+        await this.serial(id, async () => {
+          if (this.active(id) || !this.read(id).items.some(item => pending(item) && item.mode === 'steer')) return;
+          await this.updateQueue(id, s => { pausePending(s.inputQueue); s.inputQueue.revision++; });
+        });
+        continue;
+      }
       if (q.items.some(item => pending(item) && item.deliveryTarget === 'next-step')) {
         await this.serial(id, async () => {
           const current = this.active(id), currentRunId = current?.run?.runId ?? current?.desktopControlToken;
-          await this.store.updateSession(id, s => {
+          await this.updateQueue(id, s => {
             for (const item of s.inputQueue.items) if (pending(item) && item.deliveryTarget === 'next-step' &&
                 (!current || item.targetRunId !== currentRunId)) {
               delete item.deliveryTarget; delete item.targetRunId;
@@ -347,12 +382,12 @@ export class InputQueue {
       if (q.paused || (!q.selection && !q.items.some(pending))) return;
       const delivery = await this.serial(id, async () => {
         q = this.read(id);
-        if (q.paused) return [];
+        if (q.paused || this.stops.has(id)) return [];
         const ids = q.selection?.ids ?? q.items.filter(pending).slice(0, 1).map(item => item.id);
         if (!ids.length) return [];
         const selected = ids.map(key => q.items.find(row => row.id === key));
-        if (selected.some(item => !item || !pending(item))) { await this.store.updateSession(id, s => { s.inputQueue.paused = true; delete s.inputQueue.selection; s.inputQueue.revision++; }); return []; }
-        await this.store.updateSession(id, session => {
+        if (selected.some(item => !item || !pending(item))) { await this.updateQueue(id, s => { s.inputQueue.paused = true; delete s.inputQueue.selection; s.inputQueue.revision++; }); return []; }
+        await this.updateQueue(id, session => {
           for (const item of session.inputQueue.items) if (ids.includes(item.id)) {
             item.state = 'dispatching';
             if (q.selection) item.desktopGeneration = q.selection.desktopGeneration ?? item.desktopGeneration;
@@ -363,8 +398,8 @@ export class InputQueue {
         // A direct prompt can acquire the owner while the durable write awaits.
         // No input was admitted yet: retain it as pending and wait for that owner,
         // rather than treating a local admission conflict as an unknown delivery.
-        if (this.active(id)) {
-          await this.store.updateSession(id, session => {
+        if (this.stops.has(id) || this.active(id)) {
+          await this.updateQueue(id, session => {
             const queue = session.inputQueue;
             for (const item of queue.items) if (ids.includes(item.id)) item.state = 'pending';
             if (q.selection) queue.selection = { ...q.selection, expectedRunId: null };
@@ -386,7 +421,7 @@ export class InputQueue {
       finally {
         await this.serial(id, async () => {
           await this.reconcile(id);
-          await this.store.updateSession(id, session => {
+          await this.updateQueue(id, session => {
             const queue = session.inputQueue;
             for (const item of queue.items) if (batch.some(row => row.id === item.id) && item.state === 'dispatching') item.state = 'uncertain';
             if ((!queue.selection && result?.stopReason !== 'end_turn') || queue.items.some(item => item.state === 'uncertain')) queue.paused = true;

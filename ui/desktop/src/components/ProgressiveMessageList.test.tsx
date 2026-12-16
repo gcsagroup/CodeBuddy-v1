@@ -765,10 +765,20 @@ it('keeps native lifecycle captions at the same disclosure level as ordinary wor
     isUserMessage: (message: Message) => message.role === 'user',
   };
   const view = render(
-    <ProgressiveMessageList {...props} messages={messages} isStreamingMessage />,
+    <ProgressiveMessageList {...props} messages={messages.slice(0, -1)} isStreamingMessage />,
     { wrapper: IntlTestWrapper }
   );
+  expect(compactGroups()[0].querySelector('.codepro-group-heading')).toHaveTextContent(
+    'Code review started working'
+  );
+  view.rerender(<ProgressiveMessageList {...props} messages={messages} isStreamingMessage />);
+  await waitFor(() =>
+    expect(compactGroups()[0].querySelector('.codepro-group-heading')).toHaveTextContent(
+      'Code review ended'
+    )
+  );
   const process = openProcess();
+  expect(process).not.toHaveTextContent('Thinking');
   const records = screen.getByRole('region', { name: 'Tool operation records' });
   expect(
     within(records).getByRole('button', { name: 'Code review started working' })
@@ -778,6 +788,7 @@ it('keeps native lifecycle captions at the same disclosure level as ordinary wor
     <ProgressiveMessageList {...props} messages={[...messages, terminalMessage('not_available')]} />
   );
   await waitFor(() => expect(process).toHaveAttribute('aria-expanded', 'false'));
+  expect(process).toHaveTextContent('Code review ended');
   fireEvent.click(
     within(view.container.querySelector('[data-process-group]') as HTMLElement).getByRole(
       'button',

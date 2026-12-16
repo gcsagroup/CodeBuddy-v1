@@ -176,6 +176,17 @@ describe('useAudioRecorder typed preferences and lifecycle', () => {
     expect(genericRemove).not.toHaveBeenCalled();
   });
 
+  it('does not read preferences, probe or capture when speech is disabled', async () => {
+    const onError = vi.fn();
+    const { result } = renderHook(() => useAudioRecorder({ enabled: false, onTranscription: vi.fn(), onError }));
+    await act(async () => result.current.startRecording());
+    expect(mocks.readDictationPreferences).not.toHaveBeenCalled();
+    expect(mocks.getDictationConfig).not.toHaveBeenCalled();
+    expect(mocks.checkDictationService).not.toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
   it('fails closed to disabled when the authoritative preference read fails', async () => {
     mocks.readDictationPreferences.mockRejectedValue(new Error('preferences unavailable'));
     mocks.readDictationPreference.mockRejectedValue(new Error('legacy unavailable'));

@@ -185,7 +185,9 @@ let mockLocationSearch = '';
 vi.mock('react-router-dom', () => ({
   HashRouter: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Routes: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  Route: ({ element }: { element: React.ReactNode }) => element,
+  // Keep unrelated lazy windows from suspending the startup route under test.
+  Route: ({ path, element }: { path?: string; element: React.ReactNode }) =>
+    path === '/' || path === mockLocationPath.slice(1) ? element : null,
   Navigate: () => null,
   useNavigate: () => mockNavigate,
   useLocation: () => ({
@@ -515,7 +517,7 @@ describe('App Component - Brand New State', () => {
     }
   );
 
-  it('should handle deep links correctly when app is brand new', async () => {
+  it('opens provider selection on a fresh settings deep link', async () => {
     let resolveDefaults!: (defaults: { providerId: null; modelId: null }) => void;
     vi.mocked(acpReadDefaults).mockReturnValueOnce(
       new Promise((resolve) => {
@@ -532,6 +534,7 @@ describe('App Component - Brand New State', () => {
 
     // Set up search params to simulate view=settings deep link
     mockSearchParams.set('view', 'settings');
+    mockLocationPath = '/codepro/configure-providers';
 
     render(<AppInner />, { wrapper: AppInnerTestWrapper });
 

@@ -19,7 +19,7 @@ test.beforeAll(async () => {
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : process.platform === 'darwin' ? 'chrome' : undefined });
 });
 
 test.afterAll(async () => {
@@ -82,20 +82,24 @@ test('desktop categories, removed input settings, and model cards', async () => 
     const search = page.getByTestId('settings-search');
     await search.fill('拼写');
     await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(0);
+    await search.fill('语音');
+    await expect(page.getByTestId('settings-nav-models')).toHaveCount(0);
     await search.fill('模型');
     await page.getByTestId('settings-nav-models').click();
-    const connections = page.getByRole('button', { name: '模型与连接', exact: true });
-    const generation = page.getByRole('button', { name: '图片与视频生成', exact: true });
+    const connections = page.getByRole('button', { name: '模型连接', exact: true });
+    const generation = page.getByRole('button', { name: '图片生成', exact: true });
     await expect(connections).toBeVisible();
     await expect(generation).toBeVisible();
+    await expect(page.locator('[data-entry="speech"]')).toHaveCount(0);
+    await expect(page.locator('.runtime-feature .settings-entry')).toHaveCount(2);
     expect((await connections.boundingBox())!.y).toBe((await generation.boundingBox())!.y);
     await search.fill('');
     await page.screenshot({ path: test.info().outputPath('settings-desktop.png') });
     for (const [key, name] of Object.entries({
-      connections: '模型与连接',
-      generation: '图片与视频生成',
+      connections: '模型连接',
+      generation: '图片生成',
       vision: '图像理解',
-      subagents: '子 Agent',
+      subagents: '子智能体',
       compaction: '上下文压缩',
       context: '上下文容量',
     })) {
@@ -104,16 +108,29 @@ test('desktop categories, removed input settings, and model cards', async () => 
       const detail = page.locator(`[data-detail="${key}"]`);
       await expect(detail).toBeVisible();
       if (key === 'vision')
-        await expect(detail.getByRole('combobox')).toContainText('CUA-S1-Qwen3.5-4B');
+        await expect(detail.getByText('CUA-S1-Qwen3.5-4B', { exact: true })).toBeVisible();
       if (key === 'generation')
         await expect(detail.getByRole('button', { name: '添加服务' })).toBeVisible();
-      if (key === 'context') await expect(detail.getByRole('spinbutton').first()).toBeEnabled();
+      if (key === 'context') {
+        const model = detail.getByRole('combobox', { name: '上下文容量模型' });
+        await expect(detail.getByText('自动识别', { exact: true })).toBeVisible();
+        await model.press('ArrowDown');
+        await page.getByRole('option', { name: /qwen3\.8-flash-next-uncensored/ }).click();
+        const capacity = detail.getByRole('button', { name: /上下文上限/ });
+        await capacity.click();
+        await expect(capacity).toHaveAttribute('aria-expanded', 'true');
+        await expect(detail.getByRole('spinbutton')).toBeEnabled();
+        await capacity.click();
+      }
       await page.screenshot({ path: test.info().outputPath(`runtime-${key}.png`) });
       if (key === 'subagents') {
-        await detail.getByRole('button', { name: '添加子 Agent', exact: true }).click();
-        await expect(detail.getByRole('textbox').first()).toBeVisible();
-        await page.screenshot({ path: test.info().outputPath('subagent-editor.png') });
-        await detail.getByRole('button', { name: '取消', exact: true }).click();
+        await expect(detail.getByRole('heading', { name: '运行限制' })).toBeVisible();
+        const fields = detail.getByRole('spinbutton');
+        await expect(fields).toHaveCount(2);
+        await expect(fields.first()).toBeEnabled();
+        await fields.last().focus();
+        await expect(fields.last()).toBeFocused();
+        await page.screenshot({ path: test.info().outputPath('subagent-limits.png') });
       }
       await page.getByRole('button', { name: '返回菜单' }).click();
       await expect(entry).toBeFocused();
@@ -126,11 +143,10 @@ test('desktop categories, removed input settings, and model cards', async () => 
       await page.screenshot({ path: test.info().outputPath(`settings-${category}.png`) });
     }
     await page.getByTestId('settings-nav-chat').click();
-    await expect(page.getByRole('button', { name: 'CodeBuddy 规则', exact: true })).toBeVisible();
-    const display = page.getByRole('button', { name: '工具过程显示', exact: true });
-    await display.click();
-    await expect(display).toBeHidden();
-    await page.getByRole('button', { name: '返回菜单' }).click();
+    const chat = page.locator('[data-settings-page="chat"]');
+    await expect(chat.getByText('全局规则', { exact: true })).toBeVisible();
+    const display = chat.getByRole('switch', { name: '工具详情' });
+    await display.focus();
     await expect(display).toBeFocused();
   } finally {
     await page.close();
@@ -159,7 +175,7 @@ test('compact settings reserve the width for content and support keyboard dismis
     await page.getByTestId('settings-search').fill('模型');
     await page.getByTestId('settings-nav-models').click();
     await expect(nav).toBeHidden();
-    await expect(toggle).toHaveAccessibleName('模型与运行');
+    await expect(toggle).toHaveAccessibleName('模型设置');
     const cards = page.getByRole('main').getByRole('button');
     const first = await cards.first().boundingBox();
     const second = await cards.nth(1).boundingBox();
@@ -235,36 +251,26 @@ test('behavior settings keep rules and display choices readable at narrow and wi
       await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/settings-navigation.html?behaviorFixture');
       if (width < 640) await page.locator('button[aria-controls="settings-category-nav"]').click();
       await page.getByTestId('settings-nav-chat').click();
-      const panel = page.locator('[data-settings-page="chat"]').filter({ has: page.locator('[data-entry="instructions"]') });
-      const rules = panel.getByRole('button', {name: 'CodeBuddy 规则', exact: true});
-      const display = panel.getByRole('button', {name: '工具过程显示', exact: true});
+      const panel = page.locator('[data-settings-page="chat"]').filter({ has: page.getByRole('switch', { name: '工具详情' }) });
+      const rules = panel.getByText('全局规则', { exact: true });
+      const display = panel.getByRole('switch', { name: '工具详情' });
       await expect(rules).toBeVisible();
       await expect(display).toBeVisible();
       const rulesBox = (await rules.boundingBox())!;
       const displayBox = (await display.boundingBox())!;
-      if (width >= 640) {
-        expect(Math.abs(displayBox.y - rulesBox.y)).toBeLessThan(1);
-        expect(displayBox.x).toBeGreaterThanOrEqual(rulesBox.x + rulesBox.width);
-      } else {
-        expect(displayBox.y).toBeGreaterThanOrEqual(rulesBox.y + rulesBox.height);
-        expect(Math.abs(displayBox.x - rulesBox.x)).toBeLessThan(1);
-      }
-      expect(Math.abs(displayBox.width - rulesBox.width)).toBeLessThan(1);
+      expect(rulesBox.y).toBeGreaterThanOrEqual(displayBox.y + displayBox.height);
       await page.screenshot({path: test.info().outputPath(`behavior-${width}.png`)});
-      await rules.click();
       const editor = panel.getByRole('textbox');
       await expect(editor).toHaveValue('请用简体中文回复。');
       await editor.fill('请按项目规则回复。');
-      await panel.getByRole('button', {name: '保存', exact: true}).click();
+      await panel.getByRole('button', {name: '保存规则', exact: true}).click();
       await expect(panel.getByRole('status')).toBeVisible();
       expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({path: test.info().outputPath(`behavior-rules-${width}.png`)});
-      await panel.getByRole('button', {name: '返回菜单'}).click();
-      await expect(rules).toBeFocused();
+      await expect(display).not.toBeChecked();
       await display.click();
-      const detail = panel.locator('[data-detail="display"]');
-      await detail.locator('label').filter({ has: page.locator('input[value="detailed"]') }).click();
-      await expect(detail.locator('input[value="detailed"]')).toBeChecked();
+      await expect(display).toBeChecked();
+      await expect(editor).toHaveValue('请按项目规则回复。');
       expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       await page.screenshot({path: test.info().outputPath(`behavior-display-${width}.png`)});
     } finally {

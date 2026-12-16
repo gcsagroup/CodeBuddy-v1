@@ -1,6 +1,7 @@
 import './runtime-settings.css';
 import { selectNativeText } from '../../../utils/nativeLocalization';
 import { SpeechSettings } from './SpeechSettings';
+import { SPEECH_ENABLED } from '../../../updates';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, Image, ScanEye, SlidersHorizontal, Plug, RefreshCw, Layers3, Mic } from 'lucide-react';
 import type { View } from '../../../utils/navigationUtils';
@@ -187,7 +188,7 @@ export default function ModelsAndRuntimeSettings({
         groups={[
           {
             title: selectNativeText(intl.locale, 'Model services', '模型服务', '模型服務'),
-            ids: ['connections', 'generation', 'speech'],
+            ids: SPEECH_ENABLED ? ['connections', 'generation', 'speech'] : ['connections', 'generation'],
           },
           {
             title: selectNativeText(intl.locale, 'Vision and delegation', '识图与协作', '識圖與協作'),

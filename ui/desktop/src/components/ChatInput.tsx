@@ -1,4 +1,5 @@
 import { VoiceInputStatus } from './VoiceInputStatus';
+import { SPEECH_ENABLED } from '../updates';
 import { SessionDraftBoundary } from './SessionDraftBoundary';
 import { useHoldToTalk } from '../hooks/useHoldToTalk';
 import { receiveMainConversationMessages } from '../pets/mainConversation';
@@ -32,7 +33,6 @@ import { ImageLightbox } from './ImagePreview';
 import { Close } from './icons';
 import type { RequestBudget } from '../types/chat';
 import { ChatState } from '../types/chatState';
-import debounce from 'lodash/debounce';
 import { LocalMessageStorage } from '../utils/localMessageStorage';
 import { getDraftRevision, readNewTaskDraft, retainSessionDraft, updateNewTaskDraft, waitForDraftTextPersistence, type NewTaskDraftKey } from '../utils/newTaskDraft';
 import { DirSwitcher } from './bottom_menu/DirSwitcher';
@@ -559,6 +559,7 @@ function ChatInputContent({
     startRecording,
     stopRecording,
   } = useAudioRecorder({
+    enabled: SPEECH_ENABLED,
     pushToTalk: true,
     scopeId: sessionId,
     onTranscription: (text) => {
@@ -581,7 +582,7 @@ function ChatInputContent({
   const internalTextAreaRef = useRef<HTMLTextAreaElement>(null);
   const textAreaRef = inputRef || internalTextAreaRef;
   const { begin: beginVoiceHold } = useHoldToTalk(
-    startRecording, stopRecording, !isTranscribing && !displayValue.trim() && !submissionDisabled, sessionId
+    startRecording, stopRecording, SPEECH_ENABLED && !isTranscribing && !displayValue.trim() && !submissionDisabled, sessionId
   );
   const timeoutRefsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
@@ -828,38 +829,6 @@ function ChatInputContent({
   }, []);
 
   const minTextareaHeight = 38;
-
-  const debouncedAutosize = useMemo(
-    () =>
-      debounce((element: HTMLTextAreaElement) => {
-        // Store current scroll position to prevent jump
-        const scrollTop = element.scrollTop;
-
-        // Temporarily set to auto to measure natural height, but use minHeight to prevent collapse
-        element.style.height = `${minTextareaHeight}px`;
-        const scrollHeight = element.scrollHeight;
-        const newHeight = Math.max(minTextareaHeight, Math.min(scrollHeight, maxHeight));
-        element.style.height = `${newHeight}px`;
-
-        // Restore scroll position
-        element.scrollTop = scrollTop;
-      }, 50),
-    [maxHeight, minTextareaHeight]
-  );
-
-  useEffect(() => {
-    if (textAreaRef.current) {
-      debouncedAutosize(textAreaRef.current);
-    }
-    return () => debouncedAutosize.cancel();
-  }, [debouncedAutosize, compactText.editorValue, creationStatus, textAreaRef]);
-
-  // Set consistent minimum height when displayValue is empty
-  useEffect(() => {
-    if (textAreaRef.current && displayValue === '') {
-      textAreaRef.current.style.height = `${minTextareaHeight}px`;
-    }
-  }, [displayValue, textAreaRef, minTextareaHeight]);
 
   const handleChange = (evt: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = compactText.prefix + evt.target.value;
@@ -1108,13 +1077,6 @@ function ChatInputContent({
     // Add all new images to the existing list
     setPastedImages((prev) => [...prev, ...newImages]);
   };
-
-  // Cleanup debounced functions on unmount
-  useEffect(() => {
-    return () => {
-      debouncedAutosize.cancel?.();
-    };
-  }, [debouncedAutosize]);
 
   // Handlers for composition events, which are crucial for proper IME behavior
   const handleCompositionStart = () => {
@@ -1479,7 +1441,7 @@ function ChatInputContent({
   );
 
   const handleKeyDown = (evt: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (evt.code === 'Space' && !evt.nativeEvent.isComposing && !evt.ctrlKey && !evt.altKey && !evt.metaKey && !displayValue.trim()) {
+    if (SPEECH_ENABLED && evt.code === 'Space' && !evt.nativeEvent.isComposing && !evt.ctrlKey && !evt.altKey && !evt.metaKey && !displayValue.trim()) {
       evt.preventDefault();
       if (!evt.repeat) beginVoiceHold();
       return;
@@ -2158,6 +2120,8 @@ function ChatInputContent({
             rows={1}
             readOnly={isRecording || Boolean(creationStatus)}
             style={{
+              // Shrinking the live editor to measure it clamps the chat's scroll position.
+              fieldSizing: 'content',
               minHeight: `${minTextareaHeight}px`,
               maxHeight: `${maxHeight}px`,
               overflowY: 'auto',
@@ -2179,9 +2143,9 @@ function ChatInputContent({
       <div
         ref={bottomBarRef}
         data-compact={isBottomBarNarrow}
-        className="group/composer-toolbar relative grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] items-center gap-x-1 px-1 pt-2 pb-1 @min-[36rem]/composer:gap-x-3"
+        className="composer-actions group/composer-toolbar relative grid grid-cols-[minmax(0,max-content)_minmax(7.5rem,1fr)] items-center gap-x-1 px-1 pt-2 pb-1 @min-[20rem]/composer:grid-cols-[minmax(0,max-content)_minmax(10rem,1fr)] @min-[36rem]/composer:gap-x-3"
       >
-        <div className="flex min-w-0 max-w-full items-center gap-1">
+        <div className="composer-options flex min-w-0 max-w-full items-center gap-1">
           <button
             type="button"
             aria-label="添加附件或功能"
@@ -2233,7 +2197,7 @@ function ChatInputContent({
           />
         </div>
 
-        <div className="flex min-w-0 max-w-full items-center justify-end gap-1">
+        <div className="composer-primary flex min-w-0 max-w-full items-center justify-end gap-1">
           <div className="min-w-0">
             <ModelControl
               sessionId={sessionId}

@@ -11,18 +11,93 @@ test.beforeAll(async () => {
     optimizeDeps: { entries: ['tests/browser-fixtures/sidebar-effort.html'] },
     resolve: { alias: [{ find: /.*\/acpConnection$/, replacement: resolve('tests/browser-fixtures/sidebar-effort-api.ts') }] },
     server: { host: '127.0.0.1', port: 0, hmr: false } });
-  await server.listen(); browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  await server.listen();
+  browser = await chromium.launch({
+    channel: process.platform === 'win32' ? 'msedge' : process.platform === 'darwin' ? 'chrome' : undefined,
+  });
 });
 test.afterAll(async () => {
   await browser?.close(); await server?.close();
   if (directory && dirname(directory) === tmpdir() && basename(directory).startsWith('codebuddy-sidebar-effort-'))
     await rm(directory, { recursive: true, force: true });
 });
+test('a short Mac sidebar keeps scrolled actions clear of the native window buttons', async () => {
+  const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  await page.exposeFunction('fixtureRequest', () => ({}));
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html?short=1&macWindow=1');
+    await page.getByRole('button', { name: '展开导航' }).click();
+    const nav = page.locator('.shell-navigation');
+    await expect(nav).toHaveCSS('opacity', '1');
+    const settings = nav.getByRole('button', { name: '设置', exact: true });
+    // Keep the pointer over the outer list as rows move. A wheel event
+    // during initial layout can be lost, so verify the actual end position.
+    await nav.getByRole('button', { name: '工具箱', exact: true }).hover();
+    await expect.poll(async () => {
+      await page.mouse.wheel(0, 480);
+      return nav.evaluate(el => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1);
+    }, { timeout: 4000 }).toBe(true);
+    await expect(settings).toBeInViewport({ ratio: 0.95 });
+    // Check the clipped, visible hit area, including partially scrolled rows.
+    expect(await nav.evaluate(el => {
+      for (let y = 0; y < 40; y++) {
+        for (let x = 0; x < 88; x += 4) {
+          const action = document.elementFromPoint(x, y)?.closest('button, a, [role="button"]');
+          if (action && el.contains(action)) return action.outerHTML.slice(0, 120);
+        }
+      }
+      return null;
+    })).toBeNull();
+    await settings.click({ trial: true });
+    await page.screenshot({ path: test.info().outputPath('mac-scrolled-settings.png') });
+  } finally { await page.close(); }
+});
+test('at 200% zoom the agent library, conversations and settings stay reachable', async () => {
+  const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.exposeFunction('fixtureRequest', () => ({}));
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html?short=1');
+    const nav = page.locator('.shell-navigation');
+    const library = nav.getByRole('button', { name: '智能体与团队', exact: true });
+    const settings = nav.getByRole('button', { name: '设置', exact: true });
+    const workspaces = nav.getByRole('button', { name: '工作区', exact: true });
+    await expect.poll(async () => errors.length ? errors.join('\n') : nav.count()).toBe(1);
+    // Narrow windows start collapsed. Playwright can click a transparent control.
+    await expect(nav).toHaveCSS('opacity', '0');
+    await page.getByRole('button', { name: '展开导航', exact: true }).click();
+    await expect(nav).toHaveCSS('opacity', '1');
+    await expect(library).toBeInViewport();
+    await library.click({ trial: true });
+    await expect(workspaces).toBeVisible();
+    await library.hover();
+    await page.mouse.wheel(0, 480);
+    await expect(settings).toBeInViewport({ ratio: 0.95 });
+    await settings.click({ trial: true });
+    await expect(nav).toHaveCSS('opacity', '1');
+    await page.screenshot({ path: test.info().outputPath('zoomed-settings.png') });
+    await workspaces.click();
+    await expect(workspaces).toHaveAttribute('aria-expanded', 'false');
+    await workspaces.press('Enter');
+    await expect(workspaces).toHaveAttribute('aria-expanded', 'true');
+    await expect(workspaces).toBeInViewport();
+    await expect(nav.getByRole('button', { name: 'Alpha', exact: true })).toBeInViewport();
+    await expect(nav).toHaveCSS('opacity', '1');
+    await page.screenshot({ path: test.info().outputPath('zoomed-sidebar.png') });
+    await library.click();
+    await expect(page.getByTestId('route')).toContainText('agent');
+    expect(errors).toEqual([]);
+  } finally {
+    await page.close();
+  }
+});
+
 test('scoped pins, folder actions and deferred thinking changes work with real browser input', async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
-  const requests: { method: string; input: any }[] = [];
+  const requests: { method: string; input: Record<string, unknown> }[] = [];
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await page.exposeFunction('fixtureRequest', (method: string, input: any) => { requests.push({ method, input }); return {}; });
+  await page.exposeFunction('fixtureRequest', (method: string, input: Record<string, unknown>) => { requests.push({ method, input }); return {}; });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html');
     const workspaces = page.getByText('工作区', { exact: true });
@@ -44,11 +119,16 @@ test('scoped pins, folder actions and deferred thinking changes work with real b
     await expect(page.getByRole('button', { name: '工作区', exact: true })).toHaveAttribute('aria-expanded', 'false');
     await workspaces.hover();
     await page.getByRole('button', { name: '选择工作区并新建对话' }).click();
+    const creator = page.getByRole('dialog', { name: '创建工作区' });
+    await creator.getByRole('button', { name: '添加文件夹' }).click();
+    await expect(creator).toContainText('D:/Chosen');
+    await creator.getByRole('button', { name: '创建工作区' }).click();
     await expect(page.getByTestId('route')).toContainText('"workingDir":"D:/Chosen"');
+    expect(requests.filter(r => r.method === 'recent-folder')).toEqual([{ method: 'recent-folder', input: { path: 'D:/Chosen' } }]);
     await page.getByRole('button', { name: '工作区', exact: true }).click();
     await tasks.hover();
     await page.getByRole('button', { name: '任务选项' }).click();
-    await expect(page.getByRole('menuitem', { name: '历史记录' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: '管理聊天' })).toBeVisible();
     await page.keyboard.press('Escape');
     await tasks.hover();
     await page.getByRole('button', { name: '新建任务对话' }).click();
@@ -64,7 +144,7 @@ test('scoped pins, folder actions and deferred thinking changes work with real b
     await expect(page.getByText('置顶', { exact: true })).toHaveCount(0);
     await row('旧任务').hover(); await row('旧任务').getByRole('button', { name: '置顶会话', exact: true }).click();
     await expect.poll(async () => (await row('旧任务').boundingBox())!.y - (await row('新任务').boundingBox())!.y).toBeLessThan(0);
-    const beta = page.getByRole('button', { name: 'Beta', exact: true }).locator('..');
+    const beta = page.locator('[data-workspace-row]').filter({ has: page.getByRole('button', { name: 'Beta', exact: true }) });
     await beta.hover(); await beta.getByRole('button', { name: '项目操作' }).click();
     await page.getByRole('menuitem', { name: '打开文件夹', exact: true }).click();
     await expect.poll(() => requests.filter(r => r.method === 'open-folder')).toEqual([{ method: 'open-folder', input: { path: 'D:/Beta' } }]);
@@ -135,8 +215,8 @@ test('long sidebar names move immediately and expose a complete metadata card', 
     await button.hover();
     await page.waitForTimeout(120);
     const text = button.locator('.conversation-title-text');
-    expect(await text.evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m41)).toBeLessThan(-0.1);
-    expect(await text.evaluate(el => getComputedStyle(el).animationDelay)).toBe('0s');
+    expect(await text.evaluate(el => new window.DOMMatrix(window.getComputedStyle(el).transform).m41)).toBeLessThan(-0.1);
+    expect(await text.evaluate(el => window.getComputedStyle(el).animationDelay)).toBe('0s');
     await expect(page.getByRole('tooltip')).toContainText(title);
     await expect(page.getByRole('tooltip')).toContainText('D:/Alpha');
     await expect(page.getByRole('tooltip')).toContainText('2026');
@@ -188,12 +268,12 @@ test('sidebar row boundaries stay fixed as the pointer moves between project cha
   } finally { await page.close(); }
 });
 
-test('leaving a sidebar row dismisses its card even when the pointer crosses the card', async () => {
+test('leaving a chat dismisses its tooltip while a project card remains interactive until exit or Escape', async () => {
   const page = await browser.newPage();
   await page.exposeFunction('fixtureRequest', () => ({}));
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html');
-    for (const name of ['项目甲的新对话', '旧任务', 'Alpha']) {
+    for (const name of ['项目甲的新对话', '旧任务']) {
       const button = page.getByRole('button', { name, exact: true });
       await button.hover();
       const card = page.locator('[data-slot="tooltip-content"]');
@@ -207,10 +287,16 @@ test('leaving a sidebar row dismisses its card even when the pointer crosses the
       await expect(card).toHaveCount(0);
     }
     const project = page.getByRole('button', { name: 'Alpha', exact: true });
+    const card = page.getByRole('dialog', { name: 'Alpha' });
+    await project.hover();
+    await card.getByRole('button', { name: '编辑项目' }).hover();
+    await expect(card).toBeVisible();
+    await page.mouse.move(900, 500);
+    await expect(card).toHaveCount(0, { timeout: 1500 });
     await project.focus();
-    await expect(page.getByRole('tooltip')).toBeVisible();
+    await expect(card).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('tooltip')).toHaveCount(0);
+    await expect(card).toHaveCount(0);
   } finally { await page.close(); }
 });
 
@@ -256,7 +342,9 @@ test('legacy entry and old configuration keep the unified navigation', async () 
     await expect(page.getByRole('button', { name: 'CodePro', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'CodeBuddy', exact: true }).click();
     await expect(page.getByTestId('route')).toContainText('"path":"/codepro"');
-    await page.getByRole('button', { name: '历史记录', exact: true }).click();
+    await page.getByText('任务', { exact: true }).hover();
+    await page.getByRole('button', { name: '任务选项' }).click();
+    await page.getByRole('menuitem', { name: '管理聊天', exact: true }).click();
     await expect(page.getByTestId('route')).toContainText('/codepro/sessions');
     await page.screenshot({ path: test.info().outputPath('unified-navigation.png') });
   } finally { await page.close(); }
@@ -273,12 +361,12 @@ for (const dark of [false, true]) test(`workspace card, long and short folder na
     const text = folder.locator('.conversation-title-text');
     await expect(text).toHaveCSS('animation-name', 'conversation-title-reveal');
     await expect(text).toHaveCSS('animation-delay', '0s');
-    const card = page.getByRole('tooltip');
+    const card = page.getByRole('dialog', { name, exact: true });
     await expect(card).toContainText('D:/工作区/' + name);
     await expect(card).toContainText('2 个最近对话 · 0 个运行中');
-    const popup = page.locator('[data-slot="tooltip-content"]');
-    const box = (await popup.boundingBox())!;
-    const action = (await folder.locator('..').getByRole('button', { name: '在项目中新建对话' }).boundingBox())!;
+    const box = (await card.boundingBox())!;
+    const row = page.locator('[data-workspace-row]').filter({ has: folder });
+    const action = (await row.getByRole('button', { name: '在项目中新建对话' }).boundingBox())!;
     expect(box.x).toBeGreaterThanOrEqual(action.x + action.width);
     await page.screenshot({ path: test.info().outputPath('workspace-card.png'), animations: 'disabled',
       clip: { x: 0, y: Math.floor(box.y - 30), width: Math.ceil(box.x + box.width + 12), height: Math.ceil(box.height + 64) } });
@@ -295,8 +383,8 @@ for (const dark of [false, true]) test(`workspace card, long and short folder na
 
 test('sidebar accepts drops in task whitespace and project padding, with destination highlighting', async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 1200 } });
-  const requests: {method: string; input: any}[] = [];
-  await page.exposeFunction('fixtureRequest', (method: string, input: any) => { requests.push({method, input}); return {}; });
+  const requests: {method: string; input: unknown}[] = [];
+  await page.exposeFunction('fixtureRequest', (method: string, input: unknown) => { requests.push({method, input}); return {}; });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html?tall=1');
     const tasks = page.locator('[data-task-drop]');

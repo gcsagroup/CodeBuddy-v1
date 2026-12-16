@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckCircle2, CircleAlert, CircleSlash2 } from 'lucide-react';
 import { parseCompactionLifecycle } from '../../types/compactionLifecycle';
 import type { Message, SystemNotificationContent } from '../../types/message';
-import { parseSubagentLifecycle } from '../../types/subagentLifecycle';
+import { parseSubagentLifecycle, type SubagentLifecycle } from '../../types/subagentLifecycle';
 import { SubagentAvatar } from '../SubagentAvatar';
 import { openSubagentConversation, subagentParent, useSubagentNavigation } from '../../workspace-panel/subagentPanel';
 import { defineMessages, useIntl } from '../../i18n';
@@ -19,6 +19,13 @@ const m = defineMessages({
   start: { id: 'subagentLifecycle.start', defaultMessage: 'started working' },
   end: { id: 'subagentLifecycle.end', defaultMessage: 'ended' },
 });
+
+export function formatSubagentLifecycle(
+  intl: ReturnType<typeof useIntl>,
+  lifecycle: SubagentLifecycle
+) {
+  return `${formatSubagentLabel(intl, lifecycle.label)} ${intl.formatMessage(m[lifecycle.phase])}`;
+}
 
 interface SystemNotificationInlineProps {
   notification: SystemNotificationContent;
@@ -72,7 +79,7 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
       >
         <SubagentAvatar sessionId={lifecycle.child_session_id} small />
         <span className="min-w-0 break-words">
-          {formatSubagentLabel(intl, lifecycle.label)} {intl.formatMessage(m[lifecycle.phase])}
+          {formatSubagentLifecycle(intl, lifecycle)}
         </span>
       </button>
     );

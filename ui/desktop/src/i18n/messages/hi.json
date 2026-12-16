@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "सभी"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy का लोगो"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "अवतार की श्रेणियाँ"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "अमूर्त"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "पशु साथी"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "रोबोट"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "चित्र"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "पेशे"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "यह अवतार इस्तेमाल करें"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "कस्टम चित्र {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "{count} अवतारों में से चुनें, या मौजूदा या सहेजा गया अवतार रखें।"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "कोई मेल खाता अवतार नहीं मिला। कोई दूसरा शब्द या श्रेणी आज़माएँ।"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "अवतार संग्रह"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "यह अवतार लोड नहीं हो सका। दोबारा कोशिश करने के लिए इसे फिर चुनें, या कोई दूसरा अवतार चुनें।"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "अवतार तैयार हो रहा है…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "बिल्ली"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "कुत्ता"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "लोमड़ी"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "पांडा"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "कोआला"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "बाघ"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "शेर"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "खरगोश"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "भालू"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "मेंढक"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "पेंगुइन"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "उल्लू"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "मधुमक्खी"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "ऑक्टोपस"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "ऊदबिलाव"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "सूअर"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "चूहा"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "हाथी"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "रैकून"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "भेड़"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "हिरण"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "सील"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "गाय"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "हस्की"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} मेल खाते अवतार"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "मौजूदा और सहेजे गए अवतार"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "सहेजा गया अवतार {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "अवतार खोजें"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "अमूर्त {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "रोबोट {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "चित्र {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "अवतार चुनें"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "मेरा एजेंट"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "यह एजेंट क्या कर सकता है?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "क्षमता का सार"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "कार्रवाई विफल रही। फिर कोशिश करें।"
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "संस्करण {version} अपनाएँ"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "अपनाया गया संस्करण {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "एजेंट"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "कार्य सौंपने की अनुमति दें"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "ऐप का लोगो"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "इस बातचीत पर लागू करें"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "अभी इस्तेमाल करें"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "लागू"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "स्वचालित (अलग से तय नहीं)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "अधिकतम 5 MB की PNG, JPEG या WebP छवि अपलोड करें। इसे बीच से काटकर वर्गाकार बनाया जाएगा।"
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "अवतार {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "बातचीत पर लौटें"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "नई बातचीत पर लौटें"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "मूलभूत टूल"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "बुनियादी जानकारी"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy में अंतर्निहित"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "हटाना रद्द करें"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "वर्तमान बातचीत की क्षमताएँ बनी रहती हैं। ज़रूरत हो तो सहायक स्किल जोड़ें; एजेंट इनके बिना भी काम करता है। अनुमतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "स्किल और बाहरी सेवाएँ"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "कॉन्फ़िगरेशन श्रेणियाँ"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "एजेंट सूची देखें"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{count} में से {start}–{end}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "खाली करें"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "कम अवतार दिखाएँ"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "कॉन्फ़िगर किया गया · कनेक्शन जाँचा नहीं गया"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "हटाने की पुष्टि करें"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "एजेंट ड्राफ़्ट {id} में बदलाव जारी रखें। बदलाव करने से पहले उसका नवीनतम कॉन्फ़िगरेशन पढ़ें।"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "चैट में जारी रखें"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "एजेंट की प्रतिलिपि बनाएँ"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} की प्रतिलिपि"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "यह इस टीम की सेटिंग की अलग प्रति है। इसे सहेजने से मूल एजेंट या टीम नहीं बदलेगी।"
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "नया एजेंट"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "मेरे लिए एक कस्टम एजेंट बनाएँ:"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "“{tag}” बनाएँ"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "चैट से बनाएँ"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "एजेंट बनाएँ"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "कस्टम एजेंट"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "अपनी छवि"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "अनुकूलित करें"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "{name} को अनुकूलित करें"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "डिफ़ॉल्ट नीति इस्तेमाल करें"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "बातचीत की सीमाओं के भीतर अनुमति"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "पैरेंट बातचीत की अनुमतियाँ, समवर्ती कार्यों की सीमा और नेस्टिंग की गहराई की सीमा लागू रहती हैं।"
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "यह एजेंट हटाएँ? मौजूदा बातचीत और चुने गए एजेंट संस्करण बने रहेंगे।"
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "{name} हटाएँ"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "एक एजेंट अकेले इस्तेमाल करें या एजेंटों की टीम बनाएँ। सदस्य ज़रूरत के अनुसार भाग लेते हैं।"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "जैसे, कोड के तर्क और प्रदर्शन की जाँच।"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "ड्राफ़्ट नई चैट में बनेगा। सहेजने से पहले उसकी समीक्षा करें।"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "एजेंट क्या करे?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "टूलबॉक्स में अक्षम"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "यह मसौदा छोड़ दें"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "यह ड्राफ़्ट सहेजा गया है। सहेजने से एजेंट लागू या चलाया नहीं जाता।"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "सफलतापूर्वक सहेजा गया, लेकिन स्थानीय पुनर्प्राप्ति प्रति हटाई नहीं जा सकी। दोबारा खोलने पर नया एजेंट बनाए बिना सहेजा परिणाम जाँचा जाएगा।"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "यह ड्राफ़्ट हटा दिया गया है।"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "बदलाव पुनर्प्राप्ति के लिए इस डिवाइस पर रखे जाते हैं। सहेजने से एजेंट लाइब्रेरी में जुड़ता है, अपने आप चुना या चलाया नहीं जाता।"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "एजेंट ड्राफ़्ट लोड हो रहा है…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "एजेंट कॉन्फ़िगरेशन ड्राफ़्ट"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "बदलाव इस डिवाइस पर सुरक्षित हैं"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "इस डिवाइस पर बदलाव सुरक्षित किए जा रहे हैं…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "ड्राफ़्ट फिर पढ़ें"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "अधूरे बदलाव पुनर्स्थापित किए गए। सहेजने से पहले जाँच लें।"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "स्थानीय बदलाव सुरक्षित या पुनर्स्थापित नहीं किए जा सके। कुछ नया भेजा नहीं गया। यह विंडो खुली रखें और फिर कोशिश करें।"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "मूल कार्रवाई की पुष्टि करें"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "यह ड्राफ़्ट मूल बातचीत का नहीं है।"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "नवीनतम स्थिति जाँची नहीं जा सकी। फिर कनेक्ट करें और रीफ़्रेश करें।"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "टीम का यह पुराना ड्राफ़्ट यहाँ केवल पढ़ा जा सकता है। इसके सदस्यों को अलग से सहेजा नहीं जा सकता।"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "ड्राफ़्ट समाप्त हो गया है, लेकिन आपकी मूल कार्रवाई की कोई मेल खाती रसीद नहीं है। भेजी गई सामग्री केवल पढ़ने के लिए सुरक्षित है; उसे दोबारा भेजा या अपने आप कॉपी नहीं किया जाएगा।"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "यह ड्राफ़्ट बदल गया है या उपलब्ध नहीं है। बिना सहेजे बदलाव सुरक्षित रखें, फिर रद्द करें और चैट से दोबारा खोलें।"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "परिणाम की पुष्टि नहीं हुई है। मूल कार्रवाई सुरक्षित है; संपादन से पहले उसकी पुष्टि करें।"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "आपके पिछले बदलाव ड्राफ़्ट संशोधन {revision} में सहेजे गए हैं। फ़ॉर्म नवीनतम ड्राफ़्ट दिखाता है।"
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "एजेंट संपादित करें"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "एजेंट कॉन्फ़िगरेशन"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "कोई मेल नहीं मिला। आपके चयन बने रहेंगे।"
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "लेखन, शोध, डिज़ाइन या विकास के लिए साथी बनाएँ।"
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "खाली सूची"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "इस सूची में कोई आइटम नहीं है। कॉन्फ़िगर किए गए आइटम टूलबॉक्स में देखें।"
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "कोई मिलता-जुलता एजेंट नहीं मिला। दूसरी खोज आज़माएँ।"
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "अपना पहला एजेंट बनाएँ"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "सक्षम"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "ड्राफ़्ट बनाएँ"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "मॉडल और चिंतन अलग से कॉन्फ़िगर करें"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "अलग सेटिंग बंद है"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "अलग सेटिंग चालू है"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "खाली छोड़ने पर कॉल करने वाले की सेटिंग इस्तेमाल होगी। तय मॉडल के लिए कनेक्शन और मॉडल दोनों चुनें। ये सेटिंग अतिरिक्त अनुमति नहीं देतीं; मॉडल की क्षमताएँ इस्तेमाल के समय जाँची जाती हैं।"
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "कॉल करने वाले की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "वर्तमान बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "सेवा कॉन्फ़िगरेशन टूलबॉक्स से आते हैं। सक्षम होने का मतलब कनेक्ट होना नहीं है; बातचीत के टूलबॉक्स में कनेक्शन की स्थिति जाँचें।"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "पैरेंट बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "उपयोग के समय बातचीत में उपलब्ध कौशल अपनाए जाते हैं। अपने टूलबॉक्स से कौशल चुनने के लिए अलग दायरा चुनें।"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "मौजूदा प्रतिबंध बरकरार रहते हैं। दायरा बदलने से बातचीत की अनुमतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "यह पुराने प्रारूप की कार्यक्षेत्र भूमिका है। बातचीत पर लौटें और लागू करने से पहले एजेंट मेनू में इसे बदलें। क्षमताओं पर मौजूदा प्रतिबंध बने रहेंगे।"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "मौजूदा दायरे की सेटिंग"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "कम दिखाएँ"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "एजेंट लोड नहीं हो सके। फिर कोशिश करें।"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "मैन्युअल सेटअप"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "प्रत्येक टूल पर लागू मौजूदा प्रतिबंध भी बरकरार रहता है। सर्वर का दायरा बदलने से यह नहीं हटता।"
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "MCP सर्वर के टूल पर और प्रतिबंध लगाएँ"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "मौजूदा टूल के सटीक नाम, हर पंक्ति में एक। खाली सूची MCP टूल कॉल को रोकती है। सहेजने पर दूरस्थ टूल के मौजूद होने की जाँच नहीं होती और उनकी सेवाएँ शुरू नहीं होतीं।"
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "केवल सूचीबद्ध टूल की अनुमति दें"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP टूल सूची"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "मॉडल और चिंतन"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "और अवतार ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "पूरे निर्देश पढ़ें"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "मेरे एजेंट"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "नाम"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "उदाहरण: लेखन साथी"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "नया संस्करण {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "अगला"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "लक्षित बातचीत अभी लोड नहीं हुई है। दोबारा लोड करके फिर कोशिश करें।"
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "बंद"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "अवलोकन"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "एजेंट के निर्देश"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "पिछला"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "पूर्वावलोकन"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "एजेंट की भूमिका, संवाद शैली, विशेषज्ञता और नियम बताएँ।"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "स्थिति रीफ़्रेश करें"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "पुनः लोड करें"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "{tag} टैग हटाएँ"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "स्रोत एजेंट की MCP सेटिंग बहाल करें (सर्वर और प्रत्येक टूल का दायरा)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "क्षमताओं पर मौजूदा प्रतिबंध बरकरार"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "सहेजा गया एजेंट लागू करें"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "मसौदे पर लौटें"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "जैसे कोड समीक्षक"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy के साथ दिए गए वैकल्पिक कौशल, जो आपके टूलबॉक्स में स्थापित कौशल से अलग हैं।"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "साथ दिया गया भूमिका कौशल"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "सहेजें और लागू करें"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "एजेंट ड्राफ़्ट सहेजें"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "केवल सहेजने से मौजूदा बातचीत नहीं बदलती। «सहेजें और लागू करें» मूल बातचीत पर लौटाता है।"
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "सहेजें"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "सहेजने का परिणाम अभी स्पष्ट नहीं है। आपका मसौदा बरकरार है। दूसरी प्रति बनाने से पहले एजेंट सूची देखें।"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "एजेंट सहेजा गया। आप इसे किसी बातचीत में चुन सकते हैं।"
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "एजेंट सहेजा गया, लेकिन लागू नहीं हुआ।"
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "उपलब्ध क्षमताएँ: {inherit}। मूलभूत टूल सिस्टम संभालता है। स्किल और सेवाएँ अलग-अलग चुनी जा सकती हैं; इन्हें चुनने से सेवाएँ शुरू नहीं होतीं और स्वीकृतियाँ नहीं बदलतीं।"
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind} का दायरा"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "एजेंट खोजें"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "{title} खोजें"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "नाम, उपयोग या टैग खोजें"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "सभी चुनें"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "केवल चुने गए"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "केवल चुना गया दायरा"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "विशेषज्ञता"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "जैसे वेब प्रदर्शन"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "एक कार्य से शुरू करें"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "सहायक स्किल"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "बातचीत की अनुमतियों के भीतर, सिस्टम द्वारा प्रबंधित"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "सॉफ़्टवेयर विकास"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "डेटा विश्लेषण"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "यूआई डिज़ाइन"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "अधिकतम {count} टैग"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "टैग चुनें या बनाएँ…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "योजना"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "शोध"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} टैग उपलब्ध हैं"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "कोड समीक्षा"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "सॉफ़्टवेयर परीक्षण"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "लेखन"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "टैग"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "टीम के लिए तय टूल प्रतिबंध हटाने पर स्रोत एजेंट की सेटिंग फिर लागू होती है।"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "भूमिका"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "टेम्पलेट सीधे इस्तेमाल करें या बदलाव करके सहेजें। स्किल ज़रूरत के अनुसार लोड होती हैं। मॉडल तय न हो तो वर्तमान बातचीत का मॉडल इस्तेमाल होता है; उसी बातचीत की अनुमति सीमाएँ लागू रहती हैं।"
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "इस मॉडल के चिंतन स्तर पढ़े नहीं जा सके। सहेजी गई सेटिंग बनी रहेगी; फ़िलहाल कॉल करने वाले की सेटिंग इस्तेमाल कर सकते हैं।"
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "चिंतन स्तर"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "इस मॉडल के चिंतन स्तर अभी पुष्ट नहीं हैं। सहेजी गई सेटिंग अपने आप बदली नहीं जाएगी।"
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "एजेंट और टीमें"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "टूलबॉक्स"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "वर्तमान सूची में नहीं है। सहेजा गया चयन बरकरार है।"
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "एजेंट का संस्करण बदल गया है, लेकिन दिखने वाली सेटिंग नहीं बदली।"
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (अनुपलब्ध या अपुष्ट)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "अलग से तय नहीं"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "एजेंट लागू करें और मसौदा तैयार करें: {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "टेम्पलेट भरें"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "संस्करण {from} से {to} के बदलाव देखें"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "केवल साझा एजेंट संस्करणों की तुलना होती है। टीम के अपने बदलाव बने रहते हैं और उन्हें प्राथमिकता मिलती है। संस्करण अपनाने के बाद उसे लागू करने के लिए टीम सहेजें।"
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "एजेंट संस्करण के अंतर: {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "एजेंट {name} देखें"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "देखें और अनुकूलित करें"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "देखें और बदलें"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "सहेजा गया कॉन्फ़िगरेशन देखें"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "यह एजेंट कैसे काम करता है"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "मौजूदा आर्किटेक्चर की समीक्षा करें और इस बदलाव के लिए एक व्यावहारिक योजना सुझाएँ।"
+  },
+  "agentStarter.data": {
+    "defaultMessage": "इस डेटासेट का विश्लेषण करें और निष्कर्षों को गणनाओं के साथ समझाएँ।"
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "इस बग का कारण ढूँढने और इसे ठीक करने में मेरी मदद करें।"
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "कार्यान्वयन से लेकर समीक्षा और हस्तांतरण तक, इस प्रोजेक्ट को पूरा करके सौंपने में मेरी मदद करें।"
+  },
+  "agentStarter.design": {
+    "defaultMessage": "इस इंटरफ़ेस की समीक्षा करें और लेआउट में ठोस सुधार सुझाएँ।"
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "इस प्रोजेक्ट में एक सुविधा लागू करने में मेरी मदद करें। मैं आवश्यकताएँ बताऊँगा।"
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "तथ्यों और मूल अर्थ को बनाए रखते हुए इस मसौदे को बेहतर बनाएँ।"
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "इस कार्यप्रवाह को पहली बार उपयोग करने वाले व्यक्ति के लिए आसान बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "प्रोजेक्ट के मौजूदा घटकों का उपयोग करके यह पेज बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "प्रोजेक्ट की प्रगति की समीक्षा करें और डिलीवरी से पहले बचे काम को व्यवस्थित करें।"
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "इस इंटरैक्शन का उपयोग सहज नहीं लगता। इसे बेहतर बनाने में मेरी मदद करें।"
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "इन अनुरोधों की समीक्षा करें और तय करने में मदद करें कि पहले क्या बनाना चाहिए।"
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "इस डेटासेट में अनुपलब्ध मानों, दोहराए गए रिकॉर्ड और गणना संबंधी समस्याओं की जाँच करें।"
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "इस बदलाव से मुख्य कार्यप्रवाहों और सीमांत स्थितियों में आई समस्याओं की जाँच करें।"
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "मेरे विचार को स्पष्ट कार्य-दायरे, उपयोगकर्ता प्रवाह और स्वीकृति मानदंडों में बदलें।"
+  },
+  "agentStarter.test": {
+    "defaultMessage": "इस सुविधा का परीक्षण करें और दोहराए जा सकने वाले दोषों तथा शेष जोखिमों की रिपोर्ट दें।"
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "इन तकनीकी विकल्पों की तुलना करें, उनकी लागत और संगतता संबंधी जोखिमों सहित।"
+  },
+  "agentStarter.write": {
+    "defaultMessage": "इन सामग्रियों से मेरे लक्षित पाठकों के लिए एक पूरा मसौदा तैयार करें।"
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "कार्रवाई विफल रही। कृपया फिर से प्रयास करें।"
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "कौशल और टूल"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "ये विकल्प मुख्य बातचीत में मिली अनुमतियों से अधिक अधिकार नहीं देते।"
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "अवतार बदलें"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "कार्य सौंपना"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "प्रमुख आवश्यकता के अनुसार सदस्यों को बुलाता है; साझा कार्य या टीम प्रगति नहीं होती। सदस्य कॉल पर फिर भी लागत लग सकती है।"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "प्रमुख द्वारा कार्य सौंपना"
+  },
   "agentTeams.delete": {
     "defaultMessage": "टीम हटाएँ"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "टीम का विवरण: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "बंद (प्रमुख द्वारा कार्य सौंपना)"
   },
   "agentTeams.discard": {
     "defaultMessage": "बदलाव छोड़ें"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "इस टीम में {name} को संपादित करें"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "सदस्य संपादित करें"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "बदलाव केवल इस टीम पर लागू होंगे, एजेंट लाइब्रेरी या चल रहे सदस्यों पर नहीं।"
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "कोई मिलती-जुलती टीम नहीं मिली। नाम या उद्देश्य से खोजें।"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "टीम सहयोग सक्षम करें"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "टीम का उपयोग करें और मसौदे में जोड़ें"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "बातचीत का मॉडल इस्तेमाल करें"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "बातचीत का तर्क स्तर इस्तेमाल करें"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "संपादन जारी रखें"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "केवल टीम प्रमुख"
   },
   "agentTeams.leader": {
     "defaultMessage": "टीम प्रमुख"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "प्रमुख: {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "केवल टीम प्रमुख"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "टीम चुनें, उसका कार्य-विभाजन समझें और फिर अपना कार्य बताएँ।"
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "मूल एजेंट नहीं मिला। कृपया फिर से चुनें।"
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} के लिए कार्य मोड"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "लंबित"
+  },
   "agentTeams.model": {
     "defaultMessage": "एजेंट का मॉडल"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "कोई मिलते-जुलते एजेंट नहीं मिले।"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "उपयोग नहीं"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "केवल इस टीम पर लागू"
   },
   "agentTeams.personal": {
     "defaultMessage": "मेरी टीम"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "एजेंट के रूप में सहेजें"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "टीम सहेजी गई। आप इसे बातचीत में चुन सकते हैं।"
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "{name} की प्रतिलिपि"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "टीम सहेजी गई, लेकिन अभी चुनी नहीं गई है।"
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "संपादन करने या दूसरा मसौदा शुरू करने से पहले पिछली बार सहेजने की पुष्टि करें।"
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "सहेजें और चुनें"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "टीम सहेजी गई। आप इसे बातचीत में चुन सकते हैं।"
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} की प्रतिलिपि"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "टीम सहेजी गई, लेकिन अभी चुनी नहीं गई है।"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "कौशल: {skills}; टूल: {tools}; MCP: {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "टीमें खोजें"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "{name} चुनें"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} चुने गए"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "अलग से उपयोग करें"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "बातचीत पर लौटता है। तैयार होने पर अपना कार्य भेजें।"
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "काम करने का तरीका"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "टीम {name} चुनें"
   },
   "agentTeams.view": {
     "defaultMessage": "टीम {name} देखें"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "विवरण देखें"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "सदस्य {name} देखें"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "सहेजी गई सेटिंग दिखाई जा रही हैं। आपका बिना सहेजा मसौदा बरकरार है।"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "साझा कार्य, सदस्यों के बीच संवाद और टीम की प्रगति के साथ डिलीवरी समीक्षा। अधिक टोकन और समन्वय समय लग सकता है।"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "टीम सहयोग"
   },
   "alertBox.compactNow": {
     "defaultMessage": "अब संक्षिप्त करें"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "समझ गया!"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "अगला कार्य जोड़ें…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · एजेंट को जवाब दें"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "मुझसे पूछें, “क्या आप मेरे प्रोजेक्ट की प्रगति देख सकते हैं?”"
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "नमस्ते, मैं CodeBuddy हूँ, आपका प्रोजेक्ट सहायक।"
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "मैं प्रोजेक्ट की प्रगति देख सकता हूँ, कोई पुरानी आवश्यकता ढूँढ सकता हूँ या एक चैट की अनुमतियाँ बदल सकता हूँ। मैं प्रोजेक्ट फ़ोल्डर बनाकर काम प्रोजेक्ट चैट को सौंप सकता हूँ और पूरा होने पर सारांश भी दे सकता हूँ।"
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "लॉन्च करें"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy ने निष्पादन का यह चरण पूरा कर लिया है।"
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "CodeBuddy को फोकस में वापस लाने के लिए यहां क्लिक करें।"
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "प्रसंग विंडो"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "कार्य जारी रखें"
   },
   "chatInput.dictationError": {
     "defaultMessage": "श्रुतलेख त्रुटि"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "छवियों को सहेजने की प्रतीक्षा की जा रही है..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "संक्षिप्त"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "विस्तृत"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "डिस्प्ले सेटिंग लोड नहीं हुई।"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "बंद होने पर विवरण देखने के लिए क्लिक करें।"
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "जारी रखने के लिए प्रोजेक्ट फ़ोल्डर चुनें"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "चुना गया कार्यक्षेत्र हटाएँ"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "चैट बनाई जा रही है"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "सहेजें"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "बैकअप मॉडल"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "रद्द करें"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "चैट मॉडल विफल होने पर, उपलब्ध होने पर Qwen Flash से पहले इस बैकअप मॉडल को आज़माएँ।"
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "निर्दिष्ट नहीं"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "कैश हिट"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "मॉडल के आखिरी बताए गए अनुरोध में: {cached} कैश किए गए इनपुट टोकन / कुल {prompt} इनपुट टोकन। कैश में लिखना हिट नहीं माना जाता।"
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "जानकारी नहीं मिली"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "आखिरी अनुरोध के लिए अभी उपयोग योग्य कैश जानकारी नहीं है। जानकारी न मिलने का अर्थ 0% हिट दर नहीं है।"
+  },
+  "composerStats.live": {
+    "defaultMessage": "वर्तमान जनरेशन गति"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "इस अनुरोध के आखिरी नमूने में प्रति सेकंड प्राप्त आउटपुट टोकन। ≈ अनुमान दर्शाता है।"
+  },
+  "composerStats.previous": {
+    "defaultMessage": "आखिरी मापी गई जनरेशन गति"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "औसत जनरेशन गति"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "पूरे हुए मॉडल अनुरोधों से सत्र का औसत। पहले टोकन का इंतज़ार और टूल चलने का समय शामिल नहीं है; अनुरोध पूरा होने पर अपडेट होता है।"
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "टोकन और समय की जानकारी वाले पूरे हुए अनुरोध का इंतज़ार है।"
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "रद्द करें"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "प्रसंस्करण..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "रुका · {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "कार्य जारी है · {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "रुका · {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "कार्य जारी है · {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "आपकी API कुंजी"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "API कुंजी आवश्यक है"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "अनुलग्नक"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Ollama जैसे स्थानीय एलएलएम को आमतौर पर API कुंजी की आवश्यकता नहीं होती है।"
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "प्रमाणीकरण"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "उपलब्ध मॉडल (अल्पविराम से अलग)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "कस्टम हेडर"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "इस प्रदाता को API कुंजी की आवश्यकता है"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "प्रदाता स्ट्रीमिंग प्रतिक्रियाओं का समर्थन करता है"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "टूल कॉलिंग"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "{count} विकल्प दिखाएँ"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "रद्द करें"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "विस्तृत लॉग"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "टूल आउटपुट के अंश जोड़ता है। सहेजने से पहले पूर्वावलोकन में सामग्री जाँचें।"
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "लॉग तैयार या सहेजे नहीं जा सके। फिर प्रयास करें।"
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "लॉग तैयार हो रहे हैं…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "दिखाया गया लॉग सहेजें। मूल स्थानीय लॉग अपरिवर्तित रहता है।"
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "फ़ाइल पूर्वावलोकन"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "पुनः प्रयास करें"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "यह पूर्वावलोकन सहेजें"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "लॉग सहेजे गए"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "मानक लॉग"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "मॉडल रूट, बजट, कॉल क्रम और त्रुटियाँ। बातचीत और तर्क का पाठ शामिल नहीं है।"
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "लॉग निर्यात करें"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... या sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "डिफ़ॉल्ट रूप से CodeBuddy आपके लिए एक सर्वर लॉन्च करता है, बाहरी CodeBuddy सर्वर से कनेक्ट करने के लिए इसका उपयोग करें"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "परिवर्तनों को प्रभावी होने के लिए CodeBuddy को पुनः आरंभ करने की आवश्यकता है। नई चैट विंडो बाहरी सर्वर से कनेक्ट होंगी."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "CodeBuddy सर्वर"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL को http या https प्रोटोकॉल का उपयोग करना चाहिए"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "बाहरी सर्वर का प्रयोग करें"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "कहीं और चल रहे CodeBuddy सर्वर से कनेक्ट करें (ऐप पुनरारंभ की आवश्यकता है)"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "अटैचमेंट: {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "बंद होने पर संदेश इस चरण के बाद भेजे जाते हैं। Ctrl+Enter से एक बार विकल्प बदलें।"
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "संपादन के लिए रखें"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "अपुष्ट स्थानीय संदेश ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "कतार"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "निर्देश दें"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "नए संदेश मौजूदा काम में जोड़ें"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "तटस्थ रूप से पूर्ण"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "अपने वैश्विक नियम यहाँ लिखें..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "नियम सहेजें"
   },
   "globalInstructions.title": {
     "defaultMessage": "CodeBuddy के नियम"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "रद्द करें"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "भेजने की स्थिति जाँचें और फिर कतार में रखें"
+  },
   "messageQueue.edit": {
     "defaultMessage": "संदेश संपादित करें"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "कार्य को मिल चुका है; आगे बढ़ने के लिए नया संदेश भेजें।"
   },
   "messageQueue.next": {
     "defaultMessage": "अगला"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "कतार रुकी हुई है"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "पहले भेजें"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "मौजूदा कार्रवाई पूरी होने पर भेजें, कार्य को बाधित किए बिना।"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "इस संदेश को कतार से हटाएँ"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "कतार फिर से शुरू करें"
   },
   "messageQueue.save": {
     "defaultMessage": "सहेजें"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "समझ गया"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "मॉडल की क्षमताएँ बदल गई हैं"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}: प्रदाता ने {fields} बदल दिया है। मॉडल की सेटिंग जाँचें।"
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "अभी छिपाएँ"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "कॉन्टेक्स्ट क्षमता"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "विवरण देखें"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "चित्र इनपुट"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "आउटपुट सीमा"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "चुना गया मॉडल नहीं बदला गया। अनुपलब्ध होने पर मॉडल मेन्यू से दूसरा मॉडल स्वयं चुनें।"
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "सहेजी गई मॉडल सूची रखी गई है। इसका अर्थ यह नहीं कि मॉडल हटा दिए गए हैं।"
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "मॉडल सूची रीफ़्रेश नहीं हो सकी"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} अब प्रदाता की सूची में नहीं है। हो सकता है इसे हटा दिया गया हो या पहुँच बदल गई हो।"
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "फिर रीफ़्रेश करें"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "कुछ मॉडल अब सूची में नहीं हैं"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "आपका मॉडल चयन नहीं बदला है। आगे बढ़ने से पहले विवरण देखें।"
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "सोचने के विकल्प"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "टूल कॉल"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "प्रदाताओं को कॉन्फ़िगर करें"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "छवि और वीडियो बनाने की सेवा कॉन्फ़िगर करें।"
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "पहले मुख्य मॉडल का उपयोग करें, ज़रूरत पर बैकअप मॉडल लें।"
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "कोई मेल खाता मॉडल नहीं"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "अनुसूचक"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "सत्र इतिहास"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Settings"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "चैट प्रबंधित करें"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "समूह समेटें"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "समूह फैलाएँ"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "नई कार्य बातचीत"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "कार्यक्षेत्र चुनकर बातचीत शुरू करें"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "कोई कार्यक्षेत्र नहीं"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "अनुमोदन लंबित"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "प्रोजेक्ट हटाएँ"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "{section} के विकल्प"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "कार्यक्षेत्र बदलने से पहले मौजूदा कार्य रोकें।"
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "समय उपलब्ध नहीं है"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "शीर्षकहीन सत्र"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "अपडेट किया गया"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "हाल की बातचीत: {count} · जारी: {active}"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "हम क्या एकत्र करते हैं:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "अपडेट डाउनलोड करें"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "रीस्टार्ट के लिए तैयार"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "अपडेट अपने आप जाँचें"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "अपडेट देखें"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "स्वचालित जाँच बंद है। आप अब भी मैन्युअल जाँच कर सकते हैं।"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "अपडेट सूचना बंद करें"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "अंतिम जाँच: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "नेटवर्क एक्सेस की अनुमति नहीं है। अनुमति देने के लिए अपडेट की जाँच करें का उपयोग करें।"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "अगली स्वचालित जाँच: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "नया क्या है"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "अपडेट डाउनलोड होते समय आप यह पैनल बंद करके काम जारी रख सकते हैं।"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy अपडेट"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "अपडेट प्राथमिकताएँ और निदान"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "अपडेट डाउनलोड करें"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "रीस्टार्ट के लिए तैयार"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "स्वचालित अपडेट जाँच की प्रतीक्षा है।"
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "पिछले संदेश लोड करें ({remaining} शेष)"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "इस चरण में: {minutes} मिनट {seconds} सेकंड"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "बदली गई फ़ाइलें ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "प्रोजेक्ट सारांश"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "यह चरण पढ़ा जा रहा है…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "इस चरण में अंतिम पाठ उत्तर नहीं है।"
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "फिर प्रयास करें"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "प्रोजेक्ट का यह चरण पढ़ा नहीं जा सका।"
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "फ़ोल्डर जोड़ें"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "प्रोजेक्ट संपादित करें"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "चैट मुख्य फ़ोल्डर में शुरू होती हैं। फ़ाइलों के संपादन पर यहाँ चुनी गई अनुमतियाँ लागू होती हैं। टर्मिनल सत्र की अनुमतियों का उपयोग करता है।"
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "अतिरिक्त फ़ोल्डर"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "मुख्य फ़ोल्डर"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "केवल संदर्भ के लिए"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "{name} का लिंक हटाएँ"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "संपादन की अनुमति दें"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "विश्वास स्तर"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "मॉडल सूची पर वापस जाएँ"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: दूरस्थ सूची पढ़ी नहीं जा सकी; इसके बजाय कॉन्फ़िगर किए गए मॉडल दिखाए जा रहे हैं।"
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "कस्टम मॉडल नाम दर्ज करें"
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "प्रदाता (वैकल्पिक)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "{provider} की मॉडल सूची पढ़ी नहीं जा सकी। सहेजे गए चयन बरकरार हैं; आप मॉडल मैन्युअल रूप से दर्ज कर सकते हैं।"
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (इस सूची में नहीं है)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "एक मॉडल चुनें"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "इस सत्र की प्रतिलिपि उपलब्ध नहीं है। स्वतंत्र रूप से काम करने के लिए नया कार्य शुरू करें।"
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "ड्राफ़्ट बहाल नहीं हो सका। सहेजी गई सामग्री की सुरक्षा के लिए संपादन से पहले फिर कोशिश करें।"
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "ड्राफ़्ट बहाल किया जा रहा है…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "फिर कोशिश करें"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "रोकें"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "जवाब की प्रतीक्षा है"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "सत्र में एक त्रुटि आई"
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "हटाएँ"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "संग्रहीत चैट खोजें"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "संग्रहीत चैट"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "इस मॉडल में विचार बंद करने का विकल्प नहीं है। इसका सबसे कम स्तर {level} है।"
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "सेवा का डिफ़ॉल्ट"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "मॉडल अपना विचार स्तर चुनता है। इससे विचार बंद नहीं होता।"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "मॉडल की क्षमताएँ दोबारा जाँचें"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "API द्वारा घोषित विकल्प; इस मॉडल पर इनके प्रभाव की पुष्टि नहीं हुई है।"
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "पिछला स्तर अब उपलब्ध नहीं है। वर्तमान वैकल्पिक स्तर उपयोग में है; इसे बदलने के लिए समर्थित स्तर चुनें।"
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "इस मॉडल के टोकनाइज़र टेम्पलेट से बिना जनरेशन के सत्यापित किया गया। विचार की गुणवत्ता नहीं मापी गई है।"
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "समायोज्य स्तरों की पुष्टि नहीं हुई है। सेवा का डिफ़ॉल्ट उपयोग में है।"
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "यह मॉडल विचार स्तर बदलने का समर्थन नहीं करता।"
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "बदला नहीं जा सकता"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "मॉडल का डिफ़ॉल्ट उपयोग करें"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "CodeBuddy का डिफ़ॉल्ट"
+  },
+  "typography.failed": {
+    "defaultMessage": "डिस्प्ले की पसंद सहेजी नहीं जा सकी।"
+  },
+  "typography.font": {
+    "defaultMessage": "इंटरफ़ेस फ़ॉन्ट"
+  },
+  "typography.less": {
+    "defaultMessage": "{setting} घटाएँ"
+  },
+  "typography.more": {
+    "defaultMessage": "{setting} बढ़ाएँ"
+  },
+  "typography.reset": {
+    "defaultMessage": "{setting} रीसेट करें"
+  },
+  "typography.sample": {
+    "defaultMessage": "आपके संदेश ऐसे दिखेंगे।"
+  },
+  "typography.serif": {
+    "defaultMessage": "सेरिफ़"
+  },
+  "typography.size": {
+    "defaultMessage": "कोड का फ़ॉन्ट आकार"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "कोड ब्लॉक, फ़ाइल संपादक और अंतरों के प्रदर्शन पर लागू होता है।"
+  },
+  "typography.system": {
+    "defaultMessage": "सिस्टम फ़ॉन्ट"
+  },
+  "typography.text": {
+    "defaultMessage": "इंटरफ़ेस के पाठ का आकार"
+  },
+  "typography.textHint": {
+    "defaultMessage": "चैट, संदेश बॉक्स और इंटरफ़ेस लेबल के पाठ का आकार बदलें।"
+  },
+  "typography.title": {
+    "defaultMessage": "टाइपोग्राफ़ी"
+  },
+  "typography.zoom": {
+    "defaultMessage": "विंडो ज़ूम"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "चैट, साइडबार और नियंत्रणों का आकार एक साथ बदलें।"
+  },
   "userMessage.cancel": {
     "defaultMessage": "रद्द करें"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "संपादन रद्द करें"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "संदेश समेटें"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "संदेश सामग्री संपादित करें"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "संदेश खाली नहीं हो सकता"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "पूरा संदेश दिखाएँ"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "कांटा सत्र"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "संपादित संदेश के साथ एक नया सत्र बनाएं"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "पूरा संदेश दिखाएँ"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "संदेश समेटें"
-  },
   "userMessage.pending": {
     "defaultMessage": "भेजे जाने की प्रतीक्षा में"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "दोबारा भेजे जा रहे संदेश से चित्र {number} हटाएँ"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "पुष्टि की प्रतीक्षा में"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "एप्लिकेशन मेन्यू"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "{action} विफल हुआ"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "ब्राउज़र नियंत्रण"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "स्थिति अज्ञात · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "प्रोजेक्ट सारांश"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "बदली गई फ़ाइलें ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "इस चरण में अंतिम पाठ उत्तर नहीं है।"
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "यह चरण पढ़ा जा रहा है…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "प्रोजेक्ट का यह चरण पढ़ा नहीं जा सका।"
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "फिर प्रयास करें"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "नमस्ते, मैं CodeBuddy हूँ, आपका प्रोजेक्ट सहायक।"
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "मैं प्रोजेक्ट की प्रगति देख सकता हूँ, कोई पुरानी आवश्यकता ढूँढ सकता हूँ या एक चैट की अनुमतियाँ बदल सकता हूँ। मैं प्रोजेक्ट फ़ोल्डर बनाकर काम प्रोजेक्ट चैट को सौंप सकता हूँ और पूरा होने पर सारांश भी दे सकता हूँ।"
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "मुझसे पूछें, “क्या आप मेरे प्रोजेक्ट की प्रगति देख सकते हैं?”"
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "कार्य जारी रखें"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "चुना गया कार्यक्षेत्र हटाएँ"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "कैश हिट"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "मॉडल के आखिरी बताए गए अनुरोध में: {cached} कैश किए गए इनपुट टोकन / कुल {prompt} इनपुट टोकन। कैश में लिखना हिट नहीं माना जाता।"
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "जानकारी नहीं मिली"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "आखिरी अनुरोध के लिए अभी उपयोग योग्य कैश जानकारी नहीं है। जानकारी न मिलने का अर्थ 0% हिट दर नहीं है।"
-  },
-  "composerStats.previous": {
-    "defaultMessage": "आखिरी मापी गई जनरेशन गति"
-  },
-  "composerStats.live": {
-    "defaultMessage": "वर्तमान जनरेशन गति"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "इस अनुरोध के आखिरी नमूने में प्रति सेकंड प्राप्त आउटपुट टोकन। ≈ अनुमान दर्शाता है।"
-  },
-  "composerStats.speed": {
-    "defaultMessage": "औसत जनरेशन गति"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "पूरे हुए मॉडल अनुरोधों से सत्र का औसत। पहले टोकन का इंतज़ार और टूल चलने का समय शामिल नहीं है; अनुरोध पूरा होने पर अपडेट होता है।"
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "टोकन और समय की जानकारी वाले पूरे हुए अनुरोध का इंतज़ार है।"
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "समूह समेटें"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "समूह फैलाएँ"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "नई कार्य बातचीत"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "कार्यक्षेत्र चुनकर बातचीत शुरू करें"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "कोई कार्यक्षेत्र नहीं"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "{section} के विकल्प"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "समय उपलब्ध नहीं है"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "अपडेट किया गया"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "{action} विफल हुआ"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "ब्राउज़र नियंत्रण"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "रद्द करें"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "विस्तृत लॉग"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "टूल आउटपुट के अंश जोड़ता है। सहेजने से पहले पूर्वावलोकन में सामग्री जाँचें।"
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "लॉग तैयार या सहेजे नहीं जा सके। फिर प्रयास करें।"
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "लॉग तैयार हो रहे हैं…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "दिखाया गया लॉग सहेजें। मूल स्थानीय लॉग अपरिवर्तित रहता है।"
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "फ़ाइल पूर्वावलोकन"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "पुनः प्रयास करें"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "यह पूर्वावलोकन सहेजें"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "लॉग सहेजे गए"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "मानक लॉग"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "मॉडल रूट, बजट, कॉल क्रम और त्रुटियाँ। बातचीत और तर्क का पाठ शामिल नहीं है।"
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "लॉग निर्यात करें"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · एजेंट को जवाब दें"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy ने निष्पादन का यह चरण पूरा कर लिया है।"
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "प्रोजेक्ट हटाएँ"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "कार्यक्षेत्र बदलने से पहले मौजूदा कार्य रोकें।"
-  },
-  "projectEditor.add": {
-    "defaultMessage": "फ़ोल्डर जोड़ें"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "प्रोजेक्ट संपादित करें"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "चैट मुख्य फ़ोल्डर में शुरू होती हैं। फ़ाइलों के संपादन पर यहाँ चुनी गई अनुमतियाँ लागू होती हैं। टर्मिनल सत्र की अनुमतियों का उपयोग करता है।"
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "अतिरिक्त फ़ोल्डर"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "मुख्य फ़ोल्डर"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "केवल संदर्भ के लिए"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "{name} का लिंक हटाएँ"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "संपादन की अनुमति दें"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "जवाब की प्रतीक्षा है"
-  },
-  "typography.default": {
-    "defaultMessage": "CodeBuddy का डिफ़ॉल्ट"
-  },
-  "typography.failed": {
-    "defaultMessage": "डिस्प्ले की पसंद सहेजी नहीं जा सकी।"
-  },
-  "typography.font": {
-    "defaultMessage": "इंटरफ़ेस फ़ॉन्ट"
-  },
-  "typography.less": {
-    "defaultMessage": "{setting} घटाएँ"
-  },
-  "typography.more": {
-    "defaultMessage": "{setting} बढ़ाएँ"
-  },
-  "typography.reset": {
-    "defaultMessage": "{setting} रीसेट करें"
-  },
-  "typography.sample": {
-    "defaultMessage": "आपके संदेश ऐसे दिखेंगे।"
-  },
-  "typography.serif": {
-    "defaultMessage": "सेरिफ़"
-  },
-  "typography.size": {
-    "defaultMessage": "कोड का फ़ॉन्ट आकार"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "कोड ब्लॉक, फ़ाइल संपादक और अंतरों के प्रदर्शन पर लागू होता है।"
-  },
-  "typography.system": {
-    "defaultMessage": "सिस्टम फ़ॉन्ट"
-  },
-  "typography.text": {
-    "defaultMessage": "इंटरफ़ेस के पाठ का आकार"
-  },
-  "typography.textHint": {
-    "defaultMessage": "चैट, संदेश बॉक्स और इंटरफ़ेस लेबल के पाठ का आकार बदलें।"
-  },
-  "typography.title": {
-    "defaultMessage": "टाइपोग्राफ़ी"
-  },
-  "typography.zoom": {
-    "defaultMessage": "विंडो ज़ूम"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "चैट, साइडबार और नियंत्रणों का आकार एक साथ बदलें।"
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "इस मॉडल में विचार बंद करने का विकल्प नहीं है। इसका सबसे कम स्तर {level} है।"
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "सेवा का डिफ़ॉल्ट"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "मॉडल अपना विचार स्तर चुनता है। इससे विचार बंद नहीं होता।"
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "मॉडल की क्षमताएँ दोबारा जाँचें"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "API द्वारा घोषित विकल्प; इस मॉडल पर इनके प्रभाव की पुष्टि नहीं हुई है।"
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "पिछला स्तर अब उपलब्ध नहीं है। वर्तमान वैकल्पिक स्तर उपयोग में है; इसे बदलने के लिए समर्थित स्तर चुनें।"
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "इस मॉडल के टोकनाइज़र टेम्पलेट से बिना जनरेशन के सत्यापित किया गया। विचार की गुणवत्ता नहीं मापी गई है।"
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "समायोज्य स्तरों की पुष्टि नहीं हुई है। सेवा का डिफ़ॉल्ट उपयोग में है।"
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "यह मॉडल विचार स्तर बदलने का समर्थन नहीं करता।"
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "मॉडल का डिफ़ॉल्ट उपयोग करें"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "दोबारा भेजे जा रहे संदेश से चित्र {number} हटाएँ"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "एप्लिकेशन मेन्यू"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "समझ गया"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}: प्रदाता ने {fields} बदल दिया है। मॉडल की सेटिंग जाँचें।"
-  },
-  "modelInventory.context": {
-    "defaultMessage": "कॉन्टेक्स्ट क्षमता"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "चित्र इनपुट"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "आउटपुट सीमा"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "चुना गया मॉडल नहीं बदला गया। अनुपलब्ध होने पर मॉडल मेन्यू से दूसरा मॉडल स्वयं चुनें।"
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} अब प्रदाता की सूची में नहीं है। हो सकता है इसे हटा दिया गया हो या पहुँच बदल गई हो।"
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "फिर रीफ़्रेश करें"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "सोचने के विकल्प"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "टूल कॉल"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "बदला नहीं जा सकता"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "मॉडल की क्षमताएँ बदल गई हैं"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "अभी छिपाएँ"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "विवरण देखें"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "सहेजी गई मॉडल सूची रखी गई है। इसका अर्थ यह नहीं कि मॉडल हटा दिए गए हैं।"
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "मॉडल सूची रीफ़्रेश नहीं हो सकी"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "कुछ मॉडल अब सूची में नहीं हैं"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "आपका मॉडल चयन नहीं बदला है। आगे बढ़ने से पहले विवरण देखें।"
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "अटैचमेंट: {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "बंद होने पर संदेश इस चरण के बाद भेजे जाते हैं। Ctrl+Enter से एक बार विकल्प बदलें।"
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "अपुष्ट स्थानीय संदेश ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "संपादन के लिए रखें"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "नए संदेश मौजूदा काम में जोड़ें"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "भेजने की स्थिति जाँचें और फिर कतार में रखें"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "कार्य को मिल चुका है; आगे बढ़ने के लिए नया संदेश भेजें।"
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "पहले भेजें"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "मौजूदा कार्रवाई पूरी होने पर भेजें, कार्य को बाधित किए बिना।"
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "कतार रुकी हुई है"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "कतार फिर से शुरू करें"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "सदस्य {name} देखें"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "केवल इस टीम पर लागू"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "सहेजी गई सेटिंग दिखाई जा रही हैं। आपका बिना सहेजा मसौदा बरकरार है।"
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "{count} चुने गए"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "उपयोग नहीं"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "बातचीत की सेटिंग इस्तेमाल करें"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "बातचीत का तर्क स्तर इस्तेमाल करें"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "ये विकल्प मुख्य बातचीत में मिली अनुमतियों से अधिक अधिकार नहीं देते।"
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "सदस्य संपादित करें"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "विवरण देखें"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "अवतार चुनें"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "{count} अवतारों में से चुनें, या मौजूदा या सहेजा गया अवतार रखें।"
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "अवतार खोजें"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "सभी"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "अवतार की श्रेणियाँ"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "अवतार संग्रह"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "मौजूदा और सहेजे गए अवतार"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "सहेजा गया अवतार {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "कस्टम चित्र {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "CodeBuddy का लोगो"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "{count} मेल खाते अवतार"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "कोई मेल खाता अवतार नहीं मिला। कोई दूसरा शब्द या श्रेणी आज़माएँ।"
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "रद्द करें"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "यह अवतार इस्तेमाल करें"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "अवतार तैयार हो रहा है…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "यह अवतार लोड नहीं हो सका। दोबारा कोशिश करने के लिए इसे फिर चुनें, या कोई दूसरा अवतार चुनें।"
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "पशु साथी"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "मेरा एजेंट"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "कौशल: {skills}; टूल: {tools}; MCP: {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} काम कर रहे हैं"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} और अन्य काम कर रहे हैं"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "कार्रवाई विफल रही। फिर कोशिश करें।"
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "संस्करण {version} अपनाएँ"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "अपनाया गया संस्करण {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "एजेंट"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "कार्य सौंपने की अनुमति दें"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "ऐप का लोगो"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "लागू"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "इस बातचीत पर लागू करें"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "अभी इस्तेमाल करें"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "स्वचालित (अलग से तय नहीं)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "अधिकतम 5 MB की PNG, JPEG या WebP छवि अपलोड करें। इसे बीच से काटकर वर्गाकार बनाया जाएगा।"
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "अवतार {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "बातचीत पर लौटें"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "नई बातचीत पर लौटें"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "हटाना रद्द करें"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "वर्तमान बातचीत की क्षमताएँ बनी रहती हैं। ज़रूरत हो तो सहायक स्किल जोड़ें; एजेंट इनके बिना भी काम करता है। अनुमतियाँ नहीं बदलतीं।"
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "स्किल और बाहरी सेवाएँ"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "कॉन्फ़िगरेशन श्रेणियाँ"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "खाली करें"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "कम अवतार दिखाएँ"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "हटाने की पुष्टि करें"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "{name} की प्रतिलिपि"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "यह इस टीम की सेटिंग की अलग प्रति है। इसे सहेजने से मूल एजेंट या टीम नहीं बदलेगी।"
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "नया एजेंट"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "एजेंट बनाएँ"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "कस्टम एजेंट"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "अपनी छवि"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "अनुकूलित करें"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "{name} को अनुकूलित करें"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "डिफ़ॉल्ट नीति इस्तेमाल करें"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "बातचीत की सीमाओं के भीतर अनुमति"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "पैरेंट बातचीत की अनुमतियाँ, समवर्ती कार्यों की सीमा और नेस्टिंग की गहराई की सीमा लागू रहती हैं।"
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "यह एजेंट हटाएँ? मौजूदा बातचीत और चुने गए एजेंट संस्करण बने रहेंगे।"
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "{name} हटाएँ"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "एक एजेंट अकेले इस्तेमाल करें या एजेंटों की टीम बनाएँ। सदस्य ज़रूरत के अनुसार भाग लेते हैं।"
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "एजेंट संपादित करें"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "कोई मेल नहीं मिला। आपके चयन बने रहेंगे।"
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "लेखन, शोध, डिज़ाइन या विकास के लिए साथी बनाएँ।"
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "खाली सूची"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "इस सूची में कोई आइटम नहीं है। कॉन्फ़िगर किए गए आइटम टूलबॉक्स में देखें।"
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "कोई मिलता-जुलता एजेंट नहीं मिला। दूसरी खोज आज़माएँ।"
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "अपना पहला एजेंट बनाएँ"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "मॉडल और चिंतन अलग से कॉन्फ़िगर करें"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "अलग सेटिंग बंद है"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "अलग सेटिंग चालू है"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "खाली छोड़ने पर कॉल करने वाले की सेटिंग इस्तेमाल होगी। तय मॉडल के लिए कनेक्शन और मॉडल दोनों चुनें। ये सेटिंग अतिरिक्त अनुमति नहीं देतीं; मॉडल की क्षमताएँ इस्तेमाल के समय जाँची जाती हैं।"
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "कॉल करने वाले की सेटिंग इस्तेमाल करें"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "वर्तमान बातचीत की सेटिंग इस्तेमाल करें"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "पैरेंट बातचीत की सेटिंग इस्तेमाल करें"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "मौजूदा प्रतिबंध बरकरार रहते हैं। दायरा बदलने से बातचीत की अनुमतियाँ नहीं बदलतीं।"
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "यह पुराने प्रारूप की कार्यक्षेत्र भूमिका है। बातचीत पर लौटें और लागू करने से पहले एजेंट मेनू में इसे बदलें। क्षमताओं पर मौजूदा प्रतिबंध बने रहेंगे।"
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "एजेंट लोड नहीं हो सके। फिर कोशिश करें।"
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "MCP सर्वर के टूल पर और प्रतिबंध लगाएँ"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "मौजूदा टूल के सटीक नाम, हर पंक्ति में एक। खाली सूची MCP टूल कॉल को रोकती है। सहेजने पर दूरस्थ टूल के मौजूद होने की जाँच नहीं होती और उनकी सेवाएँ शुरू नहीं होतीं।"
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "केवल सूचीबद्ध टूल की अनुमति दें"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "MCP टूल सूची"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "मॉडल और चिंतन"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "और अवतार ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "मेरे एजेंट"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "नाम"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "उदाहरण: लेखन साथी"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "नया संस्करण {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "लक्षित बातचीत अभी लोड नहीं हुई है। दोबारा लोड करके फिर कोशिश करें।"
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "बंद"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "एजेंट के निर्देश"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "एजेंट की भूमिका, संवाद शैली, विशेषज्ञता और नियम बताएँ।"
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "पुनः लोड करें"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "क्षमताओं पर मौजूदा प्रतिबंध बरकरार"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "सहेजें और लागू करें"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "केवल सहेजने से मौजूदा बातचीत नहीं बदलती। «सहेजें और लागू करें» मूल बातचीत पर लौटाता है।"
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "सहेजें"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "एजेंट सहेजा गया। आप इसे किसी बातचीत में चुन सकते हैं।"
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "एजेंट सहेजा गया, लेकिन लागू नहीं हुआ।"
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "उपलब्ध क्षमताएँ: {inherit}। मूलभूत टूल सिस्टम संभालता है। स्किल और सेवाएँ अलग-अलग चुनी जा सकती हैं; इन्हें चुनने से सेवाएँ शुरू नहीं होतीं और स्वीकृतियाँ नहीं बदलतीं।"
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "{kind} का दायरा"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "एजेंट खोजें"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "{title} खोजें"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "नाम, उपयोग या टैग खोजें"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "सभी चुनें"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "केवल चुने गए"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "केवल चुना गया दायरा"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "सहायक स्किल"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "डिफ़ॉल्ट टेम्पलेट"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "टेम्पलेट सीधे इस्तेमाल करें या बदलाव करके सहेजें। स्किल ज़रूरत के अनुसार लोड होती हैं। मॉडल तय न हो तो वर्तमान बातचीत का मॉडल इस्तेमाल होता है; उसी बातचीत की अनुमति सीमाएँ लागू रहती हैं।"
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "इस मॉडल के चिंतन स्तर पढ़े नहीं जा सके। सहेजी गई सेटिंग बनी रहेगी; फ़िलहाल कॉल करने वाले की सेटिंग इस्तेमाल कर सकते हैं।"
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "चिंतन स्तर"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "इस मॉडल के चिंतन स्तर अभी पुष्ट नहीं हैं। सहेजी गई सेटिंग अपने आप बदली नहीं जाएगी।"
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "एजेंट और टीमें"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "वर्तमान सूची में नहीं है। सहेजा गया चयन बरकरार है।"
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "एजेंट का संस्करण बदल गया है, लेकिन दिखने वाली सेटिंग नहीं बदली।"
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (अनुपलब्ध या अपुष्ट)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "अलग से तय नहीं"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "संस्करण {from} से {to} के बदलाव देखें"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "केवल साझा एजेंट संस्करणों की तुलना होती है। टीम के अपने बदलाव बने रहते हैं और उन्हें प्राथमिकता मिलती है। संस्करण अपनाने के बाद उसे लागू करने के लिए टीम सहेजें।"
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "एजेंट संस्करण के अंतर: {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "एजेंट की प्रतिलिपि बनाएँ"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "मूलभूत टूल"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "एजेंट सूची देखें"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "यह मसौदा छोड़ दें"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "मौजूदा दायरे की सेटिंग"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "प्रत्येक टूल पर लागू मौजूदा प्रतिबंध भी बरकरार रहता है। सर्वर का दायरा बदलने से यह नहीं हटता।"
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "स्रोत एजेंट की MCP सेटिंग बहाल करें (सर्वर और प्रत्येक टूल का दायरा)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "सहेजा गया एजेंट लागू करें"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "मसौदे पर लौटें"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "सहेजने का परिणाम अभी स्पष्ट नहीं है। आपका मसौदा बरकरार है। दूसरी प्रति बनाने से पहले एजेंट सूची देखें।"
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "बातचीत की अनुमतियों के भीतर, सिस्टम द्वारा प्रबंधित"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "टीम के लिए तय टूल प्रतिबंध हटाने पर स्रोत एजेंट की सेटिंग फिर लागू होती है।"
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "एजेंट {name} देखें"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}: दूरस्थ सूची पढ़ी नहीं जा सकी; इसके बजाय कॉन्फ़िगर किए गए मॉडल दिखाए जा रहे हैं।"
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "{provider} की मॉडल सूची पढ़ी नहीं जा सकी। सहेजे गए चयन बरकरार हैं; आप मॉडल मैन्युअल रूप से दर्ज कर सकते हैं।"
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider} (इस सूची में नहीं है)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "बुनियादी जानकारी"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "देखें और अनुकूलित करें"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "कम दिखाएँ"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "पूरे निर्देश पढ़ें"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "अवलोकन"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "एक कार्य से शुरू करें"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "एजेंट लागू करें और मसौदा तैयार करें: {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "यह एजेंट कैसे काम करता है"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "मौजूदा आर्किटेक्चर की समीक्षा करें और इस बदलाव के लिए एक व्यावहारिक योजना सुझाएँ।"
-  },
-  "agentStarter.data": {
-    "defaultMessage": "इस डेटासेट का विश्लेषण करें और निष्कर्षों को गणनाओं के साथ समझाएँ।"
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "इस बग का कारण ढूँढने और इसे ठीक करने में मेरी मदद करें।"
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "कार्यान्वयन से लेकर समीक्षा और हस्तांतरण तक, इस प्रोजेक्ट को पूरा करके सौंपने में मेरी मदद करें।"
-  },
-  "agentStarter.design": {
-    "defaultMessage": "इस इंटरफ़ेस की समीक्षा करें और लेआउट में ठोस सुधार सुझाएँ।"
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "इस प्रोजेक्ट में एक सुविधा लागू करने में मेरी मदद करें। मैं आवश्यकताएँ बताऊँगा।"
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "तथ्यों और मूल अर्थ को बनाए रखते हुए इस मसौदे को बेहतर बनाएँ।"
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "इस कार्यप्रवाह को पहली बार उपयोग करने वाले व्यक्ति के लिए आसान बनाने में मेरी मदद करें।"
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "प्रोजेक्ट के मौजूदा घटकों का उपयोग करके यह पेज बनाने में मेरी मदद करें।"
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "प्रोजेक्ट की प्रगति की समीक्षा करें और डिलीवरी से पहले बचे काम को व्यवस्थित करें।"
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "इस इंटरैक्शन का उपयोग सहज नहीं लगता। इसे बेहतर बनाने में मेरी मदद करें।"
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "इन अनुरोधों की समीक्षा करें और तय करने में मदद करें कि पहले क्या बनाना चाहिए।"
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "इस डेटासेट में अनुपलब्ध मानों, दोहराए गए रिकॉर्ड और गणना संबंधी समस्याओं की जाँच करें।"
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "इस बदलाव से मुख्य कार्यप्रवाहों और सीमांत स्थितियों में आई समस्याओं की जाँच करें।"
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "मेरे विचार को स्पष्ट कार्य-दायरे, उपयोगकर्ता प्रवाह और स्वीकृति मानदंडों में बदलें।"
-  },
-  "agentStarter.test": {
-    "defaultMessage": "इस सुविधा का परीक्षण करें और दोहराए जा सकने वाले दोषों तथा शेष जोखिमों की रिपोर्ट दें।"
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "इन तकनीकी विकल्पों की तुलना करें, उनकी लागत और संगतता संबंधी जोखिमों सहित।"
-  },
-  "agentStarter.write": {
-    "defaultMessage": "इन सामग्रियों से मेरे लक्षित पाठकों के लिए एक पूरा मसौदा तैयार करें।"
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "{tag} टैग हटाएँ"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "अधिकतम {count} टैग"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "टैग चुनें या बनाएँ…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "टैग"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "“{tag}” बनाएँ"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "{count} टैग उपलब्ध हैं"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "सॉफ़्टवेयर विकास"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "कोड समीक्षा"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "सॉफ़्टवेयर परीक्षण"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "शोध"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "डेटा विश्लेषण"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "यूआई डिज़ाइन"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "लेखन"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "योजना"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "अपडेट देखें"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "स्वचालित जाँच बंद है। आप अब भी मैन्युअल जाँच कर सकते हैं।"
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "अपडेट सूचना बंद करें"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "अंतिम जाँच: {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "नेटवर्क एक्सेस की अनुमति नहीं है। अनुमति देने के लिए अपडेट की जाँच करें का उपयोग करें।"
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "अगली स्वचालित जाँच: {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "नया क्या है"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "अपडेट डाउनलोड होते समय आप यह पैनल बंद करके काम जारी रख सकते हैं।"
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "CodeBuddy अपडेट"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "अपडेट प्राथमिकताएँ और निदान"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "स्वचालित अपडेट जाँच की प्रतीक्षा है।"
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "ड्राफ़्ट बहाल नहीं हो सका। सहेजी गई सामग्री की सुरक्षा के लिए संपादन से पहले फिर कोशिश करें।"
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "ड्राफ़्ट बहाल किया जा रहा है…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "फिर कोशिश करें"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "रोकें"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "टूलबॉक्स"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "CodeBuddy में अंतर्निहित"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "साथ दिया गया भूमिका कौशल"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "सक्षम"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "टूलबॉक्स में अक्षम"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "कॉन्फ़िगर किया गया · कनेक्शन जाँचा नहीं गया"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "उपयोग के समय बातचीत में उपलब्ध कौशल अपनाए जाते हैं। अपने टूलबॉक्स से कौशल चुनने के लिए अलग दायरा चुनें।"
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "सेवा कॉन्फ़िगरेशन टूलबॉक्स से आते हैं। सक्षम होने का मतलब कनेक्ट होना नहीं है; बातचीत के टूलबॉक्स में कनेक्शन की स्थिति जाँचें।"
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "CodeBuddy के साथ दिए गए वैकल्पिक कौशल, जो आपके टूलबॉक्स में स्थापित कौशल से अलग हैं।"
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "पिछला"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "अगला"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{count} में से {start}–{end}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "एजेंट कॉन्फ़िगरेशन"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "काम करने का तरीका"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "{name} के लिए कार्य मोड"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "टीम सहयोग"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "प्रमुख द्वारा कार्य सौंपना"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "साझा कार्य, सदस्यों के बीच संवाद और टीम की प्रगति के साथ डिलीवरी समीक्षा। अधिक टोकन और समन्वय समय लग सकता है।"
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "प्रमुख आवश्यकता के अनुसार सदस्यों को बुलाता है; साझा कार्य या टीम प्रगति नहीं होती। सदस्य कॉल पर फिर भी लागत लग सकती है।"
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "लंबित"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "टीम सहयोग सक्षम करें"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "बंद (प्रमुख द्वारा कार्य सौंपना)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "टेम्पलेट भरें"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "भूमिका"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "विशेषज्ञता"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "क्षमता का सार"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "यह एजेंट क्या कर सकता है?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "पूर्वावलोकन"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "जैसे कोड समीक्षक"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "जैसे वेब प्रदर्शन"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "मैन्युअल सेटअप"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "एजेंट क्या करे?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "जैसे, कोड के तर्क और प्रदर्शन की जाँच।"
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "ड्राफ़्ट नई चैट में बनेगा। सहेजने से पहले उसकी समीक्षा करें।"
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "ड्राफ़्ट बनाएँ"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "चैट से बनाएँ"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "मेरे लिए एक कस्टम एजेंट बनाएँ:"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "एजेंट ड्राफ़्ट {id} में बदलाव जारी रखें। बदलाव करने से पहले उसका नवीनतम कॉन्फ़िगरेशन पढ़ें।"
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "चैट में जारी रखें"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "एजेंट ड्राफ़्ट सहेजें"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "देखें और बदलें"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "एजेंट ड्राफ़्ट लोड हो रहा है…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "यह ड्राफ़्ट सहेजा गया है। सहेजने से एजेंट लागू या चलाया नहीं जाता।"
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "यह ड्राफ़्ट हटा दिया गया है।"
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "टीम का यह पुराना ड्राफ़्ट यहाँ केवल पढ़ा जा सकता है। इसके सदस्यों को अलग से सहेजा नहीं जा सकता।"
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "परिणाम की पुष्टि नहीं हुई है। मूल कार्रवाई सुरक्षित है; संपादन से पहले उसकी पुष्टि करें।"
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "मूल कार्रवाई की पुष्टि करें"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "एजेंट कॉन्फ़िगरेशन ड्राफ़्ट"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "आपके पिछले बदलाव ड्राफ़्ट संशोधन {revision} में सहेजे गए हैं। फ़ॉर्म नवीनतम ड्राफ़्ट दिखाता है।"
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "यह ड्राफ़्ट मूल बातचीत का नहीं है।"
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "यह ड्राफ़्ट बदल गया है या उपलब्ध नहीं है। बिना सहेजे बदलाव सुरक्षित रखें, फिर रद्द करें और चैट से दोबारा खोलें।"
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "ड्राफ़्ट समाप्त हो गया है, लेकिन आपकी मूल कार्रवाई की कोई मेल खाती रसीद नहीं है। भेजी गई सामग्री केवल पढ़ने के लिए सुरक्षित है; उसे दोबारा भेजा या अपने आप कॉपी नहीं किया जाएगा।"
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "नवीनतम स्थिति जाँची नहीं जा सकी। फिर कनेक्ट करें और रीफ़्रेश करें।"
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "स्थिति रीफ़्रेश करें"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "सहेजा गया कॉन्फ़िगरेशन देखें"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "बदलाव पुनर्प्राप्ति के लिए इस डिवाइस पर रखे जाते हैं। सहेजने से एजेंट लाइब्रेरी में जुड़ता है, अपने आप चुना या चलाया नहीं जाता।"
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "स्थानीय बदलाव सुरक्षित या पुनर्स्थापित नहीं किए जा सके। कुछ नया भेजा नहीं गया। यह विंडो खुली रखें और फिर कोशिश करें।"
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "अधूरे बदलाव पुनर्स्थापित किए गए। सहेजने से पहले जाँच लें।"
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "इस डिवाइस पर बदलाव सुरक्षित किए जा रहे हैं…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "बदलाव इस डिवाइस पर सुरक्षित हैं"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "सफलतापूर्वक सहेजा गया, लेकिन स्थानीय पुनर्प्राप्ति प्रति हटाई नहीं जा सकी। दोबारा खोलने पर नया एजेंट बनाए बिना सहेजा परिणाम जाँचा जाएगा।"
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "ड्राफ़्ट फिर पढ़ें"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "पेशे"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "रोबोट"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "रोबोट {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "चित्र"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "चित्र {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "अमूर्त"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "अमूर्त {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "बिल्ली"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "कुत्ता"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "लोमड़ी"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "पांडा"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "कोआला"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "बाघ"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "शेर"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "खरगोश"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "भालू"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "मेंढक"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "पेंगुइन"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "उल्लू"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "मधुमक्खी"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "ऑक्टोपस"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "ऊदबिलाव"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "सूअर"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "चूहा"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "हाथी"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "रैकून"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "भेड़"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "हिरण"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "सील"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "गाय"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "हस्की"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "डिस्प्ले सेटिंग लोड नहीं हुई।"
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "नियम सहेजें"
-  },
-  "followUp.steer": {
-    "defaultMessage": "निर्देश दें"
-  },
-  "followUp.queue": {
-    "defaultMessage": "कतार"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "विस्तृत"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "संक्षिप्त"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} काम कर रहे हैं"
   }
 }

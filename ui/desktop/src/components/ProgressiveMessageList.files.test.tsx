@@ -154,7 +154,7 @@ for (const thinking of [false, true])
       expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1)
     );
     expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
-    expect(inspect).not.toHaveBeenCalled();
+    expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
     expect(screen.getAllByText('+2')).toHaveLength(2);
     const opened = vi.fn();
     window.addEventListener('codebuddy:open-conversation-change', opened);
@@ -261,7 +261,7 @@ it('does not list later read-only references or repeat earlier change cards', as
   expect(screen.getAllByText('+2')).toHaveLength(2);
   expect(screen.queryByRole('button', { name: /Referenced changes from turn/ })).toBeNull();
   expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1);
-  expect(inspect).not.toHaveBeenCalled();
+  expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
   view.rerender(tree(parent, globalThis.structuredClone(history)));
   await screen.findByRole('button', { name: 'Modified 1 files this turn' });
   view.rerender(tree('other', history.slice(3)));
@@ -301,7 +301,7 @@ it('presents main history before child history without showing a temporary refer
   await act(async () => release());
   await screen.findByRole('button', { name: 'Modified 1 files this turn' });
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
-  expect(inspect).not.toHaveBeenCalled();
+  expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
 });
 
 it('keeps main text available without a file list when the child catalog cannot be loaded', async () => {

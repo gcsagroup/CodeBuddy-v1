@@ -45,6 +45,14 @@
 }
 .desktop-shell .shell-navigation {
   background: var(--shell-surface);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+/* Keep a workspace heading and a conversation reachable when zoom leaves
+   less height than the fixed navigation rows and settings need. */
+.desktop-shell .shell-navigation > .sidebar-scrollbar {
+  min-block-size: 7rem;
 }
 .desktop-shell .shell-chat-header {
   border-bottom: 1px solid var(--shell-border);

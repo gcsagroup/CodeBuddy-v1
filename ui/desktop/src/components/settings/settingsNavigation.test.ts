@@ -41,6 +41,9 @@ describe('settings navigation', () => {
       settingsNavigationItems.find((item) => matchesSettingsQuery(item, query))?.id;
     expect(resolveSettingsPage('input')).toBeUndefined();
     expect(pageFor('dictation')).toBeUndefined();
+    expect(pageFor('语音')).toBeUndefined();
+    expect(pageFor('語音')).toBeUndefined();
+    expect(pageFor('speech')).toBeUndefined();
     expect(pageFor('拼写')).toBeUndefined();
     expect(pageFor('prompt injection')).toBe('security');
     expect(pageFor('maximum turns')).toBeUndefined();

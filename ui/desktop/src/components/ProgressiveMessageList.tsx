@@ -34,7 +34,7 @@ import {
 import isEqual from 'lodash/isEqual';
 import ThinkingIcon from './ThinkingIcon';
 import { AgentDraftCard, AgentDraftCards, agentDraftReceipt } from './custom-agents/AgentDraftCard';
-import { UserRound } from 'lucide-react';
+import { UserRound, UsersRound } from 'lucide-react';
 import { MainConversationAuthor } from './MainConversationAuthor';
 import { defineMessages, useIntl } from '../i18n';
 import GooseMessage, {
@@ -71,6 +71,7 @@ import { buildCodeProActivityRenderItems } from './codepro/codeProActivityModel'
 import UserMessage from './UserMessage';
 import {
   SystemNotificationInline,
+  formatSubagentLifecycle,
   getInlineSystemNotification,
   groupCompactionFailures,
 } from './context_management/SystemNotificationInline';
@@ -1615,20 +1616,20 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           const mediaOnlyView = onlyMedia && groupMedia.length > 0;
           // A hidden poll can leave an empty transport shell, but cannot hide
           // original thinking, ordinary tools, lifecycle events or approvals.
-          if (
+          const hiddenMediaPolls =
             onlyMedia &&
             groupMedia.length === 0 &&
-            !group.some(
-              (item) =>
-                isThinkingMessage(item) ||
-                lifecycleNotification(item) ||
-                item.content.some(
-                  (content) => content.type === 'thinking' || content.type === 'redactedThinking'
-                )
-            ) &&
-            !groupRequests.some((request) => approvals.has(request.id))
-          )
-            return null;
+            !groupRequests.some((request) => approvals.has(request.id));
+          const latestPart = hiddenMediaPolls
+            ? [...group].reverse().find(
+                (item) =>
+                  lifecycleNotification(item) ||
+                  item.content.some(
+                    (content) => content.type === 'thinking' || content.type === 'redactedThinking'
+                  )
+              )
+            : group[group.length - 1];
+          if (!latestPart) return null;
           const summary = operationSummary(group);
           const mediaStates = groupMedia.map((job) => mediaJobObservation(job, mediaSnapshot));
           const mediaSummary = mediaProcessSummary(groupMedia, mediaStates);
@@ -1689,7 +1690,6 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 (approvals.has(request.id) ||
                   isToolCallInProgress(request, !!isStreamingMessage, activeToolCallIds))
             );
-          const latestPart = group[group.length - 1];
           const thinkingNow =
             !activeRequest &&
             !settled &&
@@ -1697,8 +1697,14 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
             !!latestPart.id &&
             thinkingActivity?.messageId === latestPart.id &&
             isThinkingMessage(latestPart);
-          const headlineRequest = activeRequest ?? groupRequests[groupRequests.length - 1];
+          const headlineRequest = hiddenMediaPolls
+            ? undefined
+            : activeRequest ?? groupRequests[groupRequests.length - 1];
           const headlineCall = headlineRequest ? presentedToolCall(headlineRequest) : undefined;
+          // The adapter stores the member and phase in data and leaves notification.msg empty.
+          const headlineLifecycle = headlineCall
+            ? undefined
+            : parseSubagentLifecycle(getSystemNotification(latestPart)?.data);
           const headlineStatus = headlineRequest
             ? resolveToolLoadingStatus(
                 responses.get(headlineRequest.id),
@@ -1723,8 +1729,9 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     : undefined,
                   headlineRequest ? sharedComputerTargets?.get(headlineRequest.id) : undefined
                 )
-              : lifecycleNotification(latestPart)?.msg ||
-                intl.formatMessage(thinkingNow ? i18n.thinkingLive : i18n.thinking);
+              : headlineLifecycle
+                ? formatSubagentLifecycle(intl, headlineLifecycle)
+                : intl.formatMessage(thinkingNow ? i18n.thinkingLive : i18n.thinking);
           // A closed history may contain unsuccessful receipts. Use the same
           // display boundary as folding without treating those receipts as success.
           const processClosed =
@@ -1732,8 +1739,8 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
             settled ||
             (atPublicBoundary && groupRequests.every((request) => responses.has(request.id)));
           const label =
-            onlyMedia && !groupMedia.length
-              ? intl.formatMessage(thinkingNow ? i18n.thinkingLive : i18n.thinking)
+            hiddenMediaPolls
+              ? currentLabel
               : mediaSummary
                 ? [summary, mediaSummary].filter(Boolean).join('\u2002')
                 : processClosed
@@ -1760,6 +1767,8 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 icon={
                   thinkingNow ? (
                     <ToolActivityIcon name="thinking" status="loading" />
+                  ) : headlineLifecycle ? (
+                    <UsersRound className="size-4" aria-hidden />
                   ) : !headlineCall ? (
                     <ThinkingIcon />
                   ) : (

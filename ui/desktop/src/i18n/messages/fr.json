@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "Tous"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "Logo CodeBuddy"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "Annuler"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Catégories d’avatars"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "Abstrait"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Compagnons animaux"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "Robots"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "Portraits"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "Métiers"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Utiliser cet avatar"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Image personnalisée {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "Choisissez parmi {count} avatars, ou conservez l’avatar actuel ou un avatar enregistré."
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Aucun avatar correspondant. Essayez une autre recherche ou catégorie."
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Bibliothèque d’avatars"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Impossible de charger cet avatar. Sélectionnez-le à nouveau pour réessayer, ou choisissez-en un autre."
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Préparation de l’avatar…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "Chat"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "Chien"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "Renard"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "Tigre"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "Lion"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "Lapin"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "Ours"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "Grenouille"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "Manchot"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "Hibou"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "Abeille"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "Pieuvre"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "Loutre"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "Cochon"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "Souris"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "Éléphant"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "Raton laveur"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "Mouton"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "Cerf"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "Phoque"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "Vache"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "Husky"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} avatars correspondants"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Avatars actuels et enregistrés"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Avatar enregistré {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Rechercher des avatars"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "Abstrait {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "Robots {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "Portraits {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Choisir un avatar"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Modèle par défaut"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Mon agent"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Que peut faire cet agent ?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Présentation"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "L’action a échoué. Réessayez."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "Adopter la version {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Version adoptée {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Agents"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Autoriser la délégation de tâches"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Logo de l’application"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Appliquer à cette conversation"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Utiliser maintenant"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "Appliquer"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Automatique (non défini séparément)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "Importez une image PNG, JPEG ou WebP de 5 Mo maximum. Elle sera recadrée en carré au centre."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Avatar {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Retour à la conversation"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Retour à une nouvelle conversation"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Outils de base"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Informations générales"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Intégré à CodeBuddy"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Annuler la suppression"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Les capacités de la conversation actuelle sont conservées. Les compétences complémentaires sont facultatives ; l’agent fonctionne aussi sans elles. Les autorisations restent inchangées."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Compétences et services externes"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Catégories de configuration"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Consulter la liste des agents"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} sur {count}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Effacer"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Afficher moins d’avatars"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Configuré · connexion non vérifiée"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Confirmer la suppression"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Continue à ajuster le brouillon de l’agent {id}. Lis sa dernière configuration avant toute modification."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Continuer la discussion"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Dupliquer l’agent"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "Copie de {name}"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Il s’agit d’une copie indépendante des réglages de cette équipe. L’enregistrer ne modifie ni l’agent ni l’équipe d’origine."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Nouvel agent"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Crée un agent personnalisé pour moi :"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "Créer « {tag} »"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Créer par discussion"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Créer un agent"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Agent personnalisé"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Image personnalisée"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Personnaliser"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "Personnaliser {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Utiliser la politique par défaut"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Autorisé, dans les limites de la conversation"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Les autorisations de la conversation parente et les limites de concurrence et d’imbrication restent applicables."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Supprimer cet agent ? Les conversations existantes et les versions d’agent sélectionnées seront conservées."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "Supprimer {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Utilisez un agent seul ou réunissez plusieurs agents en équipe. Les membres interviennent selon les besoins."
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Par exemple, vérifier la logique et les performances du code."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Le brouillon sera généré dans une nouvelle conversation. Vérifiez-le avant de l’enregistrer."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Que doit faire votre agent ?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Désactivé dans la boîte à outils"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Abandonner ce brouillon"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Ce brouillon est enregistré. L’enregistrement n’applique ni n’exécute l’agent."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Enregistrement réussi, mais la copie locale de récupération n’a pas pu être effacée. À la réouverture, le résultat sera vérifié sans créer un autre agent."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Ce brouillon a été abandonné."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Les modifications sont conservées sur cet appareil pour récupération. Enregistrer ajoute l’agent à la bibliothèque sans le sélectionner ni l’exécuter."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Chargement du brouillon…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Brouillon de configuration d’agent"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Modifications conservées sur cet appareil"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Conservation des modifications sur cet appareil…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Relire le brouillon"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Vos modifications inachevées ont été restaurées. Vérifiez-les avant d’enregistrer."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Impossible de conserver ou restaurer les modifications locales. Rien de nouveau n’a été envoyé. Gardez cette fenêtre ouverte et réessayez."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Confirmer l’opération initiale"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Ce brouillon n’appartient pas à la conversation d’origine."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Impossible de vérifier le dernier état. Reconnectez-vous et actualisez."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Cet ancien brouillon d’équipe est en lecture seule ici. Ses membres ne peuvent pas être enregistrés séparément."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Le brouillon est terminé, mais aucun reçu ne correspond à votre opération initiale. Le contenu envoyé est conservé en lecture seule ; il ne sera ni renvoyé ni copié automatiquement."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Ce brouillon a changé ou est indisponible. Conservez vos modifications non enregistrées, annulez, puis rouvrez-le depuis le chat."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Le résultat n’est pas confirmé. L’opération initiale est conservée ; confirmez-la avant de modifier."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Vos modifications précédentes ont été enregistrées dans la révision {revision} du brouillon. Le formulaire affiche le dernier brouillon."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Modifier l’agent"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Configuration de l’agent"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Aucun résultat. Vos sélections sont conservées."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Créez un partenaire pour écrire, rechercher, concevoir ou développer."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Liste vide"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "Aucun élément dans cette liste. Consultez les éléments configurés dans la boîte à outils."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Aucun agent correspondant. Essayez une autre recherche."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "Créez votre premier agent"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Activé"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Générer un brouillon"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Configurer séparément le modèle et le raisonnement"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Réglages séparés désactivés"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Réglages séparés activés"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Laissez vide pour utiliser les réglages de l’appelant. Un modèle fixe nécessite une connexion et un modèle sélectionnés. Ces réglages n’accordent aucune autorisation supplémentaire ; les capacités du modèle sont vérifiées à l’utilisation."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Utiliser les réglages de l’appelant"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Utiliser les réglages de la conversation actuelle"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Les configurations des services proviennent de la boîte à outils. Activé ne signifie pas connecté ; vérifiez la connexion dans la boîte à outils de la conversation."
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Utiliser les réglages de la conversation parente"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Les compétences disponibles dans la conversation sont héritées lors de l’utilisation. Choisissez une portée distincte pour sélectionner des compétences dans votre boîte à outils."
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Les restrictions existantes sont conservées. Modifier le périmètre ne change pas les autorisations de la conversation."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Ce rôle d’espace de travail est ancien. Revenez à la conversation et convertissez-le dans le menu des agents avant de l’appliquer. Les restrictions de capacités existantes seront conservées."
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Paramètres de périmètre existants"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Afficher moins"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Impossible de charger les agents. Réessayez."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Configuration manuelle"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "La restriction existante par outil est également conservée. Modifier le périmètre des serveurs ne la supprime pas."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "Restreindre davantage les outils des serveurs MCP"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Noms exacts des outils existants, un par ligne. Une liste vide bloque les appels aux outils MCP. L’enregistrement ne vérifie pas l’existence des outils distants et ne démarre pas leurs services."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Autoriser uniquement les outils répertoriés"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "Liste des outils MCP"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Modèle et raisonnement"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Plus d’avatars ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Lire les instructions complètes"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Mes agents"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Nom"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Par exemple : Partenaire d’écriture"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Nouvelle version {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Suivant"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "La conversation cible n’est pas encore chargée. Rechargez-la, puis réessayez."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Désactivé"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Vue d’ensemble"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Instructions de l’agent"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Précédent"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Aperçu"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Décrivez le rôle, le style de communication, les compétences et les règles de l’agent."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Actualiser l’état"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Recharger"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "Retirer l’étiquette {tag}"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Rétablir les paramètres MCP de l’agent source (serveurs et périmètre par outil)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Restrictions de capacités existantes conservées"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Appliquer l’agent enregistré"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Revenir au brouillon"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Ex. Relecteur de code"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Compétences facultatives fournies avec CodeBuddy, distinctes de celles installées dans votre boîte à outils."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Compétence de rôle fournie"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Enregistrer et appliquer"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Enregistrer le brouillon"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "L’enregistrement seul ne modifie pas les conversations existantes. « Enregistrer et appliquer » revient à la conversation d’origine."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Enregistrer"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Le résultat de l’enregistrement est inconnu. Votre brouillon est conservé. Consultez la liste des agents avant de créer une autre copie."
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Agent enregistré. Vous pouvez le sélectionner dans une conversation."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Agent enregistré, mais non appliqué."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Capacités disponibles : {inherit}. Les outils de base sont gérés par le système. Les compétences et les services peuvent être sélectionnés séparément ; ces sélections ne démarrent aucun service et ne modifient pas les approbations."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "Périmètre : {kind}"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Rechercher des agents"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "Rechercher {title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Rechercher par nom, usage ou étiquette"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Tout sélectionner"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Éléments sélectionnés uniquement"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Périmètre sélectionné uniquement"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Spécialité"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Ex. Performance web"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Commencer par une tâche"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Compétences complémentaires"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Gérés par le système, dans les limites des autorisations de la conversation"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Développement logiciel"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Analyse de données"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Conception d’interface"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "Jusqu’à {count} étiquettes"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Sélectionner ou créer des étiquettes…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Planification"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Recherche"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} étiquettes disponibles"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Revue de code"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Tests logiciels"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Rédaction"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Étiquettes"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Supprimer une restriction d’outils propre à l’équipe rétablit le paramètre de l’agent source."
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Rôle"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Modèles de configuration par défaut"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Utilisez un modèle de configuration directement ou personnalisez-le et enregistrez-le. Les compétences se chargent au besoin. Sans modèle d’IA imposé, celui de la conversation actuelle est utilisé ; ses limites d’autorisation restent applicables."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Impossible de lire les niveaux de raisonnement de ce modèle. Les réglages enregistrés sont conservés ; vous pouvez utiliser ceux de l’appelant pour le moment."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Niveau de raisonnement"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Les niveaux de raisonnement de ce modèle ne sont pas encore confirmés. Les réglages enregistrés ne seront pas remplacés automatiquement."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Agents et équipes"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Boîte à outils"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Absent de la liste actuelle. La sélection enregistrée est conservée."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "La version de l’agent a changé, mais les réglages visibles sont inchangés."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (indisponible ou non confirmé)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Non défini séparément"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Appliquer l’agent et préparer un brouillon : {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Utiliser un modèle"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "Voir les changements de la version {from} à la version {to}"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Seules les versions partagées de l’agent sont comparées. Les réglages propres à l’équipe sont conservés et prioritaires. Après avoir adopté une version, enregistrez l’équipe pour l’appliquer."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Différences de version de l’agent : {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "Voir l’agent {name}"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Voir et personnaliser"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Voir et ajuster"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Voir la configuration enregistrée"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Comment cet agent travaille"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Examine l’architecture actuelle et propose un plan concret pour ce changement."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Analyse ce jeu de données et explique les résultats en les étayant par des calculs."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Aide-moi à trouver la cause de ce bug et à le corriger."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Aide-moi à livrer ce projet, de l’implémentation à la revue et à la transmission."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Examine cette interface et propose des améliorations concrètes de sa mise en page."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Aide-moi à implémenter une fonctionnalité dans ce projet. Je fournirai les exigences."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Améliore ce brouillon en préservant les faits et son sens initial."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Aide-moi à simplifier ce parcours pour une personne qui l’utilise pour la première fois."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Aide-moi à créer cette page avec les composants existants du projet."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Examine l’avancement du projet et organise ce qu’il reste à faire avant la livraison."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Cette interaction manque de fluidité. Aide-moi à l’améliorer."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Examine ces demandes et aide-moi à décider quoi développer en premier."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Vérifie si ce jeu de données contient des valeurs manquantes, des doublons ou des erreurs de calcul."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Vérifie si ce changement entraîne des régressions dans les parcours principaux et les cas limites."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Transforme mon idée en un périmètre clair, un parcours utilisateur et des critères d’acceptation."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Teste cette fonctionnalité et signale les défauts reproductibles ainsi que les risques restants."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Compare ces options techniques, notamment leurs coûts et leurs risques de compatibilité."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Transforme ces documents en un brouillon complet destiné à mon public cible."
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "Échec de l’action. Réessayez."
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "Compétences et outils"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Ces choix n’accordent aucun droit au-delà de ceux de la conversation principale."
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "Changer d’avatar"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "Délégation"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Le responsable appelle les membres selon les besoins, sans tâches partagées ni suivi de l’équipe. Ces appels peuvent tout de même entraîner des coûts."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Délégation par le responsable"
+  },
   "agentTeams.delete": {
     "defaultMessage": "Supprimer l’équipe"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "Détails de l’équipe : {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Désactivé (délégation par le responsable)"
   },
   "agentTeams.discard": {
     "defaultMessage": "Abandonner les modifications"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "Modifier {name} dans cette équipe"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Modifier le membre"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "Les modifications concernent uniquement cette équipe, pas la bibliothèque d’agents ni les membres en cours d’exécution."
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "Aucune équipe correspondante. Essayez un nom ou un usage."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Activer la collaboration en équipe"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "Utiliser l’équipe et ajouter au brouillon"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "Utiliser le modèle de la conversation"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Utiliser les réglages de la conversation"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Utiliser le niveau de raisonnement de la conversation"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "Continuer la modification"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Responsable uniquement"
   },
   "agentTeams.leader": {
     "defaultMessage": "Responsable d’équipe"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "Responsable : {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "Responsable uniquement"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "Choisissez une équipe, découvrez son fonctionnement, puis décrivez votre tâche."
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "L’agent source est manquant. Sélectionnez-le à nouveau."
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Mode de travail de {name}"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "En attente"
+  },
   "agentTeams.model": {
     "defaultMessage": "Modèle de l’agent"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "Aucun agent correspondant."
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Non utilisé"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "S’applique uniquement à cette équipe"
   },
   "agentTeams.personal": {
     "defaultMessage": "Mon équipe"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "Enregistrer comme agent"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "Équipe enregistrée. Vous pouvez la sélectionner dans le chat."
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "Copie de {name}"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "Équipe enregistrée, mais pas encore sélectionnée."
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "Confirmez l’enregistrement précédent avant de modifier ou de commencer un autre brouillon."
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "Enregistrer et sélectionner"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "Équipe enregistrée. Vous pouvez la sélectionner dans le chat."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "Copie de {name}"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Équipe enregistrée, mais pas encore sélectionnée."
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Compétences : {skills} ; outils : {tools} ; MCP : {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "Rechercher des équipes"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "Choisir {name}"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} sélectionnés"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "Utiliser séparément"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "Retour au chat. Envoyez votre tâche lorsque vous êtes prêt."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "Mode de travail"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "Sélectionner l’équipe {name}"
   },
   "agentTeams.view": {
     "defaultMessage": "Voir l’équipe {name}"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Voir les détails"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "Voir le membre {name}"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Les réglages enregistrés sont affichés. Votre brouillon non enregistré est conservé."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Tâches partagées, communication entre membres et revue des livrables avec suivi de l’équipe. Peut consommer plus de tokens et de temps de coordination."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Collaboration en équipe"
   },
   "alertBox.compactNow": {
     "defaultMessage": "Compacter maintenant"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Compris !"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "Ajouter une demande…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · Répondre à l’agent"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "Essayez de me demander : « Peux-tu vérifier la progression de mon projet ? »"
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "Bonjour, je suis CodeBuddy, votre assistant de projet."
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "Je peux vérifier la progression d’un projet, retrouver une ancienne exigence ou ajuster les autorisations d’une seule discussion. Je peux aussi créer un dossier de projet, confier le travail à une discussion de projet et vous apporter un résumé une fois terminé."
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "Lancer"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy a terminé ce tour d’exécution."
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Cliquez ici pour remettre CodeBuddy au premier plan."
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Fenêtre de contexte"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "Poursuivre la tâche"
   },
   "chatInput.dictationError": {
     "defaultMessage": "Erreur de dictée"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "En attente de l'enregistrement des images..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "Replié"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "Déplié"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "Impossible de charger ce réglage."
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Sinon, cliquez pour afficher les détails."
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "Choisissez un dossier de projet pour continuer"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "Effacer l’espace de travail sélectionné"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "Création de la conversation"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "Enregistrer"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "Modèle de secours"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "Annuler"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "Si le modèle de discussion échoue, essayer ce modèle de secours avant Qwen Flash, si disponible."
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "Non spécifié"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "Succès du cache"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "Dernière requête de modèle signalée : {cached} jetons d’entrée en cache / {prompt} jetons d’entrée au total. Les écritures dans le cache ne sont pas des succès."
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "Non signalé"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "La dernière requête ne contient pas encore de données de cache exploitables. Des données manquantes ne signifient pas un taux de succès de 0 %."
+  },
+  "composerStats.live": {
+    "defaultMessage": "Vitesse de génération actuelle"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "Jetons de sortie reçus par seconde sur le dernier échantillon de cette requête. ≈ indique une estimation."
+  },
+  "composerStats.previous": {
+    "defaultMessage": "Dernière vitesse de génération mesurée"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "Vitesse de génération moyenne"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "Moyenne de la session calculée sur les requêtes de modèle terminées. Exclut l’attente du premier jeton et l’exécution des outils ; mise à jour à la fin de chaque requête."
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "En attente d’une requête terminée avec des données de jetons et de durée."
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "Annuler"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "Traitement en cours..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "Arrêt après {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "En cours depuis {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "Arrêt après {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "En cours depuis {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "Votre clé API"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "La clé API est obligatoire"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "Pièces jointes"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Les LLM locaux comme Ollama ne nécessitent généralement pas de clé API."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "Authentification"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "Modèles disponibles (séparés par des virgules)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "En-têtes personnalisés"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "Ce fournisseur nécessite une clé API"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "Le fournisseur prend en charge les réponses en streaming"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "Appel d'outils"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "Afficher {count} options"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "Annuler"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "Journal détaillé"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "Ajoute des extraits de sortie des outils. Vérifiez le contenu dans l’aperçu avant d’enregistrer."
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "Impossible de préparer ou enregistrer les journaux. Réessayez."
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "Préparation des journaux…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "Enregistrez le journal affiché. Le journal local original est inchangé."
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "Aperçu du fichier"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "Réessayer"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "Enregistrer cet aperçu"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "Journaux enregistrés"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "Journal standard"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "Routes des modèles, budgets, ordre des appels et erreurs. Sans conversation ni raisonnement."
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "Exporter les journaux"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... ou sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "Par défaut, CodeBuddy lance un serveur pour vous ; utilisez ceci pour vous connecter à un serveur CodeBuddy externe"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "Les modifications nécessitent le redémarrage de CodeBuddy pour prendre effet. Les nouvelles fenêtres de discussion se connecteront au serveur externe."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "Serveur CodeBuddy"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "L'URL doit utiliser le protocole http ou https"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "Utiliser un serveur externe"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "Se connecter à un serveur CodeBuddy exécuté ailleurs (nécessite le redémarrage de l'application)"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "Pièces jointes : {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "Sinon, les messages attendent la fin du tour. Ctrl+Entrée inverse ce choix une fois."
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "Conserver pour modification"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "Messages locaux non confirmés ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "En attente"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "Guider"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "Ajouter les messages à la tâche en cours"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "Terminé avec un résultat neutre"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "Saisissez vos règles globales ici..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "Enregistrer les règles"
   },
   "globalInstructions.title": {
     "defaultMessage": "Règles de CodeBuddy"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "Annuler"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "Vérifier l’envoi et remettre en file"
+  },
   "messageQueue.edit": {
     "defaultMessage": "Modifier le message"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "Déjà reçu par la tâche ; envoyez un nouveau message pour poursuivre."
   },
   "messageQueue.next": {
     "defaultMessage": "Suivant"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "File en pause"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "Envoyer en priorité"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "Envoyer après l’action en cours, sans interrompre la tâche."
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Retirer ce message de la file d'attente"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Reprendre la file"
   },
   "messageQueue.save": {
     "defaultMessage": "Enregistrer"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "Compris"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "Les capacités du modèle ont changé"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model} : le fournisseur a modifié {fields}. Vérifiez les paramètres du modèle."
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "Masquer pour le moment"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "capacité du contexte"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "Voir les détails"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "entrée d’images"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "limite de sortie"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "Le modèle sélectionné reste inchangé. S’il est indisponible, choisissez-en un autre manuellement dans le menu des modèles."
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "La liste enregistrée est conservée. Cela ne signifie pas que des modèles ont été retirés."
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "Impossible d’actualiser la liste des modèles"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} ne figure plus dans la liste du fournisseur. Il a peut-être été retiré ou les droits d’accès ont changé."
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "Actualiser à nouveau"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "Certains modèles ne figurent plus dans la liste"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "Votre sélection reste inchangée. Consultez les détails avant de continuer."
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "options de raisonnement"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "appels d’outils"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "Configurer les fournisseurs"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "Configurez le service de génération d’images et de vidéos."
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "Utilisez le modèle principal, puis un modèle de secours si nécessaire."
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Aucun modèle correspondant"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "Planificateur"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "Historique des sessions"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Paramètres"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "Gérer les discussions"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "Réduire le groupe"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "Développer le groupe"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "Nouvelle discussion de tâche"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "Choisir un espace de travail et démarrer une discussion"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "Aucun espace de travail"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "En attente d’approbation"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "Retirer le projet"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "Options de {section}"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "Arrêtez la tâche en cours avant de changer son espace de travail."
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "Heure indisponible"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Session sans titre"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "Mis à jour"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Conversations récentes : {count} · En cours : {active}"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Ce que nous collectons :"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "Télécharger"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "Redémarrage requis"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "Rechercher automatiquement les mises à jour"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "Voir la mise à jour"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Les vérifications automatiques sont désactivées. Vous pouvez toujours vérifier manuellement."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Fermer la notification de mise à jour"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Dernière vérification : {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "L’accès au réseau n’est pas autorisé. Utilisez Rechercher des mises à jour pour l’autoriser."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Prochaine vérification automatique : {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Nouveautés"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Vous pouvez fermer ce panneau et continuer à travailler pendant le téléchargement de la mise à jour."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Mise à jour de CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Préférences de mise à jour et diagnostic"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Télécharger"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Redémarrage requis"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "En attente de la vérification automatique des mises à jour."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "Charger les messages précédents ({remaining} restants)"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Ce tour : {minutes} min {seconds} s"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "Fichiers modifiés ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "Résumé du projet"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "Lecture de ce tour…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "Ce tour ne contient aucune réponse textuelle finale."
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "Réessayer"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "Impossible de lire ce tour du projet."
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "Ajouter un dossier"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "Modifier le projet"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "Les discussions démarrent dans le dossier principal. La modification des fichiers dépend des droits choisis ici. Le terminal utilise les autorisations de la session."
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "Dossiers supplémentaires"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "Dossier principal"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "Référence uniquement"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "Dissocier {name}"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "Autoriser la modification"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "Niveau de confiance"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "Retour à la liste des modèles"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider} : impossible de lire la liste distante ; les modèles configurés sont affichés à la place."
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "Saisir un nom de modèle personnalisé"
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "Fournisseur (facultatif)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "Impossible de lire la liste des modèles de {provider}. Les sélections enregistrées sont conservées ; vous pouvez saisir un modèle manuellement."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (absent de cette liste)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "Sélectionner un modèle"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "Cette session ne peut pas être copiée. Créez une nouvelle tâche pour travailler indépendamment."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Impossible de restaurer le brouillon. Réessayez avant de le modifier pour protéger le contenu enregistré."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Restauration du brouillon…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Réessayer"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Arrêter"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "En attente de réponse"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "La session a rencontré une erreur"
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "Supprimer"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "Rechercher dans les discussions archivées"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "Discussions archivées"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "Ce modèle ne permet pas de désactiver le raisonnement. Son niveau minimal est {level}."
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "Valeur par défaut du service"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "Le modèle choisit son niveau de raisonnement. Cela ne désactive pas le raisonnement."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "Revérifier les capacités du modèle"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "Options déclarées par l’API ; leur effet sur ce modèle n’a pas été vérifié."
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "Le niveau précédent n’est plus disponible. Le niveau de remplacement actuel est utilisé ; choisissez un niveau pris en charge."
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "Validé avec le modèle de tokenisation de ce modèle, sans génération. La qualité du raisonnement n’a pas été mesurée."
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "Les niveaux réglables ne sont pas confirmés. La valeur par défaut du service est utilisée."
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "Ce modèle ne prend pas en charge le réglage du raisonnement."
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "Non réglable"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "Utiliser la valeur par défaut du modèle"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "Valeur par défaut de CodeBuddy"
+  },
+  "typography.failed": {
+    "defaultMessage": "Impossible d’enregistrer votre préférence d’affichage."
+  },
+  "typography.font": {
+    "defaultMessage": "Police de l’interface"
+  },
+  "typography.less": {
+    "defaultMessage": "Diminuer {setting}"
+  },
+  "typography.more": {
+    "defaultMessage": "Augmenter {setting}"
+  },
+  "typography.reset": {
+    "defaultMessage": "Réinitialiser {setting}"
+  },
+  "typography.sample": {
+    "defaultMessage": "Voici comment vos messages apparaîtront."
+  },
+  "typography.serif": {
+    "defaultMessage": "Avec empattements"
+  },
+  "typography.size": {
+    "defaultMessage": "Taille de la police du code"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "S’applique aux blocs de code, à l’éditeur de fichiers et aux différences."
+  },
+  "typography.system": {
+    "defaultMessage": "Police du système"
+  },
+  "typography.text": {
+    "defaultMessage": "Taille du texte de l’interface"
+  },
+  "typography.textHint": {
+    "defaultMessage": "Modifie le texte de la discussion, de la zone de saisie et des libellés de l’interface."
+  },
+  "typography.title": {
+    "defaultMessage": "Typographie"
+  },
+  "typography.zoom": {
+    "defaultMessage": "Zoom de la fenêtre"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "Redimensionne ensemble la discussion, la barre latérale et les commandes."
+  },
   "userMessage.cancel": {
     "defaultMessage": "Annuler"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "Annuler la modification"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Réduire le message"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "Modifier le contenu du message"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "Le message ne peut pas être vide"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Afficher le message complet"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "Dériver la session"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Créer une nouvelle session avec le message modifié"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "Afficher le message complet"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "Réduire le message"
-  },
   "userMessage.pending": {
     "defaultMessage": "En attente d’envoi"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "Retirer l’image {number} de ce renvoi"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "En attente de confirmation"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "Menu de l’application"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "Échec de {action}"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "Contrôle du navigateur"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "État inconnu · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "Résumé du projet"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "Fichiers modifiés ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "Ce tour ne contient aucune réponse textuelle finale."
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "Lecture de ce tour…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "Impossible de lire ce tour du projet."
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "Réessayer"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "Bonjour, je suis CodeBuddy, votre assistant de projet."
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "Je peux vérifier la progression d’un projet, retrouver une ancienne exigence ou ajuster les autorisations d’une seule discussion. Je peux aussi créer un dossier de projet, confier le travail à une discussion de projet et vous apporter un résumé une fois terminé."
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "Essayez de me demander : « Peux-tu vérifier la progression de mon projet ? »"
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "Poursuivre la tâche"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "Effacer l’espace de travail sélectionné"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "Succès du cache"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "Dernière requête de modèle signalée : {cached} jetons d’entrée en cache / {prompt} jetons d’entrée au total. Les écritures dans le cache ne sont pas des succès."
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "Non signalé"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "La dernière requête ne contient pas encore de données de cache exploitables. Des données manquantes ne signifient pas un taux de succès de 0 %."
-  },
-  "composerStats.previous": {
-    "defaultMessage": "Dernière vitesse de génération mesurée"
-  },
-  "composerStats.live": {
-    "defaultMessage": "Vitesse de génération actuelle"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "Jetons de sortie reçus par seconde sur le dernier échantillon de cette requête. ≈ indique une estimation."
-  },
-  "composerStats.speed": {
-    "defaultMessage": "Vitesse de génération moyenne"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "Moyenne de la session calculée sur les requêtes de modèle terminées. Exclut l’attente du premier jeton et l’exécution des outils ; mise à jour à la fin de chaque requête."
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "En attente d’une requête terminée avec des données de jetons et de durée."
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "Réduire le groupe"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "Développer le groupe"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "Nouvelle discussion de tâche"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "Choisir un espace de travail et démarrer une discussion"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "Aucun espace de travail"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "Options de {section}"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "Heure indisponible"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Mis à jour"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "Échec de {action}"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "Contrôle du navigateur"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "Annuler"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "Journal détaillé"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "Ajoute des extraits de sortie des outils. Vérifiez le contenu dans l’aperçu avant d’enregistrer."
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "Impossible de préparer ou enregistrer les journaux. Réessayez."
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "Préparation des journaux…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "Enregistrez le journal affiché. Le journal local original est inchangé."
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "Aperçu du fichier"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "Réessayer"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "Enregistrer cet aperçu"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "Journaux enregistrés"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "Journal standard"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "Routes des modèles, budgets, ordre des appels et erreurs. Sans conversation ni raisonnement."
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "Exporter les journaux"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · Répondre à l’agent"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy a terminé ce tour d’exécution."
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "Retirer le projet"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "Arrêtez la tâche en cours avant de changer son espace de travail."
-  },
-  "projectEditor.add": {
-    "defaultMessage": "Ajouter un dossier"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "Modifier le projet"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "Les discussions démarrent dans le dossier principal. La modification des fichiers dépend des droits choisis ici. Le terminal utilise les autorisations de la session."
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "Dossiers supplémentaires"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "Dossier principal"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "Référence uniquement"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "Dissocier {name}"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "Autoriser la modification"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "En attente de réponse"
-  },
-  "typography.default": {
-    "defaultMessage": "Valeur par défaut de CodeBuddy"
-  },
-  "typography.failed": {
-    "defaultMessage": "Impossible d’enregistrer votre préférence d’affichage."
-  },
-  "typography.font": {
-    "defaultMessage": "Police de l’interface"
-  },
-  "typography.less": {
-    "defaultMessage": "Diminuer {setting}"
-  },
-  "typography.more": {
-    "defaultMessage": "Augmenter {setting}"
-  },
-  "typography.reset": {
-    "defaultMessage": "Réinitialiser {setting}"
-  },
-  "typography.sample": {
-    "defaultMessage": "Voici comment vos messages apparaîtront."
-  },
-  "typography.serif": {
-    "defaultMessage": "Avec empattements"
-  },
-  "typography.size": {
-    "defaultMessage": "Taille de la police du code"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "S’applique aux blocs de code, à l’éditeur de fichiers et aux différences."
-  },
-  "typography.system": {
-    "defaultMessage": "Police du système"
-  },
-  "typography.text": {
-    "defaultMessage": "Taille du texte de l’interface"
-  },
-  "typography.textHint": {
-    "defaultMessage": "Modifie le texte de la discussion, de la zone de saisie et des libellés de l’interface."
-  },
-  "typography.title": {
-    "defaultMessage": "Typographie"
-  },
-  "typography.zoom": {
-    "defaultMessage": "Zoom de la fenêtre"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "Redimensionne ensemble la discussion, la barre latérale et les commandes."
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Ce modèle ne permet pas de désactiver le raisonnement. Son niveau minimal est {level}."
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "Valeur par défaut du service"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Le modèle choisit son niveau de raisonnement. Cela ne désactive pas le raisonnement."
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "Revérifier les capacités du modèle"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "Options déclarées par l’API ; leur effet sur ce modèle n’a pas été vérifié."
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "Le niveau précédent n’est plus disponible. Le niveau de remplacement actuel est utilisé ; choisissez un niveau pris en charge."
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "Validé avec le modèle de tokenisation de ce modèle, sans génération. La qualité du raisonnement n’a pas été mesurée."
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "Les niveaux réglables ne sont pas confirmés. La valeur par défaut du service est utilisée."
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "Ce modèle ne prend pas en charge le réglage du raisonnement."
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "Utiliser la valeur par défaut du modèle"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "Retirer l’image {number} de ce renvoi"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "Menu de l’application"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "Compris"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model} : le fournisseur a modifié {fields}. Vérifiez les paramètres du modèle."
-  },
-  "modelInventory.context": {
-    "defaultMessage": "capacité du contexte"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "entrée d’images"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "limite de sortie"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "Le modèle sélectionné reste inchangé. S’il est indisponible, choisissez-en un autre manuellement dans le menu des modèles."
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} ne figure plus dans la liste du fournisseur. Il a peut-être été retiré ou les droits d’accès ont changé."
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "Actualiser à nouveau"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "options de raisonnement"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "appels d’outils"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "Non réglable"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "Les capacités du modèle ont changé"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "Masquer pour le moment"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "Voir les détails"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "La liste enregistrée est conservée. Cela ne signifie pas que des modèles ont été retirés."
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "Impossible d’actualiser la liste des modèles"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "Certains modèles ne figurent plus dans la liste"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "Votre sélection reste inchangée. Consultez les détails avant de continuer."
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "Pièces jointes : {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "Sinon, les messages attendent la fin du tour. Ctrl+Entrée inverse ce choix une fois."
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "Messages locaux non confirmés ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "Conserver pour modification"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "Ajouter les messages à la tâche en cours"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "Vérifier l’envoi et remettre en file"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "Déjà reçu par la tâche ; envoyez un nouveau message pour poursuivre."
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "Envoyer en priorité"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "Envoyer après l’action en cours, sans interrompre la tâche."
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "File en pause"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "Reprendre la file"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "Voir le membre {name}"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "S’applique uniquement à cette équipe"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "Les réglages enregistrés sont affichés. Votre brouillon non enregistré est conservé."
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "{count} sélectionnés"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "Non utilisé"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "Utiliser les réglages de la conversation"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "Utiliser le niveau de raisonnement de la conversation"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "Ces choix n’accordent aucun droit au-delà de ceux de la conversation principale."
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "Modifier le membre"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "Voir les détails"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "Choisir un avatar"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "Choisissez parmi {count} avatars, ou conservez l’avatar actuel ou un avatar enregistré."
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "Rechercher des avatars"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "Tous"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "Catégories d’avatars"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "Bibliothèque d’avatars"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "Avatars actuels et enregistrés"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "Avatar enregistré {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "Image personnalisée {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "Logo CodeBuddy"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "{count} avatars correspondants"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "Aucun avatar correspondant. Essayez une autre recherche ou catégorie."
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "Annuler"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "Utiliser cet avatar"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "Préparation de l’avatar…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "Impossible de charger cet avatar. Sélectionnez-le à nouveau pour réessayer, ou choisissez-en un autre."
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "Compagnons animaux"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "Modèle par défaut"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "Mon agent"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "Compétences : {skills} ; outils : {tools} ; MCP : {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} travaille"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} et d’autres travaillent"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "L’action a échoué. Réessayez."
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "Adopter la version {version}"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "Version adoptée {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "Agents"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "Autoriser la délégation de tâches"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "Logo de l’application"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "Appliquer"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "Appliquer à cette conversation"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "Utiliser maintenant"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "Automatique (non défini séparément)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "Importez une image PNG, JPEG ou WebP de 5 Mo maximum. Elle sera recadrée en carré au centre."
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "Avatar {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "Retour à la conversation"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "Retour à une nouvelle conversation"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "Annuler la suppression"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Les capacités de la conversation actuelle sont conservées. Les compétences complémentaires sont facultatives ; l’agent fonctionne aussi sans elles. Les autorisations restent inchangées."
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "Compétences et services externes"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "Catégories de configuration"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "Effacer"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "Afficher moins d’avatars"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "Confirmer la suppression"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "Copie de {name}"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "Il s’agit d’une copie indépendante des réglages de cette équipe. L’enregistrer ne modifie ni l’agent ni l’équipe d’origine."
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "Nouvel agent"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "Créer un agent"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "Agent personnalisé"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "Image personnalisée"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "Personnaliser"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "Personnaliser {name}"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "Utiliser la politique par défaut"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "Autorisé, dans les limites de la conversation"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "Les autorisations de la conversation parente et les limites de concurrence et d’imbrication restent applicables."
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "Supprimer cet agent ? Les conversations existantes et les versions d’agent sélectionnées seront conservées."
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "Supprimer {name}"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "Utilisez un agent seul ou réunissez plusieurs agents en équipe. Les membres interviennent selon les besoins."
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "Modifier l’agent"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "Aucun résultat. Vos sélections sont conservées."
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "Créez un partenaire pour écrire, rechercher, concevoir ou développer."
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "Liste vide"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "Aucun élément dans cette liste. Consultez les éléments configurés dans la boîte à outils."
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "Aucun agent correspondant. Essayez une autre recherche."
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "Créez votre premier agent"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "Configurer séparément le modèle et le raisonnement"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "Réglages séparés désactivés"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "Réglages séparés activés"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "Laissez vide pour utiliser les réglages de l’appelant. Un modèle fixe nécessite une connexion et un modèle sélectionnés. Ces réglages n’accordent aucune autorisation supplémentaire ; les capacités du modèle sont vérifiées à l’utilisation."
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "Utiliser les réglages de l’appelant"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "Utiliser les réglages de la conversation actuelle"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "Utiliser les réglages de la conversation parente"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "Les restrictions existantes sont conservées. Modifier le périmètre ne change pas les autorisations de la conversation."
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "Ce rôle d’espace de travail est ancien. Revenez à la conversation et convertissez-le dans le menu des agents avant de l’appliquer. Les restrictions de capacités existantes seront conservées."
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "Impossible de charger les agents. Réessayez."
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "Restreindre davantage les outils des serveurs MCP"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "Noms exacts des outils existants, un par ligne. Une liste vide bloque les appels aux outils MCP. L’enregistrement ne vérifie pas l’existence des outils distants et ne démarre pas leurs services."
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "Autoriser uniquement les outils répertoriés"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "Liste des outils MCP"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "Modèle et raisonnement"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "Plus d’avatars ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "Mes agents"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "Nom"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "Par exemple : Partenaire d’écriture"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "Nouvelle version {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "La conversation cible n’est pas encore chargée. Rechargez-la, puis réessayez."
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "Désactivé"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "Instructions de l’agent"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "Décrivez le rôle, le style de communication, les compétences et les règles de l’agent."
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "Recharger"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "Restrictions de capacités existantes conservées"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "Enregistrer et appliquer"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "L’enregistrement seul ne modifie pas les conversations existantes. « Enregistrer et appliquer » revient à la conversation d’origine."
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "Enregistrer"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "Agent enregistré. Vous pouvez le sélectionner dans une conversation."
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "Agent enregistré, mais non appliqué."
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "Capacités disponibles : {inherit}. Les outils de base sont gérés par le système. Les compétences et les services peuvent être sélectionnés séparément ; ces sélections ne démarrent aucun service et ne modifient pas les approbations."
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "Périmètre : {kind}"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "Rechercher des agents"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "Rechercher {title}"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "Rechercher par nom, usage ou étiquette"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "Tout sélectionner"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "Éléments sélectionnés uniquement"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "Périmètre sélectionné uniquement"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "Compétences complémentaires"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "Modèles de configuration par défaut"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "Utilisez un modèle de configuration directement ou personnalisez-le et enregistrez-le. Les compétences se chargent au besoin. Sans modèle d’IA imposé, celui de la conversation actuelle est utilisé ; ses limites d’autorisation restent applicables."
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "Impossible de lire les niveaux de raisonnement de ce modèle. Les réglages enregistrés sont conservés ; vous pouvez utiliser ceux de l’appelant pour le moment."
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "Niveau de raisonnement"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "Les niveaux de raisonnement de ce modèle ne sont pas encore confirmés. Les réglages enregistrés ne seront pas remplacés automatiquement."
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "Agents et équipes"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "Absent de la liste actuelle. La sélection enregistrée est conservée."
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "La version de l’agent a changé, mais les réglages visibles sont inchangés."
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (indisponible ou non confirmé)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "Non défini séparément"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "Voir les changements de la version {from} à la version {to}"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "Seules les versions partagées de l’agent sont comparées. Les réglages propres à l’équipe sont conservés et prioritaires. Après avoir adopté une version, enregistrez l’équipe pour l’appliquer."
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "Différences de version de l’agent : {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "Dupliquer l’agent"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "Outils de base"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "Consulter la liste des agents"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "Abandonner ce brouillon"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "Paramètres de périmètre existants"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "La restriction existante par outil est également conservée. Modifier le périmètre des serveurs ne la supprime pas."
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "Rétablir les paramètres MCP de l’agent source (serveurs et périmètre par outil)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "Appliquer l’agent enregistré"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "Revenir au brouillon"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "Le résultat de l’enregistrement est inconnu. Votre brouillon est conservé. Consultez la liste des agents avant de créer une autre copie."
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "Gérés par le système, dans les limites des autorisations de la conversation"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "Supprimer une restriction d’outils propre à l’équipe rétablit le paramètre de l’agent source."
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "Voir l’agent {name}"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider} : impossible de lire la liste distante ; les modèles configurés sont affichés à la place."
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "Impossible de lire la liste des modèles de {provider}. Les sélections enregistrées sont conservées ; vous pouvez saisir un modèle manuellement."
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider} (absent de cette liste)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "Informations générales"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "Voir et personnaliser"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "Afficher moins"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "Lire les instructions complètes"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "Vue d’ensemble"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "Commencer par une tâche"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "Appliquer l’agent et préparer un brouillon : {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "Comment cet agent travaille"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "Examine l’architecture actuelle et propose un plan concret pour ce changement."
-  },
-  "agentStarter.data": {
-    "defaultMessage": "Analyse ce jeu de données et explique les résultats en les étayant par des calculs."
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "Aide-moi à trouver la cause de ce bug et à le corriger."
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "Aide-moi à livrer ce projet, de l’implémentation à la revue et à la transmission."
-  },
-  "agentStarter.design": {
-    "defaultMessage": "Examine cette interface et propose des améliorations concrètes de sa mise en page."
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "Aide-moi à implémenter une fonctionnalité dans ce projet. Je fournirai les exigences."
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "Améliore ce brouillon en préservant les faits et son sens initial."
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "Aide-moi à simplifier ce parcours pour une personne qui l’utilise pour la première fois."
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "Aide-moi à créer cette page avec les composants existants du projet."
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "Examine l’avancement du projet et organise ce qu’il reste à faire avant la livraison."
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "Cette interaction manque de fluidité. Aide-moi à l’améliorer."
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "Examine ces demandes et aide-moi à décider quoi développer en premier."
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "Vérifie si ce jeu de données contient des valeurs manquantes, des doublons ou des erreurs de calcul."
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "Vérifie si ce changement entraîne des régressions dans les parcours principaux et les cas limites."
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "Transforme mon idée en un périmètre clair, un parcours utilisateur et des critères d’acceptation."
-  },
-  "agentStarter.test": {
-    "defaultMessage": "Teste cette fonctionnalité et signale les défauts reproductibles ainsi que les risques restants."
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "Compare ces options techniques, notamment leurs coûts et leurs risques de compatibilité."
-  },
-  "agentStarter.write": {
-    "defaultMessage": "Transforme ces documents en un brouillon complet destiné à mon public cible."
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "Retirer l’étiquette {tag}"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "Jusqu’à {count} étiquettes"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "Sélectionner ou créer des étiquettes…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "Étiquettes"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "Créer « {tag} »"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "{count} étiquettes disponibles"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "Développement logiciel"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "Revue de code"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "Tests logiciels"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "Recherche"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "Analyse de données"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "Conception d’interface"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "Rédaction"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "Planification"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "Voir la mise à jour"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "Les vérifications automatiques sont désactivées. Vous pouvez toujours vérifier manuellement."
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "Fermer la notification de mise à jour"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "Dernière vérification : {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "L’accès au réseau n’est pas autorisé. Utilisez Rechercher des mises à jour pour l’autoriser."
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "Prochaine vérification automatique : {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "Nouveautés"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "Vous pouvez fermer ce panneau et continuer à travailler pendant le téléchargement de la mise à jour."
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "Mise à jour de CodeBuddy"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "Préférences de mise à jour et diagnostic"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "En attente de la vérification automatique des mises à jour."
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "Impossible de restaurer le brouillon. Réessayez avant de le modifier pour protéger le contenu enregistré."
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "Restauration du brouillon…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "Réessayer"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "Arrêter"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "Boîte à outils"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "Intégré à CodeBuddy"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "Compétence de rôle fournie"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "Activé"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "Désactivé dans la boîte à outils"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "Configuré · connexion non vérifiée"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "Les compétences disponibles dans la conversation sont héritées lors de l’utilisation. Choisissez une portée distincte pour sélectionner des compétences dans votre boîte à outils."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "Les configurations des services proviennent de la boîte à outils. Activé ne signifie pas connecté ; vérifiez la connexion dans la boîte à outils de la conversation."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "Compétences facultatives fournies avec CodeBuddy, distinctes de celles installées dans votre boîte à outils."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "Précédent"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "Suivant"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} sur {count}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "Configuration de l’agent"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "Mode de travail"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "Mode de travail de {name}"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "Collaboration en équipe"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "Délégation par le responsable"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "Tâches partagées, communication entre membres et revue des livrables avec suivi de l’équipe. Peut consommer plus de tokens et de temps de coordination."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "Le responsable appelle les membres selon les besoins, sans tâches partagées ni suivi de l’équipe. Ces appels peuvent tout de même entraîner des coûts."
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "En attente"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "Activer la collaboration en équipe"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "Désactivé (délégation par le responsable)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "Utiliser un modèle"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "Rôle"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "Spécialité"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "Présentation"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "Que peut faire cet agent ?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "Aperçu"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "Ex. Relecteur de code"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "Ex. Performance web"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "Configuration manuelle"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "Que doit faire votre agent ?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "Par exemple, vérifier la logique et les performances du code."
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "Le brouillon sera généré dans une nouvelle conversation. Vérifiez-le avant de l’enregistrer."
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "Générer un brouillon"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "Créer par discussion"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "Crée un agent personnalisé pour moi :"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "Continue à ajuster le brouillon de l’agent {id}. Lis sa dernière configuration avant toute modification."
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "Continuer la discussion"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "Enregistrer le brouillon"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "Voir et ajuster"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "Chargement du brouillon…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "Ce brouillon est enregistré. L’enregistrement n’applique ni n’exécute l’agent."
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "Ce brouillon a été abandonné."
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "Cet ancien brouillon d’équipe est en lecture seule ici. Ses membres ne peuvent pas être enregistrés séparément."
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "Le résultat n’est pas confirmé. L’opération initiale est conservée ; confirmez-la avant de modifier."
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "Confirmer l’opération initiale"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "Brouillon de configuration d’agent"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "Vos modifications précédentes ont été enregistrées dans la révision {revision} du brouillon. Le formulaire affiche le dernier brouillon."
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "Ce brouillon n’appartient pas à la conversation d’origine."
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "Ce brouillon a changé ou est indisponible. Conservez vos modifications non enregistrées, annulez, puis rouvrez-le depuis le chat."
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "Le brouillon est terminé, mais aucun reçu ne correspond à votre opération initiale. Le contenu envoyé est conservé en lecture seule ; il ne sera ni renvoyé ni copié automatiquement."
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "Impossible de vérifier le dernier état. Reconnectez-vous et actualisez."
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "Actualiser l’état"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "Voir la configuration enregistrée"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "Les modifications sont conservées sur cet appareil pour récupération. Enregistrer ajoute l’agent à la bibliothèque sans le sélectionner ni l’exécuter."
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "Impossible de conserver ou restaurer les modifications locales. Rien de nouveau n’a été envoyé. Gardez cette fenêtre ouverte et réessayez."
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "Vos modifications inachevées ont été restaurées. Vérifiez-les avant d’enregistrer."
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "Conservation des modifications sur cet appareil…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "Modifications conservées sur cet appareil"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "Enregistrement réussi, mais la copie locale de récupération n’a pas pu être effacée. À la réouverture, le résultat sera vérifié sans créer un autre agent."
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "Relire le brouillon"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "Métiers"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "Robots"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "Robots {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "Portraits"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "Portraits {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "Abstrait"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "Abstrait {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "Chat"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "Chien"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "Renard"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "Panda"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "Koala"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "Tigre"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "Lion"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "Lapin"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "Ours"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "Grenouille"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "Manchot"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "Hibou"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "Abeille"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "Pieuvre"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "Loutre"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "Cochon"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "Souris"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "Éléphant"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "Raton laveur"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "Mouton"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "Cerf"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "Phoque"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "Vache"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "Husky"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "Impossible de charger ce réglage."
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "Enregistrer les règles"
-  },
-  "followUp.steer": {
-    "defaultMessage": "Guider"
-  },
-  "followUp.queue": {
-    "defaultMessage": "En attente"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "Déplié"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "Replié"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} travaille"
   }
 }

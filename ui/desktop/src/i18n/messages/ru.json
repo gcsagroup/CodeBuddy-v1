@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "Все"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "Логотип CodeBuddy"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Категории аватаров"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "Абстракция"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Животные-компаньоны"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "Роботы"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "Портреты"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "Профессии"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Использовать этот аватар"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Своё изображение {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "Выберите один из {count} аватаров или оставьте текущий либо сохранённый."
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Подходящих аватаров нет. Попробуйте другой запрос или категорию."
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Библиотека аватаров"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Не удалось загрузить этот аватар. Выберите его ещё раз для повторной попытки или выберите другой."
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Подготовка аватара…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "Кот"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "Собака"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "Лиса"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "Панда"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "Коала"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "Тигр"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "Лев"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "Кролик"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "Медведь"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "Лягушка"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "Пингвин"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "Сова"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "Пчела"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "Осьминог"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "Выдра"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "Свинья"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "Мышь"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "Слон"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "Енот"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "Овца"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "Олень"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "Тюлень"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "Корова"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "Хаски"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "Найдено аватаров: {count}"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Текущие и сохранённые аватары"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Сохранённый аватар {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Поиск аватаров"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "Абстракция {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "Роботы {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "Портреты {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Выбрать аватар"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Стандартный шаблон"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Мой агент"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Что умеет этот агент?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Возможности"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "Действие не выполнено. Повторите попытку."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "Принять версию {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Принятая версия {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Агенты"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Разрешить делегирование задач"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Логотип приложения"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Применить к этой беседе"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Использовать сейчас"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "Применить"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Автоматически (отдельно не задано)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "Загрузите изображение PNG, JPEG или WebP размером до 5 МБ. Оно будет обрезано до квадрата по центру."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Аватар {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Вернуться к беседе"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Вернуться к новой беседе"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Базовые инструменты"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Основная информация"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Встроено в CodeBuddy"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Отменить удаление"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Сохраняются возможности текущей беседы. Дополнительные навыки необязательны: агент работает и без них. Разрешения не меняются."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Навыки и внешние сервисы"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Категории настроек"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Проверить список агентов"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} из {count}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Очистить"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Показать меньше аватаров"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Настроено · подключение не проверено"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Подтвердить удаление"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Продолжи настройку черновика агента {id}. Перед изменениями прочитай его актуальную конфигурацию."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Продолжить в чате"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Дублировать агента"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "Копия {name}"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Это отдельная копия настроек команды. Сохранение не изменит исходного агента или команду."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Новый агент"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Создай для меня пользовательского агента:"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "Создать «{tag}»"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Создать в чате"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Создать агента"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Свой агент"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Своё изображение"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Настроить"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "Настроить {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Использовать политику по умолчанию"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Разрешено в пределах ограничений беседы"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Разрешения родительской беседы и ограничения параллельности и глубины вложенности продолжают действовать."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Удалить этого агента? Существующие беседы и выбранные версии агента сохранятся."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "Удалить {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Используйте агента отдельно или объединяйте агентов в команду. Участники подключаются по необходимости."
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Например, проверить логику и производительность кода."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Черновик будет создан в новом чате. Проверьте его перед сохранением."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Чем должен помочь агент?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Отключено в наборе инструментов"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Отбросить этот черновик"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Этот черновик сохранён. Сохранение не применяет и не запускает агента."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Успешно сохранено, но локальную копию восстановления удалить не удалось. При повторном открытии результат будет проверен без создания другого агента."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Этот черновик отклонён."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Изменения хранятся на этом устройстве для восстановления. Сохранение добавляет агента в библиотеку, но не выбирает и не запускает его."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Загрузка черновика агента…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Черновик конфигурации агента"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Изменения сохранены на этом устройстве"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Сохранение изменений на этом устройстве…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Перечитать черновик"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Незавершённые изменения восстановлены. Проверьте их перед сохранением."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Не удалось сохранить или восстановить локальные изменения. Ничего нового не отправлено. Оставьте это окно открытым и повторите попытку."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Подтвердить исходную операцию"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Этот черновик не относится к исходному чату."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Не удалось проверить последнее состояние. Подключитесь снова и обновите."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Этот старый черновик команды доступен только для чтения. Его участников нельзя сохранить по отдельности."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Черновик завершён, но подтверждения исходной операции нет. Отправленное содержимое сохранено только для чтения; повторной отправки или автоматического копирования не будет."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Этот черновик изменён или недоступен. Сохраните несохранённые изменения отдельно, отмените редактирование и снова откройте его в чате."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Результат не подтверждён. Исходная операция сохранена; подтвердите её перед редактированием."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Предыдущие изменения сохранены в редакции {revision} черновика. Форма показывает последний черновик."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Изменить агента"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Настройка агента"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Совпадений нет. Выбранные элементы сохраняются."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Создайте помощника для письма, исследований, дизайна или разработки."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Пустой список"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "В этом списке нет элементов. Настроенные элементы можно посмотреть в наборе инструментов."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Подходящих агентов нет. Измените поисковый запрос."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "Создайте первого агента"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Включено"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Создать черновик"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Настроить модель и рассуждения отдельно"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Отдельные настройки отключены"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Отдельные настройки включены"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Оставьте пустым, чтобы использовать настройки вызывающей стороны. Для фиксированной модели нужно выбрать подключение и модель. Эти настройки не дают дополнительных разрешений; возможности модели проверяются при использовании."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Использовать настройки вызывающей стороны"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Использовать настройки текущей беседы"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Настройки сервисов берутся из набора инструментов. Включённый сервис не обязательно подключён; проверьте подключение в наборе инструментов беседы."
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Использовать настройки родительской беседы"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Доступные в беседе навыки наследуются при использовании. Выберите отдельную область, чтобы указать навыки из своего набора инструментов."
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Существующие ограничения сохраняются. Изменение области действия не меняет разрешения беседы."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Это роль рабочей области старого формата. Вернитесь в беседу и преобразуйте её через меню агентов перед применением. Существующие ограничения возможностей сохранятся."
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Существующие настройки области действия"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Показать меньше"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Не удалось загрузить агентов. Повторите попытку."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Настроить вручную"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "Существующее ограничение для отдельных инструментов также сохраняется. Изменение области действия серверов его не снимает."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "Дополнительно ограничить инструменты серверов MCP"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Существующие точные имена инструментов, по одному в строке. Пустой список блокирует вызовы инструментов MCP. При сохранении не проверяется наличие удалённых инструментов и не запускаются их службы."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Разрешить только перечисленные инструменты"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "Список инструментов MCP"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Модель и рассуждение"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Другие аватары ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Прочитать полные инструкции"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Мои агенты"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Название"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Например: Помощник для письма"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Новая версия {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Далее"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "Целевая беседа ещё не загружена. Обновите и повторите попытку."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Выключено"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Обзор"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Инструкции агента"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Назад"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Предпросмотр"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Опишите роль агента, стиль общения, специализацию и правила."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Обновить состояние"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Перезагрузить"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "Удалить тег {tag}"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Восстановить настройки MCP исходного агента (серверы и область действия для каждого инструмента)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Существующие ограничения возможностей сохранены"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Применить сохранённого агента"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Вернуться к черновику"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Напр. Ревьюер кода"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Дополнительные навыки из комплекта CodeBuddy, отдельные от навыков, установленных в вашем наборе инструментов."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Навык роли из комплекта"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Сохранить и применить"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Сохранить черновик агента"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Обычное сохранение не меняет существующие беседы. «Сохранить и применить» возвращает к исходной беседе."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Сохранить"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Результат сохранения неизвестен. Черновик остаётся на месте. Проверьте список агентов, прежде чем создавать ещё одну копию."
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Агент сохранён. Его можно выбрать в беседе."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Агент сохранён, но не применён."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Доступные возможности: {inherit}. Базовыми инструментами управляет система. Навыки и сервисы можно выбирать отдельно; этот выбор не запускает службы и не меняет согласования."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "Область доступа: {kind}"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Поиск агентов"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "Поиск: {title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Поиск по названию, назначению или меткам"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Выбрать всё"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Только выбранное"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Только выбранная область доступа"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Специализация"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Напр. Скорость сайта"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Начните с задачи"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Дополнительные навыки"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Управляются системой в пределах разрешений беседы"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Разработка ПО"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Анализ данных"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Дизайн интерфейса"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "Не более {count} тегов"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Выберите или создайте теги…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Планирование"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Исследование"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "Доступно тегов: {count}"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Ревью кода"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Тестирование ПО"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Написание текстов"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Теги"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Удаление ограничения инструментов, заданного для команды, восстанавливает настройку исходного агента."
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Роль"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Стандартные шаблоны"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Используйте шаблон сразу или настройте и сохраните его. Навыки загружаются по необходимости. Если модель не задана, используется модель текущей беседы; её ограничения разрешений продолжают действовать."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Не удалось получить уровни рассуждений этой модели. Сохранённые настройки остаются; пока можно использовать настройки вызывающей стороны."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Уровень рассуждений"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Уровни рассуждений этой модели ещё не подтверждены. Сохранённые настройки не будут заменены автоматически."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Агенты и команды"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Набор инструментов"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Нет в текущем списке. Ранее сохранённый выбор остаётся без изменений."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "Версия агента обновлена, но видимые настройки не изменились."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (недоступно или не подтверждено)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Отдельно не задано"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Применить агента и подготовить черновик: {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "По шаблону"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "Посмотреть изменения с версии {from} на {to}"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Сравниваются только общие версии агента. Настройки команды сохраняются и имеют приоритет. После принятия версии сохраните команду, чтобы применить её."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Различия версий агента: {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "Просмотреть агента {name}"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Просмотр и настройка"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Просмотреть и настроить"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Посмотреть сохранённую конфигурацию"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Как работает этот агент"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Изучи текущую архитектуру и предложи практический план этого изменения."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Проанализируй этот набор данных и объясни выводы, подкрепив их расчётами."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Помоги найти причину этой ошибки и исправить её."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Помоги довести этот проект до сдачи — от реализации до проверки и передачи."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Проверь этот интерфейс и предложи конкретные улучшения компоновки."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Помоги мне реализовать функцию в этом проекте. Я предоставлю требования."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Отредактируй этот черновик, сохранив факты и исходный смысл."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Помоги сделать этот рабочий процесс проще для тех, кто пользуется им впервые."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Помоги создать эту страницу с использованием существующих компонентов проекта."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Оцени ход проекта и упорядочи оставшиеся до сдачи задачи."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Это взаимодействие кажется неудобным. Помоги его улучшить."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Изучи эти запросы и помоги решить, что разрабатывать в первую очередь."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Проверь этот набор данных на пропущенные значения, дубликаты и ошибки в расчётах."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Проверь, не вызвало ли это изменение регрессии в основных сценариях и граничных случаях."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Преобразуй мою идею в чёткий объём работ, пользовательский сценарий и критерии приёмки."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Протестируй эту функцию и сообщи о воспроизводимых дефектах и оставшихся рисках."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Сравни эти технические варианты, включая затраты и риски совместимости."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "На основе этих материалов подготовь полный черновик для моей целевой аудитории."
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "Не удалось выполнить действие. Повторите попытку."
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "Навыки и инструменты"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Этот выбор не даёт разрешений сверх разрешений родительской беседы."
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "Изменить аватар"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "Делегирование"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Руководитель вызывает участников по мере необходимости, без общих задач и прогресса команды. Вызовы участников также могут оплачиваться."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Делегирование руководителем"
+  },
   "agentTeams.delete": {
     "defaultMessage": "Удалить команду"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "Сведения о команде: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Выключено (делегирование руководителем)"
   },
   "agentTeams.discard": {
     "defaultMessage": "Отбросить изменения"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "Изменить {name} в этой команде"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Изменить участника"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "Изменения затрагивают только эту команду, но не библиотеку агентов или работающих участников."
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "Подходящих команд нет. Попробуйте поиск по имени или назначению."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Включить командную работу"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "Использовать команду и добавить в черновик"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "Использовать модель диалога"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Использовать настройки диалога"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Использовать уровень рассуждения диалога"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "Продолжить редактирование"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Только руководитель"
   },
   "agentTeams.leader": {
     "defaultMessage": "Руководитель команды"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "Руководитель: {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "Только руководитель"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "Выберите команду, изучите распределение ролей и опишите задачу."
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "Исходный агент отсутствует. Выберите его заново."
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Режим работы для {name}"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Ожидание"
+  },
   "agentTeams.model": {
     "defaultMessage": "Модель агента"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "Подходящих агентов нет."
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Не используется"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Применяется только к этой команде"
   },
   "agentTeams.personal": {
     "defaultMessage": "Моя команда"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "Сохранить как агента"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "Команда сохранена. Её можно выбрать в чате."
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "Копия {name}"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "Команда сохранена, но ещё не выбрана."
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "Подтвердите предыдущее сохранение, прежде чем редактировать или начинать другой черновик."
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "Сохранить и выбрать"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "Команда сохранена. Её можно выбрать в чате."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "Копия {name}"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Команда сохранена, но ещё не выбрана."
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Навыки: {skills}; инструменты: {tools}; MCP: {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "Поиск команд"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "Выбрать {name}"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "Выбрано: {count}"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "Использовать отдельно"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "Возврат в чат. Отправьте задачу, когда будете готовы."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "Способ работы"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "Выбрать команду {name}"
   },
   "agentTeams.view": {
     "defaultMessage": "Посмотреть команду {name}"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Посмотреть подробности"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "Посмотреть участника {name}"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Показаны сохранённые настройки. Ваши несохранённые правки остались в черновике."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Общие задачи, общение участников и проверка результатов с отображением прогресса команды. Может потребовать больше токенов и времени на координацию."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Командная работа"
   },
   "alertBox.compactNow": {
     "defaultMessage": "Сжать сейчас"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Понятно!"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "Добавить задачу…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · Ответить агенту"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "Попробуйте спросить: «Можешь проверить ход моего проекта?»"
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "Здравствуйте! Я CodeBuddy, ваш помощник по проектам."
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "Я могу проверить ход проекта, найти прежнее требование или изменить разрешения для отдельного чата. Также я могу создать папку проекта, передать работу проектному чату и принести сводку после завершения."
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "Запустить"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy завершил этот этап выполнения."
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Нажмите здесь, чтобы сфокусироваться на CodeBuddy."
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Контекстное окно"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "Продолжить задачу"
   },
   "chatInput.dictationError": {
     "defaultMessage": "Ошибка диктовки"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "Ожидание сохранения изображений..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "Свёрнуто"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "Развёрнуто"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "Не удалось загрузить настройки отображения."
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Если выключено, нажмите для просмотра деталей."
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "Выберите папку проекта, чтобы продолжить"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "Снять выбор рабочей области"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "Создание чата"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "Сохранить"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "Резервная модель"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "Отмена"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "Если модель чата недоступна, сначала попробуйте эту резервную модель, а затем Qwen Flash, если она доступна."
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "Не указано"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "Попадания в кэш"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "Последний запрос модели с данными: {cached} входных токенов из кэша / {prompt} входных токенов всего. Запись в кэш не считается попаданием."
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "Нет данных"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "Для последнего запроса ещё нет пригодных данных о кэше. Отсутствие данных не означает долю попаданий 0%."
+  },
+  "composerStats.live": {
+    "defaultMessage": "Текущая скорость генерации"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "Число выходных токенов, полученных в секунду за последний интервал измерения этого запроса. ≈ означает оценку."
+  },
+  "composerStats.previous": {
+    "defaultMessage": "Последняя измеренная скорость генерации"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "Средняя скорость генерации"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "Среднее за сеанс по завершённым запросам модели. Не включает ожидание первого токена и выполнение инструментов; обновляется после завершения запроса."
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "Ожидание завершённого запроса с данными о токенах и времени."
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "Отмена"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "Обработка..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "Остановлено через {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "В работе {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "Остановлено через {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "В работе {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "Ваш API-ключ"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "Требуется API-ключ"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "Вложения"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Локальные LLM, такие как Ollama, обычно не требуют API-ключа."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "Аутентификация"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "Доступные модели (через запятую)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "Пользовательские заголовки"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "Этот провайдер требует API-ключ"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "Провайдер поддерживает потоковые ответы"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "Вызов инструментов"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "Показать {count} параметров"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "Отмена"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "Подробный журнал"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "Добавляет фрагменты вывода инструментов. Проверьте содержимое в предпросмотре перед сохранением."
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "Не удалось подготовить или сохранить журналы. Повторите попытку."
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "Подготовка журналов…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "Сохранится показанный журнал. Исходный локальный журнал не изменится."
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "Предпросмотр файла"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "Сохранить этот предпросмотр"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "Журналы сохранены"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "Стандартный журнал"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "Маршруты моделей, лимиты, порядок вызовов и ошибки. Без текста диалога и рассуждений."
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "Экспорт журналов"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... or sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "По умолчанию CodeBuddy запускает сервер за вас; используйте это для подключения к внешнему серверу CodeBuddy"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "Чтобы изменения вступили в силу, требуется перезапуск CodeBuddy. Новые окна чата будут подключаться к внешнему серверу."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "Сервер CodeBuddy"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL должен использовать протокол http или https"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "Использовать внешний сервер"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "Подключиться к серверу CodeBuddy, запущенному в другом месте (требуется перезапуск приложения)"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "Вложения: {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "Иначе сообщения отправятся после ответа. Ctrl+Enter меняет режим для одного сообщения."
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "Оставить для редактирования"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "Неподтверждённые локальные сообщения ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "В очередь"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "Направлять"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "Добавлять новые сообщения к текущей задаче"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "Завершено с нейтральным результатом"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "Введите глобальные правила..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "Сохранить правила"
   },
   "globalInstructions.title": {
     "defaultMessage": "Правила CodeBuddy"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "Отмена"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "Проверить отправку и вернуть в очередь"
+  },
   "messageQueue.edit": {
     "defaultMessage": "Изменить сообщение"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "Задача уже получила сообщение; отправьте новое, чтобы продолжить."
   },
   "messageQueue.next": {
     "defaultMessage": "Далее"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "Очередь приостановлена"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "Отправить раньше"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "Отправить после текущего действия, не прерывая задачу."
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Удалить это сообщение из очереди"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Продолжить очередь"
   },
   "messageQueue.save": {
     "defaultMessage": "Сохранить"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "Понятно"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "Возможности модели изменились"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}: поставщик изменил {fields}. Проверьте настройки модели."
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "Пока скрыть"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "объём контекста"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "Подробнее"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "ввод изображений"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "лимит вывода"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "Выбранная модель не изменена. Если она недоступна, выберите другую вручную в меню моделей."
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "Сохранённый список моделей оставлен. Это не означает, что модели удалены."
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "Не удалось обновить список моделей"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} больше нет в списке поставщика. Возможно, модель удалена или изменились права доступа."
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "Обновить снова"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "Некоторые модели больше не указаны в списке"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "Выбор модели не изменён. Перед продолжением проверьте подробности."
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "параметры рассуждения"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "вызовы инструментов"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "Настроить провайдеров"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "Настройте сервис для генерации изображений и видео."
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "Сначала используйте основную модель, при необходимости — резервную."
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Подходящие модели не найдены"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "Планировщик"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "История сеансов"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Настройки"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "Управление чатами"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "Свернуть группу"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "Развернуть группу"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "Новый чат задачи"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "Выбрать рабочую область и начать чат"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "Нет рабочей области"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "Ожидает разрешения"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "Убрать проект из списка"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "Параметры раздела «{section}»"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "Остановите текущую задачу, прежде чем менять её рабочую область."
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "Время недоступно"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Безымянный сеанс"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "Обновлено"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Недавние чаты: {count} · В работе: {active}"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Что мы собираем:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "Скачать обновление"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "Ожидает перезапуска"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "Автоматически проверять обновления"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "Посмотреть обновление"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Автоматическая проверка отключена. Вы по-прежнему можете проверить вручную."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Закрыть уведомление об обновлении"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Последняя проверка: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Доступ к сети не разрешён. Используйте «Проверить обновления», чтобы разрешить доступ."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Следующая автоматическая проверка: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Что нового"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Вы можете закрыть эту панель и продолжить работу, пока загружается обновление."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Обновление CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Настройки обновлений и диагностика"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Скачать обновление"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Ожидает перезапуска"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Ожидание автоматической проверки обновлений."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "Загрузить предыдущие сообщения (осталось: {remaining})"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Этот ход: {minutes} мин {seconds} с"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "Изменённые файлы ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "Сводка проекта"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "Чтение этого хода…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "В этом ходе нет итогового текстового ответа."
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "Не удалось прочитать этот ход проекта."
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "Добавить папку"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "Изменить проект"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "Чаты запускаются в основной папке. Для редактирования файлов применяются выбранные здесь права доступа. Терминал использует разрешения сеанса."
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "Дополнительные папки"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "Основная папка"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "Только для справки"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "Отвязать {name}"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "Разрешить редактирование"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "Уровень уверенности"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "Назад к списку моделей"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: не удалось прочитать удалённый список; вместо него показаны настроенные модели."
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "Введите имя пользовательской модели"
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "Провайдер (необязательно)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "Не удалось прочитать список моделей для {provider}. Сохранённые значения не меняются; модель можно ввести вручную."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (нет в этом списке)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "Выберите модель"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "Эту сессию нельзя скопировать. Создайте новую задачу для независимой работы."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Не удалось восстановить черновик. Повторите попытку перед редактированием, чтобы сохранить записанное содержимое."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Восстановление черновика…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Повторить"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Остановить"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "Ожидается ответ"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "В сеансе возникла ошибка"
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "Удалить"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "Поиск в архивных чатах"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "Архивные чаты"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "Эта модель не позволяет отключить рассуждения. Минимальный уровень — {level}."
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "По умолчанию сервиса"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "Модель сама выбирает уровень рассуждений. Это не отключает рассуждения."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "Повторно проверить возможности модели"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "Параметры заявлены API; их действие на эту модель не проверено."
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "Прежний уровень больше недоступен. Используется текущий запасной вариант; выберите поддерживаемый уровень."
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "Проверено с шаблоном токенизатора этой модели без генерации. Качество рассуждений не измерялось."
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "Настраиваемые уровни не подтверждены. Используется значение сервиса по умолчанию."
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "Эта модель не поддерживает настройку уровня рассуждений."
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "Не регулируется"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "Использовать настройку модели по умолчанию"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "По умолчанию в CodeBuddy"
+  },
+  "typography.failed": {
+    "defaultMessage": "Не удалось сохранить настройки отображения."
+  },
+  "typography.font": {
+    "defaultMessage": "Шрифт интерфейса"
+  },
+  "typography.less": {
+    "defaultMessage": "Уменьшить {setting}"
+  },
+  "typography.more": {
+    "defaultMessage": "Увеличить {setting}"
+  },
+  "typography.reset": {
+    "defaultMessage": "Сбросить {setting}"
+  },
+  "typography.sample": {
+    "defaultMessage": "Так будут выглядеть ваши сообщения."
+  },
+  "typography.serif": {
+    "defaultMessage": "С засечками"
+  },
+  "typography.size": {
+    "defaultMessage": "Размер шрифта кода"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "Применяется к блокам кода, редактору файлов и просмотру различий."
+  },
+  "typography.system": {
+    "defaultMessage": "Системный шрифт"
+  },
+  "typography.text": {
+    "defaultMessage": "Размер текста интерфейса"
+  },
+  "typography.textHint": {
+    "defaultMessage": "Меняет размер текста в чате, поле сообщения и подписях интерфейса."
+  },
+  "typography.title": {
+    "defaultMessage": "Настройки шрифтов"
+  },
+  "typography.zoom": {
+    "defaultMessage": "Масштаб окна"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "Одновременно меняет масштаб чата, боковой панели и элементов управления."
+  },
   "userMessage.cancel": {
     "defaultMessage": "Отмена"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "Отменить редактирование"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Свернуть сообщение"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "Изменить содержимое сообщения"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "Сообщение не может быть пустым"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Показать сообщение полностью"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "Форкнуть сеанс"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Создать новый сеанс с измененным сообщением"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "Показать сообщение полностью"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "Свернуть сообщение"
-  },
   "userMessage.pending": {
     "defaultMessage": "Ожидает отправки"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "Убрать изображение {number} из повторной отправки"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "Ожидает подтверждения"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "Меню приложения"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "Не удалось выполнить: {action}"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "Управление браузером"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Статус неизвестен · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "Сводка проекта"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "Изменённые файлы ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "В этом ходе нет итогового текстового ответа."
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "Чтение этого хода…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "Не удалось прочитать этот ход проекта."
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "Повторить"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "Здравствуйте! Я CodeBuddy, ваш помощник по проектам."
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "Я могу проверить ход проекта, найти прежнее требование или изменить разрешения для отдельного чата. Также я могу создать папку проекта, передать работу проектному чату и принести сводку после завершения."
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "Попробуйте спросить: «Можешь проверить ход моего проекта?»"
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "Продолжить задачу"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "Снять выбор рабочей области"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "Попадания в кэш"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "Последний запрос модели с данными: {cached} входных токенов из кэша / {prompt} входных токенов всего. Запись в кэш не считается попаданием."
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "Нет данных"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "Для последнего запроса ещё нет пригодных данных о кэше. Отсутствие данных не означает долю попаданий 0%."
-  },
-  "composerStats.previous": {
-    "defaultMessage": "Последняя измеренная скорость генерации"
-  },
-  "composerStats.live": {
-    "defaultMessage": "Текущая скорость генерации"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "Число выходных токенов, полученных в секунду за последний интервал измерения этого запроса. ≈ означает оценку."
-  },
-  "composerStats.speed": {
-    "defaultMessage": "Средняя скорость генерации"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "Среднее за сеанс по завершённым запросам модели. Не включает ожидание первого токена и выполнение инструментов; обновляется после завершения запроса."
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "Ожидание завершённого запроса с данными о токенах и времени."
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "Свернуть группу"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "Развернуть группу"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "Новый чат задачи"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "Выбрать рабочую область и начать чат"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "Нет рабочей области"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "Параметры раздела «{section}»"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "Время недоступно"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Обновлено"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "Не удалось выполнить: {action}"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "Управление браузером"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "Отмена"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "Подробный журнал"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "Добавляет фрагменты вывода инструментов. Проверьте содержимое в предпросмотре перед сохранением."
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "Не удалось подготовить или сохранить журналы. Повторите попытку."
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "Подготовка журналов…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "Сохранится показанный журнал. Исходный локальный журнал не изменится."
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "Предпросмотр файла"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "Повторить"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "Сохранить этот предпросмотр"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "Журналы сохранены"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "Стандартный журнал"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "Маршруты моделей, лимиты, порядок вызовов и ошибки. Без текста диалога и рассуждений."
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "Экспорт журналов"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · Ответить агенту"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy завершил этот этап выполнения."
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "Убрать проект из списка"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "Остановите текущую задачу, прежде чем менять её рабочую область."
-  },
-  "projectEditor.add": {
-    "defaultMessage": "Добавить папку"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "Изменить проект"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "Чаты запускаются в основной папке. Для редактирования файлов применяются выбранные здесь права доступа. Терминал использует разрешения сеанса."
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "Дополнительные папки"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "Основная папка"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "Только для справки"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "Отвязать {name}"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "Разрешить редактирование"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "Ожидается ответ"
-  },
-  "typography.default": {
-    "defaultMessage": "По умолчанию в CodeBuddy"
-  },
-  "typography.failed": {
-    "defaultMessage": "Не удалось сохранить настройки отображения."
-  },
-  "typography.font": {
-    "defaultMessage": "Шрифт интерфейса"
-  },
-  "typography.less": {
-    "defaultMessage": "Уменьшить {setting}"
-  },
-  "typography.more": {
-    "defaultMessage": "Увеличить {setting}"
-  },
-  "typography.reset": {
-    "defaultMessage": "Сбросить {setting}"
-  },
-  "typography.sample": {
-    "defaultMessage": "Так будут выглядеть ваши сообщения."
-  },
-  "typography.serif": {
-    "defaultMessage": "С засечками"
-  },
-  "typography.size": {
-    "defaultMessage": "Размер шрифта кода"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "Применяется к блокам кода, редактору файлов и просмотру различий."
-  },
-  "typography.system": {
-    "defaultMessage": "Системный шрифт"
-  },
-  "typography.text": {
-    "defaultMessage": "Размер текста интерфейса"
-  },
-  "typography.textHint": {
-    "defaultMessage": "Меняет размер текста в чате, поле сообщения и подписях интерфейса."
-  },
-  "typography.title": {
-    "defaultMessage": "Настройки шрифтов"
-  },
-  "typography.zoom": {
-    "defaultMessage": "Масштаб окна"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "Одновременно меняет масштаб чата, боковой панели и элементов управления."
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Эта модель не позволяет отключить рассуждения. Минимальный уровень — {level}."
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "По умолчанию сервиса"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Модель сама выбирает уровень рассуждений. Это не отключает рассуждения."
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "Повторно проверить возможности модели"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "Параметры заявлены API; их действие на эту модель не проверено."
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "Прежний уровень больше недоступен. Используется текущий запасной вариант; выберите поддерживаемый уровень."
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "Проверено с шаблоном токенизатора этой модели без генерации. Качество рассуждений не измерялось."
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "Настраиваемые уровни не подтверждены. Используется значение сервиса по умолчанию."
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "Эта модель не поддерживает настройку уровня рассуждений."
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "Использовать настройку модели по умолчанию"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "Убрать изображение {number} из повторной отправки"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "Меню приложения"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "Понятно"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}: поставщик изменил {fields}. Проверьте настройки модели."
-  },
-  "modelInventory.context": {
-    "defaultMessage": "объём контекста"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "ввод изображений"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "лимит вывода"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "Выбранная модель не изменена. Если она недоступна, выберите другую вручную в меню моделей."
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} больше нет в списке поставщика. Возможно, модель удалена или изменились права доступа."
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "Обновить снова"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "параметры рассуждения"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "вызовы инструментов"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "Не регулируется"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "Возможности модели изменились"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "Пока скрыть"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "Подробнее"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "Сохранённый список моделей оставлен. Это не означает, что модели удалены."
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "Не удалось обновить список моделей"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "Некоторые модели больше не указаны в списке"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "Выбор модели не изменён. Перед продолжением проверьте подробности."
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "Вложения: {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "Иначе сообщения отправятся после ответа. Ctrl+Enter меняет режим для одного сообщения."
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "Неподтверждённые локальные сообщения ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "Оставить для редактирования"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "Добавлять новые сообщения к текущей задаче"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "Проверить отправку и вернуть в очередь"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "Задача уже получила сообщение; отправьте новое, чтобы продолжить."
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "Отправить раньше"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "Отправить после текущего действия, не прерывая задачу."
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "Очередь приостановлена"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "Продолжить очередь"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "Посмотреть участника {name}"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "Применяется только к этой команде"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "Показаны сохранённые настройки. Ваши несохранённые правки остались в черновике."
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "Выбрано: {count}"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "Не используется"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "Использовать настройки диалога"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "Использовать уровень рассуждения диалога"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "Этот выбор не даёт разрешений сверх разрешений родительской беседы."
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "Изменить участника"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "Посмотреть подробности"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "Выбрать аватар"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "Выберите один из {count} аватаров или оставьте текущий либо сохранённый."
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "Поиск аватаров"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "Все"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "Категории аватаров"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "Библиотека аватаров"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "Текущие и сохранённые аватары"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "Сохранённый аватар {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "Своё изображение {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "Логотип CodeBuddy"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "Найдено аватаров: {count}"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "Подходящих аватаров нет. Попробуйте другой запрос или категорию."
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "Отмена"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "Использовать этот аватар"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "Подготовка аватара…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "Не удалось загрузить этот аватар. Выберите его ещё раз для повторной попытки или выберите другой."
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "Животные-компаньоны"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "Стандартный шаблон"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "Мой агент"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "Навыки: {skills}; инструменты: {tools}; MCP: {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} работает"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} и другие работают"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "Действие не выполнено. Повторите попытку."
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "Принять версию {version}"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "Принятая версия {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "Агенты"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "Разрешить делегирование задач"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "Логотип приложения"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "Применить"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "Применить к этой беседе"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "Использовать сейчас"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "Автоматически (отдельно не задано)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "Загрузите изображение PNG, JPEG или WebP размером до 5 МБ. Оно будет обрезано до квадрата по центру."
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "Аватар {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "Вернуться к беседе"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "Вернуться к новой беседе"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "Отменить удаление"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Сохраняются возможности текущей беседы. Дополнительные навыки необязательны: агент работает и без них. Разрешения не меняются."
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "Навыки и внешние сервисы"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "Категории настроек"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "Очистить"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "Показать меньше аватаров"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "Подтвердить удаление"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "Копия {name}"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "Это отдельная копия настроек команды. Сохранение не изменит исходного агента или команду."
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "Новый агент"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "Создать агента"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "Свой агент"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "Своё изображение"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "Настроить"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "Настроить {name}"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "Использовать политику по умолчанию"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "Разрешено в пределах ограничений беседы"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "Разрешения родительской беседы и ограничения параллельности и глубины вложенности продолжают действовать."
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "Удалить этого агента? Существующие беседы и выбранные версии агента сохранятся."
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "Удалить {name}"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "Используйте агента отдельно или объединяйте агентов в команду. Участники подключаются по необходимости."
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "Изменить агента"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "Совпадений нет. Выбранные элементы сохраняются."
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "Создайте помощника для письма, исследований, дизайна или разработки."
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "Пустой список"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "В этом списке нет элементов. Настроенные элементы можно посмотреть в наборе инструментов."
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "Подходящих агентов нет. Измените поисковый запрос."
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "Создайте первого агента"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "Настроить модель и рассуждения отдельно"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "Отдельные настройки отключены"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "Отдельные настройки включены"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "Оставьте пустым, чтобы использовать настройки вызывающей стороны. Для фиксированной модели нужно выбрать подключение и модель. Эти настройки не дают дополнительных разрешений; возможности модели проверяются при использовании."
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "Использовать настройки вызывающей стороны"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "Использовать настройки текущей беседы"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "Использовать настройки родительской беседы"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "Существующие ограничения сохраняются. Изменение области действия не меняет разрешения беседы."
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "Это роль рабочей области старого формата. Вернитесь в беседу и преобразуйте её через меню агентов перед применением. Существующие ограничения возможностей сохранятся."
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "Не удалось загрузить агентов. Повторите попытку."
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "Дополнительно ограничить инструменты серверов MCP"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "Существующие точные имена инструментов, по одному в строке. Пустой список блокирует вызовы инструментов MCP. При сохранении не проверяется наличие удалённых инструментов и не запускаются их службы."
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "Разрешить только перечисленные инструменты"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "Список инструментов MCP"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "Модель и рассуждение"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "Другие аватары ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "Мои агенты"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "Название"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "Например: Помощник для письма"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "Новая версия {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "Целевая беседа ещё не загружена. Обновите и повторите попытку."
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "Выключено"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "Инструкции агента"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "Опишите роль агента, стиль общения, специализацию и правила."
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "Перезагрузить"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "Существующие ограничения возможностей сохранены"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "Сохранить и применить"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "Обычное сохранение не меняет существующие беседы. «Сохранить и применить» возвращает к исходной беседе."
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "Сохранить"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "Агент сохранён. Его можно выбрать в беседе."
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "Агент сохранён, но не применён."
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "Доступные возможности: {inherit}. Базовыми инструментами управляет система. Навыки и сервисы можно выбирать отдельно; этот выбор не запускает службы и не меняет согласования."
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "Область доступа: {kind}"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "Поиск агентов"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "Поиск: {title}"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "Поиск по названию, назначению или меткам"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "Выбрать всё"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "Только выбранное"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "Только выбранная область доступа"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "Дополнительные навыки"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "Стандартные шаблоны"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "Используйте шаблон сразу или настройте и сохраните его. Навыки загружаются по необходимости. Если модель не задана, используется модель текущей беседы; её ограничения разрешений продолжают действовать."
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "Не удалось получить уровни рассуждений этой модели. Сохранённые настройки остаются; пока можно использовать настройки вызывающей стороны."
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "Уровень рассуждений"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "Уровни рассуждений этой модели ещё не подтверждены. Сохранённые настройки не будут заменены автоматически."
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "Агенты и команды"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "Нет в текущем списке. Ранее сохранённый выбор остаётся без изменений."
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "Версия агента обновлена, но видимые настройки не изменились."
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (недоступно или не подтверждено)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "Отдельно не задано"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "Посмотреть изменения с версии {from} на {to}"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "Сравниваются только общие версии агента. Настройки команды сохраняются и имеют приоритет. После принятия версии сохраните команду, чтобы применить её."
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "Различия версий агента: {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "Дублировать агента"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "Базовые инструменты"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "Проверить список агентов"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "Отбросить этот черновик"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "Существующие настройки области действия"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "Существующее ограничение для отдельных инструментов также сохраняется. Изменение области действия серверов его не снимает."
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "Восстановить настройки MCP исходного агента (серверы и область действия для каждого инструмента)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "Применить сохранённого агента"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "Вернуться к черновику"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "Результат сохранения неизвестен. Черновик остаётся на месте. Проверьте список агентов, прежде чем создавать ещё одну копию."
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "Управляются системой в пределах разрешений беседы"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "Удаление ограничения инструментов, заданного для команды, восстанавливает настройку исходного агента."
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "Просмотреть агента {name}"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}: не удалось прочитать удалённый список; вместо него показаны настроенные модели."
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "Не удалось прочитать список моделей для {provider}. Сохранённые значения не меняются; модель можно ввести вручную."
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider} (нет в этом списке)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "Основная информация"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "Просмотр и настройка"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "Показать меньше"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "Прочитать полные инструкции"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "Обзор"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "Начните с задачи"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "Применить агента и подготовить черновик: {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "Как работает этот агент"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "Изучи текущую архитектуру и предложи практический план этого изменения."
-  },
-  "agentStarter.data": {
-    "defaultMessage": "Проанализируй этот набор данных и объясни выводы, подкрепив их расчётами."
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "Помоги найти причину этой ошибки и исправить её."
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "Помоги довести этот проект до сдачи — от реализации до проверки и передачи."
-  },
-  "agentStarter.design": {
-    "defaultMessage": "Проверь этот интерфейс и предложи конкретные улучшения компоновки."
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "Помоги мне реализовать функцию в этом проекте. Я предоставлю требования."
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "Отредактируй этот черновик, сохранив факты и исходный смысл."
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "Помоги сделать этот рабочий процесс проще для тех, кто пользуется им впервые."
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "Помоги создать эту страницу с использованием существующих компонентов проекта."
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "Оцени ход проекта и упорядочи оставшиеся до сдачи задачи."
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "Это взаимодействие кажется неудобным. Помоги его улучшить."
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "Изучи эти запросы и помоги решить, что разрабатывать в первую очередь."
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "Проверь этот набор данных на пропущенные значения, дубликаты и ошибки в расчётах."
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "Проверь, не вызвало ли это изменение регрессии в основных сценариях и граничных случаях."
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "Преобразуй мою идею в чёткий объём работ, пользовательский сценарий и критерии приёмки."
-  },
-  "agentStarter.test": {
-    "defaultMessage": "Протестируй эту функцию и сообщи о воспроизводимых дефектах и оставшихся рисках."
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "Сравни эти технические варианты, включая затраты и риски совместимости."
-  },
-  "agentStarter.write": {
-    "defaultMessage": "На основе этих материалов подготовь полный черновик для моей целевой аудитории."
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "Удалить тег {tag}"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "Не более {count} тегов"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "Выберите или создайте теги…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "Теги"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "Создать «{tag}»"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "Доступно тегов: {count}"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "Разработка ПО"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "Ревью кода"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "Тестирование ПО"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "Исследование"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "Анализ данных"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "Дизайн интерфейса"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "Написание текстов"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "Планирование"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "Посмотреть обновление"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "Автоматическая проверка отключена. Вы по-прежнему можете проверить вручную."
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "Закрыть уведомление об обновлении"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "Последняя проверка: {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "Доступ к сети не разрешён. Используйте «Проверить обновления», чтобы разрешить доступ."
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "Следующая автоматическая проверка: {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "Что нового"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "Вы можете закрыть эту панель и продолжить работу, пока загружается обновление."
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "Обновление CodeBuddy"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "Настройки обновлений и диагностика"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "Ожидание автоматической проверки обновлений."
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "Не удалось восстановить черновик. Повторите попытку перед редактированием, чтобы сохранить записанное содержимое."
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "Восстановление черновика…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "Повторить"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "Остановить"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "Набор инструментов"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "Встроено в CodeBuddy"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "Навык роли из комплекта"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "Включено"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "Отключено в наборе инструментов"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "Настроено · подключение не проверено"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "Доступные в беседе навыки наследуются при использовании. Выберите отдельную область, чтобы указать навыки из своего набора инструментов."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "Настройки сервисов берутся из набора инструментов. Включённый сервис не обязательно подключён; проверьте подключение в наборе инструментов беседы."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "Дополнительные навыки из комплекта CodeBuddy, отдельные от навыков, установленных в вашем наборе инструментов."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "Назад"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "Далее"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} из {count}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "Настройка агента"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "Способ работы"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "Режим работы для {name}"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "Командная работа"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "Делегирование руководителем"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "Общие задачи, общение участников и проверка результатов с отображением прогресса команды. Может потребовать больше токенов и времени на координацию."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "Руководитель вызывает участников по мере необходимости, без общих задач и прогресса команды. Вызовы участников также могут оплачиваться."
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "Ожидание"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "Включить командную работу"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "Выключено (делегирование руководителем)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "По шаблону"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "Роль"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "Специализация"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "Возможности"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "Что умеет этот агент?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "Предпросмотр"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "Напр. Ревьюер кода"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "Напр. Скорость сайта"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "Настроить вручную"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "Чем должен помочь агент?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "Например, проверить логику и производительность кода."
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "Черновик будет создан в новом чате. Проверьте его перед сохранением."
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "Создать черновик"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "Создать в чате"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "Создай для меня пользовательского агента:"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "Продолжи настройку черновика агента {id}. Перед изменениями прочитай его актуальную конфигурацию."
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "Продолжить в чате"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "Сохранить черновик агента"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "Просмотреть и настроить"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "Загрузка черновика агента…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "Этот черновик сохранён. Сохранение не применяет и не запускает агента."
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "Этот черновик отклонён."
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "Этот старый черновик команды доступен только для чтения. Его участников нельзя сохранить по отдельности."
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "Результат не подтверждён. Исходная операция сохранена; подтвердите её перед редактированием."
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "Подтвердить исходную операцию"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "Черновик конфигурации агента"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "Предыдущие изменения сохранены в редакции {revision} черновика. Форма показывает последний черновик."
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "Этот черновик не относится к исходному чату."
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "Этот черновик изменён или недоступен. Сохраните несохранённые изменения отдельно, отмените редактирование и снова откройте его в чате."
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "Черновик завершён, но подтверждения исходной операции нет. Отправленное содержимое сохранено только для чтения; повторной отправки или автоматического копирования не будет."
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "Не удалось проверить последнее состояние. Подключитесь снова и обновите."
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "Обновить состояние"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "Посмотреть сохранённую конфигурацию"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "Изменения хранятся на этом устройстве для восстановления. Сохранение добавляет агента в библиотеку, но не выбирает и не запускает его."
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "Не удалось сохранить или восстановить локальные изменения. Ничего нового не отправлено. Оставьте это окно открытым и повторите попытку."
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "Незавершённые изменения восстановлены. Проверьте их перед сохранением."
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "Сохранение изменений на этом устройстве…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "Изменения сохранены на этом устройстве"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "Успешно сохранено, но локальную копию восстановления удалить не удалось. При повторном открытии результат будет проверен без создания другого агента."
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "Перечитать черновик"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "Профессии"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "Роботы"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "Роботы {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "Портреты"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "Портреты {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "Абстракция"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "Абстракция {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "Кот"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "Собака"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "Лиса"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "Панда"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "Коала"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "Тигр"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "Лев"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "Кролик"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "Медведь"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "Лягушка"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "Пингвин"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "Сова"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "Пчела"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "Осьминог"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "Выдра"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "Свинья"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "Мышь"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "Слон"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "Енот"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "Овца"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "Олень"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "Тюлень"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "Корова"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "Хаски"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "Не удалось загрузить настройки отображения."
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "Сохранить правила"
-  },
-  "followUp.steer": {
-    "defaultMessage": "Направлять"
-  },
-  "followUp.queue": {
-    "defaultMessage": "В очередь"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "Развёрнуто"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "Свёрнуто"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} работает"
   }
 }

@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { IntlProvider } from 'react-intl';
+import { toast, ToastContainer } from 'react-toastify';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import { fixtureModel, fixtureProvider } from './composer-model-context';
 import '../../src/styles/main.css';
 import '../../src/styles/desktop-shell.css';
+import '../../src/components/extension-toast.css';
 
 const dark = new URLSearchParams(location.search).has('dark');
 document.documentElement.classList.toggle('dark', dark);
@@ -14,6 +16,8 @@ Object.assign(window, {
   appConfig: { get: () => undefined },
   electron: {
     platform: 'win32', logInfo: () => {},
+    on: () => () => {},
+    getSetting: async () => undefined,
     requestNetworkAccess: async () => true,
     openPastedText: async (text: string) => { Object.assign(window, { openedPastedText: text }); return { opened: true }; },
     listRecentDirs: async () => new URLSearchParams(location.search).has('hub') ? ['D:/Another'] : [],
@@ -40,12 +44,14 @@ Promise.all([
     const [busy, setBusy] = useState(false);
     const [sampleReady, setSampleReady] = useState(false);
     const [submitted, setSubmitted] = useState('');
+    const [submissions, setSubmissions] = useState(0);
     const [withAttachments, setWithAttachments] = useState(false);
     const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
     return (
       <IntlProvider locale="zh-CN" messages={messages}>
         <MemoryRouter>
-          <div className="flex min-h-screen flex-col bg-background-primary text-text-primary">
+          <ToastContainer className="codebuddy-toasts" hideProgressBar position="top-right" autoClose={3000} closeOnClick pauseOnHover />
+          <div className="desktop-shell relative flex h-screen w-screen flex-col overflow-hidden bg-background-primary text-text-primary">
             <header className="flex flex-wrap gap-3 p-2 text-xs">
               <label>
                 左侧宽度
@@ -77,11 +83,12 @@ Promise.all([
               <button onClick={() => setBusy(!busy)}>切换运行状态</button>
               <button onClick={() => setSampleReady(!sampleReady)}>切换速度采样</button>
               <button onClick={() => setWithAttachments(!withAttachments)}>混合附件</button>
+              <button onClick={() => toast.info('本轮执行已结束。请核对验收结果。', { autoClose: false })}>显示通知</button>
             </header>
             <div className="flex min-h-0 flex-1">
               <aside style={{ width: left }} className="shrink-0 bg-background-secondary" />
               <main className="flex min-w-0 flex-1 flex-col justify-end p-3">
-                <p role="status">{submitted.length < 4000 ? submitted : ''}</p>
+                <p role="status" data-submissions={submissions}>{submitted.length < 4000 ? submitted : ''}</p>
                 {submitted.length >= 4000 && <div data-testid="submitted-message"><UserMessage message={createUserMessage(submitted)} /></div>}
                 <DirSwitcher allowClear className="self-start" sessionId={undefined} workingDir={draftDir} onWorkingDirChange={setDraftDir} />
                 <div data-testid="composer-container">
@@ -119,10 +126,12 @@ Promise.all([
                     }}
                     onStop={() => setBusy(false)}
                     onContinue={!busy && new URLSearchParams(location.search).has('stopped') ? () => setBusy(true) : undefined}
-                handleSubmit={(input, lifecycle) => {
-                  setSubmitted(input.msg);
-                  Object.assign(window, { composerSubmitted: input.msg });
-                  lifecycle?.onAccepted();
+                    handleSubmit={(input, lifecycle) => {
+                      setSubmissions(count => count + 1);
+                      setSubmitted(input.msg);
+                      Object.assign(window, { composerSubmitted: input.msg });
+                      lifecycle?.onAccepted();
+                      if (new URLSearchParams(location.search).has('runOnSend')) setBusy(true);
                     }}
                     modelToolbarSlot={
                       <PermissionPicker

@@ -104,18 +104,20 @@ export const projectGroupLabelClassName =
   'min-h-7 rounded-[10px] px-2 text-sm font-medium text-text-primary transition-colors hover:bg-background-tertiary';
 
 interface NavRowProps {
+  updateAvailable?: boolean;
   item: NavItem;
   active: boolean;
   onClick: () => void;
 }
 
-const NavRow: React.FC<NavRowProps> = ({ item, active, onClick }) => {
+const NavRow: React.FC<NavRowProps> = ({ item, active, onClick, updateAvailable }) => {
   const intl = useIntl();
   const Icon = item.icon;
   return (
     <button onClick={onClick} className="app-nav-link no-drag w-full" aria-current={active ? 'page' : undefined}>
       <Icon className="size-4 shrink-0" />
       <span className="text-left flex-1 truncate">{getNavItemLabel(item, intl)}</span>
+      {updateAvailable && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-red-500" />}
       {item.getTag && (
         <span className="text-xs font-mono text-text-secondary">{item.getTag()}</span>
       )}
@@ -572,12 +574,7 @@ export const NavigationHeaderSlot: React.FC<NavigationHeaderSlotProps> = ({
   return (
     <div
       data-testid="navigation-header-slot"
-      className={cn(
-        'relative z-30 flex shrink-0 flex-col px-3',
-        // Native window controls keep their own row on macOS. A horizontal
-        // inset cannot fit the full brand at the sidebar's minimum width.
-        needsTrafficLightInset && 'pt-10'
-      )}
+      className="relative z-30 flex shrink-0 flex-col px-3"
     >
       <div className={cn('flex h-10 min-w-0 items-center', !needsTrafficLightInset && 'pr-24')}>
         <button
@@ -621,6 +618,7 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
+  const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
   const scheduledSessions = useMemo(
     () => new Set<string>(nativeTasks.records.map((task) => task.sessionId)),
@@ -779,7 +777,13 @@ export const Navigation: React.FC<NavigationProps> = ({
       initial={false}
       animate={{ opacity: isNavExpanded ? 1 : 0 }}
       transition={{ duration: reducedMotion ? 0 : 0.18 }}
-      className={cn('shell-navigation bg-background-primary outline-none flex flex-col h-full', className)}
+      className={cn(
+        'shell-navigation bg-background-primary outline-none flex flex-col h-full',
+        // Keep the native controls outside the scrollport, even when zoom
+        // makes the entire sidebar scroll. The border retains the shell background.
+        needsTrafficLightInset && 'border-t-[2.5rem] border-t-transparent',
+        className
+      )}
     >
       {creatingWorkspace && <ProjectCreator onClose={() => setCreatingWorkspace(false)} onCreated={openDraft} />}
       <NavigationHeaderSlot
@@ -861,11 +865,11 @@ export const Navigation: React.FC<NavigationProps> = ({
       </div>
 
       <div className="flex items-center gap-1 px-2 py-2">
-        <NavRow item={SETTINGS_NAV_ITEM}
+        <NavRow item={SETTINGS_NAV_ITEM} updateAvailable={updateAvailable}
           active={isActive(SETTINGS_NAV_ITEM.path)}
           onClick={() => handleNavClick(SETTINGS_NAV_ITEM.path)}
         />
-        <SidebarUpdateAction openUpdate={() => setUpdateOpen(true)} />
+        <SidebarUpdateAction onAvailability={setUpdateAvailable} openUpdate={() => setUpdateOpen(true)} />
         <UpdatePanel open={updateOpen} onOpenChange={setUpdateOpen} />
       </div>
     </motion.div>

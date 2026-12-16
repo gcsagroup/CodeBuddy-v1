@@ -83,8 +83,9 @@ describe('pet message composer', () => {
   });
   it('keeps a failed draft and allows retry; empty drafts cannot be submitted', async () => {
     const { desktopPet, input } = await setup();
-    expect(screen.queryByRole('button', { name: '发送' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '按住说话' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '发送' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: '按住说话' })).toBeNull();
+    expect(fireEvent.keyDown(input, { key: ' ', code: 'Space' })).toBe(true);
     fireEvent.change(input, { target: { value: '保留我的消息' } });
     desktopPet.mockRejectedValueOnce(new Error('delivery failed'));
     fireEvent.click(screen.getByRole('button', { name: '发送' }));

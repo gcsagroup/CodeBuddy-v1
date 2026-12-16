@@ -1,4 +1,5 @@
 import { NativeScheduleCards } from './schedule/NativeScheduleCards';
+import { SPEECH_ENABLED } from '../updates';
 import { useHasDeliveredMedia } from './GeneratedMedia';
 import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import ImagePreview from './ImagePreview';
@@ -831,7 +832,7 @@ export default function GooseMessage({
                 {(showTextMessageActions || (plainTerminal && showMessageActions)) && (
                   <MessageCopyLink
                     text={displayText}
-                    speakable
+                    speakable={SPEECH_ENABLED}
                     contentRef={textBlockCount > 1 ? plainTextCopyRef : contentRef}
                     onRetry={retryMessage}
                     alwaysVisible
@@ -1002,7 +1003,7 @@ export default function GooseMessage({
                 {showMessageActions && (
                   <MessageCopyLink
                     text={terminalCopyText}
-                    speakable
+                    speakable={SPEECH_ENABLED}
                     contentRef={contentRef}
                     onRetry={retryMessage}
                     alwaysVisible

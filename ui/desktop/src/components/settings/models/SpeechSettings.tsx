@@ -9,12 +9,12 @@ import './speech-settings.css';
 import { checkSpeechService } from '../../../utils/speechPlayback';
 
 const asrDefaults = {
-  REMOTE_ASR_URL: 'http://192.168.50.231:18003/v1/audio/transcriptions',
-  REMOTE_ASR_MODEL: 'Qwen3-ASR-0.6B',
+  REMOTE_ASR_URL: '',
+  REMOTE_ASR_MODEL: '',
 };
 const ttsDefaults = {
-  REMOTE_TTS_URL: 'http://192.168.50.231:18004/v1/audio/speech',
-  REMOTE_TTS_MODEL: 'Qwen3-TTS-12Hz-0.6B-Base-INT4',
+  REMOTE_TTS_URL: '',
+  REMOTE_TTS_MODEL: '',
 };
 type Values = Record<string, string>;
 export function SpeechSettings({ onDirtyChange }: { onDirtyChange?: (dirty: boolean) => void }) {

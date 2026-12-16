@@ -87,7 +87,7 @@ export const defaultSettings: Settings = {
   // Desktop app settings
   showMenuBarIcon: true,
   automaticUpdateChecks: true,
-  productUpdateChannel: 'preview',
+  productUpdateChannel: 'stable',
   disableAutoDownload: false,
   showDockIcon: true,
   enableWakelock: false,

@@ -718,6 +718,40 @@ describe('media task presentation', () => {
     expect(collectMediaJobs(trace).get('submit')?.calls).toHaveLength(26);
   });
 
+  it('labels the member event when a later status poll has no visible entry', () => {
+    const trace = [
+      request('submit'),
+      named('submit'),
+      message('boundary', 'assistant', [{ type: 'text', text: 'Waiting for the result.' }]),
+      message('review', 'assistant', [
+        {
+          type: 'systemNotification',
+          notificationType: 'inlineMessage',
+          msg: '',
+          data: {
+            type: 'subagent_lifecycle',
+            schema_version: 1,
+            event_id: 'review-complete',
+            session_id: sessionId,
+            child_session_id: 'reviewer',
+            activation_id: 'review',
+            label: 'QA',
+            phase: 'end',
+            created_at: 2,
+          },
+        },
+      ]),
+      request('poll', 'status'),
+      named('poll', jobA, 'failed'),
+    ];
+    const view = render(history(trace), { wrapper: IntlTestWrapper });
+    openProcesses(view.container);
+    const groups = view.container.querySelectorAll('[data-process-group]');
+    expect(groups).toHaveLength(2);
+    expect(groups[1].querySelector('.codepro-group-heading')).toHaveTextContent('QA ended');
+    expect(view.container.querySelectorAll('[data-media-job-id]')).toHaveLength(1);
+  });
+
   it('keeps reasoning at a later query position without another generated-completed headline or an empty polling shell', () => {
     const trace = [
       request('submit'),

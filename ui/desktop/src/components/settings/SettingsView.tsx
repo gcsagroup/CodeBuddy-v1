@@ -270,6 +270,11 @@ export default function SettingsView({
         data-settings-center
         aria-describedby={undefined}
         onEscapeKeyDown={(event) => {
+          // Let the open model picker handle Escape before dismissing settings.
+          if (event.target instanceof window.Element && event.target.matches('[role="combobox"][aria-expanded="true"]')) {
+            event.preventDefault();
+            return;
+          }
           if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-number-draft')) {
             event.preventDefault();
             return;

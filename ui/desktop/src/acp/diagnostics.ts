@@ -15,17 +15,17 @@ export async function getDiagnosticsReport(
 
 const githubConnections = new Map<string, Promise<{ success: boolean; code?: string }>>();
 
-export function connectGitHubMcp(login: string): Promise<{ success: boolean; code?: string }> {
+export function connectGitHubMcp(login: string, background = false): Promise<{ success: boolean; code?: string }> {
   const pending = githubConnections.get(login);
   if (pending) return pending;
-  const operation = connectAccount(login).finally(() => githubConnections.delete(login));
+  const operation = connectAccount(login, background).finally(() => githubConnections.delete(login));
   githubConnections.set(login, operation);
   return operation;
 }
 
-async function connectAccount(login: string): Promise<{ success: boolean; code?: string }> {
+async function connectAccount(login: string, background: boolean): Promise<{ success: boolean; code?: string }> {
   const client = await getAcpClient();
-  const result = (await client.extMethod('_goose/unstable/github/mcp/connect', { login })) as {
+  const result = (await client.extMethod('_goose/unstable/github/mcp/connect', { login, ...(background && { _meta: { background } }) })) as {
     success?: unknown;
     code?: unknown;
   };

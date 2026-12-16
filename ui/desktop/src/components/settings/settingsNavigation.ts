@@ -1,3 +1,5 @@
+import { SPEECH_ENABLED } from '../../updates';
+
 export type SettingsPageId =
   | 'imports'
   | 'app'
@@ -102,7 +104,8 @@ export const settingsNavigationItems: SettingsNavigationItem[] = [
       'runtime',
       '模型',
       '模型与运行', '子智能体', '子 Agent', '子智能體', 'subagent', 'context',
-      '上下文', '压缩', '輸出', '输出', '图片', '识图', '语音', '服务商',
+      '上下文', '压缩', '輸出', '输出', '图片', '识图', '服务商',
+      ...(SPEECH_ENABLED ? ['语音', '語音', 'speech'] : []),
       '本地部署',
       '本機部署',
       '端点',

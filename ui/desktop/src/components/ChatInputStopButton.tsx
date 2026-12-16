@@ -11,7 +11,11 @@ export function ChatInputStopButton({ label, onStop, stopping }: ChatInputStopBu
   return (
     <Button
       type="button"
-      onClick={onStop}
+      onClick={event => {
+        // Stop replaces Send in place. Ignore the remaining clicks of the
+        // same gesture, while keeping single clicks and keyboard activation immediate.
+        if (event.detail <= 1) onStop();
+      }}
       size="sm"
       shape="round"
       disabled={stopping}

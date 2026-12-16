@@ -72,7 +72,7 @@ let cfg = {
     'src/app-update.yml',
   ],
   icon: 'src/images/icon',
-  appBundleId: 'local.codebuddy.desktop',
+  appBundleId: 'com.gcsa.CodeBuddy',
   appCategoryType: 'public.app-category.developer-tools',
   // Windows specific configuration
   win32: {
@@ -139,9 +139,9 @@ if (macSigning.notarize) {
 module.exports = {
   packagerConfig: cfg,
   hooks: {
-    packageAfterCopy: async (_config, buildPath, _electronVersion, platform) => {
+    packageAfterCopy: async (_config, buildPath, _electronVersion, platform, arch) => {
       // Vite omits node_modules on both desktop platforms, including native PTY.
-      if (platform === 'darwin' || platform === 'win32') stagePty(buildPath);
+      if (platform === 'darwin' || platform === 'win32') stagePty(buildPath, undefined, platform, arch);
     },
     packageAfterPrune: async (_config, buildPath, _electronVersion, platform, arch) => {
       if (platform === 'darwin') preparePty(buildPath, arch);

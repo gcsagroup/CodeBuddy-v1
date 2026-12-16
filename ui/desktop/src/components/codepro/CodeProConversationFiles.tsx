@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { selectNativeText } from '../../utils/nativeLocalization';
 import { FileCode2, ChevronRight } from 'lucide-react';
 import { defineMessages, useIntl } from '../../i18n';
 import { getToolResponses, type Message } from '../../types/message';
@@ -36,6 +37,64 @@ const i18n = defineMessages({
   },
 });
 
+// Keep the receipts intact. Only a complete, scoped directory listing can
+// retire an old path from the inline list, never a failed permission check.
+function useMissingPaths(turn?: ConversationChangeTurn, sessionId?: string, root?: string) {
+  const card = useRef<HTMLDivElement>(null);
+  const paths = JSON.stringify(turn?.files.map((file) => file.path) ?? []);
+  const key = JSON.stringify([sessionId, root, turn?.id, paths]);
+  const [result, setResult] = useState<{ key: string; missing: Set<string> }>();
+  useEffect(() => {
+    const element = card.current;
+    if (!sessionId || !root || !element || !window.electron?.workspacePanel) return;
+    const scope = { sessionId, root };
+    const groups = new Map<string, string[]>();
+    for (const path of JSON.parse(paths) as string[]) {
+      const relative = displayChangePath(path, root).replace(/^\.\//, '');
+      if (/^\/|:|(^|\/)\.\.?(\/|$)/.test(relative)) continue;
+      const directory = relative.slice(0, Math.max(0, relative.lastIndexOf('/')));
+      if (!groups.has(directory) && groups.size >= 12) continue;
+      const files = groups.get(directory) ?? [];
+      files.push(path);
+      groups.set(directory, files);
+    }
+    let generation = 0;
+    let visible = typeof IntersectionObserver === 'undefined';
+    const normalize = (name: string) => name.normalize().toLowerCase();
+    async function refresh() {
+      if (!visible || !groups.size) return;
+      const current = ++generation;
+      const missing = new Set<string>();
+      await Promise.all(Array.from(groups, async ([path, files]) => {
+        try {
+          const { entries, truncated } = await window.electron.workspacePanel({ scope, action: 'list', path });
+          if (!entries || truncated !== false) return;
+          const names = new Set(entries.map((entry) => normalize(entry.name)));
+          for (const file of files) {
+            if (!names.has(normalize(file.split(/[\\/]/).pop()!))) missing.add(file);
+          }
+        } catch {
+          // History can outlive the workspace or its access grant.
+        }
+      }));
+      if (current === generation) setResult({ key, missing });
+    }
+    const observer = visible ? undefined : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) void refresh();
+    });
+    observer?.observe(element);
+    void refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      generation++;
+      observer?.disconnect();
+      window.removeEventListener('focus', refresh);
+    };
+  }, [key, paths, root, sessionId]);
+  return { card, missing: result?.key === key ? result.missing : undefined };
+}
+
 // The default click opens saved evidence. Only an explicit file-menu action
 // addresses today's workspace file; the main process validates that path.
 export function CodeProConversationFiles({
@@ -69,8 +128,15 @@ export function CodeProConversationFiles({
         : collectConversationChanges(messages, workspaceRoot)[0],
     [messages, sourceMessages, sourceChanges, source?.id, workspaceRoot]
   );
+  const { card, missing } = useMissingPaths(turn, sessionId, workspaceRoot);
   if (!turn) return null;
-  const { files } = turn;
+  const files = turn.files.filter((file) => !missing?.has(file.path));
+  const absent = turn.files.length - files.length;
+  const note = selectNativeText(intl.locale, `Files no longer at the recorded path: ${absent}`, `${absent} 个文件已不在原路径`, `${absent} 個檔案已不在原路徑`);
+  const totals = {
+    added: files.reduce((sum, file) => sum + file.added, 0),
+    removed: files.reduce((sum, file) => sum + file.removed, 0),
+  };
   const title = intl.formatMessage(i18n.files, { count: files.length });
   const open = (filePath?: string) => {
     if (sessionId)
@@ -82,6 +148,7 @@ export function CodeProConversationFiles({
   };
   return (
     <Collapsible
+      ref={card}
       data-disclosure-anchor=""
       open={expanded}
       onOpenChange={setExpanded}
@@ -89,9 +156,10 @@ export function CodeProConversationFiles({
     >
       <div className="flex items-center pr-3">
         <CollapsibleTrigger
+          disabled={!files.length}
           data-disclosure-heading=""
           className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left text-text-primary"
-          aria-label={title}
+          aria-label={files.length ? title : note}
         >
           <span
             className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-background-secondary"
@@ -101,15 +169,16 @@ export function CodeProConversationFiles({
           </span>
           <span className="min-w-0">
             <span className="flex items-center gap-1.5 font-semibold">
-              {title}
-              <ChevronRight
+              {files.length ? title : note}
+              {!!files.length && <ChevronRight
                 className={`h-4 w-4 shrink-0 transition-transform motion-reduce:transition-none ${expanded ? 'rotate-90' : ''}`}
                 aria-hidden="true"
-              />
+              />}
             </span>
+            {absent > 0 && files.length > 0 && <span className="text-xs text-text-secondary">{note}</span>}
             {files.some((file) => file.changes.length > 0) && (
               <span className="mt-0.5 block" title={intl.formatMessage(i18n.counts)}>
-                <FileChangeCount change={turn} />
+                <FileChangeCount change={totals} />
               </span>
             )}
           </span>
@@ -124,7 +193,7 @@ export function CodeProConversationFiles({
           </button>
         )}
       </div>
-      <CollapsibleContent className="codepro-disclosure-content">
+      {!!files.length && <CollapsibleContent className="codepro-disclosure-content">
         <ul className="border-t border-border-subtle py-1">
           {(showAll ? files : files.slice(0, 3)).map((file) => {
             const content = (
@@ -190,7 +259,7 @@ export function CodeProConversationFiles({
             />
           </button>
         )}
-      </CollapsibleContent>
+      </CollapsibleContent>}
     </Collapsible>
   );
 }

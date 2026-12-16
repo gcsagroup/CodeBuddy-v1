@@ -403,7 +403,7 @@ const electronAPI: ElectronAPI = {
   getVersion: (): string => {
     return config.GOOSE_VERSION || ipcRenderer.sendSync('get-app-version') || '';
   },
-  checkForUpdates: (channel = 'preview') => {
+  checkForUpdates: (channel) => {
     return ipcRenderer.invoke('check-for-updates', channel);
   },
   downloadUpdate: () => {

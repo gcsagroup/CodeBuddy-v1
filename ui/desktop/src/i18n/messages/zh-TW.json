@@ -1,6 +1,1548 @@
 {
-  "settingsCenter.pageImport": {
-    "defaultMessage": "技能與工具移轉"
+  "agentAvatar.all": {
+    "defaultMessage": "全部"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy 標誌"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "取消"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "頭像分類"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "抽象圖形"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "動物夥伴"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "機器人"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "插畫人物"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "專業圖示"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "使用此頭像"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "自訂圖片 {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "從 {count} 個頭像中選擇，也可以保留目前或已儲存的頭像。"
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "沒有符合的頭像，請換個關鍵字或分類。"
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "頭像庫"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "無法載入此頭像。請重新選擇以重試，或選擇其他頭像。"
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "正在準備頭像…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "開發"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "終端"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "原始碼"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "分支"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "除錯"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "腳本"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "模組"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "工作流"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "處理器"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "伺服器"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "資料庫"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "雲端"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "網路"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "儲存"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "介面"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "容器"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "電路"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "路由"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "網頁"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "面板"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "手機"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "桌面"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "視窗"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "元件"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "互動"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "平板"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "地球"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "驗證"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "排查"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "驗收"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "測試"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "清單"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "審查"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "身分"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "鎖"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "認證"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "配色"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "向量"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "畫筆"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "圖形"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "設計"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "圖片"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "相機"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "光圈"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "混合"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "長條圖"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "圓餅圖"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "折線圖"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "表格"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "求和"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "計算機"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "二進位"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "篩選"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "趨勢"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "筆記"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "閱讀"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "教育"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "翻譯"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "圖書館"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "報刊"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "寫作"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "校對"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "簡報"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "導航"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "地圖"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "路線"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "里程碑"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "目標"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "看板"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "日曆"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "計時"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "團隊"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "思考"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "靈感"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "原子"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "研究"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "探索"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "實驗"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "基因"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "軌道"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "拼圖"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "遊戲"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "耳機"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "音樂"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "電影"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "場記"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "錄音"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "電台"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "播客"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "聲音"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "購物"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "錢包"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "商務"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "機構"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "店鋪"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "包裹"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "物流"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "票據"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "標籤"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "溝通"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "郵件"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "傳送"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "支援"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "協作"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "咖啡"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "晨曦"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "綠葉"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "山峰"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "橘貓"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "小狗"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "狐狸"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "熊貓"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "無尾熊"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "老虎"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "獅子"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "兔子"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "棕熊"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "青蛙"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "企鵝"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "貓頭鷹"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "蜜蜂"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "章魚"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "水獺"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "小豬"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "小鼠"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "大象"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "浣熊"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "綿羊"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "小鹿"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "海豹"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "乳牛"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "哈士奇"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "找到 {count} 個符合的頭像"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "目前與已儲存的頭像"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "已儲存的頭像 {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "搜尋頭像"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "抽象圖形 {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "機器人 {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "插畫人物 {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "選擇頭像"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "預設範本"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "我的智慧體"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "用一句話說明能幫使用者完成什麼"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "能力簡介"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "操作失敗，請重試。"
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "採用版本 {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "已採用版本 {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "智慧體"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "允許委派成員任務"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "應用程式標誌"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "套用至目前對話"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "立即使用"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "套用"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "自動（未個別指定）"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "可上傳自己的圖片：PNG、JPEG、WebP，最大 5 MB；會自動以中央為基準裁切為正方形。"
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "頭像 {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "返回對話"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "返回新對話"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "基礎工具"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "基本資訊"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "應用內建"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "取消刪除"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "沿用目前對話的可用功能。可按需要加入配套技能；不選也能正常使用，操作權限保持不變。"
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "技能與外部服務"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "設定類別"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "查看智慧體清單"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end}，共 {count} 項"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "清除"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "收合頭像"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "已設定 · 未檢查連線"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "確認刪除"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "繼續調整智慧體草稿 {id}。修改前先讀取它的最新設定。"
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "繼續聊天調整"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "複製智慧體"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} 副本"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "這是本隊設定的獨立副本，儲存不會修改原角色或團隊。"
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "新增智慧體"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "幫我建立一個自訂智慧體："
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "建立「{tag}」"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "透過聊天建立"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "建立智慧體"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "自訂智慧體"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "自訂圖片"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "自訂"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "自訂 {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "使用預設策略"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "允許，仍受對話約束"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "仍受父對話權限、並行數及遞迴深度約束。"
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "刪除此智慧體？既有對話及已選角色版本會保留。"
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "刪除 {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "可單獨使用一個智慧體，也可組成團隊；成員按任務需要參與。"
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "例如，協助審查程式碼的邏輯和效能。"
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "將在新對話中產生草稿，確認後再儲存。"
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "想讓這個智慧體幫你做什麼？"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "工具箱中已停用"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "捨棄本次草稿"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "此草稿已儲存。儲存不會套用或執行智慧體。"
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "設定已儲存，但本機復原紀錄暫時無法清除。重新開啟會核對已儲存結果，不會重複建立。"
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "此草稿已捨棄。"
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "修改會保留在本機以便復原。儲存只會加入智慧體庫，不會自動選用或執行。"
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "正在讀取智慧體草稿…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "智慧體設定草稿"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "修改已保留在本機"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "正在本機保留修改…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "重新讀取草稿"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "已復原上次未完成的修改，請核對後再儲存。"
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "無法保留或復原本機修改，本次未新增提交。請保留此視窗並重試。"
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "確認原操作"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "此草稿不屬於來源對話。"
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "暫時無法核對最新狀態，請重新連線後重新整理。"
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "這份舊團隊草稿在此僅供讀取，成員不能個別儲存。"
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "草稿已結束，但原操作沒有相符的回執。原提交內容已保留，僅供查看；不會重試或自動另建。"
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "草稿已變更或目前無法修改。請先保留需要的修改，再取消並從聊天重新開啟。"
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "結果尚未確認。原操作已保留，請先確認原操作再編輯。"
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "先前的修改已暫存至草稿版本 {revision}。表單顯示的是最新草稿。"
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "編輯智慧體"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "智慧體設定"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "沒有符合的項目，已選內容仍會保留。"
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "為寫作、研究、設計或開發準備專屬夥伴。"
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "空清單"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "目前清單沒有項目。可在工具箱查看已設定內容。"
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "沒有符合的智慧體，請調整搜尋內容。"
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "建立你的第一個智慧體"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "已啟用"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "產生草稿"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "個別設定模型與思考"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "未啟用個別設定"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "已啟用個別設定"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "留空時沿用呼叫方設定；固定模型需同時選擇連線與模型。設定不會授予額外權限，實際使用時會檢查模型能力。"
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "沿用呼叫方設定"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "沿用目前對話設定"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "服務設定來自工具箱。啟用不代表已連線，實際連線狀態請在對話工具箱查看。"
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "沿用父對話設定"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "使用時沿用目前對話實際可用的技能。如需從工具箱個別選擇，請切換技能範圍。"
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "已保留原有範圍限制。調整範圍不會改變對話權限。"
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "這是舊版工作區角色，請返回對話，在智慧體選單中轉換後再套用；原有能力限制會保留。"
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "原有範圍設定"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "收起指令"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "載入失敗，請重試。"
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "手動設定"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "仍保留原有的單項工具限制，切換服務範圍不會取消該限制。"
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "進一步限制 MCP 服務內的工具"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "現有精確工具名稱，每行一個。空清單會阻止 MCP 工具呼叫。儲存時不會檢查遠端工具是否存在，也不會啟動服務。"
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "只允許列出的工具"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP 工具清單"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "模型與思考"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "更多頭像（{count}）"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "查看完整指令"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "我的智慧體"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "名稱"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "例如：寫作夥伴"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "新版本 {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "下一頁"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "尚未載入目標對話，請重新載入後重試。"
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "關閉"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "概覽"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "角色指令"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "上一頁"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "預覽"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "描述角色身分、溝通風格、擅長的任務，以及需要遵守的規則。"
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "重新整理狀態"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "重新載入"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "移除標籤「{tag}」"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "還原來源 MCP 設定（服務及單項工具範圍）"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "保留原有能力限制"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "套用已儲存的智慧體"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "返回草稿"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "例：程式碼審查工程師"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "這些技能隨 CodeBuddy 附帶，與使用者在工具箱安裝的技能分開。按需加入即可。"
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "內建配套技能"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "儲存並套用"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "儲存候選"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "僅儲存不會改變既有對話；儲存並套用會返回來源對話。"
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "儲存"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "儲存結果尚未確認。草稿已保留，請先查看智慧體清單核對，避免重複建立。"
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "智慧體已儲存，可在對話中選用。"
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "智慧體已儲存，尚未套用。"
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "可用能力：{inherit}。基礎工具由系統裝配。技能和服務可個別選擇；選擇不會啟動服務或改變核准要求。"
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind}範圍"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "搜尋智慧體"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "搜尋{title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "搜尋名稱、用途或標籤"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "全選"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "僅限所選"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "僅限所選範圍"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "擅長領域"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "例：前端效能最佳化"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "可以這樣開始"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "配套技能"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "系統裝配，受對話權限約束"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "軟體開發"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "資料分析"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "介面設計"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "最多 {count} 個標籤"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "選擇或建立標籤…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "規劃"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "資料研究"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "有 {count} 個可用標籤"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "程式碼審查"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "軟體測試"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "內容寫作"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "標籤"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "移除本隊的單項工具設定後，將還原來源智慧體的設定。"
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "角色"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "預設範本"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "可直接使用範本，也可自訂後儲存。配套技能按需載入，未指定模型時沿用目前對話，權限仍受目前對話約束。"
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "暫時無法讀取此模型的思考檔位；保留既有設定，可先沿用呼叫方。"
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "思考強度"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "尚未確認此模型支援的思考檔位；不會自動替換已儲存的設定。"
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "智慧體與團隊"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "工具箱"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "目前清單未列出，保留已儲存選擇。"
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "角色版本已更新，可見設定沒有變更。"
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level}（目前無法使用或尚未確認）"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "未個別指定"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "套用智慧體並填入草稿：{example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "填空範本"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "查看版本 {from} → {to} 的變更"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "僅比較共用角色版本；本隊設定會保留，並優先於角色設定。採用後還需儲存團隊才會生效。"
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "角色版本差異：{name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "查看智慧體 {name}"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "查看與調整"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "查看並調整"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "檢視已儲存設定"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "工作方式"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "看看現有架構，為這次修改提出可落實的方案。"
+  },
+  "agentStarter.data": {
+    "defaultMessage": "分析這份資料，用實際計算說明你的發現。"
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "幫我查清這個問題的原因，並修好它。"
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "幫我完成這個專案，從實作、檢查到最後交付。"
+  },
+  "agentStarter.design": {
+    "defaultMessage": "看看這個介面，給我具體的版面改進建議。"
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "幫我在這個專案裡開發一個功能，具體需求我來提供。"
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "幫我潤飾這篇稿子，保留事實和原意。"
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "幫我把這個流程改得更適合第一次使用的人。"
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "幫我用專案現有元件實作這個頁面。"
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "看看專案進度，整理交付前還需要完成的事。"
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "這個互動用起來不順，幫我改進一下。"
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "看看這些需求，幫我判斷先做什麼。"
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "檢查這份資料的缺漏、重複和計算口徑問題。"
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "檢查這次修改是否影響主要流程和邊界情況。"
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "把我的想法整理成清楚的範圍、使用流程和驗收標準。"
+  },
+  "agentStarter.test": {
+    "defaultMessage": "測試這個功能，回報可重現的缺陷和剩餘風險。"
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "比較這幾個技術方案的成本和相容風險。"
+  },
+  "agentStarter.write": {
+    "defaultMessage": "把這些材料整理成一篇適合目標讀者的完整稿件。"
+  },
+  "agentTeams.actionFailed": {
+    "defaultMessage": "操作失敗，請重試。"
+  },
+  "agentTeams.addMember": {
+    "defaultMessage": "新增成員"
+  },
+  "agentTeams.addRole": {
+    "defaultMessage": "新增 {name}"
+  },
+  "agentTeams.all": {
+    "defaultMessage": "全部團隊"
+  },
+  "agentTeams.avatar": {
+    "defaultMessage": "頭像"
+  },
+  "agentTeams.avatarFile": {
+    "defaultMessage": "頭像圖片檔案"
+  },
+  "agentTeams.backDetails": {
+    "defaultMessage": "返回團隊詳情"
+  },
+  "agentTeams.backList": {
+    "defaultMessage": "返回團隊列表"
+  },
+  "agentTeams.cancel": {
+    "defaultMessage": "取消"
+  },
+  "agentTeams.cancelEdit": {
+    "defaultMessage": "取消編輯"
+  },
+  "agentTeams.capabilities": {
+    "defaultMessage": "技能與工具"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "這些選擇不會授予超出主對話範圍的權限。"
+  },
+  "agentTeams.changeAvatar": {
+    "defaultMessage": "更換頭像"
+  },
+  "agentTeams.chooseLead": {
+    "defaultMessage": "選擇負責人"
+  },
+  "agentTeams.chooseMember": {
+    "defaultMessage": "選擇成員角色"
+  },
+  "agentTeams.chooseRoleHint": {
+    "defaultMessage": "先選擇既有智慧體，再按需調整本團隊設定。"
+  },
+  "agentTeams.collaboration": {
+    "defaultMessage": "協作指令"
+  },
+  "agentTeams.collaborationHint": {
+    "defaultMessage": "選填：說明如何交接及檢查結果。"
+  },
+  "agentTeams.confirmDelete": {
+    "defaultMessage": "確認刪除"
+  },
+  "agentTeams.copy": {
+    "defaultMessage": "複製團隊"
+  },
+  "agentTeams.create": {
+    "defaultMessage": "建立團隊"
+  },
+  "agentTeams.createTitle": {
+    "defaultMessage": "建立團隊"
+  },
+  "agentTeams.customized": {
+    "defaultMessage": "本團隊已修改"
+  },
+  "agentTeams.default": {
+    "defaultMessage": "預設團隊"
+  },
+  "agentTeams.defaultHint": {
+    "defaultMessage": "內建團隊"
+  },
+  "agentTeams.defaults": {
+    "defaultMessage": "預設團隊"
+  },
+  "agentTeams.delegation": {
+    "defaultMessage": "委派"
+  },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "負責人按需分工並彙整。呼叫成員仍會消耗 Token。"
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "負責人委派"
+  },
+  "agentTeams.delete": {
+    "defaultMessage": "刪除團隊"
+  },
+  "agentTeams.deleteHint": {
+    "defaultMessage": "刪除這個團隊？智慧體和既有對話會保留。"
+  },
+  "agentTeams.description": {
+    "defaultMessage": "團隊用途"
+  },
+  "agentTeams.descriptionHint": {
+    "defaultMessage": "這個團隊適合處理什麼任務？"
+  },
+  "agentTeams.details": {
+    "defaultMessage": "團隊詳情 {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "不開啟（一般委派）"
+  },
+  "agentTeams.discard": {
+    "defaultMessage": "放棄修改"
+  },
+  "agentTeams.discardHint": {
+    "defaultMessage": "團隊將保留上次儲存的設定。"
+  },
+  "agentTeams.discardTitle": {
+    "defaultMessage": "放棄未儲存的修改？"
+  },
+  "agentTeams.draftKept": {
+    "defaultMessage": "本視窗還有一份團隊草稿。"
+  },
+  "agentTeams.duty": {
+    "defaultMessage": "本團隊分工"
+  },
+  "agentTeams.dutyHint": {
+    "defaultMessage": "這個成員負責什麼、交付什麼？"
+  },
+  "agentTeams.edit": {
+    "defaultMessage": "編輯團隊"
+  },
+  "agentTeams.editItem": {
+    "defaultMessage": "編輯"
+  },
+  "agentTeams.editLead": {
+    "defaultMessage": "編輯負責人 {name}"
+  },
+  "agentTeams.editMember": {
+    "defaultMessage": "編輯本團隊成員 {name}"
+  },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "編輯成員"
+  },
+  "agentTeams.editScope": {
+    "defaultMessage": "僅修改此團隊，不會修改智慧體庫或執行中的成員。"
+  },
+  "agentTeams.editTarget": {
+    "defaultMessage": "編輯內容"
+  },
+  "agentTeams.editTitle": {
+    "defaultMessage": "編輯團隊"
+  },
+  "agentTeams.empty": {
+    "defaultMessage": "選擇智慧體，組成你的第一個團隊。"
+  },
+  "agentTeams.emptyMine": {
+    "defaultMessage": "還沒有自訂團隊，可以建立或複製一個預設團隊。"
+  },
+  "agentTeams.emptySearch": {
+    "defaultMessage": "找不到團隊，試試名稱或用途。"
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "開啟團隊協作"
+  },
+  "agentTeams.exampleAction": {
+    "defaultMessage": "使用團隊並填入草稿"
+  },
+  "agentTeams.exampleHint": {
+    "defaultMessage": "填入草稿，不會自動傳送。"
+  },
+  "agentTeams.examples": {
+    "defaultMessage": "範例任務"
+  },
+  "agentTeams.examplesLabel": {
+    "defaultMessage": "範例任務（每行一個）"
+  },
+  "agentTeams.examplesList": {
+    "defaultMessage": "團隊範例任務"
+  },
+  "agentTeams.fewerExamples": {
+    "defaultMessage": "收起範例"
+  },
+  "agentTeams.inference": {
+    "defaultMessage": "模型與思考"
+  },
+  "agentTeams.inheritedModel": {
+    "defaultMessage": "沿用目前對話模型"
+  },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "沿用目前對話"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "沿用目前對話"
+  },
+  "agentTeams.keepEditing": {
+    "defaultMessage": "繼續編輯"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "僅負責人"
+  },
+  "agentTeams.leader": {
+    "defaultMessage": "負責人"
+  },
+  "agentTeams.leaderHint": {
+    "defaultMessage": "接收需求、安排成員、彙整交付。"
+  },
+  "agentTeams.leaderNamed": {
+    "defaultMessage": "負責人：{name}"
+  },
+  "agentTeams.libraryHint": {
+    "defaultMessage": "選擇團隊，了解分工，再描述你的任務。"
+  },
+  "agentTeams.loadFailed": {
+    "defaultMessage": "團隊載入失敗，請重試。"
+  },
+  "agentTeams.loading": {
+    "defaultMessage": "正在處理…"
+  },
+  "agentTeams.mainAgent": {
+    "defaultMessage": "主智慧體"
+  },
+  "agentTeams.mcpServers": {
+    "defaultMessage": "MCP 服務"
+  },
+  "agentTeams.mcpTools": {
+    "defaultMessage": "MCP 工具"
+  },
+  "agentTeams.memberCount": {
+    "defaultMessage": "共 {count} 人，含負責人"
+  },
+  "agentTeams.memberName": {
+    "defaultMessage": "本團隊名稱"
+  },
+  "agentTeams.members": {
+    "defaultMessage": "團隊成員"
+  },
+  "agentTeams.membersHint": {
+    "defaultMessage": "成員按需參與，簡單任務可直接完成。"
+  },
+  "agentTeams.mine": {
+    "defaultMessage": "我的團隊"
+  },
+  "agentTeams.missingSource": {
+    "defaultMessage": "角色來源缺失，請重新選擇。"
+  },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} 的使用方式"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "待生效"
+  },
+  "agentTeams.model": {
+    "defaultMessage": "角色模型"
+  },
+  "agentTeams.models": {
+    "defaultMessage": "設定的模型與來源"
+  },
+  "agentTeams.more": {
+    "defaultMessage": "{name} 的更多操作"
+  },
+  "agentTeams.moreExamples": {
+    "defaultMessage": "再看 {count} 則範例"
+  },
+  "agentTeams.moreSettings": {
+    "defaultMessage": "更多設定"
+  },
+  "agentTeams.moreTeamSettings": {
+    "defaultMessage": "更多團隊設定"
+  },
+  "agentTeams.newVersion": {
+    "defaultMessage": "來源角色有新版本可查看。"
+  },
+  "agentTeams.noCollaboration": {
+    "defaultMessage": "未設定額外協作指令。"
+  },
+  "agentTeams.noDuty": {
+    "defaultMessage": "未設定額外分工。"
+  },
+  "agentTeams.noRoles": {
+    "defaultMessage": "沒有符合的智慧體。"
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "不使用"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "僅用於目前團隊"
+  },
+  "agentTeams.personal": {
+    "defaultMessage": "我的團隊"
+  },
+  "agentTeams.prompt": {
+    "defaultMessage": "角色指令"
+  },
+  "agentTeams.promptHint": {
+    "defaultMessage": "說明這個成員如何工作；修改會取代本團隊的角色指令。"
+  },
+  "agentTeams.readChat": {
+    "defaultMessage": "請先讀取目標對話，舊角色需要先轉換。"
+  },
+  "agentTeams.removeHint": {
+    "defaultMessage": "儲存後從本團隊移除，原智慧體和歷史保留。"
+  },
+  "agentTeams.removeMember": {
+    "defaultMessage": "移除成員"
+  },
+  "agentTeams.replaceRole": {
+    "defaultMessage": "更換角色"
+  },
+  "agentTeams.replaceRoleHint": {
+    "defaultMessage": "更換為 {name} 並清除此成員的本團隊設定？"
+  },
+  "agentTeams.required": {
+    "defaultMessage": "請補全必填的名稱和角色指令後再儲存。"
+  },
+  "agentTeams.restoreAll": {
+    "defaultMessage": "還原全部角色設定"
+  },
+  "agentTeams.restoreField": {
+    "defaultMessage": "還原{field}"
+  },
+  "agentTeams.resumeDraft": {
+    "defaultMessage": "繼續編輯"
+  },
+  "agentTeams.retry": {
+    "defaultMessage": "重試"
+  },
+  "agentTeams.retrySave": {
+    "defaultMessage": "重試同一次儲存"
+  },
+  "agentTeams.retrySelect": {
+    "defaultMessage": "重試選用"
+  },
+  "agentTeams.reviewSource": {
+    "defaultMessage": "查看來源設定"
+  },
+  "agentTeams.roleChanged": {
+    "defaultMessage": "角色設定"
+  },
+  "agentTeams.roleSettings": {
+    "defaultMessage": "使用角色設定"
+  },
+  "agentTeams.roleVersion": {
+    "defaultMessage": "已採用角色版本 {version}"
+  },
+  "agentTeams.save": {
+    "defaultMessage": "儲存"
+  },
+  "agentTeams.saveAgent": {
+    "defaultMessage": "另存為智慧體"
+  },
+  "agentTeams.saveFrozen": {
+    "defaultMessage": "請先確認上一次儲存，再修改或開始另一份草稿。"
+  },
+  "agentTeams.saveHint": {
+    "defaultMessage": "統一儲存整個團隊，不會啟動任務。"
+  },
+  "agentTeams.saveSelect": {
+    "defaultMessage": "儲存並選用"
+  },
+  "agentTeams.saved": {
+    "defaultMessage": "團隊已儲存，可在聊天中選用。"
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} 副本"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "團隊已儲存，尚未選用。"
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "技能：{skills}；工具：{tools}；MCP：{mcp}"
+  },
+  "agentTeams.search": {
+    "defaultMessage": "搜尋團隊"
+  },
+  "agentTeams.searchRoles": {
+    "defaultMessage": "搜尋智慧體"
+  },
+  "agentTeams.selectRole": {
+    "defaultMessage": "選擇 {name}"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "已選 {count} 項"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "單獨使用"
+  },
+  "agentTeams.skills": {
+    "defaultMessage": "技能"
+  },
+  "agentTeams.source": {
+    "defaultMessage": "來源與版本"
+  },
+  "agentTeams.sourceChangeHint": {
+    "defaultMessage": "更換角色會清除此成員的本團隊設定；採用同一角色的新版本會保留。"
+  },
+  "agentTeams.sourceDeleted": {
+    "defaultMessage": "來源智慧體已無法使用，使用團隊前請替換。"
+  },
+  "agentTeams.sourceFilter": {
+    "defaultMessage": "團隊來源"
+  },
+  "agentTeams.sourceRole": {
+    "defaultMessage": "來源智慧體"
+  },
+  "agentTeams.sourceVersion": {
+    "defaultMessage": "角色版本 {version}"
+  },
+  "agentTeams.tags": {
+    "defaultMessage": "標籤（每行一個）"
+  },
+  "agentTeams.tagsLabel": {
+    "defaultMessage": "團隊標籤"
+  },
+  "agentTeams.teamAvatar": {
+    "defaultMessage": "團隊頭像"
+  },
+  "agentTeams.teamInfo": {
+    "defaultMessage": "團隊資訊"
+  },
+  "agentTeams.teamName": {
+    "defaultMessage": "團隊名稱"
+  },
+  "agentTeams.thinking": {
+    "defaultMessage": "角色思考"
+  },
+  "agentTeams.title": {
+    "defaultMessage": "智慧體團隊"
+  },
+  "agentTeams.tools": {
+    "defaultMessage": "內建工具"
+  },
+  "agentTeams.unknownSave": {
+    "defaultMessage": "儲存結果尚未確認，草稿已保留。"
+  },
+  "agentTeams.unsaved": {
+    "defaultMessage": "有未儲存的修改"
+  },
+  "agentTeams.uploadAvatar": {
+    "defaultMessage": "上傳頭像"
+  },
+  "agentTeams.use": {
+    "defaultMessage": "選用團隊"
+  },
+  "agentTeams.useExample": {
+    "defaultMessage": "選用團隊並填入範例：{example}"
+  },
+  "agentTeams.useHint": {
+    "defaultMessage": "選用後回到對話，由你確認傳送任務。"
+  },
+  "agentTeams.useMode": {
+    "defaultMessage": "使用方式"
+  },
+  "agentTeams.useNamed": {
+    "defaultMessage": "選用團隊 {name}"
+  },
+  "agentTeams.view": {
+    "defaultMessage": "查看團隊 {name}"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "查看詳情"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "查看成員 {name}"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "目前顯示已儲存的設定，未儲存的草稿已保留。"
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "共用任務，交叉複核。協調和驗收可能增加時間與 Token 用量。"
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "團隊協作"
   },
   "alertBox.compactNow": {
     "defaultMessage": "立即壓縮"
@@ -379,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "正在等待影像儲存…"
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "摺疊"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "展開"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "無法讀取工具顯示設定。"
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "開啟後自動展開工具的執行詳情。關閉後只顯示摘要，點擊可查看詳情。"
@@ -911,14 +2462,14 @@
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro 能力"
   },
-  "codeProHub.creatingChat": {
-    "defaultMessage": "正在建立聊天"
-  },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "請選擇專案資料夾以繼續"
   },
   "codeProHub.clearWorkspace": {
     "defaultMessage": "取消選取工作區"
+  },
+  "codeProHub.creatingChat": {
+    "defaultMessage": "正在建立聊天"
   },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "無法選擇專案資料夾，請再試一次。"
@@ -1083,7 +2634,7 @@
     "defaultMessage": "使用其他廠商…"
   },
   "codeProModels.useDefaultVision": {
-    "defaultMessage": "使用預設圖片模型"
+    "defaultMessage": "僅使用目前的聊天模型辨識圖片。"
   },
   "codeProModels.visionAgent": {
     "defaultMessage": "備用識圖模型"
@@ -1565,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "預設城市"
   },
-  "commonQueries.country": {
-    "defaultMessage": "國家代碼（選填，例如 TW）"
-  },
   "commonQueries.description": {
     "defaultMessage": "讀取裝置時間，查詢指定城市的天氣。"
   },
@@ -1613,6 +3161,15 @@
   "compaction.failed": {
     "defaultMessage": "上下文壓縮失敗，原上下文已保留。"
   },
+  "compactionSettings.apply": {
+    "defaultMessage": "儲存"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "備用模型"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "取消"
+  },
   "compactionSettings.empty": {
     "defaultMessage": "新增模型連線後，即可選擇自選備援模型。"
   },
@@ -1625,29 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "正在載入壓縮設定…"
   },
+  "compactionSettings.order": {
+    "defaultMessage": "目前模型壓縮失敗時，先嘗試備用模型，最後嘗試可用的 Qwen Flash。"
+  },
   "compactionSettings.retry": {
     "defaultMessage": "重試"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "未能儲存，已保留你的選擇，請重試。"
   },
-  "compactionSettings.order": {
-    "defaultMessage": "目前模型壓縮失敗時，先嘗試備用模型，最後嘗試可用的 Qwen Flash。"
-  },
-  "compactionSettings.backup": {
-    "defaultMessage": "備用模型"
+  "compactionSettings.saved": {
+    "defaultMessage": "已儲存，下次壓縮時生效。"
   },
   "compactionSettings.skip": {
     "defaultMessage": "不指定"
-  },
-  "compactionSettings.apply": {
-    "defaultMessage": "儲存"
-  },
-  "compactionSettings.cancel": {
-    "defaultMessage": "取消"
-  },
-  "compactionSettings.saved": {
-    "defaultMessage": "已儲存，下次壓縮時生效。"
   },
   "compactionSettings.title": {
     "defaultMessage": "上下文壓縮"
@@ -2321,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "您的 API 金鑰"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "API 金鑰為必填"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "請重新輸入 API 金鑰，然後測試連線。"
   },
@@ -2338,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "附件"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Ollama 等本機 LLM 通常不需要 API 金鑰。"
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "驗證"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "可用模型（以逗號分隔）"
@@ -2377,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "驗證並新增"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "此位址不使用 API 金鑰也能存取，因此無法驗證金鑰。請關閉驗證，或使用服務商提供的驗證 API 位址。"
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "自訂標頭"
@@ -2510,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "伺服器拒絕了驗證請求。請核對該模型支援的 API 格式、工具呼叫和思考設定。"
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "此供應商需要 API 金鑰"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "儲存結果尚未確認。已保留填寫內容，請先檢查連線清單再重試。"
   },
@@ -2527,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "連線驗證未完成。請檢查連線設定後重試。"
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "供應商支援串流回應"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "工具呼叫"
@@ -3086,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:… 或 sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "CodeBuddy 預設會為您啟動伺服器，使用此選項以連線至外部 CodeBuddy 伺服器"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "變更需要重新啟動 CodeBuddy 才會生效。新的聊天視窗將連線至外部伺服器。"
@@ -3113,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "CodeBuddy 伺服器"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3125,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL 必須使用 http 或 https 通訊協定"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "使用外部伺服器"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "連線至在其他位置執行的 CodeBuddy 伺服器（需要重新啟動應用程式）"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "已接收，等待目前任務處理"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "附件：{count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "開啟後，新訊息會引導 AI 調整目前任務。關閉後，新訊息等本輪結束再傳送。\n按 Ctrl+Enter 可切換傳送方式，只對這則訊息有效。"
+  },
+  "followUp.failed": {
+    "defaultMessage": "無法儲存此設定，請重試。"
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "保留並編輯"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "無法讀取傳送方式，請重新開啟聊天設定並重試。"
+  },
+  "followUp.loading": {
+    "defaultMessage": "正在讀取後續訊息傳送方式"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "本機待確認的訊息（{count}）"
+  },
+  "followUp.queue": {
+    "defaultMessage": "排隊"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "排隊到下一輪（Ctrl+Enter 引導）"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "確定未傳送：改為排隊"
+  },
+  "followUp.retry": {
+    "defaultMessage": "重試"
+  },
+  "followUp.steer": {
+    "defaultMessage": "引導"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "引導目前任務（Ctrl+Enter 排隊）"
+  },
+  "followUp.title": {
+    "defaultMessage": "後續訊息"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "目前執行階段不支援引導，請重啟更新後的原始碼預覽，或將這則訊息改為排隊。"
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "以中性結果完成"
@@ -3754,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "例如，預設用中文回答，先給結論，再說明原因。"
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "儲存規則"
   },
   "globalInstructions.title": {
     "defaultMessage": "全域規則"
@@ -4589,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "學習穩定、低風險的偏好，例如語言、回答格式、工具、測試和工作流程。不會自動儲存敏感個人資訊或一次性請求。"
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "請先開啟專案記憶，才能使用自動個人化。"
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "專案記憶"
   },
@@ -4688,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "取消"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "核對傳送結果並重新排隊"
+  },
   "messageQueue.edit": {
     "defaultMessage": "編輯訊息"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "任務已接收；傳送一則新訊息後繼續處理。"
   },
   "messageQueue.next": {
     "defaultMessage": "下一個"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "佇列已暫停"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "優先傳送"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "目前步驟結束後傳送，不中斷目前任務。"
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "從佇列中移除此訊息"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "繼續傳送"
   },
   "messageQueue.save": {
     "defaultMessage": "儲存"
@@ -4946,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "手動確認：僅文字"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "知道了"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "模型能力有變更"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}：廠商回報的{fields}已變化，請檢查模型設定後繼續。"
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "暫時收起"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "上下文容量"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "查看詳情"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "圖片輸入能力"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "輸出上限"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "原模型選擇未變更。如果模型已不可用，請在模型選單中手動選擇其他模型。"
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "已保留上次的模型清單，不代表模型已下架。"
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "模型清單重新整理失敗"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} 已不在廠商最新模型清單中，可能已下架或存取權限發生變化。"
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "重新整理"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "部分模型已不在服務清單中"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "目前模型選擇未變更，請查看詳情確認後繼續。"
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "思考選項"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "工具呼叫能力"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "設定供應商"
   },
@@ -5126,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "備用識圖模型設定"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy 模型"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "CodeBuddy 自有模型仍在開發中。"
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "上下文壓縮"
   },
@@ -5161,9 +6790,6 @@
   },
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "設定用於生成圖片的服務。"
-  },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "開發中"
   },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "正在載入自訂連線…"
@@ -5477,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "自動任務"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "歷史記錄"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "設定"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "工具箱"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "管理聊天"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "封存專案中的對話"
@@ -6017,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "我們收集的內容："
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "待下載"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "待重新啟動"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "自動檢查更新"
   },
@@ -6044,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "目前頻道沒有適用於此裝置的更新版本。"
   },
+  "productUpdate.details": {
+    "defaultMessage": "查看更新"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "已關閉自動檢查，仍可手動檢查更新。"
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "關閉更新提醒"
+  },
   "productUpdate.download": {
     "defaultMessage": "下載更新"
   },
@@ -6054,7 +7683,7 @@
     "defaultMessage": "更新請求失敗，請重試。"
   },
   "productUpdate.idle": {
-    "defaultMessage": "使用已連線的 GitHub 帳號檢查更新。"
+    "defaultMessage": "可直接檢查公開版本，無需登入 GitHub。"
   },
   "productUpdate.install": {
     "defaultMessage": "重新啟動並更新"
@@ -6062,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "正在準備更新，確認後將停止工作並儲存記錄，請稍候…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "上次檢查：{time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "尚未允許連網，請點選「檢查更新」授權連網。"
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "下次自動檢查：{time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "更新內容"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "下載期間可以關閉面板，繼續工作。"
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 更新"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "更新偏好與診斷"
+  },
   "productUpdate.preview": {
     "defaultMessage": "測試版"
   },
   "productUpdate.ready": {
     "defaultMessage": "更新已下載，可繼續工作或選擇重新啟動更新。重新啟動會停止目前工作，已儲存的聊天、設定與檔案會保留。"
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "待下載"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "待重新啟動"
+  },
   "productUpdate.stable": {
     "defaultMessage": "正式版"
   },
   "productUpdate.version": {
     "defaultMessage": "目前版本：{version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "等待自動檢查更新。"
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "載入較早訊息（剩餘 {remaining} 則）"
@@ -6119,6 +7778,27 @@
   "projectBrief.unavailable": {
     "defaultMessage": "暫時無法讀取這輪專案記錄。"
   },
+  "projectCreator.existing": {
+    "defaultMessage": "此資料夾已有工作區設定，請透過「編輯專案」修改。"
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "專案資料夾"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "選擇主要目錄和關聯目錄，新對話從主要目錄開始。"
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "設為主要"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "選填說明，例如：上游原始碼或文件"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "僅供參考目錄禁止修改；關聯這些目錄時不能使用完整存取。"
+  },
+  "projectCreator.title": {
+    "defaultMessage": "建立工作區"
+  },
   "projectEditor.add": {
     "defaultMessage": "新增資料夾"
   },
@@ -6133,6 +7813,12 @@
   },
   "projectEditor.main": {
     "defaultMessage": "主資料夾"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "目錄說明（選填）"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "包含僅供參考目錄時，新對話不能使用完整存取。"
   },
   "projectEditor.reference": {
     "defaultMessage": "僅供參考"
@@ -6447,7 +8133,7 @@
     "defaultMessage": "連接模型"
   },
   "providerSelector.connectModelDescription": {
-    "defaultMessage": "輸入 Ollama 或 OpenAI 相容位址，連接本機或自託管模型。"
+    "defaultMessage": "取得 Loop API 金鑰，也可以連接其他相容的模型服務。"
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "提供者組態設定"
@@ -6590,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "返回模型清單"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}：無法讀取遠端清單，正在顯示已設定模型。"
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "輸入自訂模型名稱"
   },
@@ -6613,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "提供者（選用）"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "無法讀取 {provider} 的模型清單。已保留原選擇，也可手動輸入模型。"
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider}（目前清單未列出）"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "選取模型"
@@ -7559,6 +9254,18 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "此對話不支援複製。請新增任務以獨立進行工作。"
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "草稿恢復失敗。請重試後再編輯，以保護已儲存的內容。"
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "正在恢復草稿…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "重試"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "停止"
+  },
   "sessionIndicators.awaitingReply": {
     "defaultMessage": "待回覆"
   },
@@ -7600,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "專案父目錄：{path}。父目錄未授予專案寫入權限。"
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "此工作區包含僅供參考目錄，為保護這些目錄，不能使用完整存取。"
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "尚未確認模式切換，請稍後重試。"
@@ -7657,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "取消封存會話"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "刪除"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "搜尋已封存的聊天"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "請先恢復此對話，再開啟、編輯、複製、匯出或分享。"
@@ -8000,26 +9716,20 @@
   "settingsCenter.pageApp": {
     "defaultMessage": "一般"
   },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "已封存的聊天"
+  },
   "settingsCenter.pageAuth": {
     "defaultMessage": "帳號與憑證"
   },
   "settingsCenter.pageChat": {
     "defaultMessage": "對話與互動"
   },
+  "settingsCenter.pageImport": {
+    "defaultMessage": "技能與工具移轉"
+  },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "鍵盤快速鍵"
-  },
-  "settingsCenter.pageArchives": {
-    "defaultMessage": "已封存的聊天"
-  },
-  "navigation.manageChats": {
-    "defaultMessage": "管理聊天"
-  },
-  "sessions.archiveDelete": {
-    "defaultMessage": "刪除"
-  },
-  "sessions.archiveSearch": {
-    "defaultMessage": "搜尋已封存的聊天"
   },
   "settingsCenter.pageMemory": {
     "defaultMessage": "記憶"
@@ -8648,20 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "目前預算；模型容量未確認"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "此模型不支援關閉思考，最低檔位為「{level}」。"
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "上下文視窗"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "服務預設"
   },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "使用模型預設值"
-  },
   "thinkingEffortPicker.defaultNotice": {
     "defaultMessage": "由模型決定思考強度，這不代表關閉思考。"
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "此模型不支援關閉思考，最低檔位為「{level}」。"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "思考強度儲存失敗，請重試。"
@@ -8722,6 +10429,12 @@
   },
   "thinkingEffortPicker.unsupported": {
     "defaultMessage": "此模型不支援調節思考強度。"
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "不支援調整"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "使用模型預設值"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "超高"
@@ -9560,6 +11273,9 @@
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "取消編輯"
   },
+  "userMessage.collapseText": {
+    "defaultMessage": "收起"
+  },
   "userMessage.editAriaLabel": {
     "defaultMessage": "編輯訊息內容"
   },
@@ -9590,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "訊息不可為空白"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "展開全文"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "分支工作階段"
   },
@@ -9607,6 +11326,9 @@
   },
   "userMessage.unconfirmed": {
     "defaultMessage": "待確認"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "應用程式選單"
   },
   "workStatus.approval": {
     "defaultMessage": "請確認：{action}"
@@ -10112,1780 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "狀態未知 · {count}"
   },
-  "windowMenu.label": {
-    "defaultMessage": "應用程式選單"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "知道了"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}：廠商回報的{fields}已變化，請檢查模型設定後繼續。"
-  },
-  "modelInventory.context": {
-    "defaultMessage": "上下文容量"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "圖片輸入能力"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "輸出上限"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "原模型選擇未變更。如果模型已不可用，請在模型選單中手動選擇其他模型。"
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} 已不在廠商最新模型清單中，可能已下架或存取權限發生變化。"
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "重新整理"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "思考選項"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "工具呼叫能力"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "不支援調整"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "部分模型已不在服務清單中"
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "模型清單重新整理失敗"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "模型能力有變更"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "已保留上次的模型清單，不代表模型已下架。"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "目前模型選擇未變更，請查看詳情確認後繼續。"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "查看詳情"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "暫時收起"
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "此資料夾已有工作區設定，請透過「編輯專案」修改。"
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "專案資料夾"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "選擇主要目錄和關聯目錄，新對話從主要目錄開始。"
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "設為主要"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "選填說明，例如：上游原始碼或文件"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "僅供參考目錄禁止修改；關聯這些目錄時不能使用完整存取。"
-  },
-  "projectCreator.title": {
-    "defaultMessage": "建立工作區"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "目錄說明（選填）"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "包含僅供參考目錄時，新對話不能使用完整存取。"
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "此工作區包含僅供參考目錄，為保護這些目錄，不能使用完整存取。"
-  },
-  "followUp.admitted": {
-    "defaultMessage": "已接收，等待目前任務處理"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "附件：{count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "開啟後，新訊息會引導 AI 調整目前任務。關閉後，新訊息等本輪結束再傳送。\n按 Ctrl+Enter 可切換傳送方式，只對這則訊息有效。"
-  },
-  "followUp.failed": {
-    "defaultMessage": "無法儲存此設定，請重試。"
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "無法讀取傳送方式，請重新開啟聊天設定並重試。"
-  },
-  "followUp.loading": {
-    "defaultMessage": "正在讀取後續訊息傳送方式"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "本機待確認的訊息（{count}）"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "排隊到下一輪（Ctrl+Enter 引導）"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "保留並編輯"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "確定未傳送：改為排隊"
-  },
-  "followUp.retry": {
-    "defaultMessage": "重試"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "引導目前任務（Ctrl+Enter 排隊）"
-  },
-  "followUp.title": {
-    "defaultMessage": "後續訊息"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "目前執行階段不支援引導，請重啟更新後的原始碼預覽，或將這則訊息改為排隊。"
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "核對傳送結果並重新排隊"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "任務已接收；傳送一則新訊息後繼續處理。"
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "優先傳送"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "目前步驟結束後傳送，不中斷目前任務。"
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "佇列已暫停"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "繼續傳送"
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "草稿恢復失敗。請重試後再編輯，以保護已儲存的內容。"
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "正在恢復草稿…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "重試"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "停止"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "查看更新"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "已關閉自動檢查，仍可手動檢查更新。"
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "關閉更新提醒"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "上次檢查：{time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "尚未允許連網，請點選「檢查更新」授權連網。"
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "下次自動檢查：{time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "更新內容"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "下載期間可以關閉面板，繼續工作。"
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "CodeBuddy 更新"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "更新偏好與診斷"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "等待自動檢查更新。"
-  },
-  "agentTeams.actionFailed": {
-    "defaultMessage": "操作失敗，請重試。"
-  },
-  "agentTeams.addMember": {
-    "defaultMessage": "新增成員"
-  },
-  "agentTeams.addRole": {
-    "defaultMessage": "新增 {name}"
-  },
-  "agentTeams.all": {
-    "defaultMessage": "全部團隊"
-  },
-  "agentTeams.avatar": {
-    "defaultMessage": "頭像"
-  },
-  "agentTeams.avatarFile": {
-    "defaultMessage": "頭像圖片檔案"
-  },
-  "agentTeams.backDetails": {
-    "defaultMessage": "返回團隊詳情"
-  },
-  "agentTeams.backList": {
-    "defaultMessage": "返回團隊列表"
-  },
-  "agentTeams.cancel": {
-    "defaultMessage": "取消"
-  },
-  "agentTeams.cancelEdit": {
-    "defaultMessage": "取消編輯"
-  },
-  "agentTeams.capabilities": {
-    "defaultMessage": "技能與工具"
-  },
-  "agentTeams.changeAvatar": {
-    "defaultMessage": "更換頭像"
-  },
-  "agentTeams.chooseLead": {
-    "defaultMessage": "選擇負責人"
-  },
-  "agentTeams.chooseMember": {
-    "defaultMessage": "選擇成員角色"
-  },
-  "agentTeams.chooseRoleHint": {
-    "defaultMessage": "先選擇既有智慧體，再按需調整本團隊設定。"
-  },
-  "agentTeams.collaboration": {
-    "defaultMessage": "協作指令"
-  },
-  "agentTeams.collaborationHint": {
-    "defaultMessage": "選填：說明如何交接及檢查結果。"
-  },
-  "agentTeams.confirmDelete": {
-    "defaultMessage": "確認刪除"
-  },
-  "agentTeams.copy": {
-    "defaultMessage": "複製團隊"
-  },
-  "agentTeams.create": {
-    "defaultMessage": "建立團隊"
-  },
-  "agentTeams.createTitle": {
-    "defaultMessage": "建立團隊"
-  },
-  "agentTeams.customized": {
-    "defaultMessage": "本團隊已修改"
-  },
-  "agentTeams.default": {
-    "defaultMessage": "預設團隊"
-  },
-  "agentTeams.defaultHint": {
-    "defaultMessage": "內建團隊"
-  },
-  "agentTeams.defaults": {
-    "defaultMessage": "預設團隊"
-  },
-  "agentTeams.delegation": {
-    "defaultMessage": "委派"
-  },
-  "agentTeams.delete": {
-    "defaultMessage": "刪除團隊"
-  },
-  "agentTeams.deleteHint": {
-    "defaultMessage": "刪除這個團隊？智慧體和既有對話會保留。"
-  },
-  "agentTeams.description": {
-    "defaultMessage": "團隊用途"
-  },
-  "agentTeams.descriptionHint": {
-    "defaultMessage": "這個團隊適合處理什麼任務？"
-  },
-  "agentTeams.details": {
-    "defaultMessage": "團隊詳情 {name}"
-  },
-  "agentTeams.discard": {
-    "defaultMessage": "放棄修改"
-  },
-  "agentTeams.discardHint": {
-    "defaultMessage": "團隊將保留上次儲存的設定。"
-  },
-  "agentTeams.discardTitle": {
-    "defaultMessage": "放棄未儲存的修改？"
-  },
-  "agentTeams.draftKept": {
-    "defaultMessage": "本視窗還有一份團隊草稿。"
-  },
-  "agentTeams.duty": {
-    "defaultMessage": "本團隊分工"
-  },
-  "agentTeams.dutyHint": {
-    "defaultMessage": "這個成員負責什麼、交付什麼？"
-  },
-  "agentTeams.edit": {
-    "defaultMessage": "編輯團隊"
-  },
-  "agentTeams.editItem": {
-    "defaultMessage": "編輯"
-  },
-  "agentTeams.editLead": {
-    "defaultMessage": "編輯負責人 {name}"
-  },
-  "agentTeams.editMember": {
-    "defaultMessage": "編輯本團隊成員 {name}"
-  },
-  "agentTeams.editScope": {
-    "defaultMessage": "僅修改此團隊，不會修改智慧體庫或執行中的成員。"
-  },
-  "agentTeams.editTarget": {
-    "defaultMessage": "編輯內容"
-  },
-  "agentTeams.editTitle": {
-    "defaultMessage": "編輯團隊"
-  },
-  "agentTeams.empty": {
-    "defaultMessage": "選擇智慧體，組成你的第一個團隊。"
-  },
-  "agentTeams.emptyMine": {
-    "defaultMessage": "還沒有自訂團隊，可以建立或複製一個預設團隊。"
-  },
-  "agentTeams.emptySearch": {
-    "defaultMessage": "找不到團隊，試試名稱或用途。"
-  },
-  "agentTeams.exampleAction": {
-    "defaultMessage": "使用團隊並填入草稿"
-  },
-  "agentTeams.exampleHint": {
-    "defaultMessage": "填入草稿，不會自動傳送。"
-  },
-  "agentTeams.examples": {
-    "defaultMessage": "範例任務"
-  },
-  "agentTeams.examplesLabel": {
-    "defaultMessage": "範例任務（每行一個）"
-  },
-  "agentTeams.examplesList": {
-    "defaultMessage": "團隊範例任務"
-  },
-  "agentTeams.fewerExamples": {
-    "defaultMessage": "收起範例"
-  },
-  "agentTeams.inference": {
-    "defaultMessage": "模型與思考"
-  },
-  "agentTeams.inheritedModel": {
-    "defaultMessage": "沿用目前對話模型"
-  },
-  "agentTeams.keepEditing": {
-    "defaultMessage": "繼續編輯"
-  },
-  "agentTeams.leader": {
-    "defaultMessage": "負責人"
-  },
-  "agentTeams.leaderHint": {
-    "defaultMessage": "接收需求、安排成員、彙整交付。"
-  },
-  "agentTeams.leaderNamed": {
-    "defaultMessage": "負責人：{name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "僅負責人"
-  },
-  "agentTeams.libraryHint": {
-    "defaultMessage": "選擇團隊，了解分工，再描述你的任務。"
-  },
-  "agentTeams.loadFailed": {
-    "defaultMessage": "團隊載入失敗，請重試。"
-  },
-  "agentTeams.loading": {
-    "defaultMessage": "正在處理…"
-  },
-  "agentTeams.mainAgent": {
-    "defaultMessage": "主智慧體"
-  },
-  "agentTeams.mcpServers": {
-    "defaultMessage": "MCP 服務"
-  },
-  "agentTeams.mcpTools": {
-    "defaultMessage": "MCP 工具"
-  },
-  "agentTeams.memberCount": {
-    "defaultMessage": "共 {count} 人，含負責人"
-  },
-  "agentTeams.memberName": {
-    "defaultMessage": "本團隊名稱"
-  },
-  "agentTeams.members": {
-    "defaultMessage": "團隊成員"
-  },
-  "agentTeams.membersHint": {
-    "defaultMessage": "成員按需參與，簡單任務可直接完成。"
-  },
-  "agentTeams.mine": {
-    "defaultMessage": "我的團隊"
-  },
-  "agentTeams.missingSource": {
-    "defaultMessage": "角色來源缺失，請重新選擇。"
-  },
-  "agentTeams.model": {
-    "defaultMessage": "角色模型"
-  },
-  "agentTeams.models": {
-    "defaultMessage": "設定的模型與來源"
-  },
-  "agentTeams.more": {
-    "defaultMessage": "{name} 的更多操作"
-  },
-  "agentTeams.moreExamples": {
-    "defaultMessage": "再看 {count} 則範例"
-  },
-  "agentTeams.moreSettings": {
-    "defaultMessage": "更多設定"
-  },
-  "agentTeams.moreTeamSettings": {
-    "defaultMessage": "更多團隊設定"
-  },
-  "agentTeams.newVersion": {
-    "defaultMessage": "來源角色有新版本可查看。"
-  },
-  "agentTeams.noCollaboration": {
-    "defaultMessage": "未設定額外協作指令。"
-  },
-  "agentTeams.noDuty": {
-    "defaultMessage": "未設定額外分工。"
-  },
-  "agentTeams.noRoles": {
-    "defaultMessage": "沒有符合的智慧體。"
-  },
-  "agentTeams.personal": {
-    "defaultMessage": "我的團隊"
-  },
-  "agentTeams.prompt": {
-    "defaultMessage": "角色指令"
-  },
-  "agentTeams.promptHint": {
-    "defaultMessage": "說明這個成員如何工作；修改會取代本團隊的角色指令。"
-  },
-  "agentTeams.readChat": {
-    "defaultMessage": "請先讀取目標對話，舊角色需要先轉換。"
-  },
-  "agentTeams.removeHint": {
-    "defaultMessage": "儲存後從本團隊移除，原智慧體和歷史保留。"
-  },
-  "agentTeams.removeMember": {
-    "defaultMessage": "移除成員"
-  },
-  "agentTeams.replaceRole": {
-    "defaultMessage": "更換角色"
-  },
-  "agentTeams.replaceRoleHint": {
-    "defaultMessage": "更換為 {name} 並清除此成員的本團隊設定？"
-  },
-  "agentTeams.required": {
-    "defaultMessage": "請補全必填的名稱和角色指令後再儲存。"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "還原全部角色設定"
-  },
-  "agentTeams.restoreField": {
-    "defaultMessage": "還原{field}"
-  },
-  "agentTeams.resumeDraft": {
-    "defaultMessage": "繼續編輯"
-  },
-  "agentTeams.retry": {
-    "defaultMessage": "重試"
-  },
-  "agentTeams.retrySave": {
-    "defaultMessage": "重試同一次儲存"
-  },
-  "agentTeams.retrySelect": {
-    "defaultMessage": "重試選用"
-  },
-  "agentTeams.reviewSource": {
-    "defaultMessage": "查看來源設定"
-  },
-  "agentTeams.roleChanged": {
-    "defaultMessage": "角色設定"
-  },
-  "agentTeams.roleSettings": {
-    "defaultMessage": "使用角色設定"
-  },
-  "agentTeams.roleVersion": {
-    "defaultMessage": "已採用角色版本 {version}"
-  },
-  "agentTeams.save": {
-    "defaultMessage": "儲存"
-  },
-  "agentTeams.saveAgent": {
-    "defaultMessage": "另存為智慧體"
-  },
-  "agentTeams.saved": {
-    "defaultMessage": "團隊已儲存，可在聊天中選用。"
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "{name} 副本"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "團隊已儲存，尚未選用。"
-  },
-  "agentTeams.saveFrozen": {
-    "defaultMessage": "請先確認上一次儲存，再修改或開始另一份草稿。"
-  },
-  "agentTeams.saveHint": {
-    "defaultMessage": "統一儲存整個團隊，不會啟動任務。"
-  },
-  "agentTeams.saveSelect": {
-    "defaultMessage": "儲存並選用"
-  },
-  "agentTeams.search": {
-    "defaultMessage": "搜尋團隊"
-  },
-  "agentTeams.searchRoles": {
-    "defaultMessage": "搜尋智慧體"
-  },
-  "agentTeams.selectRole": {
-    "defaultMessage": "選擇 {name}"
-  },
-  "agentTeams.singleUse": {
-    "defaultMessage": "單獨使用"
-  },
-  "agentTeams.skills": {
-    "defaultMessage": "技能"
-  },
-  "agentTeams.source": {
-    "defaultMessage": "來源與版本"
-  },
-  "agentTeams.sourceChangeHint": {
-    "defaultMessage": "更換角色會清除此成員的本團隊設定；採用同一角色的新版本會保留。"
-  },
-  "agentTeams.sourceDeleted": {
-    "defaultMessage": "來源智慧體已無法使用，使用團隊前請替換。"
-  },
-  "agentTeams.sourceFilter": {
-    "defaultMessage": "團隊來源"
-  },
-  "agentTeams.sourceRole": {
-    "defaultMessage": "來源智慧體"
-  },
-  "agentTeams.sourceVersion": {
-    "defaultMessage": "角色版本 {version}"
-  },
-  "agentTeams.tags": {
-    "defaultMessage": "標籤（每行一個）"
-  },
-  "agentTeams.tagsLabel": {
-    "defaultMessage": "團隊標籤"
-  },
-  "agentTeams.teamAvatar": {
-    "defaultMessage": "團隊頭像"
-  },
-  "agentTeams.teamInfo": {
-    "defaultMessage": "團隊資訊"
-  },
-  "agentTeams.teamName": {
-    "defaultMessage": "團隊名稱"
-  },
-  "agentTeams.thinking": {
-    "defaultMessage": "角色思考"
-  },
-  "agentTeams.title": {
-    "defaultMessage": "智慧體團隊"
-  },
-  "agentTeams.tools": {
-    "defaultMessage": "內建工具"
-  },
-  "agentTeams.unknownSave": {
-    "defaultMessage": "儲存結果尚未確認，草稿已保留。"
-  },
-  "agentTeams.unsaved": {
-    "defaultMessage": "有未儲存的修改"
-  },
-  "agentTeams.uploadAvatar": {
-    "defaultMessage": "上傳頭像"
-  },
-  "agentTeams.use": {
-    "defaultMessage": "選用團隊"
-  },
-  "agentTeams.useExample": {
-    "defaultMessage": "選用團隊並填入範例：{example}"
-  },
-  "agentTeams.useHint": {
-    "defaultMessage": "選用後回到對話，由你確認傳送任務。"
-  },
-  "agentTeams.useNamed": {
-    "defaultMessage": "選用團隊 {name}"
-  },
-  "agentTeams.view": {
-    "defaultMessage": "查看團隊 {name}"
-  },
-  "userMessage.expandText": {
-    "defaultMessage": "展開全文"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "收起"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "查看成員 {name}"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "僅用於目前團隊"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "目前顯示已儲存的設定，未儲存的草稿已保留。"
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "已選 {count} 項"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "不使用"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "沿用目前對話"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "沿用目前對話"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "這些選擇不會授予超出主對話範圍的權限。"
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "編輯成員"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "查看詳情"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "選擇頭像"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "從 {count} 個頭像中選擇，也可以保留目前或已儲存的頭像。"
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "搜尋頭像"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "全部"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "頭像分類"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "頭像庫"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "目前與已儲存的頭像"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "已儲存的頭像 {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "自訂圖片 {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "CodeBuddy 標誌"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "找到 {count} 個符合的頭像"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "沒有符合的頭像，請換個關鍵字或分類。"
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "取消"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "使用此頭像"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "正在準備頭像…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "無法載入此頭像。請重新選擇以重試，或選擇其他頭像。"
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "動物夥伴"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "預設範本"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "我的智慧體"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "技能：{skills}；工具：{tools}；MCP：{mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} 正在執行中"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} 等正在執行中"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "操作失敗，請重試。"
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "採用版本 {version}"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "已採用版本 {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "智慧體"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "允許委派成員任務"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "應用程式標誌"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "套用"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "套用至目前對話"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "立即使用"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "自動（未個別指定）"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "可上傳自己的圖片：PNG、JPEG、WebP，最大 5 MB；會自動以中央為基準裁切為正方形。"
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "頭像 {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "返回對話"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "返回新對話"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "取消刪除"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "沿用目前對話的可用功能。可按需要加入配套技能；不選也能正常使用，操作權限保持不變。"
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "技能與外部服務"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "設定類別"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "清除"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "收合頭像"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "確認刪除"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "{name} 副本"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "這是本隊設定的獨立副本，儲存不會修改原角色或團隊。"
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "新增智慧體"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "建立智慧體"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "自訂智慧體"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "自訂圖片"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "自訂"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "自訂 {name}"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "使用預設策略"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "允許，仍受對話約束"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "仍受父對話權限、並行數及遞迴深度約束。"
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "刪除此智慧體？既有對話及已選角色版本會保留。"
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "刪除 {name}"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "可單獨使用一個智慧體，也可組成團隊；成員按任務需要參與。"
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "編輯智慧體"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "沒有符合的項目，已選內容仍會保留。"
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "為寫作、研究、設計或開發準備專屬夥伴。"
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "空清單"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "目前清單沒有項目。可在工具箱查看已設定內容。"
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "沒有符合的智慧體，請調整搜尋內容。"
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "建立你的第一個智慧體"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "個別設定模型與思考"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "未啟用個別設定"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "已啟用個別設定"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "留空時沿用呼叫方設定；固定模型需同時選擇連線與模型。設定不會授予額外權限，實際使用時會檢查模型能力。"
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "沿用呼叫方設定"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "沿用目前對話設定"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "沿用父對話設定"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "已保留原有範圍限制。調整範圍不會改變對話權限。"
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "這是舊版工作區角色，請返回對話，在智慧體選單中轉換後再套用；原有能力限制會保留。"
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "載入失敗，請重試。"
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "進一步限制 MCP 服務內的工具"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "現有精確工具名稱，每行一個。空清單會阻止 MCP 工具呼叫。儲存時不會檢查遠端工具是否存在，也不會啟動服務。"
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "只允許列出的工具"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "MCP 工具清單"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "模型與思考"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "更多頭像（{count}）"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "我的智慧體"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "名稱"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "例如：寫作夥伴"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "新版本 {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "尚未載入目標對話，請重新載入後重試。"
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "關閉"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "角色指令"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "描述角色身分、溝通風格、擅長的任務，以及需要遵守的規則。"
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "重新載入"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "保留原有能力限制"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "儲存並套用"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "僅儲存不會改變既有對話；儲存並套用會返回來源對話。"
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "儲存"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "智慧體已儲存，可在對話中選用。"
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "智慧體已儲存，尚未套用。"
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "可用能力：{inherit}。基礎工具由系統裝配。技能和服務可個別選擇；選擇不會啟動服務或改變核准要求。"
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "{kind}範圍"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "搜尋智慧體"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "搜尋{title}"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "搜尋名稱、用途或標籤"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "全選"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "僅限所選"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "僅限所選範圍"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "配套技能"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "預設範本"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "可直接使用範本，也可自訂後儲存。配套技能按需載入，未指定模型時沿用目前對話，權限仍受目前對話約束。"
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "暫時無法讀取此模型的思考檔位；保留既有設定，可先沿用呼叫方。"
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "思考強度"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "尚未確認此模型支援的思考檔位；不會自動替換已儲存的設定。"
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "智慧體與團隊"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "目前清單未列出，保留已儲存選擇。"
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "角色版本已更新，可見設定沒有變更。"
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level}（目前無法使用或尚未確認）"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "未個別指定"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "查看版本 {from} → {to} 的變更"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "僅比較共用角色版本；本隊設定會保留，並優先於角色設定。採用後還需儲存團隊才會生效。"
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "角色版本差異：{name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "複製智慧體"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "基礎工具"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "查看智慧體清單"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "捨棄本次草稿"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "原有範圍設定"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "仍保留原有的單項工具限制，切換服務範圍不會取消該限制。"
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "還原來源 MCP 設定（服務及單項工具範圍）"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "套用已儲存的智慧體"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "返回草稿"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "儲存結果尚未確認。草稿已保留，請先查看智慧體清單核對，避免重複建立。"
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "系統裝配，受對話權限約束"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "移除本隊的單項工具設定後，將還原來源智慧體的設定。"
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "查看智慧體 {name}"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}：無法讀取遠端清單，正在顯示已設定模型。"
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "無法讀取 {provider} 的模型清單。已保留原選擇，也可手動輸入模型。"
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider}（目前清單未列出）"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "基本資訊"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "查看與調整"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "收起指令"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "查看完整指令"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "概覽"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "可以這樣開始"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "套用智慧體並填入草稿：{example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "工作方式"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "看看現有架構，為這次修改提出可落實的方案。"
-  },
-  "agentStarter.data": {
-    "defaultMessage": "分析這份資料，用實際計算說明你的發現。"
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "幫我查清這個問題的原因，並修好它。"
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "幫我完成這個專案，從實作、檢查到最後交付。"
-  },
-  "agentStarter.design": {
-    "defaultMessage": "看看這個介面，給我具體的版面改進建議。"
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "幫我在這個專案裡開發一個功能，具體需求我來提供。"
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "幫我潤飾這篇稿子，保留事實和原意。"
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "幫我把這個流程改得更適合第一次使用的人。"
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "幫我用專案現有元件實作這個頁面。"
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "看看專案進度，整理交付前還需要完成的事。"
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "這個互動用起來不順，幫我改進一下。"
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "看看這些需求，幫我判斷先做什麼。"
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "檢查這份資料的缺漏、重複和計算口徑問題。"
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "檢查這次修改是否影響主要流程和邊界情況。"
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "把我的想法整理成清楚的範圍、使用流程和驗收標準。"
-  },
-  "agentStarter.test": {
-    "defaultMessage": "測試這個功能，回報可重現的缺陷和剩餘風險。"
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "比較這幾個技術方案的成本和相容風險。"
-  },
-  "agentStarter.write": {
-    "defaultMessage": "把這些材料整理成一篇適合目標讀者的完整稿件。"
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "移除標籤「{tag}」"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "最多 {count} 個標籤"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "選擇或建立標籤…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "標籤"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "建立「{tag}」"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "有 {count} 個可用標籤"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "軟體開發"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "程式碼審查"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "軟體測試"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "資料研究"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "資料分析"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "介面設計"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "內容寫作"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "規劃"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "工具箱"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "應用內建"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "內建配套技能"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "已啟用"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "工具箱中已停用"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "已設定 · 未檢查連線"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "使用時沿用目前對話實際可用的技能。如需從工具箱個別選擇，請切換技能範圍。"
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "服務設定來自工具箱。啟用不代表已連線，實際連線狀態請在對話工具箱查看。"
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "這些技能隨 CodeBuddy 附帶，與使用者在工具箱安裝的技能分開。按需加入即可。"
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "上一頁"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "下一頁"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end}，共 {count} 項"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "智慧體設定"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "使用方式"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "{name} 的使用方式"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "團隊協作"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "負責人委派"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "共用任務，交叉複核。協調和驗收可能增加時間與 Token 用量。"
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "負責人按需分工並彙整。呼叫成員仍會消耗 Token。"
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "待生效"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "開啟團隊協作"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "不開啟（一般委派）"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "填空範本"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "角色"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "擅長領域"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "能力簡介"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "用一句話說明能幫使用者完成什麼"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "預覽"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "例：程式碼審查工程師"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "例：前端效能最佳化"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "手動設定"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "想讓這個智慧體幫你做什麼？"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "例如，協助審查程式碼的邏輯和效能。"
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "將在新對話中產生草稿，確認後再儲存。"
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "產生草稿"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "透過聊天建立"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "幫我建立一個自訂智慧體："
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "繼續調整智慧體草稿 {id}。修改前先讀取它的最新設定。"
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "繼續聊天調整"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "儲存候選"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "查看並調整"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "正在讀取智慧體草稿…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "此草稿已儲存。儲存不會套用或執行智慧體。"
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "此草稿已捨棄。"
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "這份舊團隊草稿在此僅供讀取，成員不能個別儲存。"
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "結果尚未確認。原操作已保留，請先確認原操作再編輯。"
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "確認原操作"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "智慧體設定草稿"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "先前的修改已暫存至草稿版本 {revision}。表單顯示的是最新草稿。"
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "此草稿不屬於來源對話。"
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "草稿已變更或目前無法修改。請先保留需要的修改，再取消並從聊天重新開啟。"
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "草稿已結束，但原操作沒有相符的回執。原提交內容已保留，僅供查看；不會重試或自動另建。"
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "暫時無法核對最新狀態，請重新連線後重新整理。"
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "重新整理狀態"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "檢視已儲存設定"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "修改會保留在本機以便復原。儲存只會加入智慧體庫，不會自動選用或執行。"
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "無法保留或復原本機修改，本次未新增提交。請保留此視窗並重試。"
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "已復原上次未完成的修改，請核對後再儲存。"
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "正在本機保留修改…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "修改已保留在本機"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "設定已儲存，但本機復原紀錄暫時無法清除。重新開啟會核對已儲存結果，不會重複建立。"
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "重新讀取草稿"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "開發"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "終端"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "原始碼"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "分支"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "除錯"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "腳本"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "模組"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "工作流"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "處理器"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "伺服器"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "資料庫"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "雲端"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "網路"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "儲存"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "介面"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "容器"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "電路"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "路由"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "網頁"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "面板"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "手機"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "桌面"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "視窗"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "元件"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "互動"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "平板"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "地球"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "驗證"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "排查"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "驗收"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "測試"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "清單"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "審查"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "身分"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "鎖"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "認證"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "配色"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "向量"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "畫筆"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "圖形"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "設計"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "圖片"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "相機"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "光圈"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "混合"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "長條圖"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "圓餅圖"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "折線圖"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "表格"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "求和"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "計算機"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "二進位"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "篩選"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "趨勢"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "筆記"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "閱讀"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "教育"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "翻譯"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "圖書館"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "報刊"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "寫作"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "校對"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "簡報"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "導航"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "地圖"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "路線"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "里程碑"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "目標"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "看板"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "日曆"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "計時"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "團隊"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "思考"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "靈感"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "原子"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "研究"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "探索"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "實驗"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "基因"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "軌道"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "拼圖"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "遊戲"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "耳機"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "音樂"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "電影"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "場記"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "錄音"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "電台"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "播客"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "聲音"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "購物"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "錢包"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "商務"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "機構"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "店鋪"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "包裹"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "物流"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "票據"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "標籤"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "溝通"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "郵件"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "傳送"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "支援"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "協作"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "咖啡"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "晨曦"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "綠葉"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "山峰"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "專業圖示"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "機器人"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "機器人 {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "插畫人物"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "插畫人物 {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "抽象圖形"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "抽象圖形 {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "橘貓"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "小狗"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "狐狸"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "熊貓"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "無尾熊"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "老虎"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "獅子"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "兔子"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "棕熊"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "青蛙"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "企鵝"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "貓頭鷹"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "蜜蜂"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "章魚"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "水獺"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "小豬"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "小鼠"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "大象"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "浣熊"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "綿羊"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "小鹿"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "海豹"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "乳牛"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "哈士奇"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "無法讀取工具顯示設定。"
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "儲存規則"
-  },
-  "followUp.steer": {
-    "defaultMessage": "引導"
-  },
-  "followUp.queue": {
-    "defaultMessage": "排隊"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "展開"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "摺疊"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} 正在執行中"
   }
 }

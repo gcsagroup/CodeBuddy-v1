@@ -1,3 +1,11 @@
+## 2026-12-15 返工后的复核版本与完成显示
+
+TeamDelivery 继续以原生 Team/Goals 日志为唯一事实来源。辅助审查结算必须绑定结算前最新且已验收的源任务版本；新版本的独立验收不能使旧结算重新有效。已被新验收版本替代的合法旧辅助活动仅投影为历史，显式依赖仍恢复原版本校验，缺失或异常历史不得被隐藏。只有原生 `complete` 操作封存任务，保留 `complete` 阶段的 `edit` 不构成再次完成。已完成目标的当前显示还核对原生完成回执、任务版本和最终复核；失效时界面提示仍需核对，不改写原目标。直接用户授权的新交付使用原生 `create_goal`，讨论及成员消息不自动创建目标。没有新增持久化或权限放宽；退出单聊不表示整体验收通过。
+
+繁體：輔助結算綁定當時已驗收的來源版本，新驗收不使舊記錄恢復有效。合法舊活動只投影為歷史，明確相依仍校驗原記錄。只有原生完成操作封存任務，編輯不重啟或再次完成目標。介面以目前版本和最終複核顯示狀態；新交付沿用原生建立目標與授權規則，不改寫歷史、不放寬權限。
+
+English: TeamDelivery binds auxiliary settlements to the latest accepted source revisions preceding their native commit. New acceptance cannot revive an older settlement. Superseded valid activities remain historical; explicit dependencies still validate the original record. Only a native complete operation seals task revisions. Completion display checks the native receipt, current task versions and final review. A directly authorized follow-up delivery uses native create_goal; discussion and member messages do not create goals automatically. Persistence, permission authority and historical goal state remain unchanged. Leaving a team does not certify acceptance.
+
 ## 2026-12-14 普通委派交付清单与回执
 
 经用户批准，普通团队负责人可在首次 `subagent` 调用中用 `delivery_files` 声明本轮全部交付文件。Harness 在委派准入时固定当前工作区文件元数据，在原生 `agent/turn-stopping` 处核对。文件缺失或清单外文件变化时，原负责人有一次纠正机会，仍不符则报告未完成。目录检查不代表内容或功能验收，不识别修改者，不删除文件，不授予新权限。只核对声明后的工作区，不跟随链接，不含 Git 内部目录。超过 50000 个目录项不接受清单。清单仅对当前活动回合有效，未声明的任务、正式 Team 看板及旧会话不迁移。成员回执由原会话持有，查询须同时使用成员和调用编号。短时间重复生成时，仅普通委派可基于同一回合的原生失败和恢复记录短暂延续单调用恢复，最多八步，原权限、重试预算与验收要求保持不变。
@@ -862,6 +870,26 @@ CodeBuddy 继续持有连接鉴权、凭据保护、工具启用与明确禁用�
 设置中的存储管理页面、导航、手动缓存清理、空间统计和迁移 IPC 及 worker 已移除。runtime/storage-management.cjs 只保留已有数据位置和旧迁移记录的兼容读取与启动占用检查；安装器不选择、迁移或覆盖数据位置。默认 ~/.CodeBuddy，已保存位置优先，不因功能移除重置或删除数据。Harness 继续拥有会话、执行和任务状态；既有 Electron 自动缓存维护不变。
 
 繁體：儲存管理入口與操作已移除，保留既有資料位置相容讀取，不刪除資料。English: Storage management actions are removed; existing data locations remain compatible and no user data is deleted.
+
+## 2026-12-16 识图模型验证
+
+验证前先检查所选连接的能力声明。若服务明确排除图片输入，直接提示换模型，禁止重复验证，不发送测试图。Ollama 的能力来自该模型的 `/api/show`。缺少有效能力声明时仍执行图片验证，模型名和通用目录不能单独否决识图能力。
+
+繁體：驗證前先檢查所選連線的能力聲明。若服務明確排除圖片輸入，提示改用其他模型，不傳送測試圖。Ollama 使用該模型的 `/api/show`。資訊缺失時仍進行實際圖片驗證。
+
+English: Before sending an image, check the selected service's declared input types. Explicit exclusion of image input blocks the test and prompts selection of a different model. Ollama reports capabilities through `/api/show`. Missing declarations still allow an image test.
+
+新选择使用“验证并保存”。验证通过后自动保存，未通过则保留当前草稿和原路由。已验证的同一目标可直接保存，不重复发送图片。只有路由写入成功后才显示保存成功。
+
+繁體：新選擇使用「驗證並儲存」。通過後自動儲存，未通過時保留草稿和原路由。相同目標可重用已通過的驗證，寫入完成才顯示儲存成功。
+
+English: Verify and save checks the selected model and saves only on success. A failed check preserves the draft and the previous route. A verified target can be saved without another image request. The desktop confirms saving only after the write succeeds.
+
+选择备用或专用模型时，桌面只查询验证记录。用户点击验证后，RuntimeSettings 合并同一连接和模型的并发请求。Provider 向所选接口发送随机四位数图片并核对答案，不读取用户图片。仅匹配成功才在当前连接保存模型 ID 和验证时间。连接身份、凭据、请求头或模型变化时不沿用其他目标的结果，单纯重命名可保留。复验未通过会撤销该模型的验证记录，不改写已保存的路由。桌面保存新选择时由运行时再次检查记录，显式禁用图片输入仍优先。旧设置无需迁移，缺少验证记录时既有路由沿用原能力判定。
+
+繁體：選擇備用或專用模型只讀取驗證狀態。使用者點擊驗證後，RuntimeSettings 合併重複請求，Provider 只傳送隨機數字測試圖並核對答案。通過紀錄綁定連線和模型，重新命名可保留，複驗未通過會撤銷紀錄。儲存新選擇時再次檢查，停用圖片輸入優先。舊路由不需遷移。
+
+English: Selecting a backup or dedicated model only reads its verification state. On request, RuntimeSettings coalesces duplicate checks and the provider checks the answer to a generated image of four digits. Success is scoped to the connection and model, survives renaming and is cleared on unsuccessful rechecks. Saving a new selection checks the record again. Explicit image disablement takes precedence. Existing routes require no migration.
 
 ## 2026-11-19 已批准：模型思考能力读取与切换
 

@@ -88,11 +88,10 @@ const unfinishedCustomProvider = {
 };
 
 describe('ModelsAndRuntimeSettings', () => {
-  it('opens speech settings from the grouped model services menu', async () => {
+  it('keeps model connections available without offering voice input or playback', () => {
     render(<ModelsAndRuntimeSettings setView={vi.fn()} active />);
-    fireEvent.click(screen.getByRole('button', { name: 'Speech recognition and synthesis' }));
-    expect(await screen.findByText('Endpoint URL')).toBeVisible();
-    expect(screen.getByText('Streaming PCM or QwenTTS NDJSON')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Models and connections' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Speech recognition and synthesis' })).toBeNull();
   });
   it('reloads connections when settings reopen and ignores an older response', async () => {
     let resolveOld!: (value: typeof customProvider[]) => void;
@@ -136,7 +135,7 @@ describe('ModelsAndRuntimeSettings', () => {
     fireEvent.click(await screen.findByRole('option', { name: /backup-one/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Back to menu' }));
     fireEvent.click(screen.getByRole('button', { name: 'Context compaction' }));
-    expect(screen.getByText(/backup-one/, { selector: '.settings-select__single-value' })).toBeVisible();
+    expect(screen.getByText(/backup-one/, { selector: '.settings-select__single-value span' })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await screen.findByText('Saved. Applies to the next compaction.');
     expect(acpUpsertConfig).toHaveBeenLastCalledWith('compactionFallbackModel', {

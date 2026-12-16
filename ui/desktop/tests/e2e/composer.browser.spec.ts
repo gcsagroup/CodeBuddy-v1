@@ -1,4 +1,4 @@
-/* global getComputedStyle, performance, DataTransfer, ClipboardEvent */
+/* global getComputedStyle, DataTransfer, ClipboardEvent */
 import { chromium, expect, test, type Browser } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
@@ -521,7 +521,8 @@ test('actual composer retains context, permission and send under sidebar pressur
       else await expect(permissionLabel).toBeHidden();
       const model = page.getByRole('button', { name: /思考强度/ });
       await expect(model).toBeVisible();
-      const modelName = model.getByText(/deepseek-v4\.1-flash/);
+      const modelName = model.getByTitle(fixtureModel);
+      await expect(modelName).toHaveCount(1);
       if (labels === 'icons') await expect(modelName).toBeHidden();
       else {
         await expect(modelName).toBeVisible();
@@ -577,6 +578,11 @@ test('actual composer retains context, permission and send under sidebar pressur
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).not.toBeVisible();
     await page.getByRole('button', { name: /停止/ }).click();
+    await expect(page.getByRole('button', { name: '发送', exact: true })).toBeDisabled();
+    await expect(page.getByRole('button', { name: '按住说话', exact: true })).toHaveCount(0);
+    await page.getByTestId('chat-input').press('Space');
+    await expect(page.getByTestId('chat-input')).toHaveValue(' ');
+    await page.getByTestId('chat-input').fill('停止后继续');
     await expect(page.getByRole('button', { name: '发送', exact: true })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
@@ -647,6 +653,38 @@ test('workspace controls stay behind add and command menus in a narrow pane', as
   } finally { await page.close(); }
 });
 
+test('multiline edits keep the composer stable and rewrap when the available width changes', async () => {
+  const page = await browser.newPage({ viewport: { width: 1120, height: 760 } });
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html');
+    await page.getByLabel('左侧宽度').fill('0');
+    await page.getByLabel('右侧宽度').fill('0');
+    const input = page.getByTestId('chat-input');
+    const height = () => input.evaluate(el => el.clientHeight);
+    await input.fill('第一行');
+    const single = await height();
+    await input.press('Shift+Enter');
+    await page.keyboard.insertText('第二行');
+    await expect.poll(height).toBeGreaterThan(single);
+    const two = await height();
+    await input.press('Backspace');
+    await page.keyboard.insertText('段');
+    await expect(input).toHaveValue('第一行\n第二段');
+    expect(await height()).toBe(two);
+
+    const draft = '调整窗口宽度时检查自动换行'.repeat(4);
+    await input.fill(draft);
+    await expect.poll(height).toBe(single);
+    await page.setViewportSize({ width: 480, height: 760 });
+    await expect.poll(height).toBeGreaterThan(single);
+    await page.setViewportSize({ width: 1120, height: 760 });
+    await expect.poll(height).toBe(single);
+    await expect(input).toHaveValue(draft);
+    await input.fill('');
+    await expect.poll(height).toBe(single);
+  } finally { await page.close(); }
+});
+
 test('minimum window keeps a long draft and all actions usable while height changes', async () => {
   const page = await browser.newPage({ viewport: { width: 480, height: 600 } });
   try {
@@ -675,6 +713,115 @@ test('minimum window keeps a long draft and all actions usable while height chan
     await page.getByRole('button', { name: '发送', exact: true }).click();
     await expect(page.getByRole('status')).toHaveText(draft);
   } finally { await page.close(); }
+});
+
+test('double clicking Send submits one team task without cancelling it', async () => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html?team=workgroup&runOnSend');
+    await expect(page.getByLabel('自定义智能体', { exact: true })).toContainText('界面优化团队');
+    await page.getByTestId('chat-input').fill('检查设置页');
+    const send = page.getByRole('button', { name: '发送', exact: true });
+    await expect(send).toBeEnabled();
+    const bounds = (await send.boundingBox())!;
+    await send.click();
+    const stop = page.getByRole('button', { name: /停止/ });
+    await expect(stop).toBeVisible({ timeout: 3000 });
+    // The second press at the same coordinates may land on a newly rendered Stop.
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.down({ clickCount: 2 });
+    await page.mouse.up({ clickCount: 2 });
+    await expect(page.getByRole('status')).toHaveAttribute('data-submissions', '1');
+    await expect(page.getByRole('status')).toHaveText('检查设置页');
+    await expect(stop).toBeVisible({ timeout: 3000 });
+    await stop.click();
+    await expect(stop).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
+});
+
+for (const mode of ['workgroup', 'delegation']) test(`selected team keeps Send and Stop clickable in narrow panes (${mode})`, async () => {
+  const page = await browser.newPage({ viewport: { width: 640, height: 720 } });
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html?team=' + mode);
+    await page.getByLabel('右侧宽度').fill('0');
+    const input = page.getByTestId('chat-input');
+    const send = page.getByRole('button', { name: '发送', exact: true });
+    const chip = page.getByLabel('自定义智能体', { exact: true });
+    await expect(chip).toContainText('界面优化团队');
+    await expect(chip).toContainText(mode === 'workgroup' ? '团队协作' : '负责人委派');
+    await input.fill('在侧栏展开时发送');
+    for (const left of [0, 240, 270, 304, 360, 240]) {
+      await page.getByLabel('左侧宽度').fill(String(left));
+      await send.click({ trial: true, timeout: 3000 });
+      await expect(page.getByRole('button', { name: /思考强度/ })).toBeVisible();
+      if (mode === 'workgroup') await page.getByRole('button', { name: '协作进度' }).click({ trial: true });
+      await chip.hover();
+      await page.getByRole('button', { name: '移除界面优化团队' }).click({ trial: true });
+      await expect(input).toHaveValue('在侧栏展开时发送');
+    }
+    await page.getByTestId('composer-container').screenshot({ path: test.info().outputPath('selected-team.png') });
+    await page.getByRole('button', { name: '显示通知' }).click();
+    await page.setViewportSize({ width: 640, height: 450 });
+    await expect(page.locator('.codebuddy-toasts .Toastify__toast')).toBeInViewport();
+    await page.getByRole('button', { name: '选择工作区', exact: true }).click({ trial: true, timeout: 3000 });
+    await input.click({ trial: true });
+    await chip.hover();
+    await page.getByRole('button', { name: '移除界面优化团队' }).click({ trial: true });
+    await page.screenshot({ path: test.info().outputPath('team-with-notification.png') });
+    if (mode === 'workgroup') {
+      const toast = page.locator('.codebuddy-toasts .Toastify__toast');
+      const progress = page.getByRole('button', { name: '协作进度', exact: true });
+      const panel = page.getByRole('dialog', { name: '团队协作进度', exact: true });
+      await progress.click();
+      await expect(panel).toBeVisible();
+      const messages = panel.getByRole('tab', { name: /成员消息/ });
+      const tasks = panel.getByRole('tab', { name: /分工与任务/ });
+      await messages.click({ timeout: 3000 });
+      await expect(messages).toHaveAttribute('aria-selected', 'true');
+      await tasks.click({ timeout: 3000 });
+      await expect(tasks).toHaveAttribute('aria-selected', 'true');
+      const count = panel.getByText('尚未派发任务', { exact: true });
+      await expect(count).toBeInViewport();
+      await expect.poll(() => count.evaluate((el) => {
+        const { left, top, width, height } = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      })).toBe(true);
+      await page.screenshot({ path: test.info().outputPath('progress-over-notification.png') });
+      await panel.getByRole('button', { name: '关闭', exact: true }).click({ timeout: 3000 });
+      await expect(panel).toHaveCount(0);
+      await expect(toast).toBeInViewport();
+      await expect(input).toHaveValue('在侧栏展开时发送');
+      await expect(page.getByRole('status')).toHaveAttribute('data-submissions', '0');
+
+      // A visible tab alone doesn't guarantee that any of its content can be read.
+      await page.getByLabel('左侧宽度').fill('0');
+      await page.setViewportSize({ width: 195, height: 422 });
+      await expect(toast).toBeInViewport({ ratio: 0.95 });
+      await page.getByRole('button', { name: '选择工作区', exact: true }).click({ trial: true, timeout: 3000 });
+      await input.click({ trial: true, timeout: 3000 });
+      await page.screenshot({ path: test.info().outputPath('team-notification-doubled.png') });
+      await progress.click();
+      await expect(panel.getByText('主 Agent 尚未派发任务。', { exact: true })).toBeInViewport({ ratio: 0.95 });
+      await messages.click();
+      await expect(panel.getByText('暂无已送达的成员消息。')).toBeInViewport({ ratio: 0.95 });
+      await tasks.click();
+      await page.screenshot({ path: test.info().outputPath('progress-doubled.png') });
+      await page.keyboard.press('Escape');
+      await expect(progress).toBeFocused();
+      await expect(input).toHaveValue('在侧栏展开时发送');
+      await page.setViewportSize({ width: 640, height: 450 });
+      await page.getByLabel('左侧宽度').fill('240');
+    }
+    await send.click();
+    await expect(page.getByRole('status')).toHaveText('在侧栏展开时发送');
+    await page.getByRole('button', { name: '切换运行状态' }).click();
+    await page.getByRole('button', { name: /停止/ }).click();
+    await expect(page.getByRole('button', { name: /停止/ })).toHaveCount(0);
+  } finally {
+    await page.close();
+  }
 });
 
 test('continuous resizing keeps each toolbar group aligned and its open menu on screen', async () => {

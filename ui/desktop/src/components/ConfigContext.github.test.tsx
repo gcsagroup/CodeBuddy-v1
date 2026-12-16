@@ -58,7 +58,8 @@ beforeEach(() => {
 it('connects an existing signed-in account for a fresh install without opening Settings', async () => {
   mount();
   await screen.findByText('ready');
-  await waitFor(() => expect(connectGitHubMcp).toHaveBeenCalledExactlyOnceWith('octocat'));
+  await waitFor(() => expect(connectGitHubMcp).toHaveBeenCalledExactlyOnceWith('octocat', true));
+  expect(vi.mocked(getConfiguredExtensions).mock.calls.every(([background]) => background === true)).toBe(true);
 });
 it('defers the fresh-install account probe until network consent and runs it only once', async () => {
   let allowed = false;
@@ -73,7 +74,7 @@ it('defers the fresh-install account probe until network consent and runs it onl
   allowed = true;
   await act(async () => { granted!(); granted!(); });
   expect(window.electron.githubCliStatus).toHaveBeenCalledOnce();
-  expect(connectGitHubMcp).toHaveBeenCalledExactlyOnceWith('octocat');
+  expect(connectGitHubMcp).toHaveBeenCalledExactlyOnceWith('octocat', true);
 });
 
 it('keeps first launch usable without a GitHub login', async () => {

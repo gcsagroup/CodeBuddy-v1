@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "전체"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy 로고"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "취소"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "아바타 카테고리"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "추상"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "동물 친구"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "로봇"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "초상화"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "직업"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "이 아바타 사용"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "사용자 지정 이미지 {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "{count}개의 아바타 중에서 선택하거나 현재 또는 저장된 아바타를 유지하세요."
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "일치하는 아바타가 없습니다. 다른 검색어나 카테고리를 사용해 보세요."
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "아바타 모음"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "이 아바타를 불러올 수 없습니다. 다시 선택하여 재시도하거나 다른 아바타를 선택하세요."
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "아바타 준비 중…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "고양이"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "강아지"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "여우"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "판다"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "코알라"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "호랑이"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "사자"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "토끼"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "곰"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "개구리"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "펭귄"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "올빼미"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "꿀벌"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "문어"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "수달"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "돼지"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "생쥐"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "코끼리"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "라쿤"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "양"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "사슴"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "물개"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "젖소"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "허스키"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "일치하는 아바타 {count}개"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "현재 및 저장된 아바타"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "저장된 아바타 {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "아바타 검색"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "추상 {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "로봇 {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "초상화 {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "아바타 선택"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "기본 템플릿"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "내 에이전트"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "어떤 일을 도울 수 있나요?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "기능 소개"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "작업에 실패했습니다. 다시 시도하세요."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "버전 {version} 채택"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "채택한 버전 {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "에이전트"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "작업 위임 허용"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "앱 로고"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "현재 대화에 적용"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "지금 사용"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "적용"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "자동 (별도 지정 없음)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "최대 5 MB의 PNG, JPEG 또는 WebP 이미지를 업로드하세요. 중앙을 기준으로 정사각형으로 잘립니다."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "아바타 {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "대화로 돌아가기"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "새 대화로 돌아가기"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "기본 도구"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "기본 정보"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy 내장"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "삭제 취소"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "현재 대화의 기능을 유지합니다. 보조 스킬은 필요할 때 추가할 수 있으며 없어도 사용할 수 있습니다. 작업 권한은 바뀌지 않습니다."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "스킬 및 외부 서비스"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "설정 분류"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "에이전트 목록 확인"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "전체 {count}개 중 {start}–{end}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "지우기"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "아바타 접기"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "설정됨 · 연결 확인 안 됨"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "삭제 확인"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "에이전트 초안 {id}의 조정을 계속해 주세요. 변경 전에 최신 설정을 읽어 주세요."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "채팅에서 계속 조정"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "에이전트 복제"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} 사본"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "이 팀 설정의 독립적인 사본입니다. 저장해도 원본 에이전트나 팀은 변경되지 않습니다."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "새 에이전트"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "사용자 지정 에이전트를 만들어 주세요:"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "“{tag}” 만들기"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "채팅으로 만들기"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "에이전트 만들기"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "사용자 지정 에이전트"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "사용자 지정 이미지"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "사용자 지정"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "{name} 사용자 지정"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "기본 정책 사용"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "대화의 제약 내에서 허용"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "상위 대화의 권한과 동시 실행 수 및 위임 깊이 제한은 계속 적용됩니다."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "이 에이전트를 삭제할까요? 기존 대화와 선택한 에이전트 버전은 유지됩니다."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "{name} 삭제"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "에이전트를 단독으로 사용하거나 팀으로 구성하세요. 구성원은 작업에 따라 필요할 때 참여합니다."
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "예를 들어 코드의 논리 오류와 성능 문제를 검토합니다."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "새 채팅에서 초안을 만듭니다. 검토한 후 저장하세요."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "어떤 작업을 맡길까요?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "도구 상자에서 비활성화됨"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "이 초안 버리기"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "이 초안은 저장되었습니다. 저장해도 에이전트를 적용하거나 실행하지 않습니다."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "저장했지만 로컬 복구 사본을 지우지 못했습니다. 다시 열면 저장 결과를 확인하며 다른 에이전트를 만들지 않습니다."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "이 초안은 폐기되었습니다."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "변경 내용은 복구를 위해 이 기기에 보관됩니다. 저장하면 라이브러리에 추가되며 자동으로 선택하거나 실행하지 않습니다."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "에이전트 초안 불러오는 중…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "에이전트 설정 초안"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "변경 내용이 이 기기에 보관됨"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "이 기기에 변경 내용 보관 중…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "초안 다시 읽기"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "완료하지 않은 변경 내용을 복구했습니다. 저장하기 전에 확인하세요."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "로컬 변경 내용을 보관하거나 복구할 수 없습니다. 새로 제출한 내용은 없습니다. 이 창을 열어 두고 다시 시도하세요."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "원래 작업 확인"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "이 초안은 원본 대화에 속하지 않습니다."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "최신 상태를 확인할 수 없습니다. 다시 연결한 뒤 새로 고치세요."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "이 이전 팀 초안은 여기서 읽기 전용입니다. 구성원을 개별 저장할 수 없습니다."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "초안은 종료되었지만 원래 작업과 일치하는 처리 기록이 없습니다. 제출한 내용은 읽기 전용으로 보존되며 다시 시도하거나 자동 복사하지 않습니다."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "초안이 변경되었거나 사용할 수 없습니다. 저장하지 않은 변경 내용을 따로 보관한 다음 취소하고 채팅에서 다시 여세요."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "결과가 확인되지 않았습니다. 원래 작업을 보존했습니다. 편집하기 전에 원래 작업을 확인하세요."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "이전 변경 사항은 초안 버전 {revision}에 저장되었습니다. 양식에는 최신 초안이 표시됩니다."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "에이전트 편집"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "에이전트 설정"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "일치하는 항목이 없습니다. 선택한 내용은 유지됩니다."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "글쓰기, 조사, 디자인 또는 개발을 위한 파트너를 만드세요."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "빈 목록"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "이 목록에 항목이 없습니다. 도구함에서 설정된 항목을 확인하세요."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "일치하는 에이전트가 없습니다. 검색 조건을 바꿔 보세요."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "첫 에이전트 만들기"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "활성화됨"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "초안 생성"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "모델과 사고를 별도로 설정"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "별도 설정 비활성화됨"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "별도 설정 활성화됨"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "비워 두면 호출자 설정을 사용합니다. 모델을 고정하려면 연결과 모델을 모두 선택해야 합니다. 이 설정은 추가 권한을 부여하지 않으며, 모델의 지원 기능은 사용 시 확인합니다."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "호출자 설정 사용"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "현재 대화 설정 사용"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "서비스 설정은 도구 상자에서 가져옵니다. 활성화되어 있어도 연결된 것은 아닙니다. 대화의 도구 상자에서 연결 상태를 확인하세요."
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "상위 대화 설정 사용"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "사용 시 대화에서 사용할 수 있는 스킬을 상속합니다. 도구 상자에서 스킬을 선택하려면 별도 범위를 선택하세요."
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "기존 제한은 유지됩니다. 범위를 변경해도 대화 권한은 바뀌지 않습니다."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "이전 형식의 작업 공간 역할입니다. 대화로 돌아가 에이전트 메뉴에서 변환한 후 적용하세요. 기존 기능 제한은 유지됩니다."
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "기존 범위 설정"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "간략히 보기"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "에이전트를 불러오지 못했습니다. 다시 시도하세요."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "직접 설정"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "기존 도구별 제한도 유지됩니다. 서버 범위를 변경해도 이 제한은 해제되지 않습니다."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "MCP 서버 내 도구 추가 제한"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "기존 도구의 정확한 이름을 한 줄에 하나씩 입력하세요. 빈 목록은 MCP 도구 호출을 차단합니다. 저장 시 원격 도구의 존재 여부를 확인하거나 해당 서비스를 시작하지 않습니다."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "목록에 있는 도구만 허용"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP 도구 목록"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "모델 및 사고"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "아바타 더 보기 ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "전체 지침 읽기"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "내 에이전트"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "이름"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "예: 글쓰기 파트너"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "새 버전 {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "다음"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "대상 대화가 아직 로드되지 않았습니다. 새로고침한 후 다시 시도하세요."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "꺼짐"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "개요"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "에이전트 지침"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "이전"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "미리 보기"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "에이전트의 역할, 소통 방식, 전문 분야와 지켜야 할 규칙을 설명하세요."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "상태 새로 고침"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "새로고침"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "{tag} 태그 삭제"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "원본 에이전트의 MCP 설정 복원(서버 및 도구별 범위)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "기존 기능 제한 유지"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "저장된 에이전트 적용"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "초안으로 돌아가기"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "예: 코드 리뷰어"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy에 포함된 선택적 스킬이며, 도구 상자에 설치한 스킬과는 별개입니다."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "기본 제공 역할 스킬"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "저장 후 적용"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "에이전트 초안 저장"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "저장만 하면 기존 대화는 바뀌지 않습니다. «저장 후 적용»은 원래 대화로 돌아갑니다."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "저장"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "저장 결과를 아직 확인할 수 없습니다. 초안은 유지됩니다. 다른 사본을 만들기 전에 에이전트 목록을 확인하세요."
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "에이전트를 저장했습니다. 대화에서 선택할 수 있습니다."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "에이전트를 저장했지만 아직 적용하지 않았습니다."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "사용 가능한 기능: {inherit}. 기본 도구는 시스템에서 관리합니다. 스킬과 서비스는 따로 선택할 수 있으며, 선택해도 서비스가 시작되거나 승인이 변경되지 않습니다."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind} 범위"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "에이전트 검색"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "{title} 검색"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "이름, 용도 또는 태그 검색"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "모두 선택"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "선택한 항목만"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "선택한 범위만"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "전문 분야"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "예: 웹 성능 개선"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "작업으로 시작하기"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "보조 스킬"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "대화 권한 내에서 시스템이 관리"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "소프트웨어 개발"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "데이터 분석"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "UI 디자인"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "태그 최대 {count}개"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "태그 선택 또는 만들기…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "계획"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "조사"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "사용 가능한 태그 {count}개"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "코드 검토"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "소프트웨어 테스트"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "글쓰기"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "태그"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "팀 전용 도구 제한을 제거하면 원본 에이전트의 설정이 복원됩니다."
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "역할"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "기본 템플릿"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "기본 템플릿을 바로 사용하거나 수정해 저장하세요. 스킬은 필요할 때 로드됩니다. 모델을 지정하지 않으면 현재 대화의 모델을 사용하며, 권한도 현재 대화의 제약을 받습니다."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "이 모델의 사고 수준을 읽을 수 없습니다. 저장된 설정은 유지되며, 우선 호출자 설정을 사용할 수 있습니다."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "사고 수준"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "이 모델이 지원하는 사고 수준은 아직 확인되지 않았습니다. 저장된 설정은 자동으로 대체되지 않습니다."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "에이전트와 팀"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "도구 상자"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "현재 목록에 없습니다. 저장된 선택은 유지됩니다."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "에이전트 버전이 업데이트되었지만 표시된 설정은 바뀌지 않았습니다."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (사용 불가 또는 미확인)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "별도 지정 없음"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "에이전트 적용 및 초안 준비: {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "템플릿 사용"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "버전 {from} → {to} 변경 사항 보기"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "공용 에이전트 버전만 비교합니다. 팀별 설정은 유지되며 우선 적용됩니다. 버전을 채택한 후 팀을 저장해야 적용됩니다."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "에이전트 버전 차이: {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "{name} 에이전트 보기"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "보기 및 맞춤 설정"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "확인 및 조정"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "저장된 설정 보기"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "이 에이전트의 작업 방식"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "현재 아키텍처를 검토하고 이번 변경을 위한 실용적인 계획을 제안해 주세요."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "이 데이터셋을 분석하고 계산 근거와 함께 결과를 설명해 주세요."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "이 버그의 원인을 찾고 수정하도록 도와주세요."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "구현부터 검토와 인수인계까지 이 프로젝트를 납품하도록 도와주세요."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "이 인터페이스를 검토하고 구체적인 레이아웃 개선안을 제안해 주세요."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "이 프로젝트에 기능을 구현하도록 도와주세요. 요구사항은 제가 제공하겠습니다."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "사실과 원래 의미를 유지하면서 이 초안을 다듬어 주세요."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "처음 사용하는 사람도 이 작업 흐름을 쉽게 이용하도록 개선해 주세요."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "프로젝트의 기존 컴포넌트를 사용해 이 페이지를 만들도록 도와주세요."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "프로젝트 진행 상황을 검토하고 납품 전까지 남은 작업을 정리해 주세요."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "이 인터랙션은 사용하기 어색합니다. 개선하도록 도와주세요."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "이 요청들을 검토하고 무엇부터 개발할지 결정하도록 도와주세요."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "이 데이터셋의 누락 값, 중복, 계산 문제를 확인해 주세요."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "이번 변경으로 주요 작업 흐름과 경계 사례에서 회귀 문제가 발생했는지 확인해 주세요."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "제 아이디어를 명확한 작업 범위, 사용자 흐름, 인수 기준으로 정리해 주세요."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "이 기능을 테스트하고 재현 가능한 결함과 남은 위험을 보고해 주세요."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "비용과 호환성 위험을 포함해 이 기술적 선택지들을 비교해 주세요."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "이 자료를 바탕으로 대상 독자를 위한 완성된 초안을 작성해 주세요."
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "작업에 실패했습니다. 다시 시도하세요."
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "스킬 및 도구"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "이 선택으로 상위 대화의 권한 범위를 넘는 권한이 부여되지는 않습니다."
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "아바타 변경"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "위임"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "리더가 필요할 때 구성원을 호출하며, 공유 작업이나 팀 진행 상황은 없습니다. 구성원 호출에도 비용이 발생할 수 있습니다."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "리더 위임"
+  },
   "agentTeams.delete": {
     "defaultMessage": "팀 삭제"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "팀 상세 정보: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "끄기 (리더 위임)"
   },
   "agentTeams.discard": {
     "defaultMessage": "변경 사항 버리기"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "이 팀의 {name} 편집"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "멤버 편집"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "변경 사항은 이 팀에만 적용되며 에이전트 라이브러리나 실행 중인 구성원에는 영향을 주지 않습니다."
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "일치하는 팀이 없습니다. 이름이나 용도로 검색하세요."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "팀 협업 활성화"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "팀 사용 및 초안에 추가"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "대화 모델 사용"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "대화 설정 사용"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "대화의 사고 수준 사용"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "계속 편집"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "책임자만"
   },
   "agentTeams.leader": {
     "defaultMessage": "팀 책임자"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "책임자: {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "책임자만"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "팀을 선택하고 역할 분담을 확인한 뒤 작업을 설명하세요."
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "원본 에이전트가 없습니다. 다시 선택하세요."
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name}의 작업 모드"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "대기 중"
+  },
   "agentTeams.model": {
     "defaultMessage": "에이전트 모델"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "일치하는 에이전트가 없습니다."
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "사용 안 함"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "이 팀에만 적용"
   },
   "agentTeams.personal": {
     "defaultMessage": "내 팀"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "에이전트로 저장"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "팀이 저장되었습니다. 대화에서 선택할 수 있습니다."
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "{name} 사본"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "팀이 저장되었지만 아직 선택되지 않았습니다."
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "편집하거나 다른 초안을 시작하기 전에 이전 저장 결과를 확인하세요."
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "저장 후 선택"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "팀이 저장되었습니다. 대화에서 선택할 수 있습니다."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} 사본"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "팀이 저장되었지만 아직 선택되지 않았습니다."
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "스킬: {skills}; 도구: {tools}; MCP: {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "팀 검색"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "{name} 선택"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count}개 선택됨"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "단독 사용"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "대화로 돌아갑니다. 준비되면 작업을 전송하세요."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "작업 방식"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "{name} 팀 선택"
   },
   "agentTeams.view": {
     "defaultMessage": "{name} 팀 보기"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "세부 정보 보기"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "멤버 {name} 보기"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "저장된 설정을 표시합니다. 저장되지 않은 초안은 유지됩니다."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "공유 작업, 구성원 간 소통, 결과물 검토와 팀 진행 상황을 제공합니다. 토큰과 조율 시간이 더 들 수 있습니다."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "팀 협업"
   },
   "alertBox.compactNow": {
     "defaultMessage": "지금 압축"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "알았어요!"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "후속 작업 입력…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · 에이전트에게 답장"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "“내 프로젝트 진행 상황을 확인해 줄래?”라고 물어보세요."
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "안녕하세요. 프로젝트 도우미 CodeBuddy입니다."
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "프로젝트 진행 상황을 확인하거나 이전 요구 사항을 찾고, 개별 채팅의 권한을 조정할 수 있습니다. 프로젝트 폴더를 만들고 프로젝트 채팅에 작업을 맡긴 뒤 완료되면 요약을 전달할 수도 있습니다."
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "실행"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy가 이번 실행을 마쳤습니다."
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "CodeBuddy에 다시 초점을 맞추려면 여기를 클릭하세요."
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "컨텍스트 창"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "작업 계속"
   },
   "chatInput.dictationError": {
     "defaultMessage": "받아쓰기 오류"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "이미지 저장을 기다리는 중..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "접힘"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "펼침"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "표시 설정을 불러오지 못했습니다."
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "끄면 클릭하여 세부 정보를 볼 수 있습니다."
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "계속하려면 프로젝트 폴더를 선택하세요"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "작업 공간 선택 해제"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "채팅 생성 중"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "저장"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "예비 모델"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "취소"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "채팅 모델이 실패하면 사용 가능한 경우 Qwen Flash보다 이 예비 모델을 먼저 시도합니다."
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "지정 안 함"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "캐시 적중"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "마지막으로 보고된 모델 요청: 캐시된 입력 토큰 {cached} / 전체 입력 토큰 {prompt}. 캐시 쓰기는 적중으로 계산하지 않습니다."
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "보고되지 않음"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "최근 요청에는 아직 사용할 수 있는 캐시 정보가 없습니다. 데이터가 없다고 적중률이 0%인 것은 아닙니다."
+  },
+  "composerStats.live": {
+    "defaultMessage": "현재 생성 속도"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "이 요청의 최근 측정 구간에서 초당 받은 출력 토큰 수입니다. ≈는 추정값을 뜻합니다."
+  },
+  "composerStats.previous": {
+    "defaultMessage": "마지막으로 측정된 생성 속도"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "평균 생성 속도"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "완료된 모델 요청을 기준으로 한 세션 평균입니다. 첫 토큰 대기와 도구 실행 시간은 제외하며 요청이 완료될 때 갱신됩니다."
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "토큰 및 시간 정보가 있는 요청이 완료되기를 기다리는 중입니다."
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "취소"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "처리 중..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "중지까지 걸린 시간 · {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "처리 중 · {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "중지까지 걸린 시간 · {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "처리 중 · {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "API 키"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "API 키가 필요합니다"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "첨부파일"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Ollama와 같은 로컬 LLM에는 일반적으로 API 키가 필요하지 않습니다."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "인증"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "사용 가능한 모델(쉼표로 구분)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "사용자 지정 헤더"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "이 제공업체에는 API 키가 필요합니다"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "제공업체는 스트리밍 응답을 지원합니다."
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "도구 호출"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "{count} 옵션 표시"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "취소"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "상세 로그"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "도구 출력 발췌를 추가합니다. 저장하기 전에 미리보기에서 내용을 확인하세요."
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "로그를 준비하거나 저장하지 못했습니다. 다시 시도하세요."
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "로그 준비 중…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "표시된 로그를 저장합니다. 원본 로컬 로그는 변경되지 않습니다."
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "파일 미리 보기"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "다시 시도"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "이 미리 보기 저장"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "로그 저장됨"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "표준 로그"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "모델 경로, 예산, 호출 순서 및 오류입니다. 대화와 추론 본문은 제외됩니다."
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "로그 내보내기"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... 또는 sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "기본적으로 CodeBuddy가 서버를 자동으로 실행합니다. 외부 CodeBuddy 서버에 연결하려면 이 옵션을 사용하세요."
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "변경 사항을 적용하려면 CodeBuddy를 다시 시작해야 합니다. 새 채팅 창은 외부 서버에 연결됩니다."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "CodeBuddy 서버"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL은 반드시 http 또는 https 프로토콜을 사용해야 합니다."
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "외부 서버 사용"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "다른 곳에서 실행 중인 CodeBuddy 서버에 연결합니다. 앱을 다시 시작해야 합니다."
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "첨부 파일: {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "끄면 이번 응답이 끝난 뒤 전송합니다. Ctrl+Enter로 한 번만 전환합니다."
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "편집용으로 보관"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "확인되지 않은 로컬 메시지 ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "대기"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "지시"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "현재 작업에 새 메시지 추가"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "중립으로 완료됨"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "전역 규칙을 입력하세요..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "규칙 저장"
   },
   "globalInstructions.title": {
     "defaultMessage": "CodeBuddy 규칙"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "취소"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "전송 상태 확인 후 다시 대기열에 추가"
+  },
   "messageQueue.edit": {
     "defaultMessage": "메시지 편집"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "작업이 이미 수신했습니다. 새 메시지를 보내면 처리를 계속합니다."
   },
   "messageQueue.next": {
     "defaultMessage": "다음"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "대기열 일시 중지됨"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "우선 보내기"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "현재 동작이 끝나면 보내며 작업을 중단하지 않습니다."
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "대기열에서 이 메시지 제거"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "대기열 재개"
   },
   "messageQueue.save": {
     "defaultMessage": "저장"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "확인"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "모델 기능이 변경되었습니다"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}: 공급자가 {fields} 항목을 변경했습니다. 모델 설정을 확인하세요."
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "잠시 숨기기"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "컨텍스트 용량"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "자세히 보기"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "이미지 입력"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "출력 한도"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "선택한 모델은 변경되지 않았습니다. 사용할 수 없다면 모델 메뉴에서 다른 모델을 직접 선택하세요."
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "저장된 모델 목록을 유지합니다. 모델이 삭제되었다는 뜻은 아닙니다."
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "모델 목록을 새로 고치지 못했습니다"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model}이 공급자의 최신 목록에 없습니다. 모델이 삭제되었거나 접근 권한이 변경되었을 수 있습니다."
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "다시 새로 고침"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "일부 모델이 더 이상 목록에 없습니다"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "선택한 모델은 변경되지 않았습니다. 계속하기 전에 세부 정보를 확인하세요."
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "사고 옵션"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "도구 호출"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "제공업체 설정"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "이미지와 동영상을 생성할 서비스를 설정합니다."
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "기본 모델을 먼저 사용하고 필요하면 보조 모델을 사용합니다."
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "일치하는 모델 없음"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "스케줄러"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "채팅 기록"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "설정"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "채팅 관리"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "그룹 접기"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "그룹 펼치기"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "새 작업 대화"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "작업 공간을 선택하고 대화 시작"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "작업 공간 없음"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "승인 대기"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "목록에서 프로젝트 제거"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "{section} 옵션"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "작업 공간을 변경하기 전에 현재 작업을 중지하세요."
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "시간 정보 없음"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "제목 없는 세션"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "업데이트됨"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "최근 대화 {count}개 · 실행 중 {active}개"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "수집하는 항목:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "업데이트 다운로드"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "재시작 대기"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "자동으로 업데이트 확인"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "업데이트 보기"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "자동 확인이 꺼져 있습니다. 수동으로는 계속 확인할 수 있습니다."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "업데이트 알림 닫기"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "마지막 확인: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "네트워크 접근이 허용되지 않았습니다. 업데이트 확인을 사용해 접근을 허용하세요."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "다음 자동 확인: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "새로운 기능"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "업데이트를 다운로드하는 동안 이 패널을 닫고 작업을 계속할 수 있습니다."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy 업데이트"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "업데이트 환경설정 및 진단"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "업데이트 다운로드"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "재시작 대기"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "자동 업데이트 확인을 기다리는 중입니다."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "이전 메시지 불러오기 ({remaining}개 남음)"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "이번 턴: {minutes}분 {seconds}초"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "변경된 파일 ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "프로젝트 요약"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "이 턴을 읽는 중…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "이 턴에는 최종 텍스트 답변이 없습니다."
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "다시 시도"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "이 프로젝트 턴을 읽을 수 없습니다."
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "폴더 추가"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "프로젝트 편집"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "채팅은 기본 폴더에서 시작합니다. 파일 편집에는 여기서 선택한 접근 권한이 적용됩니다. 터미널은 세션 권한을 사용합니다."
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "추가 폴더"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "기본 폴더"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "참조 전용"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "{name} 연결 해제"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "편집 허용"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "신뢰도"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "모델 목록으로 돌아가기"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: 원격 목록을 읽을 수 없어 설정된 모델을 대신 표시합니다."
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "모델 이름을 입력하세요."
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "제공업체(선택사항)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "{provider}의 모델 목록을 읽을 수 없습니다. 저장된 선택은 유지되며 모델을 직접 입력할 수 있습니다."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider}(이 목록에 없음)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "모델을 선택하세요"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "이 세션은 복사할 수 없습니다. 독립적으로 작업하려면 새 작업을 시작하세요."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "초안을 복원하지 못했습니다. 저장된 내용을 보호하려면 편집하기 전에 다시 시도하세요."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "초안 복원 중…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "다시 시도"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "중지"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "답장 대기 중"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "세션에 오류가 발생했습니다."
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "삭제"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "보관된 채팅 검색"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "보관된 채팅"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "이 모델은 사고 끄기를 제공하지 않습니다. 최저 단계는 {level}입니다."
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "서비스 기본값"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "모델이 사고 수준을 선택합니다. 사고를 끄는 설정이 아닙니다."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "모델 기능 다시 확인"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "API에서 선언한 옵션이며 이 모델에서의 효과는 검증되지 않았습니다."
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "이전 수준을 더 이상 사용할 수 없어 현재 대체 설정을 사용합니다. 지원되는 수준을 선택하세요."
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "생성 없이 이 모델의 토크나이저 템플릿으로 검증했습니다. 사고 품질은 측정하지 않았습니다."
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "조절 가능한 수준이 확인되지 않았습니다. 서비스 기본값을 사용합니다."
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "이 모델은 사고 수준 조절을 지원하지 않습니다."
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "조절 불가"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "모델 기본값 사용"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "CodeBuddy 기본값"
+  },
+  "typography.failed": {
+    "defaultMessage": "화면 설정을 저장할 수 없습니다."
+  },
+  "typography.font": {
+    "defaultMessage": "인터페이스 글꼴"
+  },
+  "typography.less": {
+    "defaultMessage": "{setting} 줄이기"
+  },
+  "typography.more": {
+    "defaultMessage": "{setting} 늘리기"
+  },
+  "typography.reset": {
+    "defaultMessage": "{setting} 초기화"
+  },
+  "typography.sample": {
+    "defaultMessage": "메시지가 이렇게 표시됩니다."
+  },
+  "typography.serif": {
+    "defaultMessage": "세리프"
+  },
+  "typography.size": {
+    "defaultMessage": "코드 글꼴 크기"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "코드 블록, 파일 편집기 및 변경 내용 비교에 적용됩니다."
+  },
+  "typography.system": {
+    "defaultMessage": "시스템 글꼴"
+  },
+  "typography.text": {
+    "defaultMessage": "인터페이스 글자 크기"
+  },
+  "typography.textHint": {
+    "defaultMessage": "채팅, 메시지 입력란, 인터페이스 레이블의 글자 크기를 변경합니다."
+  },
+  "typography.title": {
+    "defaultMessage": "글꼴 설정"
+  },
+  "typography.zoom": {
+    "defaultMessage": "창 확대/축소"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "채팅, 사이드바, 컨트롤의 크기를 함께 조정합니다."
+  },
   "userMessage.cancel": {
     "defaultMessage": "취소"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "편집 취소"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "메시지 접기"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "메시지 내용 편집"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "메시지는 비워둘 수 없습니다."
   },
+  "userMessage.expandText": {
+    "defaultMessage": "메시지 전체 보기"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "세션 포크"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "편집한 메시지로 새 세션 만들기"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "메시지 전체 보기"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "메시지 접기"
-  },
   "userMessage.pending": {
     "defaultMessage": "전송 대기 중"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "이번 재전송에서 이미지 {number} 제거"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "확인 대기 중"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "애플리케이션 메뉴"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "{action} 실패"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "브라우저 제어"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "상태 알 수 없음 · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "프로젝트 요약"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "변경된 파일 ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "이 턴에는 최종 텍스트 답변이 없습니다."
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "이 턴을 읽는 중…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "이 프로젝트 턴을 읽을 수 없습니다."
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "다시 시도"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "안녕하세요. 프로젝트 도우미 CodeBuddy입니다."
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "프로젝트 진행 상황을 확인하거나 이전 요구 사항을 찾고, 개별 채팅의 권한을 조정할 수 있습니다. 프로젝트 폴더를 만들고 프로젝트 채팅에 작업을 맡긴 뒤 완료되면 요약을 전달할 수도 있습니다."
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "“내 프로젝트 진행 상황을 확인해 줄래?”라고 물어보세요."
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "작업 계속"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "작업 공간 선택 해제"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "캐시 적중"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "마지막으로 보고된 모델 요청: 캐시된 입력 토큰 {cached} / 전체 입력 토큰 {prompt}. 캐시 쓰기는 적중으로 계산하지 않습니다."
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "보고되지 않음"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "최근 요청에는 아직 사용할 수 있는 캐시 정보가 없습니다. 데이터가 없다고 적중률이 0%인 것은 아닙니다."
-  },
-  "composerStats.previous": {
-    "defaultMessage": "마지막으로 측정된 생성 속도"
-  },
-  "composerStats.live": {
-    "defaultMessage": "현재 생성 속도"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "이 요청의 최근 측정 구간에서 초당 받은 출력 토큰 수입니다. ≈는 추정값을 뜻합니다."
-  },
-  "composerStats.speed": {
-    "defaultMessage": "평균 생성 속도"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "완료된 모델 요청을 기준으로 한 세션 평균입니다. 첫 토큰 대기와 도구 실행 시간은 제외하며 요청이 완료될 때 갱신됩니다."
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "토큰 및 시간 정보가 있는 요청이 완료되기를 기다리는 중입니다."
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "그룹 접기"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "그룹 펼치기"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "새 작업 대화"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "작업 공간을 선택하고 대화 시작"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "작업 공간 없음"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "{section} 옵션"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "시간 정보 없음"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "업데이트됨"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "{action} 실패"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "브라우저 제어"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "취소"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "상세 로그"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "도구 출력 발췌를 추가합니다. 저장하기 전에 미리보기에서 내용을 확인하세요."
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "로그를 준비하거나 저장하지 못했습니다. 다시 시도하세요."
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "로그 준비 중…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "표시된 로그를 저장합니다. 원본 로컬 로그는 변경되지 않습니다."
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "파일 미리 보기"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "다시 시도"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "이 미리 보기 저장"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "로그 저장됨"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "표준 로그"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "모델 경로, 예산, 호출 순서 및 오류입니다. 대화와 추론 본문은 제외됩니다."
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "로그 내보내기"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · 에이전트에게 답장"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy가 이번 실행을 마쳤습니다."
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "목록에서 프로젝트 제거"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "작업 공간을 변경하기 전에 현재 작업을 중지하세요."
-  },
-  "projectEditor.add": {
-    "defaultMessage": "폴더 추가"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "프로젝트 편집"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "채팅은 기본 폴더에서 시작합니다. 파일 편집에는 여기서 선택한 접근 권한이 적용됩니다. 터미널은 세션 권한을 사용합니다."
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "추가 폴더"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "기본 폴더"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "참조 전용"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "{name} 연결 해제"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "편집 허용"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "답장 대기 중"
-  },
-  "typography.default": {
-    "defaultMessage": "CodeBuddy 기본값"
-  },
-  "typography.failed": {
-    "defaultMessage": "화면 설정을 저장할 수 없습니다."
-  },
-  "typography.font": {
-    "defaultMessage": "인터페이스 글꼴"
-  },
-  "typography.less": {
-    "defaultMessage": "{setting} 줄이기"
-  },
-  "typography.more": {
-    "defaultMessage": "{setting} 늘리기"
-  },
-  "typography.reset": {
-    "defaultMessage": "{setting} 초기화"
-  },
-  "typography.sample": {
-    "defaultMessage": "메시지가 이렇게 표시됩니다."
-  },
-  "typography.serif": {
-    "defaultMessage": "세리프"
-  },
-  "typography.size": {
-    "defaultMessage": "코드 글꼴 크기"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "코드 블록, 파일 편집기 및 변경 내용 비교에 적용됩니다."
-  },
-  "typography.system": {
-    "defaultMessage": "시스템 글꼴"
-  },
-  "typography.text": {
-    "defaultMessage": "인터페이스 글자 크기"
-  },
-  "typography.textHint": {
-    "defaultMessage": "채팅, 메시지 입력란, 인터페이스 레이블의 글자 크기를 변경합니다."
-  },
-  "typography.title": {
-    "defaultMessage": "글꼴 설정"
-  },
-  "typography.zoom": {
-    "defaultMessage": "창 확대/축소"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "채팅, 사이드바, 컨트롤의 크기를 함께 조정합니다."
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "이 모델은 사고 끄기를 제공하지 않습니다. 최저 단계는 {level}입니다."
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "서비스 기본값"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "모델이 사고 수준을 선택합니다. 사고를 끄는 설정이 아닙니다."
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "모델 기능 다시 확인"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "API에서 선언한 옵션이며 이 모델에서의 효과는 검증되지 않았습니다."
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "이전 수준을 더 이상 사용할 수 없어 현재 대체 설정을 사용합니다. 지원되는 수준을 선택하세요."
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "생성 없이 이 모델의 토크나이저 템플릿으로 검증했습니다. 사고 품질은 측정하지 않았습니다."
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "조절 가능한 수준이 확인되지 않았습니다. 서비스 기본값을 사용합니다."
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "이 모델은 사고 수준 조절을 지원하지 않습니다."
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "모델 기본값 사용"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "이번 재전송에서 이미지 {number} 제거"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "애플리케이션 메뉴"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "확인"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}: 공급자가 {fields} 항목을 변경했습니다. 모델 설정을 확인하세요."
-  },
-  "modelInventory.context": {
-    "defaultMessage": "컨텍스트 용량"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "이미지 입력"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "출력 한도"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "선택한 모델은 변경되지 않았습니다. 사용할 수 없다면 모델 메뉴에서 다른 모델을 직접 선택하세요."
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model}이 공급자의 최신 목록에 없습니다. 모델이 삭제되었거나 접근 권한이 변경되었을 수 있습니다."
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "다시 새로 고침"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "사고 옵션"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "도구 호출"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "조절 불가"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "모델 기능이 변경되었습니다"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "잠시 숨기기"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "자세히 보기"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "저장된 모델 목록을 유지합니다. 모델이 삭제되었다는 뜻은 아닙니다."
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "모델 목록을 새로 고치지 못했습니다"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "일부 모델이 더 이상 목록에 없습니다"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "선택한 모델은 변경되지 않았습니다. 계속하기 전에 세부 정보를 확인하세요."
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "첨부 파일: {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "끄면 이번 응답이 끝난 뒤 전송합니다. Ctrl+Enter로 한 번만 전환합니다."
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "확인되지 않은 로컬 메시지 ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "편집용으로 보관"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "현재 작업에 새 메시지 추가"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "전송 상태 확인 후 다시 대기열에 추가"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "작업이 이미 수신했습니다. 새 메시지를 보내면 처리를 계속합니다."
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "우선 보내기"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "현재 동작이 끝나면 보내며 작업을 중단하지 않습니다."
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "대기열 일시 중지됨"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "대기열 재개"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "멤버 {name} 보기"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "이 팀에만 적용"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "저장된 설정을 표시합니다. 저장되지 않은 초안은 유지됩니다."
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "{count}개 선택됨"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "사용 안 함"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "대화 설정 사용"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "대화의 사고 수준 사용"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "이 선택으로 상위 대화의 권한 범위를 넘는 권한이 부여되지는 않습니다."
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "멤버 편집"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "세부 정보 보기"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "아바타 선택"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "{count}개의 아바타 중에서 선택하거나 현재 또는 저장된 아바타를 유지하세요."
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "아바타 검색"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "전체"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "아바타 카테고리"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "아바타 모음"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "현재 및 저장된 아바타"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "저장된 아바타 {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "사용자 지정 이미지 {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "CodeBuddy 로고"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "일치하는 아바타 {count}개"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "일치하는 아바타가 없습니다. 다른 검색어나 카테고리를 사용해 보세요."
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "취소"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "이 아바타 사용"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "아바타 준비 중…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "이 아바타를 불러올 수 없습니다. 다시 선택하여 재시도하거나 다른 아바타를 선택하세요."
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "동물 친구"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "기본 템플릿"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "내 에이전트"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "스킬: {skills}; 도구: {tools}; MCP: {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} 실행 중"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} 외 여러 에이전트 실행 중"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "작업에 실패했습니다. 다시 시도하세요."
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "버전 {version} 채택"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "채택한 버전 {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "에이전트"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "작업 위임 허용"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "앱 로고"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "적용"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "현재 대화에 적용"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "지금 사용"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "자동 (별도 지정 없음)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "최대 5 MB의 PNG, JPEG 또는 WebP 이미지를 업로드하세요. 중앙을 기준으로 정사각형으로 잘립니다."
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "아바타 {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "대화로 돌아가기"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "새 대화로 돌아가기"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "삭제 취소"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "현재 대화의 기능을 유지합니다. 보조 스킬은 필요할 때 추가할 수 있으며 없어도 사용할 수 있습니다. 작업 권한은 바뀌지 않습니다."
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "스킬 및 외부 서비스"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "설정 분류"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "지우기"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "아바타 접기"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "삭제 확인"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "{name} 사본"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "이 팀 설정의 독립적인 사본입니다. 저장해도 원본 에이전트나 팀은 변경되지 않습니다."
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "새 에이전트"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "에이전트 만들기"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "사용자 지정 에이전트"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "사용자 지정 이미지"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "사용자 지정"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "{name} 사용자 지정"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "기본 정책 사용"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "대화의 제약 내에서 허용"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "상위 대화의 권한과 동시 실행 수 및 위임 깊이 제한은 계속 적용됩니다."
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "이 에이전트를 삭제할까요? 기존 대화와 선택한 에이전트 버전은 유지됩니다."
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "{name} 삭제"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "에이전트를 단독으로 사용하거나 팀으로 구성하세요. 구성원은 작업에 따라 필요할 때 참여합니다."
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "에이전트 편집"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "일치하는 항목이 없습니다. 선택한 내용은 유지됩니다."
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "글쓰기, 조사, 디자인 또는 개발을 위한 파트너를 만드세요."
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "빈 목록"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "이 목록에 항목이 없습니다. 도구함에서 설정된 항목을 확인하세요."
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "일치하는 에이전트가 없습니다. 검색 조건을 바꿔 보세요."
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "첫 에이전트 만들기"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "모델과 사고를 별도로 설정"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "별도 설정 비활성화됨"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "별도 설정 활성화됨"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "비워 두면 호출자 설정을 사용합니다. 모델을 고정하려면 연결과 모델을 모두 선택해야 합니다. 이 설정은 추가 권한을 부여하지 않으며, 모델의 지원 기능은 사용 시 확인합니다."
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "호출자 설정 사용"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "현재 대화 설정 사용"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "상위 대화 설정 사용"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "기존 제한은 유지됩니다. 범위를 변경해도 대화 권한은 바뀌지 않습니다."
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "이전 형식의 작업 공간 역할입니다. 대화로 돌아가 에이전트 메뉴에서 변환한 후 적용하세요. 기존 기능 제한은 유지됩니다."
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "에이전트를 불러오지 못했습니다. 다시 시도하세요."
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "MCP 서버 내 도구 추가 제한"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "기존 도구의 정확한 이름을 한 줄에 하나씩 입력하세요. 빈 목록은 MCP 도구 호출을 차단합니다. 저장 시 원격 도구의 존재 여부를 확인하거나 해당 서비스를 시작하지 않습니다."
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "목록에 있는 도구만 허용"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "MCP 도구 목록"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "모델 및 사고"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "아바타 더 보기 ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "내 에이전트"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "이름"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "예: 글쓰기 파트너"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "새 버전 {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "대상 대화가 아직 로드되지 않았습니다. 새로고침한 후 다시 시도하세요."
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "꺼짐"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "에이전트 지침"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "에이전트의 역할, 소통 방식, 전문 분야와 지켜야 할 규칙을 설명하세요."
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "새로고침"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "기존 기능 제한 유지"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "저장 후 적용"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "저장만 하면 기존 대화는 바뀌지 않습니다. «저장 후 적용»은 원래 대화로 돌아갑니다."
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "저장"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "에이전트를 저장했습니다. 대화에서 선택할 수 있습니다."
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "에이전트를 저장했지만 아직 적용하지 않았습니다."
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "사용 가능한 기능: {inherit}. 기본 도구는 시스템에서 관리합니다. 스킬과 서비스는 따로 선택할 수 있으며, 선택해도 서비스가 시작되거나 승인이 변경되지 않습니다."
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "{kind} 범위"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "에이전트 검색"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "{title} 검색"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "이름, 용도 또는 태그 검색"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "모두 선택"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "선택한 항목만"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "선택한 범위만"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "보조 스킬"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "기본 템플릿"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "기본 템플릿을 바로 사용하거나 수정해 저장하세요. 스킬은 필요할 때 로드됩니다. 모델을 지정하지 않으면 현재 대화의 모델을 사용하며, 권한도 현재 대화의 제약을 받습니다."
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "이 모델의 사고 수준을 읽을 수 없습니다. 저장된 설정은 유지되며, 우선 호출자 설정을 사용할 수 있습니다."
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "사고 수준"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "이 모델이 지원하는 사고 수준은 아직 확인되지 않았습니다. 저장된 설정은 자동으로 대체되지 않습니다."
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "에이전트와 팀"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "현재 목록에 없습니다. 저장된 선택은 유지됩니다."
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "에이전트 버전이 업데이트되었지만 표시된 설정은 바뀌지 않았습니다."
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (사용 불가 또는 미확인)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "별도 지정 없음"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "버전 {from} → {to} 변경 사항 보기"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "공용 에이전트 버전만 비교합니다. 팀별 설정은 유지되며 우선 적용됩니다. 버전을 채택한 후 팀을 저장해야 적용됩니다."
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "에이전트 버전 차이: {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "에이전트 복제"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "기본 도구"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "에이전트 목록 확인"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "이 초안 버리기"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "기존 범위 설정"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "기존 도구별 제한도 유지됩니다. 서버 범위를 변경해도 이 제한은 해제되지 않습니다."
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "원본 에이전트의 MCP 설정 복원(서버 및 도구별 범위)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "저장된 에이전트 적용"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "초안으로 돌아가기"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "저장 결과를 아직 확인할 수 없습니다. 초안은 유지됩니다. 다른 사본을 만들기 전에 에이전트 목록을 확인하세요."
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "대화 권한 내에서 시스템이 관리"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "팀 전용 도구 제한을 제거하면 원본 에이전트의 설정이 복원됩니다."
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "{name} 에이전트 보기"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}: 원격 목록을 읽을 수 없어 설정된 모델을 대신 표시합니다."
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "{provider}의 모델 목록을 읽을 수 없습니다. 저장된 선택은 유지되며 모델을 직접 입력할 수 있습니다."
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider}(이 목록에 없음)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "기본 정보"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "보기 및 맞춤 설정"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "간략히 보기"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "전체 지침 읽기"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "개요"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "작업으로 시작하기"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "에이전트 적용 및 초안 준비: {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "이 에이전트의 작업 방식"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "현재 아키텍처를 검토하고 이번 변경을 위한 실용적인 계획을 제안해 주세요."
-  },
-  "agentStarter.data": {
-    "defaultMessage": "이 데이터셋을 분석하고 계산 근거와 함께 결과를 설명해 주세요."
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "이 버그의 원인을 찾고 수정하도록 도와주세요."
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "구현부터 검토와 인수인계까지 이 프로젝트를 납품하도록 도와주세요."
-  },
-  "agentStarter.design": {
-    "defaultMessage": "이 인터페이스를 검토하고 구체적인 레이아웃 개선안을 제안해 주세요."
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "이 프로젝트에 기능을 구현하도록 도와주세요. 요구사항은 제가 제공하겠습니다."
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "사실과 원래 의미를 유지하면서 이 초안을 다듬어 주세요."
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "처음 사용하는 사람도 이 작업 흐름을 쉽게 이용하도록 개선해 주세요."
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "프로젝트의 기존 컴포넌트를 사용해 이 페이지를 만들도록 도와주세요."
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "프로젝트 진행 상황을 검토하고 납품 전까지 남은 작업을 정리해 주세요."
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "이 인터랙션은 사용하기 어색합니다. 개선하도록 도와주세요."
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "이 요청들을 검토하고 무엇부터 개발할지 결정하도록 도와주세요."
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "이 데이터셋의 누락 값, 중복, 계산 문제를 확인해 주세요."
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "이번 변경으로 주요 작업 흐름과 경계 사례에서 회귀 문제가 발생했는지 확인해 주세요."
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "제 아이디어를 명확한 작업 범위, 사용자 흐름, 인수 기준으로 정리해 주세요."
-  },
-  "agentStarter.test": {
-    "defaultMessage": "이 기능을 테스트하고 재현 가능한 결함과 남은 위험을 보고해 주세요."
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "비용과 호환성 위험을 포함해 이 기술적 선택지들을 비교해 주세요."
-  },
-  "agentStarter.write": {
-    "defaultMessage": "이 자료를 바탕으로 대상 독자를 위한 완성된 초안을 작성해 주세요."
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "{tag} 태그 삭제"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "태그 최대 {count}개"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "태그 선택 또는 만들기…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "태그"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "“{tag}” 만들기"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "사용 가능한 태그 {count}개"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "소프트웨어 개발"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "코드 검토"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "소프트웨어 테스트"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "조사"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "데이터 분석"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "UI 디자인"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "글쓰기"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "계획"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "업데이트 보기"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "자동 확인이 꺼져 있습니다. 수동으로는 계속 확인할 수 있습니다."
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "업데이트 알림 닫기"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "마지막 확인: {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "네트워크 접근이 허용되지 않았습니다. 업데이트 확인을 사용해 접근을 허용하세요."
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "다음 자동 확인: {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "새로운 기능"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "업데이트를 다운로드하는 동안 이 패널을 닫고 작업을 계속할 수 있습니다."
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "CodeBuddy 업데이트"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "업데이트 환경설정 및 진단"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "자동 업데이트 확인을 기다리는 중입니다."
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "초안을 복원하지 못했습니다. 저장된 내용을 보호하려면 편집하기 전에 다시 시도하세요."
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "초안 복원 중…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "다시 시도"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "중지"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "도구 상자"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "CodeBuddy 내장"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "기본 제공 역할 스킬"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "활성화됨"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "도구 상자에서 비활성화됨"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "설정됨 · 연결 확인 안 됨"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "사용 시 대화에서 사용할 수 있는 스킬을 상속합니다. 도구 상자에서 스킬을 선택하려면 별도 범위를 선택하세요."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "서비스 설정은 도구 상자에서 가져옵니다. 활성화되어 있어도 연결된 것은 아닙니다. 대화의 도구 상자에서 연결 상태를 확인하세요."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "CodeBuddy에 포함된 선택적 스킬이며, 도구 상자에 설치한 스킬과는 별개입니다."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "이전"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "다음"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "전체 {count}개 중 {start}–{end}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "에이전트 설정"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "작업 방식"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "{name}의 작업 모드"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "팀 협업"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "리더 위임"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "공유 작업, 구성원 간 소통, 결과물 검토와 팀 진행 상황을 제공합니다. 토큰과 조율 시간이 더 들 수 있습니다."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "리더가 필요할 때 구성원을 호출하며, 공유 작업이나 팀 진행 상황은 없습니다. 구성원 호출에도 비용이 발생할 수 있습니다."
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "대기 중"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "팀 협업 활성화"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "끄기 (리더 위임)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "템플릿 사용"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "역할"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "전문 분야"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "기능 소개"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "어떤 일을 도울 수 있나요?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "미리 보기"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "예: 코드 리뷰어"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "예: 웹 성능 개선"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "직접 설정"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "어떤 작업을 맡길까요?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "예를 들어 코드의 논리 오류와 성능 문제를 검토합니다."
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "새 채팅에서 초안을 만듭니다. 검토한 후 저장하세요."
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "초안 생성"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "채팅으로 만들기"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "사용자 지정 에이전트를 만들어 주세요:"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "에이전트 초안 {id}의 조정을 계속해 주세요. 변경 전에 최신 설정을 읽어 주세요."
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "채팅에서 계속 조정"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "에이전트 초안 저장"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "확인 및 조정"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "에이전트 초안 불러오는 중…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "이 초안은 저장되었습니다. 저장해도 에이전트를 적용하거나 실행하지 않습니다."
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "이 초안은 폐기되었습니다."
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "이 이전 팀 초안은 여기서 읽기 전용입니다. 구성원을 개별 저장할 수 없습니다."
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "결과가 확인되지 않았습니다. 원래 작업을 보존했습니다. 편집하기 전에 원래 작업을 확인하세요."
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "원래 작업 확인"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "에이전트 설정 초안"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "이전 변경 사항은 초안 버전 {revision}에 저장되었습니다. 양식에는 최신 초안이 표시됩니다."
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "이 초안은 원본 대화에 속하지 않습니다."
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "초안이 변경되었거나 사용할 수 없습니다. 저장하지 않은 변경 내용을 따로 보관한 다음 취소하고 채팅에서 다시 여세요."
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "초안은 종료되었지만 원래 작업과 일치하는 처리 기록이 없습니다. 제출한 내용은 읽기 전용으로 보존되며 다시 시도하거나 자동 복사하지 않습니다."
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "최신 상태를 확인할 수 없습니다. 다시 연결한 뒤 새로 고치세요."
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "상태 새로 고침"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "저장된 설정 보기"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "변경 내용은 복구를 위해 이 기기에 보관됩니다. 저장하면 라이브러리에 추가되며 자동으로 선택하거나 실행하지 않습니다."
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "로컬 변경 내용을 보관하거나 복구할 수 없습니다. 새로 제출한 내용은 없습니다. 이 창을 열어 두고 다시 시도하세요."
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "완료하지 않은 변경 내용을 복구했습니다. 저장하기 전에 확인하세요."
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "이 기기에 변경 내용 보관 중…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "변경 내용이 이 기기에 보관됨"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "저장했지만 로컬 복구 사본을 지우지 못했습니다. 다시 열면 저장 결과를 확인하며 다른 에이전트를 만들지 않습니다."
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "초안 다시 읽기"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "직업"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "로봇"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "로봇 {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "초상화"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "초상화 {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "추상"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "추상 {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "고양이"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "강아지"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "여우"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "판다"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "코알라"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "호랑이"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "사자"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "토끼"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "곰"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "개구리"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "펭귄"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "올빼미"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "꿀벌"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "문어"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "수달"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "돼지"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "생쥐"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "코끼리"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "라쿤"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "양"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "사슴"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "물개"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "젖소"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "허스키"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "표시 설정을 불러오지 못했습니다."
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "규칙 저장"
-  },
-  "followUp.steer": {
-    "defaultMessage": "지시"
-  },
-  "followUp.queue": {
-    "defaultMessage": "대기"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "펼침"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "접힘"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} 실행 중"
   }
 }

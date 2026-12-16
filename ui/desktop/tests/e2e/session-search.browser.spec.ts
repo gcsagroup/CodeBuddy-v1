@@ -8,7 +8,7 @@ test('search dialog supports keyboard selection, empty results and narrow window
       if (importer?.replaceAll('\\', '/').endsWith('/SessionSearchDialog.tsx') && source === '../../acp/sessions') return '\0search-fixture';
     }, load(id) { if (id === '\0search-fixture') return `export async function acpListSessions(cursor, filter) { return { sessions: filter.keyword === '不存在' ? [] : [{id:'fixture-chat',name:'模型连接排查',workingDir:'D:/CodeBuddy',updatedAt:'2026-11-24',createdAt:'2026-11-24',messageCount:2}],nextCursor:null }; }`; } }],
     server: { host: '127.0.0.1', port: 0, hmr: false } });
-  const browser = await chromium.launch({ channel: 'msedge' });
+  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : process.platform === 'darwin' ? 'chrome' : undefined });
   try {
     await server.listen(); const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/session-search.html');

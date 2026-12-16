@@ -12,7 +12,7 @@ import { registerProductUpdates } from './update/main';
 import { handleInstallerExit, INSTALLER_EXIT_ARGUMENT } from './update/installerExit';
 import { startHarnessService } from './harnessService';
 import { showMacUninstall } from './storage/macosUninstall';
-import { locationFile, readDataRoot, assertNoMigration } from '../../../runtime/storage-management.cjs';
+import { locationFile, readDataRoot, assertNoMigration, macPreviewHome } from '../../../runtime/storage-management.cjs';
 import { readFileResponse } from './storage/readFileResponse';
 import { discoverRuleFiles } from './storage/discoverRuleFiles';
 import { registerPastedTextOpen } from './pastedTextMain';
@@ -99,14 +99,22 @@ import {
 } from './storage/codeBuddyPaths';
 import {
   configureElectronProfile,
+  desktopIdentity,
   profilePartition,
   maintainElectronCache,
 } from './storage/electronProfile';
 
-// Preview and packaged launches use the same data root unless explicitly isolated.
-// A missing launcher configuration must never fall back to the retired backend.
 const harnessPreview = process.env.CODEBUDDY_HARNESS_PREVIEW === '1';
 const harnessPackaged = app.isPackaged;
+const identity = desktopIdentity(distro.productName, process.platform, harnessPackaged);
+app.setName(identity.name);
+if (identity.preview) {
+  const home = macPreviewHome(process.env.CODEBUDDY_HOME);
+  process.env.CODEBUDDY_HOME = home;
+  process.env.CODEBUDDY_USER_DATA_DIR = path.join(home, 'state', 'electron-app');
+  process.env.CODEBUDDY_DISABLE_PROTOCOL_REGISTRATION = 'true';
+  process.env.CODEBUDDY_MIGRATE_LEGACY = 'false';
+}
 // This product has one Agent runtime. Development must use start-preview.ps1.
 if (harnessPackaged) {
   if (!process.env.CODEBUDDY_HOME) {
@@ -179,11 +187,9 @@ const localProfilePartition = profilePartition('local');
 log.info('Desktop startup preflight', {
   squirrelStartup: started,
   backend: 'deepseek-harness',
+  applicationName: app.getName(),
 });
 
-// Keep development and packaged profiles under the same internal Electron name.
-// Source: https://www.electronjs.org/docs/latest/api/app#appsetnamename
-app.setName(distro.productName);
 if (process.platform === 'win32') {
   app.setAppUserModelId(windowsAppUserModelId(app.isPackaged));
   if (!app.isPackaged) app.setToastActivatorCLSID(previewToastActivator);
@@ -581,6 +587,15 @@ function requestNetworkAccess(event: IpcMainInvokeEvent): Promise<boolean> {
 
 ipcMain.handle('request-network-access', requestNetworkAccess);
 
+// Preload can synchronously request these before the first paint. On macOS
+// appMain waits for ready-to-show, so registering after createNewWindow stalls both.
+ipcMain.on('get-app-version', (event) => {
+  event.returnValue = app.getVersion();
+});
+ipcMain.on('get-app-locale', (event) => {
+  event.returnValue = getConfiguredGooseLocale();
+});
+
 app.whenReady().then(() => {
   if (started || !gotTheLock) return;
   appConfig.GOOSE_LOCALE = getConfiguredGooseLocale();
@@ -965,7 +980,7 @@ app.on('open-url', async (_event, url) => {
 app.on('will-finish-launching', () => {
   if (process.platform === 'darwin') {
     app.setAboutPanelOptions({
-      applicationName: distro.productName,
+      applicationName: identity.name,
       applicationVersion: app.getVersion(),
     });
   }
@@ -2931,7 +2946,7 @@ async function appMain() {
       const settings = getSettings();
       return settings.networkAccessAllowed === true && settings.automaticUpdateChecks !== false;
     },
-    preferredChannel: () => getSettings().productUpdateChannel === 'stable' ? 'stable' : 'preview',
+    preferredChannel: () => getSettings().productUpdateChannel === 'preview' ? 'preview' : 'stable',
     rememberChannel: channel => {
       if (getSettings().productUpdateChannel !== channel)
         updateSettings(settings => { settings.productUpdateChannel = channel; });
@@ -3017,7 +3032,7 @@ async function appMain() {
 
   const shortcuts = getKeyboardShortcuts(settings);
 
-  const appMenu = menu?.items.find((item) => item.label === distro.productName);
+  const appMenu = menu?.items.find((item) => item.label === identity.name || item.label === distro.productName);
   if (appMenu?.submenu) {
     if (process.platform === 'darwin' && app.isPackaged) {
       appMenu.submenu.append(new MenuItem({ type: 'separator' }));
@@ -3526,15 +3541,6 @@ async function appMain() {
   ipcMain.on('restart-app', () => {
     restartAfterQuit = true;
     app.quit();
-  });
-
-  // Handler for getting app version
-  ipcMain.on('get-app-version', (event) => {
-    event.returnValue = app.getVersion();
-  });
-
-  ipcMain.on('get-app-locale', (event) => {
-    event.returnValue = getConfiguredGooseLocale();
   });
 
   ipcMain.handle('open-directory-in-explorer', async (_event, path: string) => {

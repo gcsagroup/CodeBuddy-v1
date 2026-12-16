@@ -19,10 +19,11 @@ export function speechSegments(text) {
 function connection(store) {
   const config = store.read(['config']).config ?? {};
   const settings = config.SPEECH_SERVICES?.value ?? {};
-  const endpoint = new URL(settings.REMOTE_TTS_URL ?? 'http://192.168.50.231:18004/v1/audio/speech');
+  if (!settings.REMOTE_TTS_URL) throw new Error('请先在设置中配置语音合成服务。');
+  const endpoint = new URL(settings.REMOTE_TTS_URL);
   if (!['http:', 'https:'].includes(endpoint.protocol) || endpoint.username || endpoint.password || endpoint.hash)
     throw new Error('语音合成接口地址无效，请在设置中填写 HTTP(S) 地址。');
-  const model = settings.REMOTE_TTS_MODEL ?? 'Qwen3-TTS-12Hz-0.6B-Base-INT4';
+  const model = settings.REMOTE_TTS_MODEL;
   if (typeof model !== 'string' || !model.trim() || model.length > 200) throw new Error('请配置语音合成模型名称。');
   return { endpoint, model: model.trim(), secret: config.REMOTE_TTS_API_KEY?.secret };
 }

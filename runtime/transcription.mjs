@@ -214,7 +214,9 @@ export class TranscriptionService {
     const def = providerDefinition(provider);
     if (provider === "remote") {
       const config = this.store.read(["config"]).config ?? {};
-      const endpoint = validEndpoint(config.SPEECH_SERVICES?.value?.REMOTE_ASR_URL ?? "http://192.168.50.231:18003/v1/audio/transcriptions");
+      const url = config.SPEECH_SERVICES?.value?.REMOTE_ASR_URL;
+      if (!url) return { configured: false };
+      const endpoint = validEndpoint(url);
       return { endpoint, configured: true, apiKey: includeSecrets ? await revealSecret(config.REMOTE_ASR_API_KEY?.secret) : undefined };
     }
     if (provider === "openai") {

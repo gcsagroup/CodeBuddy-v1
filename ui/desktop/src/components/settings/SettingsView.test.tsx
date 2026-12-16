@@ -21,6 +21,7 @@ vi.mock('./models/ModelsAndRuntimeSettings', () => ({
   }) => (
     <div data-testid="models-and-runtime">
       model-connections
+      <input role="combobox" aria-label="Context model" aria-expanded="true" />
       <input aria-label="Subagent draft" onChange={() => onDirtyChange?.(true)} />
       <button onClick={() => setView('ConfigureProviders')}>Configure providers</button>
     </div>
@@ -38,6 +39,15 @@ vi.mock('./auth/AuthSettingsSection', () => ({ default: () => <div>auth-settings
 vi.mock('./memory/MemorySettingsSection', () => ({ default: () => <div>memory-settings</div> }));
 
 describe('SettingsView', () => {
+  it('keeps settings open while Escape is handled by the expanded model picker', async () => {
+    const onClose = vi.fn();
+    render(<SettingsView onClose={onClose} setView={vi.fn()} viewOptions={{}} />);
+    const picker = await screen.findByLabelText('Context model');
+    fireEvent.keyDown(picker, { key: 'Escape' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByLabelText('Subagent draft'), { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledOnce();
+  });
   it('protects subagent drafts when a model dialog navigates outside settings', async () => {
     const setView = vi.fn();
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);

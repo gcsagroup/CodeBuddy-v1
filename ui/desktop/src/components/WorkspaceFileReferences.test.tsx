@@ -158,6 +158,37 @@ const turnMessages: Message[] = [
   },
 ];
 
+it('keeps removed scratch files in history without listing them as current workspace files', async () => {
+  const files = ['build.py', 'report.xlsx'].map((path) => ({
+    path, key: path, changes: [], added: 0, removed: 0, hasUnavailableDiff: true,
+  }));
+  const changes = [{ id: 'turn', number: 1, created: 1, title: 'Build', added: 0, removed: 0, files }];
+  const tree = (id: string) => <CodeProConversationFiles sessionId={id} messages={turnMessages}
+    workspaceRoot="D:/fixture" sourceChanges={changes} />;
+  inspect.mockResolvedValueOnce({ entries: [{ name: 'REPORT.xlsx', path: 'REPORT.xlsx', kind: 'file' }], truncated: false });
+  const view = render(tree('current'), { wrapper: IntlTestWrapper });
+  await screen.findByText('Files no longer at the recorded path: 1');
+  expect(inspect).toHaveBeenCalledTimes(1);
+  expect(inspect).toHaveBeenCalledWith({ action: 'list', scope: { sessionId: 'current', root: 'D:/fixture' }, path: '' });
+  expect(screen.queryByText('build.py')).toBeNull();
+  expect(screen.getByText('report.xlsx')).toBeVisible();
+  inspect.mockResolvedValueOnce({ entries: [], truncated: false });
+  view.rerender(tree('empty'));
+  await screen.findByText('Files no longer at the recorded path: 2');
+  expect(screen.queryByRole('listitem')).toBeNull();
+  const opened = vi.fn();
+  window.addEventListener('codebuddy:open-conversation-change', opened, { once: true });
+  fireEvent.click(screen.getByRole('button', { name: 'View changes' }));
+  expect(opened.mock.calls[0][0].detail).toEqual({ sessionId: 'empty', turnId: 'turn' });
+  expect(changes[0].files).toHaveLength(2);
+  inspect.mockResolvedValueOnce({ entries: [], truncated: true });
+  await act(async () => view.rerender(tree('truncated')));
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  inspect.mockRejectedValueOnce(new Error('denied'));
+  await act(async () => view.rerender(tree('denied')));
+  expect(screen.getAllByRole('listitem')).toHaveLength(2);
+});
+
 it('keeps the change card limited to recorded edits even when the answer references other files', async () => {
   inspect.mockImplementation(async (request) => {
     if (!('path' in request) || request.path === 'missing.txt') throw new Error('missing');
@@ -198,7 +229,7 @@ it('keeps the change card limited to recorded edits even when the answer referen
     expect(screen.queryByRole('button', { name: 'Related files' })).toBeNull();
     expect(screen.queryByText('missing.txt')).toBeNull();
     expect(screen.queryByRole('button', { name: 'guide.md' })).toBeNull();
-    expect(inspect).not.toHaveBeenCalled();
+    expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'D:/fixture/PAGE.html' }));
     expect(opened).toHaveBeenLastCalledWith(
       expect.objectContaining({

@@ -96,8 +96,8 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
     [reloadConfig]
   );
 
-  const refreshExtensions = useCallback(async () => {
-    const { extensions, warnings } = await getConfiguredExtensions();
+  const refreshExtensions = useCallback(async (background = false) => {
+    const { extensions, warnings } = await getConfiguredExtensions(background);
     setExtensionsList(extensions);
     setExtensionWarnings(warnings || []);
     return extensions;
@@ -192,7 +192,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
 
       // Load extensions
       try {
-        const extensionsResponse = await getConfiguredExtensions();
+        const extensionsResponse = await getConfiguredExtensions(true);
         // Once mutations begin, finish reconciling the bundled capabilities.
         if (disposed) return;
         let extensions = extensionsResponse.extensions;
@@ -211,7 +211,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
           config: ExtensionConfig,
           enabled: boolean
         ) => {
-          await addConfigExtension(config, enabled);
+          await addConfigExtension(config, enabled, true);
         };
         const removeExtensionForSync = async (configKey: string) => {
           await removeConfigExtension(configKey);
@@ -220,13 +220,13 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
         await syncBundledExtensions(extensions, addExtensionForSync);
         await consolidateGitExtensions(extensions, setConfigExtensionEnabled);
         await enableManagedCapabilities(
-          (await getConfiguredExtensions()).extensions,
+          (await getConfiguredExtensions(true)).extensions,
           setConfigExtensionEnabled,
           addConfigExtension
         );
         // Reload extensions after sync
         if (disposed) return;
-        const refreshedResponse = await getConfiguredExtensions();
+        const refreshedResponse = await getConfiguredExtensions(true);
         if (disposed) return;
         extensions = refreshedResponse.extensions;
 
@@ -241,12 +241,12 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
             if (!allowed || disposed || checked) return;
             checked = true;
             removeGrantListener?.();
-            const current = (await getConfiguredExtensions()).extensions.find(e => (e.configKey ?? e.name) === 'github_official');
+            const current = (await getConfiguredExtensions(true)).extensions.find(e => (e.configKey ?? e.name) === 'github_official');
             if (!current?.enabled || current.type !== 'streamable_http' || current.uri !== 'https://api.githubcopilot.com/mcp/') return;
             const account = await window.electron.githubCliStatus();
             if (!disposed && account.state === 'connected' && account.login) {
-              const result = await connectGitHubMcp(account.login);
-              if (!disposed && result.success) await refreshExtensions();
+              const result = await connectGitHubMcp(account.login, true);
+              if (!disposed && result.success) await refreshExtensions(true);
             }
           };
           const attempt = () => { void connectAfterConsent().catch(() => {}); };

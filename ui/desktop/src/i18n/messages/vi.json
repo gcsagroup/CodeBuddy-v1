@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "Tất cả"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "Biểu trưng CodeBuddy"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "Hủy"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Danh mục ảnh đại diện"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "Hình"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Bạn đồng hành động vật"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "Robot"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "Người"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "Nghề"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Dùng ảnh đại diện này"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Ảnh tùy chỉnh {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "Chọn trong {count} ảnh đại diện, hoặc giữ ảnh hiện tại hay ảnh đã lưu."
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Không có ảnh đại diện phù hợp. Hãy thử từ khóa hoặc danh mục khác."
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Thư viện ảnh đại diện"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Không thể tải ảnh đại diện này. Chọn lại để thử lại hoặc chọn ảnh khác."
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Đang chuẩn bị ảnh đại diện…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "Mèo"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "Chó"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "Cáo"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "Gấu trúc"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "Hổ"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "Sư tử"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "Thỏ"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "Gấu"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "Ếch"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "Chim cánh cụt"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "Cú"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "Ong"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "Bạch tuộc"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "Rái cá"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "Lợn"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "Chuột"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "Voi"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "Gấu mèo"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "Cừu"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "Hươu"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "Hải cẩu"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "Bò"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "Husky"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} ảnh đại diện phù hợp"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Ảnh đại diện hiện tại và đã lưu"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Ảnh đại diện đã lưu {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Tìm ảnh đại diện"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "Hình {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "Robot {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "Người {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Chọn ảnh đại diện"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Mẫu mặc định"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Tác nhân của tôi"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Trợ lý này làm được gì?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Tóm tắt khả năng"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "Thao tác thất bại. Vui lòng thử lại."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "Chọn dùng phiên bản {version}"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Phiên bản đã chọn dùng {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Tác tử"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Cho phép giao nhiệm vụ"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Logo ứng dụng"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Áp dụng cho cuộc trò chuyện này"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Dùng ngay"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "Dùng"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Tự động (chưa chỉ định riêng)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "Tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Ảnh sẽ được cắt thành hình vuông từ giữa."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Ảnh đại diện {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Quay lại cuộc trò chuyện"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Quay lại cuộc trò chuyện mới"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Công cụ cơ bản"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Thông tin cơ bản"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "Tích hợp trong CodeBuddy"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Hủy xóa"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Giữ các khả năng của cuộc trò chuyện hiện tại. Có thể thêm kỹ năng hỗ trợ khi cần; tác tử vẫn dùng được nếu không chọn. Quyền thao tác không thay đổi."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Kỹ năng và dịch vụ bên ngoài"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Danh mục cấu hình"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Kiểm tra danh sách tác nhân"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{start}–{end} trên {count}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Xóa"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Hiện ít ảnh đại diện hơn"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Đã cấu hình · chưa kiểm tra kết nối"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Xác nhận xóa"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "Tiếp tục điều chỉnh bản nháp tác tử {id}. Đọc cấu hình mới nhất trước khi thay đổi."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Tiếp tục trong trò chuyện"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Nhân bản tác tử"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "Bản sao của {name}"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Đây là bản sao độc lập của cấu hình nhóm này. Việc lưu không thay đổi tác tử hoặc nhóm gốc."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Tác tử mới"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Tạo giúp tôi một tác tử tùy chỉnh:"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "Tạo “{tag}”"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Tạo qua trò chuyện"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Tạo tác tử"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Tác tử tùy chỉnh"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Ảnh tùy chỉnh"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Tùy chỉnh"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "Tùy chỉnh {name}"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Dùng chính sách mặc định"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Được phép trong giới hạn của cuộc trò chuyện"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Quyền của cuộc trò chuyện cha cùng giới hạn số tác vụ đồng thời và độ sâu lồng nhau vẫn có hiệu lực."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Xóa tác tử này? Các cuộc trò chuyện hiện có và phiên bản tác tử đã chọn sẽ được giữ lại."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "Xóa {name}"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Dùng một tác tử riêng lẻ hoặc kết hợp thành nhóm. Thành viên tham gia khi cần."
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Ví dụ, kiểm tra logic và hiệu năng của mã."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Bản nháp sẽ được tạo trong cuộc trò chuyện mới. Hãy xem lại trước khi lưu."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Bạn cần tác nhân hỗ trợ gì?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Đã tắt trong hộp công cụ"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Bỏ bản nháp này"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Bản nháp này đã được lưu. Việc lưu không áp dụng hay chạy tác tử."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Đã lưu thành công nhưng không thể xóa bản khôi phục cục bộ. Khi mở lại, kết quả đã lưu sẽ được kiểm tra mà không tạo tác nhân khác."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Bản nháp này đã bị loại bỏ."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Thay đổi được giữ trên thiết bị này để khôi phục. Lưu sẽ thêm tác nhân vào thư viện mà không tự chọn hoặc chạy."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Đang tải bản nháp tác tử…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Bản nháp cấu hình tác tử"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Đã giữ thay đổi trên thiết bị này"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Đang giữ thay đổi trên thiết bị này…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Đọc lại bản nháp"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Đã khôi phục các thay đổi chưa hoàn tất. Kiểm tra trước khi lưu."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Không thể giữ hoặc khôi phục thay đổi cục bộ. Không có nội dung mới nào được gửi. Hãy giữ cửa sổ này mở và thử lại."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "Xác nhận thao tác gốc"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Bản nháp này không thuộc cuộc trò chuyện nguồn."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "Không thể kiểm tra trạng thái mới nhất. Hãy kết nối lại và làm mới."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Bản nháp nhóm cũ này chỉ đọc tại đây. Không thể lưu riêng từng thành viên."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Bản nháp đã kết thúc nhưng không có biên nhận khớp với thao tác gốc. Nội dung đã gửi được giữ ở chế độ chỉ đọc; sẽ không thử lại hay tự động sao chép."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Bản nháp đã thay đổi hoặc không khả dụng. Hãy giữ lại các thay đổi chưa lưu, hủy rồi mở lại từ cuộc trò chuyện."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Kết quả chưa được xác nhận. Thao tác gốc được giữ lại; hãy xác nhận trước khi chỉnh sửa."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Các thay đổi trước đã được lưu ở phiên bản nháp {revision}. Biểu mẫu hiển thị bản nháp mới nhất."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Chỉnh sửa tác tử"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Cấu hình tác nhân"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Không có kết quả phù hợp. Các lựa chọn vẫn được giữ lại."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Tạo bạn đồng hành cho viết lách, nghiên cứu, thiết kế hoặc phát triển."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Danh sách trống"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "Danh sách này không có mục nào. Xem các mục đã cấu hình trong hộp công cụ."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Không có tác tử phù hợp. Hãy đổi nội dung tìm kiếm."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "Tạo tác tử đầu tiên"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Đã bật"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Tạo bản nháp"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Cấu hình riêng mô hình và suy luận"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Tắt cấu hình riêng"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Bật cấu hình riêng"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Để trống để dùng cấu hình của bên gọi. Mô hình cố định cần chọn cả kết nối và mô hình. Cấu hình này không cấp thêm quyền; khả năng của mô hình được kiểm tra khi dùng."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Dùng cấu hình của bên gọi"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Dùng cấu hình của cuộc trò chuyện hiện tại"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Cấu hình dịch vụ lấy từ hộp công cụ. Đã bật không có nghĩa là đã kết nối; hãy kiểm tra trạng thái kết nối trong hộp công cụ của cuộc trò chuyện."
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Dùng cấu hình của cuộc trò chuyện cha"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Các kỹ năng có sẵn trong cuộc trò chuyện được kế thừa khi sử dụng. Chọn phạm vi riêng để chọn kỹ năng từ hộp công cụ của bạn."
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Các hạn chế hiện có được giữ nguyên. Thay đổi phạm vi không làm đổi quyền của cuộc trò chuyện."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Đây là vai trò không gian làm việc kiểu cũ. Hãy quay lại cuộc trò chuyện và chuyển đổi trong menu tác tử trước khi áp dụng. Các giới hạn khả năng hiện có được giữ nguyên."
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Cài đặt phạm vi hiện có"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Thu gọn"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Không thể tải tác tử. Vui lòng thử lại."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Thiết lập thủ công"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "Hạn chế hiện có cho từng công cụ cũng được giữ nguyên. Thay đổi phạm vi máy chủ không xóa hạn chế này."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "Giới hạn thêm công cụ trong máy chủ MCP"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Tên chính xác của các công cụ hiện có, mỗi tên một dòng. Danh sách trống sẽ chặn các lệnh gọi công cụ MCP. Việc lưu không kiểm tra công cụ từ xa có tồn tại hay không và không khởi động dịch vụ của chúng."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Chỉ cho phép công cụ trong danh sách"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "Danh sách công cụ MCP"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Mô hình và suy luận"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Thêm ảnh đại diện ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Đọc toàn bộ hướng dẫn"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Tác tử của tôi"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Tên"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Ví dụ: Bạn đồng hành viết lách"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Phiên bản mới {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Tiếp"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "Cuộc trò chuyện đích chưa được tải. Hãy tải lại rồi thử tiếp."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Tắt"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Tổng quan"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Chỉ dẫn cho tác tử"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Trước"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Xem trước"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Mô tả vai trò, cách giao tiếp, chuyên môn và quy tắc của tác tử."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Làm mới trạng thái"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Tải lại"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "Xóa nhãn {tag}"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Khôi phục cài đặt MCP của tác nhân nguồn (máy chủ và phạm vi từng công cụ)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Giữ nguyên giới hạn khả năng hiện có"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Áp dụng tác nhân đã lưu"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Quay lại bản nháp"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "VD: Người đánh giá mã"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "Các kỹ năng tùy chọn đi kèm CodeBuddy, tách biệt với kỹ năng được cài trong hộp công cụ của bạn."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Kỹ năng vai trò đi kèm"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Lưu và áp dụng"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Lưu bản nháp tác tử"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Chỉ lưu không thay đổi các cuộc trò chuyện hiện có. «Lưu và áp dụng» sẽ quay lại cuộc trò chuyện gốc."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Lưu"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Chưa rõ kết quả lưu. Bản nháp của bạn được giữ lại. Hãy kiểm tra danh sách tác nhân trước khi tạo thêm bản sao."
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Đã lưu tác tử. Bạn có thể chọn trong một cuộc trò chuyện."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Đã lưu tác tử nhưng chưa áp dụng."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Khả năng hiện có: {inherit}. Công cụ cơ bản do hệ thống quản lý. Có thể chọn riêng kỹ năng và dịch vụ; các lựa chọn này không khởi động dịch vụ hoặc thay đổi phê duyệt."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "Phạm vi {kind}"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Tìm tác tử"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "Tìm {title}"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Tìm theo tên, công dụng hoặc nhãn"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Chọn tất cả"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Chỉ các mục đã chọn"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Chỉ phạm vi đã chọn"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Chuyên môn"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "VD: Hiệu suất web"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Bắt đầu bằng một nhiệm vụ"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Kỹ năng hỗ trợ"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Do hệ thống quản lý, trong giới hạn quyền của cuộc trò chuyện"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Phát triển phần mềm"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Phân tích dữ liệu"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Thiết kế giao diện"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "Tối đa {count} nhãn"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Chọn hoặc tạo nhãn…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Lập kế hoạch"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Nghiên cứu"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "Có {count} nhãn"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Rà soát mã"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Kiểm thử phần mềm"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Viết nội dung"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Nhãn"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Xóa hạn chế công cụ dành riêng cho nhóm sẽ khôi phục cài đặt của tác nhân nguồn."
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Vai trò"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Mẫu mặc định"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Dùng mẫu trực tiếp hoặc tùy chỉnh rồi lưu. Kỹ năng được tải khi cần. Nếu không chỉ định mô hình, sẽ dùng mô hình của cuộc trò chuyện hiện tại; quyền vẫn chịu giới hạn của cuộc trò chuyện đó."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Không thể đọc mức suy luận của mô hình này. Cấu hình đã lưu được giữ lại; tạm thời có thể dùng cấu hình của bên gọi."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Mức suy luận"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Chưa xác nhận các mức suy luận mô hình này hỗ trợ. Cấu hình đã lưu không bị thay thế tự động."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Tác tử và nhóm"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Hộp công cụ"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Không có trong danh sách hiện tại. Lựa chọn đã lưu được giữ nguyên."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "Phiên bản tác tử đã cập nhật nhưng cấu hình hiển thị không đổi."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (không khả dụng hoặc chưa xác nhận)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Chưa chỉ định riêng"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Áp dụng tác nhân và chuẩn bị bản nháp: {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Dùng mẫu"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "Xem thay đổi từ phiên bản {from} sang {to}"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Chỉ so sánh các phiên bản tác tử dùng chung. Cấu hình riêng của nhóm được giữ lại và ưu tiên. Sau khi chọn dùng phiên bản, cần lưu nhóm để áp dụng."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Khác biệt phiên bản tác tử: {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "Xem tác nhân {name}"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Xem và tùy chỉnh"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Xem và điều chỉnh"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Xem cấu hình đã lưu"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Cách tác nhân này làm việc"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Xem xét kiến trúc hiện tại và đề xuất kế hoạch thực tế cho thay đổi này."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Phân tích bộ dữ liệu này và giải thích các phát hiện bằng những phép tính làm căn cứ."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Giúp tôi tìm nguyên nhân của lỗi này và khắc phục."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Giúp tôi hoàn thành việc bàn giao dự án này, từ triển khai đến rà soát và chuyển giao."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Xem xét giao diện này và đề xuất các cải tiến cụ thể về bố cục."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Giúp tôi triển khai một tính năng trong dự án này. Tôi sẽ cung cấp yêu cầu."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Trau chuốt bản nháp này nhưng giữ nguyên các dữ kiện và ý nghĩa ban đầu."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Giúp tôi làm cho quy trình này dễ sử dụng hơn với người dùng lần đầu."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Giúp tôi xây dựng trang này bằng các thành phần sẵn có của dự án."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Xem xét tiến độ dự án và sắp xếp những việc còn lại trước khi bàn giao."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Thao tác này có vẻ chưa thuận tiện. Giúp tôi cải thiện."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Xem xét các yêu cầu này và giúp tôi quyết định nên phát triển phần nào trước."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Kiểm tra bộ dữ liệu này để tìm giá trị thiếu, dữ liệu trùng lặp và vấn đề tính toán."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Kiểm tra xem thay đổi này có gây lỗi hồi quy ở các luồng chính và trường hợp biên hay không."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Chuyển ý tưởng của tôi thành phạm vi rõ ràng, luồng người dùng và tiêu chí nghiệm thu."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Kiểm thử tính năng này và báo cáo các lỗi có thể tái hiện cùng những rủi ro còn lại."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "So sánh các phương án kỹ thuật này, bao gồm chi phí và rủi ro tương thích."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Từ các tài liệu này, tạo một bản nháp đầy đủ cho đối tượng độc giả tôi hướng đến."
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "Thao tác thất bại. Vui lòng thử lại."
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "Kỹ năng và công cụ"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Các lựa chọn này không cấp quyền vượt quá phạm vi của cuộc trò chuyện chính."
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "Đổi ảnh đại diện"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "Ủy nhiệm"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Trưởng nhóm gọi thành viên khi cần, không có nhiệm vụ chung hay tiến độ nhóm. Các lượt gọi thành viên vẫn có thể phát sinh chi phí."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Trưởng nhóm phân công"
+  },
   "agentTeams.delete": {
     "defaultMessage": "Xóa nhóm"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "Chi tiết nhóm: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Tắt (trưởng nhóm phân công)"
   },
   "agentTeams.discard": {
     "defaultMessage": "Bỏ thay đổi"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "Chỉnh sửa {name} trong nhóm này"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Chỉnh sửa thành viên"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "Thay đổi chỉ áp dụng cho nhóm này, không ảnh hưởng thư viện tác tử hay thành viên đang chạy."
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "Không tìm thấy nhóm phù hợp. Hãy thử tên hoặc mục đích sử dụng."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Bật cộng tác nhóm"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "Dùng nhóm và thêm vào bản nháp"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "Dùng mô hình của cuộc trò chuyện"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Dùng cài đặt của cuộc trò chuyện"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Dùng mức suy luận của cuộc trò chuyện"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "Tiếp tục chỉnh sửa"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Chỉ trưởng nhóm"
   },
   "agentTeams.leader": {
     "defaultMessage": "Trưởng nhóm"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "Trưởng nhóm: {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "Chỉ trưởng nhóm"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "Chọn nhóm, tìm hiểu cách phân công rồi mô tả nhiệm vụ của bạn."
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "Thiếu tác tử nguồn. Vui lòng chọn lại."
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "Chế độ làm việc của {name}"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Đang chờ"
+  },
   "agentTeams.model": {
     "defaultMessage": "Mô hình của tác tử"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "Không có tác tử phù hợp."
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Không sử dụng"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Chỉ áp dụng cho nhóm này"
   },
   "agentTeams.personal": {
     "defaultMessage": "Nhóm của tôi"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "Lưu thành tác tử"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "Đã lưu nhóm. Bạn có thể chọn nhóm trong cuộc trò chuyện."
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "Bản sao của {name}"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "Đã lưu nhóm nhưng chưa chọn."
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "Xác nhận lần lưu trước trước khi chỉnh sửa hoặc tạo bản nháp khác."
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "Lưu và chọn"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "Đã lưu nhóm. Bạn có thể chọn nhóm trong cuộc trò chuyện."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "Bản sao của {name}"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Đã lưu nhóm nhưng chưa chọn."
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Kỹ năng: {skills}; công cụ: {tools}; MCP: {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "Tìm nhóm"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "Chọn {name}"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "Đã chọn {count}"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "Dùng riêng"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "Quay lại cuộc trò chuyện. Gửi nhiệm vụ khi bạn sẵn sàng."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "Cách làm việc"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "Chọn nhóm {name}"
   },
   "agentTeams.view": {
     "defaultMessage": "Xem nhóm {name}"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Xem chi tiết"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "Xem thành viên {name}"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Đang hiển thị cài đặt đã lưu. Bản nháp chưa lưu của bạn vẫn được giữ lại."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Nhiệm vụ chung, trao đổi giữa các thành viên và đánh giá bàn giao kèm tiến độ nhóm. Có thể tốn thêm token và thời gian điều phối."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Cộng tác nhóm"
   },
   "alertBox.compactNow": {
     "defaultMessage": "Nén ngay"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Đã hiểu!"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "Thêm yêu cầu…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · Trả lời tác nhân"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "Hãy thử hỏi tôi: “Bạn có thể kiểm tra tiến độ dự án của tôi không?”"
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "Xin chào, tôi là CodeBuddy, trợ lý dự án của bạn."
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "Tôi có thể kiểm tra tiến độ dự án, tìm yêu cầu trước đây hoặc điều chỉnh quyền cho một cuộc trò chuyện. Tôi cũng có thể tạo thư mục dự án, giao việc cho cuộc trò chuyện dự án và gửi bản tóm tắt khi hoàn tất."
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "Khởi chạy"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy đã kết thúc lượt thực thi này."
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Nhấp vào đây để đưa CodeBuddy trở lại tiêu điểm."
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Cửa sổ ngữ cảnh"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "Tiếp tục tác vụ"
   },
   "chatInput.dictationError": {
     "defaultMessage": "Lỗi đọc chính tả"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "Đang chờ lưu hình ảnh..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "Thu gọn"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "Mở rộng"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "Không thể tải tùy chọn hiển thị."
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Khi tắt, nhấp để xem chi tiết."
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "Chọn thư mục dự án để tiếp tục"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "Bỏ chọn không gian làm việc"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "Đang tạo cuộc trò chuyện"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "Lưu"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "Mô hình dự phòng"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "Hủy"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "Nếu mô hình trò chuyện gặp lỗi, hãy thử mô hình dự phòng này trước Qwen Flash nếu có."
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "Chưa chỉ định"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "Trúng bộ nhớ đệm"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "Yêu cầu mô hình được báo cáo gần nhất: {cached} token đầu vào từ bộ nhớ đệm / tổng {prompt} token đầu vào. Việc ghi vào bộ nhớ đệm không được tính là trúng."
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "Chưa được báo cáo"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "Yêu cầu gần nhất chưa có dữ liệu bộ nhớ đệm dùng được. Thiếu dữ liệu không có nghĩa là tỷ lệ trúng 0%."
+  },
+  "composerStats.live": {
+    "defaultMessage": "Tốc độ tạo hiện tại"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "Số token đầu ra nhận được mỗi giây trong mẫu đo gần nhất của yêu cầu này. ≈ biểu thị giá trị ước tính."
+  },
+  "composerStats.previous": {
+    "defaultMessage": "Tốc độ tạo gần nhất đã đo"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "Tốc độ tạo trung bình"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "Trung bình phiên từ các yêu cầu mô hình đã hoàn tất. Không tính thời gian chờ token đầu tiên và chạy công cụ; cập nhật khi yêu cầu hoàn tất."
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "Đang chờ một yêu cầu hoàn tất có dữ liệu token và thời gian."
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "Hủy"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "Đang xử lý..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "Đã dừng sau {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "Đang xử lý được {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "Đã dừng sau {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "Đang xử lý được {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "Khóa API của bạn"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "Khóa API là bắt buộc"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "Tệp đính kèm"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Các LLM cục bộ như Ollama thường không yêu cầu khóa API."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "Xác thực"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "Các mô hình khả dụng (phân tách bằng dấu phẩy)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "Tiêu đề tùy chỉnh"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "Nhà cung cấp này yêu cầu khóa API"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "Nhà cung cấp hỗ trợ phản hồi theo luồng (streaming)"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "Gọi công cụ"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "Hiện {count} tùy chọn"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "Hủy"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "Nhật ký chi tiết"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "Thêm trích đoạn đầu ra công cụ. Kiểm tra nội dung trong bản xem trước trước khi lưu."
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "Không thể chuẩn bị hoặc lưu nhật ký. Hãy thử lại."
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "Đang chuẩn bị nhật ký…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "Lưu nhật ký đang hiển thị. Nhật ký gốc cục bộ không thay đổi."
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "Xem trước tệp"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "Lưu bản xem trước này"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "Đã lưu nhật ký"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "Nhật ký tiêu chuẩn"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "Tuyến mô hình, ngân sách, thứ tự gọi và lỗi. Không gồm hội thoại hoặc suy luận."
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "Xuất nhật ký"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... hoặc sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "Theo mặc định CodeBuddy khởi chạy một máy chủ cho bạn, hãy dùng tùy chọn này để kết nối tới một máy chủ CodeBuddy bên ngoài"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "Các thay đổi cần khởi động lại CodeBuddy để có hiệu lực. Các cửa sổ trò chuyện mới sẽ kết nối tới máy chủ bên ngoài."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "Máy chủ CodeBuddy"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL phải sử dụng giao thức http hoặc https"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "Sử dụng máy chủ bên ngoài"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "Kết nối tới một máy chủ CodeBuddy đang chạy ở nơi khác (cần khởi động lại ứng dụng)"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "Tệp đính kèm: {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "Khi tắt, tin nhắn sẽ chờ hết lượt. Ctrl+Enter đảo lựa chọn một lần."
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "Giữ lại để chỉnh sửa"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "Tin nhắn cục bộ chưa xác nhận ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "Xếp hàng"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "Hướng dẫn"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "Thêm tin nhắn mới vào tác vụ hiện tại"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "Hoàn tất với kết quả trung lập"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "Nhập quy tắc toàn cục của bạn tại đây..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "Lưu quy tắc"
   },
   "globalInstructions.title": {
     "defaultMessage": "Quy tắc CodeBuddy"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "Hủy"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "Kiểm tra gửi và xếp lại vào hàng đợi"
+  },
   "messageQueue.edit": {
     "defaultMessage": "Chỉnh sửa tin nhắn"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "Tác vụ đã nhận; gửi tin nhắn mới để tiếp tục xử lý."
   },
   "messageQueue.next": {
     "defaultMessage": "Tiếp theo"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "Hàng đợi đã tạm dừng"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "Gửi ưu tiên"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "Gửi sau khi thao tác hiện tại kết thúc, không ngắt tác vụ."
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Xóa tin nhắn này khỏi hàng đợi"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Tiếp tục hàng đợi"
   },
   "messageQueue.save": {
     "defaultMessage": "Lưu"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "Đã hiểu"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "Khả năng của mô hình đã thay đổi"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}: nhà cung cấp đã thay đổi {fields}. Hãy kiểm tra cài đặt mô hình."
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "Tạm ẩn"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "dung lượng ngữ cảnh"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "Xem chi tiết"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "đầu vào hình ảnh"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "giới hạn đầu ra"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "Mô hình đã chọn không thay đổi. Nếu không khả dụng, hãy chọn mô hình khác thủ công trong menu mô hình."
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "Giữ nguyên danh sách đã lưu. Điều này không có nghĩa là mô hình đã bị gỡ bỏ."
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "Không thể làm mới danh sách mô hình"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} không còn trong danh sách của nhà cung cấp. Mô hình có thể đã bị gỡ bỏ hoặc quyền truy cập đã thay đổi."
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "Làm mới lại"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "Một số mô hình không còn trong danh sách"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "Lựa chọn mô hình không thay đổi. Hãy xem chi tiết trước khi tiếp tục."
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "tùy chọn suy luận"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "gọi công cụ"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "Cấu hình nhà cung cấp"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "Cấu hình dịch vụ tạo hình ảnh và video."
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "Ưu tiên mô hình chính, dùng mô hình dự phòng khi cần."
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Không có mô hình phù hợp"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "Bộ lập lịch"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "Lịch sử phiên"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Cài đặt"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "Quản lý cuộc trò chuyện"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "Thu gọn nhóm"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "Mở rộng nhóm"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "Cuộc trò chuyện tác vụ mới"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "Chọn không gian làm việc và bắt đầu trò chuyện"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "Không có không gian làm việc"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "Đang chờ phê duyệt"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "Gỡ dự án khỏi danh sách"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "Tùy chọn {section}"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "Hãy dừng tác vụ hiện tại trước khi đổi không gian làm việc."
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "Không có thông tin thời gian"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Phiên chưa đặt tên"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "Đã cập nhật"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Cuộc trò chuyện gần đây: {count} · Đang chạy: {active}"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Những gì chúng tôi thu thập:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "Tải bản cập nhật"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "Chờ khởi động lại"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "Tự động kiểm tra bản cập nhật"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "Xem bản cập nhật"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Đã tắt kiểm tra tự động. Bạn vẫn có thể kiểm tra thủ công."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Đóng thông báo cập nhật"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Lần kiểm tra gần nhất: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Chưa cho phép truy cập mạng. Dùng Kiểm tra bản cập nhật để cho phép truy cập."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Lần kiểm tra tự động tiếp theo: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Điểm mới"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Bạn có thể đóng bảng này và tiếp tục làm việc trong khi tải bản cập nhật."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "Bản cập nhật CodeBuddy"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Tùy chọn cập nhật và chẩn đoán"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Tải bản cập nhật"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Chờ khởi động lại"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Đang chờ kiểm tra cập nhật tự động."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "Tải tin nhắn trước đó (còn {remaining})"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Lượt này: {minutes} phút {seconds} giây"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "Tệp đã thay đổi ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "Tóm tắt dự án"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "Đang đọc lượt này…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "Lượt này không có câu trả lời văn bản cuối cùng."
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "Không thể đọc lượt này của dự án."
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "Thêm thư mục"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "Chỉnh sửa dự án"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "Cuộc trò chuyện bắt đầu trong thư mục chính. Việc chỉnh sửa tệp tuân theo quyền truy cập đã chọn ở đây. Thiết bị đầu cuối dùng quyền của phiên."
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "Thư mục bổ sung"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "Thư mục chính"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "Chỉ để tham khảo"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "Hủy liên kết {name}"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "Cho phép chỉnh sửa"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "Độ tin cậy"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "Quay lại danh sách mô hình"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: không đọc được danh sách từ xa; thay vào đó hiển thị các mô hình đã cấu hình."
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "Nhập tên mô hình tùy chỉnh"
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "Nhà cung cấp (Tùy chọn)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "Không đọc được danh sách mô hình của {provider}. Các lựa chọn đã lưu được giữ nguyên; bạn có thể nhập mô hình thủ công."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (không có trong danh sách này)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "Chọn một mô hình"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "Không thể sao chép phiên này. Hãy bắt đầu nhiệm vụ mới để làm việc độc lập."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Không thể khôi phục bản nháp. Hãy thử lại trước khi chỉnh sửa để bảo vệ nội dung đã lưu."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Đang khôi phục bản nháp…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Thử lại"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Dừng"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "Đang chờ trả lời"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "Phiên gặp lỗi"
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "Xóa"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "Tìm trong cuộc trò chuyện đã lưu trữ"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "Cuộc trò chuyện đã lưu trữ"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "Mô hình này không có tùy chọn tắt suy luận. Mức thấp nhất là {level}."
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "Mặc định của dịch vụ"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "Mô hình tự chọn mức suy luận. Thiết lập này không tắt suy luận."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "Kiểm tra lại khả năng của mô hình"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "Các tùy chọn do API công bố; tác dụng trên mô hình này chưa được xác minh."
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "Mức trước đây không còn khả dụng. Đang dùng mức thay thế hiện tại; hãy chọn một mức được hỗ trợ."
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "Đã xác thực bằng mẫu tokenizer của mô hình này mà không sinh nội dung. Chưa đo chất lượng suy luận."
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "Chưa xác nhận các mức có thể điều chỉnh. Đang dùng mặc định của dịch vụ."
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "Mô hình này không hỗ trợ điều chỉnh mức suy luận."
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "Không thể điều chỉnh"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "Dùng mặc định của mô hình"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "Mặc định của CodeBuddy"
+  },
+  "typography.failed": {
+    "defaultMessage": "Không thể lưu tùy chọn hiển thị."
+  },
+  "typography.font": {
+    "defaultMessage": "Phông chữ giao diện"
+  },
+  "typography.less": {
+    "defaultMessage": "Giảm {setting}"
+  },
+  "typography.more": {
+    "defaultMessage": "Tăng {setting}"
+  },
+  "typography.reset": {
+    "defaultMessage": "Đặt lại {setting}"
+  },
+  "typography.sample": {
+    "defaultMessage": "Tin nhắn của bạn sẽ hiển thị như thế này."
+  },
+  "typography.serif": {
+    "defaultMessage": "Có chân"
+  },
+  "typography.size": {
+    "defaultMessage": "Cỡ chữ mã nguồn"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "Áp dụng cho khối mã, trình chỉnh sửa tệp và phần so sánh thay đổi."
+  },
+  "typography.system": {
+    "defaultMessage": "Phông chữ hệ thống"
+  },
+  "typography.text": {
+    "defaultMessage": "Cỡ chữ giao diện"
+  },
+  "typography.textHint": {
+    "defaultMessage": "Đổi cỡ chữ trong cuộc trò chuyện, ô tin nhắn và nhãn giao diện."
+  },
+  "typography.title": {
+    "defaultMessage": "Kiểu chữ"
+  },
+  "typography.zoom": {
+    "defaultMessage": "Thu phóng cửa sổ"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "Thay đổi tỷ lệ cuộc trò chuyện, thanh bên và các nút điều khiển cùng lúc."
+  },
   "userMessage.cancel": {
     "defaultMessage": "Hủy"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "Hủy chỉnh sửa"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Thu gọn tin nhắn"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "Chỉnh sửa nội dung tin nhắn"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "Tin nhắn không được để trống"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Hiển thị toàn bộ tin nhắn"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "Tách nhánh phiên làm việc"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Tạo một phiên làm việc mới với tin nhắn đã chỉnh sửa"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "Hiển thị toàn bộ tin nhắn"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "Thu gọn tin nhắn"
-  },
   "userMessage.pending": {
     "defaultMessage": "Đang chờ gửi"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "Xóa ảnh {number} khỏi lần gửi lại này"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "Đang chờ xác nhận"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "Menu ứng dụng"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "{action} thất bại"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "Điều khiển trình duyệt"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Chưa rõ trạng thái · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "Tóm tắt dự án"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "Tệp đã thay đổi ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "Lượt này không có câu trả lời văn bản cuối cùng."
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "Đang đọc lượt này…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "Không thể đọc lượt này của dự án."
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "Thử lại"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "Xin chào, tôi là CodeBuddy, trợ lý dự án của bạn."
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "Tôi có thể kiểm tra tiến độ dự án, tìm yêu cầu trước đây hoặc điều chỉnh quyền cho một cuộc trò chuyện. Tôi cũng có thể tạo thư mục dự án, giao việc cho cuộc trò chuyện dự án và gửi bản tóm tắt khi hoàn tất."
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "Hãy thử hỏi tôi: “Bạn có thể kiểm tra tiến độ dự án của tôi không?”"
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "Tiếp tục tác vụ"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "Bỏ chọn không gian làm việc"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "Trúng bộ nhớ đệm"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "Yêu cầu mô hình được báo cáo gần nhất: {cached} token đầu vào từ bộ nhớ đệm / tổng {prompt} token đầu vào. Việc ghi vào bộ nhớ đệm không được tính là trúng."
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "Chưa được báo cáo"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "Yêu cầu gần nhất chưa có dữ liệu bộ nhớ đệm dùng được. Thiếu dữ liệu không có nghĩa là tỷ lệ trúng 0%."
-  },
-  "composerStats.previous": {
-    "defaultMessage": "Tốc độ tạo gần nhất đã đo"
-  },
-  "composerStats.live": {
-    "defaultMessage": "Tốc độ tạo hiện tại"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "Số token đầu ra nhận được mỗi giây trong mẫu đo gần nhất của yêu cầu này. ≈ biểu thị giá trị ước tính."
-  },
-  "composerStats.speed": {
-    "defaultMessage": "Tốc độ tạo trung bình"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "Trung bình phiên từ các yêu cầu mô hình đã hoàn tất. Không tính thời gian chờ token đầu tiên và chạy công cụ; cập nhật khi yêu cầu hoàn tất."
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "Đang chờ một yêu cầu hoàn tất có dữ liệu token và thời gian."
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "Thu gọn nhóm"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "Mở rộng nhóm"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "Cuộc trò chuyện tác vụ mới"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "Chọn không gian làm việc và bắt đầu trò chuyện"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "Không có không gian làm việc"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "Tùy chọn {section}"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "Không có thông tin thời gian"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Đã cập nhật"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "{action} thất bại"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "Điều khiển trình duyệt"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "Hủy"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "Nhật ký chi tiết"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "Thêm trích đoạn đầu ra công cụ. Kiểm tra nội dung trong bản xem trước trước khi lưu."
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "Không thể chuẩn bị hoặc lưu nhật ký. Hãy thử lại."
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "Đang chuẩn bị nhật ký…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "Lưu nhật ký đang hiển thị. Nhật ký gốc cục bộ không thay đổi."
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "Xem trước tệp"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "Thử lại"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "Lưu bản xem trước này"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "Đã lưu nhật ký"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "Nhật ký tiêu chuẩn"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "Tuyến mô hình, ngân sách, thứ tự gọi và lỗi. Không gồm hội thoại hoặc suy luận."
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "Xuất nhật ký"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · Trả lời tác nhân"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy đã kết thúc lượt thực thi này."
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "Gỡ dự án khỏi danh sách"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "Hãy dừng tác vụ hiện tại trước khi đổi không gian làm việc."
-  },
-  "projectEditor.add": {
-    "defaultMessage": "Thêm thư mục"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "Chỉnh sửa dự án"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "Cuộc trò chuyện bắt đầu trong thư mục chính. Việc chỉnh sửa tệp tuân theo quyền truy cập đã chọn ở đây. Thiết bị đầu cuối dùng quyền của phiên."
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "Thư mục bổ sung"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "Thư mục chính"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "Chỉ để tham khảo"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "Hủy liên kết {name}"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "Cho phép chỉnh sửa"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "Đang chờ trả lời"
-  },
-  "typography.default": {
-    "defaultMessage": "Mặc định của CodeBuddy"
-  },
-  "typography.failed": {
-    "defaultMessage": "Không thể lưu tùy chọn hiển thị."
-  },
-  "typography.font": {
-    "defaultMessage": "Phông chữ giao diện"
-  },
-  "typography.less": {
-    "defaultMessage": "Giảm {setting}"
-  },
-  "typography.more": {
-    "defaultMessage": "Tăng {setting}"
-  },
-  "typography.reset": {
-    "defaultMessage": "Đặt lại {setting}"
-  },
-  "typography.sample": {
-    "defaultMessage": "Tin nhắn của bạn sẽ hiển thị như thế này."
-  },
-  "typography.serif": {
-    "defaultMessage": "Có chân"
-  },
-  "typography.size": {
-    "defaultMessage": "Cỡ chữ mã nguồn"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "Áp dụng cho khối mã, trình chỉnh sửa tệp và phần so sánh thay đổi."
-  },
-  "typography.system": {
-    "defaultMessage": "Phông chữ hệ thống"
-  },
-  "typography.text": {
-    "defaultMessage": "Cỡ chữ giao diện"
-  },
-  "typography.textHint": {
-    "defaultMessage": "Đổi cỡ chữ trong cuộc trò chuyện, ô tin nhắn và nhãn giao diện."
-  },
-  "typography.title": {
-    "defaultMessage": "Kiểu chữ"
-  },
-  "typography.zoom": {
-    "defaultMessage": "Thu phóng cửa sổ"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "Thay đổi tỷ lệ cuộc trò chuyện, thanh bên và các nút điều khiển cùng lúc."
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Mô hình này không có tùy chọn tắt suy luận. Mức thấp nhất là {level}."
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "Mặc định của dịch vụ"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Mô hình tự chọn mức suy luận. Thiết lập này không tắt suy luận."
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "Kiểm tra lại khả năng của mô hình"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "Các tùy chọn do API công bố; tác dụng trên mô hình này chưa được xác minh."
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "Mức trước đây không còn khả dụng. Đang dùng mức thay thế hiện tại; hãy chọn một mức được hỗ trợ."
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "Đã xác thực bằng mẫu tokenizer của mô hình này mà không sinh nội dung. Chưa đo chất lượng suy luận."
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "Chưa xác nhận các mức có thể điều chỉnh. Đang dùng mặc định của dịch vụ."
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "Mô hình này không hỗ trợ điều chỉnh mức suy luận."
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "Dùng mặc định của mô hình"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "Xóa ảnh {number} khỏi lần gửi lại này"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "Menu ứng dụng"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "Đã hiểu"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}: nhà cung cấp đã thay đổi {fields}. Hãy kiểm tra cài đặt mô hình."
-  },
-  "modelInventory.context": {
-    "defaultMessage": "dung lượng ngữ cảnh"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "đầu vào hình ảnh"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "giới hạn đầu ra"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "Mô hình đã chọn không thay đổi. Nếu không khả dụng, hãy chọn mô hình khác thủ công trong menu mô hình."
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} không còn trong danh sách của nhà cung cấp. Mô hình có thể đã bị gỡ bỏ hoặc quyền truy cập đã thay đổi."
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "Làm mới lại"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "tùy chọn suy luận"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "gọi công cụ"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "Không thể điều chỉnh"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "Khả năng của mô hình đã thay đổi"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "Tạm ẩn"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "Xem chi tiết"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "Giữ nguyên danh sách đã lưu. Điều này không có nghĩa là mô hình đã bị gỡ bỏ."
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "Không thể làm mới danh sách mô hình"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "Một số mô hình không còn trong danh sách"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "Lựa chọn mô hình không thay đổi. Hãy xem chi tiết trước khi tiếp tục."
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "Tệp đính kèm: {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "Khi tắt, tin nhắn sẽ chờ hết lượt. Ctrl+Enter đảo lựa chọn một lần."
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "Tin nhắn cục bộ chưa xác nhận ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "Giữ lại để chỉnh sửa"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "Thêm tin nhắn mới vào tác vụ hiện tại"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "Kiểm tra gửi và xếp lại vào hàng đợi"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "Tác vụ đã nhận; gửi tin nhắn mới để tiếp tục xử lý."
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "Gửi ưu tiên"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "Gửi sau khi thao tác hiện tại kết thúc, không ngắt tác vụ."
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "Hàng đợi đã tạm dừng"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "Tiếp tục hàng đợi"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "Xem thành viên {name}"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "Chỉ áp dụng cho nhóm này"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "Đang hiển thị cài đặt đã lưu. Bản nháp chưa lưu của bạn vẫn được giữ lại."
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "Đã chọn {count}"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "Không sử dụng"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "Dùng cài đặt của cuộc trò chuyện"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "Dùng mức suy luận của cuộc trò chuyện"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "Các lựa chọn này không cấp quyền vượt quá phạm vi của cuộc trò chuyện chính."
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "Chỉnh sửa thành viên"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "Xem chi tiết"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "Chọn ảnh đại diện"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "Chọn trong {count} ảnh đại diện, hoặc giữ ảnh hiện tại hay ảnh đã lưu."
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "Tìm ảnh đại diện"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "Tất cả"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "Danh mục ảnh đại diện"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "Thư viện ảnh đại diện"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "Ảnh đại diện hiện tại và đã lưu"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "Ảnh đại diện đã lưu {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "Ảnh tùy chỉnh {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "Biểu trưng CodeBuddy"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "{count} ảnh đại diện phù hợp"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "Không có ảnh đại diện phù hợp. Hãy thử từ khóa hoặc danh mục khác."
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "Hủy"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "Dùng ảnh đại diện này"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "Đang chuẩn bị ảnh đại diện…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "Không thể tải ảnh đại diện này. Chọn lại để thử lại hoặc chọn ảnh khác."
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "Bạn đồng hành động vật"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "Mẫu mặc định"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "Tác nhân của tôi"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "Kỹ năng: {skills}; công cụ: {tools}; MCP: {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} đang làm việc"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} và các tác nhân khác đang làm việc"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "Thao tác thất bại. Vui lòng thử lại."
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "Chọn dùng phiên bản {version}"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "Phiên bản đã chọn dùng {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "Tác tử"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "Cho phép giao nhiệm vụ"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "Logo ứng dụng"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "Dùng"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "Áp dụng cho cuộc trò chuyện này"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "Dùng ngay"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "Tự động (chưa chỉ định riêng)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "Tải ảnh PNG, JPEG hoặc WebP tối đa 5 MB. Ảnh sẽ được cắt thành hình vuông từ giữa."
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "Ảnh đại diện {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "Quay lại cuộc trò chuyện"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "Quay lại cuộc trò chuyện mới"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "Hủy xóa"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Giữ các khả năng của cuộc trò chuyện hiện tại. Có thể thêm kỹ năng hỗ trợ khi cần; tác tử vẫn dùng được nếu không chọn. Quyền thao tác không thay đổi."
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "Kỹ năng và dịch vụ bên ngoài"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "Danh mục cấu hình"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "Xóa"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "Hiện ít ảnh đại diện hơn"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "Xác nhận xóa"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "Bản sao của {name}"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "Đây là bản sao độc lập của cấu hình nhóm này. Việc lưu không thay đổi tác tử hoặc nhóm gốc."
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "Tác tử mới"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "Tạo tác tử"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "Tác tử tùy chỉnh"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "Ảnh tùy chỉnh"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "Tùy chỉnh"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "Tùy chỉnh {name}"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "Dùng chính sách mặc định"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "Được phép trong giới hạn của cuộc trò chuyện"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "Quyền của cuộc trò chuyện cha cùng giới hạn số tác vụ đồng thời và độ sâu lồng nhau vẫn có hiệu lực."
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "Xóa tác tử này? Các cuộc trò chuyện hiện có và phiên bản tác tử đã chọn sẽ được giữ lại."
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "Xóa {name}"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "Dùng một tác tử riêng lẻ hoặc kết hợp thành nhóm. Thành viên tham gia khi cần."
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "Chỉnh sửa tác tử"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "Không có kết quả phù hợp. Các lựa chọn vẫn được giữ lại."
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "Tạo bạn đồng hành cho viết lách, nghiên cứu, thiết kế hoặc phát triển."
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "Danh sách trống"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "Danh sách này không có mục nào. Xem các mục đã cấu hình trong hộp công cụ."
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "Không có tác tử phù hợp. Hãy đổi nội dung tìm kiếm."
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "Tạo tác tử đầu tiên"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "Cấu hình riêng mô hình và suy luận"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "Tắt cấu hình riêng"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "Bật cấu hình riêng"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "Để trống để dùng cấu hình của bên gọi. Mô hình cố định cần chọn cả kết nối và mô hình. Cấu hình này không cấp thêm quyền; khả năng của mô hình được kiểm tra khi dùng."
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "Dùng cấu hình của bên gọi"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "Dùng cấu hình của cuộc trò chuyện hiện tại"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "Dùng cấu hình của cuộc trò chuyện cha"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "Các hạn chế hiện có được giữ nguyên. Thay đổi phạm vi không làm đổi quyền của cuộc trò chuyện."
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "Đây là vai trò không gian làm việc kiểu cũ. Hãy quay lại cuộc trò chuyện và chuyển đổi trong menu tác tử trước khi áp dụng. Các giới hạn khả năng hiện có được giữ nguyên."
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "Không thể tải tác tử. Vui lòng thử lại."
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "Giới hạn thêm công cụ trong máy chủ MCP"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "Tên chính xác của các công cụ hiện có, mỗi tên một dòng. Danh sách trống sẽ chặn các lệnh gọi công cụ MCP. Việc lưu không kiểm tra công cụ từ xa có tồn tại hay không và không khởi động dịch vụ của chúng."
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "Chỉ cho phép công cụ trong danh sách"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "Danh sách công cụ MCP"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "Mô hình và suy luận"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "Thêm ảnh đại diện ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "Tác tử của tôi"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "Tên"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "Ví dụ: Bạn đồng hành viết lách"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "Phiên bản mới {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "Cuộc trò chuyện đích chưa được tải. Hãy tải lại rồi thử tiếp."
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "Tắt"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "Chỉ dẫn cho tác tử"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "Mô tả vai trò, cách giao tiếp, chuyên môn và quy tắc của tác tử."
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "Tải lại"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "Giữ nguyên giới hạn khả năng hiện có"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "Lưu và áp dụng"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "Chỉ lưu không thay đổi các cuộc trò chuyện hiện có. «Lưu và áp dụng» sẽ quay lại cuộc trò chuyện gốc."
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "Lưu"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "Đã lưu tác tử. Bạn có thể chọn trong một cuộc trò chuyện."
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "Đã lưu tác tử nhưng chưa áp dụng."
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "Khả năng hiện có: {inherit}. Công cụ cơ bản do hệ thống quản lý. Có thể chọn riêng kỹ năng và dịch vụ; các lựa chọn này không khởi động dịch vụ hoặc thay đổi phê duyệt."
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "Phạm vi {kind}"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "Tìm tác tử"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "Tìm {title}"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "Tìm theo tên, công dụng hoặc nhãn"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "Chọn tất cả"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "Chỉ các mục đã chọn"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "Chỉ phạm vi đã chọn"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "Kỹ năng hỗ trợ"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "Mẫu mặc định"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "Dùng mẫu trực tiếp hoặc tùy chỉnh rồi lưu. Kỹ năng được tải khi cần. Nếu không chỉ định mô hình, sẽ dùng mô hình của cuộc trò chuyện hiện tại; quyền vẫn chịu giới hạn của cuộc trò chuyện đó."
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "Không thể đọc mức suy luận của mô hình này. Cấu hình đã lưu được giữ lại; tạm thời có thể dùng cấu hình của bên gọi."
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "Mức suy luận"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "Chưa xác nhận các mức suy luận mô hình này hỗ trợ. Cấu hình đã lưu không bị thay thế tự động."
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "Tác tử và nhóm"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "Không có trong danh sách hiện tại. Lựa chọn đã lưu được giữ nguyên."
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "Phiên bản tác tử đã cập nhật nhưng cấu hình hiển thị không đổi."
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (không khả dụng hoặc chưa xác nhận)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "Chưa chỉ định riêng"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "Xem thay đổi từ phiên bản {from} sang {to}"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "Chỉ so sánh các phiên bản tác tử dùng chung. Cấu hình riêng của nhóm được giữ lại và ưu tiên. Sau khi chọn dùng phiên bản, cần lưu nhóm để áp dụng."
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "Khác biệt phiên bản tác tử: {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "Nhân bản tác tử"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "Công cụ cơ bản"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "Kiểm tra danh sách tác nhân"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "Bỏ bản nháp này"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "Cài đặt phạm vi hiện có"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "Hạn chế hiện có cho từng công cụ cũng được giữ nguyên. Thay đổi phạm vi máy chủ không xóa hạn chế này."
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "Khôi phục cài đặt MCP của tác nhân nguồn (máy chủ và phạm vi từng công cụ)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "Áp dụng tác nhân đã lưu"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "Quay lại bản nháp"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "Chưa rõ kết quả lưu. Bản nháp của bạn được giữ lại. Hãy kiểm tra danh sách tác nhân trước khi tạo thêm bản sao."
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "Do hệ thống quản lý, trong giới hạn quyền của cuộc trò chuyện"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "Xóa hạn chế công cụ dành riêng cho nhóm sẽ khôi phục cài đặt của tác nhân nguồn."
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "Xem tác nhân {name}"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}: không đọc được danh sách từ xa; thay vào đó hiển thị các mô hình đã cấu hình."
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "Không đọc được danh sách mô hình của {provider}. Các lựa chọn đã lưu được giữ nguyên; bạn có thể nhập mô hình thủ công."
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider} (không có trong danh sách này)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "Thông tin cơ bản"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "Xem và tùy chỉnh"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "Thu gọn"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "Đọc toàn bộ hướng dẫn"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "Tổng quan"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "Bắt đầu bằng một nhiệm vụ"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "Áp dụng tác nhân và chuẩn bị bản nháp: {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "Cách tác nhân này làm việc"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "Xem xét kiến trúc hiện tại và đề xuất kế hoạch thực tế cho thay đổi này."
-  },
-  "agentStarter.data": {
-    "defaultMessage": "Phân tích bộ dữ liệu này và giải thích các phát hiện bằng những phép tính làm căn cứ."
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "Giúp tôi tìm nguyên nhân của lỗi này và khắc phục."
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "Giúp tôi hoàn thành việc bàn giao dự án này, từ triển khai đến rà soát và chuyển giao."
-  },
-  "agentStarter.design": {
-    "defaultMessage": "Xem xét giao diện này và đề xuất các cải tiến cụ thể về bố cục."
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "Giúp tôi triển khai một tính năng trong dự án này. Tôi sẽ cung cấp yêu cầu."
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "Trau chuốt bản nháp này nhưng giữ nguyên các dữ kiện và ý nghĩa ban đầu."
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "Giúp tôi làm cho quy trình này dễ sử dụng hơn với người dùng lần đầu."
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "Giúp tôi xây dựng trang này bằng các thành phần sẵn có của dự án."
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "Xem xét tiến độ dự án và sắp xếp những việc còn lại trước khi bàn giao."
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "Thao tác này có vẻ chưa thuận tiện. Giúp tôi cải thiện."
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "Xem xét các yêu cầu này và giúp tôi quyết định nên phát triển phần nào trước."
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "Kiểm tra bộ dữ liệu này để tìm giá trị thiếu, dữ liệu trùng lặp và vấn đề tính toán."
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "Kiểm tra xem thay đổi này có gây lỗi hồi quy ở các luồng chính và trường hợp biên hay không."
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "Chuyển ý tưởng của tôi thành phạm vi rõ ràng, luồng người dùng và tiêu chí nghiệm thu."
-  },
-  "agentStarter.test": {
-    "defaultMessage": "Kiểm thử tính năng này và báo cáo các lỗi có thể tái hiện cùng những rủi ro còn lại."
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "So sánh các phương án kỹ thuật này, bao gồm chi phí và rủi ro tương thích."
-  },
-  "agentStarter.write": {
-    "defaultMessage": "Từ các tài liệu này, tạo một bản nháp đầy đủ cho đối tượng độc giả tôi hướng đến."
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "Xóa nhãn {tag}"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "Tối đa {count} nhãn"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "Chọn hoặc tạo nhãn…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "Nhãn"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "Tạo “{tag}”"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "Có {count} nhãn"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "Phát triển phần mềm"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "Rà soát mã"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "Kiểm thử phần mềm"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "Nghiên cứu"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "Phân tích dữ liệu"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "Thiết kế giao diện"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "Viết nội dung"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "Lập kế hoạch"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "Xem bản cập nhật"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "Đã tắt kiểm tra tự động. Bạn vẫn có thể kiểm tra thủ công."
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "Đóng thông báo cập nhật"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "Lần kiểm tra gần nhất: {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "Chưa cho phép truy cập mạng. Dùng Kiểm tra bản cập nhật để cho phép truy cập."
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "Lần kiểm tra tự động tiếp theo: {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "Điểm mới"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "Bạn có thể đóng bảng này và tiếp tục làm việc trong khi tải bản cập nhật."
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "Bản cập nhật CodeBuddy"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "Tùy chọn cập nhật và chẩn đoán"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "Đang chờ kiểm tra cập nhật tự động."
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "Không thể khôi phục bản nháp. Hãy thử lại trước khi chỉnh sửa để bảo vệ nội dung đã lưu."
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "Đang khôi phục bản nháp…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "Thử lại"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "Dừng"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "Hộp công cụ"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "Tích hợp trong CodeBuddy"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "Kỹ năng vai trò đi kèm"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "Đã bật"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "Đã tắt trong hộp công cụ"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "Đã cấu hình · chưa kiểm tra kết nối"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "Các kỹ năng có sẵn trong cuộc trò chuyện được kế thừa khi sử dụng. Chọn phạm vi riêng để chọn kỹ năng từ hộp công cụ của bạn."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "Cấu hình dịch vụ lấy từ hộp công cụ. Đã bật không có nghĩa là đã kết nối; hãy kiểm tra trạng thái kết nối trong hộp công cụ của cuộc trò chuyện."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "Các kỹ năng tùy chọn đi kèm CodeBuddy, tách biệt với kỹ năng được cài trong hộp công cụ của bạn."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "Trước"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "Tiếp"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} trên {count}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "Cấu hình tác nhân"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "Cách làm việc"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "Chế độ làm việc của {name}"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "Cộng tác nhóm"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "Trưởng nhóm phân công"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "Nhiệm vụ chung, trao đổi giữa các thành viên và đánh giá bàn giao kèm tiến độ nhóm. Có thể tốn thêm token và thời gian điều phối."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "Trưởng nhóm gọi thành viên khi cần, không có nhiệm vụ chung hay tiến độ nhóm. Các lượt gọi thành viên vẫn có thể phát sinh chi phí."
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "Đang chờ"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "Bật cộng tác nhóm"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "Tắt (trưởng nhóm phân công)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "Dùng mẫu"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "Vai trò"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "Chuyên môn"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "Tóm tắt khả năng"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "Trợ lý này làm được gì?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "Xem trước"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "VD: Người đánh giá mã"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "VD: Hiệu suất web"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "Thiết lập thủ công"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "Bạn cần tác nhân hỗ trợ gì?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "Ví dụ, kiểm tra logic và hiệu năng của mã."
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "Bản nháp sẽ được tạo trong cuộc trò chuyện mới. Hãy xem lại trước khi lưu."
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "Tạo bản nháp"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "Tạo qua trò chuyện"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "Tạo giúp tôi một tác tử tùy chỉnh:"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "Tiếp tục điều chỉnh bản nháp tác tử {id}. Đọc cấu hình mới nhất trước khi thay đổi."
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "Tiếp tục trong trò chuyện"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "Lưu bản nháp tác tử"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "Xem và điều chỉnh"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "Đang tải bản nháp tác tử…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "Bản nháp này đã được lưu. Việc lưu không áp dụng hay chạy tác tử."
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "Bản nháp này đã bị loại bỏ."
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "Bản nháp nhóm cũ này chỉ đọc tại đây. Không thể lưu riêng từng thành viên."
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "Kết quả chưa được xác nhận. Thao tác gốc được giữ lại; hãy xác nhận trước khi chỉnh sửa."
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "Xác nhận thao tác gốc"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "Bản nháp cấu hình tác tử"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "Các thay đổi trước đã được lưu ở phiên bản nháp {revision}. Biểu mẫu hiển thị bản nháp mới nhất."
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "Bản nháp này không thuộc cuộc trò chuyện nguồn."
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "Bản nháp đã thay đổi hoặc không khả dụng. Hãy giữ lại các thay đổi chưa lưu, hủy rồi mở lại từ cuộc trò chuyện."
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "Bản nháp đã kết thúc nhưng không có biên nhận khớp với thao tác gốc. Nội dung đã gửi được giữ ở chế độ chỉ đọc; sẽ không thử lại hay tự động sao chép."
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "Không thể kiểm tra trạng thái mới nhất. Hãy kết nối lại và làm mới."
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "Làm mới trạng thái"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "Xem cấu hình đã lưu"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "Thay đổi được giữ trên thiết bị này để khôi phục. Lưu sẽ thêm tác nhân vào thư viện mà không tự chọn hoặc chạy."
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "Không thể giữ hoặc khôi phục thay đổi cục bộ. Không có nội dung mới nào được gửi. Hãy giữ cửa sổ này mở và thử lại."
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "Đã khôi phục các thay đổi chưa hoàn tất. Kiểm tra trước khi lưu."
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "Đang giữ thay đổi trên thiết bị này…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "Đã giữ thay đổi trên thiết bị này"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "Đã lưu thành công nhưng không thể xóa bản khôi phục cục bộ. Khi mở lại, kết quả đã lưu sẽ được kiểm tra mà không tạo tác nhân khác."
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "Đọc lại bản nháp"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "Nghề"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "Robot"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "Robot {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "Người"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "Người {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "Hình"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "Hình {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "Mèo"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "Chó"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "Cáo"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "Gấu trúc"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "Koala"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "Hổ"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "Sư tử"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "Thỏ"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "Gấu"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "Ếch"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "Chim cánh cụt"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "Cú"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "Ong"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "Bạch tuộc"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "Rái cá"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "Lợn"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "Chuột"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "Voi"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "Gấu mèo"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "Cừu"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "Hươu"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "Hải cẩu"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "Bò"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "Husky"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "Không thể tải tùy chọn hiển thị."
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "Lưu quy tắc"
-  },
-  "followUp.steer": {
-    "defaultMessage": "Hướng dẫn"
-  },
-  "followUp.queue": {
-    "defaultMessage": "Xếp hàng"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "Mở rộng"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "Thu gọn"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} đang làm việc"
   }
 }

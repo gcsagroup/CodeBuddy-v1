@@ -1,4 +1,1081 @@
 {
+  "agentAvatar.all": {
+    "defaultMessage": "Tümü"
+  },
+  "agentAvatar.appLogo": {
+    "defaultMessage": "CodeBuddy logosu"
+  },
+  "agentAvatar.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "agentAvatar.categories": {
+    "defaultMessage": "Avatar kategorileri"
+  },
+  "agentAvatar.category.abstract": {
+    "defaultMessage": "Soyut"
+  },
+  "agentAvatar.category.animals": {
+    "defaultMessage": "Hayvan dostlar"
+  },
+  "agentAvatar.category.bots": {
+    "defaultMessage": "Robotlar"
+  },
+  "agentAvatar.category.portraits": {
+    "defaultMessage": "Portreler"
+  },
+  "agentAvatar.category.professional": {
+    "defaultMessage": "Meslekler"
+  },
+  "agentAvatar.confirm": {
+    "defaultMessage": "Bu avatarı kullan"
+  },
+  "agentAvatar.customImage": {
+    "defaultMessage": "Özel görsel {number}"
+  },
+  "agentAvatar.description": {
+    "defaultMessage": "{count} avatardan birini seçin veya mevcut ya da kayıtlı bir avatarı koruyun."
+  },
+  "agentAvatar.empty": {
+    "defaultMessage": "Eşleşen avatar yok. Başka bir arama veya kategori deneyin."
+  },
+  "agentAvatar.library": {
+    "defaultMessage": "Avatar kitaplığı"
+  },
+  "agentAvatar.loadFailed": {
+    "defaultMessage": "Bu avatar yüklenemedi. Yeniden denemek için tekrar seçin veya başka bir avatar seçin."
+  },
+  "agentAvatar.loading": {
+    "defaultMessage": "Avatar hazırlanıyor…"
+  },
+  "agentAvatar.name.avatar121": {
+    "defaultMessage": "Code Xml"
+  },
+  "agentAvatar.name.avatar122": {
+    "defaultMessage": "Terminal"
+  },
+  "agentAvatar.name.avatar123": {
+    "defaultMessage": "Braces"
+  },
+  "agentAvatar.name.avatar124": {
+    "defaultMessage": "Git Branch"
+  },
+  "agentAvatar.name.avatar125": {
+    "defaultMessage": "Bug"
+  },
+  "agentAvatar.name.avatar126": {
+    "defaultMessage": "File Code2"
+  },
+  "agentAvatar.name.avatar127": {
+    "defaultMessage": "Blocks"
+  },
+  "agentAvatar.name.avatar128": {
+    "defaultMessage": "Workflow"
+  },
+  "agentAvatar.name.avatar129": {
+    "defaultMessage": "Cpu"
+  },
+  "agentAvatar.name.avatar130": {
+    "defaultMessage": "Server"
+  },
+  "agentAvatar.name.avatar131": {
+    "defaultMessage": "Database"
+  },
+  "agentAvatar.name.avatar132": {
+    "defaultMessage": "Cloud"
+  },
+  "agentAvatar.name.avatar133": {
+    "defaultMessage": "Network"
+  },
+  "agentAvatar.name.avatar134": {
+    "defaultMessage": "Hard Drive"
+  },
+  "agentAvatar.name.avatar135": {
+    "defaultMessage": "Cable"
+  },
+  "agentAvatar.name.avatar136": {
+    "defaultMessage": "Container"
+  },
+  "agentAvatar.name.avatar137": {
+    "defaultMessage": "Circuit Board"
+  },
+  "agentAvatar.name.avatar138": {
+    "defaultMessage": "Router"
+  },
+  "agentAvatar.name.avatar139": {
+    "defaultMessage": "Panels Top Left"
+  },
+  "agentAvatar.name.avatar140": {
+    "defaultMessage": "Layout Dashboard"
+  },
+  "agentAvatar.name.avatar141": {
+    "defaultMessage": "Smartphone"
+  },
+  "agentAvatar.name.avatar142": {
+    "defaultMessage": "Monitor"
+  },
+  "agentAvatar.name.avatar143": {
+    "defaultMessage": "App Window"
+  },
+  "agentAvatar.name.avatar144": {
+    "defaultMessage": "Component"
+  },
+  "agentAvatar.name.avatar145": {
+    "defaultMessage": "Mouse Pointer Click"
+  },
+  "agentAvatar.name.avatar146": {
+    "defaultMessage": "Tablet"
+  },
+  "agentAvatar.name.avatar147": {
+    "defaultMessage": "Globe"
+  },
+  "agentAvatar.name.avatar148": {
+    "defaultMessage": "Shield Check"
+  },
+  "agentAvatar.name.avatar149": {
+    "defaultMessage": "Scan Search"
+  },
+  "agentAvatar.name.avatar150": {
+    "defaultMessage": "Clipboard Check"
+  },
+  "agentAvatar.name.avatar151": {
+    "defaultMessage": "Test Tube2"
+  },
+  "agentAvatar.name.avatar152": {
+    "defaultMessage": "List Checks"
+  },
+  "agentAvatar.name.avatar153": {
+    "defaultMessage": "File Search"
+  },
+  "agentAvatar.name.avatar154": {
+    "defaultMessage": "Fingerprint"
+  },
+  "agentAvatar.name.avatar155": {
+    "defaultMessage": "Lock"
+  },
+  "agentAvatar.name.avatar156": {
+    "defaultMessage": "Badge Check"
+  },
+  "agentAvatar.name.avatar157": {
+    "defaultMessage": "Palette"
+  },
+  "agentAvatar.name.avatar158": {
+    "defaultMessage": "Pen Tool"
+  },
+  "agentAvatar.name.avatar159": {
+    "defaultMessage": "Brush"
+  },
+  "agentAvatar.name.avatar160": {
+    "defaultMessage": "Shapes"
+  },
+  "agentAvatar.name.avatar161": {
+    "defaultMessage": "Swatch Book"
+  },
+  "agentAvatar.name.avatar162": {
+    "defaultMessage": "Image"
+  },
+  "agentAvatar.name.avatar163": {
+    "defaultMessage": "Camera"
+  },
+  "agentAvatar.name.avatar164": {
+    "defaultMessage": "Aperture"
+  },
+  "agentAvatar.name.avatar165": {
+    "defaultMessage": "Blend"
+  },
+  "agentAvatar.name.avatar166": {
+    "defaultMessage": "Chart Column"
+  },
+  "agentAvatar.name.avatar167": {
+    "defaultMessage": "Chart Pie"
+  },
+  "agentAvatar.name.avatar168": {
+    "defaultMessage": "Chart Line"
+  },
+  "agentAvatar.name.avatar169": {
+    "defaultMessage": "Sheet"
+  },
+  "agentAvatar.name.avatar170": {
+    "defaultMessage": "Sigma"
+  },
+  "agentAvatar.name.avatar171": {
+    "defaultMessage": "Calculator"
+  },
+  "agentAvatar.name.avatar172": {
+    "defaultMessage": "Binary"
+  },
+  "agentAvatar.name.avatar173": {
+    "defaultMessage": "Funnel"
+  },
+  "agentAvatar.name.avatar174": {
+    "defaultMessage": "Trending Up"
+  },
+  "agentAvatar.name.avatar175": {
+    "defaultMessage": "Notebook Pen"
+  },
+  "agentAvatar.name.avatar176": {
+    "defaultMessage": "Book Open"
+  },
+  "agentAvatar.name.avatar177": {
+    "defaultMessage": "Graduation Cap"
+  },
+  "agentAvatar.name.avatar178": {
+    "defaultMessage": "Languages"
+  },
+  "agentAvatar.name.avatar179": {
+    "defaultMessage": "Library"
+  },
+  "agentAvatar.name.avatar180": {
+    "defaultMessage": "Newspaper"
+  },
+  "agentAvatar.name.avatar181": {
+    "defaultMessage": "Feather"
+  },
+  "agentAvatar.name.avatar182": {
+    "defaultMessage": "Spell Check"
+  },
+  "agentAvatar.name.avatar183": {
+    "defaultMessage": "Presentation"
+  },
+  "agentAvatar.name.avatar184": {
+    "defaultMessage": "Compass"
+  },
+  "agentAvatar.name.avatar185": {
+    "defaultMessage": "Map"
+  },
+  "agentAvatar.name.avatar186": {
+    "defaultMessage": "Route"
+  },
+  "agentAvatar.name.avatar187": {
+    "defaultMessage": "Flag"
+  },
+  "agentAvatar.name.avatar188": {
+    "defaultMessage": "Target"
+  },
+  "agentAvatar.name.avatar189": {
+    "defaultMessage": "Kanban"
+  },
+  "agentAvatar.name.avatar190": {
+    "defaultMessage": "Calendar Days"
+  },
+  "agentAvatar.name.avatar191": {
+    "defaultMessage": "Timer"
+  },
+  "agentAvatar.name.avatar192": {
+    "defaultMessage": "Users"
+  },
+  "agentAvatar.name.avatar193": {
+    "defaultMessage": "Brain"
+  },
+  "agentAvatar.name.avatar194": {
+    "defaultMessage": "Lightbulb"
+  },
+  "agentAvatar.name.avatar195": {
+    "defaultMessage": "Atom"
+  },
+  "agentAvatar.name.avatar196": {
+    "defaultMessage": "Microscope"
+  },
+  "agentAvatar.name.avatar197": {
+    "defaultMessage": "Telescope"
+  },
+  "agentAvatar.name.avatar198": {
+    "defaultMessage": "Flask Conical"
+  },
+  "agentAvatar.name.avatar199": {
+    "defaultMessage": "Dna"
+  },
+  "agentAvatar.name.avatar200": {
+    "defaultMessage": "Orbit"
+  },
+  "agentAvatar.name.avatar201": {
+    "defaultMessage": "Puzzle"
+  },
+  "agentAvatar.name.avatar202": {
+    "defaultMessage": "Gamepad2"
+  },
+  "agentAvatar.name.avatar203": {
+    "defaultMessage": "Headphones"
+  },
+  "agentAvatar.name.avatar204": {
+    "defaultMessage": "Music"
+  },
+  "agentAvatar.name.avatar205": {
+    "defaultMessage": "Film"
+  },
+  "agentAvatar.name.avatar206": {
+    "defaultMessage": "Clapperboard"
+  },
+  "agentAvatar.name.avatar207": {
+    "defaultMessage": "Mic"
+  },
+  "agentAvatar.name.avatar208": {
+    "defaultMessage": "Radio"
+  },
+  "agentAvatar.name.avatar209": {
+    "defaultMessage": "Podcast"
+  },
+  "agentAvatar.name.avatar210": {
+    "defaultMessage": "Volume2"
+  },
+  "agentAvatar.name.avatar211": {
+    "defaultMessage": "Shopping Bag"
+  },
+  "agentAvatar.name.avatar212": {
+    "defaultMessage": "Wallet"
+  },
+  "agentAvatar.name.avatar213": {
+    "defaultMessage": "Briefcase"
+  },
+  "agentAvatar.name.avatar214": {
+    "defaultMessage": "Landmark"
+  },
+  "agentAvatar.name.avatar215": {
+    "defaultMessage": "Store"
+  },
+  "agentAvatar.name.avatar216": {
+    "defaultMessage": "Package"
+  },
+  "agentAvatar.name.avatar217": {
+    "defaultMessage": "Truck"
+  },
+  "agentAvatar.name.avatar218": {
+    "defaultMessage": "Receipt"
+  },
+  "agentAvatar.name.avatar219": {
+    "defaultMessage": "Tags"
+  },
+  "agentAvatar.name.avatar220": {
+    "defaultMessage": "Messages Square"
+  },
+  "agentAvatar.name.avatar221": {
+    "defaultMessage": "Mail"
+  },
+  "agentAvatar.name.avatar222": {
+    "defaultMessage": "Send"
+  },
+  "agentAvatar.name.avatar223": {
+    "defaultMessage": "Life Buoy"
+  },
+  "agentAvatar.name.avatar224": {
+    "defaultMessage": "Heart Handshake"
+  },
+  "agentAvatar.name.avatar225": {
+    "defaultMessage": "Coffee"
+  },
+  "agentAvatar.name.avatar226": {
+    "defaultMessage": "Sunrise"
+  },
+  "agentAvatar.name.avatar227": {
+    "defaultMessage": "Leaf"
+  },
+  "agentAvatar.name.avatar228": {
+    "defaultMessage": "Mountain"
+  },
+  "agentAvatar.name.avatar301": {
+    "defaultMessage": "Kedi"
+  },
+  "agentAvatar.name.avatar302": {
+    "defaultMessage": "Köpek"
+  },
+  "agentAvatar.name.avatar303": {
+    "defaultMessage": "Tilki"
+  },
+  "agentAvatar.name.avatar304": {
+    "defaultMessage": "Panda"
+  },
+  "agentAvatar.name.avatar305": {
+    "defaultMessage": "Koala"
+  },
+  "agentAvatar.name.avatar306": {
+    "defaultMessage": "Kaplan"
+  },
+  "agentAvatar.name.avatar307": {
+    "defaultMessage": "Aslan"
+  },
+  "agentAvatar.name.avatar308": {
+    "defaultMessage": "Tavşan"
+  },
+  "agentAvatar.name.avatar309": {
+    "defaultMessage": "Ayı"
+  },
+  "agentAvatar.name.avatar310": {
+    "defaultMessage": "Kurbağa"
+  },
+  "agentAvatar.name.avatar311": {
+    "defaultMessage": "Penguen"
+  },
+  "agentAvatar.name.avatar312": {
+    "defaultMessage": "Baykuş"
+  },
+  "agentAvatar.name.avatar313": {
+    "defaultMessage": "Arı"
+  },
+  "agentAvatar.name.avatar314": {
+    "defaultMessage": "Ahtapot"
+  },
+  "agentAvatar.name.avatar315": {
+    "defaultMessage": "Susamuru"
+  },
+  "agentAvatar.name.avatar316": {
+    "defaultMessage": "Domuz"
+  },
+  "agentAvatar.name.avatar317": {
+    "defaultMessage": "Fare"
+  },
+  "agentAvatar.name.avatar318": {
+    "defaultMessage": "Fil"
+  },
+  "agentAvatar.name.avatar319": {
+    "defaultMessage": "Rakun"
+  },
+  "agentAvatar.name.avatar320": {
+    "defaultMessage": "Koyun"
+  },
+  "agentAvatar.name.avatar321": {
+    "defaultMessage": "Geyik"
+  },
+  "agentAvatar.name.avatar322": {
+    "defaultMessage": "Fok"
+  },
+  "agentAvatar.name.avatar323": {
+    "defaultMessage": "İnek"
+  },
+  "agentAvatar.name.avatar324": {
+    "defaultMessage": "Husky"
+  },
+  "agentAvatar.resultCount": {
+    "defaultMessage": "{count} eşleşen avatar"
+  },
+  "agentAvatar.saved": {
+    "defaultMessage": "Mevcut ve kayıtlı avatarlar"
+  },
+  "agentAvatar.savedAvatar": {
+    "defaultMessage": "Kayıtlı avatar {number}"
+  },
+  "agentAvatar.search": {
+    "defaultMessage": "Avatar ara"
+  },
+  "agentAvatar.style.abstract": {
+    "defaultMessage": "Soyut {number}"
+  },
+  "agentAvatar.style.bots": {
+    "defaultMessage": "Robotlar {number}"
+  },
+  "agentAvatar.style.portraits": {
+    "defaultMessage": "Portreler {number}"
+  },
+  "agentAvatar.title": {
+    "defaultMessage": "Avatar seç"
+  },
+  "agentCard.defaultTemplate": {
+    "defaultMessage": "Varsayılan şablon"
+  },
+  "agentCard.personal": {
+    "defaultMessage": "Ajanım"
+  },
+  "agentConfiguration.abilityHint": {
+    "defaultMessage": "Bu ajan ne yapabilir?"
+  },
+  "agentConfiguration.abilitySummary": {
+    "defaultMessage": "Yetenek özeti"
+  },
+  "agentConfiguration.actionFailed": {
+    "defaultMessage": "İşlem başarısız oldu. Yeniden deneyin."
+  },
+  "agentConfiguration.adoptVersion": {
+    "defaultMessage": "{version} sürümünü benimse"
+  },
+  "agentConfiguration.adoptedVersion": {
+    "defaultMessage": "Benimsenen sürüm {version}"
+  },
+  "agentConfiguration.agents": {
+    "defaultMessage": "Ajanlar"
+  },
+  "agentConfiguration.allowDelegation": {
+    "defaultMessage": "Görev devrine izin ver"
+  },
+  "agentConfiguration.appLogo": {
+    "defaultMessage": "Uygulama logosu"
+  },
+  "agentConfiguration.applyCurrent": {
+    "defaultMessage": "Bu görüşmeye uygula"
+  },
+  "agentConfiguration.applyNow": {
+    "defaultMessage": "Şimdi kullan"
+  },
+  "agentConfiguration.applyShort": {
+    "defaultMessage": "Uygula"
+  },
+  "agentConfiguration.automatic": {
+    "defaultMessage": "Otomatik (ayrıca belirtilmedi)"
+  },
+  "agentConfiguration.avatarHint": {
+    "defaultMessage": "En fazla 5 MB boyutunda PNG, JPEG veya WebP görsel yükleyin. Görsel, ortası korunarak kare biçiminde kırpılır."
+  },
+  "agentConfiguration.avatarLabel": {
+    "defaultMessage": "Avatar {name}"
+  },
+  "agentConfiguration.backChat": {
+    "defaultMessage": "Görüşmeye dön"
+  },
+  "agentConfiguration.backNewChat": {
+    "defaultMessage": "Yeni görüşmeye dön"
+  },
+  "agentConfiguration.baseTools": {
+    "defaultMessage": "Temel araçlar"
+  },
+  "agentConfiguration.basicInfo": {
+    "defaultMessage": "Temel bilgiler"
+  },
+  "agentConfiguration.builtinSource": {
+    "defaultMessage": "CodeBuddy’de yerleşik"
+  },
+  "agentConfiguration.cancelDelete": {
+    "defaultMessage": "Silmeyi iptal et"
+  },
+  "agentConfiguration.capabilityHint": {
+    "defaultMessage": "Geçerli görüşmenin yetenekleri korunur. Gerekiyorsa destekleyici beceriler ekleyin; ajan bunlar olmadan da çalışır. İzinler değişmez."
+  },
+  "agentConfiguration.capabilityScope": {
+    "defaultMessage": "Beceriler ve harici hizmetler"
+  },
+  "agentConfiguration.categories": {
+    "defaultMessage": "Yapılandırma kategorileri"
+  },
+  "agentConfiguration.checkLibrary": {
+    "defaultMessage": "Ajan listesini kontrol et"
+  },
+  "agentConfiguration.choicesPage": {
+    "defaultMessage": "{count} öğeden {start}–{end}"
+  },
+  "agentConfiguration.clear": {
+    "defaultMessage": "Temizle"
+  },
+  "agentConfiguration.collapseAvatars": {
+    "defaultMessage": "Daha az avatar göster"
+  },
+  "agentConfiguration.configuredState": {
+    "defaultMessage": "Yapılandırıldı · bağlantı denetlenmedi"
+  },
+  "agentConfiguration.confirmDelete": {
+    "defaultMessage": "Silmeyi onayla"
+  },
+  "agentConfiguration.continueDraftPrompt": {
+    "defaultMessage": "{id} ajan taslağını düzenlemeye devam et. Değişiklik yapmadan önce en güncel yapılandırmayı oku."
+  },
+  "agentConfiguration.continueInChat": {
+    "defaultMessage": "Sohbette devam et"
+  },
+  "agentConfiguration.copyAgent": {
+    "defaultMessage": "Ajanı çoğalt"
+  },
+  "agentConfiguration.copyName": {
+    "defaultMessage": "{name} kopyası"
+  },
+  "agentConfiguration.copyScopeHint": {
+    "defaultMessage": "Bu ekip ayarlarının bağımsız bir kopyasıdır. Kaydetmek, asıl ajanı veya ekibi değiştirmez."
+  },
+  "agentConfiguration.createAgent": {
+    "defaultMessage": "Yeni ajan"
+  },
+  "agentConfiguration.createChatPrompt": {
+    "defaultMessage": "Benim için özel bir ajan oluştur:"
+  },
+  "agentConfiguration.createTag": {
+    "defaultMessage": "“{tag}” oluştur"
+  },
+  "agentConfiguration.createThroughChat": {
+    "defaultMessage": "Sohbette oluştur"
+  },
+  "agentConfiguration.createTitle": {
+    "defaultMessage": "Ajan oluştur"
+  },
+  "agentConfiguration.customAgent": {
+    "defaultMessage": "Özel ajan"
+  },
+  "agentConfiguration.customImage": {
+    "defaultMessage": "Özel görsel"
+  },
+  "agentConfiguration.customize": {
+    "defaultMessage": "Özelleştir"
+  },
+  "agentConfiguration.customizeNamed": {
+    "defaultMessage": "{name} özelleştir"
+  },
+  "agentConfiguration.defaultPolicy": {
+    "defaultMessage": "Varsayılan ilkeyi kullan"
+  },
+  "agentConfiguration.delegationAllowed": {
+    "defaultMessage": "Görüşme sınırları içinde izin verilir"
+  },
+  "agentConfiguration.delegationLimits": {
+    "defaultMessage": "Üst görüşmenin izinleri ile eşzamanlılık ve iç içe görev derinliği sınırları geçerliliğini korur."
+  },
+  "agentConfiguration.deleteHint": {
+    "defaultMessage": "Bu ajan silinsin mi? Mevcut görüşmeler ve seçili ajan sürümleri korunur."
+  },
+  "agentConfiguration.deleteNamed": {
+    "defaultMessage": "{name} sil"
+  },
+  "agentConfiguration.description": {
+    "defaultMessage": "Bir ajanı tek başına kullanın veya ajanları ekip hâline getirin. Üyeler gerektiğinde katılır."
+  },
+  "agentConfiguration.descriptionExample": {
+    "defaultMessage": "Örneğin, kod mantığını ve performansını incele."
+  },
+  "agentConfiguration.descriptionHelp": {
+    "defaultMessage": "Taslak yeni bir sohbette oluşturulacak. Kaydetmeden önce inceleyin."
+  },
+  "agentConfiguration.descriptionLabel": {
+    "defaultMessage": "Ajan ne yapsın?"
+  },
+  "agentConfiguration.disabledState": {
+    "defaultMessage": "Araç kutusunda devre dışı"
+  },
+  "agentConfiguration.discardDraft": {
+    "defaultMessage": "Bu taslağı at"
+  },
+  "agentConfiguration.draftApplied": {
+    "defaultMessage": "Bu taslak kaydedildi. Kaydetmek ajanı uygulamaz veya çalıştırmaz."
+  },
+  "agentConfiguration.draftCleanupFailed": {
+    "defaultMessage": "Başarıyla kaydedildi ancak yerel kurtarma kopyası temizlenemedi. Yeniden açıldığında başka bir aracı oluşturmadan kayıt sonucu kontrol edilir."
+  },
+  "agentConfiguration.draftDiscarded": {
+    "defaultMessage": "Bu taslak iptal edildi."
+  },
+  "agentConfiguration.draftEditorHint": {
+    "defaultMessage": "Değişiklikler kurtarma için bu cihazda tutulur. Kaydet, aracıyı seçmeden veya çalıştırmadan kitaplığınıza ekler."
+  },
+  "agentConfiguration.draftLoading": {
+    "defaultMessage": "Ajan taslağı yükleniyor…"
+  },
+  "agentConfiguration.draftPending": {
+    "defaultMessage": "Ajan yapılandırma taslağı"
+  },
+  "agentConfiguration.draftPreserved": {
+    "defaultMessage": "Değişiklikler bu cihazda korundu"
+  },
+  "agentConfiguration.draftPreserving": {
+    "defaultMessage": "Değişiklikler bu cihazda korunuyor…"
+  },
+  "agentConfiguration.draftReadRetry": {
+    "defaultMessage": "Taslağı yeniden oku"
+  },
+  "agentConfiguration.draftRecovered": {
+    "defaultMessage": "Tamamlanmamış değişiklikler geri yüklendi. Kaydetmeden önce kontrol edin."
+  },
+  "agentConfiguration.draftRecoveryFailed": {
+    "defaultMessage": "Yerel değişiklikler korunamadı veya geri yüklenemedi. Yeni bir gönderim yapılmadı. Bu pencereyi açık tutup yeniden deneyin."
+  },
+  "agentConfiguration.draftRetry": {
+    "defaultMessage": "İlk işlemi doğrula"
+  },
+  "agentConfiguration.draftSourceMismatch": {
+    "defaultMessage": "Bu taslak kaynak sohbete ait değil."
+  },
+  "agentConfiguration.draftStatusUnavailable": {
+    "defaultMessage": "En güncel durum kontrol edilemiyor. Yeniden bağlanıp yenileyin."
+  },
+  "agentConfiguration.draftTeamReadOnly": {
+    "defaultMessage": "Bu eski ekip taslağı burada salt okunurdur. Üyeleri ayrı ayrı kaydedilemez."
+  },
+  "agentConfiguration.draftTerminalUnknown": {
+    "defaultMessage": "Taslak sona erdi ancak ilk işleminizle eşleşen bir makbuz yok. Gönderilen içerik salt okunur olarak korunur; yeniden denenmez veya otomatik kopyalanmaz."
+  },
+  "agentConfiguration.draftUnavailable": {
+    "defaultMessage": "Bu taslak değişti veya kullanılamıyor. Kaydedilmemiş değişiklikleri saklayın, ardından iptal edip sohbetten yeniden açın."
+  },
+  "agentConfiguration.draftUnknown": {
+    "defaultMessage": "Sonuç doğrulanmadı. İlk işlem korunuyor; düzenlemeden önce ilk işlemi doğrulayın."
+  },
+  "agentConfiguration.draftUpdateConfirmed": {
+    "defaultMessage": "Önceki değişiklikleriniz taslağın {revision} sürümüne kaydedildi. Form en güncel taslağı gösterir."
+  },
+  "agentConfiguration.editAgent": {
+    "defaultMessage": "Ajanı düzenle"
+  },
+  "agentConfiguration.editorHeading": {
+    "defaultMessage": "Ajan yapılandırması"
+  },
+  "agentConfiguration.emptyChoices": {
+    "defaultMessage": "Eşleşme yok. Seçimleriniz korunur."
+  },
+  "agentConfiguration.emptyHint": {
+    "defaultMessage": "Yazma, araştırma, tasarım veya geliştirme için bir yardımcı oluşturun."
+  },
+  "agentConfiguration.emptyList": {
+    "defaultMessage": "Boş liste"
+  },
+  "agentConfiguration.emptyOptions": {
+    "defaultMessage": "Bu listede öğe yok. Yapılandırılmış öğeleri araç kutusunda görüntüleyin."
+  },
+  "agentConfiguration.emptySearch": {
+    "defaultMessage": "Eşleşen ajan yok. Başka bir arama deneyin."
+  },
+  "agentConfiguration.emptyTitle": {
+    "defaultMessage": "İlk ajanınızı oluşturun"
+  },
+  "agentConfiguration.enabledState": {
+    "defaultMessage": "Etkin"
+  },
+  "agentConfiguration.generateDraft": {
+    "defaultMessage": "Taslak oluştur"
+  },
+  "agentConfiguration.independentInference": {
+    "defaultMessage": "Modeli ve düşünmeyi ayrı yapılandır"
+  },
+  "agentConfiguration.inferenceDisabled": {
+    "defaultMessage": "Ayrı ayarlar devre dışı"
+  },
+  "agentConfiguration.inferenceEnabled": {
+    "defaultMessage": "Ayrı ayarlar etkin"
+  },
+  "agentConfiguration.inferenceHint": {
+    "defaultMessage": "Çağıran tarafın ayarlarını kullanmak için boş bırakın. Sabit model için hem bağlantı hem model seçilmelidir. Bu ayarlar ek izin vermez; model yetenekleri kullanım sırasında denetlenir."
+  },
+  "agentConfiguration.inheritCaller": {
+    "defaultMessage": "Çağıran tarafın ayarlarını kullan"
+  },
+  "agentConfiguration.inheritConversation": {
+    "defaultMessage": "Geçerli görüşmenin ayarlarını kullan"
+  },
+  "agentConfiguration.inheritMcpHint": {
+    "defaultMessage": "Hizmet yapılandırmaları araç kutusundan gelir. Etkin olması bağlı olduğu anlamına gelmez; konuşmanın araç kutusunda bağlantı durumunu denetleyin."
+  },
+  "agentConfiguration.inheritParent": {
+    "defaultMessage": "Üst görüşmenin ayarlarını kullan"
+  },
+  "agentConfiguration.inheritSkillsHint": {
+    "defaultMessage": "Konuşmada kullanılabilen beceriler kullanım sırasında devralınır. Araç kutunuzdan beceri seçmek için ayrı bir kapsam belirleyin."
+  },
+  "agentConfiguration.legacyCapabilities": {
+    "defaultMessage": "Mevcut kısıtlamalar korunur. Kapsamı değiştirmek konuşma izinlerini değiştirmez."
+  },
+  "agentConfiguration.legacyHint": {
+    "defaultMessage": "Bu, eski biçimde bir çalışma alanı rolüdür. Uygulamadan önce görüşmeye dönüp ajan menüsünden dönüştürün. Mevcut yetenek kısıtlamaları korunur."
+  },
+  "agentConfiguration.legacyScope": {
+    "defaultMessage": "Mevcut kapsam ayarları"
+  },
+  "agentConfiguration.lessInstructions": {
+    "defaultMessage": "Daha az göster"
+  },
+  "agentConfiguration.loadFailed": {
+    "defaultMessage": "Ajanlar yüklenemedi. Yeniden deneyin."
+  },
+  "agentConfiguration.manualSetup": {
+    "defaultMessage": "Elle yapılandır"
+  },
+  "agentConfiguration.mcpExactRetained": {
+    "defaultMessage": "Araç başına mevcut kısıtlama da korunur. Sunucu kapsamını değiştirmek bu kısıtlamayı kaldırmaz."
+  },
+  "agentConfiguration.mcpFurther": {
+    "defaultMessage": "MCP sunucularındaki araçları daha da kısıtla"
+  },
+  "agentConfiguration.mcpListHint": {
+    "defaultMessage": "Mevcut araçların tam adları, her satıra bir ad. Boş liste MCP araç çağrılarını engeller. Kaydetme, uzak araçların varlığını kontrol etmez veya hizmetlerini başlatmaz."
+  },
+  "agentConfiguration.mcpListedOnly": {
+    "defaultMessage": "Yalnızca listelenen araçlara izin ver"
+  },
+  "agentConfiguration.mcpToolList": {
+    "defaultMessage": "MCP araç listesi"
+  },
+  "agentConfiguration.modelThinking": {
+    "defaultMessage": "Model ve düşünme"
+  },
+  "agentConfiguration.moreAvatars": {
+    "defaultMessage": "Diğer avatarlar ({count})"
+  },
+  "agentConfiguration.moreInstructions": {
+    "defaultMessage": "Tüm yönergeleri oku"
+  },
+  "agentConfiguration.myAgents": {
+    "defaultMessage": "Ajanlarım"
+  },
+  "agentConfiguration.name": {
+    "defaultMessage": "Ad"
+  },
+  "agentConfiguration.nameHint": {
+    "defaultMessage": "Örneğin: Yazı arkadaşı"
+  },
+  "agentConfiguration.newVersion": {
+    "defaultMessage": "Yeni sürüm {version}"
+  },
+  "agentConfiguration.nextPage": {
+    "defaultMessage": "Sonraki"
+  },
+  "agentConfiguration.noTarget": {
+    "defaultMessage": "Hedef görüşme henüz yüklenmedi. Yeniden yükleyip tekrar deneyin."
+  },
+  "agentConfiguration.off": {
+    "defaultMessage": "Kapalı"
+  },
+  "agentConfiguration.overview": {
+    "defaultMessage": "Genel bakış"
+  },
+  "agentConfiguration.personaPrompt": {
+    "defaultMessage": "Ajan talimatları"
+  },
+  "agentConfiguration.previousPage": {
+    "defaultMessage": "Önceki"
+  },
+  "agentConfiguration.profilePreview": {
+    "defaultMessage": "Önizleme"
+  },
+  "agentConfiguration.promptHint": {
+    "defaultMessage": "Ajanın rolünü, iletişim tarzını, uzmanlığını ve kurallarını açıklayın."
+  },
+  "agentConfiguration.refreshDraftStatus": {
+    "defaultMessage": "Durumu yenile"
+  },
+  "agentConfiguration.reload": {
+    "defaultMessage": "Yeniden yükle"
+  },
+  "agentConfiguration.removeTag": {
+    "defaultMessage": "{tag} etiketini kaldır"
+  },
+  "agentConfiguration.restoreMcpScope": {
+    "defaultMessage": "Kaynak ajanın MCP ayarlarını geri yükle (sunucular ve araç bazında kapsam)"
+  },
+  "agentConfiguration.restrictedAgent": {
+    "defaultMessage": "Mevcut yetenek kısıtlamaları korundu"
+  },
+  "agentConfiguration.retryApply": {
+    "defaultMessage": "Kaydedilmiş ajanı uygula"
+  },
+  "agentConfiguration.returnDraft": {
+    "defaultMessage": "Taslağa dön"
+  },
+  "agentConfiguration.roleExample": {
+    "defaultMessage": "Örn. Kod incelemeci"
+  },
+  "agentConfiguration.roleSkillsHint": {
+    "defaultMessage": "CodeBuddy ile sunulan isteğe bağlı beceriler; araç kutunuza yüklenen becerilerden ayrıdır."
+  },
+  "agentConfiguration.roleSource": {
+    "defaultMessage": "Birlikte sunulan rol becerisi"
+  },
+  "agentConfiguration.saveApply": {
+    "defaultMessage": "Kaydet ve uygula"
+  },
+  "agentConfiguration.saveDraft": {
+    "defaultMessage": "Ajan taslağını kaydet"
+  },
+  "agentConfiguration.saveHint": {
+    "defaultMessage": "Yalnızca kaydetmek mevcut görüşmeleri değiştirmez. «Kaydet ve uygula» kaynak görüşmeye döner."
+  },
+  "agentConfiguration.saveOnly": {
+    "defaultMessage": "Kaydet"
+  },
+  "agentConfiguration.saveUnknown": {
+    "defaultMessage": "Kaydetme sonucu bilinmiyor. Taslağınız korunuyor. Başka bir kopya oluşturmadan önce ajan listesini kontrol edin."
+  },
+  "agentConfiguration.savedHint": {
+    "defaultMessage": "Ajan kaydedildi. Bir görüşmede seçebilirsiniz."
+  },
+  "agentConfiguration.savedNotApplied": {
+    "defaultMessage": "Ajan kaydedildi ancak uygulanmadı."
+  },
+  "agentConfiguration.scopeHint": {
+    "defaultMessage": "Kullanılabilir yetenekler: {inherit}. Temel araçlar sistem tarafından yönetilir. Beceriler ve hizmetler ayrı ayrı seçilebilir; bu seçimler hizmetleri başlatmaz veya onayları değiştirmez."
+  },
+  "agentConfiguration.scopeLabel": {
+    "defaultMessage": "{kind} kapsamı"
+  },
+  "agentConfiguration.searchAgents": {
+    "defaultMessage": "Ajan ara"
+  },
+  "agentConfiguration.searchChoices": {
+    "defaultMessage": "{title} ara"
+  },
+  "agentConfiguration.searchHint": {
+    "defaultMessage": "Ad, kullanım amacı veya etiket ara"
+  },
+  "agentConfiguration.selectAll": {
+    "defaultMessage": "Tümünü seç"
+  },
+  "agentConfiguration.selectedOnly": {
+    "defaultMessage": "Yalnızca seçilenler"
+  },
+  "agentConfiguration.selectedScope": {
+    "defaultMessage": "Yalnızca seçili kapsam"
+  },
+  "agentConfiguration.specialty": {
+    "defaultMessage": "Uzmanlık"
+  },
+  "agentConfiguration.specialtyExample": {
+    "defaultMessage": "Örn. Web performansı"
+  },
+  "agentConfiguration.starterTitle": {
+    "defaultMessage": "Bir görevle başla"
+  },
+  "agentConfiguration.supportingSkills": {
+    "defaultMessage": "Destekleyici beceriler"
+  },
+  "agentConfiguration.systemTools": {
+    "defaultMessage": "Konuşma izinleri dahilinde sistem tarafından yönetilir"
+  },
+  "agentConfiguration.tagCoding": {
+    "defaultMessage": "Yazılım geliştirme"
+  },
+  "agentConfiguration.tagData": {
+    "defaultMessage": "Veri analizi"
+  },
+  "agentConfiguration.tagDesign": {
+    "defaultMessage": "Arayüz tasarımı"
+  },
+  "agentConfiguration.tagLimit": {
+    "defaultMessage": "En fazla {count} etiket"
+  },
+  "agentConfiguration.tagPlaceholder": {
+    "defaultMessage": "Etiket seçin veya oluşturun…"
+  },
+  "agentConfiguration.tagPlanning": {
+    "defaultMessage": "Planlama"
+  },
+  "agentConfiguration.tagResearch": {
+    "defaultMessage": "Araştırma"
+  },
+  "agentConfiguration.tagResults": {
+    "defaultMessage": "{count} etiket mevcut"
+  },
+  "agentConfiguration.tagReview": {
+    "defaultMessage": "Kod inceleme"
+  },
+  "agentConfiguration.tagTesting": {
+    "defaultMessage": "Yazılım testi"
+  },
+  "agentConfiguration.tagWriting": {
+    "defaultMessage": "Yazma"
+  },
+  "agentConfiguration.tagsLabel": {
+    "defaultMessage": "Etiketler"
+  },
+  "agentConfiguration.teamMcpRestore": {
+    "defaultMessage": "Takıma özel bir araç kısıtlamasını kaldırmak, kaynak ajanın ayarını geri yükler."
+  },
+  "agentConfiguration.templateRole": {
+    "defaultMessage": "Rol"
+  },
+  "agentConfiguration.templates": {
+    "defaultMessage": "Varsayılan şablonlar"
+  },
+  "agentConfiguration.templatesHint": {
+    "defaultMessage": "Bir şablonu doğrudan kullanın ya da özelleştirip kaydedin. Beceriler gerektiğinde yüklenir. Model belirtilmemişse geçerli görüşmenin modeli kullanılır; izin sınırları da bu görüşmeye bağlı kalır."
+  },
+  "agentConfiguration.thinkingFailed": {
+    "defaultMessage": "Bu modelin düşünme düzeyleri okunamadı. Kayıtlı ayarlar korunur; şimdilik çağıran tarafın ayarlarını kullanabilirsiniz."
+  },
+  "agentConfiguration.thinkingLevel": {
+    "defaultMessage": "Düşünme düzeyi"
+  },
+  "agentConfiguration.thinkingUnknown": {
+    "defaultMessage": "Bu modelin düşünme düzeyleri henüz doğrulanmadı. Kayıtlı ayarlar otomatik olarak değiştirilmez."
+  },
+  "agentConfiguration.title": {
+    "defaultMessage": "Ajanlar ve ekipler"
+  },
+  "agentConfiguration.toolboxSource": {
+    "defaultMessage": "Araç kutusu"
+  },
+  "agentConfiguration.unavailableOption": {
+    "defaultMessage": "Geçerli listede yok. Kaydedilmiş seçim korunur."
+  },
+  "agentConfiguration.unchangedVersion": {
+    "defaultMessage": "Ajan sürümü güncellendi ancak görünen ayarlar değişmedi."
+  },
+  "agentConfiguration.unconfirmedEffort": {
+    "defaultMessage": "{level} (kullanılamıyor veya doğrulanmadı)"
+  },
+  "agentConfiguration.unspecified": {
+    "defaultMessage": "Ayrıca belirtilmedi"
+  },
+  "agentConfiguration.useExample": {
+    "defaultMessage": "Ajanı uygula ve taslak hazırla: {example}"
+  },
+  "agentConfiguration.useForm": {
+    "defaultMessage": "Şablon kullan"
+  },
+  "agentConfiguration.versionChanges": {
+    "defaultMessage": "{from} sürümünden {to} sürümüne değişiklikleri gör"
+  },
+  "agentConfiguration.versionHint": {
+    "defaultMessage": "Yalnızca ortak ajan sürümleri karşılaştırılır. Ekibe özel ayarlar korunur ve önceliklidir. Bir sürümü benimsedikten sonra uygulamak için ekibi kaydedin."
+  },
+  "agentConfiguration.versionRegion": {
+    "defaultMessage": "Ajan sürümü farkları: {name}"
+  },
+  "agentConfiguration.viewAgent": {
+    "defaultMessage": "{name} ajanını görüntüle"
+  },
+  "agentConfiguration.viewAndAdjust": {
+    "defaultMessage": "Görüntüle ve özelleştir"
+  },
+  "agentConfiguration.viewDraft": {
+    "defaultMessage": "Görüntüle ve düzenle"
+  },
+  "agentConfiguration.viewSavedDraft": {
+    "defaultMessage": "Kaydedilen yapılandırmayı görüntüle"
+  },
+  "agentConfiguration.workingStyle": {
+    "defaultMessage": "Bu ajanın çalışma biçimi"
+  },
+  "agentStarter.architecture": {
+    "defaultMessage": "Mevcut mimariyi incele ve bu değişiklik için uygulanabilir bir plan öner."
+  },
+  "agentStarter.data": {
+    "defaultMessage": "Bu veri kümesini analiz et ve bulguları destekleyici hesaplamalarla açıkla."
+  },
+  "agentStarter.debug": {
+    "defaultMessage": "Bu hatanın nedenini bulup düzeltmeme yardımcı ol."
+  },
+  "agentStarter.delivery": {
+    "defaultMessage": "Bu projeyi uygulama, inceleme ve devretme aşamalarından geçirerek teslim etmeme yardımcı ol."
+  },
+  "agentStarter.design": {
+    "defaultMessage": "Bu arayüzü incele ve yerleşimi iyileştirmek için somut öneriler sun."
+  },
+  "agentStarter.develop": {
+    "defaultMessage": "Bu projede bir özellik geliştirmeme yardımcı ol. Gereksinimleri paylaşacağım."
+  },
+  "agentStarter.edit": {
+    "defaultMessage": "Bu taslağı, olguları ve özgün anlamını koruyarak iyileştir."
+  },
+  "agentStarter.flow": {
+    "defaultMessage": "Bu iş akışını ilk kez kullananlar için kolaylaştırmama yardımcı ol."
+  },
+  "agentStarter.frontend": {
+    "defaultMessage": "Projedeki mevcut bileşenleri kullanarak bu sayfayı oluşturmama yardımcı ol."
+  },
+  "agentStarter.handoff": {
+    "defaultMessage": "Projenin ilerleyişini incele ve teslimden önce kalan işleri düzenle."
+  },
+  "agentStarter.interaction": {
+    "defaultMessage": "Bu etkileşimin kullanımı zor geliyor. İyileştirmeme yardımcı ol."
+  },
+  "agentStarter.priorities": {
+    "defaultMessage": "Bu istekleri incele ve önce neyi geliştireceğime karar vermeme yardımcı ol."
+  },
+  "agentStarter.quality": {
+    "defaultMessage": "Bu veri kümesini eksik değerler, yinelenen kayıtlar ve hesaplama sorunları açısından kontrol et."
+  },
+  "agentStarter.regression": {
+    "defaultMessage": "Bu değişikliğin ana akışlarda ve uç durumlarda gerilemeye yol açıp açmadığını kontrol et."
+  },
+  "agentStarter.requirements": {
+    "defaultMessage": "Fikrimi net bir kapsama, kullanıcı akışına ve kabul ölçütlerine dönüştür."
+  },
+  "agentStarter.test": {
+    "defaultMessage": "Bu özelliği test et ve yeniden üretilebilir hataları ve kalan riskleri raporla."
+  },
+  "agentStarter.tradeoffs": {
+    "defaultMessage": "Bu teknik seçenekleri maliyetleri ve uyumluluk riskleriyle birlikte karşılaştır."
+  },
+  "agentStarter.write": {
+    "defaultMessage": "Bu malzemeleri hedef kitleme uygun, eksiksiz bir taslağa dönüştür."
+  },
   "agentTeams.actionFailed": {
     "defaultMessage": "İşlem başarısız oldu. Lütfen yeniden deneyin."
   },
@@ -31,6 +1108,9 @@
   },
   "agentTeams.capabilities": {
     "defaultMessage": "Beceriler ve araçlar"
+  },
+  "agentTeams.capabilitiesHint": {
+    "defaultMessage": "Bu seçimler, üst sohbetin izinlerinin ötesinde izin vermez."
   },
   "agentTeams.changeAvatar": {
     "defaultMessage": "Avatarı değiştir"
@@ -77,6 +1157,12 @@
   "agentTeams.delegation": {
     "defaultMessage": "Görev devri"
   },
+  "agentTeams.delegationHint": {
+    "defaultMessage": "Lider, ortak görevler veya takım ilerlemesi olmadan üyeleri gerektiğinde çağırır. Üye çağrıları yine de maliyet oluşturabilir."
+  },
+  "agentTeams.delegationMode": {
+    "defaultMessage": "Liderin görev devretmesi"
+  },
   "agentTeams.delete": {
     "defaultMessage": "Ekibi sil"
   },
@@ -91,6 +1177,9 @@
   },
   "agentTeams.details": {
     "defaultMessage": "Ekip ayrıntıları: {name}"
+  },
+  "agentTeams.disableWorkgroup": {
+    "defaultMessage": "Kapalı (liderin görev devretmesi)"
   },
   "agentTeams.discard": {
     "defaultMessage": "Değişiklikleri at"
@@ -122,6 +1211,9 @@
   "agentTeams.editMember": {
     "defaultMessage": "Bu ekipteki {name} üyesini düzenle"
   },
+  "agentTeams.editMemberAction": {
+    "defaultMessage": "Üyeyi düzenle"
+  },
   "agentTeams.editScope": {
     "defaultMessage": "Değişiklikler yalnızca bu ekibi etkiler; ajan kitaplığını veya çalışan üyeleri etkilemez."
   },
@@ -139,6 +1231,9 @@
   },
   "agentTeams.emptySearch": {
     "defaultMessage": "Eşleşen ekip bulunamadı. Bir ad veya kullanım amacı deneyin."
+  },
+  "agentTeams.enableWorkgroup": {
+    "defaultMessage": "Takım iş birliğini etkinleştir"
   },
   "agentTeams.exampleAction": {
     "defaultMessage": "Ekibi kullan ve taslağa ekle"
@@ -164,8 +1259,17 @@
   "agentTeams.inheritedModel": {
     "defaultMessage": "Konuşmanın modelini kullan"
   },
+  "agentTeams.inheritedScope": {
+    "defaultMessage": "Konuşma ayarlarını kullan"
+  },
+  "agentTeams.inheritedThinking": {
+    "defaultMessage": "Konuşmanın düşünme düzeyini kullan"
+  },
   "agentTeams.keepEditing": {
     "defaultMessage": "Düzenlemeye devam et"
+  },
+  "agentTeams.leadOnly": {
+    "defaultMessage": "Yalnızca sorumlu"
   },
   "agentTeams.leader": {
     "defaultMessage": "Ekip sorumlusu"
@@ -175,9 +1279,6 @@
   },
   "agentTeams.leaderNamed": {
     "defaultMessage": "Sorumlu: {name}"
-  },
-  "agentTeams.leadOnly": {
-    "defaultMessage": "Yalnızca sorumlu"
   },
   "agentTeams.libraryHint": {
     "defaultMessage": "Bir ekip seçin, iş bölümünü inceleyin ve ardından görevinizi açıklayın."
@@ -215,6 +1316,12 @@
   "agentTeams.missingSource": {
     "defaultMessage": "Kaynak ajan eksik. Yeniden seçin."
   },
+  "agentTeams.modeFor": {
+    "defaultMessage": "{name} için çalışma modu"
+  },
+  "agentTeams.modePending": {
+    "defaultMessage": "Beklemede"
+  },
   "agentTeams.model": {
     "defaultMessage": "Ajan modeli"
   },
@@ -244,6 +1351,12 @@
   },
   "agentTeams.noRoles": {
     "defaultMessage": "Eşleşen ajan yok."
+  },
+  "agentTeams.noneSelected": {
+    "defaultMessage": "Kullanılmıyor"
+  },
+  "agentTeams.onlyTeam": {
+    "defaultMessage": "Yalnızca bu ekip için geçerli"
   },
   "agentTeams.personal": {
     "defaultMessage": "Ekibim"
@@ -308,15 +1421,6 @@
   "agentTeams.saveAgent": {
     "defaultMessage": "Ajan olarak kaydet"
   },
-  "agentTeams.saved": {
-    "defaultMessage": "Ekip kaydedildi. Sohbette seçebilirsiniz."
-  },
-  "agentTeams.savedCopy": {
-    "defaultMessage": "{name} kopyası"
-  },
-  "agentTeams.savedNotSelected": {
-    "defaultMessage": "Ekip kaydedildi, ancak henüz seçilmedi."
-  },
   "agentTeams.saveFrozen": {
     "defaultMessage": "Düzenlemeden veya başka bir taslak başlatmadan önce önceki kaydetmeyi doğrulayın."
   },
@@ -326,6 +1430,18 @@
   "agentTeams.saveSelect": {
     "defaultMessage": "Kaydet ve seç"
   },
+  "agentTeams.saved": {
+    "defaultMessage": "Ekip kaydedildi. Sohbette seçebilirsiniz."
+  },
+  "agentTeams.savedCopy": {
+    "defaultMessage": "{name} kopyası"
+  },
+  "agentTeams.savedNotSelected": {
+    "defaultMessage": "Ekip kaydedildi, ancak henüz seçilmedi."
+  },
+  "agentTeams.scopeSummary": {
+    "defaultMessage": "Beceriler: {skills}; araçlar: {tools}; MCP: {mcp}"
+  },
   "agentTeams.search": {
     "defaultMessage": "Ekip ara"
   },
@@ -334,6 +1450,9 @@
   },
   "agentTeams.selectRole": {
     "defaultMessage": "{name} seç"
+  },
+  "agentTeams.selectedItems": {
+    "defaultMessage": "{count} seçildi"
   },
   "agentTeams.singleUse": {
     "defaultMessage": "Ayrı kullan"
@@ -401,11 +1520,29 @@
   "agentTeams.useHint": {
     "defaultMessage": "Sohbete döner. Hazır olduğunuzda görevinizi gönderin."
   },
+  "agentTeams.useMode": {
+    "defaultMessage": "Çalışma biçimi"
+  },
   "agentTeams.useNamed": {
     "defaultMessage": "{name} ekibini seç"
   },
   "agentTeams.view": {
     "defaultMessage": "{name} ekibini görüntüle"
+  },
+  "agentTeams.viewDetails": {
+    "defaultMessage": "Ayrıntıları görüntüle"
+  },
+  "agentTeams.viewMember": {
+    "defaultMessage": "{name} üyesini görüntüle"
+  },
+  "agentTeams.viewSavedDraft": {
+    "defaultMessage": "Kayıtlı ayarlar gösteriliyor. Kaydedilmemiş taslağınız korunuyor."
+  },
+  "agentTeams.workgroupHint": {
+    "defaultMessage": "Takım ilerlemesiyle birlikte ortak görevler, üyeler arası iletişim ve teslim incelemesi. Daha fazla token ve koordinasyon süresi gerektirebilir."
+  },
+  "agentTeams.workgroupMode": {
+    "defaultMessage": "Takım iş birliği"
   },
   "alertBox.compactNow": {
     "defaultMessage": "Şimdi sıkıştır"
@@ -413,11 +1550,14 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Anladım!"
   },
+  "app.chooseFolder": {
+    "defaultMessage": "Choose folder"
+  },
   "app.completionFollowUp": {
     "defaultMessage": "Yeni görev ekle…"
   },
-  "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+  "app.questionNotice": {
+    "defaultMessage": "{title} · Ajana yanıt ver"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -572,6 +1712,15 @@
   "baseChat.mainCode": {
     "defaultMessage": "Write and debug code"
   },
+  "baseChat.mainConversationExample": {
+    "defaultMessage": "“Projemin ilerlemesini kontrol eder misin?” diye sorabilirsiniz."
+  },
+  "baseChat.mainConversationHeading": {
+    "defaultMessage": "Merhaba, ben proje asistanınız CodeBuddy."
+  },
+  "baseChat.mainConversationHelp": {
+    "defaultMessage": "Bir projenin ilerlemesini kontrol edebilir, önceki bir gereksinimi bulabilir veya tek bir sohbetin izinlerini ayarlayabilirim. Ayrıca proje klasörü oluşturabilir, işi bir proje sohbetine devredebilir ve tamamlandığında size bir özet sunabilirim."
+  },
   "baseChat.mainData": {
     "defaultMessage": "Organize documents and data"
   },
@@ -686,6 +1835,9 @@
   "cardButtons.launch": {
     "defaultMessage": "Başlat"
   },
+  "chat.notification.executionEnded.title": {
+    "defaultMessage": "CodeBuddy bu yürütme turunu tamamladı."
+  },
   "chat.notification.taskComplete.body": {
     "defaultMessage": "CodeBuddy'yi tekrar odağa almak için buraya tıklayın."
   },
@@ -694,6 +1846,9 @@
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Bağlam penceresi"
+  },
+  "chatInput.continueTask": {
+    "defaultMessage": "Göreve devam et"
   },
   "chatInput.dictationError": {
     "defaultMessage": "Dikte Hatası"
@@ -766,6 +1921,15 @@
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "Resimlerin kaydedilmesi bekleniyor..."
+  },
+  "chatSettings.collapsed": {
+    "defaultMessage": "Kapalı"
+  },
+  "chatSettings.expanded": {
+    "defaultMessage": "Açık"
+  },
+  "chatSettings.loadError": {
+    "defaultMessage": "Görüntüleme ayarı yüklenemedi."
   },
   "chatSettings.responseStylesDescription": {
     "defaultMessage": "Kapalıysa ayrıntıları görmek için tıklayın."
@@ -1300,6 +2464,9 @@
   },
   "codeProHub.chooseProjectFolder": {
     "defaultMessage": "Devam etmek için bir proje klasörü seçin"
+  },
+  "codeProHub.clearWorkspace": {
+    "defaultMessage": "Çalışma alanı seçimini temizle"
   },
   "codeProHub.creatingChat": {
     "defaultMessage": "Sohbet oluşturuluyor"
@@ -1949,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -1997,14 +3161,17 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
-  "compactionSettings.description": {
-    "defaultMessage": "Try the current chat model first, then your optional backup, then Qwen Flash. Repeated models are skipped."
+  "compactionSettings.apply": {
+    "defaultMessage": "Kaydet"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "Yedek model"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "İptal"
   },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
-  },
-  "compactionSettings.last": {
-    "defaultMessage": "Qwen Flash is the final backup and uses your configured connection. Compaction must fit the current chat model before you can continue."
   },
   "compactionSettings.legacy": {
     "defaultMessage": "Your existing model-specific backups are kept until you save a choice here."
@@ -2015,23 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
-  "compactionSettings.model": {
-    "defaultMessage": "Optional backup model"
-  },
-  "compactionSettings.none": {
-    "defaultMessage": "Not specified — use Qwen Flash directly after a failure"
+  "compactionSettings.order": {
+    "defaultMessage": "Sohbet modeli başarısız olursa varsa Qwen Flash’tan önce bu yedek modeli deneyin."
   },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
-  },
-  "compactionSettings.save": {
-    "defaultMessage": "Save compaction settings"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
   "compactionSettings.saved": {
     "defaultMessage": "Saved. Applies to the next compaction."
+  },
+  "compactionSettings.skip": {
+    "defaultMessage": "Belirtilmedi"
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -2240,6 +3404,36 @@
   "composerGoalBar.unavailable": {
     "defaultMessage": "Goal state is unavailable. Use /goal status to retry."
   },
+  "composerStats.cache": {
+    "defaultMessage": "Önbellek isabeti"
+  },
+  "composerStats.cacheDetail": {
+    "defaultMessage": "Son bildirilen model isteği: önbellekten {cached} girdi belirteci / toplam {prompt} girdi belirteci. Önbelleğe yazma işlemleri isabet sayılmaz."
+  },
+  "composerStats.cacheUnavailable": {
+    "defaultMessage": "Bildirilmedi"
+  },
+  "composerStats.cacheUnknown": {
+    "defaultMessage": "Son istek için henüz kullanılabilir önbellek verisi yok. Veri eksikliği %0 isabet oranı anlamına gelmez."
+  },
+  "composerStats.live": {
+    "defaultMessage": "Geçerli üretim hızı"
+  },
+  "composerStats.liveDetail": {
+    "defaultMessage": "Bu isteğin son örnekleminde saniyede alınan çıktı belirteçleri. ≈ tahmini belirtir."
+  },
+  "composerStats.previous": {
+    "defaultMessage": "Son ölçülen üretim hızı"
+  },
+  "composerStats.speed": {
+    "defaultMessage": "Ortalama üretim hızı"
+  },
+  "composerStats.speedDetail": {
+    "defaultMessage": "Tamamlanan model isteklerinden hesaplanan oturum ortalaması. İlk belirteci bekleme ve araç çalıştırma süreleri hariçtir; istek tamamlandığında güncellenir."
+  },
+  "composerStats.speedUnknown": {
+    "defaultMessage": "Belirteç ve süre verisi içeren tamamlanmış bir istek bekleniyor."
+  },
   "configureApproveMode.cancel": {
     "defaultMessage": "İptal"
   },
@@ -2276,17 +3470,17 @@
   "confirmationModal.processing": {
     "defaultMessage": "İşleniyor..."
   },
-  "conversation.turnStoppedAfter": {
-    "defaultMessage": "Durdurulana kadar geçen süre: {duration}"
-  },
-  "conversation.turnWorkingFor": {
-    "defaultMessage": "Geçen süre: {duration}"
-  },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
   },
   "conversation.turnRecord": {
     "defaultMessage": "Work history · {count} operations"
+  },
+  "conversation.turnStoppedAfter": {
+    "defaultMessage": "Durdurulana kadar geçen süre: {duration}"
+  },
+  "conversation.turnWorkingFor": {
+    "defaultMessage": "Geçen süre: {duration}"
   },
   "conversationBranch.action": {
     "defaultMessage": "Branch after this turn"
@@ -2675,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "API anahtarınız"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "API anahtarı gerekli"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -2692,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "Ekler"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Ollama gibi yerel LLM'ler genellikle API anahtarı gerektirmez."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "Kimlik doğrulama"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "Mevcut Modeller (virgülle ayrılmış)"
@@ -2731,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "Özel Başlıklar"
@@ -2864,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "Bu sağlayıcı bir API anahtarı gerektiriyor"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -2881,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "Sağlayıcı akış yanıtlarını destekler"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "Takım çağırma"
@@ -2950,6 +4126,45 @@
   },
   "defaultProviderSetupForm.showOptions": {
     "defaultMessage": "{count} seçeneklerini göster"
+  },
+  "diagnosticExport.cancel": {
+    "defaultMessage": "İptal"
+  },
+  "diagnosticExport.detailed": {
+    "defaultMessage": "Ayrıntılı günlük"
+  },
+  "diagnosticExport.detailedHint": {
+    "defaultMessage": "Araç çıktısı alıntıları ekler. Kaydetmeden önce önizlemede içeriği kontrol edin."
+  },
+  "diagnosticExport.failed": {
+    "defaultMessage": "Günlükler hazırlanamadı veya kaydedilemedi. Yeniden deneyin."
+  },
+  "diagnosticExport.loading": {
+    "defaultMessage": "Günlükler hazırlanıyor…"
+  },
+  "diagnosticExport.notice": {
+    "defaultMessage": "Gösterilen günlüğü kaydedin. Özgün yerel günlük değişmez."
+  },
+  "diagnosticExport.preview": {
+    "defaultMessage": "Dosya önizlemesi"
+  },
+  "diagnosticExport.retry": {
+    "defaultMessage": "Yeniden dene"
+  },
+  "diagnosticExport.save": {
+    "defaultMessage": "Bu önizlemeyi kaydet"
+  },
+  "diagnosticExport.saved": {
+    "defaultMessage": "Günlükler kaydedildi"
+  },
+  "diagnosticExport.standard": {
+    "defaultMessage": "Standart günlük"
+  },
+  "diagnosticExport.standardHint": {
+    "defaultMessage": "Model yolları, bütçeler, çağrı sırası ve hatalar. Konuşma veya akıl yürütme metni içermez."
+  },
+  "diagnosticExport.title": {
+    "defaultMessage": "Günlükleri dışa aktar"
   },
   "diagnosticsModal.attachHint": {
     "defaultMessage": "Review and remove sensitive information before sharing the report."
@@ -3401,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... veya sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "Varsayılan olarak CodeBuddy sizin için bir sunucu başlatır; harici bir CodeBuddy sunucusuna bağlanmak için bunu kullanın"
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "Değişikliklerin etkili olması için CodeBuddy'nin yeniden başlatılması gerekir. Yeni sohbet pencereleri harici sunucuya bağlanacaktır."
@@ -3428,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "CodeBuddy Sunucu"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -3440,11 +4646,56 @@
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL, http veya https protokolünü kullanmalıdır"
   },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "Harici sunucu kullan"
-  },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "Başka bir yerde çalışan bir CodeBuddy sunucusuna bağlanın (uygulamanın yeniden başlatılmasını gerektirir)"
+  },
+  "followUp.admitted": {
+    "defaultMessage": "Received; waiting for the current task to process"
+  },
+  "followUp.attachments": {
+    "defaultMessage": "Ekler: {count}"
+  },
+  "followUp.description": {
+    "defaultMessage": "Kapalıysa iletiler tur sonunda gönderilir. Ctrl+Enter seçimi bir kez tersine çevirir."
+  },
+  "followUp.failed": {
+    "defaultMessage": "Could not save this preference. Please try again."
+  },
+  "followUp.holdForEdit": {
+    "defaultMessage": "Düzenlemek için sakla"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
+  },
+  "followUp.loading": {
+    "defaultMessage": "Loading follow-up mode"
+  },
+  "followUp.localPending": {
+    "defaultMessage": "Onaylanmamış yerel mesajlar ({count})"
+  },
+  "followUp.queue": {
+    "defaultMessage": "Sıraya al"
+  },
+  "followUp.queuedSend": {
+    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+  },
+  "followUp.requeue": {
+    "defaultMessage": "Not sent: queue this message instead"
+  },
+  "followUp.retry": {
+    "defaultMessage": "Retry"
+  },
+  "followUp.steer": {
+    "defaultMessage": "Yönlendir"
+  },
+  "followUp.steerSend": {
+    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+  },
+  "followUp.title": {
+    "defaultMessage": "Yeni iletileri geçerli göreve ekle"
+  },
+  "followUp.unavailable": {
+    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
   },
   "githubCi.aggregate.neutral": {
     "defaultMessage": "Nötr olarak tamamlandı"
@@ -4069,6 +5320,9 @@
   },
   "globalInstructions.placeholder": {
     "defaultMessage": "Genel kurallarınızı buraya girin..."
+  },
+  "globalInstructions.save": {
+    "defaultMessage": "Kuralları kaydet"
   },
   "globalInstructions.title": {
     "defaultMessage": "CodeBuddy kuralları"
@@ -4904,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -5003,14 +6254,32 @@
   "messageQueue.cancel": {
     "defaultMessage": "İptal"
   },
+  "messageQueue.checkAndRequeue": {
+    "defaultMessage": "Gönderimi denetle ve yeniden kuyruğa al"
+  },
   "messageQueue.edit": {
     "defaultMessage": "Mesajı düzenle"
+  },
+  "messageQueue.nativeWaiting": {
+    "defaultMessage": "Görev zaten aldı; işlemeye devam etmek için yeni bir mesaj gönderin."
   },
   "messageQueue.next": {
     "defaultMessage": "Sonraki"
   },
+  "messageQueue.paused": {
+    "defaultMessage": "Kuyruk duraklatıldı"
+  },
+  "messageQueue.prioritySend": {
+    "defaultMessage": "Öncelikli gönder"
+  },
+  "messageQueue.prioritySendHint": {
+    "defaultMessage": "Geçerli eylem bitince görevi kesmeden gönder."
+  },
   "messageQueue.removeFromQueue": {
     "defaultMessage": "Bu mesajı sıradan kaldır"
+  },
+  "messageQueue.resume": {
+    "defaultMessage": "Kuyruğu sürdür"
   },
   "messageQueue.save": {
     "defaultMessage": "Kaydet"
@@ -5261,6 +6530,57 @@
   "modelImageCapability.unsupported": {
     "defaultMessage": "Text only"
   },
+  "modelInventory.acknowledge": {
+    "defaultMessage": "Anladım"
+  },
+  "modelInventory.capabilityTitle": {
+    "defaultMessage": "Model yetenekleri değişti"
+  },
+  "modelInventory.changed": {
+    "defaultMessage": "{model}: sağlayıcı {fields} bilgisini değiştirdi. Model ayarlarını kontrol edin."
+  },
+  "modelInventory.collapse": {
+    "defaultMessage": "Şimdilik gizle"
+  },
+  "modelInventory.context": {
+    "defaultMessage": "bağlam kapasitesi"
+  },
+  "modelInventory.details": {
+    "defaultMessage": "Ayrıntıları göster"
+  },
+  "modelInventory.image": {
+    "defaultMessage": "görüntü girişi"
+  },
+  "modelInventory.output": {
+    "defaultMessage": "çıktı sınırı"
+  },
+  "modelInventory.preserved": {
+    "defaultMessage": "Seçili model değiştirilmedi. Kullanılamıyorsa model menüsünden başka bir modeli elle seçin."
+  },
+  "modelInventory.refreshSummary": {
+    "defaultMessage": "Kayıtlı model listesi korunuyor. Bu, modellerin kaldırıldığı anlamına gelmez."
+  },
+  "modelInventory.refreshTitle": {
+    "defaultMessage": "Model listesi yenilenemedi"
+  },
+  "modelInventory.removed": {
+    "defaultMessage": "{model} artık sağlayıcının listesinde değil. Kaldırılmış veya erişim değişmiş olabilir."
+  },
+  "modelInventory.retry": {
+    "defaultMessage": "Yeniden yenile"
+  },
+  "modelInventory.reviewTitle": {
+    "defaultMessage": "Bazı modeller artık listede yok"
+  },
+  "modelInventory.selectionSummary": {
+    "defaultMessage": "Model seçiminiz değişmedi. Devam etmeden önce ayrıntıları inceleyin."
+  },
+  "modelInventory.thinking": {
+    "defaultMessage": "düşünme seçenekleri"
+  },
+  "modelInventory.tools": {
+    "defaultMessage": "araç çağrıları"
+  },
   "modelSettingsButtons.configureProviders": {
     "defaultMessage": "Sağlayıcıları yapılandırma"
   },
@@ -5441,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Auxiliary vision settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -5477,9 +6791,6 @@
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "Görsel ve video oluşturma hizmetini yapılandırın."
   },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
-  },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
   },
@@ -5498,8 +6809,14 @@
   "modelsAndRuntime.visionDescription": {
     "defaultMessage": "Önce ana modeli, gerektiğinde yedek modeli kullanın."
   },
+  "modelsBottomBar.cachedList": {
+    "defaultMessage": "Showing the last saved list."
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "No configured models"
+  },
+  "modelsBottomBar.inventoryReadFailed": {
+    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
     "defaultMessage": "Could not load models."
@@ -5513,20 +6830,11 @@
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Eşleşen model yok"
   },
-  "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
-  },
-  "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
-  },
-  "modelsBottomBar.inventoryReadFailed": {
-    "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
-  },
   "modelsBottomBar.noSavedList": {
     "defaultMessage": "No saved model list."
   },
-  "modelsBottomBar.unknownReason": {
-    "defaultMessage": "No specific reason was reported."
+  "modelsBottomBar.refresh": {
+    "defaultMessage": "Refresh models"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
@@ -5563,6 +6871,9 @@
   },
   "modelsBottomBar.switching": {
     "defaultMessage": "Switching model…"
+  },
+  "modelsBottomBar.unknownReason": {
+    "defaultMessage": "No specific reason was reported."
   },
   "nativeSchedule.active": {
     "defaultMessage": "Active"
@@ -5792,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "Zamanlayıcı"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "Oturum Geçmişi"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Ayarlar"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "Sohbetleri yönet"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -5810,11 +7121,26 @@
   "navigationPanel.chats": {
     "defaultMessage": "Tasks"
   },
+  "navigationPanel.collapseGroup": {
+    "defaultMessage": "Grubu daralt"
+  },
+  "navigationPanel.expandGroup": {
+    "defaultMessage": "Grubu genişlet"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
+  "navigationPanel.newTaskChat": {
+    "defaultMessage": "Yeni görev sohbeti"
+  },
+  "navigationPanel.newWorkspaceChat": {
+    "defaultMessage": "Bir çalışma alanı seçip sohbet başlatın"
+  },
   "navigationPanel.noChats": {
     "defaultMessage": "No recent tasks"
+  },
+  "navigationPanel.noWorkspace": {
+    "defaultMessage": "Çalışma alanı yok"
   },
   "navigationPanel.pendingPermission": {
     "defaultMessage": "Onay bekleniyor"
@@ -5831,11 +7157,26 @@
   "navigationPanel.projectName": {
     "defaultMessage": "Project name"
   },
+  "navigationPanel.removeProject": {
+    "defaultMessage": "Projeyi listeden kaldır"
+  },
+  "navigationPanel.sectionActions": {
+    "defaultMessage": "{section} seçenekleri"
+  },
+  "navigationPanel.stopBeforeMove": {
+    "defaultMessage": "Çalışma alanını değiştirmeden önce geçerli görevi durdurun."
+  },
+  "navigationPanel.unknownTime": {
+    "defaultMessage": "Zaman bilgisi yok"
+  },
   "navigationPanel.unpinProject": {
     "defaultMessage": "Unpin project"
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Başlıksız oturum"
+  },
+  "navigationPanel.updatedAt": {
+    "defaultMessage": "Güncellendi"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Son sohbetler: {count} · Devam eden: {active}"
@@ -6302,12 +7643,6 @@
   "privacyInfoModal.whatWeCollect": {
     "defaultMessage": "Ne topluyoruz:"
   },
-  "productUpdate.sidebarDownload": {
-    "defaultMessage": "Güncellemeyi indir"
-  },
-  "productUpdate.sidebarRestart": {
-    "defaultMessage": "Yeniden başlatmaya hazır"
-  },
   "productUpdate.automatic": {
     "defaultMessage": "Güncellemeleri otomatik olarak denetle"
   },
@@ -6329,6 +7664,15 @@
   "productUpdate.current": {
     "defaultMessage": "No newer compatible release is available in this channel."
   },
+  "productUpdate.details": {
+    "defaultMessage": "Güncellemeyi görüntüle"
+  },
+  "productUpdate.disabled": {
+    "defaultMessage": "Otomatik denetimler kapalı. Yine de elle denetleyebilirsiniz."
+  },
+  "productUpdate.dismiss": {
+    "defaultMessage": "Güncelleme bildirimini kapat"
+  },
   "productUpdate.download": {
     "defaultMessage": "Download update"
   },
@@ -6339,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -6347,17 +7691,47 @@
   "productUpdate.installing": {
     "defaultMessage": "Preparing to restart and update…"
   },
+  "productUpdate.lastChecked": {
+    "defaultMessage": "Son denetim: {time}"
+  },
+  "productUpdate.networkBlocked": {
+    "defaultMessage": "Ağ erişimine izin verilmiyor. Erişime izin vermek için Güncellemeleri denetle seçeneğini kullanın."
+  },
+  "productUpdate.nextCheck": {
+    "defaultMessage": "Sonraki otomatik denetim: {time}"
+  },
+  "productUpdate.notes": {
+    "defaultMessage": "Yenilikler"
+  },
+  "productUpdate.panelHint": {
+    "defaultMessage": "Güncelleme indirilirken bu paneli kapatıp çalışmaya devam edebilirsiniz."
+  },
+  "productUpdate.panelTitle": {
+    "defaultMessage": "CodeBuddy güncellemesi"
+  },
+  "productUpdate.preferences": {
+    "defaultMessage": "Güncelleme tercihleri ve tanılama"
+  },
   "productUpdate.preview": {
     "defaultMessage": "Preview releases"
   },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.sidebarDownload": {
+    "defaultMessage": "Güncellemeyi indir"
+  },
+  "productUpdate.sidebarRestart": {
+    "defaultMessage": "Yeniden başlatmaya hazır"
+  },
   "productUpdate.stable": {
     "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"
+  },
+  "productUpdate.waiting": {
+    "defaultMessage": "Otomatik güncelleme denetimi bekleniyor."
   },
   "progressiveMessageList.loadEarlierMessages": {
     "defaultMessage": "Önceki mesajları yükle ({remaining} kaldı)"
@@ -6385,6 +7759,75 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Bu tur: {minutes} dk {seconds} sn"
+  },
+  "projectBrief.files": {
+    "defaultMessage": "Değiştirilen dosyalar ({count})"
+  },
+  "projectBrief.heading": {
+    "defaultMessage": "Proje özeti"
+  },
+  "projectBrief.loading": {
+    "defaultMessage": "Bu tur okunuyor…"
+  },
+  "projectBrief.noReply": {
+    "defaultMessage": "Bu turda son metin yanıtı yok."
+  },
+  "projectBrief.retry": {
+    "defaultMessage": "Tekrar dene"
+  },
+  "projectBrief.unavailable": {
+    "defaultMessage": "Bu proje turu okunamadı."
+  },
+  "projectCreator.existing": {
+    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+  },
+  "projectCreator.folders": {
+    "defaultMessage": "Project folders"
+  },
+  "projectCreator.hint": {
+    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
+  },
+  "projectCreator.makePrimary": {
+    "defaultMessage": "Make primary"
+  },
+  "projectCreator.note": {
+    "defaultMessage": "Optional note, for example: upstream source or documentation"
+  },
+  "projectCreator.protected": {
+    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
+  },
+  "projectCreator.title": {
+    "defaultMessage": "Create workspace"
+  },
+  "projectEditor.add": {
+    "defaultMessage": "Klasör ekle"
+  },
+  "projectEditor.edit": {
+    "defaultMessage": "Projeyi düzenle"
+  },
+  "projectEditor.hint": {
+    "defaultMessage": "Sohbetler ana klasörde başlar. Dosya düzenleme işlemlerinde burada seçilen erişim geçerlidir. Terminal oturum izinlerini kullanır."
+  },
+  "projectEditor.linked": {
+    "defaultMessage": "Ek klasörler"
+  },
+  "projectEditor.main": {
+    "defaultMessage": "Ana klasör"
+  },
+  "projectEditor.note": {
+    "defaultMessage": "Folder note (optional)"
+  },
+  "projectEditor.protected": {
+    "defaultMessage": "Reference-only folders disable full access for new chats."
+  },
+  "projectEditor.reference": {
+    "defaultMessage": "Yalnızca başvuru için"
+  },
+  "projectEditor.remove": {
+    "defaultMessage": "{name} bağlantısını kaldır"
+  },
+  "projectEditor.write": {
+    "defaultMessage": "Düzenlemeye izin ver"
   },
   "projectMemoryApproval.confidence": {
     "defaultMessage": "Güven düzeyi"
@@ -6833,6 +8276,9 @@
   "recipeModelSelector.backToModelList": {
     "defaultMessage": "Model listesine geri dön"
   },
+  "recipeModelSelector.configuredFallback": {
+    "defaultMessage": "{provider}: uzak liste okunamadı; bunun yerine yapılandırılmış modeller gösteriliyor."
+  },
   "recipeModelSelector.enterCustomModel": {
     "defaultMessage": "Özel model adını girin"
   },
@@ -6856,6 +8302,12 @@
   },
   "recipeModelSelector.providerLabel": {
     "defaultMessage": "Sağlayıcı (İsteğe bağlı)"
+  },
+  "recipeModelSelector.providerListError": {
+    "defaultMessage": "{provider} için model listesi okunamadı. Kaydedilmiş seçimler korunur; modeli elle girebilirsiniz."
+  },
+  "recipeModelSelector.providerNotListed": {
+    "defaultMessage": "{provider} (bu listede yok)"
   },
   "recipeModelSelector.selectModel": {
     "defaultMessage": "Bir model seçin"
@@ -7802,6 +9254,21 @@
   "sessionCapabilities.forkUnavailable": {
     "defaultMessage": "Bu oturum kopyalanamaz. Bağımsız çalışmak için yeni bir görev başlatın."
   },
+  "sessionDraft.restoreFailed": {
+    "defaultMessage": "Taslak geri yüklenemedi. Kaydedilen içeriği korumak için düzenlemeden önce yeniden deneyin."
+  },
+  "sessionDraft.restoring": {
+    "defaultMessage": "Taslak geri yükleniyor…"
+  },
+  "sessionDraft.retry": {
+    "defaultMessage": "Yeniden dene"
+  },
+  "sessionDraft.stop": {
+    "defaultMessage": "Durdur"
+  },
+  "sessionIndicators.awaitingReply": {
+    "defaultMessage": "Yanıt bekleniyor"
+  },
   "sessionIndicators.error": {
     "defaultMessage": "Oturum bir hatayla karşılaştı"
   },
@@ -7840,6 +9307,9 @@
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
+  },
+  "sessionPermissions.referenceProtected": {
+    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
   },
   "sessionPermissions.saveError": {
     "defaultMessage": "Could not confirm the change. Please try again."
@@ -7897,6 +9367,12 @@
   },
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
+  },
+  "sessions.archiveDelete": {
+    "defaultMessage": "Sil"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "Arşivlenen sohbetlerde ara"
   },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
@@ -8239,6 +9715,9 @@
   },
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
+  },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "Arşivlenen sohbetler"
   },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
@@ -8879,8 +10358,17 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
+  "thinkingEffortPicker.cannotDisable": {
+    "defaultMessage": "Bu model düşünmeyi kapatma seçeneği sunmuyor. En düşük düzeyi {level}."
+  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
+  },
+  "thinkingEffortPicker.default": {
+    "defaultMessage": "Hizmet varsayılanı"
+  },
+  "thinkingEffortPicker.defaultNotice": {
+    "defaultMessage": "Model düşünme düzeyini kendisi seçer. Bu, düşünmeyi kapatmaz."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."
@@ -8918,11 +10406,35 @@
   "thinkingEffortPicker.readFailed": {
     "defaultMessage": "Could not read model settings"
   },
+  "thinkingEffortPicker.refresh": {
+    "defaultMessage": "Model yeteneklerini yeniden denetle"
+  },
+  "thinkingEffortPicker.schemaControls": {
+    "defaultMessage": "API tarafından bildirilen seçenekler; bu model üzerindeki etkileri doğrulanmadı."
+  },
+  "thinkingEffortPicker.stale": {
+    "defaultMessage": "Önceki düzey artık kullanılamıyor. Geçerli yedek düzey kullanılıyor; desteklenen bir düzey seçin."
+  },
+  "thinkingEffortPicker.templateControls": {
+    "defaultMessage": "Bu modelin tokenizer şablonuyla, çıktı üretilmeden doğrulandı. Düşünme kalitesi ölçülmedi."
+  },
   "thinkingEffortPicker.title": {
     "defaultMessage": "Thinking effort"
   },
   "thinkingEffortPicker.unavailable": {
     "defaultMessage": "Not provided"
+  },
+  "thinkingEffortPicker.unknown": {
+    "defaultMessage": "Ayarlanabilir düzeyler doğrulanmadı. Hizmet varsayılanı kullanılıyor."
+  },
+  "thinkingEffortPicker.unsupported": {
+    "defaultMessage": "Bu model ayarlanabilir düşünmeyi desteklemiyor."
+  },
+  "thinkingEffortPicker.unsupportedLabel": {
+    "defaultMessage": "Ayarlanamaz"
+  },
+  "thinkingEffortPicker.useDefault": {
+    "defaultMessage": "Model varsayılanını kullan"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "Extra high"
@@ -9707,11 +11219,62 @@
   "toolbox.usage": {
     "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
   },
+  "typography.default": {
+    "defaultMessage": "CodeBuddy varsayılanı"
+  },
+  "typography.failed": {
+    "defaultMessage": "Görüntüleme tercihiniz kaydedilemedi."
+  },
+  "typography.font": {
+    "defaultMessage": "Arayüz yazı tipi"
+  },
+  "typography.less": {
+    "defaultMessage": "{setting} değerini azalt"
+  },
+  "typography.more": {
+    "defaultMessage": "{setting} değerini artır"
+  },
+  "typography.reset": {
+    "defaultMessage": "{setting} değerini sıfırla"
+  },
+  "typography.sample": {
+    "defaultMessage": "Mesajlarınız böyle görünecek."
+  },
+  "typography.serif": {
+    "defaultMessage": "Serif"
+  },
+  "typography.size": {
+    "defaultMessage": "Kod yazı tipi boyutu"
+  },
+  "typography.sizeHint": {
+    "defaultMessage": "Kod blokları, dosya düzenleyicisi ve fark görünümleri için geçerlidir."
+  },
+  "typography.system": {
+    "defaultMessage": "Sistem yazı tipi"
+  },
+  "typography.text": {
+    "defaultMessage": "Arayüz metin boyutu"
+  },
+  "typography.textHint": {
+    "defaultMessage": "Sohbetin, mesaj kutusunun ve arayüz etiketlerinin metin boyutunu değiştirin."
+  },
+  "typography.title": {
+    "defaultMessage": "Tipografi"
+  },
+  "typography.zoom": {
+    "defaultMessage": "Pencere yakınlaştırması"
+  },
+  "typography.zoomHint": {
+    "defaultMessage": "Sohbeti, kenar çubuğunu ve denetimleri birlikte ölçeklendirin."
+  },
   "userMessage.cancel": {
     "defaultMessage": "İptal"
   },
   "userMessage.cancelAriaLabel": {
     "defaultMessage": "Düzenlemeyi iptal et"
+  },
+  "userMessage.collapseText": {
+    "defaultMessage": "Mesajı daralt"
   },
   "userMessage.editAriaLabel": {
     "defaultMessage": "Mesaj içeriğini düzenle"
@@ -9743,6 +11306,9 @@
   "userMessage.emptyError": {
     "defaultMessage": "Mesaj boş olamaz"
   },
+  "userMessage.expandText": {
+    "defaultMessage": "Mesajın tamamını göster"
+  },
   "userMessage.forkSession": {
     "defaultMessage": "Çatal Oturumu"
   },
@@ -9752,17 +11318,17 @@
   "userMessage.forkSessionTitle": {
     "defaultMessage": "Düzenlenen mesajla yeni bir oturum oluşturun"
   },
-  "userMessage.expandText": {
-    "defaultMessage": "Mesajın tamamını göster"
-  },
-  "userMessage.collapseText": {
-    "defaultMessage": "Mesajı daralt"
-  },
   "userMessage.pending": {
     "defaultMessage": "Gönderilmeyi bekliyor"
   },
+  "userMessage.removeEditedImage": {
+    "defaultMessage": "Bu yeniden gönderimden {number} numaralı resmi kaldır"
+  },
   "userMessage.unconfirmed": {
     "defaultMessage": "Onay bekleniyor"
+  },
+  "windowMenu.label": {
+    "defaultMessage": "Uygulama menüsü"
   },
   "workStatus.approval": {
     "defaultMessage": "Waiting for your approval: {action}"
@@ -9964,6 +11530,12 @@
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
+  },
+  "workspacePanel.browserActionFailed": {
+    "defaultMessage": "{action} başarısız oldu"
+  },
+  "workspacePanel.browserControl": {
+    "defaultMessage": "Tarayıcı denetimi"
   },
   "workspacePanel.browserHint": {
     "defaultMessage": "Browse web pages"
@@ -10262,1618 +11834,10 @@
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Durum bilinmiyor · {count}"
   },
-  "projectBrief.heading": {
-    "defaultMessage": "Proje özeti"
-  },
-  "projectBrief.files": {
-    "defaultMessage": "Değiştirilen dosyalar ({count})"
-  },
-  "projectBrief.noReply": {
-    "defaultMessage": "Bu turda son metin yanıtı yok."
-  },
-  "projectBrief.loading": {
-    "defaultMessage": "Bu tur okunuyor…"
-  },
-  "projectBrief.unavailable": {
-    "defaultMessage": "Bu proje turu okunamadı."
-  },
-  "projectBrief.retry": {
-    "defaultMessage": "Tekrar dene"
-  },
-  "baseChat.mainConversationHeading": {
-    "defaultMessage": "Merhaba, ben proje asistanınız CodeBuddy."
-  },
-  "baseChat.mainConversationHelp": {
-    "defaultMessage": "Bir projenin ilerlemesini kontrol edebilir, önceki bir gereksinimi bulabilir veya tek bir sohbetin izinlerini ayarlayabilirim. Ayrıca proje klasörü oluşturabilir, işi bir proje sohbetine devredebilir ve tamamlandığında size bir özet sunabilirim."
-  },
-  "baseChat.mainConversationExample": {
-    "defaultMessage": "“Projemin ilerlemesini kontrol eder misin?” diye sorabilirsiniz."
-  },
-  "chatInput.continueTask": {
-    "defaultMessage": "Göreve devam et"
-  },
-  "codeProHub.clearWorkspace": {
-    "defaultMessage": "Çalışma alanı seçimini temizle"
-  },
-  "composerStats.cache": {
-    "defaultMessage": "Önbellek isabeti"
-  },
-  "composerStats.cacheDetail": {
-    "defaultMessage": "Son bildirilen model isteği: önbellekten {cached} girdi belirteci / toplam {prompt} girdi belirteci. Önbelleğe yazma işlemleri isabet sayılmaz."
-  },
-  "composerStats.cacheUnavailable": {
-    "defaultMessage": "Bildirilmedi"
-  },
-  "composerStats.cacheUnknown": {
-    "defaultMessage": "Son istek için henüz kullanılabilir önbellek verisi yok. Veri eksikliği %0 isabet oranı anlamına gelmez."
-  },
-  "composerStats.previous": {
-    "defaultMessage": "Son ölçülen üretim hızı"
-  },
-  "composerStats.live": {
-    "defaultMessage": "Geçerli üretim hızı"
-  },
-  "composerStats.liveDetail": {
-    "defaultMessage": "Bu isteğin son örnekleminde saniyede alınan çıktı belirteçleri. ≈ tahmini belirtir."
-  },
-  "composerStats.speed": {
-    "defaultMessage": "Ortalama üretim hızı"
-  },
-  "composerStats.speedDetail": {
-    "defaultMessage": "Tamamlanan model isteklerinden hesaplanan oturum ortalaması. İlk belirteci bekleme ve araç çalıştırma süreleri hariçtir; istek tamamlandığında güncellenir."
-  },
-  "composerStats.speedUnknown": {
-    "defaultMessage": "Belirteç ve süre verisi içeren tamamlanmış bir istek bekleniyor."
-  },
-  "navigationPanel.collapseGroup": {
-    "defaultMessage": "Grubu daralt"
-  },
-  "navigationPanel.expandGroup": {
-    "defaultMessage": "Grubu genişlet"
-  },
-  "navigationPanel.newTaskChat": {
-    "defaultMessage": "Yeni görev sohbeti"
-  },
-  "navigationPanel.newWorkspaceChat": {
-    "defaultMessage": "Bir çalışma alanı seçip sohbet başlatın"
-  },
-  "navigationPanel.noWorkspace": {
-    "defaultMessage": "Çalışma alanı yok"
-  },
-  "navigationPanel.sectionActions": {
-    "defaultMessage": "{section} seçenekleri"
-  },
-  "navigationPanel.unknownTime": {
-    "defaultMessage": "Zaman bilgisi yok"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Güncellendi"
-  },
-  "workspacePanel.browserActionFailed": {
-    "defaultMessage": "{action} başarısız oldu"
-  },
-  "workspacePanel.browserControl": {
-    "defaultMessage": "Tarayıcı denetimi"
-  },
-  "diagnosticExport.cancel": {
-    "defaultMessage": "İptal"
-  },
-  "diagnosticExport.detailed": {
-    "defaultMessage": "Ayrıntılı günlük"
-  },
-  "diagnosticExport.detailedHint": {
-    "defaultMessage": "Araç çıktısı alıntıları ekler. Kaydetmeden önce önizlemede içeriği kontrol edin."
-  },
-  "diagnosticExport.failed": {
-    "defaultMessage": "Günlükler hazırlanamadı veya kaydedilemedi. Yeniden deneyin."
-  },
-  "diagnosticExport.loading": {
-    "defaultMessage": "Günlükler hazırlanıyor…"
-  },
-  "diagnosticExport.notice": {
-    "defaultMessage": "Gösterilen günlüğü kaydedin. Özgün yerel günlük değişmez."
-  },
-  "diagnosticExport.preview": {
-    "defaultMessage": "Dosya önizlemesi"
-  },
-  "diagnosticExport.retry": {
-    "defaultMessage": "Yeniden dene"
-  },
-  "diagnosticExport.save": {
-    "defaultMessage": "Bu önizlemeyi kaydet"
-  },
-  "diagnosticExport.saved": {
-    "defaultMessage": "Günlükler kaydedildi"
-  },
-  "diagnosticExport.standard": {
-    "defaultMessage": "Standart günlük"
-  },
-  "diagnosticExport.standardHint": {
-    "defaultMessage": "Model yolları, bütçeler, çağrı sırası ve hatalar. Konuşma veya akıl yürütme metni içermez."
-  },
-  "diagnosticExport.title": {
-    "defaultMessage": "Günlükleri dışa aktar"
-  },
-  "app.questionNotice": {
-    "defaultMessage": "{title} · Ajana yanıt ver"
-  },
-  "chat.notification.executionEnded.title": {
-    "defaultMessage": "CodeBuddy bu yürütme turunu tamamladı."
-  },
-  "navigationPanel.removeProject": {
-    "defaultMessage": "Projeyi listeden kaldır"
-  },
-  "navigationPanel.stopBeforeMove": {
-    "defaultMessage": "Çalışma alanını değiştirmeden önce geçerli görevi durdurun."
-  },
-  "projectEditor.add": {
-    "defaultMessage": "Klasör ekle"
-  },
-  "projectEditor.edit": {
-    "defaultMessage": "Projeyi düzenle"
-  },
-  "projectEditor.hint": {
-    "defaultMessage": "Sohbetler ana klasörde başlar. Dosya düzenleme işlemlerinde burada seçilen erişim geçerlidir. Terminal oturum izinlerini kullanır."
-  },
-  "projectEditor.linked": {
-    "defaultMessage": "Ek klasörler"
-  },
-  "projectEditor.main": {
-    "defaultMessage": "Ana klasör"
-  },
-  "projectEditor.reference": {
-    "defaultMessage": "Yalnızca başvuru için"
-  },
-  "projectEditor.remove": {
-    "defaultMessage": "{name} bağlantısını kaldır"
-  },
-  "projectEditor.write": {
-    "defaultMessage": "Düzenlemeye izin ver"
-  },
-  "sessionIndicators.awaitingReply": {
-    "defaultMessage": "Yanıt bekleniyor"
-  },
-  "typography.default": {
-    "defaultMessage": "CodeBuddy varsayılanı"
-  },
-  "typography.failed": {
-    "defaultMessage": "Görüntüleme tercihiniz kaydedilemedi."
-  },
-  "typography.font": {
-    "defaultMessage": "Arayüz yazı tipi"
-  },
-  "typography.less": {
-    "defaultMessage": "{setting} değerini azalt"
-  },
-  "typography.more": {
-    "defaultMessage": "{setting} değerini artır"
-  },
-  "typography.reset": {
-    "defaultMessage": "{setting} değerini sıfırla"
-  },
-  "typography.sample": {
-    "defaultMessage": "Mesajlarınız böyle görünecek."
-  },
-  "typography.serif": {
-    "defaultMessage": "Serif"
-  },
-  "typography.size": {
-    "defaultMessage": "Kod yazı tipi boyutu"
-  },
-  "typography.sizeHint": {
-    "defaultMessage": "Kod blokları, dosya düzenleyicisi ve fark görünümleri için geçerlidir."
-  },
-  "typography.system": {
-    "defaultMessage": "Sistem yazı tipi"
-  },
-  "typography.text": {
-    "defaultMessage": "Arayüz metin boyutu"
-  },
-  "typography.textHint": {
-    "defaultMessage": "Sohbetin, mesaj kutusunun ve arayüz etiketlerinin metin boyutunu değiştirin."
-  },
-  "typography.title": {
-    "defaultMessage": "Tipografi"
-  },
-  "typography.zoom": {
-    "defaultMessage": "Pencere yakınlaştırması"
-  },
-  "typography.zoomHint": {
-    "defaultMessage": "Sohbeti, kenar çubuğunu ve denetimleri birlikte ölçeklendirin."
-  },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Bu model düşünmeyi kapatma seçeneği sunmuyor. En düşük düzeyi {level}."
-  },
-  "thinkingEffortPicker.default": {
-    "defaultMessage": "Hizmet varsayılanı"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Model düşünme düzeyini kendisi seçer. Bu, düşünmeyi kapatmaz."
-  },
-  "thinkingEffortPicker.refresh": {
-    "defaultMessage": "Model yeteneklerini yeniden denetle"
-  },
-  "thinkingEffortPicker.schemaControls": {
-    "defaultMessage": "API tarafından bildirilen seçenekler; bu model üzerindeki etkileri doğrulanmadı."
-  },
-  "thinkingEffortPicker.stale": {
-    "defaultMessage": "Önceki düzey artık kullanılamıyor. Geçerli yedek düzey kullanılıyor; desteklenen bir düzey seçin."
-  },
-  "thinkingEffortPicker.templateControls": {
-    "defaultMessage": "Bu modelin tokenizer şablonuyla, çıktı üretilmeden doğrulandı. Düşünme kalitesi ölçülmedi."
-  },
-  "thinkingEffortPicker.unknown": {
-    "defaultMessage": "Ayarlanabilir düzeyler doğrulanmadı. Hizmet varsayılanı kullanılıyor."
-  },
-  "thinkingEffortPicker.unsupported": {
-    "defaultMessage": "Bu model ayarlanabilir düşünmeyi desteklemiyor."
-  },
-  "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "Model varsayılanını kullan"
-  },
-  "userMessage.removeEditedImage": {
-    "defaultMessage": "Bu yeniden gönderimden {number} numaralı resmi kaldır"
-  },
-  "windowMenu.label": {
-    "defaultMessage": "Uygulama menüsü"
-  },
-  "modelInventory.acknowledge": {
-    "defaultMessage": "Anladım"
-  },
-  "modelInventory.changed": {
-    "defaultMessage": "{model}: sağlayıcı {fields} bilgisini değiştirdi. Model ayarlarını kontrol edin."
-  },
-  "modelInventory.context": {
-    "defaultMessage": "bağlam kapasitesi"
-  },
-  "modelInventory.image": {
-    "defaultMessage": "görüntü girişi"
-  },
-  "modelInventory.output": {
-    "defaultMessage": "çıktı sınırı"
-  },
-  "modelInventory.preserved": {
-    "defaultMessage": "Seçili model değiştirilmedi. Kullanılamıyorsa model menüsünden başka bir modeli elle seçin."
-  },
-  "modelInventory.removed": {
-    "defaultMessage": "{model} artık sağlayıcının listesinde değil. Kaldırılmış veya erişim değişmiş olabilir."
-  },
-  "modelInventory.retry": {
-    "defaultMessage": "Yeniden yenile"
-  },
-  "modelInventory.thinking": {
-    "defaultMessage": "düşünme seçenekleri"
-  },
-  "modelInventory.tools": {
-    "defaultMessage": "araç çağrıları"
-  },
-  "thinkingEffortPicker.unsupportedLabel": {
-    "defaultMessage": "Ayarlanamaz"
-  },
-  "modelInventory.capabilityTitle": {
-    "defaultMessage": "Model yetenekleri değişti"
-  },
-  "modelInventory.collapse": {
-    "defaultMessage": "Şimdilik gizle"
-  },
-  "modelInventory.details": {
-    "defaultMessage": "Ayrıntıları göster"
-  },
-  "modelInventory.refreshSummary": {
-    "defaultMessage": "Kayıtlı model listesi korunuyor. Bu, modellerin kaldırıldığı anlamına gelmez."
-  },
-  "modelInventory.refreshTitle": {
-    "defaultMessage": "Model listesi yenilenemedi"
-  },
-  "modelInventory.reviewTitle": {
-    "defaultMessage": "Bazı modeller artık listede yok"
-  },
-  "modelInventory.selectionSummary": {
-    "defaultMessage": "Model seçiminiz değişmedi. Devam etmeden önce ayrıntıları inceleyin."
-  },
-  "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
-  },
-  "projectCreator.folders": {
-    "defaultMessage": "Project folders"
-  },
-  "projectCreator.hint": {
-    "defaultMessage": "Choose a primary folder and related folders. New chats start in the primary folder."
-  },
-  "projectCreator.makePrimary": {
-    "defaultMessage": "Make primary"
-  },
-  "projectCreator.note": {
-    "defaultMessage": "Optional note, for example: upstream source or documentation"
-  },
-  "projectCreator.protected": {
-    "defaultMessage": "Reference-only folders are protected from edits. Full access is unavailable while they are attached."
-  },
-  "projectCreator.title": {
-    "defaultMessage": "Create workspace"
-  },
-  "projectEditor.note": {
-    "defaultMessage": "Folder note (optional)"
-  },
-  "projectEditor.protected": {
-    "defaultMessage": "Reference-only folders disable full access for new chats."
-  },
-  "sessionPermissions.referenceProtected": {
-    "defaultMessage": "This workspace includes reference-only folders. Full access is unavailable to protect them from edits."
-  },
-  "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
-  },
-  "followUp.attachments": {
-    "defaultMessage": "Ekler: {count}"
-  },
-  "followUp.description": {
-    "defaultMessage": "Kapalıysa iletiler tur sonunda gönderilir. Ctrl+Enter seçimi bir kez tersine çevirir."
-  },
-  "followUp.failed": {
-    "defaultMessage": "Could not save this preference. Please try again."
-  },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
-  "followUp.loading": {
-    "defaultMessage": "Loading follow-up mode"
-  },
-  "followUp.localPending": {
-    "defaultMessage": "Onaylanmamış yerel mesajlar ({count})"
-  },
-  "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
-  },
-  "followUp.holdForEdit": {
-    "defaultMessage": "Düzenlemek için sakla"
-  },
-  "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
-  },
-  "followUp.retry": {
-    "defaultMessage": "Retry"
-  },
-  "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
-  },
-  "followUp.title": {
-    "defaultMessage": "Yeni iletileri geçerli göreve ekle"
-  },
-  "followUp.unavailable": {
-    "defaultMessage": "This runtime does not support steering. Restart the updated preview, or queue this message instead."
-  },
-  "messageQueue.checkAndRequeue": {
-    "defaultMessage": "Gönderimi denetle ve yeniden kuyruğa al"
-  },
-  "messageQueue.nativeWaiting": {
-    "defaultMessage": "Görev zaten aldı; işlemeye devam etmek için yeni bir mesaj gönderin."
-  },
-  "messageQueue.prioritySend": {
-    "defaultMessage": "Öncelikli gönder"
-  },
-  "messageQueue.prioritySendHint": {
-    "defaultMessage": "Geçerli eylem bitince görevi kesmeden gönder."
-  },
-  "messageQueue.paused": {
-    "defaultMessage": "Kuyruk duraklatıldı"
-  },
-  "messageQueue.resume": {
-    "defaultMessage": "Kuyruğu sürdür"
-  },
-  "agentTeams.viewMember": {
-    "defaultMessage": "{name} üyesini görüntüle"
-  },
-  "agentTeams.onlyTeam": {
-    "defaultMessage": "Yalnızca bu ekip için geçerli"
-  },
-  "agentTeams.viewSavedDraft": {
-    "defaultMessage": "Kayıtlı ayarlar gösteriliyor. Kaydedilmemiş taslağınız korunuyor."
-  },
-  "agentTeams.selectedItems": {
-    "defaultMessage": "{count} seçildi"
-  },
-  "agentTeams.noneSelected": {
-    "defaultMessage": "Kullanılmıyor"
-  },
-  "agentTeams.inheritedScope": {
-    "defaultMessage": "Konuşma ayarlarını kullan"
-  },
-  "agentTeams.inheritedThinking": {
-    "defaultMessage": "Konuşmanın düşünme düzeyini kullan"
-  },
-  "agentTeams.capabilitiesHint": {
-    "defaultMessage": "Bu seçimler, üst sohbetin izinlerinin ötesinde izin vermez."
-  },
-  "agentTeams.editMemberAction": {
-    "defaultMessage": "Üyeyi düzenle"
-  },
-  "agentTeams.viewDetails": {
-    "defaultMessage": "Ayrıntıları görüntüle"
-  },
-  "agentAvatar.title": {
-    "defaultMessage": "Avatar seç"
-  },
-  "agentAvatar.description": {
-    "defaultMessage": "{count} avatardan birini seçin veya mevcut ya da kayıtlı bir avatarı koruyun."
-  },
-  "agentAvatar.search": {
-    "defaultMessage": "Avatar ara"
-  },
-  "agentAvatar.all": {
-    "defaultMessage": "Tümü"
-  },
-  "agentAvatar.categories": {
-    "defaultMessage": "Avatar kategorileri"
-  },
-  "agentAvatar.library": {
-    "defaultMessage": "Avatar kitaplığı"
-  },
-  "agentAvatar.saved": {
-    "defaultMessage": "Mevcut ve kayıtlı avatarlar"
-  },
-  "agentAvatar.savedAvatar": {
-    "defaultMessage": "Kayıtlı avatar {number}"
-  },
-  "agentAvatar.customImage": {
-    "defaultMessage": "Özel görsel {number}"
-  },
-  "agentAvatar.appLogo": {
-    "defaultMessage": "CodeBuddy logosu"
-  },
-  "agentAvatar.resultCount": {
-    "defaultMessage": "{count} eşleşen avatar"
-  },
-  "agentAvatar.empty": {
-    "defaultMessage": "Eşleşen avatar yok. Başka bir arama veya kategori deneyin."
-  },
-  "agentAvatar.cancel": {
-    "defaultMessage": "İptal"
-  },
-  "agentAvatar.confirm": {
-    "defaultMessage": "Bu avatarı kullan"
-  },
-  "agentAvatar.loading": {
-    "defaultMessage": "Avatar hazırlanıyor…"
-  },
-  "agentAvatar.loadFailed": {
-    "defaultMessage": "Bu avatar yüklenemedi. Yeniden denemek için tekrar seçin veya başka bir avatar seçin."
-  },
-  "agentAvatar.category.animals": {
-    "defaultMessage": "Hayvan dostlar"
-  },
-  "agentCard.defaultTemplate": {
-    "defaultMessage": "Varsayılan şablon"
-  },
-  "agentCard.personal": {
-    "defaultMessage": "Ajanım"
-  },
-  "agentTeams.scopeSummary": {
-    "defaultMessage": "Beceriler: {skills}; araçlar: {tools}; MCP: {mcp}"
-  },
-  "workspaceSubagents.workingOne": {
-    "defaultMessage": "{name} çalışıyor"
-  },
   "workspaceSubagents.workingMany": {
     "defaultMessage": "{name} ve diğerleri çalışıyor"
   },
-  "agentConfiguration.actionFailed": {
-    "defaultMessage": "İşlem başarısız oldu. Yeniden deneyin."
-  },
-  "agentConfiguration.adoptVersion": {
-    "defaultMessage": "{version} sürümünü benimse"
-  },
-  "agentConfiguration.adoptedVersion": {
-    "defaultMessage": "Benimsenen sürüm {version}"
-  },
-  "agentConfiguration.agents": {
-    "defaultMessage": "Ajanlar"
-  },
-  "agentConfiguration.allowDelegation": {
-    "defaultMessage": "Görev devrine izin ver"
-  },
-  "agentConfiguration.appLogo": {
-    "defaultMessage": "Uygulama logosu"
-  },
-  "agentConfiguration.applyShort": {
-    "defaultMessage": "Uygula"
-  },
-  "agentConfiguration.applyCurrent": {
-    "defaultMessage": "Bu görüşmeye uygula"
-  },
-  "agentConfiguration.applyNow": {
-    "defaultMessage": "Şimdi kullan"
-  },
-  "agentConfiguration.automatic": {
-    "defaultMessage": "Otomatik (ayrıca belirtilmedi)"
-  },
-  "agentConfiguration.avatarHint": {
-    "defaultMessage": "En fazla 5 MB boyutunda PNG, JPEG veya WebP görsel yükleyin. Görsel, ortası korunarak kare biçiminde kırpılır."
-  },
-  "agentConfiguration.avatarLabel": {
-    "defaultMessage": "Avatar {name}"
-  },
-  "agentConfiguration.backChat": {
-    "defaultMessage": "Görüşmeye dön"
-  },
-  "agentConfiguration.backNewChat": {
-    "defaultMessage": "Yeni görüşmeye dön"
-  },
-  "agentConfiguration.cancelDelete": {
-    "defaultMessage": "Silmeyi iptal et"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Geçerli görüşmenin yetenekleri korunur. Gerekiyorsa destekleyici beceriler ekleyin; ajan bunlar olmadan da çalışır. İzinler değişmez."
-  },
-  "agentConfiguration.capabilityScope": {
-    "defaultMessage": "Beceriler ve harici hizmetler"
-  },
-  "agentConfiguration.categories": {
-    "defaultMessage": "Yapılandırma kategorileri"
-  },
-  "agentConfiguration.clear": {
-    "defaultMessage": "Temizle"
-  },
-  "agentConfiguration.collapseAvatars": {
-    "defaultMessage": "Daha az avatar göster"
-  },
-  "agentConfiguration.confirmDelete": {
-    "defaultMessage": "Silmeyi onayla"
-  },
-  "agentConfiguration.copyName": {
-    "defaultMessage": "{name} kopyası"
-  },
-  "agentConfiguration.copyScopeHint": {
-    "defaultMessage": "Bu ekip ayarlarının bağımsız bir kopyasıdır. Kaydetmek, asıl ajanı veya ekibi değiştirmez."
-  },
-  "agentConfiguration.createAgent": {
-    "defaultMessage": "Yeni ajan"
-  },
-  "agentConfiguration.createTitle": {
-    "defaultMessage": "Ajan oluştur"
-  },
-  "agentConfiguration.customAgent": {
-    "defaultMessage": "Özel ajan"
-  },
-  "agentConfiguration.customImage": {
-    "defaultMessage": "Özel görsel"
-  },
-  "agentConfiguration.customize": {
-    "defaultMessage": "Özelleştir"
-  },
-  "agentConfiguration.customizeNamed": {
-    "defaultMessage": "{name} özelleştir"
-  },
-  "agentConfiguration.defaultPolicy": {
-    "defaultMessage": "Varsayılan ilkeyi kullan"
-  },
-  "agentConfiguration.delegationAllowed": {
-    "defaultMessage": "Görüşme sınırları içinde izin verilir"
-  },
-  "agentConfiguration.delegationLimits": {
-    "defaultMessage": "Üst görüşmenin izinleri ile eşzamanlılık ve iç içe görev derinliği sınırları geçerliliğini korur."
-  },
-  "agentConfiguration.deleteHint": {
-    "defaultMessage": "Bu ajan silinsin mi? Mevcut görüşmeler ve seçili ajan sürümleri korunur."
-  },
-  "agentConfiguration.deleteNamed": {
-    "defaultMessage": "{name} sil"
-  },
-  "agentConfiguration.description": {
-    "defaultMessage": "Bir ajanı tek başına kullanın veya ajanları ekip hâline getirin. Üyeler gerektiğinde katılır."
-  },
-  "agentConfiguration.editAgent": {
-    "defaultMessage": "Ajanı düzenle"
-  },
-  "agentConfiguration.emptyChoices": {
-    "defaultMessage": "Eşleşme yok. Seçimleriniz korunur."
-  },
-  "agentConfiguration.emptyHint": {
-    "defaultMessage": "Yazma, araştırma, tasarım veya geliştirme için bir yardımcı oluşturun."
-  },
-  "agentConfiguration.emptyList": {
-    "defaultMessage": "Boş liste"
-  },
-  "agentConfiguration.emptyOptions": {
-    "defaultMessage": "Bu listede öğe yok. Yapılandırılmış öğeleri araç kutusunda görüntüleyin."
-  },
-  "agentConfiguration.emptySearch": {
-    "defaultMessage": "Eşleşen ajan yok. Başka bir arama deneyin."
-  },
-  "agentConfiguration.emptyTitle": {
-    "defaultMessage": "İlk ajanınızı oluşturun"
-  },
-  "agentConfiguration.independentInference": {
-    "defaultMessage": "Modeli ve düşünmeyi ayrı yapılandır"
-  },
-  "agentConfiguration.inferenceDisabled": {
-    "defaultMessage": "Ayrı ayarlar devre dışı"
-  },
-  "agentConfiguration.inferenceEnabled": {
-    "defaultMessage": "Ayrı ayarlar etkin"
-  },
-  "agentConfiguration.inferenceHint": {
-    "defaultMessage": "Çağıran tarafın ayarlarını kullanmak için boş bırakın. Sabit model için hem bağlantı hem model seçilmelidir. Bu ayarlar ek izin vermez; model yetenekleri kullanım sırasında denetlenir."
-  },
-  "agentConfiguration.inheritCaller": {
-    "defaultMessage": "Çağıran tarafın ayarlarını kullan"
-  },
-  "agentConfiguration.inheritConversation": {
-    "defaultMessage": "Geçerli görüşmenin ayarlarını kullan"
-  },
-  "agentConfiguration.inheritParent": {
-    "defaultMessage": "Üst görüşmenin ayarlarını kullan"
-  },
-  "agentConfiguration.legacyCapabilities": {
-    "defaultMessage": "Mevcut kısıtlamalar korunur. Kapsamı değiştirmek konuşma izinlerini değiştirmez."
-  },
-  "agentConfiguration.legacyHint": {
-    "defaultMessage": "Bu, eski biçimde bir çalışma alanı rolüdür. Uygulamadan önce görüşmeye dönüp ajan menüsünden dönüştürün. Mevcut yetenek kısıtlamaları korunur."
-  },
-  "agentConfiguration.loadFailed": {
-    "defaultMessage": "Ajanlar yüklenemedi. Yeniden deneyin."
-  },
-  "agentConfiguration.mcpFurther": {
-    "defaultMessage": "MCP sunucularındaki araçları daha da kısıtla"
-  },
-  "agentConfiguration.mcpListHint": {
-    "defaultMessage": "Mevcut araçların tam adları, her satıra bir ad. Boş liste MCP araç çağrılarını engeller. Kaydetme, uzak araçların varlığını kontrol etmez veya hizmetlerini başlatmaz."
-  },
-  "agentConfiguration.mcpListedOnly": {
-    "defaultMessage": "Yalnızca listelenen araçlara izin ver"
-  },
-  "agentConfiguration.mcpToolList": {
-    "defaultMessage": "MCP araç listesi"
-  },
-  "agentConfiguration.modelThinking": {
-    "defaultMessage": "Model ve düşünme"
-  },
-  "agentConfiguration.moreAvatars": {
-    "defaultMessage": "Diğer avatarlar ({count})"
-  },
-  "agentConfiguration.myAgents": {
-    "defaultMessage": "Ajanlarım"
-  },
-  "agentConfiguration.name": {
-    "defaultMessage": "Ad"
-  },
-  "agentConfiguration.nameHint": {
-    "defaultMessage": "Örneğin: Yazı arkadaşı"
-  },
-  "agentConfiguration.newVersion": {
-    "defaultMessage": "Yeni sürüm {version}"
-  },
-  "agentConfiguration.noTarget": {
-    "defaultMessage": "Hedef görüşme henüz yüklenmedi. Yeniden yükleyip tekrar deneyin."
-  },
-  "agentConfiguration.off": {
-    "defaultMessage": "Kapalı"
-  },
-  "agentConfiguration.personaPrompt": {
-    "defaultMessage": "Ajan talimatları"
-  },
-  "agentConfiguration.promptHint": {
-    "defaultMessage": "Ajanın rolünü, iletişim tarzını, uzmanlığını ve kurallarını açıklayın."
-  },
-  "agentConfiguration.reload": {
-    "defaultMessage": "Yeniden yükle"
-  },
-  "agentConfiguration.restrictedAgent": {
-    "defaultMessage": "Mevcut yetenek kısıtlamaları korundu"
-  },
-  "agentConfiguration.saveApply": {
-    "defaultMessage": "Kaydet ve uygula"
-  },
-  "agentConfiguration.saveHint": {
-    "defaultMessage": "Yalnızca kaydetmek mevcut görüşmeleri değiştirmez. «Kaydet ve uygula» kaynak görüşmeye döner."
-  },
-  "agentConfiguration.saveOnly": {
-    "defaultMessage": "Kaydet"
-  },
-  "agentConfiguration.savedHint": {
-    "defaultMessage": "Ajan kaydedildi. Bir görüşmede seçebilirsiniz."
-  },
-  "agentConfiguration.savedNotApplied": {
-    "defaultMessage": "Ajan kaydedildi ancak uygulanmadı."
-  },
-  "agentConfiguration.scopeHint": {
-    "defaultMessage": "Kullanılabilir yetenekler: {inherit}. Temel araçlar sistem tarafından yönetilir. Beceriler ve hizmetler ayrı ayrı seçilebilir; bu seçimler hizmetleri başlatmaz veya onayları değiştirmez."
-  },
-  "agentConfiguration.scopeLabel": {
-    "defaultMessage": "{kind} kapsamı"
-  },
-  "agentConfiguration.searchAgents": {
-    "defaultMessage": "Ajan ara"
-  },
-  "agentConfiguration.searchChoices": {
-    "defaultMessage": "{title} ara"
-  },
-  "agentConfiguration.searchHint": {
-    "defaultMessage": "Ad, kullanım amacı veya etiket ara"
-  },
-  "agentConfiguration.selectAll": {
-    "defaultMessage": "Tümünü seç"
-  },
-  "agentConfiguration.selectedOnly": {
-    "defaultMessage": "Yalnızca seçilenler"
-  },
-  "agentConfiguration.selectedScope": {
-    "defaultMessage": "Yalnızca seçili kapsam"
-  },
-  "agentConfiguration.supportingSkills": {
-    "defaultMessage": "Destekleyici beceriler"
-  },
-  "agentConfiguration.templates": {
-    "defaultMessage": "Varsayılan şablonlar"
-  },
-  "agentConfiguration.templatesHint": {
-    "defaultMessage": "Bir şablonu doğrudan kullanın ya da özelleştirip kaydedin. Beceriler gerektiğinde yüklenir. Model belirtilmemişse geçerli görüşmenin modeli kullanılır; izin sınırları da bu görüşmeye bağlı kalır."
-  },
-  "agentConfiguration.thinkingFailed": {
-    "defaultMessage": "Bu modelin düşünme düzeyleri okunamadı. Kayıtlı ayarlar korunur; şimdilik çağıran tarafın ayarlarını kullanabilirsiniz."
-  },
-  "agentConfiguration.thinkingLevel": {
-    "defaultMessage": "Düşünme düzeyi"
-  },
-  "agentConfiguration.thinkingUnknown": {
-    "defaultMessage": "Bu modelin düşünme düzeyleri henüz doğrulanmadı. Kayıtlı ayarlar otomatik olarak değiştirilmez."
-  },
-  "agentConfiguration.title": {
-    "defaultMessage": "Ajanlar ve ekipler"
-  },
-  "agentConfiguration.unavailableOption": {
-    "defaultMessage": "Geçerli listede yok. Kaydedilmiş seçim korunur."
-  },
-  "agentConfiguration.unchangedVersion": {
-    "defaultMessage": "Ajan sürümü güncellendi ancak görünen ayarlar değişmedi."
-  },
-  "agentConfiguration.unconfirmedEffort": {
-    "defaultMessage": "{level} (kullanılamıyor veya doğrulanmadı)"
-  },
-  "agentConfiguration.unspecified": {
-    "defaultMessage": "Ayrıca belirtilmedi"
-  },
-  "agentConfiguration.versionChanges": {
-    "defaultMessage": "{from} sürümünden {to} sürümüne değişiklikleri gör"
-  },
-  "agentConfiguration.versionHint": {
-    "defaultMessage": "Yalnızca ortak ajan sürümleri karşılaştırılır. Ekibe özel ayarlar korunur ve önceliklidir. Bir sürümü benimsedikten sonra uygulamak için ekibi kaydedin."
-  },
-  "agentConfiguration.versionRegion": {
-    "defaultMessage": "Ajan sürümü farkları: {name}"
-  },
-  "agentConfiguration.copyAgent": {
-    "defaultMessage": "Ajanı çoğalt"
-  },
-  "agentConfiguration.baseTools": {
-    "defaultMessage": "Temel araçlar"
-  },
-  "agentConfiguration.checkLibrary": {
-    "defaultMessage": "Ajan listesini kontrol et"
-  },
-  "agentConfiguration.discardDraft": {
-    "defaultMessage": "Bu taslağı at"
-  },
-  "agentConfiguration.legacyScope": {
-    "defaultMessage": "Mevcut kapsam ayarları"
-  },
-  "agentConfiguration.mcpExactRetained": {
-    "defaultMessage": "Araç başına mevcut kısıtlama da korunur. Sunucu kapsamını değiştirmek bu kısıtlamayı kaldırmaz."
-  },
-  "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "Kaynak ajanın MCP ayarlarını geri yükle (sunucular ve araç bazında kapsam)"
-  },
-  "agentConfiguration.retryApply": {
-    "defaultMessage": "Kaydedilmiş ajanı uygula"
-  },
-  "agentConfiguration.returnDraft": {
-    "defaultMessage": "Taslağa dön"
-  },
-  "agentConfiguration.saveUnknown": {
-    "defaultMessage": "Kaydetme sonucu bilinmiyor. Taslağınız korunuyor. Başka bir kopya oluşturmadan önce ajan listesini kontrol edin."
-  },
-  "agentConfiguration.systemTools": {
-    "defaultMessage": "Konuşma izinleri dahilinde sistem tarafından yönetilir"
-  },
-  "agentConfiguration.teamMcpRestore": {
-    "defaultMessage": "Takıma özel bir araç kısıtlamasını kaldırmak, kaynak ajanın ayarını geri yükler."
-  },
-  "agentConfiguration.viewAgent": {
-    "defaultMessage": "{name} ajanını görüntüle"
-  },
-  "recipeModelSelector.configuredFallback": {
-    "defaultMessage": "{provider}: uzak liste okunamadı; bunun yerine yapılandırılmış modeller gösteriliyor."
-  },
-  "recipeModelSelector.providerListError": {
-    "defaultMessage": "{provider} için model listesi okunamadı. Kaydedilmiş seçimler korunur; modeli elle girebilirsiniz."
-  },
-  "recipeModelSelector.providerNotListed": {
-    "defaultMessage": "{provider} (bu listede yok)"
-  },
-  "agentConfiguration.basicInfo": {
-    "defaultMessage": "Temel bilgiler"
-  },
-  "agentConfiguration.viewAndAdjust": {
-    "defaultMessage": "Görüntüle ve özelleştir"
-  },
-  "agentConfiguration.lessInstructions": {
-    "defaultMessage": "Daha az göster"
-  },
-  "agentConfiguration.moreInstructions": {
-    "defaultMessage": "Tüm yönergeleri oku"
-  },
-  "agentConfiguration.overview": {
-    "defaultMessage": "Genel bakış"
-  },
-  "agentConfiguration.starterTitle": {
-    "defaultMessage": "Bir görevle başla"
-  },
-  "agentConfiguration.useExample": {
-    "defaultMessage": "Ajanı uygula ve taslak hazırla: {example}"
-  },
-  "agentConfiguration.workingStyle": {
-    "defaultMessage": "Bu ajanın çalışma biçimi"
-  },
-  "agentStarter.architecture": {
-    "defaultMessage": "Mevcut mimariyi incele ve bu değişiklik için uygulanabilir bir plan öner."
-  },
-  "agentStarter.data": {
-    "defaultMessage": "Bu veri kümesini analiz et ve bulguları destekleyici hesaplamalarla açıkla."
-  },
-  "agentStarter.debug": {
-    "defaultMessage": "Bu hatanın nedenini bulup düzeltmeme yardımcı ol."
-  },
-  "agentStarter.delivery": {
-    "defaultMessage": "Bu projeyi uygulama, inceleme ve devretme aşamalarından geçirerek teslim etmeme yardımcı ol."
-  },
-  "agentStarter.design": {
-    "defaultMessage": "Bu arayüzü incele ve yerleşimi iyileştirmek için somut öneriler sun."
-  },
-  "agentStarter.develop": {
-    "defaultMessage": "Bu projede bir özellik geliştirmeme yardımcı ol. Gereksinimleri paylaşacağım."
-  },
-  "agentStarter.edit": {
-    "defaultMessage": "Bu taslağı, olguları ve özgün anlamını koruyarak iyileştir."
-  },
-  "agentStarter.flow": {
-    "defaultMessage": "Bu iş akışını ilk kez kullananlar için kolaylaştırmama yardımcı ol."
-  },
-  "agentStarter.frontend": {
-    "defaultMessage": "Projedeki mevcut bileşenleri kullanarak bu sayfayı oluşturmama yardımcı ol."
-  },
-  "agentStarter.handoff": {
-    "defaultMessage": "Projenin ilerleyişini incele ve teslimden önce kalan işleri düzenle."
-  },
-  "agentStarter.interaction": {
-    "defaultMessage": "Bu etkileşimin kullanımı zor geliyor. İyileştirmeme yardımcı ol."
-  },
-  "agentStarter.priorities": {
-    "defaultMessage": "Bu istekleri incele ve önce neyi geliştireceğime karar vermeme yardımcı ol."
-  },
-  "agentStarter.quality": {
-    "defaultMessage": "Bu veri kümesini eksik değerler, yinelenen kayıtlar ve hesaplama sorunları açısından kontrol et."
-  },
-  "agentStarter.regression": {
-    "defaultMessage": "Bu değişikliğin ana akışlarda ve uç durumlarda gerilemeye yol açıp açmadığını kontrol et."
-  },
-  "agentStarter.requirements": {
-    "defaultMessage": "Fikrimi net bir kapsama, kullanıcı akışına ve kabul ölçütlerine dönüştür."
-  },
-  "agentStarter.test": {
-    "defaultMessage": "Bu özelliği test et ve yeniden üretilebilir hataları ve kalan riskleri raporla."
-  },
-  "agentStarter.tradeoffs": {
-    "defaultMessage": "Bu teknik seçenekleri maliyetleri ve uyumluluk riskleriyle birlikte karşılaştır."
-  },
-  "agentStarter.write": {
-    "defaultMessage": "Bu malzemeleri hedef kitleme uygun, eksiksiz bir taslağa dönüştür."
-  },
-  "agentConfiguration.removeTag": {
-    "defaultMessage": "{tag} etiketini kaldır"
-  },
-  "agentConfiguration.tagLimit": {
-    "defaultMessage": "En fazla {count} etiket"
-  },
-  "agentConfiguration.tagPlaceholder": {
-    "defaultMessage": "Etiket seçin veya oluşturun…"
-  },
-  "agentConfiguration.tagsLabel": {
-    "defaultMessage": "Etiketler"
-  },
-  "agentConfiguration.createTag": {
-    "defaultMessage": "“{tag}” oluştur"
-  },
-  "agentConfiguration.tagResults": {
-    "defaultMessage": "{count} etiket mevcut"
-  },
-  "agentConfiguration.tagCoding": {
-    "defaultMessage": "Yazılım geliştirme"
-  },
-  "agentConfiguration.tagReview": {
-    "defaultMessage": "Kod inceleme"
-  },
-  "agentConfiguration.tagTesting": {
-    "defaultMessage": "Yazılım testi"
-  },
-  "agentConfiguration.tagResearch": {
-    "defaultMessage": "Araştırma"
-  },
-  "agentConfiguration.tagData": {
-    "defaultMessage": "Veri analizi"
-  },
-  "agentConfiguration.tagDesign": {
-    "defaultMessage": "Arayüz tasarımı"
-  },
-  "agentConfiguration.tagWriting": {
-    "defaultMessage": "Yazma"
-  },
-  "agentConfiguration.tagPlanning": {
-    "defaultMessage": "Planlama"
-  },
-  "productUpdate.details": {
-    "defaultMessage": "Güncellemeyi görüntüle"
-  },
-  "productUpdate.disabled": {
-    "defaultMessage": "Otomatik denetimler kapalı. Yine de elle denetleyebilirsiniz."
-  },
-  "productUpdate.dismiss": {
-    "defaultMessage": "Güncelleme bildirimini kapat"
-  },
-  "productUpdate.lastChecked": {
-    "defaultMessage": "Son denetim: {time}"
-  },
-  "productUpdate.networkBlocked": {
-    "defaultMessage": "Ağ erişimine izin verilmiyor. Erişime izin vermek için Güncellemeleri denetle seçeneğini kullanın."
-  },
-  "productUpdate.nextCheck": {
-    "defaultMessage": "Sonraki otomatik denetim: {time}"
-  },
-  "productUpdate.notes": {
-    "defaultMessage": "Yenilikler"
-  },
-  "productUpdate.panelHint": {
-    "defaultMessage": "Güncelleme indirilirken bu paneli kapatıp çalışmaya devam edebilirsiniz."
-  },
-  "productUpdate.panelTitle": {
-    "defaultMessage": "CodeBuddy güncellemesi"
-  },
-  "productUpdate.preferences": {
-    "defaultMessage": "Güncelleme tercihleri ve tanılama"
-  },
-  "productUpdate.waiting": {
-    "defaultMessage": "Otomatik güncelleme denetimi bekleniyor."
-  },
-  "sessionDraft.restoreFailed": {
-    "defaultMessage": "Taslak geri yüklenemedi. Kaydedilen içeriği korumak için düzenlemeden önce yeniden deneyin."
-  },
-  "sessionDraft.restoring": {
-    "defaultMessage": "Taslak geri yükleniyor…"
-  },
-  "sessionDraft.retry": {
-    "defaultMessage": "Yeniden dene"
-  },
-  "sessionDraft.stop": {
-    "defaultMessage": "Durdur"
-  },
-  "agentConfiguration.toolboxSource": {
-    "defaultMessage": "Araç kutusu"
-  },
-  "agentConfiguration.builtinSource": {
-    "defaultMessage": "CodeBuddy’de yerleşik"
-  },
-  "agentConfiguration.roleSource": {
-    "defaultMessage": "Birlikte sunulan rol becerisi"
-  },
-  "agentConfiguration.enabledState": {
-    "defaultMessage": "Etkin"
-  },
-  "agentConfiguration.disabledState": {
-    "defaultMessage": "Araç kutusunda devre dışı"
-  },
-  "agentConfiguration.configuredState": {
-    "defaultMessage": "Yapılandırıldı · bağlantı denetlenmedi"
-  },
-  "agentConfiguration.inheritSkillsHint": {
-    "defaultMessage": "Konuşmada kullanılabilen beceriler kullanım sırasında devralınır. Araç kutunuzdan beceri seçmek için ayrı bir kapsam belirleyin."
-  },
-  "agentConfiguration.inheritMcpHint": {
-    "defaultMessage": "Hizmet yapılandırmaları araç kutusundan gelir. Etkin olması bağlı olduğu anlamına gelmez; konuşmanın araç kutusunda bağlantı durumunu denetleyin."
-  },
-  "agentConfiguration.roleSkillsHint": {
-    "defaultMessage": "CodeBuddy ile sunulan isteğe bağlı beceriler; araç kutunuza yüklenen becerilerden ayrıdır."
-  },
-  "agentConfiguration.previousPage": {
-    "defaultMessage": "Önceki"
-  },
-  "agentConfiguration.nextPage": {
-    "defaultMessage": "Sonraki"
-  },
-  "agentConfiguration.choicesPage": {
-    "defaultMessage": "{count} öğeden {start}–{end}"
-  },
-  "agentConfiguration.editorHeading": {
-    "defaultMessage": "Ajan yapılandırması"
-  },
-  "agentTeams.useMode": {
-    "defaultMessage": "Çalışma biçimi"
-  },
-  "agentTeams.modeFor": {
-    "defaultMessage": "{name} için çalışma modu"
-  },
-  "agentTeams.workgroupMode": {
-    "defaultMessage": "Takım iş birliği"
-  },
-  "agentTeams.delegationMode": {
-    "defaultMessage": "Liderin görev devretmesi"
-  },
-  "agentTeams.workgroupHint": {
-    "defaultMessage": "Takım ilerlemesiyle birlikte ortak görevler, üyeler arası iletişim ve teslim incelemesi. Daha fazla token ve koordinasyon süresi gerektirebilir."
-  },
-  "agentTeams.delegationHint": {
-    "defaultMessage": "Lider, ortak görevler veya takım ilerlemesi olmadan üyeleri gerektiğinde çağırır. Üye çağrıları yine de maliyet oluşturabilir."
-  },
-  "agentTeams.modePending": {
-    "defaultMessage": "Beklemede"
-  },
-  "agentTeams.enableWorkgroup": {
-    "defaultMessage": "Takım iş birliğini etkinleştir"
-  },
-  "agentTeams.disableWorkgroup": {
-    "defaultMessage": "Kapalı (liderin görev devretmesi)"
-  },
-  "agentConfiguration.useForm": {
-    "defaultMessage": "Şablon kullan"
-  },
-  "agentConfiguration.templateRole": {
-    "defaultMessage": "Rol"
-  },
-  "agentConfiguration.specialty": {
-    "defaultMessage": "Uzmanlık"
-  },
-  "agentConfiguration.abilitySummary": {
-    "defaultMessage": "Yetenek özeti"
-  },
-  "agentConfiguration.abilityHint": {
-    "defaultMessage": "Bu ajan ne yapabilir?"
-  },
-  "agentConfiguration.profilePreview": {
-    "defaultMessage": "Önizleme"
-  },
-  "agentConfiguration.roleExample": {
-    "defaultMessage": "Örn. Kod incelemeci"
-  },
-  "agentConfiguration.specialtyExample": {
-    "defaultMessage": "Örn. Web performansı"
-  },
-  "agentConfiguration.manualSetup": {
-    "defaultMessage": "Elle yapılandır"
-  },
-  "agentConfiguration.descriptionLabel": {
-    "defaultMessage": "Ajan ne yapsın?"
-  },
-  "agentConfiguration.descriptionExample": {
-    "defaultMessage": "Örneğin, kod mantığını ve performansını incele."
-  },
-  "agentConfiguration.descriptionHelp": {
-    "defaultMessage": "Taslak yeni bir sohbette oluşturulacak. Kaydetmeden önce inceleyin."
-  },
-  "agentConfiguration.generateDraft": {
-    "defaultMessage": "Taslak oluştur"
-  },
-  "agentConfiguration.createThroughChat": {
-    "defaultMessage": "Sohbette oluştur"
-  },
-  "agentConfiguration.createChatPrompt": {
-    "defaultMessage": "Benim için özel bir ajan oluştur:"
-  },
-  "agentConfiguration.continueDraftPrompt": {
-    "defaultMessage": "{id} ajan taslağını düzenlemeye devam et. Değişiklik yapmadan önce en güncel yapılandırmayı oku."
-  },
-  "agentConfiguration.continueInChat": {
-    "defaultMessage": "Sohbette devam et"
-  },
-  "agentConfiguration.saveDraft": {
-    "defaultMessage": "Ajan taslağını kaydet"
-  },
-  "agentConfiguration.viewDraft": {
-    "defaultMessage": "Görüntüle ve düzenle"
-  },
-  "agentConfiguration.draftLoading": {
-    "defaultMessage": "Ajan taslağı yükleniyor…"
-  },
-  "agentConfiguration.draftApplied": {
-    "defaultMessage": "Bu taslak kaydedildi. Kaydetmek ajanı uygulamaz veya çalıştırmaz."
-  },
-  "agentConfiguration.draftDiscarded": {
-    "defaultMessage": "Bu taslak iptal edildi."
-  },
-  "agentConfiguration.draftTeamReadOnly": {
-    "defaultMessage": "Bu eski ekip taslağı burada salt okunurdur. Üyeleri ayrı ayrı kaydedilemez."
-  },
-  "agentConfiguration.draftUnknown": {
-    "defaultMessage": "Sonuç doğrulanmadı. İlk işlem korunuyor; düzenlemeden önce ilk işlemi doğrulayın."
-  },
-  "agentConfiguration.draftRetry": {
-    "defaultMessage": "İlk işlemi doğrula"
-  },
-  "agentConfiguration.draftPending": {
-    "defaultMessage": "Ajan yapılandırma taslağı"
-  },
-  "agentConfiguration.draftUpdateConfirmed": {
-    "defaultMessage": "Önceki değişiklikleriniz taslağın {revision} sürümüne kaydedildi. Form en güncel taslağı gösterir."
-  },
-  "agentConfiguration.draftSourceMismatch": {
-    "defaultMessage": "Bu taslak kaynak sohbete ait değil."
-  },
-  "agentConfiguration.draftUnavailable": {
-    "defaultMessage": "Bu taslak değişti veya kullanılamıyor. Kaydedilmemiş değişiklikleri saklayın, ardından iptal edip sohbetten yeniden açın."
-  },
-  "agentConfiguration.draftTerminalUnknown": {
-    "defaultMessage": "Taslak sona erdi ancak ilk işleminizle eşleşen bir makbuz yok. Gönderilen içerik salt okunur olarak korunur; yeniden denenmez veya otomatik kopyalanmaz."
-  },
-  "agentConfiguration.draftStatusUnavailable": {
-    "defaultMessage": "En güncel durum kontrol edilemiyor. Yeniden bağlanıp yenileyin."
-  },
-  "agentConfiguration.refreshDraftStatus": {
-    "defaultMessage": "Durumu yenile"
-  },
-  "agentConfiguration.viewSavedDraft": {
-    "defaultMessage": "Kaydedilen yapılandırmayı görüntüle"
-  },
-  "agentConfiguration.draftEditorHint": {
-    "defaultMessage": "Değişiklikler kurtarma için bu cihazda tutulur. Kaydet, aracıyı seçmeden veya çalıştırmadan kitaplığınıza ekler."
-  },
-  "agentConfiguration.draftRecoveryFailed": {
-    "defaultMessage": "Yerel değişiklikler korunamadı veya geri yüklenemedi. Yeni bir gönderim yapılmadı. Bu pencereyi açık tutup yeniden deneyin."
-  },
-  "agentConfiguration.draftRecovered": {
-    "defaultMessage": "Tamamlanmamış değişiklikler geri yüklendi. Kaydetmeden önce kontrol edin."
-  },
-  "agentConfiguration.draftPreserving": {
-    "defaultMessage": "Değişiklikler bu cihazda korunuyor…"
-  },
-  "agentConfiguration.draftPreserved": {
-    "defaultMessage": "Değişiklikler bu cihazda korundu"
-  },
-  "agentConfiguration.draftCleanupFailed": {
-    "defaultMessage": "Başarıyla kaydedildi ancak yerel kurtarma kopyası temizlenemedi. Yeniden açıldığında başka bir aracı oluşturmadan kayıt sonucu kontrol edilir."
-  },
-  "agentConfiguration.draftReadRetry": {
-    "defaultMessage": "Taslağı yeniden oku"
-  },
-  "agentAvatar.name.avatar121": {
-    "defaultMessage": "Code Xml"
-  },
-  "agentAvatar.name.avatar122": {
-    "defaultMessage": "Terminal"
-  },
-  "agentAvatar.name.avatar123": {
-    "defaultMessage": "Braces"
-  },
-  "agentAvatar.name.avatar124": {
-    "defaultMessage": "Git Branch"
-  },
-  "agentAvatar.name.avatar125": {
-    "defaultMessage": "Bug"
-  },
-  "agentAvatar.name.avatar126": {
-    "defaultMessage": "File Code2"
-  },
-  "agentAvatar.name.avatar127": {
-    "defaultMessage": "Blocks"
-  },
-  "agentAvatar.name.avatar128": {
-    "defaultMessage": "Workflow"
-  },
-  "agentAvatar.name.avatar129": {
-    "defaultMessage": "Cpu"
-  },
-  "agentAvatar.name.avatar130": {
-    "defaultMessage": "Server"
-  },
-  "agentAvatar.name.avatar131": {
-    "defaultMessage": "Database"
-  },
-  "agentAvatar.name.avatar132": {
-    "defaultMessage": "Cloud"
-  },
-  "agentAvatar.name.avatar133": {
-    "defaultMessage": "Network"
-  },
-  "agentAvatar.name.avatar134": {
-    "defaultMessage": "Hard Drive"
-  },
-  "agentAvatar.name.avatar135": {
-    "defaultMessage": "Cable"
-  },
-  "agentAvatar.name.avatar136": {
-    "defaultMessage": "Container"
-  },
-  "agentAvatar.name.avatar137": {
-    "defaultMessage": "Circuit Board"
-  },
-  "agentAvatar.name.avatar138": {
-    "defaultMessage": "Router"
-  },
-  "agentAvatar.name.avatar139": {
-    "defaultMessage": "Panels Top Left"
-  },
-  "agentAvatar.name.avatar140": {
-    "defaultMessage": "Layout Dashboard"
-  },
-  "agentAvatar.name.avatar141": {
-    "defaultMessage": "Smartphone"
-  },
-  "agentAvatar.name.avatar142": {
-    "defaultMessage": "Monitor"
-  },
-  "agentAvatar.name.avatar143": {
-    "defaultMessage": "App Window"
-  },
-  "agentAvatar.name.avatar144": {
-    "defaultMessage": "Component"
-  },
-  "agentAvatar.name.avatar145": {
-    "defaultMessage": "Mouse Pointer Click"
-  },
-  "agentAvatar.name.avatar146": {
-    "defaultMessage": "Tablet"
-  },
-  "agentAvatar.name.avatar147": {
-    "defaultMessage": "Globe"
-  },
-  "agentAvatar.name.avatar148": {
-    "defaultMessage": "Shield Check"
-  },
-  "agentAvatar.name.avatar149": {
-    "defaultMessage": "Scan Search"
-  },
-  "agentAvatar.name.avatar150": {
-    "defaultMessage": "Clipboard Check"
-  },
-  "agentAvatar.name.avatar151": {
-    "defaultMessage": "Test Tube2"
-  },
-  "agentAvatar.name.avatar152": {
-    "defaultMessage": "List Checks"
-  },
-  "agentAvatar.name.avatar153": {
-    "defaultMessage": "File Search"
-  },
-  "agentAvatar.name.avatar154": {
-    "defaultMessage": "Fingerprint"
-  },
-  "agentAvatar.name.avatar155": {
-    "defaultMessage": "Lock"
-  },
-  "agentAvatar.name.avatar156": {
-    "defaultMessage": "Badge Check"
-  },
-  "agentAvatar.name.avatar157": {
-    "defaultMessage": "Palette"
-  },
-  "agentAvatar.name.avatar158": {
-    "defaultMessage": "Pen Tool"
-  },
-  "agentAvatar.name.avatar159": {
-    "defaultMessage": "Brush"
-  },
-  "agentAvatar.name.avatar160": {
-    "defaultMessage": "Shapes"
-  },
-  "agentAvatar.name.avatar161": {
-    "defaultMessage": "Swatch Book"
-  },
-  "agentAvatar.name.avatar162": {
-    "defaultMessage": "Image"
-  },
-  "agentAvatar.name.avatar163": {
-    "defaultMessage": "Camera"
-  },
-  "agentAvatar.name.avatar164": {
-    "defaultMessage": "Aperture"
-  },
-  "agentAvatar.name.avatar165": {
-    "defaultMessage": "Blend"
-  },
-  "agentAvatar.name.avatar166": {
-    "defaultMessage": "Chart Column"
-  },
-  "agentAvatar.name.avatar167": {
-    "defaultMessage": "Chart Pie"
-  },
-  "agentAvatar.name.avatar168": {
-    "defaultMessage": "Chart Line"
-  },
-  "agentAvatar.name.avatar169": {
-    "defaultMessage": "Sheet"
-  },
-  "agentAvatar.name.avatar170": {
-    "defaultMessage": "Sigma"
-  },
-  "agentAvatar.name.avatar171": {
-    "defaultMessage": "Calculator"
-  },
-  "agentAvatar.name.avatar172": {
-    "defaultMessage": "Binary"
-  },
-  "agentAvatar.name.avatar173": {
-    "defaultMessage": "Funnel"
-  },
-  "agentAvatar.name.avatar174": {
-    "defaultMessage": "Trending Up"
-  },
-  "agentAvatar.name.avatar175": {
-    "defaultMessage": "Notebook Pen"
-  },
-  "agentAvatar.name.avatar176": {
-    "defaultMessage": "Book Open"
-  },
-  "agentAvatar.name.avatar177": {
-    "defaultMessage": "Graduation Cap"
-  },
-  "agentAvatar.name.avatar178": {
-    "defaultMessage": "Languages"
-  },
-  "agentAvatar.name.avatar179": {
-    "defaultMessage": "Library"
-  },
-  "agentAvatar.name.avatar180": {
-    "defaultMessage": "Newspaper"
-  },
-  "agentAvatar.name.avatar181": {
-    "defaultMessage": "Feather"
-  },
-  "agentAvatar.name.avatar182": {
-    "defaultMessage": "Spell Check"
-  },
-  "agentAvatar.name.avatar183": {
-    "defaultMessage": "Presentation"
-  },
-  "agentAvatar.name.avatar184": {
-    "defaultMessage": "Compass"
-  },
-  "agentAvatar.name.avatar185": {
-    "defaultMessage": "Map"
-  },
-  "agentAvatar.name.avatar186": {
-    "defaultMessage": "Route"
-  },
-  "agentAvatar.name.avatar187": {
-    "defaultMessage": "Flag"
-  },
-  "agentAvatar.name.avatar188": {
-    "defaultMessage": "Target"
-  },
-  "agentAvatar.name.avatar189": {
-    "defaultMessage": "Kanban"
-  },
-  "agentAvatar.name.avatar190": {
-    "defaultMessage": "Calendar Days"
-  },
-  "agentAvatar.name.avatar191": {
-    "defaultMessage": "Timer"
-  },
-  "agentAvatar.name.avatar192": {
-    "defaultMessage": "Users"
-  },
-  "agentAvatar.name.avatar193": {
-    "defaultMessage": "Brain"
-  },
-  "agentAvatar.name.avatar194": {
-    "defaultMessage": "Lightbulb"
-  },
-  "agentAvatar.name.avatar195": {
-    "defaultMessage": "Atom"
-  },
-  "agentAvatar.name.avatar196": {
-    "defaultMessage": "Microscope"
-  },
-  "agentAvatar.name.avatar197": {
-    "defaultMessage": "Telescope"
-  },
-  "agentAvatar.name.avatar198": {
-    "defaultMessage": "Flask Conical"
-  },
-  "agentAvatar.name.avatar199": {
-    "defaultMessage": "Dna"
-  },
-  "agentAvatar.name.avatar200": {
-    "defaultMessage": "Orbit"
-  },
-  "agentAvatar.name.avatar201": {
-    "defaultMessage": "Puzzle"
-  },
-  "agentAvatar.name.avatar202": {
-    "defaultMessage": "Gamepad2"
-  },
-  "agentAvatar.name.avatar203": {
-    "defaultMessage": "Headphones"
-  },
-  "agentAvatar.name.avatar204": {
-    "defaultMessage": "Music"
-  },
-  "agentAvatar.name.avatar205": {
-    "defaultMessage": "Film"
-  },
-  "agentAvatar.name.avatar206": {
-    "defaultMessage": "Clapperboard"
-  },
-  "agentAvatar.name.avatar207": {
-    "defaultMessage": "Mic"
-  },
-  "agentAvatar.name.avatar208": {
-    "defaultMessage": "Radio"
-  },
-  "agentAvatar.name.avatar209": {
-    "defaultMessage": "Podcast"
-  },
-  "agentAvatar.name.avatar210": {
-    "defaultMessage": "Volume2"
-  },
-  "agentAvatar.name.avatar211": {
-    "defaultMessage": "Shopping Bag"
-  },
-  "agentAvatar.name.avatar212": {
-    "defaultMessage": "Wallet"
-  },
-  "agentAvatar.name.avatar213": {
-    "defaultMessage": "Briefcase"
-  },
-  "agentAvatar.name.avatar214": {
-    "defaultMessage": "Landmark"
-  },
-  "agentAvatar.name.avatar215": {
-    "defaultMessage": "Store"
-  },
-  "agentAvatar.name.avatar216": {
-    "defaultMessage": "Package"
-  },
-  "agentAvatar.name.avatar217": {
-    "defaultMessage": "Truck"
-  },
-  "agentAvatar.name.avatar218": {
-    "defaultMessage": "Receipt"
-  },
-  "agentAvatar.name.avatar219": {
-    "defaultMessage": "Tags"
-  },
-  "agentAvatar.name.avatar220": {
-    "defaultMessage": "Messages Square"
-  },
-  "agentAvatar.name.avatar221": {
-    "defaultMessage": "Mail"
-  },
-  "agentAvatar.name.avatar222": {
-    "defaultMessage": "Send"
-  },
-  "agentAvatar.name.avatar223": {
-    "defaultMessage": "Life Buoy"
-  },
-  "agentAvatar.name.avatar224": {
-    "defaultMessage": "Heart Handshake"
-  },
-  "agentAvatar.name.avatar225": {
-    "defaultMessage": "Coffee"
-  },
-  "agentAvatar.name.avatar226": {
-    "defaultMessage": "Sunrise"
-  },
-  "agentAvatar.name.avatar227": {
-    "defaultMessage": "Leaf"
-  },
-  "agentAvatar.name.avatar228": {
-    "defaultMessage": "Mountain"
-  },
-  "agentAvatar.category.professional": {
-    "defaultMessage": "Meslekler"
-  },
-  "agentAvatar.category.bots": {
-    "defaultMessage": "Robotlar"
-  },
-  "agentAvatar.style.bots": {
-    "defaultMessage": "Robotlar {number}"
-  },
-  "agentAvatar.category.portraits": {
-    "defaultMessage": "Portreler"
-  },
-  "agentAvatar.style.portraits": {
-    "defaultMessage": "Portreler {number}"
-  },
-  "agentAvatar.category.abstract": {
-    "defaultMessage": "Soyut"
-  },
-  "agentAvatar.style.abstract": {
-    "defaultMessage": "Soyut {number}"
-  },
-  "agentAvatar.name.avatar301": {
-    "defaultMessage": "Kedi"
-  },
-  "agentAvatar.name.avatar302": {
-    "defaultMessage": "Köpek"
-  },
-  "agentAvatar.name.avatar303": {
-    "defaultMessage": "Tilki"
-  },
-  "agentAvatar.name.avatar304": {
-    "defaultMessage": "Panda"
-  },
-  "agentAvatar.name.avatar305": {
-    "defaultMessage": "Koala"
-  },
-  "agentAvatar.name.avatar306": {
-    "defaultMessage": "Kaplan"
-  },
-  "agentAvatar.name.avatar307": {
-    "defaultMessage": "Aslan"
-  },
-  "agentAvatar.name.avatar308": {
-    "defaultMessage": "Tavşan"
-  },
-  "agentAvatar.name.avatar309": {
-    "defaultMessage": "Ayı"
-  },
-  "agentAvatar.name.avatar310": {
-    "defaultMessage": "Kurbağa"
-  },
-  "agentAvatar.name.avatar311": {
-    "defaultMessage": "Penguen"
-  },
-  "agentAvatar.name.avatar312": {
-    "defaultMessage": "Baykuş"
-  },
-  "agentAvatar.name.avatar313": {
-    "defaultMessage": "Arı"
-  },
-  "agentAvatar.name.avatar314": {
-    "defaultMessage": "Ahtapot"
-  },
-  "agentAvatar.name.avatar315": {
-    "defaultMessage": "Susamuru"
-  },
-  "agentAvatar.name.avatar316": {
-    "defaultMessage": "Domuz"
-  },
-  "agentAvatar.name.avatar317": {
-    "defaultMessage": "Fare"
-  },
-  "agentAvatar.name.avatar318": {
-    "defaultMessage": "Fil"
-  },
-  "agentAvatar.name.avatar319": {
-    "defaultMessage": "Rakun"
-  },
-  "agentAvatar.name.avatar320": {
-    "defaultMessage": "Koyun"
-  },
-  "agentAvatar.name.avatar321": {
-    "defaultMessage": "Geyik"
-  },
-  "agentAvatar.name.avatar322": {
-    "defaultMessage": "Fok"
-  },
-  "agentAvatar.name.avatar323": {
-    "defaultMessage": "İnek"
-  },
-  "agentAvatar.name.avatar324": {
-    "defaultMessage": "Husky"
-  },
-  "chatSettings.loadError": {
-    "defaultMessage": "Görüntüleme ayarı yüklenemedi."
-  },
-  "globalInstructions.save": {
-    "defaultMessage": "Kuralları kaydet"
-  },
-  "followUp.steer": {
-    "defaultMessage": "Yönlendir"
-  },
-  "followUp.queue": {
-    "defaultMessage": "Sıraya al"
-  },
-  "chatSettings.expanded": {
-    "defaultMessage": "Açık"
-  },
-  "chatSettings.collapsed": {
-    "defaultMessage": "Kapalı"
+  "workspaceSubagents.workingOne": {
+    "defaultMessage": "{name} çalışıyor"
   }
 }

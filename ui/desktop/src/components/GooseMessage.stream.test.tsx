@@ -57,6 +57,7 @@ describe('persistent answer actions', () => {
     expect(screen.queryByText('Input 1.2k')).toBeNull();
     view.rerender(answer(false, false));
     expect(await screen.findByRole('button', { name: 'Copy' }, { timeout: 5000 })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Read aloud' })).not.toBeInTheDocument();
     expect(screen.getByText('Input 1.2k')).toBeVisible();
   });
   it('does not expose a finished message footer while the current turn is still executing', async () => {

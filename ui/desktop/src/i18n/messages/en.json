@@ -2634,7 +2634,7 @@
     "defaultMessage": "Use another provider…"
   },
   "codeProModels.useDefaultVision": {
-    "defaultMessage": "Uses the default image model"
+    "defaultMessage": "Use only the current chat model for images."
   },
   "codeProModels.visionAgent": {
     "defaultMessage": "Backup image model"
@@ -3116,9 +3116,6 @@
   "commonQueries.city": {
     "defaultMessage": "Default city"
   },
-  "commonQueries.country": {
-    "defaultMessage": "Country code (optional, e.g. CN)"
-  },
   "commonQueries.description": {
     "defaultMessage": "Read the device clock and look up weather for a chosen city."
   },
@@ -3164,6 +3161,15 @@
   "compaction.failed": {
     "defaultMessage": "Context compaction failed. The previous context is preserved."
   },
+  "compactionSettings.apply": {
+    "defaultMessage": "Save"
+  },
+  "compactionSettings.backup": {
+    "defaultMessage": "Backup model"
+  },
+  "compactionSettings.cancel": {
+    "defaultMessage": "Cancel"
+  },
   "compactionSettings.empty": {
     "defaultMessage": "Add a model connection to choose an optional backup."
   },
@@ -3176,29 +3182,20 @@
   "compactionSettings.loading": {
     "defaultMessage": "Loading compaction settings…"
   },
+  "compactionSettings.order": {
+    "defaultMessage": "If the chat model fails, try this backup before Qwen Flash, when available."
+  },
   "compactionSettings.retry": {
     "defaultMessage": "Retry"
   },
   "compactionSettings.saveError": {
     "defaultMessage": "Could not save. Your selection is kept; try again."
   },
-  "compactionSettings.order": {
-    "defaultMessage": "If the chat model fails, try this backup before Qwen Flash, when available."
-  },
-  "compactionSettings.backup": {
-    "defaultMessage": "Backup model"
+  "compactionSettings.saved": {
+    "defaultMessage": "Saved. Applies to the next compaction."
   },
   "compactionSettings.skip": {
     "defaultMessage": "Not specified"
-  },
-  "compactionSettings.apply": {
-    "defaultMessage": "Save"
-  },
-  "compactionSettings.cancel": {
-    "defaultMessage": "Cancel"
-  },
-  "compactionSettings.saved": {
-    "defaultMessage": "Saved. Applies to the next compaction."
   },
   "compactionSettings.title": {
     "defaultMessage": "Context compaction"
@@ -3872,9 +3869,6 @@
   "customProviderForm.apiKeyPlaceholderNew": {
     "defaultMessage": "Your API key"
   },
-  "customProviderForm.apiKeyRequired": {
-    "defaultMessage": "API key is required"
-  },
   "customProviderForm.apiKeyRequiredForConnection": {
     "defaultMessage": "Enter the API key again, then test the connection."
   },
@@ -3889,12 +3883,6 @@
   },
   "customProviderForm.attachments": {
     "defaultMessage": "Attachments"
-  },
-  "customProviderForm.authHint": {
-    "defaultMessage": "Local LLMs like Ollama typically don't require an API key."
-  },
-  "customProviderForm.authentication": {
-    "defaultMessage": "Authentication"
   },
   "customProviderForm.availableModels": {
     "defaultMessage": "Available Models (comma-separated)"
@@ -3928,9 +3916,6 @@
   },
   "customProviderForm.createProvider": {
     "defaultMessage": "Verify and add"
-  },
-  "customProviderForm.credentialsNotVerified": {
-    "defaultMessage": "This address also works without the API key, so the key could not be verified. Turn off authentication or use the provider's authenticated API address."
   },
   "customProviderForm.customHeaders": {
     "defaultMessage": "Custom Headers"
@@ -4061,9 +4046,6 @@
   "customProviderForm.requestRejected": {
     "defaultMessage": "The service rejected the validation request. Verify the API format, tool support and thinking settings for this model."
   },
-  "customProviderForm.requiresApiKey": {
-    "defaultMessage": "This provider requires an API key"
-  },
   "customProviderForm.saveUnconfirmed": {
     "defaultMessage": "The save result could not be confirmed. Your entries are retained; check the connection list before retrying."
   },
@@ -4078,9 +4060,6 @@
   },
   "customProviderForm.submitError": {
     "defaultMessage": "Connection verification did not complete. Check your connection settings and try again."
-  },
-  "customProviderForm.supportsStreaming": {
-    "defaultMessage": "Provider supports streaming responses"
   },
   "customProviderForm.toolCalling": {
     "defaultMessage": "Tool calling"
@@ -4637,14 +4616,8 @@
   "externalBackendSection.certFingerprintPlaceholder": {
     "defaultMessage": "AA:BB:CC:... or sha256/base64"
   },
-  "externalBackendSection.description": {
-    "defaultMessage": "By default CodeBuddy starts a local backend. Use this to connect to an external ACP-compatible backend."
-  },
   "externalBackendSection.fingerprintRequiresHttps": {
     "defaultMessage": "Certificate fingerprint requires an https URL"
-  },
-  "externalBackendSection.noteLabel": {
-    "defaultMessage": "Note:"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "Changes apply to new chat windows. Restart CodeBuddy to update existing windows."
@@ -4664,9 +4637,6 @@
   "externalBackendSection.serverUrlHelp": {
     "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
   },
-  "externalBackendSection.title": {
-    "defaultMessage": "External Backend (ACP)"
-  },
   "externalBackendSection.urlBaseError": {
     "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
   },
@@ -4675,9 +4645,6 @@
   },
   "externalBackendSection.urlProtocolError": {
     "defaultMessage": "URL must use http or https protocol"
-  },
-  "externalBackendSection.useExternalServer": {
-    "defaultMessage": "Use external backend"
   },
   "externalBackendSection.useExternalServerDescription": {
     "defaultMessage": "Connect to an ACP-compatible backend running elsewhere."
@@ -4694,11 +4661,11 @@
   "followUp.failed": {
     "defaultMessage": "Could not save this preference. Please try again."
   },
-  "followUp.loadFailed": {
-    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
-  },
   "followUp.holdForEdit": {
     "defaultMessage": "Keep for editing"
+  },
+  "followUp.loadFailed": {
+    "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
   },
   "followUp.loading": {
     "defaultMessage": "Loading follow-up mode"
@@ -6191,9 +6158,6 @@
   "memorySettings.personalizedMemoryDescription": {
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
-  "memorySettings.personalizedMemoryRequiresProjectMemory": {
-    "defaultMessage": "Turn on project memory to use automatic personalization."
-  },
   "memorySettings.projectMemory": {
     "defaultMessage": "Project memory"
   },
@@ -6797,12 +6761,6 @@
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "Backup image model settings"
   },
-  "modelsAndRuntime.codeBuddyModel": {
-    "defaultMessage": "CodeBuddy model"
-  },
-  "modelsAndRuntime.codeBuddyModelDescription": {
-    "defaultMessage": "The first-party CodeBuddy model is still in development."
-  },
   "modelsAndRuntime.compaction": {
     "defaultMessage": "Context compaction"
   },
@@ -6832,9 +6790,6 @@
   },
   "modelsAndRuntime.generationDescription": {
     "defaultMessage": "Configure the service used to generate images."
-  },
-  "modelsAndRuntime.inDevelopment": {
-    "defaultMessage": "In development"
   },
   "modelsAndRuntime.loadingConnections": {
     "defaultMessage": "Loading custom connections…"
@@ -7148,14 +7103,14 @@
   "navigation.itemScheduler": {
     "defaultMessage": "Automatic Tasks"
   },
-  "navigation.itemSessions": {
-    "defaultMessage": "History"
-  },
   "navigation.itemSettings": {
     "defaultMessage": "Settings"
   },
   "navigation.itemToolbox": {
     "defaultMessage": "Toolbox"
+  },
+  "navigation.manageChats": {
+    "defaultMessage": "Manage chats"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7728,7 +7683,7 @@
     "defaultMessage": "Update request failed. Please try again."
   },
   "productUpdate.idle": {
-    "defaultMessage": "Use your connected GitHub account to check for updates."
+    "defaultMessage": "Check public releases without signing in to GitHub."
   },
   "productUpdate.install": {
     "defaultMessage": "Restart and update"
@@ -8178,7 +8133,7 @@
     "defaultMessage": "Connect a model"
   },
   "providerSelector.connectModelDescription": {
-    "defaultMessage": "Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model."
+    "defaultMessage": "Get a Loop API key or connect another compatible model service."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "Provider Configuration Settings"
@@ -9413,6 +9368,12 @@
   "sessions.action.unarchive": {
     "defaultMessage": "Unarchive session"
   },
+  "sessions.archiveDelete": {
+    "defaultMessage": "Delete"
+  },
+  "sessions.archiveSearch": {
+    "defaultMessage": "Search archived chats"
+  },
   "sessions.archived.restoreForActions": {
     "defaultMessage": "Restore this session before opening, editing, duplicating, exporting or sharing it."
   },
@@ -9755,6 +9716,9 @@
   "settingsCenter.pageApp": {
     "defaultMessage": "General"
   },
+  "settingsCenter.pageArchives": {
+    "defaultMessage": "Archived chats"
+  },
   "settingsCenter.pageAuth": {
     "defaultMessage": "Accounts and credentials"
   },
@@ -9766,18 +9730,6 @@
   },
   "settingsCenter.pageKeyboard": {
     "defaultMessage": "Keyboard shortcuts"
-  },
-  "settingsCenter.pageArchives": {
-    "defaultMessage": "Archived chats"
-  },
-  "navigation.manageChats": {
-    "defaultMessage": "Manage chats"
-  },
-  "sessions.archiveDelete": {
-    "defaultMessage": "Delete"
-  },
-  "sessions.archiveSearch": {
-    "defaultMessage": "Search archived chats"
   },
   "settingsCenter.pageMemory": {
     "defaultMessage": "Memory"

@@ -1,4 +1,5 @@
 import { VoiceInputStatus } from '../components/VoiceInputStatus';
+import { SPEECH_ENABLED } from '../updates';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { useHoldToTalk } from '../hooks/useHoldToTalk';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -163,13 +164,14 @@ export default function DesktopPet() {
   const [voiceError, setVoiceError] = useState('');
   const voiceButtonRef = useRef<HTMLButtonElement>(null);
   const { notice, clearNotice, isRecording, isStarting, startupStage, waveform, isTranscribing, startRecording, stopRecording } = useAudioRecorder({
+    enabled: SPEECH_ENABLED,
     pushToTalk: true,
     scopeId: composing ? 'pet-composer' : 'closed',
     onTranscription: text => setMessage(current => current ? `${current} ${text}` : text),
     onError: setVoiceError,
   });
   const { begin: beginVoice, end: endVoice } = useHoldToTalk(
-    startRecording, stopRecording, composing && !message.trim() && !sending && !isTranscribing, composing
+    startRecording, stopRecording, SPEECH_ENABLED && composing && !message.trim() && !sending && !isTranscribing, composing
   );
   const clickTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const panel = useRef<HTMLDivElement>(null);
@@ -456,7 +458,7 @@ export default function DesktopPet() {
                 onChange={(event) => setMessage(event.target.value)}
                 onKeyDown={(event) => {
                   if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                  if (event.code === 'Space' && !message.trim() && !event.ctrlKey && !event.altKey && !event.metaKey) { event.preventDefault(); if (!event.repeat) beginVoice(); return; }
+                  if (SPEECH_ENABLED && event.code === 'Space' && !message.trim() && !event.ctrlKey && !event.altKey && !event.metaKey) { event.preventDefault(); if (!event.repeat) beginVoice(); return; }
                   if (event.key === 'Escape') void closeComposer();
                   if (event.key === 'Enter' && !event.shiftKey) {
                     event.preventDefault();
@@ -555,7 +557,7 @@ export default function DesktopPet() {
                     ? t('Reading…', '读取中…', '讀取中…')
                     : t('Enter to send', 'Enter 发送', 'Enter 傳送')}
                 </span>
-                {!message.trim() && !attachments.length ? (
+                {SPEECH_ENABLED && !message.trim() && !attachments.length ? (
                   <button type="button" className="pet-send-button" disabled={sending || isTranscribing}
                     ref={voiceButtonRef}
                     aria-label={isRecording ? '松开结束录音' : isTranscribing ? '正在识别语音' : '按住说话'}

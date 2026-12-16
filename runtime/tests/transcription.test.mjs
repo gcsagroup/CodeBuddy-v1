@@ -60,6 +60,22 @@ async function fixture(t, options = {}) {
   return { root, store, service };
 }
 
+test('desktop startup leaves saved speech services dormant', async t => {
+  const { Compat } = await import('../compat.mjs');
+  const { store } = await fixture(t);
+  const saved = { REMOTE_ASR_URL: 'http://127.0.0.1:1/transcribe', REMOTE_ASR_MODEL: 'saved' };
+  await store.update(state => { state.config.SPEECH_SERVICES = { value: saved }; });
+  const probe = t.mock.method(TranscriptionService.prototype, 'probeAvailability', async () => {});
+  const host = new Compat(store, { close: async () => {} });
+  try {
+    await host.initialize();
+    assert.equal(probe.mock.callCount(), 0);
+    assert.deepEqual(store.read(['config']).config.SPEECH_SERVICES.value, saved);
+  } finally {
+    await host.close();
+  }
+});
+
 async function endpoint(t, handler) {
   const requests = [];
   const server = http.createServer(async (request, response) => {
@@ -434,8 +450,20 @@ test("disconnect, timeout and shutdown cancel in-flight requests without affecti
   await assert.rejects(service.request(method("config")), /closed/u);
 });
 
+const remoteConfig = () => ({ SPEECH_SERVICES: { value: { REMOTE_ASR_URL: 'https://voice.example/v1/audio/transcriptions', REMOTE_ASR_MODEL: 'Qwen3-ASR-0.6B' } } });
+
+test('remote speech makes no request without a configured endpoint', async () => {
+  let calls = 0;
+  const service = new TranscriptionService({ read: () => ({ config: {} }) }, { fetch: async () => { calls++; } });
+  try {
+    await service.startAvailabilityCheck('remote');
+    assert.equal((await service.request(method('config'))).providers.remote.configured, false);
+    assert.equal(calls, 0);
+  } finally { service.close(); }
+});
+
 test("remote ASR sends the configured endpoint and Qwen model without requiring an API key", async () => {
-  const config = {};
+  const config = remoteConfig();
   const calls = [];
   const service = new TranscriptionService({ read: () => ({ config }) }, {
     fetch: async (url, options) => {
@@ -446,7 +474,7 @@ test("remote ASR sends the configured endpoint and Qwen model without requiring 
   try {
     const result = await service.request(method("transcribe"), input("remote"));
     assert.equal(result.text, "测试语音 submit (保留原文)");
-    assert.equal(calls[0].url, "http://192.168.50.231:18003/v1/audio/transcriptions");
+    assert.equal(calls[0].url, "https://voice.example/v1/audio/transcriptions");
     assert.equal(calls[0].options.body.get("model"), "Qwen3-ASR-0.6B");
     assert.deepEqual(Buffer.from(await calls[0].options.body.get("file").arrayBuffer()), audio);
     assert.equal(calls[0].options.headers.has("authorization"), false);
@@ -459,7 +487,7 @@ test("remote ASR sends the configured endpoint and Qwen model without requiring 
 
 test("recognition availability rejects transport errors and unhealthy status while allowing POST-only routes", async () => {
   for (const status of [200, 405, 401, 404, 503]) {
-    const service = new TranscriptionService({ read: () => ({ config: {} }) }, {
+    const service = new TranscriptionService({ read: () => ({ config: remoteConfig() }) }, {
       fetch: async (_url, options) => {
         assert.equal(options.method, 'HEAD');
         return new Response(null, { status });
@@ -470,7 +498,7 @@ test("recognition availability rejects transport errors and unhealthy status whi
       else await assert.rejects(service.request(method('check'), { provider: 'remote' }), /语音识别服务不可用/);
     } finally { service.close(); }
   }
-  const service = new TranscriptionService({ read: () => ({ config: {} }) }, { fetch: async () => { throw new Error('connection refused'); } });
+  const service = new TranscriptionService({ read: () => ({ config: remoteConfig() }) }, { fetch: async () => { throw new Error('connection refused'); } });
   try { await assert.rejects(service.request(method('check'), { provider: 'remote' }), /语音识别服务不可用/); }
   finally { service.close(); }
 });
@@ -478,7 +506,7 @@ test("recognition availability rejects transport errors and unhealthy status whi
 test('startup availability is shared and cached for both success and failure', async () => {
   for (const status of [405, 503]) {
     let probes = 0;
-    const service = new TranscriptionService({ read: () => ({ config: {} }) }, {
+    const service = new TranscriptionService({ read: () => ({ config: remoteConfig() }) }, {
       fetch: async () => { probes++; return new Response(null, { status }); },
     });
     try {
@@ -494,7 +522,7 @@ test('startup availability is shared and cached for both success and failure', a
 test('manual availability refresh recovers a cached startup failure without probing on activation', async () => {
   let probes = 0;
   let status = 503;
-  const service = new TranscriptionService({ read: () => ({ config: {} }) }, {
+  const service = new TranscriptionService({ read: () => ({ config: remoteConfig() }) }, {
     fetch: async () => { probes++; return new Response(null, { status }); },
   });
   try {
@@ -510,7 +538,7 @@ test('manual availability refresh recovers a cached startup failure without prob
 
 test('availability expires failures and invalidates changed speech settings', async t => {
   let now = 1000, status = 503, probes = 0;
-  const config = {};
+  const config = remoteConfig();
   t.mock.method(Date, 'now', () => now);
   const service = new TranscriptionService({ read: () => ({ config }) }, {
     fetch: async () => { probes++; return new Response(null, { status }); },
@@ -530,7 +558,7 @@ test('availability expires failures and invalidates changed speech settings', as
 });
 
 test('availability retains safe transport reasons without exposing upstream messages', async () => {
-  const service = new TranscriptionService({ read: () => ({ config: {} }) }, {
+  const service = new TranscriptionService({ read: () => ({ config: remoteConfig() }) }, {
     fetch: async () => { throw Object.assign(new Error('secret-token'), { cause: { code: 'ECONNREFUSED' } }); },
   });
   try {
@@ -545,7 +573,7 @@ test('voice configuration and availability never copy conversation history', asy
       assert.ok(Array.isArray(keys), 'speech reads must be scoped');
       assert.ok(keys.every(key => ['config', 'providers', 'defaults'].includes(key)), 'speech must not read session history');
       reads.push(keys);
-      return { config: {}, providers: [], defaults: {} };
+      return { config: remoteConfig(), providers: [], defaults: {} };
     },
   };
   const service = new TranscriptionService(store, {

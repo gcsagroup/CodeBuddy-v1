@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ChatInputStopButton } from './ChatInputStopButton';
@@ -45,6 +45,17 @@ describe('ChatInput stop control', () => {
       showStop: false,
       showSend: true,
     });
+  });
+
+  it('ignores the rest of a multi-click on Send and allows an immediate deliberate stop', () => {
+    const onStop = vi.fn();
+    render(<ChatInputStopButton label="Stop" onStop={onStop} />);
+    const stop = screen.getByRole('button', { name: 'Stop' });
+    fireEvent.click(stop, { detail: 2 });
+    fireEvent.click(stop, { detail: 3 });
+    expect(onStop).not.toHaveBeenCalled();
+    fireEvent.click(stop, { detail: 1 });
+    expect(onStop).toHaveBeenCalledOnce();
   });
 
   it('has a matching accessible name and tooltip and stops once per keyboard activation', async () => {

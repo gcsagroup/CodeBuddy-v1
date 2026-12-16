@@ -5,6 +5,7 @@ import type { DictationProvider } from '../types/dictation';
 import { errorMessage } from '../utils/conversionUtils';
 
 interface UseAudioRecorderOptions {
+  enabled?: boolean;
   onTranscription: (text: string) => void;
   onError: (message: string) => void;
   pushToTalk?: boolean;
@@ -156,7 +157,7 @@ async function readConfiguredDictation(parallel = false): Promise<{
   };
 }
 
-export const useAudioRecorder = ({ onTranscription, onError, pushToTalk = false, scopeId }: UseAudioRecorderOptions) => {
+export const useAudioRecorder = ({ enabled = true, onTranscription, onError, pushToTalk = false, scopeId }: UseAudioRecorderOptions) => {
   const scopeRef = useRef({ id: scopeId });
   if (scopeRef.current.id !== scopeId) scopeRef.current = { id: scopeId };
   const recordingScope = useRef(scopeRef.current);
@@ -480,6 +481,7 @@ export const useAudioRecorder = ({ onTranscription, onError, pushToTalk = false,
   );
 
   const startRecording = useCallback((): Promise<void> => {
+    if (!enabled) return Promise.resolve();
     const activeAttempt = startAttemptRef.current;
     if (activeAttempt) return activeAttempt.promise;
     if (isRecordingRef.current) return Promise.resolve();
@@ -499,9 +501,10 @@ export const useAudioRecorder = ({ onTranscription, onError, pushToTalk = false,
       }
     });
     return promise;
-  }, [runStartAttempt]);
+  }, [enabled, runStartAttempt]);
 
   useEffect(() => {
+    if (!enabled) return;
     const captureGeneration = captureGenerationRef;
     const preferenceGeneration = preferenceGenerationRef;
     mountedRef.current = true;
@@ -525,7 +528,7 @@ export const useAudioRecorder = ({ onTranscription, onError, pushToTalk = false,
       startAttemptRef.current = null;
       cleanupCapture(true);
     };
-  }, [applyDictationState, cleanupCapture]);
+  }, [enabled, applyDictationState, cleanupCapture]);
 
   return {
     notice: noticeState?.scope === scopeRef.current ? noticeState.kind : null,

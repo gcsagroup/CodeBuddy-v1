@@ -44,7 +44,7 @@ export class UpdateController {
     this.state = {
       phase: options.initialError ? 'error' : 'idle',
       currentVersion: options.version,
-      channel: options.channel ?? 'preview',
+      channel: options.channel ?? 'stable',
       error: options.initialError,
       checkStatus: 'waiting',
     };
@@ -187,7 +187,7 @@ export class UpdateController {
   private async validateRestoredCandidate(signal: AbortSignal) {
     if (!this.restored || !this.candidate) return;
     // Local metadata never authorizes execution. Re-discover through the
-    // authenticated source before using any restored candidate.
+    // public release source before using any restored candidate.
     const current = await this.options.source.check(this.options.version, this.state.channel,
       this.options.platform, this.options.arch, AbortSignal.any([signal, AbortSignal.timeout(90000)]));
     if (!current || current.releaseId !== this.candidate.releaseId || current.assetId !== this.candidate.assetId ||

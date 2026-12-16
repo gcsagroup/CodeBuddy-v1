@@ -45,12 +45,10 @@ afterEach(async () => {
 });
 
 function source(
-  options: { bytes?: Buffer; releases?: unknown[]; revoked?: boolean; login?: string } = {}
+  options: { bytes?: Buffer; releases?: unknown[]; revoked?: boolean } = {}
 ) {
   return new GitHubReleaseSource(
-    async () => ({ login: options.login || 'colleague', token: 'private-fixture-token' }),
     async (url) => {
-      if (url.endsWith('/user')) return json({ login: 'colleague' });
       expect(url).toMatch(/^https:\/\/api\.github\.com\/repos\/gcsagroup\/CodeBuddy-v1\//);
       if (url.includes('/releases?')) return json(options.releases || [release]);
       if (url.endsWith('/assets/5')) return json(manifest);
@@ -61,10 +59,9 @@ function source(
     }
   );
 }
-describe('private GitHub update release contract', () => {
-  it.each([[503, true], [429, true], [408, true], [400, false], [401, false], [403, false]])('classifies HTTP %i for bounded retry', async (status, retryable) => {
-    const update = new GitHubReleaseSource(async () => ({ login: 'fixture', token: 'fixture' }),
-      async () => new Response('', { status: Number(status) }));
+describe('public GitHub update release contract', () => {
+  it.each([[503, true], [429, false], [408, true], [400, false], [401, false], [403, false]])('classifies HTTP %i for bounded retry', async (status, retryable) => {
+    const update = new GitHubReleaseSource(async () => new Response('', { status: Number(status) }));
     const error = await update.check('1.0.0', 'preview', 'win32', 'x64', signal()).catch(error => error);
     expect(error).toBeInstanceOf(Error);
     expect(error.retryable === true).toBe(retryable);
@@ -128,14 +125,30 @@ describe('private GitHub update release contract', () => {
     expect(await readdir(root)).toEqual([artifact.name]);
     expect(await readFile(file)).toEqual(bytes);
   });
-  it('rechecks account and release authorization before downloading', async () => {
+  it('requires no login and never reads the user API, including for old version history', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce(json([release]));
+    vi.stubGlobal('fetch', fetch);
+    await new GitHubReleaseSource().check('1.44.0', 'stable', 'win32', 'x64', signal());
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0][0]).toContain('/releases?');
+    expect(fetch.mock.calls[0][1].headers).not.toHaveProperty('Authorization');
+  });
+  it('skips another architecture and finds a compatible version regardless of publication order', async () => {
+    const other = { ...release, tag_name: 'codebuddy-1.45.0', assets: [{...release.assets[0], id: 7}] };
+    const api = new GitHubReleaseSource(async url => {
+      if (url.includes('/releases?')) return json([release, other]);
+      if (url.endsWith('/7')) return json({...manifest, version:'1.45.0', artifacts:[{...artifact,arch:'arm64'}]});
+      return json(manifest);
+    });
+    expect((await api.check('1.43.24','stable','win32','x64',signal()))?.version).toBe('1.44.0');
+    expect(await api.check('1.43.24','stable','darwin','arm64',signal())).toBeUndefined();
+    await expect(source({releases:[{...release,assets:[]}]}).check('1.43.24','stable','win32','x64',signal())).rejects.toThrow('缺少更新清单');
+  });
+  it('checks for withdrawal before downloading', async () => {
     const selected = (await source().check('1.43.9', 'stable', 'win32', 'x64', signal()))!;
     await expect(
-      source({ login: 'other' }).download(selected, await directory(), signal(), vi.fn())
-    ).rejects.toThrow('账号已改变');
-    await expect(
       source({ revoked: true }).download(selected, await directory(), signal(), vi.fn())
-    ).rejects.toThrow('读取权限');
+    ).rejects.toThrow('撤回');
   });
   it('strips credentials on CDN redirects and rejects untrusted hosts', async () => {
     const request = vi
@@ -152,17 +165,16 @@ describe('private GitHub update release contract', () => {
     vi.stubGlobal('fetch', request);
     await githubRequest(
       'https://api.github.com/repos/gcsagroup/CodeBuddy-v1/releases/assets/1',
-      'secret',
       signal(),
       true
     );
-    expect(request.mock.calls[0][1].headers.Authorization).toBe('Bearer secret');
+    expect(request.mock.calls[0][1].headers.Authorization).toBeUndefined();
     expect(request.mock.calls[1][1].headers).toBeUndefined();
     request.mockResolvedValueOnce(
       new Response(null, { status: 302, headers: { location: 'https://evil.example/file' } })
     );
     await expect(
-      githubRequest('https://api.github.com/test', 'secret', signal(), true)
+      githubRequest('https://api.github.com/repos/gcsagroup/CodeBuddy-v1/releases/assets/1', signal(), true)
     ).rejects.toThrow('destination');
     expect(request).toHaveBeenCalledTimes(3);
   });

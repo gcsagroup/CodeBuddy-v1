@@ -3,7 +3,6 @@ import { app, autoUpdater, BrowserWindow, dialog, ipcMain, powerMonitor } from '
 import { scheduleUpdateChecks } from './schedule';
 import path from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { githubUpdateCredential } from '../github/githubCliAuth';
 import { GitHubReleaseSource } from './githubRelease';
 import { UpdateController } from './controller';
 import { MacUpdateInstaller, prepareWindowsInstall, previousInstallError } from './nativeInstall';
@@ -50,7 +49,7 @@ export function registerProductUpdates(options: {
     arch: process.arch,
     directory,
     initialError: previousInstallError(directory, app.getVersion()),
-    source: new GitHubReleaseSource(githubUpdateCredential),
+    source: new GitHubReleaseSource(),
     emit: (state) => {
       for (const win of BrowserWindow.getAllWindows())
         win.webContents.send('updater-event', { event: 'state', data: state });
@@ -138,7 +137,7 @@ export function registerProductUpdates(options: {
   app.on('browser-window-focus', recover);
   powerMonitor.on('resume', recover);
   ipcMain.handle('recover-update-check', recover);
-  ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = 'preview') => {
+  ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = controller.state.channel) => {
     await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.check(channel);

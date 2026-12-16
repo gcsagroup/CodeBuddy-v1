@@ -47,3 +47,13 @@ it('opens the update panel without starting a download or changing the conversat
   expect(open).toHaveBeenCalledOnce();
   expect(download).not.toHaveBeenCalled();
 });
+
+it('keeps the settings indicator after the toast closes and clears it on withdrawal', () => {
+  const indicator = vi.fn();
+  render(<SidebarUpdateAction openUpdate={vi.fn()} onAvailability={indicator} />);
+  act(() => publish(available));
+  act(() => vi.advanceTimersByTime(6500));
+  expect(indicator).toHaveBeenLastCalledWith(true);
+  act(() => publish({ ...available, phase: 'idle', version: undefined }));
+  expect(indicator).toHaveBeenLastCalledWith(false);
+});

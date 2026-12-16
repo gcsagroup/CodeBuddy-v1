@@ -53,23 +53,19 @@ export type UpdateCandidate = {
   notes: string;
   artifact: UpdateArtifact;
   assetId: number;
-  login: string;
+  login?: string; // Read legacy download receipts.
 };
-export type GitHubCredential = { login: string; token: string };
 
-// Credentials only accompany fixed GitHub API requests. Redirected asset URLs
-// receive no Authorization header and are never persisted or sent to the UI.
+// Only public release resources. No account or authorization headers.
 export async function githubRequest(
   url: string,
-  token: string,
   signal: AbortSignal,
   binary = false
 ): Promise<Response> {
   const parsed = new URL(url);
-  if (parsed.origin !== 'https://api.github.com') throw new Error('Invalid update API');
+  if (parsed.origin !== 'https://api.github.com' || parsed.username || parsed.password || !url.startsWith(API + '/releases')) throw new Error('Invalid update API');
   const response = await fetch(url, {
     headers: {
-      Authorization: `Bearer ${token}`,
       Accept: binary ? 'application/octet-stream' : 'application/vnd.github+json',
     },
     redirect: 'manual',
@@ -95,10 +91,11 @@ export class UpdateRequestError extends Error {
   constructor(message: string, readonly retryable: boolean) { super(message); }
 }
 function assertResponse(response: Response) {
-  if (response.status === 401) throw new Error('GitHub 登录已过期，请在“账号与凭据”重新连接。');
-  if (response.status === 403 || response.status === 404)
-    throw new Error('当前 GitHub 账号没有更新仓库的读取权限，或请求受到限制。');
-  if (!response.ok) throw new UpdateRequestError(`更新服务器请求失败（HTTP ${response.status}），请稍后重试。`, response.status >= 500 || response.status === 429 || response.status === 408);
+  if (response.status === 429 || (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0'))
+    throw new UpdateRequestError('GitHub 请求次数已达上限，请稍后重试。', false);
+  if ([401, 403, 404].includes(response.status))
+    throw new Error('无法读取公开更新，发布可能已撤回或访问受限。');
+  if (!response.ok) throw new UpdateRequestError(`更新服务器请求失败（HTTP ${response.status}），请稍后重试。`, response.status >= 500 || response.status === 408);
 }
 async function limitedJson(response: Response) {
   assertResponse(response);
@@ -144,19 +141,7 @@ export function selectArtifact(input: unknown, release: Release, platform: strin
 }
 
 export class GitHubReleaseSource {
-  constructor(
-    private credential: () => Promise<GitHubCredential>,
-    private request = githubRequest
-  ) {}
-  private async account(signal: AbortSignal, expected?: string) {
-    const credential = await this.credential();
-    const user = await limitedJson(
-      await this.request('https://api.github.com/user', credential.token, signal)
-    );
-    if (user.login !== credential.login || (expected && credential.login !== expected))
-      throw new Error('GitHub 账号已改变，请重新检查更新。');
-    return credential;
-  }
+  constructor(private request = githubRequest) {}
   async check(
     current: string,
     channel: UpdateChannel,
@@ -165,14 +150,13 @@ export class GitHubReleaseSource {
     signal: AbortSignal
   ): Promise<UpdateCandidate | undefined> {
     if (!validateStrict(current)) throw new Error('当前应用版本不支持自动更新。');
-    const { login, token } = await this.account(signal);
-    const candidates: UpdateCandidate[] = [];
+    const releasesToCheck: { release: Release; base: string }[] = [];
     for (let page = 1; page <= 10; page++) {
       const releases = z
         .array(releaseSchema)
         .parse(
           await limitedJson(
-            await this.request(`${API}/releases?per_page=100&page=${page}`, token, signal)
+            await this.request(`${API}/releases?per_page=100&page=${page}`, signal)
           )
         );
       for (const release of releases) {
@@ -182,36 +166,35 @@ export class GitHubReleaseSource {
           !release.tag_name.startsWith('codebuddy-')
         )
           continue;
-        const manifests = release.assets.filter((a) => a.name === 'codebuddy-update.json');
-        if (!manifests.length) continue; // Legacy releases require a one-time manual installation.
-        if (
-          manifests.length !== 1 ||
-          manifests[0].state !== 'uploaded' ||
-          manifests[0].size > 64 * 1024
-        )
-          throw new Error('更新清单无效。');
-        const manifest = await limitedJson(
-          await this.request(`${API}/releases/assets/${manifests[0].id}`, token, signal, true)
-        );
-        const version = manifestSchema.parse(manifest).version;
-        if (
-          compareVersions(version, current) <= 0 ||
-          (channel === 'stable' && version.includes('-'))
-        )
-          continue;
-        const selected = selectArtifact(manifest, release, platform, arch);
-        candidates.push({
-          ...selected,
-          releaseId: release.id,
-          tag: release.tag_name,
-          notes: release.body || '',
-          login,
-        });
+        // Skip obsolete tags before fetching manifests to conserve anonymous API quota.
+        const base = /^codebuddy-(\d+\.\d+\.\d+)(?:-|$)/.exec(release.tag_name)?.[1];
+        if (base && validateStrict(base) && compareVersions(base, current) > 0)
+          releasesToCheck.push({ release, base });
       }
       if (releases.length < 100) break;
       if (page === 10) throw new Error('发布记录过多，请联系发布者整理更新频道。');
     }
-    return candidates.sort((a, b) => compareVersions(b.version, a.version))[0];
+    let best: UpdateCandidate | undefined;
+    let incomplete = false;
+    releasesToCheck.sort((a, b) => compareVersions(b.base, a.base));
+    for (const { release, base } of releasesToCheck) {
+      if (best && compareVersions(base, best.version) <= 0) break;
+      const manifests = release.assets.filter(a => a.name === 'codebuddy-update.json');
+      if (!manifests.length) { incomplete = true; continue; }
+      if (manifests.length !== 1 || manifests[0].state !== 'uploaded' || manifests[0].size > 64 * 1024)
+        throw new Error('更新清单无效。');
+      const manifest = manifestSchema.parse(await limitedJson(
+        await this.request(API + '/releases/assets/' + manifests[0].id, signal, true)
+      ));
+      if (compareVersions(manifest.version, current) <= 0 ||
+          (channel === 'stable' && manifest.version.includes('-')) ||
+          !manifest.artifacts.some(a => a.platform === platform && a.arch === arch)) continue;
+      const selected = selectArtifact(manifest, release, platform, arch);
+      if (!best || compareVersions(selected.version, best.version) > 0)
+        best = { ...selected, releaseId: release.id, tag: release.tag_name, notes: release.body || '' };
+    }
+    if (!best && incomplete) throw new Error('新版本缺少更新清单，请联系发布者。');
+    return best;
   }
   async download(
     candidate: UpdateCandidate,
@@ -219,9 +202,8 @@ export class GitHubReleaseSource {
     signal: AbortSignal,
     progress: (percent: number) => void
   ) {
-    const { token } = await this.account(signal, candidate.login);
     const release = releaseSchema.parse(
-      await limitedJson(await this.request(`${API}/releases/${candidate.releaseId}`, token, signal))
+      await limitedJson(await this.request(`${API}/releases/${candidate.releaseId}`, signal))
     );
     const published = release.assets.find((a) => a.id === candidate.assetId);
     if (
@@ -230,12 +212,12 @@ export class GitHubReleaseSource {
       !published ||
       published.state !== 'uploaded' ||
       published.name !== candidate.artifact.name ||
+      (published.digest && published.digest !== 'sha256:' + candidate.artifact.sha256) ||
       published.size !== candidate.artifact.size
     )
       throw new Error('该更新已被撤回或替换，请重新检查更新。');
     const response = await this.request(
       `${API}/releases/assets/${candidate.assetId}`,
-      token,
       signal,
       true
     );

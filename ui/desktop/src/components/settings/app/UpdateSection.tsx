@@ -33,7 +33,7 @@ const messages = defineMessages({
   version: { id: 'productUpdate.version', defaultMessage: 'Current version: {version}' },
   idle: {
     id: 'productUpdate.idle',
-    defaultMessage: 'Use your connected GitHub account to check for updates.',
+    defaultMessage: 'Check public releases without signing in to GitHub.',
   },
   checking: { id: 'productUpdate.checking', defaultMessage: 'Checking for updates…' },
   available: { id: 'productUpdate.available', defaultMessage: 'Version {version} is available.' },
@@ -63,7 +63,7 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
   const intl = useIntl();
   const [state, setState] = useState<UpdateState>({
     phase: 'idle',
-    channel: 'preview',
+    channel: 'stable',
     currentVersion: window.electron.getVersion(),
   });
   const [automatic, setAutomatic] = useState<boolean | undefined>();

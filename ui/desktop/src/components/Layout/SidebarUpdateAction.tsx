@@ -14,11 +14,14 @@ const messages = defineMessages({
   dismiss: { id: 'productUpdate.dismiss', defaultMessage: 'Dismiss update notification' },
 });
 
-export function SidebarUpdateAction({ openUpdate }: { openUpdate: () => void }) {
+export function SidebarUpdateAction({ openUpdate, onAvailability }: { openUpdate: () => void; onAvailability?: (available: boolean) => void }) {
   const intl = useIntl();
   const [state, setState] = useState<UpdateState>();
   const [notice, setNotice] = useState<string>();
   useEffect(() => subscribeProductUpdates(setState), []);
+  useEffect(() => {
+    onAvailability?.(state?.phase === 'available' || state?.phase === 'ready');
+  }, [onAvailability, state?.phase]);
   useEffect(() => {
     const recover = () => { void window.electron.recoverUpdateCheck?.().catch(() => {}); };
     window.addEventListener('online', recover);

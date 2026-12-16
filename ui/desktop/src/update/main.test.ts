@@ -16,7 +16,6 @@ vi.mock('node:fs/promises', () => {
   const methods = { mkdir: async () => {}, writeFile: async () => {} };
   return { ...methods, default: methods };
 });
-vi.mock('../github/githubCliAuth', () => ({ githubUpdateCredential: vi.fn() }));
 vi.mock('../utils/logger', () => ({ default: { warn: vi.fn() } }));
 vi.mock('./githubRelease', () => ({ GitHubReleaseSource: class {} }));
 vi.mock('./preflight', () => ({ checkInstallEnvironment: hooks.preflight }));

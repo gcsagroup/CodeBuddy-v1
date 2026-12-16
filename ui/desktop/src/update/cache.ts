@@ -10,7 +10,7 @@ const record = z.object({
   status: z.enum(['downloading', 'ready']).default('ready'),
   candidate: z.object({
     version: z.string().refine(validateStrict), tag: z.string(), notes: z.string(),
-    releaseId: z.number().int().positive(), assetId: z.number().int().positive(), login: z.string(),
+    releaseId: z.number().int().positive(), assetId: z.number().int().positive(), login: z.string().optional(),
     artifact: z.object({
       platform: z.enum(['win32', 'darwin']), arch: z.enum(['x64', 'arm64']),
       name: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,180}$/),

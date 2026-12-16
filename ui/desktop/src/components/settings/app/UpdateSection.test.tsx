@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { defaultSettings } from '../../../utils/settings';
 import UpdateSection from './UpdateSection';
 import type { UpdateState } from '../../../update/types';
 vi.mock('../../../i18n', () => ({
@@ -15,7 +16,12 @@ let callback: (value: { event: string; data: UpdateState }) => void;
 const unsubscribe = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
+  const settings = { ...defaultSettings };
   Object.assign(window.electron, {
+    getSetting: vi.fn(async (key: keyof typeof settings) => settings[key]),
+    setSetting: vi.fn(async (key: 'automaticUpdateChecks', value: boolean) => {
+      settings[key] = value;
+    }),
     getVersion: () => '1.43.10',
     getUpdateState: vi.fn().mockResolvedValue(idle),
     onUpdaterEvent: vi.fn((fn) => {
@@ -31,6 +37,23 @@ beforeEach(() => {
       .mockResolvedValue({ ...idle, phase: 'ready', version: '1.43.11' }),
     cancelUpdate: vi.fn().mockResolvedValue(undefined),
   });
+});
+it('enables automatic checks by default and respects a saved opt-out when reopened', async () => {
+  expect(defaultSettings.automaticUpdateChecks).toBe(true);
+  const first = render(<UpdateSection />);
+  const toggle = () => screen.getByRole('switch', { name: 'Automatically check for updates' });
+  await waitFor(() => expect(toggle()).toBeChecked());
+  expect(window.electron.getSetting).toHaveBeenCalledWith('automaticUpdateChecks');
+  expect(window.electron.setSetting).not.toHaveBeenCalled();
+  fireEvent.click(toggle());
+  await waitFor(() => expect(toggle()).toBeEnabled());
+  expect(window.electron.setSetting).toHaveBeenCalledWith('automaticUpdateChecks', false);
+  first.unmount();
+
+  render(<UpdateSection />);
+  await waitFor(() => expect(toggle()).toBeEnabled());
+  expect(toggle()).not.toBeChecked();
+  expect(window.electron.setSetting).toHaveBeenCalledTimes(1);
 });
 it('shows the requested switch state while saving, blocks duplicate writes and rolls back failure', async () => {
   let rejectSave!: (reason: Error) => void;
@@ -53,7 +76,9 @@ it('shows the requested switch state while saving, blocks duplicate writes and r
 
 it('checks, downloads only on click and keeps a deferred update ready without an error', async () => {
   const view = render(<UpdateSection />);
-  expect(screen.getByRole('button', { name: 'Update channel' })).toHaveTextContent('Preview releases');
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Update channel' })).toHaveTextContent('Preview releases')
+  );
   fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
   await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith('preview'));
   fireEvent.click(await screen.findByRole('button', { name: 'Download update' }));

@@ -14,13 +14,13 @@ const candidate: UpdateCandidate = { version: '2.0.0', tag: 'v2.0.0', notes: 'Fi
 beforeEach(async () => { directory = await mkdtemp(path.join(os.tmpdir(), 'update-recovery-')); });
 afterEach(async () => { await rm(directory, { recursive: true, force: true }); });
 function setup(overrides = {}) {
-  const source = new GitHubReleaseSource(async () => ({ login: 'tester', token: 'fixture' }));
+  const source = new GitHubReleaseSource();
   vi.spyOn(source, 'check').mockResolvedValue(candidate);
   vi.spyOn(source, 'download').mockImplementation(async () => {
     const file = path.join(directory, candidate.artifact.name); await writeFile(file, bytes); return file;
   });
   const install = vi.fn().mockResolvedValue(false);
-  const controller = new UpdateController({ directory, version: '1.0.0', platform: 'win32', arch: 'x64', source, install, emit: vi.fn(), ...overrides });
+  const controller = new UpdateController({ channel: 'preview', directory, version: '1.0.0', platform: 'win32', arch: 'x64', source, install, emit: vi.fn(), ...overrides });
   return { controller, source, install };
 }
 it('restores a verified download after restart without network or download; authenticates before install', async () => {

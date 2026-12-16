@@ -6,6 +6,7 @@ import '../../src/styles/main.css';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import type { UpdateState } from '../../src/update/types';
 import { SidebarUpdateAction } from '../../src/components/Layout/SidebarUpdateAction';
+import { UpdatePanel } from '../../src/components/settings/app/UpdatePanel';
 import UpdateSection from '../../src/components/settings/app/UpdateSection';
 
 applyThemeTokens('light');
@@ -33,9 +34,16 @@ Object.assign(window, { electron: {
   },
   installUpdate: async () => ++attempts === 1 ? ready : publish({ ...ready, phase: 'installing' }),
 } });
+function UpdateFixture() {
+  const [open, setOpen] = React.useState(false);
+  return <>
+    <aside><SidebarUpdateAction openUpdate={() => setOpen(true)} /></aside>
+    <main className="max-w-2xl mx-auto p-6"><h1>CodeBuddy 更新</h1><UpdateSection /></main>
+    <UpdatePanel open={open} onOpenChange={setOpen} />
+  </>;
+}
 createRoot(document.getElementById('root')!).render(
   <IntlProvider locale="zh-CN" messages={Object.fromEntries(Object.entries(zhCN).map(([k, v]) => [k, v.defaultMessage]))}>
-    <aside><SidebarUpdateAction openUpdate={() => document.querySelector('main')?.focus()} /></aside>
-    <main tabIndex={-1} className="max-w-2xl mx-auto p-6"><h1>CodeBuddy 更新</h1><UpdateSection /></main>
+    <UpdateFixture />
   </IntlProvider>
 );

@@ -34,10 +34,18 @@ test('downloaded update explains interruption, stays ready after Later and shows
     expect(await badge.evaluate(el => window.getComputedStyle(el).boxShadow)).not.toBe('none');
     await page.screenshot({ path: test.info().outputPath('sidebar-download.png') });
     await badge.click();
+    const panel = page.getByRole('dialog', { name: 'CodeBuddy 更新' });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('heading')).toBeFocused();
+    await expect(panel.getByRole('progressbar')).toHaveCount(0);
+    await panel.getByRole('button', { name: '下载更新', exact: true }).click();
+    await expect(panel.getByRole('progressbar')).toHaveAttribute('value', '50');
     await expect(sidebar.getByText('50%')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
     const restart = sidebar.getByRole('button', { name: /待重启/ });
     await restart.click();
-    await expect(page.locator('main')).toBeFocused();
+    await expect(panel.getByRole('heading')).toBeFocused();
     await expect(page.getByRole('button', { name: '重启并更新', exact: true })).toBeEnabled();
     expect(errors).toEqual([]);
   } finally {

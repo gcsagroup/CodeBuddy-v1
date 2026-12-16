@@ -1,6 +1,6 @@
 import type { UpdateController } from './controller';
 
-const PERIOD = 6 * 60 * 60 * 1000;
+const PERIOD = 4 * 60 * 60 * 1000;
 const RETRIES = [60_000, 5 * 60_000, 15 * 60_000];
 
 // One scheduler owns startup, recovery and periodic checks. UI events are only hints.
@@ -32,7 +32,11 @@ export function scheduleUpdateChecks(controller: UpdateController,
   return {
     recover() {
       // Focus/online/resume storms must not interrupt startup or active downloads.
-      if (!stopped && !pending && Date.now() - lastAttempt >= 60_000) void check();
+      const status = controller.state.checkStatus;
+      if (!stopped && !pending && Date.now() - lastAttempt >= 60_000 &&
+          (status === 'network-blocked' || status === 'disabled' ||
+            (status === 'failed' && controller.state.checkRetryable) ||
+            Date.now() >= (controller.state.nextCheckAt ?? Infinity))) void check();
     },
     stop() { stopped = true; clearTimeout(timer); },
   };

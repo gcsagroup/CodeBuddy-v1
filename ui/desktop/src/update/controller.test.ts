@@ -29,7 +29,7 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
   const checkPromise = new Promise<UpdateCandidate>((resolve) => {
     resolveCheck = resolve;
   });
-  const source = new GitHubReleaseSource(async () => ({ login: 'tester', token: 'fixture' }));
+  const source = new GitHubReleaseSource();
   vi.spyOn(source, 'check').mockReturnValue(checkPromise);
   vi.spyOn(source, 'download').mockImplementation(async () => {
     await writeFile(file, data);
@@ -50,13 +50,13 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
     install,
   });
   try {
-    expect(controller.state.channel).toBe('preview');
+    expect(controller.state.channel).toBe('stable');
     await controller.checkInBackground(() => false);
     expect(source.check).not.toHaveBeenCalled();
     const pending = controller.check(controller.state.channel);
     await controller.check('stable');
     expect(source.check).toHaveBeenCalledOnce();
-    expect(source.check).toHaveBeenCalledWith('1.43.10', 'preview', 'win32', 'x64', expect.anything());
+    expect(source.check).toHaveBeenCalledWith('1.43.10', 'stable', 'win32', 'x64', expect.anything());
     resolveCheck(candidate);
     await pending;
     expect(controller.state.phase).toBe('available');
@@ -81,7 +81,7 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
 });
 
 it('silently discovers releases and gives manual channel changes precedence', async () => {
-  const source = new GitHubReleaseSource(async () => ({ login: 'tester', token: 'fixture' }));
+  const source = new GitHubReleaseSource();
   const emit = vi.fn(), install = vi.fn();
   const controller = new UpdateController({ version:'1.43.22', channel:'stable', platform:'win32', arch:'x64', directory:'unused', source, emit, install });
   const candidate: UpdateCandidate = {version:'1.43.23',tag:'codebuddy-1.43.23',releaseId:10,assetId:11,login:'tester',notes:'test',

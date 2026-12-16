@@ -23,9 +23,9 @@ begin
     InstalledFileIndex.Add(FilePath);
   end;
   Component := InstallationComponent(FilePath);
-  InstallItemLabel.Caption := Component;
   if Component <> DetailsComponent then
   begin
+    InstallItemLabel.Caption := Component;
     Log('正在准备 · ' + Component);
     DetailsComponent := Component;
   end;

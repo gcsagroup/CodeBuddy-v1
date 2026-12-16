@@ -93,6 +93,26 @@ test('installer selection does not mistake a flag for the stage path or break Sq
   assert.throws(() => buildOptions(['--installer=inno', '--finalize-only']), /only available for Squirrel/);
   assert.throws(() => buildOptions(['--installer=unknown']), /inno or squirrel/);
   assert.throws(() => buildOptions(['--install']), /Usage/);
+  const isolated = ['--installer=inno', '--make-only', 'pinned-stage', '--app-dir=pinned-app'];
+  assert.equal(buildOptions(isolated).appDir, path.resolve('pinned-app'));
+  for (const arg of isolated.slice(0, 3)) assert.throws(() => buildOptions(isolated.filter(item => item !== arg)), /--app-dir/);
+  assert.throws(() => buildOptions([...isolated, '--app-dir=another']), /--app-dir/);
+});
+
+test('Windows x64 Harness packaging keeps native PTY backends, licenses and unrelated artifacts', () => {
+  const { includeHarnessFile } = require('./stage-harness-distribution.cjs');
+  const prefix = 'runtime/harness/node_modules/node-pty/';
+  for (const suffix of ['prebuilds/win32-arm64/conpty.node', 'prebuilds/linux-x64', 'prebuilds/darwin-arm64/pty.node',
+    'prebuilds/win32-x64/conpty.pdb', 'third_party/conpty/1.25/win10-arm64/OpenConsole.exe']) {
+    assert.equal(includeHarnessFile(prefix + suffix, 'win32', 'x64'), false, suffix);
+    assert.equal(includeHarnessFile(prefix + suffix, 'darwin', 'arm64'), true);
+    assert.equal(includeHarnessFile(prefix + suffix, 'win32', 'arm64'), true);
+    assert.equal(includeHarnessFile('runtime/other/' + suffix, 'win32', 'x64'), true);
+  }
+  for (const suffix of ['LICENSE', 'prebuilds/win32-x64/conpty.node', 'prebuilds/win32-x64/conpty_console_list.node',
+    'prebuilds/win32-x64/conpty/OpenConsole.exe', 'prebuilds/win32-x64/conpty/conpty.dll',
+    'third_party/conpty/1.25/win10-x64/OpenConsole.exe', 'lib/windowsTerminal.js'])
+    assert.equal(includeHarnessFile(prefix + suffix, 'win32', 'x64'), true, suffix);
 });
 
 test('missing compiler and translation are explicit errors, without downloading or installing tools', t => {

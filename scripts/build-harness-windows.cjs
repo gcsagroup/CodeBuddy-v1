@@ -35,7 +35,7 @@ async function main() {
     throw new Error('--make-only requires an existing verified stage and packaged application');
   }
   if (makeOnly) {
-    const packaged = path.join(desktop, 'out/CodeBuddy-win32-x64');
+    const packaged = options.appDir ?? path.join(desktop, 'out/CodeBuddy-win32-x64');
     const stagedManifest = fs.readFileSync(path.join(stage, 'manifest.json'), 'utf8');
     const packagedManifest = fs.readFileSync(path.join(packaged, 'resources/harness-distribution/manifest.json'), 'utf8');
     if (!fs.existsSync(path.join(packaged, 'CodeBuddy.exe')) || stagedManifest !== packagedManifest) {
@@ -60,7 +60,7 @@ async function main() {
   const forgeBin = path.resolve(path.dirname(forgePackage), forge.bin['electron-forge']);
   if (options.installer === 'inno') {
     if (!makeOnly) run([forgeBin, 'package', '--platform=win32', '--arch=x64'], desktop);
-    console.log(JSON.stringify(makeWizardInstaller({ root, stage, tools: innoTools })));
+    console.log(JSON.stringify(makeWizardInstaller({ root, stage, tools: innoTools, appDir: options.appDir })));
   } else {
     run([forgeBin, 'make', '--platform=win32', '--arch=x64', '--targets=@electron-forge/maker-squirrel', ...(makeOnly ? ['--skip-package'] : [])], desktop);
   }

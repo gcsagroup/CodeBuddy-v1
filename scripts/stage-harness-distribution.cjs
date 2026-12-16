@@ -9,12 +9,43 @@ const { powerShellRuntime } = require('../runtime/powershell-runtime.cjs');
 // Runtime adapters explicitly resolve these packages through the UI manifests.
 const uiRuntimeDependencies = [['yaml', 'ui/desktop'], ['smol-toml', 'ui/desktop'], ['zod', 'ui/sdk']];
 
+// Do not discard bytecode-only modules or Python sources. Ignore only caches
+// with their corresponding source file in the same distribution tree.
+async function includeRuntimeAsset(file) {
+  const name = path.basename(file);
+  if (['.bin', '.cache', '.DS_Store'].includes(name)) return false;
+  if (path.basename(path.dirname(file)) !== '__pycache__') return true;
+  const cache = /^(.+)\.cpython-\d+(?:\.opt-\d+)?\.pyc$/.exec(name);
+  if (!cache) return true;
+  const source = path.join(path.dirname(file), '..', cache[1] + '.py');
+  try { return !(await fs.stat(source)).isFile(); }
+  catch (error) { if (error.code === 'ENOENT') return true; throw error; }
+}
+
+// Only runtime dependencies go through this filter. Keep type stubs in the
+// separate language-server payloads and keep all native code and licenses.
+function includeDependencyFile(directory, file) {
+  const relative = path.relative(directory, file).split(path.sep).join('/');
+  if (relative.endsWith('.map')) return false;
+  // Compiled SDK entry points are used by the embedded Node runtime.
+  const packageName = path.basename(directory);
+  if (packageName === 'zod' && relative.startsWith('src/') && relative.includes('/tests/') && /\.tsx?$/.test(relative)) return false;
+  if (packageName === 'openai' || (packageName === 'sdk' && path.basename(path.dirname(directory)) === '@anthropic-ai')) {
+    if (/^src\/.*\.[cm]?ts$/.test(relative)) {
+      const compiled = relative.slice(4).replace(/\.[cm]?ts$/, '.js');
+      if (require('node:fs').statSync(path.join(directory, compiled), { throwIfNoEntry: false })?.isFile()) return false;
+    }
+  }
+  return true;
+}
+
 async function copyUiRuntimeDependencies(repoRoot, destination) {
   for (const [name, base] of uiRuntimeDependencies) {
     for (const directory of dependencyClosure([name], path.join(repoRoot, base))) {
       const relative = path.relative(repoRoot, directory);
       if (!relative.startsWith('ui' + path.sep)) throw new Error(`UI runtime dependency is outside ui: ${directory}`);
-      await fs.cp(directory, path.join(destination, relative), { recursive: true, dereference: true });
+      await fs.cp(directory, path.join(destination, relative), { recursive: true, dereference: true,
+        filter: file => includeDependencyFile(directory, file) });
     }
   }
 }
@@ -73,7 +104,7 @@ async function copyRuntimeSources(runtime, destination) {
     if (entry.isFile() && /\.(mjs|cjs|json)$/.test(entry.name) || entry.name === 'assets') {
       await fs.cp(path.join(runtime, entry.name), path.join(destination, entry.name), {
         recursive: true, dereference: true,
-        filter: file => !['.bin', '.cache', '.DS_Store'].includes(path.basename(file)),
+        filter: includeRuntimeAsset,
       });
     }
   }
@@ -106,6 +137,17 @@ async function stageWindowsToolRuntime(runtime, destination) {
   await fs.copyFile(path.join(python, 'LICENSE.txt'), path.join(tools, 'licenses/python-windows-LICENSE.txt'));
 }
 
+// Only standalone Harness PTY artifacts are filtered here. The desktop's
+// unpacked files are indexed by Electron's integrity-checked ASAR header.
+function includeHarnessFile(relative, platform = process.platform, arch = process.arch) {
+  const prefix = 'runtime/harness/node_modules/node-pty/';
+  if (platform !== 'win32' || arch !== 'x64' || !relative.startsWith(prefix)) return true;
+  const entry = relative.slice(prefix.length);
+  return !/^prebuilds\/(?:darwin-(?:arm64|x64)|linux-(?:arm64|x64)|win32-arm64)(?:\/|$)/.test(entry)
+    && !/^prebuilds\/win32-x64\/[^/]+\.pdb$/i.test(entry)
+    && !/^third_party\/conpty\/[^/]+\/win10-arm64(?:\/|$)/.test(entry);
+}
+
 async function copyRuntimeDependency(runtime, directory, destination) {
   const relative = path.relative(runtime, directory);
   if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
@@ -119,7 +161,8 @@ async function copyRuntimeDependency(runtime, directory, destination) {
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
     file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
-    file !== upstreamTests && !file.endsWith('.map') && !file.endsWith('.d.ts') });
+    file !== upstreamTests && !file.endsWith('.d.ts') && includeDependencyFile(directory, file) &&
+    includeHarnessFile('runtime/' + path.relative(runtime, file).replaceAll('\\', '/')) });
   return target;
 }
 
@@ -149,7 +192,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await fs.mkdir(destination, { recursive: false });
   const copy = async (source, target) => {
     await fs.mkdir(path.dirname(target), { recursive: true });
-    await fs.cp(source, target, { recursive: true, dereference: true, filter: file => !['.bin', '.cache', '.DS_Store'].includes(path.basename(file)) });
+    await fs.cp(source, target, { recursive: true, dereference: true, filter: includeRuntimeAsset });
   };
   await copy(process.execPath, path.join(destination, 'node', target.node));
   await copy(path.join(runtime, 'py'), path.join(destination, 'runtime/py'));
@@ -213,6 +256,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
       await copy(path.join(runtime, 'tools/bin', binary), path.join(destination, 'runtime/tools/bin', binary));
     }
     await stageWindowsToolRuntime(runtime, destination);
+    await require('./windows-office-runtime.cjs').stageOfficeRuntime(destination);
   } else {
     const { macArtifactFiles } = require('../runtime/builtin-artifacts.mjs');
     for (const file of Object.values(macArtifactFiles))
@@ -238,7 +282,7 @@ async function stageHarness(repoRoot, destination, options = {}) {
   await fs.writeFile(path.join(destination, 'manifest.json'), JSON.stringify({ schemaVersion: 1, engine: 'deepseek-harness', nodeVersion: process.versions.node, createdAt: new Date().toISOString(), sourceDigest, runtimeDependencies: [...roots].sort(), adapterDependencies, files }, null, 2));
   return { destination, sourceDigest, files: files.length };
 }
-module.exports = { stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, copyRuntimeDependency, stageWindowsToolRuntime, copyUiRuntimeDependencies };
+module.exports = { includeRuntimeAsset, includeDependencyFile, stageHarness, distributionTarget, assertOfficeTarget, copyRuntimeSources, copyHarnessSources, copyRuntimeDependency, includeHarnessFile, stageWindowsToolRuntime, copyUiRuntimeDependencies };
 if (require.main === module) {
   stageHarness(path.resolve(__dirname, '..'), path.resolve(process.argv[2])).then(result => console.log(JSON.stringify(result))).catch(error => { console.error(error); process.exitCode = 1; });
 }

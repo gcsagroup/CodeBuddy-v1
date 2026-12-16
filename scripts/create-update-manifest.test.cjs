@@ -21,3 +21,22 @@ test('release manifest binds each platform to actual package bytes and rejects a
   fs.writeFileSync(file, '');
   assert.throws(() => createManifest('1.43.10', [input]), /Empty/);
 });
+
+test('release staging rejects stale versions and modified binaries before writing a dual-platform manifest', t => {
+  const { prepareRelease } = require('./create-update-manifest.cjs');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codebuddy-release-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const write = (name, data) => fs.writeFileSync(path.join(dir, name), data);
+  const digest = data => createHash('sha256').update(data).digest('hex');
+  const version = '1.43.25';
+  write('build-receipt.json', JSON.stringify({version, installer:'inno', installerBytes:3, installerSha256:digest('exe')}));
+  write('artifacts.json', JSON.stringify({version, arch:'arm64', artifacts:[{file:'CodeBuddy.zip', bytes:3, sha256:digest('zip')}]}));
+  write('CodeBuddy-1.43.25-windows-x64.exe', 'exe');
+  write('CodeBuddy-1.43.25-macos-arm64.zip', 'bad');
+  assert.throws(() => prepareRelease(dir, '1.43.26'), /mismatch/);
+  assert.throws(() => prepareRelease(dir, version), /receipt/);
+  assert.equal(fs.existsSync(path.join(dir,'codebuddy-update.json')), false);
+  write('CodeBuddy-1.43.25-macos-arm64.zip', 'zip');
+  assert.equal(prepareRelease(dir, version).artifacts.length, 2);
+  assert.throws(() => prepareRelease(dir, version), /EEXIST/);
+});

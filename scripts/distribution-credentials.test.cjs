@@ -3,7 +3,31 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const { copyRuntimeSources } = require('./stage-harness-distribution.cjs');
+const { copyRuntimeSources, includeRuntimeAsset, includeDependencyFile } = require('./stage-harness-distribution.cjs');
+
+test('drop regenerated Python caches and development files, never bytecode-only modules or JS entry points', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-runtime-filter-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const cache = path.join(dir, '__pycache__', 'model.cpython-312.opt-1.pyc');
+  await fs.mkdir(path.dirname(cache));
+  await fs.writeFile(cache, 'cache');
+  assert.equal(await includeRuntimeAsset(cache), true);
+  await fs.writeFile(path.join(dir, 'model.py'), 'print(1)');
+  assert.equal(await includeRuntimeAsset(cache), false);
+  assert.equal(await includeRuntimeAsset(path.join(dir, 'model.pyc')), true);
+  assert.equal(await includeRuntimeAsset(path.join(dir, 'model.py')), true);
+  const sdk = path.join(dir, 'openai');
+  await fs.mkdir(sdk);
+  const keep = relative => includeDependencyFile(sdk, path.join(sdk, relative));
+  assert.equal(keep('src/index.ts'), true);
+  await fs.writeFile(path.join(sdk, 'index.js'), 'exports.ready = true');
+  assert.equal(keep('src/index.ts'), false);
+  for (const file of ['index.js', 'index.mjs', 'LICENSE', 'native.node', 'src/only.ts', 'index.d.mts', 'index.d.cts']) assert.equal(keep(file), true);
+  assert.equal(keep('index.js.map'), false);
+  const zod = path.join(dir, 'zod');
+  assert.equal(includeDependencyFile(zod, path.join(zod, 'src/v4/core/tests/a.test.ts')), false);
+  assert.equal(includeDependencyFile(zod, path.join(zod, 'src/v4/core/index.ts')), true);
+});
 const { preparePowerShellFixture } = require('../runtime/tests/fixtures/powershell-payload.cjs');
 
 test('runtime staging excludes legacy distribution credentials while retaining runtime sources', async t => {

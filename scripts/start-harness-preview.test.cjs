@@ -110,7 +110,24 @@ function fixture(t) {
   };
 }
 
-test('preview uses the product data root, supports isolation and rejects legacy aliases', (t) => {
+test('Mac test profiles reject release paths including aliases and custom locations', t => {
+  const home = fixture(t).root;
+  const { macPreviewHome, locationFile } = require('../runtime/storage-management.cjs');
+  const live = path.join(home, 'custom');
+  const alias = path.join(home, 'alias');
+  const locator = locationFile({}, home, 'darwin');
+  fs.mkdirSync(path.dirname(locator), { recursive: true });
+  fs.mkdirSync(live);
+  fs.symlinkSync(live, alias, process.platform === 'win32' ? 'junction' : 'dir');
+  fs.writeFileSync(locator, live);
+  assert.equal(macPreviewHome(undefined, home), path.join(home, '.CodeBuddy-Preview'));
+  for (const other of ['.CodeBuddy', '.codebuddy', '.CodeAgentPro', 'custom', 'alias/child']) {
+    assert.throws(() => macPreviewHome(path.join(home, other), home), /独立数据目录/);
+  }
+  assert.equal(fs.readFileSync(locator, 'utf8'), live);
+});
+
+test('preview uses platform defaults, supports isolation and rejects legacy aliases', (t) => {
   const isolatedConfig = fixture(t).root;
   const root = path.resolve('preview-fixture');
   const inherited = {
@@ -139,13 +156,15 @@ test('preview uses the product data root, supports isolation and rejects legacy 
   assert.equal(isolated.CODEBUDDY_WORKSPACE_ROOT, path.join(isolatedHome, 'workspaces'));
   const configEnv = { APPDATA: isolatedConfig, XDG_CONFIG_HOME: isolatedConfig };
   const defaults = previewEnvironment(root, 12345, 'fixture-secret', configEnv);
-  assert.equal(defaults.CODEBUDDY_HOME, path.join(os.homedir(), '.CodeBuddy'));
+  assert.equal(defaults.CODEBUDDY_HOME, path.join(os.homedir(), process.platform === 'darwin' ? '.CodeBuddy-Preview' : '.CodeBuddy'));
   assert.equal(defaults.CODEBUDDY_WORKSPACE_ROOT, path.join(defaults.CODEBUDDY_HOME, 'workspaces'));
-  const locator = require('../runtime/storage-management.cjs').locationFile(configEnv);
-  fs.mkdirSync(path.dirname(locator), { recursive: true });
-  const selected = path.join(isolatedConfig, 'selected-data');
-  fs.writeFileSync(locator, selected + '\n');
-  assert.equal(previewEnvironment(root, 12345, 'fixture-secret', configEnv).CODEBUDDY_HOME, selected);
+  if (process.platform !== 'darwin') {
+    const locator = require('../runtime/storage-management.cjs').locationFile(configEnv);
+    fs.mkdirSync(path.dirname(locator), { recursive: true });
+    const selected = path.join(isolatedConfig, 'selected-data');
+    fs.writeFileSync(locator, selected + '\n');
+    assert.equal(previewEnvironment(root, 12345, 'fixture-secret', configEnv).CODEBUDDY_HOME, selected);
+  }
   assert.equal(previewEnvironment(root, 12345, 'fixture-secret', configEnv, isolatedHome).CODEBUDDY_HOME, isolatedHome);
   assert.throws(() => previewEnvironment(root, 12346, 'fixture-secret', inherited, 'relative-data'), /absolute path/);
   assert.throws(() => previewEnvironment(root, 12346, 'fixture-secret', { CODEBUDDY_HOME: 'relative' }), /absolute non-root/);
@@ -161,7 +180,7 @@ for (const configured of [false, true]) {
     assert.equal(code, 0);
     const observed = JSON.parse(fs.readFileSync(path.join(root, 'desktop-observed.json'), 'utf8'));
     assert.equal(observed.home, expectedHome);
-    assert.equal(observed.workspaceRoot, path.join(root, 'user-workspace'));
+    assert.equal(observed.workspaceRoot, fs.realpathSync(path.join(root, 'user-workspace')));
     assert.equal(observed.workingDir, observed.workspaceRoot);
     assert.notEqual(observed.workingDir, root);
     assert.ok(fs.statSync(observed.workspaceRoot).isDirectory());

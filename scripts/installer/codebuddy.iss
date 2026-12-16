@@ -40,7 +40,9 @@ WizardSmallImageFile={#ProductImage}
 WizardImageFile=
 WizardStyle=modern light
 WizardSizePercent=100,100
-Compression=lzma2/normal
+; Keep the offline payload in one solid stream. The larger dictionary is
+; especially useful for related Electron, language and Office libraries.
+Compression=lzma2/ultra64
 SolidCompression=yes
 CloseApplications=no
 RestartApplications=no

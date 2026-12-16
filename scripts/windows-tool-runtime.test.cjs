@@ -5,6 +5,15 @@ const path = require('node:path');
 const os = require('node:os');
 const { stageWindowsToolRuntime } = require('./stage-harness-distribution.cjs');
 
+test('Office must reject missing and substituted local redistributables', async t => {
+  const { verifyOfficeRuntime } = require('./windows-office-runtime.cjs');
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-office-crt-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  await assert.rejects(verifyOfficeRuntime(root), { code: 'ENOENT' });
+  await fs.writeFile(path.join(root, 'msvcp140.dll'), 'not the pinned release');
+  await assert.rejects(verifyOfficeRuntime(root), /Invalid x64 Office/);
+});
+
 test('Windows tool distribution carries its own VC runtime and upstream license; missing payload fails closed', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-tool-crt-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

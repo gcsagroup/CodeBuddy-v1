@@ -8,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 const stage = path.resolve(process.argv[2]);
 await assert.rejects(access(path.join(stage, 'runtime/distribution-credentials.json')), { code: 'ENOENT' });
 if (process.platform === 'win32') {
+  const { officeBin, verifyOfficeRuntime } = await import('./windows-office-runtime.cjs');
+  await verifyOfficeRuntime(officeBin(stage));
   // A successful tool call on a development PC can silently borrow System32's
   // VC runtime. Require the app-local copy before testing native execution.
   assert.deepEqual(await readFile(path.join(stage, 'runtime/tools/bin/vcruntime140.dll')),
@@ -44,6 +46,8 @@ try {
   { cwd: evidence, windowsHide: true, encoding: 'utf8', timeout: 30000 });
   assert.equal(python.error, undefined);
   assert.equal(python.status, 0, python.stderr);
+  const { checkOffice } = await import(pathToFileURL(path.join(stage, 'runtime/office-check.mjs')));
+  await checkOffice(dependencies.value.python);
   // Use relocated bundled Node/Python/Pyright, including after macOS signing.
   // Neither language-service startup nor its imports may alter the signed app.
   await writeFile(path.join(evidence, 'code-navigation-fixture.py'), 'def bundled_add(left, right):\n    return left + right\n');

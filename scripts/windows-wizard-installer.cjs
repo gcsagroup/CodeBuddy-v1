@@ -7,12 +7,20 @@ const { spawnSync } = require('node:child_process');
 function buildOptions(args) {
   const installer = args.find(arg => arg.startsWith('--installer='))?.slice(12) ?? 'squirrel';
   if (!['inno', 'squirrel'].includes(installer)) throw new Error('Installer must be inno or squirrel');
-  const unknown = args.filter(arg => arg.startsWith('--') && !['--make-only', '--finalize-only'].includes(arg) && !arg.startsWith('--installer='));
+  const appDirs = args.filter(arg => arg.startsWith('--app-dir='));
+  const unknown = args.filter(arg => arg.startsWith('--') && !['--make-only', '--finalize-only'].includes(arg) && !arg.startsWith('--installer=') && !arg.startsWith('--app-dir='));
   const stages = args.filter(arg => !arg.startsWith('--'));
   if (unknown.length || stages.length > 1) throw new Error('Usage: build-harness-windows.cjs [stage-directory] [--installer=inno|squirrel] [--make-only|--finalize-only]');
   const finalizeOnly = args.includes('--finalize-only');
   if (finalizeOnly && installer !== 'squirrel') throw new Error('--finalize-only is only available for Squirrel');
-  return { installer, stage: stages[0], finalizeOnly, makeOnly: finalizeOnly || args.includes('--make-only') };
+  const options = { installer, stage: stages[0], finalizeOnly, makeOnly: finalizeOnly || args.includes('--make-only') };
+  if (appDirs.length) {
+    const appDir = appDirs[0].slice('--app-dir='.length);
+    if (!appDir.trim() || appDirs.length !== 1 || !options.makeOnly || !options.stage || installer !== 'inno')
+      throw new Error('--app-dir requires one packaged application, an explicit stage and --installer=inno --make-only');
+    options.appDir = path.resolve(appDir);
+  }
+  return options;
 }
 
 function resolveCompiler(env = process.env) {
@@ -69,9 +77,9 @@ function inspectApplication(packaged, stage) {
   return { sourceDigest: manifest.sourceDigest, appAsarSha256: hash(path.join(packaged, 'resources/app.asar')), longestRelativePath, files, installedBytes };
 }
 
-function makeWizardInstaller({ root, stage, tools = resolveCompiler() }) {
+function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir }) {
   const desktop = path.join(root, 'ui/desktop');
-  const packaged = path.join(desktop, 'out/CodeBuddy-win32-x64');
+  const packaged = appDir ?? path.join(desktop, 'out/CodeBuddy-win32-x64');
   const identity = inspectApplication(packaged, stage);
   const compilerInput = stageInstallerApplication(packaged, identity.longestRelativePath);
   if (compilerInput !== packaged) {
@@ -79,6 +87,12 @@ function makeWizardInstaller({ root, stage, tools = resolveCompiler() }) {
     if (copied.appAsarSha256 !== identity.appAsarSha256 || copied.files !== identity.files) throw new Error('Short installer input differs from the completed application');
   }
   const { version } = JSON.parse(fs.readFileSync(path.join(desktop, 'package.json'), 'utf8'));
+  if (appDir) {
+    const stagedVersion = JSON.parse(fs.readFileSync(path.join(stage, 'ui/desktop/package.json'), 'utf8')).version;
+    const asar = require(require.resolve('@electron/asar', { paths: [desktop] }));
+    const appVersion = JSON.parse(asar.extractFile(path.join(packaged, 'resources/app.asar'), 'package.json')).version;
+    if (version !== stagedVersion || version !== appVersion) throw new Error('Installer, application and runtime versions must match');
+  }
   let output = path.join(desktop, 'out/make/inno.windows/x64');
   fs.mkdirSync(output, { recursive: true });
   // Windows may keep a previously delivered installer open. Publish the

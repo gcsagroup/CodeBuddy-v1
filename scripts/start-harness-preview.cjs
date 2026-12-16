@@ -10,7 +10,7 @@ const { pathToFileURL } = require('node:url');
 const { spawn } = require('node:child_process');
 const { defaultWorkspaceRoot, prepareDefaultWorkspace } = require('./default-workspace.cjs');
 const { createRotatingLog } = require('../runtime/rotating-log.cjs');
-const { locationFile, readDataRoot, assertNoMigration } = require('../runtime/storage-management.cjs');
+const { locationFile, readDataRoot, assertNoMigration, macPreviewHome } = require('../runtime/storage-management.cjs');
 const { applicationNode } = require('../runtime/application-node.cjs');
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -30,11 +30,14 @@ function previewEnvironment(repoRoot, port, secret, inherited = process.env, dat
   if (dataDirectory !== undefined && (typeof dataDirectory !== 'string' || !path.isAbsolute(dataDirectory))) {
     throw new Error('The preview data directory must be an absolute path');
   }
-  if (dataDirectory === undefined && inherited.CODEBUDDY_HOME === undefined) assertNoMigration(locationFile(inherited));
-  const requestedHome = dataDirectory ?? inherited.CODEBUDDY_HOME ?? readDataRoot(locationFile(inherited), path.join(os.homedir(), '.CodeBuddy'));
-  if (!path.isAbsolute(requestedHome) || path.resolve(requestedHome) === path.parse(path.resolve(requestedHome)).root) {
+  const override = dataDirectory ?? inherited.CODEBUDDY_HOME;
+  if (override !== undefined && (!path.isAbsolute(override) || path.resolve(override) === path.parse(override).root)) {
     throw new Error('The CodeBuddy data directory must be an absolute non-root path');
   }
+  if (process.platform !== 'darwin' && override === undefined) assertNoMigration(locationFile(inherited));
+  const requestedHome = process.platform === 'darwin'
+    ? macPreviewHome(override)
+    : override ?? readDataRoot(locationFile(inherited), path.join(os.homedir(), '.CodeBuddy'));
   const previewHome = path.normalize(requestedHome);
   const workspaceRoot = defaultWorkspaceRoot({ env: { ...inherited, CODEBUDDY_HOME: previewHome } });
   const env = {

@@ -435,11 +435,12 @@ describe('Harness conversation presentation', () => {
       prose(`Result ${index}`),
       terminal(`user-${index}`),
     ]).flat();
-    const chat = (messages: Message[], streaming = false, following = true) => (
-      <SearchableHistory messages={messages} streaming={streaming} following={following} />
+    const live = [...trace, user('latest'), prose('Live feedback')];
+    const chat = (following: boolean, streaming = false) => (
+      <SearchableHistory messages={streaming ? live : trace} streaming={streaming} following={following} />
     );
     // Loading older turns follows a user's upward scroll, not bottom-follow mode.
-    const view = render(chat(trace, false, false), { wrapper: IntlTestWrapper });
+    const view = render(chat(false), { wrapper: IntlTestWrapper });
     expect(screen.getByText('Result 119')).toBeVisible();
     expect(screen.queryByText('Result 116')).not.toBeInTheDocument();
     expect(view.container.querySelectorAll('[data-turn-process-summary]')).toHaveLength(3);
@@ -451,16 +452,18 @@ describe('Harness conversation presentation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Thinking', expanded: false }));
     expect(screen.getByText('Inspect stage 117')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Load earlier messages/ })).not.toBeInTheDocument();
-    act(() => {
+    const loadEarlier = () => act(() => {
       for (const callback of [...intersections])
         callback(
           [{ isIntersecting: true } as IntersectionObserverEntry],
           {} as IntersectionObserver
         );
     });
+    loadEarlier();
     expect(screen.getByText('Result 114')).toBeVisible();
     expect(screen.queryByText('Result 113')).not.toBeInTheDocument();
-    view.rerender(chat([...trace, user('latest'), prose('Live feedback')], true));
+    // Receiving a reply while reading history does not click "Latest".
+    view.rerender(chat(false, true));
     expect(
       await screen.findByText(
         (_, element) => element?.tagName === 'P' && element.textContent === 'Live feedback',
@@ -468,6 +471,7 @@ describe('Harness conversation presentation', () => {
         { timeout: 3000 }
       )
     ).toBeVisible();
+    expect(screen.getByText('Result 114')).toBeVisible();
     expect(history).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Stage 117')).toBeVisible();
     expect(screen.getByText('Inspect stage 117')).toBeVisible();
@@ -477,7 +481,6 @@ describe('Harness conversation presentation', () => {
       metaKey: window.electron.platform === 'darwin',
     });
     expect(screen.getByText('Result 0')).toBeVisible();
-    view.rerender(chat([...trace, user('latest'), prose('Live feedback')], true, false));
     fireEvent.keyDown(screen.getByPlaceholderText('Search conversation...'), {
       key: 'Escape',
     });
@@ -485,6 +488,17 @@ describe('Harness conversation presentation', () => {
     expect(screen.getByText('Result 114')).toBeVisible();
     expect(history).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('Stage 117')).toBeVisible();
+    expect(screen.getByText('Inspect stage 117')).toBeVisible();
+
+    // Only a real return to the live edge releases older pages. Scrolling
+    // back up must restore the same turn without duplicating it.
+    view.rerender(chat(true, true));
+    expect(screen.queryByText('Result 114')).not.toBeInTheDocument();
+    expect(screen.getByText('Result 119')).toBeVisible();
+    view.rerender(chat(false, true));
+    loadEarlier();
+    expect(screen.getByText('Result 114')).toBeVisible();
+    expect(screen.queryByText('Result 113')).not.toBeInTheDocument();
   });
   it('keeps child audits in state while showing only native root tools in the parent conversation', () => {
     const state: AdapterState = {

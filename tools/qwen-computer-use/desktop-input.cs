@@ -82,6 +82,14 @@ public static class OcuDesktop {
     public static bool CanSetEditText(IntPtr root, IntPtr child) {
         return IsWindowEnabled(root) && IsWindowEnabled(child) && (GetWindowLong(child,-16)&0x800)==0 && ReadEditText(root,child)!=null;
     }
+    // EM_GETSEL packs start and end into 16-bit words. Native replacement
+    // is already restricted to 500 UTF-16 code units.
+    static bool EntireEditSelected(IntPtr child, int length) {
+        UIntPtr range;
+        return length>0 && length<=500 &&
+            SendMessageTimeout(child,0x00B0,UIntPtr.Zero,IntPtr.Zero,2,80,out range)!=IntPtr.Zero &&
+            range.ToUInt64()==((ulong)length<<16);
+    }
     // Use the existing tagged input and takeover gate, not an unguarded background write.
     public static void SetEditText(IntPtr root, IntPtr child, string expected, string value) {
         if(value==null || value.Length>500 || value.IndexOfAny(new char[]{'\r','\n','\0'})>=0)
@@ -98,10 +106,31 @@ public static class OcuDesktop {
         for(int attempt=0;attempt<20 && FocusedChild(root)!=child;attempt++) { OcuControl.Check(); Thread.Sleep(10); }
         if(FocusedChild(root)!=child || ReadEditText(root,child)!=expected)
             throw new InvalidOperationException("Native edit focus or value changed; no text dispatched.");
-        Chord(root,new ushort[]{0x11},0x41);
-        if(FocusedChild(root)!=child) throw new InvalidOperationException("Native edit lost focus; no text dispatched.");
+        if(value==expected) return;
+        if(expected.Length>0) {
+            // Some WinForms edits ignore Ctrl+A. Select via navigation, then
+            // wait for the target's queue to apply it before sending any text.
+            bool multiline=(GetWindowLong(child,-16)&4)!=0;
+            Chord(root,multiline ? new ushort[]{0x11} : new ushort[]{},0x24);
+            if(FocusedChild(root)!=child) throw new InvalidOperationException("Native edit lost focus; no text dispatched.");
+            Chord(root,multiline ? new ushort[]{0x11,0x10} : new ushort[]{0x10},0x23);
+            for(int attempt=0;attempt<20 && !EntireEditSelected(child,expected.Length);attempt++) {
+                OcuControl.Check();
+                Thread.Sleep(10);
+            }
+        }
+        OcuControl.Check();
+        if(FocusedChild(root)!=child || !CanSetEditText(root,child) || ReadEditText(root,child)!=expected ||
+            (expected.Length>0 && !EntireEditSelected(child,expected.Length)))
+            throw new InvalidOperationException("Native edit or selection changed; no text dispatched. Observe again.");
         if(value.Length==0) Chord(root,new ushort[]{},0x08);
         else Type(root,value);
+        for(int attempt=0;attempt<30;attempt++) {
+            OcuControl.Check();
+            if(ReadEditText(root,child)==value) return;
+            Thread.Sleep(10);
+        }
+        throw new InvalidOperationException("Text was dispatched but the field did not confirm the requested value. Observe before taking further action.");
     }
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr window, StringBuilder text, int size);
 

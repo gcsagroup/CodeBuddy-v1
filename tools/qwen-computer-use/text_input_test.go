@@ -9,6 +9,40 @@ import (
 	"testing"
 )
 
+func TestWindowsNativeReplacementRequiresCompleteSelection(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows EDIT controls")
+	}
+	file := filepath.Join(t.TempDir(), "desktop-input.cs")
+	if err := os.WriteFile(file, []byte(desktopInputSource), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// An offscreen native EDIT tests real EM_GETSEL offsets without desktop input.
+	script := `$ErrorActionPreference='Stop';
+Add-Type -AssemblyName System.Windows.Forms;
+Add-Type -Path '` + strings.ReplaceAll(file, "'", "''") + `';
+$check=[OcuDesktop].GetMethod('EntireEditSelected',[Reflection.BindingFlags]'NonPublic,Static');
+$field=New-Object System.Windows.Forms.TextBox;
+try {
+ $field.Text='old'+[char]0x4E2D+[char]0xD83D+[char]0xDE42;
+ $n=$field.Text.Length;
+ $params=@($field.Handle,$n);
+ $field.Select($n,0);
+ if($check.Invoke($null,$params)){throw 'Caret accepted as selection'};
+ $field.Select(1,$n-1);
+ if($check.Invoke($null,$params)){throw 'Partial selection accepted'};
+ $field.SelectAll();
+ if(!$check.Invoke($null,$params)){throw 'Full UTF-16 selection rejected'};
+ $field.DeselectAll();
+ if($check.Invoke($null,$params)){throw 'Stale selection accepted'};
+} finally { $field.Dispose() }`
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-STA", "-Command", script)
+	hideRuntimeWindow(cmd)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("native selection: %v: %s", err, out)
+	}
+}
+
 func TestWindowsTextPacketsRejectLossyLinesWithoutDispatch(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("Windows keyboard packets")

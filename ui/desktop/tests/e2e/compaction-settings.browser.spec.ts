@@ -24,7 +24,7 @@ test.beforeAll(async () => {
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : process.platform === 'darwin' ? 'chrome' : undefined });
 });
 test.afterAll(async () => {
   await browser?.close();
@@ -48,10 +48,13 @@ test('compaction menu and optional model keep the existing settings layout on de
     const url = server.resolvedUrls!.local[0] + 'tests/browser-fixtures/compaction-settings.html';
     await page.goto(url);
     await page.getByRole('button', { name: '上下文压缩', exact: true }).click();
-    const select = page.getByLabel('自选兜底模型（可选）');
+    const select = page.getByRole('combobox', { name: '备用模型' });
     await expect(select).toBeEnabled();
-    await select.selectOption(JSON.stringify(['fixture', 'qwen3.8-flash-next-uncensored']));
-    await page.getByRole('button', { name: '保存压缩设置' }).click();
+    await select.press('ArrowDown');
+    await page.getByRole('option', { name: /qwen3.8-flash-next-uncensored/ }).click();
+    const selected = page.locator('.settings-select__single-value');
+    await expect(selected).toContainText('qwen3.8-flash-next-uncensored');
+    await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByText('已保存，下次压缩时生效。')).toBeVisible();
     const lightBackground = await page
       .locator('main')
@@ -68,12 +71,13 @@ test('compaction menu and optional model keep the existing settings layout on de
       path: test.info().outputPath('compaction-narrow.png'),
       fullPage: true,
     });
-    await select.selectOption('');
-    await page.getByRole('button', { name: '保存压缩设置' }).click();
-    await expect(select).toHaveValue('');
+    await select.press('ArrowDown');
+    await page.getByRole('option', { name: '不指定' }).click();
+    await page.getByRole('button', { name: '保存', exact: true }).click();
+    await expect(selected).toHaveText('不指定');
     await page.goto(url + '?dark');
     await page.getByRole('button', { name: '上下文压缩', exact: true }).click();
-    await expect(select).toHaveValue('');
+    await expect(selected).toHaveText('不指定');
     expect(
       await page.locator('main').evaluate((element) => getComputedStyle(element).backgroundColor)
     ).not.toBe(lightBackground);

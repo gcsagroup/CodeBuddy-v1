@@ -4,6 +4,38 @@ import { RuntimeSettings } from '../settings.mjs';
 import { thinkingProfile, driverProvider } from '../providers.mjs';
 import { modelThinkingPreference, applyModelThinking } from '../model-settings.mjs';
 
+test('SenseNova Flash Lite keeps an explicit Off through the picker and the native chat adapter', async t => {
+  const modelId = 'sensenova-6.8-flash-lite';
+  const provider = { id: 'sense', engine: 'openai_compatible', apiUrl: 'https://token.sensenova.cn/v1', requiresAuth: false,
+    models: [modelId], thinkingEfforts: { [modelId]: 'none' } };
+  let disabled = false;
+  t.mock.method(globalThis, 'fetch', async url => {
+    const { pathname } = new URL(url);
+    if (pathname !== '/v1/models') return Response.json({}, { status: 404 });
+    return Response.json({ data: [{ id: modelId, context_length: 262144, max_output_length: 65536,
+      input_modalities: ['text', 'image'], output_modalities: ['text'], ...(disabled ? { supports_reasoning: false } : {}) }] });
+  });
+  const settings = new RuntimeSettings({ read: () => ({ providers: [provider], preferences: {} }) });
+  const read = (refresh = false) => settings.request('model-settings/read', { providerId: provider.id, modelId, refresh });
+  const { thinking } = await read();
+  assert.equal(thinking.value, 'none');
+  assert.deepEqual(thinking.options, ['default', 'none', 'low', 'medium', 'high', 'max']);
+  const native = await driverProvider(provider, modelId);
+  const requested = modelThinkingPreference(native, provider.thinkingEfforts[modelId]);
+  const active = applyModelThinking(native, requested);
+  assert.equal(requested, 'none');
+  assert.equal(active.provider.reasoningEfforts[active.thinkingEffort], 'none');
+  assert.equal(active.provider.compat.supportsReasoningEffort, true);
+  assert.equal(modelThinkingPreference(native), 'default');
+  for (const apiUrl of ['https://example.invalid/v1', 'https://token.sensenova.cn/v1/responses']) {
+    assert.equal(thinkingProfile({ ...provider, apiUrl }, modelId).reasoningEfforts, undefined);
+  }
+  assert.equal(thinkingProfile(provider, 'another-model').reasoningEfforts, undefined);
+  disabled = true;
+  assert.equal((await read(true)).thinking.state, 'unsupported');
+  assert.equal((await driverProvider(provider, modelId)).reasoningEfforts, false);
+});
+
 test('model snapshot resolves only the selected model, refreshes explicitly and matches execution after stale preferences', async t => {
   const provider = { id: 'snapshot', engine: 'openai_compatible', apiUrl: 'http://snapshot.invalid', requiresAuth: false,
     models: ['A', 'B'], thinkingEfforts: { A: 'high', B: 'none' } };

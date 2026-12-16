@@ -40,6 +40,9 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
     { name: 'p', metadata: { display_name: 'LAN', known_models: [{ name: 'one' }] } },
   ] as ProviderDetails[];
   render(<ModelContextSettings providers={providers} />);
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+  await waitFor(() => expect(screen.getByRole('option', { name: /Auto-detect/ })).toBeVisible());
+  fireEvent.click(screen.getByRole('option', { name: /one/ }));
   const toggle = await screen.findByRole('button', { name: /Context limit/ });
   await waitFor(() => expect(toggle).toBeEnabled());
   expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
@@ -59,7 +62,8 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
   await waitFor(() => expect(toggle).toBeEnabled());
   expect(toggle).toHaveTextContent('65,536');
   fireEvent.click(toggle);
-  fireEvent.click(screen.getByRole('button', { name: 'Reset to automatic' }));
+  fireEvent.change(screen.getByLabelText('Context capacity tokens'), { target: { value: '' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenLastCalledWith('p', [], ['contextWindow:one'])
   );
@@ -104,6 +108,9 @@ it('saves a request budget without changing model capacity and can return to aut
     { name: 'p', metadata: { display_name: 'LAN', known_models: [{ name: 'one' }] } },
   ] as ProviderDetails[];
   render(<ModelContextSettings providers={providers} />);
+  fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+  await waitFor(() => expect(screen.getByRole('option', { name: /Auto-detect/ })).toBeVisible());
+  fireEvent.click(screen.getByRole('option', { name: /one/ }));
   const toggle = await screen.findByRole('button', { name: /Output per response/ });
   await waitFor(() => expect(toggle).toBeEnabled());
   expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
@@ -129,4 +136,25 @@ it('saves a request budget without changing model capacity and can return to aut
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenLastCalledWith('p', [], ['maxTokens:one'])
   );
+});
+
+it('auto-detect asks before clearing only the selected context override', async () => {
+  vi.mocked(acpSaveProviderConfig).mockClear().mockResolvedValue();
+  vi.mocked(acpReadProviderConfig).mockReset().mockResolvedValue([{
+    key: 'contextWindow:one', isSet: true, isSecret: false, required: false,
+    value: JSON.stringify({ configured: 131072, contextWindow: 131072, contextSource: 'configured' }),
+  }]);
+  render(<ModelContextSettings providers={[
+    { name: 'p', metadata: { display_name: 'Local', known_models: [{ name: 'one' }, { name: 'two' }] } },
+  ] as ProviderDetails[]} />);
+  const picker = screen.getByRole('combobox');
+  fireEvent.keyDown(picker, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /one/ }));
+  await screen.findByText('131,072');
+  fireEvent.keyDown(picker, { key: 'ArrowDown' });
+  fireEvent.click(await screen.findByRole('option', { name: /Auto-detect/ }));
+  expect(acpSaveProviderConfig).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Auto-detect' }));
+  await waitFor(() => expect(acpSaveProviderConfig).toHaveBeenCalledWith('p', [], ['contextWindow:one']));
+  await screen.findByText(/Each model uses/);
 });

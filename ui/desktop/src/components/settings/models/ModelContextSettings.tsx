@@ -27,6 +27,7 @@ export default function ModelContextSettings({ providers }: { providers: Provide
   const t = (en: string, cn: string, tw: string) => selectNativeText(locale, en, cn, tw);
   const fieldId = useId();
   const [selection, setSelection] = useState('');
+  const [resetRequested, setResetRequested] = useState(false);
   const [editing, setEditing] = useState<Budget | null>(null);
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
@@ -45,10 +46,12 @@ export default function ModelContextSettings({ providers }: { providers: Provide
   }));
   const labels = connectionLabels(groups);
   const choices = groups.flatMap((group) => group.models);
-  const active = choices.find((c) => c.key === selection) ?? choices[0];
+  const active = choices.find((c) => c.key === selection);
+  const autoLabel = t('Auto-detect', '自动识别', '自動識別');
   const provider = active?.provider;
   const model = active?.model;
   useEffect(() => {
+    setResetRequested(false);
     setEditing(null);
     setFeedback('');
   }, [provider, model]);
@@ -78,7 +81,7 @@ export default function ModelContextSettings({ providers }: { providers: Provide
   }, [provider, model, revision]);
 
   const title = t('Context capacity', '上下文容量', '上下文容量');
-  if (!active)
+  if (!choices.length)
     return (
       <section className="space-y-2">
         <h3 className="runtime-title">{title}</h3>
@@ -123,6 +126,10 @@ export default function ModelContextSettings({ providers }: { providers: Provide
         next ? [] : [key]
       );
       setEditing(null);
+      if (resetRequested) {
+        setResetRequested(false);
+        setSelection('');
+      }
       setFeedback(
         t('Saved for the next prompt', '已保存，下次发送时生效', '已儲存，下次傳送時生效')
       );
@@ -272,11 +279,11 @@ export default function ModelContextSettings({ providers }: { providers: Provide
                 </Button>
                 {configured != null && (
                   <Button variant="outline" disabled={busy} onClick={() => void save(kind, '')}>
-                    {t('Reset to automatic', '恢复自动', '恢復自動')}
+                    {t('Reset to automatic', '恢复自动识别', '恢復自動識別')}
                   </Button>
                 )}
                 <Button
-                  disabled={busy || !value || value === String(configured)}
+                  disabled={busy || value === String(configured ?? '')}
                   onClick={() => void save(kind, value)}
                 >
                   {t('Save', '保存', '儲存')}
@@ -307,11 +314,22 @@ export default function ModelContextSettings({ providers }: { providers: Provide
             settingsMenu
             id={fieldId}
             aria-label={t('Context capacity model', '上下文容量模型', '上下文容量模型')}
-            value={active.key}
+            value={active?.key ?? 'auto'}
             disabled={busy}
-            onValueChange={setSelection}
+            onValueChange={(next) => {
+              if (next === 'auto' && context?.configured != null) {
+                setEditing(null);
+                setResetRequested(true);
+                setError('');
+                setFeedback('');
+                return;
+              }
+              setResetRequested(false);
+              setSelection(next);
+            }}
             className="w-full cbd-field"
           >
+            <option value="auto">{autoLabel}</option>
             {groups.map((group) => (
               <optgroup key={group.id} label={labels.get(group.id)}>
                 {group.models.map((c) => (
@@ -324,10 +342,28 @@ export default function ModelContextSettings({ providers }: { providers: Provide
           </SearchableSelect>
         </div>
       </div>
-      <div className="grid items-start gap-3 @min-[34rem]:grid-cols-2">
-        {budgetCard('contextWindow')}
-        {budgetCard('maxTokens')}
-      </div>
+      {resetRequested && active ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="min-w-0 flex-1 break-all">
+            {t('Reset the context limit for', '恢复此模型的上下文自动识别', '恢復此模型的上下文自動識別')} · {active.model}
+          </span>
+          <Button variant="ghost" disabled={busy} onClick={() => setResetRequested(false)}>
+            {t('Cancel', '取消', '取消')}
+          </Button>
+          <Button disabled={busy} onClick={() => void save('contextWindow', '')}>{autoLabel}</Button>
+        </div>
+      ) : !active ? (
+        <p className="text-sm text-text-secondary">
+          {t('Each model uses its reported capacity unless you set a limit. Select a model to view or reset its limit.',
+            '按各模型的服务信息自动识别容量，已手动设置的上限会保留。选择具体模型可查看或恢复自动识别。',
+            '依各模型的服務資訊自動識別容量，已手動設定的上限會保留。選取模型可查看或恢復自動識別。')}
+        </p>
+      ) : (
+        <div className="grid items-start gap-3 @min-[34rem]:grid-cols-2">
+          {budgetCard('contextWindow')}
+          {budgetCard('maxTokens')}
+        </div>
+      )}
       {feedback && (
         <p role="status" className="text-xs text-control-muted">
           {feedback}

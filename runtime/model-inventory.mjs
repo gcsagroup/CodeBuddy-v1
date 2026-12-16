@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { randomUUID } from 'node:crypto';
-import { discover, discoveredModelCapabilities, modelConnectionIdentity, providerStatus, resolvedModelInfo, invalid } from './providers.mjs';
+import { availableModels, discoveredModelCapabilities, modelConnectionIdentity, providerStatus, resolvedModelInfo, invalid } from './providers.mjs';
+import { withoutCredentialPrompts } from './secrets.mjs';
 import { desktopNetworkAllowed } from './desktop-network-consent.mjs';
 
 // One owner for startup and explicit refresh; selections belong to defaults
@@ -41,7 +42,7 @@ export class ModelInventory {
   }
   start() {
     if (!this.startupPromise && !this.closed && desktopNetworkAllowed())
-      this.startupPromise = this.startup().catch(() => {});
+      this.startupPromise = withoutCredentialPrompts(() => this.startup()).catch(() => {});
     return this.startupPromise;
   }
   refresh(id) {
@@ -59,7 +60,7 @@ export class ModelInventory {
     if (provider.enabled === false) throw invalid('Provider is disabled', { code: 'provider_disabled' });
     const connection = modelConnectionIdentity(provider);
     try {
-      const models = await discover(provider, provider, { refreshMetadata: true, allowEmpty: true, timeoutMs: 10000 });
+      const models = await availableModels(provider, { refreshMetadata: true, allowEmpty: true, timeoutMs: 10000 });
       if (this.store.read(['providers']).providers.find(p => p.id === id)?.enabled === false) return;
       if (state.defaults?.providerId === id && models.includes(state.defaults.modelId))
         await resolvedModelInfo({ ...provider, models }, state.defaults.modelId);
@@ -68,6 +69,7 @@ export class ModelInventory {
       await this.store.update(current => {
         const saved = current.providers.find(p => p.id === id);
         if (!saved || saved.enabled === false || modelConnectionIdentity(saved) !== connection || this.closed) return;
+        if (!isDeepStrictEqual(saved.manualVerification, provider.manualVerification)) return;
         const previous = saved.inventoryState?.connection === connection ? saved.inventoryState : undefined;
         const changes = [...(previous?.changes ?? [])];
         const add = change => {
@@ -102,7 +104,8 @@ export class ModelInventory {
       this.revision++;
     } catch (error) {
       const current = this.store.read(['providers']).providers.find(p => p.id === id);
-      if (!this.closed && current && modelConnectionIdentity(current) === connection)
+      // A deferred Keychain prompt is not a failed network/model check.
+      if (error.code !== 'KEYCHAIN_ACCESS_UNAVAILABLE' && !this.closed && current && modelConnectionIdentity(current) === connection)
         this.failures.set(id, { connection, details: { failed: true, httpStatus: error?.data?.httpStatus,
           errorCode: error?.data?.code, networkCode: error?.data?.networkCode } });
       throw error;

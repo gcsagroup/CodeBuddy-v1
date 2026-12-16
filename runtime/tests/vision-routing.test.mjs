@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { VisionRouting } from '../vision-routing.mjs';
 import { RuntimeSettings } from '../settings.mjs';
 import { createServer } from 'node:http';
-import preset from '../default-model.json' with { type: 'json' };
+import preset from './fixtures/legacy-models.json' with { type: 'json' };
 
 const image = { type: 'image', data: 'AQID', mediaType: 'image/png' };
 const providers = [{ id: 'vision', models: ['seeing'], requiresAuth: false }];
@@ -207,13 +207,17 @@ test('image progress follows actual observer work and direct main images create 
 
 test('routing save accepts a discovered image model outside picker defaults and rejects text/unknown targets atomically', async t => {
   const server = createServer((req, res) => res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ data: [
-    { id: 'seeing', input_modalities: ['text', 'image'] }, { id: 'text', input_modalities: ['text'] }, { id: 'unknown' },
+    { id: 'seeing', input_modalities: ['text', 'image'] }, { id: 'text', input_modalities: ['text'] }, { id: 'unknown' }, { id: 'cua-s1', capabilities: ['vision'] },
   ] })));
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
   let state = { providers: [{ ...providers[0], engine: 'openai_compatible', apiUrl: `http://127.0.0.1:${server.address().port}`, models: ['text'] }] }; const settings = new RuntimeSettings({ read: () => structuredClone(state), update: async callback => callback(state) });
   const config = { version: 2, advancedRoutingEnabled: false, routes: [], maxParallelCoders: 1, visionRoute: request().routing.visionRoute };
   await settings.request('codepro/model-routing/save', { config }); assert.deepEqual(state.modelRouting, config);
+  const alias = { ...config, visionRoute: { ...config.visionRoute, modelId: 'cua-s1' } };
+  await settings.request('codepro/model-routing/save', { config: alias });
+  assert.deepEqual(state.modelRouting, alias);
+  await settings.request('codepro/model-routing/save', { config });
   for (const modelId of ['text', 'unknown', 'absent']) {
     await assert.rejects(settings.request('codepro/model-routing/save', { config: { ...config, visionRoute: { ...config.visionRoute, modelId } } }), error => error.data?.kind === 'vision_error');
     assert.deepEqual(state.modelRouting, config);

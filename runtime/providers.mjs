@@ -1,6 +1,7 @@
 import { desktopNetworkAllowed } from "./desktop-network-consent.mjs";
-import distributionModel from './default-model.json' with { type: 'json' };
+import { visionChallenge, visionRequest, matchesVisionAnswer, visionFailure } from './vision-probe.mjs';
 import { randomUUID, createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { protectSecret, revealSecret } from "./secrets.mjs";
 import { DEFAULT_CONTEXT_WINDOW } from "./model-defaults.mjs";
 import { REASONING_BUDGETS, advertisesThinkingBudget } from './reasoning-budget.mjs';
@@ -80,6 +81,8 @@ export function invalidateModelMetadata(provider) {
   modelListings.delete(listingKey(provider));
 }
 function modelImageProfile(model, source = 'provider_metadata') {
+  if (Array.isArray(model?.capabilities) && model.capabilities.includes('vision'))
+    return { imageInput: 'supported', source };
   const input = model?.inputModalities ?? model?.input ?? model?.input_modalities ?? model?.architecture?.input_modalities;
   if (!Array.isArray(input) || !input.length || !input.every(value => typeof value === 'string')) return undefined;
   return { imageInput: input.includes('image') ? 'supported' : 'unsupported', source };
@@ -493,7 +496,14 @@ async function resolveContext(provider, model, authPending, retryAfterRefresh = 
   if (!cached) {
     cached = { expires: Date.now() + metadataTtlMs };
     modelListings.set(key, cached);
-    cached.pending = discover(provider, provider, { timeoutMs: 2000, authPending }).catch(() => {
+    cached.pending = discover(provider, provider, { timeoutMs: 2000, authPending }).catch(error => {
+      // An unapproved background lookup says nothing about service support.
+      // Let the next explicit request resolve metadata with its own credentials.
+      if (modelListings.get(key) !== cached) return;
+      if (error?.code === 'KEYCHAIN_ACCESS_UNAVAILABLE') {
+        modelListings.delete(key);
+        return;
+      }
       // A missing/offline catalog must not prevent a working completion route.
       modelListings.set(key, { contexts: {}, expires: Date.now() + 30_000 });
     });
@@ -581,7 +591,10 @@ async function resolveContext(provider, model, authPending, retryAfterRefresh = 
           cached.contexts ??= {}; cached.sources ??= {};
           cached.contexts[model] = capacity; cached.sources[model] = source;
         }
-      } catch { /* Advisory metadata must not disable a working model route. */ }
+      } catch (error) {
+        if (error?.code === 'KEYCHAIN_ACCESS_UNAVAILABLE') cached.details.delete(model);
+        // Advisory metadata must not disable a working model route.
+      }
     })());
     await cached.details.get(model);
   }
@@ -593,32 +606,102 @@ async function resolveContext(provider, model, authPending, retryAfterRefresh = 
   return cachedModels(provider)?.contexts?.[model];
 }
 
-export function isBundledVisionModel(provider, model) {
-  return provider.id === distributionModel.providerId && isDistributionVisionEndpoint(provider, model);
-}
-
-// Connection IDs are user-owned aliases; endpoint capabilities do not change
-// when the same distribution service is added through the connection editor.
+// Only preserve the template dialect for users who manually configured the old
+// endpoint. This does not register a provider or imply image support.
 export function isDistributionVisionEndpoint(provider, model) {
-  return model === distributionModel.visionModelId &&
-    modelBase(provider) === distributionModel.baseUrl + '/v1';
+  return model === 'CUA-S1-Qwen3.5-4B' && modelBase(provider) === 'http://192.168.50.231:8001/v1';
 }
 
 export async function resolveImageCapability(provider, model) {
-  if (isBundledVisionModel(provider, model)) {
-    return { imageInput: 'supported', source: 'catalog' };
-  }
+  if (imageVerification(provider, model)) return { imageInput: 'supported', source: 'probe' };
   await resolveContext(provider, model);
   return cachedModels(provider)?.inputs?.[model] ?? { imageInput: 'unknown', source: 'unknown' };
 }
 
-async function validateSelection(provider, stored, legacyThinking) {
+// Discovery paths may be identical for different inference endpoints.
+export function imageConnectionKey(provider) {
+  return createHash('sha256').update(JSON.stringify([
+    provider.id, listingKey(provider), endpoints(provider).completion.href, provider.requiresAuth,
+  ])).digest('hex');
+}
+
+export function imageVerification(provider, model) {
+  const proof = provider.imageVerification;
+  return proof && Array.isArray(proof.models) && proof.connection === imageConnectionKey(provider)
+    ? proof.models.find(row => row?.model === model && Number.isSafeInteger(row.verifiedAt) && row.verifiedAt > 0)
+    : undefined;
+}
+
+export function providerExcludesImages(provider, model) {
+  const input = cachedModels(provider)?.inputs?.[model];
+  return input?.source === 'provider_metadata' && input.imageInput === 'unsupported';
+}
+
+export async function probeImageInput(provider, model) {
+  try {
+    if (!desktopNetworkAllowed()) return 'permission';
+    const available = await availableModels(provider, { timeoutMs: 8000 });
+    if (!available.includes(model)) return 'unavailable';
+    const { completion, engine, discovery } = endpoints(provider);
+    // Ollama lists IDs in /api/tags and reports modalities in /api/show.
+    // Missing metadata and catalog guesses must still allow a real image test.
+    if (discovery.pathname.endsWith('/api/tags')) await resolveContext(provider, model);
+    if (providerExcludesImages(provider, model)) return 'unsupported';
+    const { requestHeaders } = await credentials(provider, provider);
+    requestHeaders.set('Content-Type', 'application/json');
+    const responses = completion.pathname.endsWith('/responses');
+    const profile = thinkingProfile(provider, model);
+    const off = profile.reasoningEfforts?.off;
+    const reasoning = responses
+      ? (off === 'none' ? { reasoning: { effort: 'none' } } : {})
+      : engine === 'ollama_compatible' || completion.origin === 'https://ollama.com' || off === 'none'
+        ? { reasoning_effort: 'none' }
+        : profile.compat?.thinkingFormat === 'chat-template'
+          ? { chat_template_kwargs: { enable_thinking: false } } : {};
+    const { answer, url } = await visionChallenge();
+    const body = await requestJson(completion, { headers: requestHeaders, method: 'POST',
+      payload: visionRequest(model, url, completion, reasoning), timeoutMs: 60000 });
+    return matchesVisionAnswer(body, responses, answer) ? 'verified' : 'unconfirmed';
+  } catch (error) {
+    return visionFailure(error);
+  }
+}
+
+export function verifiedModels(provider) {
+  const proof = provider?.manualVerification;
+  return proof && proof.connection === listingKey(provider) && Array.isArray(proof.ids)
+    ? proof.ids.filter(id => provider.models.includes(id)) : [];
+}
+
+export async function availableModels(provider, options) {
+  const listed = await discover(provider, provider, options);
+  const pinned = verifiedModels(provider).filter(id => !cachedModels(provider)?.nonChatModels?.includes(id));
+  return [...new Set([...pinned, ...listed])];
+}
+
+async function validateSelection(provider, stored, legacyThinking, manual) {
   const auth = await credentials(provider, stored);
   const resolved = { ...provider, apiKey: auth.key, headers: auth.customHeaders };
-  const available = await discover(resolved, stored, { authPending: Promise.resolve(auth) });
+  const previous = verifiedModels(stored);
+  const unchanged = sameConnection(provider, stored) && provider.requiresAuth === stored.requiresAuth &&
+    provider.catalogProviderId === (stored.catalogProviderId ?? null) &&
+    auth.key === (await revealSecret(stored.secret) || '') &&
+    isDeepStrictEqual(auth.customHeaders, await storedHeaders(stored));
+  const retained = unchanged ? previous : [];
+  if (manual != null && (typeof manual !== 'string' || !manual || manual !== provider.models[0] ||
+      manual.length > 256 || /[\s,\x00-\x1f]/u.test(manual) || provider.models.length !== 1))
+    throw invalid('Specify exactly one manual model ID');
+  let available;
+  try {
+    available = await discover(resolved, stored, { authPending: Promise.resolve(auth), allowEmpty: true });
+  } catch (error) {
+    if (!manual && !retained.includes(provider.models[0])) throw error;
+    available = unchanged ? stored.models : [];
+  }
+  const accepted = new Set([...available, ...retained, ...(manual ? [manual] : [])]);
   if (
     !provider.models.length ||
-    !provider.models.every((model) => available.includes(model))
+    !provider.models.every((model) => accepted.has(model))
   ) {
     throw providerError(
       "model_unavailable",
@@ -693,7 +776,7 @@ async function validateSelection(provider, stored, legacyThinking) {
       "model_unavailable",
       "The selected model did not return a usable response.",
     );
-  return auth;
+  return { auth, retained, available, unchanged };
 }
 
 export async function saveProvider(store, input, update = false) {
@@ -726,22 +809,38 @@ export async function saveProvider(store, input, update = false) {
       input.preservesThinking ?? current?.preservesThinking ?? false,
   };
   endpoints(provider);
-  const auth = await validateSelection(
+  const { auth, retained, available, unchanged } = await validateSelection(
     { ...provider, apiKey: input.apiKey, headers: input.headers },
     current,
     snapshot.preferences?.gooseThinkingEffort,
+    input.manualModelId,
   );
   provider.secret = await protectSecret(auth.key);
   provider.headersProtected = Object.keys(auth.customHeaders).length
     ? await protectSecret(JSON.stringify(auth.customHeaders))
     : null;
+  const ids = [...new Set([...(input.manualModelId ? [input.manualModelId] : []), ...retained])];
+  if (ids.length) {
+    provider.models = [...new Set([...provider.models, ...ids, ...available])];
+    provider.manualVerification = { connection: listingKey(provider), ids };
+  }
   await store.update((state) => {
     const index = state.providers.findIndex((item) => item.id === provider.id);
+    if (current && (index < 0 || listingKey(state.providers[index]) !== listingKey(current) ||
+        !isDeepStrictEqual(state.providers[index].manualVerification, current.manualVerification)))
+      throw invalid('Connection changed during verification. Reload and try again.');
     if (index < 0) state.providers.push(provider);
     else {
       // A connection probe may outlive an independent budget edit. Keep that
       // model preference from the latest committed provider, not its old snapshot.
       if (state.providers[index].outputBudgets) provider.outputBudgets = state.providers[index].outputBudgets;
+      // Re-encrypting the same credentials on a rename changes their ciphertext.
+      const latest = state.providers[index];
+      if (unchanged && imageConnectionKey(latest) === imageConnectionKey(current) &&
+          latest.imageVerification?.connection === imageConnectionKey(latest) && Array.isArray(latest.imageVerification.models)) {
+        const models = latest.imageVerification.models.filter(row => available.includes(row?.model) || ids.includes(row?.model));
+        if (models.length) provider.imageVerification = { connection: imageConnectionKey(provider), models };
+      }
       provider.enabled = state.providers[index].enabled !== false;
       state.providers[index] = provider;
     }
@@ -895,6 +994,12 @@ export function thinkingProfile(provider, model) {
     const catalog = catalogThinkingProfile(catalogProviderId, model);
     if (Object.hasOwn(catalog, 'reasoningEfforts')) return catalog;
   }
+  // https://platform.sensenova.cn/docs documents Chat Completions effort values
+  // for Flash Lite, but /models currently publishes only modalities and limits.
+  // Leave an unset preference to the service and respect any live declaration above.
+  if (model === 'sensenova-6.8-flash-lite' && provider.engine === 'openai_compatible' &&
+      endpoints(provider).completion.href === 'https://token.sensenova.cn/v1/chat/completions')
+    return declaredThinkingProfile(['none', 'low', 'medium', 'high', 'max']);
   // Only non-Ollama Gemma deployments use the existing chat-template adapter.
   const fallback = modelThinkingProfile(model);
   if (Object.keys(fallback).length && (provider.engine === 'ollama_compatible' || new URL(provider.apiUrl).hostname === 'ollama.com'))
@@ -926,6 +1031,7 @@ export async function readProvider(provider) {
       displayName: provider.displayName,
       apiUrl: provider.apiUrl,
       models: provider.models,
+      manualModels: verifiedModels(provider),
       supportsStreaming: provider.supportsStreaming ?? true,
       headers: await storedHeaders(provider),
       requiresAuth: provider.requiresAuth,

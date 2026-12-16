@@ -1,5 +1,4 @@
 import path from 'node:path';
-import defaultModel from './default-model.json' with { type: 'json' };
 
 // Electron owns one bundled Node service for all desktop windows. Native
 // Harness subprocess runners must inherit Node's execPath, not Electron's.
@@ -12,7 +11,6 @@ const { createCompatServer } = await import('./server.mjs');
 const service = await createCompatServer({
   dataDir: path.join(process.env.CODEBUDDY_HOME, 'backend'),
   secret: process.env.CODEBUDDY_SERVER__SECRET_KEY,
-  defaultModel,
   onRuntimeLoaded: () => startup('opening-profile'),
 });
 startup('binding-listener');

@@ -1,7 +1,6 @@
 import { SearchableChoiceList } from '../ui/SearchableChoiceList';
 import { SearchableSelect } from '../ui/SearchableSelect';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import distributionModel from '../../../../../runtime/default-model.json';
 import { AlertTriangle, Bot } from 'lucide-react';
 import {
   readCodeProModelRouting,
@@ -205,7 +204,7 @@ const i18n = defineMessages({
   },
   useDefaultVision: {
     id: 'codeProModels.useDefaultVision',
-    defaultMessage: 'Uses the default image model',
+    defaultMessage: 'Use only the current chat model for images.',
   },
   visionDefaultUnavailable: {
     id: 'codeProModels.visionDefaultUnavailable',
@@ -267,7 +266,6 @@ const selectionsFromDefault = (
 });
 
 const CONFIGURE_PROVIDER_VALUE = '__configure_provider__';
-const DEFAULT_IMAGE_MODEL = distributionModel.visionModelId;
 
 export function CodeProModelModal({
   onClose,
@@ -354,41 +352,15 @@ export function CodeProModelModal({
       ),
     [providers, modelsByProvider]
   );
-  const defaultVisionModel = useMemo(() => {
-    const candidates = visionInventory.filter((model) => model.id === DEFAULT_IMAGE_MODEL);
-    return (
-      candidates.find((model) => model.providerId === distributionModel.providerId) ??
-      candidates.find((model) => model.providerId === defaultSelection.provider) ??
-      (candidates.length === 1 ? candidates[0] : undefined)
-    );
-  }, [visionInventory, defaultSelection.provider]);
   const selectedVisionKey =
     visionRoute.providerId && visionRoute.modelId
       ? JSON.stringify([visionRoute.providerId, visionRoute.modelId])
       : '';
-  const customVisionEnabled =
-    customVisionDraft ??
-    (visionRoute.enabled &&
-      (defaultVisionModel
-        ? selectedVisionKey !== defaultVisionModel.key
-        : visionRoute.modelId !== DEFAULT_IMAGE_MODEL));
+  const customVisionEnabled = customVisionDraft ?? visionRoute.enabled;
   const effectiveVisionRoute: CodeProVisionRoute = customVisionEnabled
     ? { ...visionRoute, enabled: true, mode: 'auto' }
-    : {
-        enabled: true,
-        mode: 'always',
-        providerId: defaultVisionModel?.providerId,
-        modelId: defaultVisionModel?.id,
-      };
-  const requestedVisionModels = useMemo(
-    () =>
-      visionOnly && !customVisionEnabled
-        ? defaultVisionModel
-          ? [defaultVisionModel]
-          : []
-        : visionInventory,
-    [visionOnly, customVisionEnabled, defaultVisionModel, visionInventory]
-  );
+    : { enabled: false, mode: 'disabled' };
+  const requestedVisionModels = visionInventory;
   const [visionCapabilities, setVisionCapabilities] = useState<{
     inventory?: typeof requestedVisionModels;
     status: 'loading' | 'ready' | 'unavailable';
@@ -1027,13 +999,7 @@ export function CodeProModelModal({
                       </p>
                     )}
                   </fieldset>
-                ) : (
-                  !defaultVisionModel && (
-                    <p role="status" className="text-sm text-text-secondary">
-                      {intl.formatMessage(i18n.visionDefaultUnavailable)}
-                    </p>
-                  )
-                )}
+                ) : null}
                 {!visionChecking &&
                   effectiveVisionRoute.providerId &&
                   effectiveVisionRoute.modelId &&

@@ -80,8 +80,14 @@ test('connection center, verified thinking and persisted provider switch work to
     await expect(page.getByText('模型列表刷新失败', { exact: true })).toHaveCount(0);
     await bell.click();
     await expect(page.getByText('模型列表刷新失败', { exact: true })).toBeVisible();
-    const center = page.locator('.model-connection-center');
-    expect((await center.boundingBox())!.x).toBeGreaterThan(700);
+    const notice = page.locator('.model-connection-panels .model-inventory-notice');
+    const bounds = (await notice.boundingBox())!;
+    const trigger = (await bell.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(1280);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(900);
+    await expect(notice).toBeInViewport({ ratio: 1 });
+    expect(trigger.x).toBeLessThan(640);
     await page.getByRole('button', { name: '暂时收起' }).click();
     await page.getByRole('button', { name: '模型连接通知' }).click();
     await page.screenshot({ path: test.info().outputPath('connection-center.png') });

@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createHarnessDriver } from '../harness/index.mjs';
 import { VisionRouting } from '../vision-routing.mjs';
-import preset from '../default-model.json' with { type: 'json' };
+import preset from './fixtures/legacy-models.json' with { type: 'json' };
 
 const require = createRequire(new URL('../harness/package.json', import.meta.url)), sharp = require('sharp');
 async function fixture(t) {

@@ -4,6 +4,19 @@ const READ_METHOD = '_goose/unstable/model-capabilities/read';
 const SAVE_METHOD = '_goose/unstable/model-capabilities/save';
 const RESOLVE_METHOD = '_goose/unstable/model-capabilities/resolve';
 
+const imageCheckStates = ['unchecked', 'verified', 'unconfirmed', 'unsupported', 'unavailable',
+  'disabled', 'credentials', 'quota', 'permission', 'unreachable', 'timeout', 'changed', 'failed'] as const;
+export type ImageCheckState = typeof imageCheckStates[number];
+
+export async function checkImageInput(providerId: string, modelId: string, verify: boolean): Promise<ImageCheckState> {
+  const client = await getAcpClient();
+  const method = verify ? 'verify-image' : 'image-status';
+  const result = await client.extMethod('_goose/unstable/model-capabilities/' + method, { providerId, modelId });
+  const status = imageCheckStates.find(candidate => candidate === result?.status);
+  if (status === 'verified' && !Number.isSafeInteger(result?.verifiedAt)) return 'failed';
+  return status ?? 'failed';
+}
+
 export type ImageInputOverride = 'auto' | 'force_supported' | 'force_unsupported';
 export type ModelCapabilityState = 'supported' | 'unsupported' | 'unknown';
 export type ModelCapabilitySource =

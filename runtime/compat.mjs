@@ -37,13 +37,15 @@ import {
   inventory,
   resolvedModelInfo,
   discover,
+  availableModels,
+  verifiedModels,
   saveProvider,
   driverProvider,
   providerStatus,
   readProvider,
   thinkingProfile,
 } from "./providers.mjs";
-import { protectSecret, revealSecret } from "./secrets.mjs";
+import { protectSecret, revealSecret, withoutCredentialPrompts } from "./secrets.mjs";
 import {
   DEFAULT_SYSTEM_PROMPT,
   RuntimeSettings,
@@ -354,7 +356,6 @@ export class Compat {
     this.memory = new ProjectMemory(driver);
     this.history = new HistoryService(store);
     this.transcription = new TranscriptionService(store);
-    void this.transcription.startAvailabilityCheck("remote");
     this.safety = new SafetyPolicy(store, {
       modelMapping: process.env.SECURITY_ML_MODEL_MAPPING,
       overrides: {
@@ -1692,7 +1693,10 @@ export class Compat {
       }
     }
   }
-  async prepareStartup() {
+  prepareStartup() {
+    return withoutCredentialPrompts(() => this.warmStartup());
+  }
+  async warmStartup() {
     if (!desktopNetworkAllowed()) return;
     await this.modelInventory.start();
     const state = this.store.read(['defaults', 'providers', 'config']);
@@ -1714,11 +1718,14 @@ export class Compat {
     // stdio child or tool action. Native preset leases also serve Send in flight.
     const started = performance.now();
     const results = await Promise.allSettled([
-      driverProvider(provider, state.defaults.modelId), remote(),
+      // Inventory already attempted protected model discovery. Leave the
+      // authenticated route to Send rather than unlocking the same key twice.
+      process.platform === 'darwin' && (provider.secret || provider.headersProtected)
+        ? null : driverProvider(provider, state.defaults.modelId), remote(),
     ]);
     console.info('[Harness startup preparation]', JSON.stringify({
       elapsedMs: Math.round(performance.now() - started),
-      metadataReady: results[0].status === 'fulfilled',
+      metadataReady: results[0].status === 'fulfilled' && results[0].value != null,
       remoteMcpReady: results[1].status === 'fulfilled' && results[1].value.every(server => server.status === 'ready'),
     }));
   }
@@ -1817,7 +1824,19 @@ export class Compat {
       onProgress,
     });
   }
-  async request(method, p = {}, connection, queueSwitch = false) {
+  request(method, p = {}, connection, queueSwitch = false) {
+    const handle = () => this.handleRequest(method, p, connection, queueSwitch);
+    // Only suppress UI on these background paths. The hint cannot relax
+    // permissions or change the credential source used by any request.
+    if (method === prefix + 'session/extensions/state' || method === prefix + 'session/extensions/list' ||
+        method === prefix + 'providers/canonical-model-info' || method === prefix + 'model-capabilities/resolve' ||
+        method === prefix + 'providers/config/read' || (method === prefix + 'model-settings/read' && p?.refresh !== true) ||
+        (p?._meta?.background === true && [prefix + 'config/extensions/list',
+          prefix + 'config/extensions/add', prefix + 'github/mcp/connect'].includes(method)))
+      return withoutCredentialPrompts(handle);
+    return handle();
+  }
+  async handleRequest(method, p, connection, queueSwitch) {
     if (this.closing && method !== 'session/cancel') throw invalid('Runtime is shutting down');
     if (!p || typeof p !== "object" || Array.isArray(p))
       throw invalid("RPC params must be an object");
@@ -3217,7 +3236,10 @@ export class Compat {
           providerId: p.providerId,
           // Explicit picker loading uses the normal provider request budget;
           // the shorter advisory metadata probe must not truncate a valid list.
-          models: desktopNetworkAllowed() ? await discover(provider, provider) : provider.models,
+          models: desktopNetworkAllowed() ? await availableModels(provider).catch(error => {
+            if (verifiedModels(provider).length) return provider.models;
+            throw error;
+          }) : provider.models,
         };
       }
       case "providers/custom/discover-models":
@@ -3232,6 +3254,7 @@ export class Compat {
       case "providers/custom/update": {
         this.checkProviderMutation(p.providerId);
         const result = await saveProvider(this.store, p, true);
+        this.modelInventory.connectionChanged(p.providerId);
         this.initialized.clear();
         return result;
       }

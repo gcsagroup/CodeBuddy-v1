@@ -70,6 +70,7 @@ export function providerActivationDisabledReason(provider: ProviderDetails): str
 }
 
 export type UpdateCustomProviderRequest = {
+  manual_model_id?: string;
   api_key: string;
   api_url: string;
   base_path?: string | null;

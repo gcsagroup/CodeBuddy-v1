@@ -62,9 +62,9 @@ export async function readCodeProModelRouting(): Promise<CodeProModelRoutingConf
   return response.config ?? null;
 }
 
-export async function saveCodeProModelRouting(config: CodeProModelRoutingConfig): Promise<void> {
+export async function saveCodeProModelRouting(config: CodeProModelRoutingConfig, requireImageVerification = false): Promise<void> {
   const client = await getAcpClient();
-  await client.extMethod(SAVE_METHOD, { config });
+  await client.extMethod(SAVE_METHOD, { config, ...(requireImageVerification ? { requireImageVerification } : {}) });
 }
 
 export function applyCodeProDefaultModelTransaction(

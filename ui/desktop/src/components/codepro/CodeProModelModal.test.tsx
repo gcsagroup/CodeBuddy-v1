@@ -778,17 +778,15 @@ it('uses the LAN image default with the switch off, distinguishes equal ids and 
     expect(screen.queryByText('Checking image support…')).not.toBeInTheDocument()
   );
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-  expect(screen.getByText('Uses the default image model')).toBeVisible();
+  expect(screen.getByText('Use only the current chat model for images.')).toBeVisible();
   expect(screen.queryByText(/Default: CUA-S1-Qwen3.5-4B/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Save vision settings' }));
   await waitFor(() =>
     expect(saveCodeProModelRouting).toHaveBeenCalledWith({
       ...saved,
       visionRoute: {
-        enabled: true,
-        mode: 'always',
-        providerId: 'custom_codebuddy_lan',
-        modelId: 'CUA-S1-Qwen3.5-4B',
+        enabled: false,
+        mode: 'disabled',
       },
     })
   );

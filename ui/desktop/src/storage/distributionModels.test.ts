@@ -4,7 +4,7 @@ import * as path from 'node:path';
 import * as yaml from 'yaml';
 import { afterEach, describe, expect, it } from 'vitest';
 import { configureDistributionModel } from './distributionModels';
-import defaultModel from '../../../../runtime/default-model.json';
+import defaultModel from '../../../../runtime/tests/fixtures/legacy-models.json';
 
 const directories: string[] = [];
 const directory = () => {

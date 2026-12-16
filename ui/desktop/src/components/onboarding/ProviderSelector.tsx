@@ -16,7 +16,7 @@ const i18n = defineMessages({
   connectModelDescription: {
     id: 'providerSelector.connectModelDescription',
     defaultMessage:
-      'Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model.',
+      'Get a Loop API key or connect another compatible model service.',
   },
 });
 

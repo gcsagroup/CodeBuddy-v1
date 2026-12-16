@@ -27,6 +27,32 @@ function* writeChunks(chunks) {
   if (size) yield Buffer.concat(pending, size);
 }
 
+// Match the entire unedited 1.43.25 records, including empty credentials.
+// Custom connections (even to these hosts) and conversation snapshots are user data.
+function retireFactoryProviders(state) {
+  const common = { basePath: null, requiresAuth: false, supportsStreaming: true, preservesThinking: true,
+    catalogProviderId: null, secret: null, headersProtected: null };
+  const chat = 'gemma-4-26B-A4B-it-uncensored-FP8-W8A16';
+  const original = [
+    { ...common, id: 'custom_codebuddy_lan', engine: 'openai', displayName: 'CodeBuddy LAN',
+      apiUrl: 'http://192.168.50.231:8001', models: [chat, 'CUA-S1-Qwen3.5-4B'], contextWindows: { [chat]: 65536 } },
+    { ...common, id: 'custom_codebuddy_qwen_lan', engine: 'openai_compatible', displayName: 'CodeBuddy LAN · Qwen',
+      apiUrl: 'http://192.168.9.120:8001', models: ['qwen3.8-flash-next-uncensored', 'Qwen3.8-27B-FP4', 'Qwen3.8-27B-CyberSecurity'] },
+  ];
+  const retired = new Set(original.filter(p => state.providers?.some(v => isDeepStrictEqual(v, p))).map(p => p.id));
+  if (!retired.size) return;
+  state.providers = state.providers.filter(p => !retired.has(p.id));
+  if (retired.has(state.defaults?.providerId)) state.defaults = { providerId: null, modelId: null };
+  const routing = state.modelRouting;
+  if (retired.has(routing?.visionRoute?.providerId)) routing.visionRoute = { enabled: false, mode: 'disabled' };
+  if (routing?.routes?.some(r => retired.has(r.providerId))) {
+    routing.routes = routing.routes.filter(r => !retired.has(r.providerId));
+    routing.advancedRoutingEnabled = false;
+  }
+  if (state.modelCapabilities?.overrides)
+    state.modelCapabilities.overrides = state.modelCapabilities.overrides.filter(o => !retired.has(o.providerId));
+}
+
 const historyChunkSize = 1024 * 1024;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
@@ -78,7 +104,8 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
   const file = path.join(dataDir, "state.json");
   let state;
   try {
-    state = JSON.parse(await readFile(file, "utf8"));
+    // Decode once rather than flattening a large chain of UTF-8 chunks in JSON.parse.
+    state = JSON.parse((await readFile(file)).toString('utf8'));
     if (![1, 2].includes(state.version)) throw Error("Unsupported preview data version");
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
@@ -163,6 +190,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     }
     state.version = 1;
   }
+  if (!defaultModel) retireFactoryProviders(state);
   const deletions = await openSessionDeletionJournal(dataDir, { replaceFile: replaceDeletionFile });
   const liveState = () => {
     if (!deletions.size) return state;

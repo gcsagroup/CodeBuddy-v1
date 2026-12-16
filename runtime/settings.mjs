@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
-import { invalid, requireString, providerStatus, readProvider, saveProvider, contextProfile, outputBudgetProfile, resolvedInventory, resolvedModelInfo, resolveImageCapability, thinkingProfile, discover, isBundledVisionModel, invalidateModelMetadata } from './providers.mjs';
+import {
+  invalid, requireString, providerStatus, readProvider, saveProvider, contextProfile, outputBudgetProfile,
+  resolvedInventory, resolvedModelInfo, resolveImageCapability, thinkingProfile, discover, invalidateModelMetadata,
+  imageConnectionKey, imageVerification, probeImageInput, providerExcludesImages,
+} from './providers.mjs';
 import { applyModelThinking, modelThinkingOptions, THINKING_EFFORTS } from './model-settings.mjs';
-import { protectSecret, revealSecret } from './secrets.mjs';
+import { protectSecret, revealSecret, credentialPromptsSuppressed } from './secrets.mjs';
 import { extensionName, extensionConfigKey, extensionSnapshotChanged } from './session-extensions.mjs';
 import { comfyuiUrl } from './comfyui-tool.mjs';
 import { permissionPresets } from './permission-presets.mjs';
@@ -28,6 +32,60 @@ export function validatePreference(key, value) {
 }
 
 export class RuntimeSettings {
+  imageChecks = new Map();
+
+  imageTarget(state, providerId, modelId) {
+    const provider = state.providers.find(item => item.id === providerId);
+    if (!provider || !providerStatus(provider).isConfigured) return { status: 'unavailable' };
+    const override = state.modelCapabilities?.overrides.find(item => item.providerId === providerId && item.modelId === modelId);
+    if (override?.imageInput === 'force_unsupported') return { status: 'disabled' };
+    return { provider };
+  }
+
+  async checkImageInput({ providerId, modelId }, verify) {
+    providerId = requireString(providerId, 'providerId');
+    modelId = requireString(modelId, 'modelId');
+    const roots = ['providers', 'modelCapabilities'];
+    const target = this.imageTarget(this.store.read(roots), providerId, modelId);
+    if (!target.provider) return target;
+    const { provider } = target;
+    const proof = imageVerification(provider, modelId);
+    const connection = imageConnectionKey(provider);
+    const key = JSON.stringify([connection, modelId]);
+    const pending = this.imageChecks.get(key);
+    if (pending) return pending;
+    if (!verify) {
+      if (proof) return { status: 'verified', verifiedAt: proof.verifiedAt };
+      return { status: providerExcludesImages(provider, modelId) ? 'unsupported' : 'unchecked' };
+    }
+    const run = async () => {
+      const status = await probeImageInput(provider, modelId);
+      const result = { status };
+      // A failed or cancelled selection must never change the active route.
+      await this.store.update(state => {
+        const current = this.imageTarget(state, providerId, modelId).provider;
+        if (!current || imageConnectionKey(current) !== connection) {
+          result.status = 'changed';
+          return;
+        }
+        const existing = current.imageVerification;
+        const models = existing?.connection === connection && Array.isArray(existing.models)
+          ? existing.models.filter(row => row?.model !== modelId) : [];
+        if (status === 'verified') {
+          result.verifiedAt = Date.now();
+          models.push({ model: modelId, verifiedAt: result.verifiedAt });
+        } else if (!proof) return;
+        if (models.length) current.imageVerification = { connection, models };
+        else delete current.imageVerification;
+      }, roots, { skipUnchanged: true });
+      if (result.status !== 'changed' && Boolean(proof) !== (status === 'verified')) await this.changed();
+      return result;
+    };
+    const check = run().finally(() => this.imageChecks.delete(key));
+    this.imageChecks.set(key, check);
+    return check;
+  }
+
   constructor(store, { changed = () => {}, testExtension, checkProviderMutation = () => {}, reveal = revealSecret } = {}) { this.store = store; this.changed = changed; this.testExtension = testExtension; this.checkProviderMutation = checkProviderMutation; this.extensionRevision = 0; this.reveal = reveal; this.decodedExtensions = new Map(); }
   async initialize() {
     const commonQueriesAvailable = this.store.read(['extensions']).extensions.some(e => e.configKey === 'commonqueries')
@@ -47,11 +105,19 @@ export class RuntimeSettings {
     const key = JSON.stringify(entry.protected);
     // Only current configuration definitions live in this settings owner's
     // memory. Credentials remain encrypted on disk, never in logs.
-    if (!this.decodedExtensions.has(key)) {
-      const pending = this.reveal(entry.protected).then(JSON.parse).catch(error => { this.decodedExtensions.delete(key); throw error; });
-      this.decodedExtensions.set(key, pending);
+    if (this.decodedExtensions.has(key)) return structuredClone(this.decodedExtensions.get(key));
+    // A blocked silent read must not reject a concurrent explicit retry.
+    const pendingKey = `${credentialPromptsSuppressed()}:${key}`;
+    if (!this.decodedExtensions.has(pendingKey)) {
+      const pending = this.reveal(entry.protected).then(JSON.parse).then(definition => {
+        if (this.decodedExtensions.get(pendingKey) === pending) this.decodedExtensions.set(key, definition);
+        return definition;
+      }).finally(() => {
+        if (this.decodedExtensions.get(pendingKey) === pending) this.decodedExtensions.delete(pendingKey);
+      });
+      this.decodedExtensions.set(pendingKey, pending);
     }
-    return structuredClone(await this.decodedExtensions.get(key));
+    return structuredClone(await this.decodedExtensions.get(pendingKey));
   }
   async extensions() {
     return Promise.all(this.store.read(["extensions"]).extensions.map(async entry => ({
@@ -130,6 +196,8 @@ export class RuntimeSettings {
   }
   async request(name, p) {
     switch (name) {
+      case 'model-capabilities/image-status': return this.checkImageInput(p, false);
+      case 'model-capabilities/verify-image': return this.checkImageInput(p, true);
       case 'config/extensions/list': return { extensions: await this.extensions(), warnings: [] };
       case 'config/extensions/add': return this.saveExtension(p);
       case 'config/extensions/update': return this.saveExtension(p, true);
@@ -191,12 +259,12 @@ export class RuntimeSettings {
           const provider = snapshot.providers.find(provider => provider.id === providerId && providerStatus(provider).isConfigured);
           const fail = (reason, message) => invalid(message, { kind: 'vision_error', reason });
           if (!provider) throw fail('provider_unavailable', '备用识图连接尚未配置或已不可用，请重新选择连接。');
+          if (p.requireImageVerification === true && !imageVerification(provider, modelId))
+            throw fail('verification_required', '请重新验证当前连接的识图能力。');
           let available;
           try { available = await discover(provider, provider, { timeoutMs: 5000 }); }
-          catch (error) {
-            // The LAN gateway can return 503 on its shared list while inference for CUA is healthy.
-            if (error.data?.httpStatus === 503 && isBundledVisionModel(provider, modelId)) available = [modelId];
-            else throw fail('capability_unavailable', '暂时无法核实备用识图模型，请检查连接后重试；原设置未更改。');
+          catch {
+            throw fail('capability_unavailable', '暂时无法核实备用识图模型，请检查连接后重试；原设置未更改。');
           }
           if (!available.includes(modelId)) throw fail('model_unavailable', '所选备用识图模型已不在服务列表中，请重新选择。');
           const capability = await this.request('model-capabilities/resolve', { providerId, modelId });

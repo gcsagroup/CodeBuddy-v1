@@ -72,6 +72,28 @@ test('desktop metadata and discovery stay local until this profile grants access
   assert.ok(requests.length > 0);
 });
 
+test('only a successful manual probe survives omitted list entries, within one connection', async t => {
+  const { ModelInventory } = await import('../model-inventory.mjs');
+  const api = await endpoint(t, (req, res, body) => {
+    if (req.url.endsWith('/models')) return res.end(JSON.stringify({ data: [{ id: 'visible' }] }));
+    if (body?.model === 'broken') return res.writeHead(404).end('{}');
+    res.end(JSON.stringify({ choices: [{ message: { content: 'OK' } }] }));
+  });
+  const store = memoryStore();
+  const manual = input(api.url, { manualModelId: 'unlisted', models: ['unlisted'] });
+  await assert.rejects(saveProvider(store, { ...manual, models: ['unlisted', 'unverified'] }));
+  const { providerId } = await saveProvider(store, manual);
+  assert.ok(api.requests.some(r => r.body?.messages && r.body.model === 'unlisted'));
+  await new ModelInventory(store).refresh(providerId);
+  const saved = store.read();
+  assert.deepEqual(saved.providers[0].models, ['unlisted', 'visible']);
+  await assert.rejects(saveProvider(store, { ...manual, providerId, manualModelId: 'broken', models: ['broken'] }, true));
+  assert.deepEqual(store.read(), saved);
+  const other = await endpoint(t);
+  await saveProvider(store, { ...input(other.url), providerId }, true);
+  assert.equal(store.read().providers[0].manualVerification, undefined);
+});
+
 function memoryStore() {
   let state = { providers: [] };
   return {

@@ -33,6 +33,7 @@ function updateRequestToCreate(
     apiUrl: request.api_url,
     apiKey: request.api_key || null,
     models: request.models,
+    ...(request.manual_model_id ? { manualModelId: request.manual_model_id } : {}),
     supportsStreaming: request.supports_streaming ?? null,
     headers: request.headers ?? undefined,
     requiresAuth: request.requires_auth ?? true,

@@ -1,4 +1,3 @@
-import defaults from './default-model.json' with { type: 'json' };
 import { driverProvider, invalid, providerStatus, requireString } from './providers.mjs';
 
 export const COMPACTION_FALLBACKS_KEY = 'compactionFallbacks';
@@ -34,7 +33,7 @@ export function validateCompactionFallbacks(value, providers, secret = false) {
   return structuredClone(value);
 }
 
-// Deployment defaults only select existing configured connections. They never
+// Explicit fallbacks only select existing configured connections. They never
 // create a connection, restore an old adapter or send a discovery request.
 export function resolveCompactionFallbacks(config, providers, selected) {
   if (!selected) return [];
@@ -50,28 +49,13 @@ export function resolveCompactionFallbacks(config, providers, selected) {
     if (!rule) return [];
     choices.push(rule.fallback);
   }
-  const preset = defaults.compactionFallback;
-  let fixed;
-  if (preset) {
-    const candidates = providers.filter(p => p.apiUrl?.replace(/\/$/, '') === preset.baseUrl && providerStatus(p).isConfigured);
-    for (const modelId of preset.modelIds) {
-      let matches = candidates.filter(p => p.models.includes(modelId));
-      // Older profiles at the same configured endpoint may predate Flash in
-      // their saved model list. Resolve this fixed deployment model lazily too.
-      if (!matches.length && candidates.length === 1) matches = candidates;
-      if (matches.length !== 1) continue;
-      fixed = { providerId: matches[0].id, modelId };
-      choices.push(fixed);
-      break;
-    }
-  }
   const seen = new Set([JSON.stringify([selected.provider.id, selected.model])]);
   const fallbacks = [];
   for (const route of choices) {
     const key = JSON.stringify([route?.providerId, route?.modelId]);
     if (seen.has(key)) continue;
     seen.add(key);
-    const provider = providers.find(p => p.id === route?.providerId && (route === fixed || p.models.includes(route?.modelId)) && providerStatus(p).isConfigured);
+    const provider = providers.find(p => p.id === route?.providerId && p.models.includes(route?.modelId) && providerStatus(p).isConfigured);
     if (!provider) continue;
     fallbacks.push({ resolveFallback: async () => ({ provider: await driverProvider(provider, route.modelId), model: route.modelId }) });
   }

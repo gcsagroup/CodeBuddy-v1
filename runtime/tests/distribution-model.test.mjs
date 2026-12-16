@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
-import defaultModel from '../default-model.json' with { type: 'json' };
+import defaultModel from './fixtures/legacy-models.json' with { type: 'json' };
 import { providerStatus, driverProvider } from '../providers.mjs';
 import { createCompatServer } from '../server.mjs';
 import { RuntimeSettings } from '../settings.mjs';
@@ -14,7 +14,7 @@ import { once } from 'node:events';
 import { fileURLToPath } from 'node:url';
 const metadataModel = { ...defaultModel, additionalProviders: [{ providerId: 'custom_example', displayName: 'Example Cloud', engine: 'openai_compatible', baseUrl: 'https://example.com', requiresAuth: true, models: ['example-model'] }] };
 
-test('preview CLI seeds the same main and vision defaults as the installed desktop', { timeout: 30_000 }, async t => {
+test('preview CLI starts without any preconfigured inference endpoint', { timeout: 30_000 }, async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'codebuddy-cli-default-model-'));
   const child = spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url)), '--data-dir', dir, '--port', '0'], {
     env: { ...process.env, CODEBUDDY_SERVER__SECRET_KEY: 'isolated-cli-default-fixture' }, stdio: ['ignore', 'pipe', 'pipe'],
@@ -34,12 +34,9 @@ test('preview CLI seeds the same main and vision defaults as the installed deskt
     });
   });
   const state = JSON.parse(await readFile(path.join(dir, 'state.json'), 'utf8'));
-  assert.equal(state.providers[0].apiUrl, defaultModel.baseUrl);
-  assert.deepEqual(state.modelRouting.visionRoute, { enabled: true, mode: 'auto', providerId: defaultModel.providerId, modelId: defaultModel.visionModelId });
-  assert.equal(state.modelCapabilities.overrides[0].imageInput, 'force_supported');
-  assert.equal(state.providers.length, 2);
-  assert.deepEqual(state.providers[1].models, ['qwen3.8-flash-next-uncensored', 'Qwen3.8-27B-FP4', 'Qwen3.8-27B-CyberSecurity']);
-  assert.equal(state.providers[0].secret, null);
+  assert.deepEqual(state.providers, []);
+  assert.deepEqual(state.defaults, { providerId: null, modelId: null });
+  assert.equal(state.modelRouting?.visionRoute.enabled ?? false, false);
 });
 
 async function fixture(t) {
@@ -91,7 +88,7 @@ test('startup preserves an explicitly saved dedicated or main-only image route',
   }
 });
 
-test('fresh installed profile exposes Gemma, Flash and both existing Qwen models without credentials', async t => {
+test('an explicitly injected deployment remains supported', async t => {
   const dir = await fixture(t);
   const store = await openStore(dir, { defaultModel });
   const { defaults, providers } = store.read();
@@ -113,7 +110,7 @@ test('fresh installed profile exposes Gemma, Flash and both existing Qwen models
   assert.deepEqual(routing.config.visionRoute, { enabled: true, mode: 'auto', providerId: defaults.providerId, modelId: defaultModel.visionModelId });
   assert.equal((await settings.request('model-capabilities/resolve', defaults)).imageInput, 'supported');
   assert.ok(providers[0].models.includes(defaultModel.visionModelId));
-  assert.equal((await settings.request('model-capabilities/resolve', routing.config.visionRoute)).source, 'catalog');
+
   const resolved = await driverProvider(providers[0]);
   assert.ok(resolved);
   await store.update(() => {});
@@ -138,23 +135,22 @@ test('restart preserves custom models and deliberate removal of the bundled prov
   assert.deepEqual((await openStore(dir, { defaultModel })).read().providers, []);
 });
 
-test('an existing LAN profile can select built-in CUA while the gateway directory is down', async t => {
+test('a local alias needs capability evidence and can be explicitly confirmed', async t => {
   const dir = await fixture(t);
-  const store = await openStore(dir, { defaultModel });
-  await store.update(state => {
-    state.providers[0].models = [defaultModel.modelId];
-    state.modelRouting.visionRoute = { ...state.defaults, enabled: true, mode: 'auto' };
-  });
+  const store = await openStore(dir);
+  const identity = { providerId: 'custom_local', modelId: 'cua-s1' };
+  await store.update(s => { s.providers.push({ id: identity.providerId, models: ['cua-s1'], engine: 'openai_compatible', apiUrl: 'http://127.0.0.1:12344', requiresAuth: false }); });
   const settings = new RuntimeSettings(store);
-  const config = (await settings.request('codepro/model-routing/read')).config;
-  config.visionRoute = { providerId: defaultModel.providerId, modelId: defaultModel.visionModelId, enabled: true, mode: 'always' };
-  t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 503 }));
-  await settings.request('codepro/model-routing/save', { config });
+  const config = { version: 2, advancedRoutingEnabled: false, routes: [], maxParallelCoders: 1, visionRoute: { ...identity, enabled: true, mode: 'always' } };
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data: [{ id: 'cua-s1' }] }));
+  const save = () => settings.request('codepro/model-routing/save', { config });
+  await assert.rejects(save(), e => e.data?.reason === 'image_not_supported');
+  const set = imageInput => settings.request('model-capabilities/save', { config: { version: 1, overrides: [{ ...identity, imageInput }] } });
+  await set('force_supported');
+  await save();
   assert.deepEqual(store.read().modelRouting.visionRoute, config.visionRoute);
-  await store.update(state => {
-    state.modelCapabilities.overrides.push({ providerId: defaultModel.providerId, modelId: defaultModel.visionModelId, imageInput: 'force_unsupported' });
-  });
-  await assert.rejects(settings.request('codepro/model-routing/save', { config }), /图片/);
+  await set('force_unsupported');
+  await assert.rejects(save(), e => e.data?.reason === 'image_not_supported');
 });
 
 test('legacy distribution credentials are ignored and never imported into new profiles', async t => {
@@ -223,4 +219,17 @@ test('desktop server startup persists the preset without calling the model', asy
     assert.equal(state.defaults.modelId, defaultModel.modelId);
     assert.equal(state.providers.length, 2);
   } finally { await server.close(); }
+});
+
+test('upgrade retires only pristine presets, leaving customized connections and history intact', async t => {
+  const dir = await fixture(t);
+  const old = await openStore(dir, { defaultModel });
+  await old.update(s => { s.sessions.push({ id: 'keep', modelId: defaultModel.modelId }); });
+  const next = (await openStore(dir)).read();
+  assert.deepEqual(next.providers, []);
+  assert.equal(next.modelRouting.visionRoute.enabled, false);
+  assert.equal(next.defaults.providerId, null);
+  assert.equal(next.sessions[0].id, 'keep');
+  await old.update(s => { s.providers[0].apiUrl = 'https://user.example'; s.providers[1].secret = { kind: 'test' }; });
+  assert.deepEqual((await openStore(dir)).read(), old.read());
 });

@@ -38,6 +38,8 @@ describe('CustomProviderForm local connection setup', () => {
     await user.click(screen.getByText('Advanced settings'));
     const toggle = screen.getByRole('switch', { name: 'API Base Path (optional)' });
     expect(toggle).not.toBeChecked();
+    await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
+    await user.click(screen.getByRole('option', { name: 'OpenAI-compatible API' }));
     await user.type(screen.getByRole('textbox', { name: 'API URL' }), 'https://example.test/gateway');
     await user.type(screen.getByLabelText(/^API Key/), 'fixture-key');
     await user.click(toggle);
@@ -105,7 +107,7 @@ describe('CustomProviderForm local connection setup', () => {
       { wrapper: IntlTestWrapper }
     );
 
-    expect(screen.getByText('OpenAI-compatible API')).toBeInTheDocument();
+    expect(screen.getByText('Loop API')).toBeInTheDocument();
     await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
     expect(await screen.findByText('DeepSeek')).toBeInTheDocument();
     expect(screen.getByText('SiliconFlow')).toBeInTheDocument();
@@ -116,7 +118,7 @@ describe('CustomProviderForm local connection setup', () => {
     expect(screen.getByText('Local Ollama')).toBeInTheDocument();
   });
 
-  it('starts without a URL or key and only discovers a connection the user chooses', async () => {
+  it('starts with the Loop API URL but no key and only discovers a connection the user chooses', async () => {
     const discoverModels = vi.fn().mockResolvedValue(['qwen3-coder', 'deepseek-r1']);
     const user = userEvent.setup();
 
@@ -133,6 +135,9 @@ describe('CustomProviderForm local connection setup', () => {
     );
 
     expect(screen.queryByText('Start from a provider template')).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'API URL' })).toHaveValue('https://api.loopapi.net/v1');
+    await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
+    await user.click(screen.getByRole('option', { name: 'OpenAI-compatible API' }));
     expect(screen.getByRole('textbox', { name: 'API URL' })).toHaveValue('');
     expect(screen.getByRole('textbox', { name: 'Display Name' })).toHaveValue('Custom connection');
     expect(screen.getByLabelText(/^API Key/)).toHaveValue('');
@@ -414,4 +419,27 @@ describe('CustomProviderForm local connection setup', () => {
     await user.click(screen.getByRole('option', { name: 'OpenAI-compatible API' }));
     expect(displayName).toHaveValue('Local Ollamatemporary name');
   });
+});
+
+it('offers Loop API without a bundled key and isolates credentials on preset changes', async () => {
+  const user = userEvent.setup();
+  const discoverModels = vi.fn().mockResolvedValue(['fixture']);
+  const openExternal = vi.fn();
+  const original = window.electron.openExternal;
+  window.electron.openExternal = openExternal;
+  try {
+    render(<CustomProviderForm initialData={null} isEditable compactSetup discoverModels={discoverModels}
+      onSubmit={vi.fn()} onCancel={vi.fn()} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByRole('textbox', { name: 'API URL' })).toHaveValue('https://api.loopapi.net/v1');
+    const load = screen.getByRole('button', { name: 'Load models' });
+    expect(load).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Get a Loop API key' }));
+    expect(openExternal).toHaveBeenCalledWith('https://www.loopapi.net/console/keys');
+    expect(discoverModels).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText(/^API Key/), 'test-only');
+    await user.click(load);
+    expect(discoverModels).toHaveBeenCalledWith(expect.objectContaining({ api_url: 'https://api.loopapi.net/v1', requires_auth: true }));
+    await chooseLocal(user);
+    expect(screen.getByLabelText(/^API Key/)).toHaveValue('');
+  } finally { window.electron.openExternal = original; }
 });

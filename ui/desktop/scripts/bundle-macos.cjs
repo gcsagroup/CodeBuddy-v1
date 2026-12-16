@@ -77,7 +77,7 @@ async function main() {
   const env = { ...process.env, CODEBUDDY_HARNESS_RESOURCE_DIR: stage };
   run(process.execPath, [require.resolve('typescript/bin/tsc'), '--project', path.join(repo, 'ui/sdk/tsconfig.json')], desktop, env);
   run(process.execPath, [path.join(desktop, 'scripts/i18n-compile.js')], desktop, env);
-  const toolsDirectory = buildMacTools(repo, values.arch, source);
+  const toolsDirectory = buildMacTools(repo, values.arch, source, 'release');
   await stageHarness(repo, stage, { nodeLicense: path.resolve(values['node-license']), toolsDirectory });
   const stageManifest = fs.readFileSync(path.join(stage, 'manifest.json'), 'utf8');
   run(path.join(stage, 'node/node'), [path.join(repo, 'scripts/verify-harness-stage.mjs'), stage], repo, env);
@@ -99,9 +99,11 @@ async function main() {
   run('codesign', ['--verify', '--deep', '--strict', output.app], desktop, env);
   const packaged = verifyHarnessBundle(output.app, values.arch, stageManifest, 'signed');
   const signatures = { app: inspectSignature(output.app, signing) };
-  if (signatures.app.identifier !== 'local.codebuddy.desktop') throw new Error('Unexpected application signing identifier');
+  if (signatures.app.identifier !== 'com.gcsa.CodeBuddy') throw new Error('Unexpected application signing identifier');
   for (const file of Object.values(macArtifactFiles))
     signatures[file] = inspectSignature(path.join(packaged, 'runtime/tools/bin', file), { ...signing, teamId: signatures.app.teamId });
+  if (signing.kind === 'developer-id' && signatures[macArtifactFiles.credentials].identifier !== macArtifactFiles.credentials)
+    throw new Error('Unexpected credential helper signing identifier');
   // Exercise the installed-layout interpreter and libraries after signing.
   run(path.join(packaged, 'node/node'), [path.join(repo, 'scripts/verify-harness-stage.mjs'), packaged, build], repo, env);
   run('codesign', ['--verify', '--deep', '--strict', output.app], desktop, env);

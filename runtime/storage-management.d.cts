@@ -17,6 +17,7 @@ export function locationFile(
   platform?: string,
 ): string;
 export function managedRoot(value: string): string;
+export function macPreviewHome(requested?: string, home?: string): string;
 export function readDataRoot(file: string, fallback: string): string;
 export function assertNoMigration(file: string): void;
 export function readMigration(file: string): MigrationRecord | null;

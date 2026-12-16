@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 import {
   configureElectronProfile,
+  desktopIdentity,
   profilePartition,
   maintainElectronCache,
   HTTP_CACHE_BYTES,
@@ -27,6 +28,12 @@ function fakeElectronApp(ready: boolean) {
 }
 
 describe('configureElectronProfile', () => {
+  it('isolates source Electron and keeps the installed Mac Safe Storage name stable', () => {
+    expect(desktopIdentity('CodeBuddy', 'darwin', true)).toEqual({ name: 'CodeBuddy', preview: false });
+    expect(desktopIdentity('CodeBuddy', 'darwin', false)).toEqual({ name: 'CodeBuddy Preview', preview: true });
+    expect(desktopIdentity('CodeBuddy', 'win32', false).name).toBe('CodeBuddy');
+  });
+
   it('sets device and profile paths before ready', () => {
     const app = fakeElectronApp(false);
 

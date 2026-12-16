@@ -4,6 +4,10 @@
 
 打开 DMG，将 CodeBuddy 拖入 Applications（应用程序），弹出磁盘映像后从“应用程序”启动。安装窗口包含拖放箭头与操作说明。更新时退出旧应用并替换应用副本；不要先运行清理卸载。数据仍位于 `~/.CodeBuddy`，已有自定义数据位置继续有效，不做目录迁移。Windows 安装器不受影响。
 
+Mac 应用标识从 `local.codebuddy.desktop` 更新为 `com.gcsa.CodeBuddy`。覆盖安装后聊天和模型配置沿用原数据目录。macOS 可能要求重新授权辅助功能、屏幕录制或钥匙串访问。请先确认请求来自新版 CodeBuddy。`CodeBuddy Safe Storage` 由 Electron 使用，`codebuddy-credentials` 负责解密模型和工具配置。拒绝后请保留钥匙串项，等 30 秒后再主动重试需要凭据的操作。
+
+Mac 安装版统一使用 CodeBuddy 身份，切换更新频道不会切换数据或凭据。仅开发人员从源码启动时，才使用 `CodeBuddy Preview` 和独立目录 `~/.CodeBuddy-Preview`。源码预览不读取安装版的 Electron 钥匙串项和模型凭据。旧预览目录中的加密连接可能需要重新配置。30 秒冷却仅适用于凭据助手，系统仍可能因签名变化或钥匙串上锁要求授权。
+
 ## 卸载
 
 安装版菜单“CodeBuddy → 卸载 CodeBuddy…”提供两个选项：
@@ -13,7 +17,7 @@
 
 最终确认显示路径及预计逻辑大小。程序退出、运行服务结束后才执行删除；文件身份或父目录发生变化时停止。清理只针对已知应用目录，不遍历删除外部项目，不追踪符号链接；未知文件、历史数据目录、其他安装副本和迁移备份保留。逻辑大小不等于实际释放磁盘空间。
 
-清理模式还尝试移除本应用专用钥匙串项 `local.codebuddy.credentials.v1 / aes-gcm-master-v1` 和重置 `local.codebuddy.desktop` 隐私授权；检测到仍保留的凭据存储时保留共享密钥。系统拒绝或文件残留会报告为部分完成。结果写入系统临时目录 `codebuddy-uninstall-*/result.json`，结束窗口显示准确位置。直接把应用拖入废纸篓不调用此清理流程。
+清理模式还尝试移除本应用专用钥匙串项 `local.codebuddy.credentials.v1 / aes-gcm-master-v1` 和重置 `com.gcsa.CodeBuddy` 隐私授权；检测到仍保留的凭据存储时保留共享密钥。系统拒绝或文件残留会报告为部分完成。结果写入系统临时目录 `codebuddy-uninstall-*/result.json`，结束窗口显示准确位置。直接把应用拖入废纸篓不调用此清理流程。
 
 该入口仅在打包的 Mac 应用中提供，不作为 Agent/MCP 工具，不改变 Harness 执行权威。公开分发仍需合适的签名与公证。
 

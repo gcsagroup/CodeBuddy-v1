@@ -6,7 +6,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { setTimeout: delay } = require('node:timers/promises');
 
-const bundleId = 'local.codebuddy.desktop';
+const bundleId = 'com.gcsa.CodeBuddy';
 const managedNames = ['backend', 'profiles', 'state', 'logs', 'plugins', 'config'];
 const inside = (parent, child) => child === parent || child.startsWith(parent + path.sep);
 async function stat(file) {
@@ -73,7 +73,7 @@ async function createPlan(options) {
   const forbidden = [home, path.parse(root).root, ...['Applications', 'Users', 'System', 'Library', 'Volumes', 'private', 'usr', 'bin', 'sbin', 'opt'].map(name => path.join(path.parse(root).root, name)), ...['Desktop', 'Documents', 'Downloads', 'Library', 'Applications'].map(name => path.join(home, name))];
   if (forbidden.includes(root) || inside(app, root) || inside(root, app)) throw new Error('Application and data paths overlap a protected location');
   const plist = await fs.readFile(path.join(app, 'Contents/Info.plist'), 'utf8');
-  if (!/<key>CFBundleIdentifier<\/key>\s*<string>local\.codebuddy\.desktop<\/string>/.test(plist))
+  if (/<key>CFBundleIdentifier<\/key>\s*<string>([^<]+)<\/string>/.exec(plist)?.[1] !== bundleId)
     throw new Error('Application identity does not match CodeBuddy');
   const roots = [path.join(root, 'workspaces'), path.join(root, 'backend/workspaces')];
   const knownProjects = cleanData ? await projectPaths(root, options.workspace) : roots;

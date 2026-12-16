@@ -150,7 +150,7 @@ function verifyStage(desktopRoot, resourceDirectory, manifestPath, arch) {
   return manifest;
 }
 
-function stagePty(buildPath, ptyRoot = path.dirname(require.resolve('node-pty/package.json'))) {
+function stagePty(buildPath, ptyRoot = path.dirname(require.resolve('node-pty/package.json')), platform, arch) {
   // Vite bundles JavaScript and excludes node_modules. Copy the native runtime
   // from its resolved (possibly workspace-hoisted) location before Forge rebuilds it.
   const headersRoot = path.dirname(
@@ -160,7 +160,11 @@ function stagePty(buildPath, ptyRoot = path.dirname(require.resolve('node-pty/pa
     ['node-pty', ptyRoot],
     ['node-addon-api', headersRoot],
   ]) {
+    const include = name === 'node-pty' && platform === 'win32' && arch === 'x64'
+      ? require('../../../scripts/stage-harness-distribution.cjs').includeHarnessFile : null;
     fs.cpSync(source, path.join(buildPath, 'node_modules', name), {
+      ...(include && { filter: file => include('runtime/harness/node_modules/node-pty/' +
+        path.relative(source, file).split(path.sep).join('/'), platform, arch) }),
       recursive: true,
       dereference: true,
       force: false,

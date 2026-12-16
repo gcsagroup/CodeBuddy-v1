@@ -32,7 +32,7 @@ function run(command, args, cwd, capture = false) {
   return result.stdout?.trim();
 }
 
-function buildMacTools(repo, arch, verifiedSource) {
+function buildMacTools(repo, arch, verifiedSource, profile = 'source') {
   const target = targetFor(arch);
   if (process.platform !== 'darwin' || process.arch !== arch)
     throw new Error(`Build MCP tools on a native ${arch} Mac`);
@@ -52,7 +52,7 @@ function buildMacTools(repo, arch, verifiedSource) {
   const output = fs.mkdtempSync(path.join(parent, `tools-${arch}-`));
   fs.mkdirSync(path.join(output, 'bin'));
   const binaries = {
-    credentials: buildMacCredentials(repo, arch),
+    credentials: buildMacCredentials(repo, arch, { profile }),
     tools: path.join(cargoOutput, target, 'release/codebuddy-tools'),
     computer: path.join(computer, 'qwen-computer-use'),
     helper: path.join(computer, 'qwen-computer-runtime'),

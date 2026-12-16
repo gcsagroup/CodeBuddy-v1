@@ -14,7 +14,7 @@ async function fixture(t) {
   async function write(file, value = 'fixture') {
     await fs.mkdir(path.dirname(file), { recursive: true }); await fs.writeFile(file, value);
   }
-  await write(path.join(app, 'Contents/Info.plist'), '<plist><key>CFBundleIdentifier</key><string>local.codebuddy.desktop</string></plist>');
+  await write(path.join(app, 'Contents/Info.plist'), '<plist><key>CFBundleIdentifier</key><string>com.gcsa.CodeBuddy</string></plist>');
   await write(path.join(root, 'backend/state.json'), JSON.stringify({ version: 1, sessions: [] }));
   await write(path.join(root, 'workspaces/project/作品.txt'));
   await write(path.join(root, 'backend/workspaces/old-project/file.txt'));
@@ -22,6 +22,7 @@ async function fixture(t) {
   await write(path.join(root, 'notes.txt'), 'unknown user file');
   await write(path.join(home, 'external-project/file.txt'));
   await write(path.join(home, 'Library/Preferences/local.codebuddy.desktop.plist'));
+  await write(path.join(home, 'Library/Preferences/com.gcsa.CodeBuddy.plist'));
   await write(path.join(home, 'Library/Application Support/CodeBuddy/data-root.txt'), root);
   const options = { app, home, dataRoot: root, workspace: path.join(root, 'workspaces') };
   const commands = [];
@@ -52,6 +53,9 @@ test('clean removes app data, keeps default and nested historical workspaces and
   assert.equal(await exists(path.join(f.home, 'external-project/file.txt')), true);
   assert.deepEqual(f.commands.map(c => c[0]), ['/usr/bin/security', '/usr/bin/tccutil']);
   assert.equal(f.commands[0][1][2], 'local.codebuddy.credentials.v1');
+  assert.equal(f.commands[1][1].at(-1), 'com.gcsa.CodeBuddy');
+  assert.equal(await exists(path.join(f.home, 'Library/Preferences/com.gcsa.CodeBuddy.plist')), false);
+  assert.equal(await exists(path.join(f.home, 'Library/Preferences/local.codebuddy.desktop.plist')), true);
 });
 test('explicit project deletion removes only managed workspaces', async t => {
   const f = await fixture(t);

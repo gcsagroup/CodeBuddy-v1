@@ -89,7 +89,7 @@ function buildDmg({ app, dmg, build, run }) {
     if (!corrected.equals(original)) fs.writeFileSync(file, corrected);
     verifyLayout(mount, appName);
   });
-  run('hdiutil', ['convert', writable, '-format', 'UDZO', '-ov', '-o', dmg]);
+  run('hdiutil', ['convert', writable, '-format', 'UDZO', '-imagekey', 'zlib-level=9', '-ov', '-o', dmg]);
   run('hdiutil', ['verify', dmg]);
   mounted(dmg, '-readonly', () => verifyLayout(mount, appName));
 }

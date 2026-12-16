@@ -47,6 +47,30 @@ function readDataRoot(file, fallback) {
   );
 }
 
+// Resolve aliases even when the last components of a new profile do not exist yet.
+function comparableMacPath(directory) {
+  let parent = directory;
+  while (!fs.existsSync(parent) && parent !== path.dirname(parent)) {
+    parent = path.dirname(parent);
+  }
+  return path.resolve(fs.realpathSync(parent), path.relative(parent, directory))
+    .normalize("NFC").toLowerCase();
+}
+
+function macPreviewHome(requested, home = os.homedir()) {
+  const root = managedRoot(requested ?? path.join(home, ".CodeBuddy-Preview"));
+  const standard = path.join(home, ".CodeBuddy");
+  const selected = readDataRoot(locationFile({}, home, "darwin"), standard);
+  const test = comparableMacPath(root);
+  for (const dir of new Set([standard, selected, path.join(home, ".CodeAgentPro")])) {
+    const live = comparableMacPath(dir);
+    if (test === live || test.startsWith(live + path.sep) || live.startsWith(test + path.sep)) {
+      throw new Error("Mac 测试版需要独立数据目录，请勿使用正式版数据路径。");
+    }
+  }
+  return root;
+}
+
 const jobFileFor = (file) =>
   path.join(path.dirname(file), "data-migration.json");
 function readMigration(file) {
@@ -95,4 +119,4 @@ function assertNoMigration(file) {
     throw new Error("CodeBuddy 正在迁移数据，请等待迁移完成后再启动");
 }
 
-module.exports = { locationFile, managedRoot, readDataRoot, readMigration, assertNoMigration, jobFileFor };
+module.exports = { locationFile, managedRoot, macPreviewHome, readDataRoot, readMigration, assertNoMigration, jobFileFor };

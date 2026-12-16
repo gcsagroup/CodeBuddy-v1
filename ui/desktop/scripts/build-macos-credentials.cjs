@@ -3,7 +3,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { verifyMachO, targetFor } = require('./macos-package.cjs');
 
-function buildMacCredentials(repo, arch, { test = false } = {}) {
+function buildMacCredentials(repo, arch, { test = false, profile = 'source' } = {}) {
+  if (!['source', 'release'].includes(profile)) throw new Error('Unknown Mac credential profile');
   targetFor(arch);
   if (process.platform !== 'darwin' || process.arch !== arch)
     throw new Error(`Build credential protection on a native ${arch} Mac.`);
@@ -11,7 +12,7 @@ function buildMacCredentials(repo, arch, { test = false } = {}) {
   const parent = path.join(repo, 'target/codebuddy-package');
   fs.mkdirSync(parent, { recursive: true });
   const output = fs.mkdtempSync(path.join(parent, `credentials-${arch}-`));
-  const common = ['swiftc', '-parse-as-library', '-O', '-target',
+  const common = ['swiftc', '-parse-as-library', '-O', '-D', 'CODEBUDDY_' + profile.toUpperCase(), '-target',
     `${arch === 'arm64' ? 'arm64' : 'x86_64'}-apple-macos14.0`, path.join(source, 'CredentialStore.swift'),
     path.join(source, 'CredentialVerification.swift')];
   function run(command, args) {

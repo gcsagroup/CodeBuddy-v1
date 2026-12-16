@@ -250,7 +250,7 @@ test('Forge parses --arch= syntax and preserves native rebuild for macOS', () =>
   const configValue = JSON.parse(run.stdout);
   assert.deepEqual(configValue.rebuild.ignoreModules, []);
   assert.ok(configValue.sign.entitlements.endsWith('entitlements.plist'));
-  assert.equal(configValue.id, 'local.codebuddy.desktop');
+  assert.equal(configValue.id, 'com.gcsa.CodeBuddy');
 });
 
 test('bundle help is available without downloading or building', () => {

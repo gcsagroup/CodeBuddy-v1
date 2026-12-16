@@ -10,6 +10,12 @@ type ElectronProfileApp = Pick<App, 'isReady' | 'setPath'> & {
 export const HTTP_CACHE_BYTES = 128 * 1024 * 1024;
 export const CODE_CACHE_BYTES = 64 * 1024 * 1024;
 
+// Electron 41 derives both macOS Safe Storage names from app.getName() before ready.
+export function desktopIdentity(product: string, platform: string, packaged: boolean) {
+  const preview = platform === 'darwin' && !packaged;
+  return { name: preview ? `${product} Preview` : product, preview };
+}
+
 export function configureElectronProfile(app: ElectronProfileApp, paths: CodeBuddyPaths): void {
   if (app.isReady()) {
     throw new Error('Electron storage paths must be configured before app ready');

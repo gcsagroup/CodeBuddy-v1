@@ -1,11 +1,68 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rename, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, open, readFile, rename, readdir, rm, writeFile, stat } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { performance } from 'node:perf_hooks';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
+
+test('opt-in history split preserves legacy data, atomic publication, recovery and rollback', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'cbd-history-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'state.json');
+  const legacy = await openStore(dir);
+  const updates = [{ text: '中文🙂'.repeat(160000) }];
+  await legacy.update(s => { s.sessions.push({ id: 'a', updates }, { id: 'b', updates: [] }); });
+  const before = JSON.parse(await readFile(file));
+  assert.equal(before.version, 1);
+  let fail = true;
+  const candidate = await openStore(dir, { splitHistory: true, replaceFile: async (...args) => {
+    if (fail) throw new Error('injected publication failure');
+    await rename(...args);
+  } });
+  await assert.rejects(candidate.update(() => {}, ['revision']), /publication failure/);
+  assert.deepEqual(JSON.parse(await readFile(file)), before);
+  fail = false;
+  await candidate.update(() => {}, ['revision']);
+  assert.ok((await stat(file)).size < 4096);
+  const restarted = await openStore(dir);
+  assert.deepEqual(restarted.read(), before);
+  await assert.rejects(restarted.updateSession('a', s => { s.updates = []; }, { omitUpdates: true }), /cannot change history/);
+  assert.deepEqual(restarted.read(), before);
+  const parts = path.join(dir, 'session-history');
+  const first = (await readdir(parts))[0];
+  const chunk = path.join(parts, first);
+  const bytes = await readFile(chunk);
+  await rename(chunk, chunk + '.missing');
+  await assert.rejects(openStore(dir), /ENOENT/);
+  await writeFile(chunk, 'bad data');
+  await assert.rejects(openStore(dir), /checksum/);
+  await writeFile(chunk, bytes);
+  fail = true;
+  await assert.rejects(candidate.updateSession('a', s => { s.updates.push({ text: 'lost' }); }), /publication failure/);
+  assert.deepEqual((await openStore(dir)).read(), before);
+  const store = await openStore(dir);
+  await store.updateSession('a', s => { s.updates.push({ text: 'delivered' }); });
+  await store.update(s => { s.codeproRuns = [{ id: 'one' }]; }, ['codeproRuns']);
+  const rollback = await openStore(dir, { splitHistory: false });
+  await rollback.update(() => {}, ['revision']);
+  before.sessions[0].updates.push({ text: 'delivered' });
+  before.codeproRuns = [{ id: 'one' }];
+  assert.deepEqual(JSON.parse(await readFile(file)), before);
+});
+
+test('split migration never publishes a malformed legacy history as a reference', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'cbd-history-invalid-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const legacy = await openStore(dir);
+  await legacy.update(s => { s.sessions.push({ id: 'broken', updates: null }); });
+  const file = path.join(dir, 'state.json');
+  const original = await readFile(file);
+  const candidate = await openStore(dir, { splitHistory: true });
+  await assert.rejects(candidate.update(() => {}, ['revision']), /Invalid session history/);
+  assert.deepEqual(await readFile(file), original);
+});
 
 test('run projections exclude unrelated event payloads and remain detached', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-run-projection-'));

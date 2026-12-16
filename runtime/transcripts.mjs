@@ -5,6 +5,43 @@ import { createHash, randomUUID } from 'node:crypto';
 const version = 1;
 const identity = (sessionId, turnId) => createHash('sha256').update(JSON.stringify([sessionId, turnId])).digest('hex');
 
+// History needs the assembled text, whereas live delivery keeps every delta.
+// Merge only adjacent assistant text/thought chunks with identical envelopes.
+// User chunks retain their echo/deduplication semantics; tools and all other
+// records remain exact ordering boundaries. The stored journal is never edited.
+export function* replayTextChunks(updates) {
+  // Bound newly assembled frames; an already-large original stays unchanged.
+  const maxTextCharacters = 64 * 1024;
+  let head, signature, texts, textCharacters = 0;
+  const assembled = () => texts.length === 1 ? head
+    : { ...head, content: { ...head.content, text: texts.join('') } };
+  for (const update of updates) {
+    const id = update.messageId ?? update._meta?.goose?.messageId;
+    const eligible = typeof id === 'string' && id.length > 0 &&
+      ['agent_message_chunk', 'agent_thought_chunk'].includes(update.sessionUpdate) &&
+      update.content?.type === 'text' && typeof update.content.text === 'string';
+    let nextSignature;
+    if (eligible) {
+      const { content, ...envelope } = update;
+      const { text: _text, ...attributes } = content;
+      nextSignature = JSON.stringify([envelope, attributes]);
+    }
+    if (head && nextSignature !== undefined && nextSignature === signature &&
+        textCharacters + update.content.text.length <= maxTextCharacters) {
+      texts.push(update.content.text);
+      textCharacters += update.content.text.length;
+      continue;
+    }
+    if (head) yield assembled();
+    head = eligible ? update : undefined;
+    signature = nextSignature;
+    texts = eligible ? [update.content.text] : [];
+    textCharacters = eligible ? update.content.text.length : 0;
+    if (!eligible) yield update;
+  }
+  if (head) yield assembled();
+}
+
 export function withLiveTranscript(session, live) {
   // The active turn can outlive its projection into the store while it settles.
   if (!live || Object.values(session.transcriptTurns ?? {}).some(turn => turn.turnId === live.turnId)) return session;

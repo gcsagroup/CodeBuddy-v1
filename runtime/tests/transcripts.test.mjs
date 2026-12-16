@@ -85,8 +85,13 @@ test('ordered journal chunks commit once with usage and title in the runtime sto
   await assert.rejects(journal.begin({ sessionId: 'session-fixture', turnId: 'turn-1' }), /already finalized/);
 });
 
-test('a killed separate process recovers fsynced partial conversation without a turn completion', { timeout: 15000 }, async () => {
+for (const split of [false, true]) test(`a killed separate process recovers fsynced partial conversation without a turn completion (split=${split})`, { timeout: 15000 }, async () => {
   const { directory } = await fixture();
+  const prior = split ? ['x'.repeat(1024 * 1024)] : [];
+  if (split) {
+    const initial = await openStore(directory, { splitHistory: true });
+    await initial.updateSession('session-fixture', s => { s.updates.push(reply(prior[0])); });
+  }
   const source = `
     import { openStore } from ${JSON.stringify(new URL('../store.mjs', import.meta.url).href)};
     import { openTranscriptJournal } from ${JSON.stringify(new URL('../transcripts.mjs', import.meta.url).href)};
@@ -111,14 +116,14 @@ test('a killed separate process recovers fsynced partial conversation without a 
     child.kill('SIGKILL');
     await exited;
     const fresh = await openStore(directory);
-    assert.equal(fresh.read().sessions[0].updates.length, 0);
+    assert.equal(fresh.read().sessions[0].updates.length, prior.length);
     const recovered = await openTranscriptJournal(fresh);
     assert.equal(recovered.recovered.length, 1);
-    assert.deepEqual(fresh.read().sessions[0].updates.map((chunk) => chunk.content.text), ['Continue long task', 'verified partial result']);
+    assert.deepEqual(fresh.read().sessions[0].updates.map((chunk) => chunk.content.text), [...prior, 'Continue long task', 'verified partial result']);
     assert.equal(fresh.read().sessions[0].messageCount, 2);
     assert.equal(fresh.read().sessions[0].usageUpdates.length, 0, 'recovery does not invent terminal or completion evidence');
     await openTranscriptJournal(await openStore(directory));
-    assert.equal((await openStore(directory)).read().sessions[0].updates.length, 2);
+    assert.equal((await openStore(directory)).read().sessions[0].updates.length, prior.length + 2);
   } finally { if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL'); }
 });
 

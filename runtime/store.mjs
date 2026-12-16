@@ -1,8 +1,9 @@
 import { openSessionDeletionJournal } from './session-deletion-journal.mjs';
+import { replayTextChunks } from './transcripts.mjs';
 import { mkdir, readFile, writeFile, rename, unlink } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
 
@@ -26,13 +27,59 @@ function* writeChunks(chunks) {
   if (size) yield Buffer.concat(pending, size);
 }
 
-export async function openStore(dataDir, { replaceFile = rename, defaultModel, onTiming, replaceDeletionFile } = {}) {
+const historyChunkSize = 1024 * 1024;
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+// Only the atomic state.json snapshot publishes history. Files not referenced
+// by that snapshot (e.g. after a failed write) are never replayed.
+async function readHistory(directory, ref) {
+  if (!Array.isArray(ref?.parts) || !ref.parts.length || !Number.isSafeInteger(ref.bytes) ||
+      ref.bytes < historyChunkSize || ref.parts.length !== Math.ceil(ref.bytes / historyChunkSize))
+    throw new Error('Invalid session history reference');
+  const chunks = [];
+  for (const hash of ref.parts) {
+    if (typeof hash !== 'string' || !/^[0-9a-f]{64}$/.test(hash)) throw new Error('Invalid history digest');
+    const bytes = await readFile(path.join(directory, hash));
+    if (digest(bytes) !== hash) throw new Error('Session history checksum mismatch');
+    chunks.push(bytes);
+  }
+  const joined = Buffer.concat(chunks);
+  if (joined.length !== ref.bytes || digest(joined) !== ref.checksum) throw new Error('Session history checksum mismatch');
+  const updates = JSON.parse(joined);
+  if (!Array.isArray(updates)) throw new Error('Invalid session history');
+  return updates;
+}
+
+async function stageHistory(directory, updates, known) {
+  const bytes = Buffer.from(JSON.stringify(updates));
+  if (bytes.length < historyChunkSize) return;
+  const parts = [];
+  for (let i = 0; i < bytes.length; i += historyChunkSize) {
+    const chunk = bytes.subarray(i, i + historyChunkSize);
+    const hash = digest(chunk);
+    parts.push(hash);
+    if (known.has(hash)) continue;
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const tmp = path.join(directory, randomUUID() + '.tmp');
+    try {
+      await writeFile(tmp, chunk, { mode: 0o600, flush: true, flag: 'wx' });
+      await rename(tmp, path.join(directory, hash));
+    } catch (error) {
+      await unlink(tmp).catch(() => {});
+      throw error;
+    }
+    known.add(hash);
+  }
+  return { parts, bytes: bytes.length, checksum: digest(bytes) };
+}
+
+export async function openStore(dataDir, { replaceFile = rename, defaultModel, onTiming, replaceDeletionFile, splitHistory } = {}) {
   await mkdir(dataDir, { recursive: true });
   const file = path.join(dataDir, "state.json");
   let state;
   try {
     state = JSON.parse(await readFile(file, "utf8"));
-    if (state.version !== 1) throw Error("Unsupported preview data version");
+    if (![1, 2].includes(state.version)) throw Error("Unsupported preview data version");
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
     state = {
@@ -100,6 +147,22 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       }
     }
   }
+  // Never catch a missing referenced chunk as a first launch. Version 1
+  // stays inline unless an isolated caller explicitly opts into conversion.
+  const historyDirectory = path.join(dataDir, 'session-history');
+  const split = splitHistory ?? state.version === 2;
+  let historyRefs = new Map();
+  let published = new Set();
+  if (state.version === 2) {
+    for (const session of state.sessions) {
+      if (!Object.hasOwn(session, 'updates') || Array.isArray(session.updates)) continue;
+      const ref = session.updates;
+      session.updates = await readHistory(historyDirectory, ref);
+      historyRefs.set(session, ref);
+      for (const hash of ref.parts) published.add(hash);
+    }
+    state.version = 1;
+  }
   const deletions = await openSessionDeletionJournal(dataDir, { replaceFile: replaceDeletionFile });
   const liveState = () => {
     if (!deletions.size) return state;
@@ -122,7 +185,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     if (elapsed >= 50) report({ operation: 'read', at_ms: Date.now(), elapsed_ms: elapsed, roots: keys ?? null });
     return result;
   };
-  const update = (fn, keys, { sessionId, sessionField, insertingSession, pruningSessions, skipUnchanged } = {}) => {
+  const update = (fn, keys, { sessionId, sessionField, insertingSession, pruningSessions, skipUnchanged, omitUpdates } = {}) => {
     const queuedAt = Date.now(), queued = performance.now();
     // A scoped draft never exposes unchanged history to its writer. All
     // updates still share the same queue and atomically replace one snapshot.
@@ -145,7 +208,10 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
         // client. Keep unrelated transcripts out of that transaction's draft.
         const originals = sessionField === undefined ? undefined
           : base.sessions.filter(session => Object.hasOwn(session, sessionField));
-        const draft = insertingSession || pruningSessions ? undefined : structuredClone(sessionId !== undefined ? base.sessions[index]
+        const original = base.sessions[index];
+        const metadata = omitUpdates && original ? { ...original } : undefined;
+        if (metadata) delete metadata.updates;
+        const draft = insertingSession || pruningSessions ? undefined : structuredClone(sessionId !== undefined ? metadata ?? original
           : originals ? { sessions: originals.map(session => ({ id: session.id, [sessionField]: session[sessionField] })) }
             : roots === undefined ? base : Object.fromEntries(roots.map(key => [key, base[key]])));
         measure('clone_ms');
@@ -162,6 +228,10 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
           // The writer may retain its draft or return a nested value. Neither
           // reference may mutate the committed session behind the byte cache.
           const committedSession = structuredClone(draft);
+          if (metadata) {
+            if (Object.hasOwn(draft, 'updates')) throw new TypeError('Metadata update cannot change history');
+            if (Object.hasOwn(original, 'updates')) committedSession.updates = original.updates;
+          }
           next.sessions = base.sessions.map((session, i) => i === index ? committedSession : session);
         } else if (originals) {
           if (!Array.isArray(draft.sessions) || draft.sessions.length !== originals.length || Object.keys(draft).length !== 1)
@@ -201,6 +271,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
         // An unscoped write invalidates all roots; failed writes publish no cache.
         const encoded = new Map();
         let sessionBytes = serializedSessions;
+        let nextRefs = historyRefs;
         const serialized = [Buffer.from('{')];
         for (const key of Object.keys(next)) {
           const cached = roots !== undefined && !roots.includes(key) && !(key === 'sessions' && next.sessions !== state.sessions)
@@ -209,15 +280,25 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
           if (!bytes && key === 'sessions' && Array.isArray(next.sessions)) {
             bytes = [Buffer.from('"sessions":[')];
             sessionBytes = new Map();
+            nextRefs = new Map();
+            const known = new Set(published);
             for (const [i, session] of next.sessions.entries()) {
               if (i) bytes.push(Buffer.from(','));
-              const item = serializedSessions.get(session) ?? Buffer.from(JSON.stringify(session) ?? 'null');
+              if (split && session.updates !== undefined && !Array.isArray(session.updates))
+                throw Error('Invalid session history before publication');
+              const ref = split && Array.isArray(session.updates)
+                ? historyRefs.get(metadata && session.updates === original.updates ? original : session) ??
+                  await stageHistory(historyDirectory, session.updates, known)
+                : undefined;
+              if (ref) nextRefs.set(session, ref);
+              const item = serializedSessions.get(session) ??
+                Buffer.from(JSON.stringify(ref ? { ...session, updates: ref } : session) ?? 'null');
               bytes.push(item);
               sessionBytes.set(session, item);
             }
             bytes.push(Buffer.from(']'));
           } else if (!bytes) {
-            const json = JSON.stringify(next[key]);
+            const json = JSON.stringify(split && key === 'version' ? 2 : next[key]);
             bytes = json === undefined ? undefined : [Buffer.from(`${JSON.stringify(key)}:${json}`)];
             if (key === 'sessions') sessionBytes = new Map();
           }
@@ -266,6 +347,14 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
         serializedRoots = encoded;
         serializedSessions = sessionBytes;
         committed = true;
+        if (nextRefs !== historyRefs) {
+          const previous = published;
+          historyRefs = nextRefs;
+          published = new Set([...nextRefs.values()].flatMap(ref => ref.parts));
+          for (const hash of previous) {
+            if (!published.has(hash)) await unlink(path.join(historyDirectory, hash)).catch(() => {});
+          }
+        }
         return value;
       } finally {
         // Diagnostics cannot change admission, atomic publication or errors.
@@ -311,8 +400,14 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       }
       return snapshot(selected, keys);
     },
-    readSession: (id, { fields } = {}) => {
+    readSession: (id, { fields, forReplay = false } = {}) => {
       const session = deletions.has(id) ? undefined : state.sessions.find(session => session.id === id);
+      // Assemble adjacent text before the deep copy. Both the untouched records
+      // and the assembled records must still be detached from committed state.
+      if (forReplay && fields === undefined && session?.updates?.length) {
+        const updates = Array.from(replayTextChunks(session.updates));
+        return snapshot({ ...session, updates, replayMergedCount: session.updates.length - updates.length }, ['sessions']);
+      }
       return snapshot(session === undefined || fields === undefined ? session
         : Object.fromEntries(fields.map(key => [key, session[key]])), ['sessions']);
     },
@@ -337,9 +432,9 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     // Session projection joins the same commit queue; it cannot see or mutate
     // other conversations, and still replaces the same complete JSON snapshot.
     // Keep the former options argument compatible; all commits are now durable.
-    updateSession(id, fn, _options = {}) {
+    updateSession(id, fn, { omitUpdates = false } = {}) {
       if (typeof id !== 'string' || !id.length) return Promise.reject(new TypeError('Session id is required'));
-      return update(fn, ['sessions'], { sessionId: id });
+      return update(fn, ['sessions'], { sessionId: id, omitUpdates });
     },
     // The factory runs in the same durable commit queue. It can read current
     // metadata for uniqueness checks without copying unrelated transcripts.

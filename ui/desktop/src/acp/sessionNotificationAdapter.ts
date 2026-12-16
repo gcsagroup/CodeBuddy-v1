@@ -26,6 +26,7 @@ export type { AcpChatStateChange } from './adapter/shared';
 
 export interface AcpSessionNotificationAdapter {
   addPendingLocalSteerMessage(message: Message): AcpChatStateChange[];
+  rejectPendingLocalSteerMessage(id: string): AcpChatStateChange[];
   apply(notification: SessionNotification): AcpChatStateChange[];
   applyGoose(
     notification: GooseSessionNotification_unstable,
@@ -47,6 +48,10 @@ export function createAcpSessionNotificationAdapter(
   };
 
   return {
+    rejectPendingLocalSteerMessage(id) {
+      state.messages = state.messages.filter(m => m.id !== id || m.metadata.pendingDelivery !== 'unconfirmed');
+      return messagesChange(state);
+    },
     addPendingLocalSteerMessage(message) {
       const pending = cloneMessage(message);
       state.messages.push(pending);

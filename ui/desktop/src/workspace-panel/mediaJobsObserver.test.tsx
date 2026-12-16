@@ -25,6 +25,24 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+it('starts and stops observing media when text-only history gains or loses a job', async () => {
+  extMethod.mockResolvedValueOnce({ sessionId: 'a', jobs: [job('first')] })
+    .mockResolvedValue({ sessionId: 'a', jobs: [job('second')] });
+  const show = (id: string) => (
+    <MediaJobsProvider sessionId="a"><Probe sessionId={id} /></MediaJobsProvider>
+  );
+  const view = render(show(''));
+  await act(async () => {});
+  expect(screen.getByLabelText('jobs')).not.toHaveTextContent('first');
+  view.rerender(show('a'));
+  expect(screen.getByLabelText('jobs')).toHaveTextContent('first');
+  view.rerender(show(''));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
+  expect(screen.getByLabelText('jobs')).not.toHaveTextContent('second');
+  view.rerender(show('a'));
+  expect(screen.getByLabelText('jobs')).toHaveTextContent('second');
+});
+
 it('shares one non-overlapping observer between conversation and preview and disposes it on unmount', async () => {
   let finish!: (value: unknown) => void;
   extMethod.mockImplementation(

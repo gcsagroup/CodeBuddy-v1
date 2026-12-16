@@ -5,7 +5,7 @@ import { QueuedMessageStorage } from '../utils/queuedMessageStorage';
 const empty: InputQueueSnapshot = { version: 1, revision: 0, paused: true, activeRunId: null, items: [], selection: null };
 type Command = Record<string, unknown>;
 type Request = Command & { commandId: string };
-type Pending = { request: Request; recovered: boolean; accepted?: () => void; resolve?: (ok: boolean) => void };
+type Pending = { request: Request; recovered: boolean; accepted?: () => void; rejected?: () => void; resolve?: (ok: boolean) => void };
 const createOwner = (sessionId?: string) => ({ sessionId, snapshot: empty, ready: false, attached: false,
   sending: false, checking: false, blocked: false, rejectedInput: false, error: null as string | null, commands: [] as Pending[] });
 type Owner = ReturnType<typeof createOwner>;
@@ -40,7 +40,7 @@ export function useInputQueue(sessionId?: string) {
     if (commands.length) localStorage.setItem(key, JSON.stringify({ version: 2, commands: commands.map(entry => entry.request) }));
     else localStorage.removeItem(key);
   }, [operationKey]);
-  const finishHead = useCallback((owner: Owner, commandId: string) => {
+  const finishHead = useCallback((owner: Owner, commandId: string, accepted = true) => {
     if (!current(owner) || owner.commands[0]?.request.commandId !== commandId) return false;
     const [head, ...remaining] = owner.commands;
     // Read the current tail after the await: new input may have been appended.
@@ -49,8 +49,9 @@ export function useInputQueue(sessionId?: string) {
     owner.rejectedInput = false;
     owner.blocked = remaining.some(entry => entry.recovered);
     owner.error = owner.blocked ? recoveryNotice : null;
-    head.resolve?.(true); head.resolve = undefined;
-    head.accepted?.(); head.accepted = undefined;
+    head.resolve?.(accepted); head.resolve = undefined;
+    if (accepted) head.accepted?.();
+    head.accepted = undefined;
     notify(owner);
     return true;
   }, [current, notify, save]);
@@ -71,9 +72,10 @@ export function useInputQueue(sessionId?: string) {
           owner.blocked = true;
           owner.rejectedInput = head.request.action === 'enqueue' && (reason as { code?: number })?.code === -32602;
           head.resolve?.(false); head.resolve = undefined;
+          if (owner.rejectedInput) { head.rejected?.(); head.rejected = undefined; }
           // A rejected edit keeps its editor. Enqueued input has already left the
           // composer, so even definite rejection must retain its durable record.
-          if ((reason as { code?: number })?.code === -32602 && head.request.action !== 'enqueue') {
+          if ((reason as { code?: number })?.code === -32602 && !['enqueue', 'import'].includes(head.request.action as string)) {
             const message = owner.error;
             head.accepted = undefined;
             try { finishHead(owner, head.request.commandId); owner.error = message; }
@@ -98,7 +100,7 @@ export function useInputQueue(sessionId?: string) {
     }
     return next;
   }, [current, finishHead, publish, pump]);
-  const mutate = useCallback(async (command: Command, accepted?: () => void, staged?: () => void) => {
+  const mutate = useCallback(async (command: Command, accepted?: () => void, staged?: () => void, rejected?: () => void) => {
     const owner = state.current;
     const append = command.action === 'enqueue';
     if (!owner.sessionId || !owner.ready || !current(owner) || owner.blocked || owner.checking ||
@@ -107,7 +109,7 @@ export function useInputQueue(sessionId?: string) {
     // entire request, including the original revision and run target.
     const request = JSON.parse(JSON.stringify({ ...command, revision: owner.snapshot.revision, commandId: crypto.randomUUID() })) as Request;
     const completion = new Promise<boolean>(resolve => {
-      const entry: Pending = { request, recovered: false, accepted, resolve };
+      const entry: Pending = { request, recovered: false, accepted, rejected, resolve };
       try {
         const commands = [...owner.commands, entry];
         save(owner, commands);
@@ -138,12 +140,24 @@ export function useInputQueue(sessionId?: string) {
     finally { owner.checking = false; notify(owner); }
     await pump(owner);
   }, [current, notify, pump, refresh]);
-  const requeueRejected = useCallback(async () => {
+  const takeRejectedGuide = useCallback((id: string) => {
+    const owner = state.current, head = owner.commands[0]?.request;
+    if (!current(owner) || !owner.rejectedInput || owner.sending || owner.checking ||
+        head?.action !== 'enqueue' || !Array.isArray(head.items) || head.items.length !== 1 ||
+        head.items[0]?.mode !== 'steer' || head.items[0].id !== id) return;
+    try {
+      if (!finishHead(owner, head.commandId, false)) return;
+    } catch { return; }
+    void pump(owner);
+    return head.items[0] as Pick<InputQueueSnapshot['items'][number], 'content' | 'images'>;
+  }, [current, finishHead, pump]);
+  const requeueRejected = useCallback(async (holdForEdit = false) => {
     const owner = state.current, head = owner.commands[0];
     if (!current(owner) || !owner.rejectedInput || head?.request.action !== 'enqueue' ||
         !Array.isArray(head.request.items) || owner.sending || owner.checking) return;
     // Only explicit user choice can change a definitely rejected destination.
-    const request = { action: 'enqueue', revision: owner.snapshot.revision, commandId: crypto.randomUUID(),
+    // Existing import admits a paused, editable draft without dispatching it.
+    const request = { action: holdForEdit ? 'import' : 'enqueue', revision: owner.snapshot.revision, commandId: crypto.randomUUID(),
       items: head.request.items.map(item => ({ ...item, mode: 'queue' })) };
     try {
       const commands = [{ ...head, request, recovered: false }, ...owner.commands.slice(1)];
@@ -200,10 +214,13 @@ export function useInputQueue(sessionId?: string) {
   }, [sessionId, current, mutate, notify, operationKey, refresh]);
   const owner = state.current, head = owner.commands[0]?.request;
   const busy = owner.sending || owner.checking || owner.commands.length > 0;
-  const pendingInputs = owner.commands.flatMap(({ request }) => request.action === 'enqueue' && Array.isArray(request.items)
+  const pendingInputs = owner.commands.flatMap(({ request }) => (request.action === 'enqueue' || request.action === 'import') && Array.isArray(request.items)
     ? request.items.filter(item => item && typeof item.id === 'string' && typeof item.content === 'string')
       .map(item => ({ id: item.id as string, content: item.content as string, mode: item.mode === 'steer' ? 'steer' : 'queue', attachmentCount: Array.isArray(item.images) ? item.images.length : 0 })) : []);
+  const guide = head?.action === 'enqueue' && Array.isArray(head.items) && head.items.length === 1 &&
+    head.items[0]?.mode === 'steer' ? head.items[0] : undefined;
   return { snapshot: owner.snapshot, error: owner.error, busy, mutate, retry, requeueRejected, pendingInputs,
+    failedGuideId: owner.error && guide ? guide.id as string : undefined, takeRejectedGuide,
     canEnqueue: owner.ready && !owner.blocked && !owner.checking && owner.commands.every(entry => entry.request.action === 'enqueue'),
     canRequeueRejected: !!head && owner.rejectedInput && !owner.sending && !owner.checking,
     savingInput: owner.sending && head?.action === 'enqueue',

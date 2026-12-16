@@ -10625,6 +10625,9 @@
   "followUp.queuedSend": {
     "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
   },
+  "followUp.holdForEdit": {
+    "defaultMessage": "編集用に残す"
+  },
   "followUp.requeue": {
     "defaultMessage": "Not sent: queue this message instead"
   },

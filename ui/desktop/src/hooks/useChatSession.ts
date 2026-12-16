@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { currentMessageLocale, defineMessages, useIntl } from '../i18n';
 import { AppEvents } from '../constants/events';
 import { ChatState } from '../types/chatState';
@@ -72,12 +72,13 @@ const i18n = defineMessages({
 });
 
 export function useChatSession({
+  background = false,
   sessionId,
   onStreamFinish,
   onSessionLoaded,
 }: UseChatSessionParams): UseChatSessionResult {
   const intl = useIntl();
-  const acpSnapshot = useAcpChatSessionSnapshot(sessionId);
+  const acpSnapshot = useAcpChatSessionSnapshot(sessionId, background);
   const session = acpSnapshot?.session;
   const chatState = acpSnapshot?.chatState ?? ChatState.LoadingConversation;
   // History arrives before its phase/terminal records and session metadata.
@@ -91,11 +92,8 @@ export function useChatSession({
   const queueProcessingBlocked =
     acpSnapshot?.pendingCancelPromptAttemptId != null || acpSnapshot?.promptRequestId != null;
 
-  const snapshotRef = useRef(acpSnapshot);
-  snapshotRef.current = acpSnapshot;
-
   const getCurrentSnapshot = useCallback(
-    () => snapshotRef.current ?? acpChatSessionStore.getSnapshot(sessionId),
+    () => acpChatSessionStore.getSnapshot(sessionId),
     [sessionId]
   );
   const clearPromptError = useCallback(() => {

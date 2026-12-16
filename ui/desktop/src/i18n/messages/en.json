@@ -4697,6 +4697,9 @@
   "followUp.loadFailed": {
     "defaultMessage": "Could not read follow-up mode. Reopen chat settings and retry."
   },
+  "followUp.holdForEdit": {
+    "defaultMessage": "Keep for editing"
+  },
   "followUp.loading": {
     "defaultMessage": "Loading follow-up mode"
   },

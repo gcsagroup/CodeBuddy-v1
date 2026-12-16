@@ -20,7 +20,11 @@ const THOUGHT_COLLAPSE_MS = 280;
 
 // One display cursor for public text and cards. Execution and receipts stay in
 // the source store; only this local projection is paced, never persisted.
-export function useOrderedToolPresentation(messages: Message[], active: boolean) {
+export function useOrderedToolPresentation(
+  messages: Message[],
+  active: boolean,
+  skipReplay = false
+) {
   const following = useContext(ScrollFollowingContext);
   const [reduced, setReduced] = useState(
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
@@ -109,7 +113,7 @@ export function useOrderedToolPresentation(messages: Message[], active: boolean)
   if (seenUrgent.current === null) seenUrgent.current = new Set(urgentKeys);
   const seen = seenUrgent.current;
   const urgent = urgentKeys.some((key) => cursor.current.user !== user || !seen.has(key));
-  const bypass = reduced || hidden || !following || urgent;
+  const bypass = skipReplay || reduced || hidden || !following || urgent;
   useLayoutEffect(() => {
     const state = cursor.current;
     const currentKeys = new Set(units.map((unit) => unit.key));
@@ -168,13 +172,14 @@ export function useOrderedToolPresentation(messages: Message[], active: boolean)
     state.user = user;
     state.active = active;
     state.hasLiveArrival ||= active;
-    // A new array or another thought fragment does not itself advance the
-    // display cursor. Repainting on every commit can recursively schedule
-    // synchronous updates; live progress is driven by the animation frame.
-    if (displayChanged) repaint((value) => value + 1);
+    // Bypass already returned the full messages. Keep its cursor up to date
+    // for resuming playback, without committing the same transcript twice.
+    if (displayChanged && !bypass) repaint((value) => value + 1);
   }, [units, active, user, lastUserIndex, bypass, urgentKeys, seen]);
 
-  useEffect(() => {
+  // Cancel the prior frame in the same commit that updates the cursor.
+  // A stale tick can otherwise clear pendingSince for newly arrived text.
+  useLayoutEffect(() => {
     if (bypass) return;
     let frame = 0;
     const tick = (now: number) => {

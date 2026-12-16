@@ -15,7 +15,8 @@ import {
   isAcpPermissionRequestPending,
   subscribeAcpPermissionRequests,
 } from '../acp/permissionRequests';
-import { openSubagentConversation } from '../workspace-panel/subagentPanel';
+import { childCallId } from './codepro/conversationChanges';
+import { openSubagentConversation, subagentParent, useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import { openConversationChange } from '../workspace-panel/conversationChangePanel';
 import { openWorkspaceFile } from '../workspace-panel/workspaceFilePanel';
 import { ToolCallArguments, ToolCallArgumentValue } from './ToolCallArguments';
@@ -647,6 +648,8 @@ function ToolCallView({
   isStreamingMessage = false,
 }: ToolCallViewProps) {
   const intl = useIntl();
+  const navigation = useSubagentNavigation(sessionId);
+  const workspaceSessionId = navigation?.parentSessionId ?? sessionId;
   const [responseStyle, setResponseStyle] = useState<string>('concise');
 
   useEffect(() => {
@@ -866,17 +869,23 @@ function ToolCallView({
       onContextMenu={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        openWorkspaceFile({ sessionId: sessionId!, filePath: filePath!, action: 'file-menu' });
+        openWorkspaceFile({ sessionId: workspaceSessionId!, filePath: filePath!, action: 'file-menu' });
       }}
       onClick={(event) => {
         if (event.ctrlKey || event.metaKey) {
           openWorkspaceFile({
-            sessionId: sessionId!,
+            sessionId: workspaceSessionId!,
             filePath: filePath!,
             action: 'open-external',
           });
+        } else if (navigation && !change) {
+          openWorkspaceFile({ sessionId: navigation.parentSessionId, filePath: filePath! });
         } else {
-          openConversationChange({ sessionId: sessionId!, toolCallId: requestId, filePath });
+          openConversationChange({
+            sessionId: workspaceSessionId!,
+            toolCallId: navigation ? childCallId(navigation.childSessionId, requestId) : requestId,
+            filePath,
+          });
         }
       }}
     >
@@ -939,7 +948,7 @@ function ToolCallView({
         className="flex w-full items-center gap-2 py-1 text-left text-text-secondary hover:text-text-primary"
         onClick={() =>
           openSubagentConversation({
-            parentSessionId: sessionId,
+            ...subagentParent(sessionId, navigation),
             childSessionId,
             title: childTitle,
           })
@@ -1084,7 +1093,7 @@ function ToolCallView({
               onClick={() =>
                 sessionId &&
                 openSubagentConversation({
-                  parentSessionId: sessionId,
+                  ...subagentParent(sessionId, navigation),
                   childSessionId,
                   title: childTitle,
                 })
@@ -1204,7 +1213,7 @@ function ToolCallView({
                 onClick={() => {
                   if (sessionId)
                     openSubagentConversation({
-                      parentSessionId: sessionId,
+                      ...subagentParent(sessionId, navigation),
                       childSessionId: subagentSessionId,
                       title: childTitle,
                     });

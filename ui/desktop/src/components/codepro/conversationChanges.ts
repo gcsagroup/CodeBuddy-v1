@@ -31,6 +31,10 @@ export interface ConversationChangeTurn {
   removed: number;
 }
 
+export function childCallId(childId: string, callId: string) {
+  return `child:${JSON.stringify([childId, callId])}`;
+}
+
 /** Merge only committed child tool records into the display ledger. The main
  * conversation still supplies its user-turn boundaries; child prose and tasks
  * must never create extra main turns. Native admission identifies each call's
@@ -56,7 +60,7 @@ export function conversationChangeMessages(
     for (const message of child.messages) {
       const content = message.content.flatMap((entry) =>
         (entry.type === 'toolRequest' || entry.type === 'toolResponse') && admitted.has(entry.id)
-          ? [{ ...entry, id: `child:${JSON.stringify([child.id, entry.id])}` }]
+          ? [{ ...entry, id: childCallId(child.id, entry.id) }]
           : []
       );
       if (content.length && Number.isFinite(message.created))

@@ -106,19 +106,7 @@ export default function MessageUsageStats({
   turnTotal?: boolean;
 }) {
   const intl = useIntl();
-  const {
-    inputTokens,
-    outputTokens,
-    totalTokens,
-    cacheReadTokens,
-    cacheWriteTokens,
-    cost,
-    costSource,
-    elapsedMs,
-    timeToFirstTokenMs,
-    isCompaction,
-  } = usage;
-
+  const { inputTokens, outputTokens, totalTokens, cost, costSource, elapsedMs } = usage;
   const tps = tokensPerSecond(outputTokens, elapsedMs);
 
   const chipSegments: ReactNode[] = [];
@@ -149,18 +137,6 @@ export default function MessageUsageStats({
   if (chipSegments.length === 0) {
     return null;
   }
-
-  const hasTokensSection =
-    hasValue(inputTokens) ||
-    hasValue(outputTokens) ||
-    hasValue(totalTokens) ||
-    hasValue(cacheReadTokens) ||
-    hasValue(cacheWriteTokens);
-  const hasTimingSection = hasValue(timeToFirstTokenMs) || hasValue(elapsedMs) || tps !== null;
-  const hasCostSection = hasValue(cost);
-  const cacheHitPercent = cacheHitReading(usage)?.percent;
-
-  const section = 'space-y-1';
 
   return (
     <Tooltip>
@@ -205,96 +181,130 @@ export default function MessageUsageStats({
         className="px-3.5 py-2.5 rounded-lg text-left bg-background-secondary text-text-primary shadow-md"
         arrowClassName="bg-background-secondary fill-background-secondary"
       >
-        <div className="min-w-44 text-xs leading-5 space-y-1">
-          {turnTotal && <p className="max-w-64">{intl.formatMessage(i18n.turnDetail)}</p>}
-          {hasTokensSection && (
-            <div className={section}>
-              {hasValue(inputTokens) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.input)}
-                  value={intl.formatNumber(inputTokens)}
-                />
-              )}
-              {hasValue(outputTokens) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.output)}
-                  value={intl.formatNumber(outputTokens)}
-                />
-              )}
-              {hasValue(totalTokens) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.total)}
-                  value={intl.formatNumber(totalTokens)}
-                />
-              )}
-              {cacheHitPercent !== undefined && (
-                <StatRow
-                  label={intl.formatMessage(i18n.cacheRead)}
-                  value={intl.formatMessage(i18n.cacheHitRate, { percent: cacheHitPercent })}
-                />
-              )}
-            </div>
-          )}
-
-          {hasTimingSection && (
-            <div className={section}>
-              {hasValue(timeToFirstTokenMs) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.firstToken)}
-                  value={formatDuration(timeToFirstTokenMs)}
-                />
-              )}
-              {hasValue(elapsedMs) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.totalTime)}
-                  value={formatDuration(elapsedMs)}
-                />
-              )}
-              {tps !== null && (
-                <StatRow
-                  label={intl.formatMessage(i18n.speed)}
-                  value={`${formatTokensPerSecond(tps)} ${intl.formatMessage(i18n.tokensPerSecondUnit)}`}
-                />
-              )}
-            </div>
-          )}
-
-          {hasValue(cacheWriteTokens) && (
-            <StatRow
-              label={intl.formatMessage(i18n.cacheWrite)}
-              value={formatTokenCount(cacheWriteTokens)}
-            />
-          )}
-          {hasCostSection && (
-            <div className={section}>
-              {hasValue(cost) && (
-                <StatRow
-                  label={intl.formatMessage(i18n.cost)}
-                  value={
-                    <>
-                      {formatCost(cost)}
-                      {(costSource === 'provider_reported' || costSource === 'estimated') && (
-                        <span className="text-text-secondary">
-                          {' '}
-                          {intl.formatMessage(
-                            costSource === 'provider_reported' ? i18n.reported : i18n.estimated
-                          )}
-                        </span>
-                      )}
-                    </>
-                  }
-                />
-              )}
-            </div>
-          )}
-
-          {isCompaction && (
-            <div className={cn(section, 'text-text-warning')}>
-              {intl.formatMessage(i18n.compaction)}
-            </div>
-          )}
-        </div>
+        <UsageDetails usage={usage} turnTotal={turnTotal} />
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+function UsageDetails({ usage, turnTotal }: { usage: MessageUsage; turnTotal: boolean }) {
+  const intl = useIntl();
+  const {
+    inputTokens,
+    outputTokens,
+    totalTokens,
+    cacheReadTokens,
+    cacheWriteTokens,
+    cost,
+    costSource,
+    elapsedMs,
+    timeToFirstTokenMs,
+    isCompaction,
+  } = usage;
+
+  const tps = tokensPerSecond(outputTokens, elapsedMs);
+
+  const hasTokensSection =
+    hasValue(inputTokens) ||
+    hasValue(outputTokens) ||
+    hasValue(totalTokens) ||
+    hasValue(cacheReadTokens) ||
+    hasValue(cacheWriteTokens);
+  const hasTimingSection = hasValue(timeToFirstTokenMs) || hasValue(elapsedMs) || tps !== null;
+  const hasCostSection = hasValue(cost);
+  const cacheHitPercent = cacheHitReading(usage)?.percent;
+
+  const section = 'space-y-1';
+
+  return (
+    <div className="min-w-44 text-xs leading-5 space-y-1">
+      {turnTotal && <p className="max-w-64">{intl.formatMessage(i18n.turnDetail)}</p>}
+      {hasTokensSection && (
+        <div className={section}>
+          {hasValue(inputTokens) && (
+            <StatRow
+              label={intl.formatMessage(i18n.input)}
+              value={intl.formatNumber(inputTokens)}
+            />
+          )}
+          {hasValue(outputTokens) && (
+            <StatRow
+              label={intl.formatMessage(i18n.output)}
+              value={intl.formatNumber(outputTokens)}
+            />
+          )}
+          {hasValue(totalTokens) && (
+            <StatRow
+              label={intl.formatMessage(i18n.total)}
+              value={intl.formatNumber(totalTokens)}
+            />
+          )}
+          {cacheHitPercent !== undefined && (
+            <StatRow
+              label={intl.formatMessage(i18n.cacheRead)}
+              value={intl.formatMessage(i18n.cacheHitRate, { percent: cacheHitPercent })}
+            />
+          )}
+        </div>
+      )}
+
+      {hasTimingSection && (
+        <div className={section}>
+          {hasValue(timeToFirstTokenMs) && (
+            <StatRow
+              label={intl.formatMessage(i18n.firstToken)}
+              value={formatDuration(timeToFirstTokenMs)}
+            />
+          )}
+          {hasValue(elapsedMs) && (
+            <StatRow
+              label={intl.formatMessage(i18n.totalTime)}
+              value={formatDuration(elapsedMs)}
+            />
+          )}
+          {tps !== null && (
+            <StatRow
+              label={intl.formatMessage(i18n.speed)}
+              value={`${formatTokensPerSecond(tps)} ${intl.formatMessage(i18n.tokensPerSecondUnit)}`}
+            />
+          )}
+        </div>
+      )}
+
+      {hasValue(cacheWriteTokens) && (
+        <StatRow
+          label={intl.formatMessage(i18n.cacheWrite)}
+          value={formatTokenCount(cacheWriteTokens)}
+        />
+      )}
+      {hasCostSection && (
+        <div className={section}>
+          {hasValue(cost) && (
+            <StatRow
+              label={intl.formatMessage(i18n.cost)}
+              value={
+                <>
+                  {formatCost(cost)}
+                  {(costSource === 'provider_reported' || costSource === 'estimated') && (
+                    <span className="text-text-secondary">
+                      {' '}
+                      {intl.formatMessage(
+                        costSource === 'provider_reported' ? i18n.reported : i18n.estimated
+                      )}
+                    </span>
+                  )}
+                </>
+              }
+            />
+          )}
+        </div>
+      )}
+
+      {isCompaction && (
+        <div className={cn(section, 'text-text-warning')}>
+          {intl.formatMessage(i18n.compaction)}
+        </div>
+      )}
+    </div>
   );
 }

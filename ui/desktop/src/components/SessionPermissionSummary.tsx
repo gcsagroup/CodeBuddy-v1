@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Check, LoaderCircle, Shield, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
@@ -76,6 +76,8 @@ const i18n = defineMessages({
   },
 });
 
+const SessionPicker = memo(PermissionPicker);
+
 export function SessionPermissionSummary({
   session,
   busy = false,
@@ -89,13 +91,17 @@ export function SessionPermissionSummary({
   onSavingChange?: (saving: boolean) => void;
   inline?: boolean;
 }) {
+  const changeMode = useCallback(
+    (mode: PermissionPreset) => acpSetSessionMode(session.id, mode),
+    [session.id]
+  );
   return (
-    <PermissionPicker
+    <SessionPicker
       openRequest={openRequest}
       mode={session.goose_mode}
       id={session.id}
       workingDirectory={session.working_dir}
-      onModeChange={(mode) => acpSetSessionMode(session.id, mode)}
+      onModeChange={changeMode}
       busy={busy}
       inline={inline}
       onSavingChange={onSavingChange}

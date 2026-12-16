@@ -36,6 +36,34 @@ describe('evidence-based run advice', () => {
 });
 
 describe('specific live execution feedback', () => {
+  it('stops hidden status ticks and resumes with the full elapsed time', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(100_000);
+    const { result, rerender, unmount } = renderHook(
+      (visible: boolean) => useWorkStatus({
+        visible,
+        chatState: ChatState.Streaming,
+        checking: false,
+        activity: {
+          promptAttemptId: 'a', sourceUserMessageId: 'u', startedAt: 100_000,
+          execution: {
+            phase: 'model', childCount: 0, modelRequestPhase: 'waiting',
+            modelRequestStartedAt: 100_000,
+          },
+        },
+      }),
+      { initialProps: true, wrapper: IntlTestWrapper }
+    );
+    const initial = vi.getTimerCount();
+    rerender(false);
+    expect(vi.getTimerCount()).toBe(initial - 1);
+    act(() => vi.advanceTimersByTime(5000));
+    rerender(true);
+    expect(result.current.message).toContain('5s on this call');
+    expect(vi.getTimerCount()).toBe(initial);
+    unmount();
+  });
+
   it('recovers the request age on mount and starts a fresh clock on the next model call', () => {
     vi.useFakeTimers();
     vi.setSystemTime(200_000);

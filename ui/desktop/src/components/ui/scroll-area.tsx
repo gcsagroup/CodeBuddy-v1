@@ -34,25 +34,59 @@ function viewportSelection(viewport: Element) {
   return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset] as const;
 }
 
+function scrollsVertically(node: Element) {
+  // overflow-x can make overflow-y compute to auto even for full-height prose.
+  return /^(auto|scroll|overlay)$/.test(window.getComputedStyle(node).overflowY) &&
+    node.scrollHeight > node.clientHeight;
+}
+
 function firstVisibleAnchor(root: Element, top: number, bottom: number): Element | null {
+  // Reuse shared ancestors only for this synchronous lookup. A disclosure
+  // or a resize can change the scrolling container before the next event.
+  const owners = new Map<Element, Element | null>();
+  const measured = new Set<Element>();
+  const path: Element[] = [];
   const stableAnchor = (element: Element) => {
-    let anchor = element;
-    for (
-      let parent = element.parentElement;
-      parent && parent !== root;
-      parent = parent.parentElement
-    ) {
-      // An inner scrollbar moves its paragraphs without moving the chat record.
-      // Anchor the independent viewport, never content whose offset it owns.
-      if (/^(auto|scroll|overlay)$/.test(window.getComputedStyle(parent).overflowY))
-        anchor = parent;
+    let parent = element.parentElement;
+    while (parent && parent !== root && !owners.has(parent)) {
+      path.push(parent);
+      parent = parent.parentElement;
     }
-    return anchor;
+    // The outermost independent scroller owns its descendants' offsets.
+    let owner = parent ? owners.get(parent) ?? null : null;
+    while (path.length) {
+      const node = path.pop()!;
+      if (!owner && scrollsVertically(node)) owner = node;
+      owners.set(node, owner);
+    }
+    return owner ?? element;
   };
   // Prefer actual reading content over decorative SVG paths at the viewport
   // edge: those icons can stay still while a new history heading moves prose.
-  for (const element of Array.from(root.querySelectorAll('p, pre, li, td, th, h1, h2, h3, h4'))) {
+  const candidates = root.querySelectorAll(
+    'section[data-chat-turn-id], div[data-markdown-page][data-measured], p, pre, li, td, th, h1, h2, h3, h4'
+  );
+  for (let i = 0; i < candidates.length; i++) {
+    const element = candidates[i];
+    if (element.localName === 'section' || element.localName === 'div') {
+      const bounds = element.getBoundingClientRect();
+      // Measured pages contain their layout. Only skip a turn when it has
+      // its own box and isn't inside an independent scrolling container.
+      if (
+        (bounds.bottom <= top || bounds.top >= bottom) &&
+        (element.localName === 'div' || (bounds.height > 0 && stableAnchor(element) === element))
+      ) {
+        // Document order keeps the whole subtree together. Reading a child's
+        // bounds here could force layout of a content-visibility skipped page.
+        while (i + 1 < candidates.length && element.contains(candidates[i + 1])) i++;
+      }
+      continue;
+    }
     const anchor = stableAnchor(element);
+    if (anchor !== element) {
+      if (measured.has(anchor)) continue;
+      measured.add(anchor);
+    }
     const rect = anchor.getBoundingClientRect();
     if (
       rect.width > 0 &&
@@ -66,12 +100,18 @@ function firstVisibleAnchor(root: Element, top: number, bottom: number): Element
   for (const child of Array.from(root.children)) {
     const rect = child.getBoundingClientRect();
     if (rect.height === 0 || rect.width === 0 || rect.bottom <= top || rect.top >= bottom) continue;
-    if (/^(auto|scroll|overlay)$/.test(window.getComputedStyle(child).overflowY)) return child;
+    if (scrollsVertically(child)) return child;
     if (rect.top >= top && rect.bottom <= bottom) return child;
     const nested = firstVisibleAnchor(child, top, bottom);
     if (nested) return nested;
   }
   return null;
+}
+
+const ScrollRoot = React.memo(ScrollAreaPrimitive.Root);
+const ScrollContentsContext = React.createContext<React.ReactNode>(null);
+function ScrollContents() {
+  return React.useContext(ScrollContentsContext);
 }
 
 const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
@@ -117,6 +157,13 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
     const followFrame = React.useRef<number | null>(null);
     const disclosureFrame = React.useRef<number | null>(null);
     const programmedTop = React.useRef<number | null>(null);
+    const lastScrollTopRef = React.useRef(0);
+    // The next wheel can arrive before Chromium delivers the compensating
+    // scroll event. Compare that gesture with the position we actually wrote.
+    const recordProgrammedTop = React.useCallback((top: number) => {
+      programmedTop.current = top;
+      lastScrollTopRef.current = top;
+    }, []);
     const lastSelection = React.useRef<ReturnType<typeof viewportSelection>>(null);
     const isActivelyScrollingRef = React.useRef(false);
     const scrollTimeoutRef = React.useRef<number | null>(null);
@@ -156,10 +203,10 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         const floor = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
         if (Math.abs(floor - viewport.scrollTop) >= 1) {
           viewport.scrollTop = floor;
-          programmedTop.current = viewport.scrollTop;
+          recordProgrammedTop(viewport.scrollTop);
         }
       });
-    }, [autoScroll]);
+    }, [autoScroll, recordProgrammedTop]);
 
     React.useEffect(
       () => () => {
@@ -194,12 +241,15 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       if (contentRef.current) contentRef.current.style.minHeight = '';
     }, []);
 
-    const restoreDisclosureAnchor = React.useCallback(() => {
+    const restoreDisclosureAnchor = React.useCallback((mode: 'scroll-only' | 'reserve' = 'reserve') => {
       const anchor = disclosureAnchorRef.current;
       const viewport = viewportRef.current;
       const content = contentRef.current;
       if (!anchor || !viewport || !content) return false;
+      // Retained tabs have no usable coordinates until they become visible.
+      if (!viewport.clientHeight) return true;
       if (!viewport.contains(anchor.element)) {
+        if (mode === 'scroll-only') return false;
         clearDisclosureAnchor();
         return false;
       }
@@ -208,13 +258,20 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       const scrollTop = Math.max(0, viewport.scrollTop + top - anchor.top);
       // Collapsing near the end can clamp scrollTop even with auto-follow off.
       // Retain only the space needed to keep the clicked header under the pointer.
-      content.style.minHeight = `${Math.ceil(scrollTop + viewport.clientHeight)}px`;
+      if (mode === 'reserve') {
+        content.style.minHeight = `${Math.ceil(scrollTop + viewport.clientHeight)}px`;
+      } else if (scrollTop > viewport.scrollHeight - viewport.clientHeight) {
+        return false;
+      }
       if (Math.abs(viewport.scrollTop - scrollTop) > 0.5) {
         viewport.scrollTop = scrollTop;
-        programmedTop.current = viewport.scrollTop;
+        recordProgrammedTop(viewport.scrollTop);
+      } else if (anchor.kind === 'layout') {
+        // Native anchoring may have already moved the viewport during prepend.
+        lastScrollTopRef.current = viewport.scrollTop;
       }
       return true;
-    }, [clearDisclosureAnchor]);
+    }, [clearDisclosureAnchor, recordProgrammedTop]);
 
     const followDisclosure = React.useCallback(() => {
       if (disclosureFrame.current !== null || !autoScroll) return;
@@ -306,7 +363,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         });
         // Its delayed scroll event may arrive after another chunk enlarges the
         // content. Do not mistake that programmatic jump for fresh navigation.
-        programmedTop.current = viewportRef.current.scrollTop;
+        recordProgrammedTop(viewportRef.current.scrollTop);
         isActivelyScrollingRef.current = false;
         // When explicitly scrolling to bottom, reset the following state
         setIsFollowing(true);
@@ -314,7 +371,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         onScrollChange?.(true);
         reportBottom();
       }
-    }, [onScrollChange, clearDisclosureAnchor, stopFollowingMotion, reportBottom]);
+    }, [onScrollChange, clearDisclosureAnchor, stopFollowingMotion, reportBottom, recordProgrammedTop]);
 
     const scrollToPosition = React.useCallback(
       ({ top, behavior = 'smooth' }: { top: number; behavior?: ScrollBehavior }) => {
@@ -346,9 +403,6 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       }),
       [scrollToBottom, scrollToPosition, isAtBottom, isFollowing]
     );
-
-    // track last scroll position to detect user-initiated scrolling
-    const lastScrollTopRef = React.useRef(0);
 
     // Handle scroll events to update isFollowing state
     const handleScroll = React.useCallback(() => {
@@ -382,7 +436,10 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       }
       const { scrollTop } = viewport;
       const movingDown = scrollTop > lastScrollTopRef.current;
-      const movingUp = scrollTop < lastScrollTopRef.current;
+      // Releasing older turns at the tail shrinks the scroll range. A browser
+      // clamp to the new end isn't upward navigation (including fractional px).
+      const movingUp = scrollTop < lastScrollTopRef.current &&
+        viewport.scrollHeight - viewport.clientHeight - scrollTop > 1;
       if (contentRef.current?.style.minHeight) {
         contentRef.current.style.minHeight = `${Math.ceil(scrollTop + viewport.clientHeight)}px`;
       }
@@ -456,8 +513,13 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
           followDisclosure();
           return;
         }
-        // Anchor restoration can resize the observed element. Run it after the
-        // observer delivery cycle so layout writes cannot feed that same cycle.
+        // Scroll before paint so reflow never flashes the old offset. Leave
+        // changes to the observed box (including reserved space) to the frame.
+        if (
+          disclosureAnchorRef.current?.kind === 'reading' &&
+          restoreDisclosureAnchor('scroll-only') &&
+          !content.style.minHeight
+        ) return;
         if (frame !== undefined) return;
         frame = requestAnimationFrame(() => {
           frame = undefined;
@@ -485,7 +547,10 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
 
       // Reading an expanded operation must win over automatic tail following.
       // Do not cancel the wheel: nested native scrollers must retain scroll chaining.
-      const handleSelection = () => {
+      const handleSelection = (event: Event) => {
+        // Text controls bubble caret changes to the document. Typing outside
+        // this viewport neither changes its reading position nor selects prose.
+        if (event.target instanceof Element && !viewport.contains(event.target)) return;
         const selection = viewportSelection(viewport);
         const previous = lastSelection.current;
         lastSelection.current = selection;
@@ -591,13 +656,10 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       };
     }, [autoScroll, handleScroll, pauseFollowing, stopFollowingMotion, trackNavigation, followDisclosure]);
 
-    return (
-      <ScrollAreaPrimitive.Root
-        ref={rootRef}
-        className={cn('relative overflow-hidden', className)}
-        data-scrolled={isScrolled}
-        {...props}
-      >
+    // A streaming transcript changes the content, not the viewport or its bars.
+    // Keep the children effect above live even when the Radix frame is reused.
+    const frame = React.useMemo(() => (
+      <>
         <div className={cn('absolute top-0 left-0 right-0 z-10 transition-all duration-200')} />
         <ScrollAreaPrimitive.Viewport
           ref={viewportRef}
@@ -611,7 +673,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
             <div ref={naturalContentRef}>
               <ScrollFollowingContext.Provider value={!autoScroll || isFollowing}>
                 <ScrollLayoutAnchorContext.Provider value={holdLayoutAnchor}>
-                  {children}
+                  <ScrollContents />
                 </ScrollLayoutAnchorContext.Provider>
               </ScrollFollowingContext.Provider>
               {autoScroll && <div ref={viewportEndRef} style={{ height: '1px' }} />}
@@ -620,7 +682,20 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         </ScrollAreaPrimitive.Viewport>
         <ScrollBar />
         <ScrollAreaPrimitive.Corner />
-      </ScrollAreaPrimitive.Root>
+      </>
+    ), [autoScroll, isFollowing, paddingX, paddingY, holdLayoutAnchor]);
+
+    return (
+      <ScrollContentsContext.Provider value={children}>
+        <ScrollRoot
+          ref={rootRef}
+          className={cn('relative overflow-hidden', className)}
+          data-scrolled={isScrolled}
+          {...props}
+        >
+          {frame}
+        </ScrollRoot>
+      </ScrollContentsContext.Provider>
     );
   }
 );

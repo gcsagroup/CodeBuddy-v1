@@ -227,6 +227,9 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
   }, []);
 
   useEffect(() => {
+    // Move events update the layout live. Persist even when pointer-up only
+    // ends the gesture without changing the last previewed width.
+    if (isPanelResizing) return;
     try {
       if (codeProTaskPanelWidth !== null) {
         window.localStorage.setItem(CODEPRO_TASK_PANEL_WIDTH_KEY, String(codeProTaskPanelWidth));
@@ -234,7 +237,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
     } catch {
       // Preferences are optional when storage is unavailable.
     }
-  }, [codeProTaskPanelWidth]);
+  }, [codeProTaskPanelWidth, isPanelResizing]);
 
   const { isNavExpanded, setIsNavExpanded } = useNavigationContext();
   const navigationToggleRef = useRef<HTMLButtonElement>(null);

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Database, Gauge } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
 import type { Message, MessageUsage } from '../types/message';
@@ -32,6 +32,26 @@ export function latestCacheReading(messages: Message[]) {
   return cacheHitReading(usage);
 }
 
+// Messages arrive more often than the displayed counters change.
+const StatPill = memo(function StatPill({ label, detail, icon: Icon, value }: {
+  label: string;
+  detail: string;
+  icon: typeof Gauge;
+  value: string;
+}) {
+  return (
+    <Tooltip delayDuration={150}>
+      <TooltipTrigger asChild>
+        <button type="button" aria-label={label}
+          className="inline-flex min-h-7 items-center gap-1.5 rounded-md px-2 tabular-nums hover:bg-background-secondary focus-visible:outline focus-visible:outline-2">
+          <Icon size={14} aria-hidden="true" /><span>{value}</span>
+        </button>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-72 text-xs">{detail}</TooltipContent>
+    </Tooltip>
+  );
+});
+
 export function ComposerStats({ messages, stats, liveSpeed, lastSampledSpeed, children }: {
   messages: Message[];
   stats?: TokenState['sessionStats'];
@@ -47,26 +67,22 @@ export function ComposerStats({ messages, stats, liveSpeed, lastSampledSpeed, ch
   const speedDetail = hasLiveRate ? labels.liveDetail : sample ? labels.previous : speed === null ? labels.speedUnknown : labels.speedDetail;
   const cache = latestCacheReading(messages);
   const cachePercent = cache?.percent === '<100' ? '99.99' : cache?.percent === '<0.01' ? '0.00' : cache?.percent;
-  const pill = (label: string, detail: string, content: ReactNode) => (
-    <Tooltip delayDuration={150}>
-      <TooltipTrigger asChild>
-        <button type="button" aria-label={label}
-          className="inline-flex min-h-7 items-center gap-1.5 rounded-md px-2 tabular-nums hover:bg-background-secondary focus-visible:outline focus-visible:outline-2">
-          {content}
-        </button>
-      </TooltipTrigger>
-      <TooltipContent className="max-w-72 text-xs">{detail}</TooltipContent>
-    </Tooltip>
-  );
+  const cacheLabel = intl.formatMessage(labels.cache);
   return (
     <div data-testid="composer-stats" className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 px-1 pt-1 text-xs text-text-secondary">
-      {pill(intl.formatMessage(speedLabel), intl.formatMessage(speedDetail), <>
-        <Gauge size={14} aria-hidden="true" /><span>{speed === null ? '—' : formatTokensPerSecond(speed)} tok/s</span>
-      </>)}
-      {pill(intl.formatMessage(labels.cache), intl.formatMessage(cache ? labels.cacheDetail : labels.cacheUnknown,
-        cache ? { cached: intl.formatNumber(cache.cached), prompt: intl.formatNumber(cache.prompt) } : {}), <>
-        <Database size={14} aria-hidden="true" /><span>{intl.formatMessage(labels.cache)} {cache ? `${cachePercent}%` : intl.formatMessage(labels.cacheUnavailable)}</span>
-      </>)}
+      <StatPill
+        icon={Gauge}
+        label={intl.formatMessage(speedLabel)}
+        detail={intl.formatMessage(speedDetail)}
+        value={`${speed === null ? '—' : formatTokensPerSecond(speed)} tok/s`}
+      />
+      <StatPill
+        icon={Database}
+        label={cacheLabel}
+        detail={intl.formatMessage(cache ? labels.cacheDetail : labels.cacheUnknown,
+          cache ? { cached: intl.formatNumber(cache.cached), prompt: intl.formatNumber(cache.prompt) } : {})}
+        value={`${cacheLabel} ${cache ? `${cachePercent}%` : intl.formatMessage(labels.cacheUnavailable)}`}
+      />
       {children}
     </div>
   );

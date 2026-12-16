@@ -4,19 +4,21 @@ import { Button } from './ui/button';
 interface ChatInputStopButtonProps {
   label: string;
   onStop: () => void;
+  stopping?: boolean;
 }
 
-export function ChatInputStopButton({ label, onStop }: ChatInputStopButtonProps) {
+export function ChatInputStopButton({ label, onStop, stopping }: ChatInputStopButtonProps) {
   return (
     <Button
       type="button"
       onClick={onStop}
       size="sm"
       shape="round"
-      variant="ghost"
+      disabled={stopping}
+      aria-busy={stopping}
       aria-label={label}
       title={label}
-      className="bg-destructive/10 text-destructive ring-1 ring-destructive/30 hover:bg-destructive/20"
+      className="composer-primary active:scale-95 disabled:opacity-100"
     >
       <span aria-hidden="true">
         <Stop />

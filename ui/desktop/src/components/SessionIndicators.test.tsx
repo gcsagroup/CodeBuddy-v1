@@ -4,6 +4,13 @@ import { IntlTestWrapper } from '../i18n/test-utils';
 import { SessionIndicators } from './SessionIndicators';
 
 describe('SessionIndicators', () => {
+  it('replaces the running spinner while cancellation is awaiting settlement', () => {
+    render(<IntlTestWrapper>
+      <SessionIndicators isStreaming isStopping hasUnread={false} hasError={false} />
+    </IntlTestWrapper>);
+    expect(screen.getByRole('status')).toHaveTextContent('Stopping…');
+    expect(screen.queryByLabelText('Streaming')).toBeNull();
+  });
   it('uses a distinct named icon and tooltip for unread activity', () => {
     const { container } = render(
       <IntlTestWrapper>

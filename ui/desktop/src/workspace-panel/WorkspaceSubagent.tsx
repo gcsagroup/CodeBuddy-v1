@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowLeft, RefreshCw } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
 import type { Message } from '../types/message';
@@ -17,6 +17,8 @@ import {
   readSubagentConversation,
   watchSubagentConversation,
 } from '../acp/subagentConversation';
+
+const isUserMessage = (message: Message) => message.role === 'user';
 
 const m = defineMessages({
   title: { id: 'workspaceSubagent.title', defaultMessage: 'Subagent conversation' },
@@ -45,14 +47,24 @@ export function WorkspaceSubagent({
   title,
   ancestorSessionIds,
   revealLatestRequest,
+  readingPositions,
+  active = true,
 }: {
   parentSessionId: string;
   childSessionId: string;
   title: string;
   ancestorSessionIds?: string[];
   revealLatestRequest?: number;
+  active?: boolean;
+  readingPositions?: Map<string, number>;
 }) {
   const intl = useIntl();
+  const visible = useRef(active);
+  const deferred = useRef<(() => void) | undefined>(undefined);
+  useLayoutEffect(() => {
+    visible.current = active;
+    if (active) deferred.current?.();
+  }, [active]);
   const [revision, refresh] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
   const [status, setStatus] = useState<string>();
@@ -69,6 +81,7 @@ export function WorkspaceSubagent({
     truncated: boolean;
     loading: boolean;
     streaming: boolean;
+    skipReplay: boolean;
     activity?: ReturnType<typeof createSubagentConversationProjection>['activity'];
     pendingTool?: ReturnType<typeof createSubagentConversationProjection>['pendingTool'];
   }>();
@@ -102,6 +115,7 @@ export function WorkspaceSubagent({
         )
       : undefined;
   const workStatus = useWorkStatus({
+    visible: active,
     chatState: activity ? ChatState.Streaming : ChatState.Idle,
     activity,
     action,
@@ -111,6 +125,25 @@ export function WorkspaceSubagent({
   });
   const scroller = useRef<ScrollAreaHandle>(null);
   const [atLatest, setAtLatest] = useState(true);
+  const tabId = 'subagent:' + childSessionId;
+  const restored = useRef(false);
+  useLayoutEffect(() => {
+    if (restored.current || displayed.loading || !displayed.messages.length || !scroller.current) return;
+    restored.current = true;
+    const top = readingPositions?.get(tabId);
+    if (top !== undefined && revealLatestRequest === undefined) {
+      scroller.current.scrollToPosition({ top, behavior: 'auto' });
+    }
+  }, [displayed.loading, displayed.messages.length, readingPositions, revealLatestRequest, tabId]);
+  const following = useRef(true);
+  const trackFollowing = useCallback((active: boolean) => {
+    following.current = active;
+    if (active) readingPositions?.delete(tabId);
+  }, [readingPositions, tabId]);
+  const rememberPosition = useCallback((viewport: HTMLDivElement) => {
+    if (!restored.current || !readingPositions) return;
+    if (!following.current) readingPositions.set(tabId, viewport.scrollTop);
+  }, [readingPositions, tabId]);
   const lastReveal = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (
@@ -125,23 +158,42 @@ export function WorkspaceSubagent({
   useEffect(() => {
     let projection = createSubagentConversationProjection(childSessionId);
     let ready = false;
-    const publish = (error = '') =>
+    let frame: number | undefined;
+    let lastChunk: string | undefined;
+    // Consume every event in order. Only defer publishing the display snapshot.
+    const publish = () => {
+      // On return, show the backlog in one paint. Later deltas use normal pacing.
+      const skipReplay = deferred.current !== undefined;
+      deferred.current = undefined;
+      if (!visible.current) {
+        deferred.current = publish;
+        return;
+      }
       setLiveView({
         key: viewKey,
         messages: projection.messages,
-        status: error ? undefined : projection.status,
-        error,
+        status: projection.status,
+        error: '',
         truncated: false,
         loading: false,
-        streaming: !error && projection.streaming,
+        streaming: projection.streaming,
+        skipReplay,
         activity: projection.activity,
         pendingTool: projection.pendingTool,
       });
-    return watchSubagentConversation(
+    };
+    const cancelPending = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+      deferred.current = undefined;
+      lastChunk = undefined;
+    };
+    const stop = watchSubagentConversation(
       parentSessionId,
       childSessionId,
       ancestorSessionIds,
       (update) => {
+        if (update.type === 'reset' || update.type === 'error') cancelPending();
         if (update.type === 'reset') {
           projection = createSubagentConversationProjection(childSessionId);
           ready = false;
@@ -179,12 +231,28 @@ export function WorkspaceSubagent({
                 }
               : undefined
           );
-        } else if (ready) publish();
+        } else if (ready) {
+          const chunk = update.frame?.chunk?.type;
+          if (chunk && chunk === lastChunk && !update.events?.length && visible.current) {
+            frame ??= requestAnimationFrame(() => {
+              frame = undefined;
+              publish();
+            });
+          } else {
+            cancelPending();
+            lastChunk = chunk;
+            publish();
+          }
+        }
       }
     );
+    return () => {
+      cancelPending();
+      stop();
+    };
   }, [parentSessionId, childSessionId, ancestorSessionIds, viewKey, revision]);
   useEffect(() => {
-    if (managed || streamReady) return;
+    if (!active || managed || streamReady) return;
     let disposed = false;
     let timer: ReturnType<typeof setTimeout>;
     let afterSeq = -1;
@@ -236,10 +304,40 @@ export function WorkspaceSubagent({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [parentSessionId, childSessionId, ancestorSessionIds, revision, managed, streamReady]);
+  }, [parentSessionId, childSessionId, ancestorSessionIds, revision, managed, streamReady, active]);
   const scrollToTail = useCallback(() => {
     if (scroller.current?.isFollowing) scroller.current.scrollToBottom();
   }, []);
+  const transcript = displayed.messages;
+  const streaming =
+    displayed.status === undefined ||
+    displayed.status === 'running' ||
+    Boolean(activity) ||
+    Boolean(streamReady && liveView.streaming);
+  // Switching tabs and status-only changes need not rebuild unchanged history.
+  const skipReplay = streamReady && liveView.skipReplay;
+  const messageList = useMemo(() => (
+    <ProgressiveMessageList
+      messages={transcript}
+      chat={{ sessionId: childSessionId }}
+      sessionType="code_pro"
+      readOnly
+      isUserMessage={isUserMessage}
+      showLoadingThreshold={Number.MAX_SAFE_INTEGER}
+      isStreamingMessage={streaming}
+      skipReplay={skipReplay}
+      activeToolCallIds={pendingTool ? [pendingTool.id] : []}
+      thinkingActivity={
+        activity?.kind === 'thought'
+          ? {
+              messageId: `child-live:${activity.promptAttemptId}`,
+              receivedAt: activity.receivedAt ?? activity.startedAt,
+            }
+          : undefined
+      }
+      onRenderingComplete={scrollToTail}
+    />
+  ), [transcript, childSessionId, streaming, skipReplay, pendingTool, activity, scrollToTail]);
   return (
     <section
       aria-label={intl.formatMessage(m.title)}
@@ -259,11 +357,11 @@ export function WorkspaceSubagent({
           {title}
         </span>
         {!displayed.loading && (
-          <span role="status">
+          <span role="status" className={displayed.status === 'completed' ? 'sr-only' : undefined}>
             {intl.formatMessage(m.status, { state: displayed.status ?? 'unknown' })}
           </span>
         )}
-        <span className="text-text-secondary">{intl.formatMessage(m.readonly)}</span>
+        <span className="sr-only">{intl.formatMessage(m.readonly)}</span>
         <button
           type="button"
           className="wb-icon"
@@ -292,12 +390,13 @@ export function WorkspaceSubagent({
           key={viewKey}
           ref={scroller}
           autoScroll
+          onScrollChange={trackFollowing}
+          handleScroll={rememberPosition}
           onBottomChange={setAtLatest}
           className="codepro-chat-history min-h-0 flex-1"
-          paddingX={3}
           paddingY={3}
         >
-          <div className="mx-auto w-full max-w-[52rem]">
+          <div className="mx-auto w-full max-w-[55rem] px-6 pb-[clamp(2rem,7vh,4rem)]">
             {displayed.loading ? (
               <p role="status" className="py-4 text-sm text-text-secondary">
                 {intl.formatMessage({
@@ -306,30 +405,7 @@ export function WorkspaceSubagent({
                 })}
               </p>
             ) : displayed.messages.length ? (
-              <ProgressiveMessageList
-                messages={displayed.messages}
-                chat={{ sessionId: childSessionId }}
-                sessionType="code_pro"
-                readOnly
-                isUserMessage={(message) => message.role === 'user'}
-                showLoadingThreshold={Number.MAX_SAFE_INTEGER}
-                isStreamingMessage={
-                  displayed.status === undefined ||
-                  displayed.status === 'running' ||
-                  Boolean(activity) ||
-                  Boolean(streamReady && liveView.streaming)
-                }
-                activeToolCallIds={pendingTool ? [pendingTool.id] : []}
-                thinkingActivity={
-                  activity?.kind === 'thought'
-                    ? {
-                        messageId: `child-live:${activity.promptAttemptId}`,
-                        receivedAt: activity.receivedAt ?? activity.startedAt,
-                      }
-                    : undefined
-                }
-                onRenderingComplete={scrollToTail}
-              />
+              messageList
             ) : !visibleError ? (
               <p className="py-4 text-sm text-text-secondary">{intl.formatMessage(m.empty)}</p>
             ) : null}
@@ -353,7 +429,7 @@ export function WorkspaceSubagent({
         )}
       </div>
       {activity && (
-        <div className="shrink-0 px-3">
+        <div className="mx-auto w-full max-w-[55rem] shrink-0 px-6 pb-3">
           <LoadingGoose
             chatState={ChatState.Streaming}
             message={workStatus.message}

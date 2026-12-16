@@ -29,7 +29,7 @@ import { Button } from './ui/button';
 import type { View, ViewOptions } from '../utils/navigationUtils';
 import { ChatInputStopButton } from './ChatInputStopButton';
 import { ImageLightbox } from './ImagePreview';
-import { Close, Microphone } from './icons';
+import { Close } from './icons';
 import type { RequestBudget } from '../types/chat';
 import { ChatState } from '../types/chatState';
 import debounce from 'lodash/debounce';
@@ -40,7 +40,6 @@ import ModelsBottomBar from './settings/models/bottom_bar/ModelsBottomBar';
 import { ComposerStats } from './ComposerStats';
 import { ChatInputCard } from './ChatInputCard';
 import type { TokenState } from '../types/chat';
-import { cn } from '../utils';
 import { useAlerts } from './alerts';
 import { getContextAlertType, shouldShowContextAlert } from './contextWindowAlert';
 import { useModelAndProvider } from './ModelAndProviderContext';
@@ -237,9 +236,10 @@ interface ChatInputProps {
   chatState: ChatState;
   onStop?: () => void;
   onContinue?: () => void;
+  stopping?: boolean;
   queueProcessingBlocked?: boolean;
   queueBlockedReason?: string;
-  commandHistory?: string[];
+  commandHistory?: string[] | (() => string[]);
   initialValue?: string;
   draftDelivery?: { id: string; text: string; seed?: string; mode?: 'append' | 'seed-if-empty' };
   onDraftDelivered?: (id: string) => void;
@@ -291,14 +291,36 @@ export function shouldShowWorkingDirectorySwitcher(canChangeWorkingDirectory: bo
   return canChangeWorkingDirectory;
 }
 
-export default function ChatInput(props: ChatInputProps) {
-  if (!props.sessionId || props.newTaskDraftKey || !window.electron?.newTaskDraft)
-    return <ChatInputContent {...props} />;
-  const draftKey = `session:${props.sessionId}` as const;
-  return <SessionDraftBoundary key={draftKey} draftKey={draftKey}
-    onStop={props.chatState !== ChatState.Idle ? props.onStop : undefined}>
-    <ChatInputContent {...props} newTaskDraftKey={draftKey} />
-  </SessionDraftBoundary>;
+// Keep the selectors independent of keystrokes and transcript updates.
+const AgentControl = React.memo(AgentSelector);
+const ModelControl = React.memo(ModelsBottomBar);
+
+// Only the usage strip subscribes to the streaming transcript and counters.
+type Usage = Pick<ChatInputProps,
+  'totalTokens' | 'contextLimit' | 'pressureThreshold' | 'requestBudget' | 'contextUsageSource' |
+  'sessionStats' | 'liveSpeed' | 'lastSampledSpeed' | 'contextCapacitySource' | 'messages'>;
+const UsageContext = React.createContext<Usage>({});
+const Composer = React.memo(ChatInputContent);
+
+export default function ChatInput({
+  totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
+    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages,
+  ...props
+}: ChatInputProps) {
+  const usage = { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
+    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages };
+  const draftKey = props.sessionId && !props.newTaskDraftKey && typeof window.electron?.newTaskDraft === 'function'
+    ? `session:${props.sessionId}` as const : undefined;
+  return (
+    <UsageContext.Provider value={usage}>
+      {draftKey ? (
+        <SessionDraftBoundary key={draftKey} draftKey={draftKey}
+          onStop={props.chatState !== ChatState.Idle ? props.onStop : undefined}>
+          <Composer {...props} hasMessages={!!messages?.length} newTaskDraftKey={draftKey} />
+        </SessionDraftBoundary>
+      ) : <Composer {...props} hasMessages={!!messages?.length} />}
+    </UsageContext.Provider>
+  );
 }
 
 function ChatInputContent({
@@ -313,9 +335,10 @@ function ChatInputContent({
   chatState = ChatState.Idle,
   onStop,
   onContinue,
+  stopping = false,
   queueProcessingBlocked = false,
   queueBlockedReason,
-  commandHistory = [],
+  commandHistory: historySource = [],
   initialValue = '',
   newTaskDraftKey,
   draftDelivery,
@@ -323,16 +346,7 @@ function ChatInputContent({
   droppedFiles = [],
   onFilesProcessed,
   setView,
-  totalTokens,
-  contextLimit,
-  requestBudget,
-  contextUsageSource,
-  pressureThreshold,
-  sessionStats,
-  liveSpeed,
-  lastSampledSpeed,
-  contextCapacitySource,
-  messages = [],
+  hasMessages,
   disableAnimation = false,
   recipe: _recipe,
   recipeId: _recipeId,
@@ -351,7 +365,7 @@ function ChatInputContent({
   latestInference,
   nextChatExtensionDraft,
   onNextChatExtensionDraftChange,
-}: ChatInputProps) {
+}: ChatInputProps & { hasMessages: boolean }) {
   // A hydrated session draft, including an intentional empty text, owns the
   // composer. Recipe/default prompts only seed a previously unused composer.
   const [restoredSessionText] = useState(() => newTaskDraftKey?.startsWith('session:')
@@ -367,6 +381,13 @@ function ChatInputContent({
     () => splitConversationDraft(startingValue).references
   );
   const draftText = combineConversationDraft(displayValue, referenceText);
+  const newAgentTask = useCallback(() => setView('chat'), [setView]);
+  const manageAgents = useCallback((create?: boolean) =>
+    setView('custom-agents', {
+      resumeSessionId: sessionId ?? undefined,
+      ...(create ? { section: 'create' } : {}),
+    }), [sessionId, setView]);
+
   const restoreDraft = useCallback((text: string) => {
     const parsed = splitConversationDraft(text);
     setDisplayValue(parsed.body);
@@ -401,17 +422,14 @@ function ChatInputContent({
   const serverQueue = useInputQueue(sessionId ?? undefined);
   const followUpPreference = useFollowUpMode(), followUpMode = followUpPreference.mode;
   const mutateQueue = serverQueue.mutate;
-  const localPendingInputs = serverQueue.pendingInputs.filter(item => serverQueue.error || item.mode !== 'steer');
-  // Delivery remains in the shared ledger. Only ordinary drafts/recovery belong
-  // in the queue panel; active steering is processed by the current turn.
-  const activeSteeringItems = serverQueue.error || serverQueue.snapshot.selection ||
-    serverQueue.snapshot.items.some(item => item.state === 'uncertain') ? [] :
-    serverQueue.snapshot.items.filter(item => (item.mode === 'steer' || item.deliveryTarget === 'next-step') &&
-      serverQueue.snapshot.steering === true && serverQueue.snapshot.activeRunId !== null &&
-      item.targetRunId === serverQueue.snapshot.activeRunId && item.state !== 'uncertain');
-  const activeSteeringIds = new Set(activeSteeringItems.map(item => item.id));
-  const queueItems = serverQueue.snapshot.items.filter(item => !activeSteeringIds.has(item.id));
-  const queueOperationPending = serverQueue.busy || activeSteeringItems.some(item => item.state === 'pending');
+  // Ctrl+Enter overrides the preference for one message. Use the message's
+  // delivery mode even when a poll races with the end of the turn.
+  const localPendingInputs = serverQueue.pendingInputs.filter(item => item.mode !== 'steer');
+  const queueItems = serverQueue.snapshot.items.filter(item => item.mode !== 'steer' &&
+    !(item.deliveryTarget === 'next-step' && item.targetRunId === serverQueue.snapshot.activeRunId &&
+      item.state !== 'uncertain'));
+  const unknownGuide = serverQueue.snapshot.items.find(item => item.mode === 'steer' && item.state === 'uncertain');
+  const queueOperationPending = serverQueue.busy;
   const mutateVisibleQueue: typeof mutateQueue = (...args) =>
     queueOperationPending ? Promise.resolve(false) : mutateQueue(...args);
   const queuedMessages: QueuedMessage[] = queueItems.map(item => ({
@@ -460,7 +478,6 @@ function ChatInputContent({
     window.addEventListener(GOAL_CHANGED, changed);
     return () => window.removeEventListener(GOAL_CHANGED, changed);
   }, [sessionId]);
-  const { alerts, addAlert, clearAlerts } = useAlerts();
   const dropdownRef: React.RefObject<HTMLDivElement> = useRef<HTMLDivElement>(
     null
   ) as React.RefObject<HTMLDivElement>;
@@ -489,9 +506,7 @@ function ChatInputContent({
       setModelOverride(null);
     }
   }, [sessionModel, sessionProvider, configModel, configProvider, sessionId, modelOverride]);
-  const capacity = useModelCapacity(effectiveProvider, effectiveModel, contextLimit);
-  const tokenLimit = capacity?.contextLimit ?? 0;
-  const isTokenLimitLoaded = capacity !== null;
+
   const [workingDirOverride, setWorkingDirOverride] = useState<string | null>(null);
   const currentWorkingDir = workingDirOverride ?? workingDir ?? getInitialWorkingDir();
 
@@ -533,7 +548,6 @@ function ChatInputContent({
   }>(null);
 
   // Audio recorder hook for voice dictation
-  const voiceButtonRef = useRef<HTMLButtonElement>(null);
   const {
     notice: voiceNotice,
     clearNotice: clearVoiceNotice,
@@ -566,7 +580,7 @@ function ChatInputContent({
   });
   const internalTextAreaRef = useRef<HTMLTextAreaElement>(null);
   const textAreaRef = inputRef || internalTextAreaRef;
-  const { begin: beginVoiceHold, end: endVoiceHold } = useHoldToTalk(
+  const { begin: beginVoiceHold } = useHoldToTalk(
     startRecording, stopRecording, !isTranscribing && !displayValue.trim() && !submissionDisabled, sessionId
   );
   const timeoutRefsRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
@@ -669,14 +683,14 @@ function ChatInputContent({
   // Handle recipe prompt updates
   useEffect(() => {
     // If recipe is accepted and we have an initial prompt, and no messages yet, and we haven't set it before
-    if (!draftDelivery && !consumedDraftDelivery.current && restoredSessionText === undefined && recipeAccepted && initialPrompt && messages.length === 0) {
+    if (!draftDelivery && !consumedDraftDelivery.current && restoredSessionText === undefined && recipeAccepted && initialPrompt && !hasMessages) {
       restoreDraft(initialPrompt);
       setValue(initialPrompt);
       setTimeout(() => {
         textAreaRef.current?.focus();
       }, 0);
     }
-  }, [recipeAccepted, initialPrompt, messages.length, textAreaRef, restoreDraft, draftDelivery, restoredSessionText]);
+  }, [recipeAccepted, initialPrompt, hasMessages, textAreaRef, restoreDraft, draftDelivery, restoredSessionText]);
 
   const [isComposing, setIsComposing] = useState(false);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -793,32 +807,6 @@ function ChatInputContent({
     }
   }, [textAreaRef]);
 
-  // Handle token usage alerts
-  useEffect(() => {
-    clearAlerts();
-
-    // Show alert when either there is registered token usage, or we know the limit
-    if (shouldShowContextAlert(totalTokens || 0, tokenLimit, isTokenLimitLoaded)) {
-      addAlert({
-        type: getContextAlertType(totalTokens || 0, tokenLimit),
-        message: intl.formatMessage(i18n.contextWindow),
-        progress: {
-          current: totalTokens || 0,
-          total: tokenLimit,
-        },
-        showCompactButton: true,
-        compactButtonDisabled: !totalTokens || isLoading,
-        onCompact: () => {
-          window.dispatchEvent(new CustomEvent(AppEvents.HIDE_ALERT_POPOVER));
-          handleSubmit({ msg: MANUAL_COMPACT_TRIGGER, images: [] });
-        },
-        compactIcon: <ScrollText size={12} />,
-      });
-    }
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalTokens, tokenLimit, isTokenLimitLoaded, isLoading, addAlert, clearAlerts]);
-
   // Cleanup effect for component unmount - prevent memory leaks
   useEffect(() => {
     return () => {
@@ -829,11 +817,8 @@ function ChatInputContent({
         window.clearTimeout(timeoutId);
       });
       timeouts.clear();
-
-      // Clear alerts to prevent memory leaks
-      clearAlerts();
     };
-  }, [clearAlerts]);
+  }, []);
 
   const maxHeight = 10 * 24;
 
@@ -1158,6 +1143,7 @@ function ChatInputContent({
 
     evt.preventDefault();
 
+    const commandHistory = typeof historySource === 'function' ? historySource() : historySource;
     // Get global history once to avoid multiple calls
     const globalHistory = LocalMessageStorage.getRecentMessages() || [];
 
@@ -1224,10 +1210,11 @@ function ChatInputContent({
     if (isAnyImageLoading || isAnyDroppedFileLoading) return true;
     if (serverQueue.busy && !serverQueue.canEnqueue) return true;
     if (isCurrentDraftSubmitted) return false;
-    if ((!isLoading && !queueProcessingBlocked && !serverQueue.snapshot.activeRunId &&
+    // The queue poll can still name the previous turn after ACP released it.
+    if ((!isLoading && !queueProcessingBlocked &&
         sendNowInFlightMessageIdsRef.current.size === 0 && !serverQueue.busy) || !hasSubmittableContent) return false;
     if (!followUpPreference.ready) return true;
-    if (mode === 'steer' && serverQueue.snapshot.activeRunId && serverQueue.snapshot.steering !== true) {
+    if (isLoading && mode === 'steer' && serverQueue.snapshot.activeRunId && serverQueue.snapshot.steering !== true) {
       setCommandNotice(intl.formatMessage(followUpMessages.unavailable));
       return true;
     }
@@ -1240,19 +1227,28 @@ function ChatInputContent({
       images: convertImagesToImageData(),
     };
     const revision = inputRevisionRef.current;
-    // At preparation/completion boundaries without a confirmed run, preserve ordinary queuing.
-    const steer = mode === 'steer' && serverQueue.snapshot.activeRunId !== null;
+    // A late queue poll must not silently turn a guide into an ordinary queue item.
+    const steer = mode === 'steer';
     setCommandNotice(null);
-    void mutateQueue({ action: 'enqueue', items: [{ ...newMessage, ...(steer ? { mode: 'steer' } : {}) }],
-      ...(steer ? { expectedRunId: serverQueue.snapshot.activeRunId } : {}) }, undefined, () => {
-      if (steer && sessionId) {
-        presentPendingStepMessages([newMessage]);
-      }
-      if (queueSessionIdRef.current === sessionId && inputRevisionRef.current === revision) {
-        inputRevisionRef.current += 1;
-        clearInputState();
-      }
-    });
+    const enqueue = (expectedRunId: string | null) => {
+      if (queueSessionIdRef.current !== sessionId || inputRevisionRef.current !== revision) return;
+      void mutateQueue({ action: 'enqueue', items: [{ ...newMessage, ...(steer ? { mode: 'steer' } : {}) }],
+        ...(steer ? { expectedRunId } : {}) }, undefined, () => {
+        if (steer && sessionId) presentPendingStepMessages([newMessage]);
+        if (queueSessionIdRef.current === sessionId && inputRevisionRef.current === revision) {
+          inputRevisionRef.current += 1;
+          clearInputState();
+        }
+      }, () => {
+        if (steer && sessionId) acpChatSessionActions.rejectPendingLocalSteerMessage(sessionId, newMessage.id);
+      });
+    };
+    if (steer && (!isLoading || !serverQueue.snapshot.activeRunId)) {
+      // Leave the draft untouched when there is no longer a task to steer.
+      if (isLoading) void serverQueue.refresh().then(next => {
+        if (next?.activeRunId && next.steering) enqueue(next.activeRunId);
+      }).catch(() => { /* Draft is still in the composer. */ });
+    } else enqueue(serverQueue.snapshot.activeRunId);
     return true;
   };
 
@@ -1760,15 +1756,33 @@ function ChatInputContent({
     draftText.trim() ||
     pastedImages.some((img) => img.dataUrl && !img.error && !img.isLoading) ||
     allDroppedFiles.some((file) => !file.error && !file.isLoading);
+  const { failedGuideId, canRequeueRejected, takeRejectedGuide } = serverQueue;
+  const draftOccupied = Boolean(draftText || pastedImages.length || allDroppedFiles.length ||
+    isComposing || isRecording || isTranscribing || composerMode);
+  useEffect(() => {
+    // Only a definite rejection returns to the composer. Never overwrite a
+    // newer draft or resend a guide against a different run.
+    if (!failedGuideId || !sessionId || !canRequeueRejected || draftOccupied) return;
+    const item = takeRejectedGuide(failedGuideId);
+    if (!item) return;
+    acpChatSessionActions.rejectPendingLocalSteerMessage(sessionId, failedGuideId);
+    inputRevisionRef.current += 1;
+    restoreDraft(item.content);
+    setValue(item.content);
+    setPastedImages(item.images.map(image => ({
+      id: crypto.randomUUID(), sourceSessionId: sessionId, isLoading: false,
+      dataUrl: `data:${image.mimeType};base64,${image.data}`,
+    })));
+  }, [failedGuideId, sessionId, canRequeueRejected, draftOccupied, takeRejectedGuide, restoreDraft]);
   const actionVisibility = chatInputActionVisibility(
-    isLoading,
+    isLoading || stopping,
     Boolean(hasSubmittableContent) && !isCurrentDraftSubmitted
   );
-  const continueAction = chatState === ChatState.Idle && !draftText.trim() &&
+  const continueAction = !stopping && chatState === ChatState.Idle && !draftText.trim() &&
     !pastedImages.length && !allDroppedFiles.length && !isRecording && !isTranscribing
     ? onContinue : undefined;
   const primaryActionDisabled = submissionDisabled || (serverQueue.busy && !serverQueue.canEnqueue) || !continueAction && (
-    ((isLoading || queueProcessingBlocked || !!serverQueue.snapshot.activeRunId) && !followUpPreference.ready && !isComposerControl(displayValue)) ||
+    ((isLoading || queueProcessingBlocked) && !followUpPreference.ready && !isComposerControl(displayValue)) ||
     isCurrentDraftSubmitted ||
     !hasSubmittableContent ||
     isAnyImageLoading ||
@@ -1872,16 +1886,34 @@ function ChatInputContent({
         }}
       />
       {/* Message Queue Display */}
-      {!followUpPreference.ready && hasSubmittableContent && (isLoading || queueProcessingBlocked || !!serverQueue.snapshot.activeRunId) && !isComposerControl(displayValue) && (
+      {!followUpPreference.ready && hasSubmittableContent && (isLoading || queueProcessingBlocked) && !isComposerControl(displayValue) && (
         <div role={followUpPreference.error ? 'alert' : 'status'} className="px-3 py-1 text-sm text-text-secondary">
           {intl.formatMessage(followUpPreference.error ? followUpMessages.loadFailed : followUpMessages.loading)}
           {followUpPreference.error && <Button variant="outline" size="sm" onClick={followUpPreference.reload}>{intl.formatMessage(followUpMessages.retry)}</Button>}
         </div>
       )}
       {serverQueue.savingInput && !serverQueue.savingSteering && !serverQueue.error && <div role="status" className="px-3 py-1 text-sm text-text-secondary">正在保存待发送消息…</div>}
-      {serverQueue.error && <div role="alert" className="p-3 text-sm">
-        {serverQueue.error}
-        <Button variant="outline" size="sm" onClick={() => { void serverQueue.retry(); }}>刷新 / 重试确认</Button>
+      {failedGuideId && (!canRequeueRejected || draftOccupied) && (
+        <Button type="button" variant="ghost" size="sm" className="self-start text-text-secondary"
+          onClick={() => void (canRequeueRejected ? serverQueue.requeueRejected(true) : serverQueue.retry())}>
+          {intl.formatMessage(canRequeueRejected ? followUpMessages.holdForEdit : followUpMessages.retry)}
+        </Button>
+      )}
+      {unknownGuide && !serverQueue.snapshot.activeRunId && !serverQueue.error && (
+        <button type="button" className="mx-3 flex min-w-0 items-center gap-2 text-sm text-text-secondary"
+          disabled={queueOperationPending}
+          onClick={() => void mutateVisibleQueue({ action: 'resolve', id: unknownGuide.id })}>
+          <span className="truncate">{unknownGuide.content}</span>
+          <span className="shrink-0">{intl.formatMessage({ id: 'messageQueue.checkAndRequeue', defaultMessage: 'Check sending status and requeue' })}</span>
+        </button>
+      )}
+      {serverQueue.error && !failedGuideId && <div role="alert" className="flex flex-wrap items-center gap-2 p-3 text-sm">
+        <span className="mr-auto">{serverQueue.error}</span>
+        {serverQueue.canRequeueRejected
+          ? <Button variant="outline" size="sm" onClick={() => { void serverQueue.requeueRejected(true); }}>
+              {intl.formatMessage(followUpMessages.holdForEdit)}
+            </Button>
+          : <Button variant="outline" size="sm" onClick={() => { void serverQueue.retry(); }}>刷新 / 重试确认</Button>}
         {serverQueue.canRequeueRejected && <Button variant="outline" size="sm" onClick={() => { void serverQueue.requeueRejected(); }}>
           {intl.formatMessage(followUpMessages.requeue)}
         </Button>}
@@ -2138,7 +2170,7 @@ function ChatInputContent({
         {(isRecording || isStarting || isTranscribing || voiceNotice) && (
           <div className="px-2 pb-2">
             <VoiceInputStatus recording={isRecording} starting={isStarting} startupStage={startupStage} transcribing={isTranscribing} waveform={waveform}
-              notice={voiceNotice} onDismiss={clearVoiceNotice} onRetry={() => { clearVoiceNotice(); voiceButtonRef.current?.focus(); }} />
+              notice={voiceNotice} onDismiss={clearVoiceNotice} onRetry={() => { clearVoiceNotice(); textAreaRef.current?.focus(); }} />
           </div>
         )}
       </form>
@@ -2170,17 +2202,12 @@ function ChatInputContent({
             <Plus size={18} />
           </button>
           <div className="min-w-0 max-w-full">{modelToolbarSlot}</div>
-          <AgentSelector
+          <AgentControl
             sessionId={sessionId}
             busy={isLoading}
-            onNewTask={() => setView('chat')}
+            onNewTask={newAgentTask}
             openRequest={agentOpenRequest}
-            onManage={(create) =>
-              setView('custom-agents', {
-                resumeSessionId: sessionId ?? undefined,
-                ...(create ? { section: 'create' } : {}),
-              })
-            }
+            onManage={manageAgents}
           />
 
           {/* Left: working directory (leaf folder name only) */}
@@ -2208,7 +2235,7 @@ function ChatInputContent({
 
         <div className="flex min-w-0 max-w-full items-center justify-end gap-1">
           <div className="min-w-0">
-            <ModelsBottomBar
+            <ModelControl
               sessionId={sessionId}
               openRequest={modelOpenRequest + externalModelOpenRequest}
               dropdownRef={dropdownRef}
@@ -2221,22 +2248,9 @@ function ChatInputContent({
             />
           </div>
           {actionVisibility.showStop && (
-            <ChatInputStopButton label={intl.formatMessage(i18n.stop)} onStop={handleStop} />
+            <ChatInputStopButton label={intl.formatMessage(i18n.stop)} onStop={handleStop} stopping={stopping} />
           )}
-          {!actionVisibility.showStop && !hasSubmittableContent && !continueAction && (
-            <Button type="button" size="sm" shape="round" variant="ghost"
-              ref={voiceButtonRef}
-              aria-label={isRecording ? '松开结束录音' : isTranscribing ? '正在识别语音' : '按住说话'}
-              title="按住说话，或在空输入框中长按空格"
-              disabled={isTranscribing || submissionDisabled}
-              className={cn('touch-none select-none bg-background-tertiary', isRecording && 'text-red-500 bg-red-500/10')}
-              onPointerDown={event => { if (event.button !== 0) return; event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); beginVoiceHold(); }}
-              onPointerUp={endVoiceHold} onPointerCancel={endVoiceHold} onLostPointerCapture={endVoiceHold}
-              onKeyDown={event => { if (event.code === 'Space' || event.key === 'Enter') { event.preventDefault(); if (!event.repeat) beginVoiceHold(); } }}
-              onKeyUp={endVoiceHold}
-            ><Microphone className="w-4 h-4" /></Button>
-          )}
-          {actionVisibility.showSend && (hasSubmittableContent || continueAction) && (
+          {actionVisibility.showSend && (
             <Tooltip>
               <TooltipTrigger asChild>
                 <span>
@@ -2244,16 +2258,10 @@ function ChatInputContent({
                     type="button"
                     size="sm"
                     shape="round"
-                    variant="ghost"
                     disabled={Boolean(creationStatus) || primaryActionDisabled}
                     aria-label={creationStatus ?? intl.formatMessage(continueAction ? i18n.continueTask : i18n.send)}
                     onClick={continueAction ?? onFormSubmit}
-                    className={cn(
-                      continueAction ? 'bg-text-primary text-background-primary hover:bg-text-primary/90' : 'bg-background-tertiary',
-                      primaryActionDisabled
-                        ? 'text-text-secondary cursor-not-allowed opacity-60'
-                        : !continueAction && 'text-text-primary hover:bg-background-tertiary/70 hover:cursor-pointer'
-                    )}
+                    className="composer-primary active:scale-95 disabled:opacity-35"
                   >
                     {creationStatus ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : continueAction ? <Play className="w-4 h-4" fill="currentColor" /> : <ArrowUp className="w-4 h-4" strokeWidth={2.25} />}
                   </Button>
@@ -2285,25 +2293,72 @@ function ChatInputContent({
     </ChatInputCard>
   );
 
-  const showStats = sessionId && (messages.length > 0 || !!liveSpeed || !!lastSampledSpeed || !!sessionStats?.decodeTokens);
-  const generating = chatState === ChatState.Streaming || chatState === ChatState.Thinking;
   return (
     <>
       {messageQueue}
       {inputCard}
-      {showStats && <ComposerStats messages={messages} stats={sessionStats}
-        liveSpeed={generating ? liveSpeed : null} lastSampledSpeed={generating ? lastSampledSpeed : undefined}>
-        <ContextWindowIndicator
-          showLabel
-          requestBudget={requestBudget?.model === effectiveModel ? requestBudget : undefined}
-          totalTokens={totalTokens}
-          tokenLimit={tokenLimit}
-          pressureThreshold={contextLimit === tokenLimit ? pressureThreshold : undefined}
-          usageSource={contextUsageSource}
-          capacitySource={capacity?.contextLimit === contextLimit ? contextCapacitySource : undefined}
-          alerts={alerts}
-        />
-      </ComposerStats>}
+      <UsageStrip sessionId={sessionId} chatState={chatState} handleSubmit={handleSubmit}
+        effectiveProvider={effectiveProvider} effectiveModel={effectiveModel} />
     </>
   );
 }
+
+const UsageStrip = React.memo(function UsageStrip({
+  sessionId, chatState, handleSubmit, effectiveModel, effectiveProvider,
+}: Pick<ChatInputProps, 'sessionId' | 'chatState' | 'handleSubmit'> & {
+  effectiveModel?: string | null;
+  effectiveProvider?: string | null;
+}) {
+  const { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
+    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages = [] } = React.useContext(UsageContext);
+  const intl = useIntl();
+  const isLoading = chatState !== ChatState.Idle;
+  const { alerts, addAlert, clearAlerts } = useAlerts();
+  const capacity = useModelCapacity(effectiveProvider, effectiveModel, contextLimit);
+  const tokenLimit = capacity?.contextLimit ?? 0;
+  const isTokenLimitLoaded = capacity !== null;
+  // Handle token usage alerts
+  useEffect(() => {
+    clearAlerts();
+
+    // Show alert when either there is registered token usage, or we know the limit
+    if (shouldShowContextAlert(totalTokens || 0, tokenLimit, isTokenLimitLoaded)) {
+      addAlert({
+        type: getContextAlertType(totalTokens || 0, tokenLimit),
+        message: intl.formatMessage(i18n.contextWindow),
+        progress: {
+          current: totalTokens || 0,
+          total: tokenLimit,
+        },
+        showCompactButton: true,
+        compactButtonDisabled: !totalTokens || isLoading,
+        onCompact: () => {
+          window.dispatchEvent(new CustomEvent(AppEvents.HIDE_ALERT_POPOVER));
+          handleSubmit({ msg: MANUAL_COMPACT_TRIGGER, images: [] });
+        },
+        compactIcon: <ScrollText size={12} />,
+      });
+    }
+
+  }, [totalTokens, tokenLimit, isTokenLimitLoaded, isLoading, addAlert, clearAlerts, handleSubmit, intl]);
+
+  useEffect(() => () => { clearAlerts(); }, [clearAlerts]);
+
+  if (!sessionId || (!messages.length && !liveSpeed && !lastSampledSpeed && !sessionStats?.decodeTokens)) return null;
+  const generating = chatState === ChatState.Streaming || chatState === ChatState.Thinking;
+  return (
+    <ComposerStats messages={messages} stats={sessionStats}
+      liveSpeed={generating ? liveSpeed : null} lastSampledSpeed={generating ? lastSampledSpeed : undefined}>
+      <ContextWindowIndicator
+        showLabel
+        requestBudget={requestBudget?.model === effectiveModel ? requestBudget : undefined}
+        totalTokens={totalTokens}
+        tokenLimit={tokenLimit}
+        pressureThreshold={contextLimit === tokenLimit ? pressureThreshold : undefined}
+        usageSource={contextUsageSource}
+        capacitySource={capacity?.contextLimit === contextLimit ? contextCapacitySource : undefined}
+        alerts={alerts}
+      />
+    </ComposerStats>
+  );
+});

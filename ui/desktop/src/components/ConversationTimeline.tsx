@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { defineMessages, useIntl } from '../i18n';
 import { getTextAndImageContent, type Message } from '../types/message';
 import type { ScrollAreaHandle } from './ui/scroll-area';
@@ -26,10 +26,12 @@ function timelinePreview(message: Message): string {
 }
 
 export const ConversationTimeline = memo(function ConversationTimeline({
+  active = true,
   messages,
   scrollRef,
   onNavigate,
 }: {
+  active?: boolean;
   messages: Message[];
   scrollRef: RefObject<ScrollAreaHandle | null>;
   onNavigate: (messageId: string) => void;
@@ -40,6 +42,11 @@ export const ConversationTimeline = memo(function ConversationTimeline({
   const [visibility, setVisibility] = useState<{ firstVisibleId?: string; visible: string[] }>({
     visible: [],
   });
+  const [previewId, setPreviewId] = useState<string>();
+  const onPreview = useCallback((id: string, open: boolean) => {
+    if (open && railRef.current?.hidden) return;
+    setPreviewId(previous => open ? id : previous === id ? undefined : previous);
+  }, []);
   const turns = useMemo(() => {
     const result: Array<{ id: string; question: string; answer: string }> = [];
     let answer = '';
@@ -64,6 +71,10 @@ export const ConversationTimeline = memo(function ConversationTimeline({
   }, [messages]);
 
   useEffect(() => {
+    if (!active) {
+      setPreviewId(undefined);
+      return;
+    }
     const viewport = scrollRef.current?.viewportRef.current;
     if (!viewport) return;
     let frame = 0;
@@ -105,9 +116,10 @@ export const ConversationTimeline = memo(function ConversationTimeline({
       resize.disconnect();
       viewport.removeEventListener('scroll', update);
     };
-  }, [messages, scrollRef]);
+  }, [active, messages, scrollRef]);
 
   useEffect(() => {
+    if (!active) return;
     const rail = railRef.current;
     const tick = currentTickRef.current;
     // While browsing the timeline, leave its scroll position under user control.
@@ -116,38 +128,46 @@ export const ConversationTimeline = memo(function ConversationTimeline({
     const bottom = top + tick.offsetHeight;
     if (top < rail.scrollTop) rail.scrollTop = top;
     else if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight;
-  }, [visibility.firstVisibleId, turns.length]);
+  }, [active, visibility.firstVisibleId, turns.length]);
 
   if (turns.length < 2) return null;
   return (
-    <nav ref={railRef} className="conversation-timeline" aria-label={intl.formatMessage(labels.navigation)}>
+    <nav hidden={!active} ref={railRef} className="conversation-timeline" aria-label={intl.formatMessage(labels.navigation)}>
       {turns.map((turn, index) => (
         <TimelineTick key={turn.id} messageId={turn.id} number={index + 1}
           question={turn.question} answer={turn.answer}
+          preview={active && previewId === turn.id} onPreview={onPreview}
           current={visibility.firstVisibleId === turn.id}
           visible={visibility.visible.includes(turn.id)}
           currentTickRef={currentTickRef} onNavigate={onNavigate} />
       ))}
     </nav>
   );
-});
+}, (prev, next) =>
+  // A cached chat catches up once when shown, never on background deltas.
+  (prev.active === false && next.active === false) ||
+  (prev.active === next.active && prev.messages === next.messages &&
+    prev.scrollRef === next.scrollRef && prev.onNavigate === next.onNavigate)
+);
 
 // Scrolling and streamed replies change only a few ticks. Pass primitive preview
 // values so reconstructing the turn index does not rebuild every tooltip subtree.
 const TimelineTick = memo(function TimelineTick({
-  messageId, number, question, answer, current, visible, currentTickRef, onNavigate,
+  messageId, number, question, answer, preview, onPreview, current, visible, currentTickRef, onNavigate,
 }: {
   messageId: string;
   number: number;
   question: string;
   answer: string;
+  preview: boolean;
+  onPreview: (id: string, open: boolean) => void;
   current: boolean;
   visible: boolean;
   currentTickRef: RefObject<HTMLButtonElement | null>;
   onNavigate: (messageId: string) => void;
 }) {
   const intl = useIntl();
-  return <Tooltip delayDuration={180}>
+  return <Tooltip delayDuration={180} open={preview} onOpenChange={open => onPreview(messageId, open)}>
     <TooltipTrigger asChild>
       <button ref={current ? currentTickRef : undefined} type="button"
         className="conversation-timeline-tick"

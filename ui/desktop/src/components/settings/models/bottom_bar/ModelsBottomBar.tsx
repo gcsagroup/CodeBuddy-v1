@@ -110,6 +110,35 @@ interface ModelsBottomBarProps {
   openRequest?: number;
 }
 
+// Only the open menu needs route context. A chat switch should not rebuild
+// the model picker in every cached conversation.
+function ManageConnections({ setView, disabled, onClose }: {
+  setView: ModelsBottomBarProps['setView'];
+  disabled: boolean;
+  onClose: () => void;
+}) {
+  const intl = useIntl();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const manage = () => {
+    onClose();
+    if (location.pathname.startsWith('/codepro'))
+      navigate('/codepro/settings', { state: { section: 'models' } });
+    else setView('configureProviders');
+  };
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={manage}
+      className="mt-0.5 flex min-h-[29px] w-full shrink-0 items-center gap-1.5 border-t border-border-secondary px-2.5 py-1.5 text-left text-[11px] leading-4 text-text-secondary hover:bg-background-secondary"
+    >
+      <Settings className="size-3 shrink-0" aria-hidden="true" />
+      {intl.formatMessage(i18n.manage)}
+    </button>
+  );
+}
+
 export default function ModelsBottomBar({
   sessionId,
   dropdownRef,
@@ -122,8 +151,6 @@ export default function ModelsBottomBar({
   openRequest = 0,
 }: ModelsBottomBarProps) {
   const intl = useIntl();
-  const location = useLocation();
-  const navigate = useNavigate();
   const {
     currentModel: configModel,
     currentProvider: configProvider,
@@ -293,17 +320,11 @@ export default function ModelsBottomBar({
       if (mounted.current) setSwitching(null);
     }
   };
-  const manage = () => {
-    setOpen(false);
-    if (location.pathname.startsWith('/codepro'))
-      navigate('/codepro/settings', { state: { section: 'models' } });
-    else setView('configureProviders');
-  };
   const query = modelQuery.trim().toLocaleLowerCase();
   const labels = connectionLabels(providers.map(p => ({
     id: p.name, label: p.metadata.display_name || p.name,
   })));
-  const currentSource = currentProvider ? labels.get(currentProvider) : undefined;
+  const modelLabel = currentModel ? getModelDisplayName(currentModel) : '';
   const visibleProviders = [...providers]
     .sort((a, b) => Number(b.name === currentProvider) - Number(a.name === currentProvider))
     .map((provider) => {
@@ -336,7 +357,7 @@ export default function ModelsBottomBar({
                 provider={currentProvider}
                 model={currentModel}
                 presentation="slider"
-                modelLabel={getModelDisplayName(currentModel)}
+                modelLabel={modelLabel}
                 onSelectModel={() => setOpen(true)}
                 modelMenuOpen={open}
                 disabled={!!switching || !agentScope}
@@ -347,8 +368,8 @@ export default function ModelsBottomBar({
                     ) : (
                       <Bot className="size-4 shrink-0" aria-hidden="true" />
                     )}
-                    <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden">
-                      <ModelName name={getModelDisplayName(currentModel)} source={currentSource} showSource={providers.length > 1} />
+                    <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden" title={modelLabel}>
+                      {modelLabel}
                     </span>
                     {currentDisabled && <span title={disabledNotice} className="text-text-danger">{selectNativeText(intl.locale, 'Disabled', '已停用', '已停用')}</span>}
                   </>
@@ -375,7 +396,7 @@ export default function ModelsBottomBar({
                 {loadingSession
                   ? intl.formatMessage(i18n.loading)
                   : currentModel
-                    ? getModelDisplayName(currentModel)
+                    ? modelLabel
                     : intl.formatMessage(i18n.select)}
               </span>
               <DropdownChevron open={open} className="size-3 shrink-0" />
@@ -572,15 +593,7 @@ export default function ModelsBottomBar({
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={!!switching}
-                onClick={manage}
-                className="mt-0.5 flex min-h-[29px] w-full shrink-0 items-center gap-1.5 border-t border-border-secondary px-2.5 py-1.5 text-left text-[11px] leading-4 text-text-secondary hover:bg-background-secondary"
-              >
-                <Settings className="size-3 shrink-0" aria-hidden="true" />
-                {intl.formatMessage(i18n.manage)}
-              </button>
+              <ManageConnections setView={setView} disabled={!!switching} onClose={() => setOpen(false)} />
             </div>
             {switchError && (
               <div className="flex items-start gap-1.5 px-2.5 pb-1 pt-2 text-[10px] leading-[13px] text-text-secondary">

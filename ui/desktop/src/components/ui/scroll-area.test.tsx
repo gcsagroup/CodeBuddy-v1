@@ -100,6 +100,7 @@ it('pauses for a changed chat selection but lets an explicit jump resume with th
   const ref = createRef<ScrollAreaHandle>();
   const view = render(<>
     <p>Outside text</p>
+    <textarea aria-label="Composer" />
     <ScrollArea ref={ref} autoScroll><p>Selected chat text</p></ScrollArea>
   </>);
   const viewport = ref.current!.viewportRef.current!;
@@ -110,6 +111,9 @@ it('pauses for a changed chat selection but lets an explicit jump resume with th
   range.setEnd(view.getByText('Selected chat text').firstChild!, 8);
   selection.removeAllRanges();
   selection.addRange(range);
+  // A caret event in the composer must not consume a pending chat selection.
+  fireEvent(view.getByLabelText('Composer'), new Event('selectionchange', { bubbles: true }));
+  expect(ref.current!.isFollowing).toBe(true);
   fireEvent(document, new Event('selectionchange'));
   expect(ref.current!.isFollowing).toBe(false);
   act(() => ref.current!.scrollToBottom());
@@ -131,12 +135,63 @@ it('pauses for a changed chat selection but lets an explicit jump resume with th
   selection.removeAllRanges();
 });
 
-it('restores a prepended batch synchronously even when a reading anchor already exists', () => {
+it.each([false, true])('preserves wheel direction across prepend and shrink (native anchor: %s)', (native) => {
+  let hold: ((element: Element) => () => void) | null = null;
+  function Content() {
+    hold = useContext(ScrollLayoutAnchorContext);
+    return <p>Last reply</p>;
+  }
+  const ref = createRef<ScrollAreaHandle>();
+  const view = render(<ScrollArea ref={ref} autoScroll><Content /></ScrollArea>);
+  const viewport = ref.current!.viewportRef.current!;
+  let height = 640;
+  Object.defineProperty(viewport, 'scrollHeight', { get: () => height });
+  Object.defineProperty(viewport, 'clientHeight', { value: 500 });
+  viewport.scrollTop = 140;
+  fireEvent.scroll(viewport);
+  fireEvent.wheel(viewport, { deltaY: -68 });
+
+  const reply = view.getByText('Last reply');
+  vi.spyOn(reply, 'getBoundingClientRect').mockImplementation(
+    () => new DOMRect(0, height - 640 - viewport.scrollTop, 300, 300)
+  );
+  const release = hold!(reply);
+  height += 2480;
+  if (native) viewport.scrollTop += 2480;
+  release();
+  expect(viewport.scrollTop).toBe(2620);
+  // Chromium can coalesce the compensation and the next gesture into one scroll event.
+  fireEvent.wheel(viewport, { deltaY: -68 });
+  viewport.scrollTop -= 68;
+  fireEvent.scroll(viewport);
+  expect(ref.current!.isFollowing).toBe(false);
+
+  fireEvent.wheel(viewport, { deltaY: 85 });
+  viewport.scrollTop = 2620;
+  fireEvent.scroll(viewport);
+  expect(ref.current!.isFollowing).toBe(true);
+  height = 640;
+  viewport.scrollTop = 139.5;
+  fireEvent.scroll(viewport);
+  expect(ref.current!.isFollowing).toBe(true);
+  fireEvent.wheel(viewport, { deltaY: -68 });
+  expect(ref.current!.isFollowing).toBe(false);
+});
+
+it('keeps the reading position before paint across prepend, hide and reflow', () => {
+  const observers = new Set<() => void>();
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(private callback: () => void) {}
+    observe() { observers.add(this.callback); }
+    unobserve() {}
+    disconnect() { observers.delete(this.callback); }
+  });
+  const notifyResize = () => act(() => observers.forEach(notify => notify()));
   let hold: ((element: Element) => () => void) | null = null;
   function ReadingContent() {
     hold = useContext(ScrollLayoutAnchorContext);
     return (
-      <section>
+      <section style={{ overflowY: 'auto' }}>
         <p>Current paragraph</p>
       </section>
     );
@@ -144,6 +199,9 @@ it('restores a prepended batch synchronously even when a reading anchor already 
   const ref = createRef<ScrollAreaHandle>();
   const view = render(
     <ScrollArea ref={ref} autoScroll>
+      <section data-chat-turn-id="previous">
+        <p>Earlier paragraph</p>
+      </section>
       <ReadingContent />
     </ScrollArea>
   );
@@ -163,7 +221,13 @@ it('restores a prepended batch synchronously even when a reading anchor already 
   });
   vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(rect(0, 500));
   let offset = 350;
+  const earlier = view.getByText('Earlier paragraph');
+  vi.spyOn(earlier.parentElement!, 'getBoundingClientRect').mockReturnValue(rect(-500, 300));
+  const measureEarlier = vi.spyOn(earlier, 'getBoundingClientRect').mockReturnValue(rect(-400));
   const paragraph = view.getByText('Current paragraph');
+  // The wrapper stays fixed as earlier paragraphs reflow. Its CSS allows
+  // scrolling, but it has no independent scroll range.
+  vi.spyOn(paragraph.parentElement!, 'getBoundingClientRect').mockReturnValue(rect(-250, 1400));
   vi.spyOn(paragraph, 'getBoundingClientRect').mockImplementation(() =>
     rect(offset - viewport.scrollTop)
   );
@@ -174,6 +238,16 @@ it('restores a prepended batch synchronously even when a reading anchor already 
   offset += 800;
   release();
   expect(viewport.scrollTop).toBe(1100);
+  expect(paragraph.getBoundingClientRect().top).toBe(50);
+  expect(measureEarlier).not.toHaveBeenCalled();
+  Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 0 });
+  offset = 0;
+  notifyResize();
+  expect(viewport.scrollTop).toBe(1100);
+  Object.defineProperty(viewport, 'clientHeight', { configurable: true, value: 500 });
+  offset = 950;
+  notifyResize();
+  // The browser can paint immediately after observer delivery.
   expect(paragraph.getBoundingClientRect().top).toBe(50);
   expect(ref.current!.isFollowing).toBe(false);
 });

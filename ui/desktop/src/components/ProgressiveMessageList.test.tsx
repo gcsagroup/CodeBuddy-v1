@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { ActivityEvent } from '../types/activityEvent';
-import type { Message } from '../types/message';
+import { IntlProvider } from 'react-intl';
+import type { Message, NotificationEvent } from '../types/message';
 import { isTurnTerminalRecord } from '../types/turnTerminal';
 import ProgressiveMessageList from './ProgressiveMessageList';
-import { ScrollFollowingContext } from './ui/scroll-follow-context';
+import { ScrollFollowingContext, ScrollLayoutAnchorContext } from './ui/scroll-follow-context';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
 import { applyGooseSessionNotification } from '../acp/adapter/gooseSessionNotifications';
 import type { AdapterState } from '../acp/adapter/shared';
@@ -32,7 +33,7 @@ it('shows child actions once after native turn completion and preserves earlier 
     { seq: 2, type: 'assistant/message', data: { message: { id: 'progress', content: [{ type: 'text', text: 'Checking files' }] } } },
     { seq: 3, type: 'assistant/message', data: { message: { id: 'answer', content: [{ type: 'text', text: 'Checked the imports' }] } } },
   ]);
-  const show = () => <ScrollFollowingContext.Provider value={false}><ProgressiveMessageList messages={child.messages} chat={{ sessionId: 'native-child' }}
+  const show = (messages: Message[] = child.messages) => <ScrollFollowingContext.Provider value={false}><ProgressiveMessageList messages={messages} chat={{ sessionId: 'native-child' }}
     sessionType="code_pro" readOnly isUserMessage={(message) => message.role === 'user'}
     isStreamingMessage={child.status === 'running'} /></ScrollFollowingContext.Provider>;
   const actions = () => document.querySelectorAll('.codepro-message-actions');
@@ -42,6 +43,7 @@ it('shows child actions once after native turn completion and preserves earlier 
   child.append([{ seq: 4, type: 'turn/end', data: { reason: { kind: 'completed' } } }]);
   view.rerender(show());
   await waitFor(() => expect(actions()).toHaveLength(1));
+  expect(screen.queryByRole('button', { name: 'Branch after this turn' })).toBeNull();
   child.append([{ seq: 5, type: 'turn/start', data: { turn: 2 } }]);
   view.rerender(show());
   expect(actions()).toHaveLength(1);
@@ -72,6 +74,16 @@ it('shows child actions once after native turn completion and preserves earlier 
   ]);
   view.rerender(show());
   await waitFor(() => expect(document.body.textContent).toContain('Reviewing after internal discovery'));
+  expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(3);
+  expect(actions()).toHaveLength(2);
+
+  // The hidden discovery call owned this turn's start. Preserve the boundary
+  // when only the last text changes, even with the same message ID.
+  const history = child.messages;
+  const tail = history[history.length - 1];
+  const updated = 'Reviewing after internal discovery again';
+  view.rerender(show([...history.slice(0, -1), { ...tail, content: [{ type: 'text', text: updated }] }]));
+  await waitFor(() => expect(document.body.textContent).toContain(updated));
   expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(3);
   expect(actions()).toHaveLength(2);
 });
@@ -108,6 +120,37 @@ function message(index: number): Message {
     metadata: { userVisible: true, agentVisible: true },
   };
 }
+
+it('reuses republished idle rows but refreshes same-id corrections and tool events', async () => {
+  const classify = vi.fn((item: Message) => item.role === 'user');
+  const initial = message(2);
+  const catalog = {};
+  let event: NotificationEvent = { type: 'Notification', request_id: 'tool', message: {} };
+  const show = (reply = initial) => (
+    <ProgressiveMessageList
+      chat={{ sessionId: 'idle-history' }}
+      messages={[sourceUserMessage, reply]}
+      activeToolCallIds={[]}
+      toolCallNotifications={new Map([[event.request_id, [event]]])}
+      isUserMessage={classify}
+      isStreamingMessage={false}
+    />
+  );
+  const view = render(show(), {
+    wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+  });
+  expect(await screen.findByText('message 2')).toBeInTheDocument();
+  expect(classify).toHaveBeenCalled();
+  classify.mockClear();
+  view.rerender(show());
+  expect(classify).not.toHaveBeenCalled();
+  event = { ...event, message: { progress: 2 } };
+  view.rerender(show());
+  expect(classify).toHaveBeenCalled();
+  view.rerender(show({ ...initial, content: [{ type: 'text', text: 'Corrected idle reply' }] }));
+  expect(await screen.findByText('Corrected idle reply')).toBeInTheDocument();
+  expect(screen.queryByText('message 2')).toBeNull();
+});
 
 it('notifies a newly active history observer without rebuilding unchanged message bodies', () => {
   const renderMessage = vi.fn((item: Message) => <p>{item.id}</p>);
@@ -271,6 +314,294 @@ const sourceUserMessage: Message = {
   content: [{ type: 'text', text: 'Analyze this project' }],
   metadata: { userVisible: true, agentVisible: true },
 };
+
+it('keeps selection while returning to latest, then releases and reloads earlier turns', async () => {
+  let load: IntersectionObserverCallback | undefined;
+  vi.stubGlobal('IntersectionObserver', class {
+    constructor(private readonly callback: IntersectionObserverCallback) {}
+    observe(element: HTMLElement) {
+      if (element.hasAttribute('data-history-sentinel')) load = this.callback;
+    }
+    disconnect() {}
+  });
+  const earlier = { ...sourceUserMessage, id: 'earlier' };
+  const oldest = { ...sourceUserMessage, id: 'oldest' };
+  const rows = [oldest, message(1), earlier, message(2), sourceUserMessage, message(4)];
+  let position = 0;
+  const anchors: [number, boolean][] = [];
+  const hold = () => {
+    anchors.push([position, !!screen.queryByText('message 2')]);
+    return () => anchors.push([position, !!screen.queryByText('message 2')]);
+  };
+  const list = (following: boolean, searchActive = false) => (
+    <ScrollLayoutAnchorContext.Provider value={hold}>
+      <ScrollFollowingContext.Provider value={following}>
+        <ProgressiveMessageList
+          messages={rows}
+          chat={{ sessionId: 'read-back' }}
+          maxVisibleMessages={2}
+          searchActive={searchActive}
+          isUserMessage={(item) => item.role === 'user'}
+        />
+      </ScrollFollowingContext.Provider>
+    </ScrollLayoutAnchorContext.Provider>
+  );
+  const reveal = () => act(() => {
+    load?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
+    // Another wheel event before React commits the older page.
+    position += 1;
+  });
+  const selection = window.getSelection()!;
+  try {
+    const view = render(list(false), { wrapper: IntlTestWrapper });
+    expect(screen.queryByText('message 2')).toBeNull();
+    reveal();
+    expect(anchors).toEqual([[1, false], [1, true]]);
+    expect(screen.queryByText('message 1')).toBeNull();
+    reveal();
+    expect(screen.getByText('message 1')).toBeVisible();
+    expect(screen.getAllByText('message 2')).toHaveLength(1);
+    const range = document.createRange();
+    range.selectNodeContents(screen.getByText('message 2'));
+    selection.addRange(range);
+    view.rerender(list(true));
+    expect(selection.toString()).toBe('message 2');
+    selection.removeAllRanges();
+    view.rerender(list(false, true));
+    view.rerender(list(true, true));
+    view.rerender(list(true));
+    expect(screen.getByText('message 2')).toBeInTheDocument();
+    view.rerender(list(false));
+    let pending!: ReturnType<typeof requestAcpPermission>;
+    act(() => {
+      pending = requestAcpPermission({
+        sessionId: 'read-back',
+        toolCall: { toolCallId: 'read-back-request', title: 'read_document', rawInput: {} },
+        options: [{ optionId: 'allow-once', name: 'Allow once', kind: 'allow_once' }],
+      });
+    });
+    try {
+      view.rerender(list(true));
+      expect(screen.getByText('message 2')).toBeInTheDocument();
+    } finally {
+      act(() => { cancelAcpPermissionRequestsForSession('read-back'); });
+      await pending;
+    }
+    view.rerender(list(false));
+    view.rerender(list(true));
+    expect(screen.queryByText('message 2')).toBeNull();
+    expect(screen.getByText('message 4')).toBeInTheDocument();
+    view.rerender(list(false));
+    reveal();
+    expect(screen.getByText('message 2')).toBeInTheDocument();
+  } finally {
+    selection.removeAllRanges();
+    vi.unstubAllGlobals();
+  }
+});
+
+it.each([false, true])('checks earlier turns when the first reply arrives (corrected=%s)', (corrected) => {
+  const earlier = message(2);
+  const prompt: Message = {
+    ...sourceUserMessage, id: 'next', created: 3, content: [{ type: 'text', text: 'Follow up' }],
+    metadata: { ...sourceUserMessage.metadata, nativeTurn: { start: true, ended: false } },
+  };
+  const reply = message(4);
+  reply.metadata.nativeTurn = { start: false, ended: false };
+  const classify = vi.fn((item: Message) => item.role === 'user');
+  const catalog = {};
+  const show = (messages: Message[]) => (
+    <ScrollFollowingContext.Provider value={false}>
+      <ProgressiveMessageList messages={messages} isUserMessage={classify} isStreamingMessage
+        chat={{ sessionId: 'first-text' }} readOnly sessionType="code_pro" />
+    </ScrollFollowingContext.Provider>
+  );
+  const view = render(show([sourceUserMessage, earlier, prompt]), {
+    wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+  });
+  expect(screen.getByText('message 2')).toBeInTheDocument();
+  classify.mockClear();
+  const prior = corrected ? { ...message(5), id: earlier.id } : earlier;
+  view.rerender(show([sourceUserMessage, prior, prompt, reply]));
+  expect(screen.getByText('message 4')).toBeInTheDocument();
+  expect(screen.getByText(corrected ? 'message 5' : 'message 2')).toBeInTheDocument();
+  if (!corrected) expect(classify).not.toHaveBeenCalledWith(earlier);
+});
+
+it.each([true, false])('updates streaming text, corrected history and settlement (readOnly=%s)', (readOnly) => {
+  const prompt = sourceUserMessage;
+  const first = message(2);
+  const live = message(3);
+  const classify = vi.fn((item: Message) => item.role === 'user');
+  const catalog = {};
+  let event: NotificationEvent = { type: 'Notification', request_id: 'tool', message: {} };
+  const show = (text: string, earlier = first, streaming = true, visible = true) => (
+    <ScrollFollowingContext.Provider value={false}>
+      <ProgressiveMessageList
+        readOnly={readOnly}
+        toolCallNotifications={new Map([[event.request_id, [event]]])}
+        messageEditingDisabled={streaming}
+        chat={{ sessionId: 'active-child' }}
+        isUserMessage={classify}
+        isStreamingMessage={streaming}
+        messages={[prompt, earlier, {
+          ...live,
+          metadata: { ...live.metadata, userVisible: visible },
+          content: [{ type: 'text', text }],
+        }]}
+      />
+    </ScrollFollowingContext.Provider>
+  );
+  const view = render(show('Initial'), {
+    wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+  });
+  expect(classify).toHaveBeenCalled();
+  classify.mockClear();
+  view.rerender(show('Initial reply'));
+  expect(screen.getByText('Initial reply')).toBeInTheDocument();
+  expect(classify).not.toHaveBeenCalled();
+  event = { ...event, message: { progress: 1 } };
+  view.rerender(show('Revised reply'));
+  expect(classify).toHaveBeenCalled();
+  expect(screen.queryByText('Initial reply')).toBeNull();
+  expect(screen.getByText('Revised reply')).toBeInTheDocument();
+  const corrected: Message = { ...first, content: [{ type: 'text', text: 'Earlier revision' }] };
+  view.rerender(show('More text', corrected));
+  expect(screen.getByText('Earlier revision')).toBeInTheDocument();
+  expect(screen.getByText('More text')).toBeInTheDocument();
+  view.rerender(show('More text', corrected, true, false));
+  expect(screen.queryByText('More text')).toBeNull();
+  view.rerender(show('Final answer', corrected, false));
+  expect(screen.getByText('Final answer')).toBeInTheDocument();
+  expect(screen.queryAllByRole('button', { name: 'Branch after this turn' }).length > 0).toBe(!readOnly);
+});
+
+it('updates the paced reply after a thought without rebuilding history or freezing corrections', async () => {
+  const classify = vi.fn((item: Message) => item.role === 'user');
+  const catalog = {};
+  const live = message(3);
+  const show = (thought: string, text: string, suppress = false) => (
+    <ProgressiveMessageList
+      chat={{ sessionId: 'mixed-tail' }}
+      isUserMessage={classify}
+      isStreamingMessage
+      messageEditingDisabled
+      suppressProviderThinking={suppress}
+      messages={[sourceUserMessage, {
+        ...live,
+        content: [{ type: 'thinking', thinking: thought, signature: '' }, { type: 'text', text }],
+      }]}
+    />
+  );
+  const view = render(show('Original thought', 'First reply!'), {
+    wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+  });
+  classify.mockClear();
+  view.rerender(show('Original thought', 'Latest reply'));
+  expect(screen.getByText('Latest reply')).toBeVisible();
+  expect(classify).not.toHaveBeenCalled();
+  view.rerender(show('Corrected thought', 'Revised reply'));
+  openProcess();
+  const inner = view.container.querySelector('[data-process-group] button[aria-expanded="false"]');
+  if (inner) fireEvent.click(inner);
+  expect(await screen.findByText('Corrected thought')).toBeVisible();
+  expect(screen.queryByText('Original thought')).toBeNull();
+  view.rerender(show('Corrected thought', 'Revised reply', true));
+  view.rerender(show('Corrected thought', 'Final reply', true));
+  expect(screen.queryByText('Corrected thought')).toBeNull();
+  expect(await screen.findByText('Final reply')).toBeVisible();
+});
+
+it('keeps a live thought current through disclosure, suppression and transition to text', async () => {
+  const live = message(3);
+  const catalog = {};
+  const classify = vi.fn((item: Message) => item.role === 'user');
+  const show = (n: number, suppress = false, answer = false) => (
+    <ProgressiveMessageList
+      chat={{ sessionId: 'thinking-tail' }}
+      isUserMessage={classify}
+      isStreamingMessage
+      messageEditingDisabled
+      suppressProviderThinking={suppress}
+      thinkingActivity={answer ? undefined : { messageId: live.id ?? undefined, receivedAt: n }}
+      messages={[sourceUserMessage, {
+        ...live,
+        content: answer ? [{ type: 'text', text: 'Final text' }]
+          : [{ type: 'thinking', thinking: 'Thought ' + n, signature: '' }],
+      }]}
+    />
+  );
+  const view = render(show(1), {
+    wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+  });
+  expect(classify).toHaveBeenCalled();
+  classify.mockClear();
+  view.rerender(show(2));
+  expect(classify).not.toHaveBeenCalled();
+  openProcess();
+  const inner = view.container.querySelector('[data-process-group] button[aria-expanded="false"]');
+  if (inner) fireEvent.click(inner);
+  expect(screen.getByText('Thought 2')).toBeVisible();
+  view.rerender(show(3));
+  expect(screen.getByText('Thought 3')).toBeVisible();
+  view.rerender(show(4, true));
+  expect(screen.queryByText(/Thought [34]/)).toBeNull();
+  view.rerender(show(5, false, true));
+  expect(await screen.findByText('Final text')).toBeVisible();
+  expect(screen.queryByText(/Thought [1-5]/)).toBeNull();
+});
+
+it('notifies a following subagent only once when a complete turn is added', () => {
+  vi.useFakeTimers();
+  try {
+    const complete = vi.fn();
+    const show = (messages: Message[]) => (
+      <ProgressiveMessageList
+        chat={{ sessionId: 'following-history' }}
+        skipReplay
+        messages={messages}
+        readOnly
+        isUserMessage={(item) => item.role === 'user'}
+        onRenderingComplete={complete}
+      />
+    );
+    const first = [sourceUserMessage, message(2)];
+    const view = render(show(first), { wrapper: IntlTestWrapper });
+    act(() => vi.advanceTimersByTime(100));
+    expect(complete).toHaveBeenCalledTimes(1);
+    complete.mockClear();
+    view.rerender(show([...first, { ...sourceUserMessage, id: 'next-user' }, message(4)]));
+    act(() => vi.advanceTimersByTime(100));
+    expect(screen.getByText('message 4')).toBeVisible();
+    expect(complete).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it('updates an earlier reply corrected under the same id while another turn streams', () => {
+  const first = message(2);
+  const second = { ...sourceUserMessage, id: 'next-user' };
+  const classify = (item: Message) => item.role === 'user';
+  const show = (reply: Message, text: string) => (
+    <ScrollFollowingContext.Provider value={false}>
+      <ProgressiveMessageList
+        chat={{ sessionId: 'correct-history' }}
+        messages={[sourceUserMessage, reply, second,
+          { ...message(4), content: [{ type: 'text', text }] }]}
+        isUserMessage={classify}
+        isStreamingMessage
+      />
+    </ScrollFollowingContext.Provider>
+  );
+  const view = render(show(first, 'Live'), { wrapper: IntlTestWrapper });
+  view.rerender(show(first, 'Live update'));
+  expect(screen.getByText('message 2')).toBeInTheDocument();
+  view.rerender(show({ ...first, content: [{ type: 'text', text: 'Updated answer' }] }, 'Live update 2'));
+  expect(screen.getByText('Updated answer')).toBeInTheDocument();
+  expect(screen.queryByText('message 2')).toBeNull();
+  expect(screen.getByText('Live update 2')).toBeInTheDocument();
+});
 
 it('keeps repeated continuations in the original reply with one action footer after replay', async () => {
   const first = message(2);
@@ -1838,18 +2169,23 @@ describe('ProgressiveMessageList retention window', () => {
   it('suspends hidden presentation effects and restores the latest messages and disclosure state', async () => {
     const committed = vi.fn();
     const rows = [message(1)];
+    const renderRow = vi.fn((item: Message) => (
+      <details key={item.id}><summary>{item.id}</summary><p>details</p></details>
+    ));
     const show = (active: boolean, messages = rows) => <ProgressiveMessageList
       active={active} messages={messages} chat={{sessionId:'hidden-history'}}
       isUserMessage={() => false} onHistoryRendered={committed}
-      renderMessage={item => <details key={item.id}><summary>{item.id}</summary><p>details</p></details>} />;
+      renderMessage={renderRow} />;
     const view = render(show(true), {wrapper:IntlTestWrapper});
     const disclosure = view.container.querySelector('details')!;
     disclosure.open = true;
     view.rerender(show(false));
     committed.mockClear();
+    renderRow.mockClear();
     view.rerender(show(false, [...rows, message(2)]));
     await act(async () => {});
     expect(committed).not.toHaveBeenCalled();
+    expect(renderRow.mock.calls.some(([item]) => item.id === message(2).id)).toBe(false);
     view.rerender(show(true, [...rows, message(2)]));
     await waitFor(() => expect(committed).toHaveBeenCalledWith('hidden-history'));
     expect(view.container.querySelectorAll('details')).toHaveLength(2);

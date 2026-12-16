@@ -310,7 +310,7 @@ export default function UserMessage({
                   </div>
                 )}
 
-                {pendingDelivery && (
+                {pendingDelivery && !message.metadata.steer && (
                   <span role="status" className="mt-1 text-right text-xs text-text-secondary">
                     {intl.formatMessage(i18n[pendingDelivery])}
                   </span>

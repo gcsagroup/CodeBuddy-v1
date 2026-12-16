@@ -23,16 +23,16 @@ function hasReferences(node: Node): boolean {
   );
 }
 
-function relocate(node: Node, origin: Origin): boolean {
+function relocate(node: Node, origin: Origin, from: Origin = start): boolean {
   if (!node.position) return false;
   for (const point of [node.position.start, node.position.end]) {
     if (point.offset === undefined) return false;
-    if (point.line === 1) point.column += origin.column - 1;
-    point.line += origin.line - 1;
-    point.offset += origin.offset;
+    if (point.line === from.line) point.column += origin.column - from.column;
+    point.line += origin.line - from.line;
+    point.offset += origin.offset - from.offset;
   }
   return (
-    !('children' in node) || (node.children as Node[]).every((child) => relocate(child, origin))
+    !('children' in node) || (node.children as Node[]).every((child) => relocate(child, origin, from))
   );
 }
 
@@ -83,10 +83,11 @@ export class StreamingMarkdownParser {
     return structuredClone(this.update(source, parseMarkdown));
   }
 
-  blocks(source: string, parseMarkdown: ParseMarkdown): Array<{ key: number; content: string }> {
+  blocks(source: string, parseMarkdown: ParseMarkdown): ParsedBlock[] {
     const tree = this.update(source, parseMarkdown);
     if (this.fullDocument) return [{ key: 0, content: source }];
     return tree.children.map((node) => ({
+      parser: blockParser(node),
       key: node.position!.start.offset!,
       content: source.slice(node.position!.start.offset!, node.position!.end.offset!),
     }));
@@ -100,6 +101,20 @@ export const remarkStreamingParser: Plugin<[StreamingMarkdownParser]> = function
   const parse = this.parser!;
   this.parser = (source, file) => cache.parse(source, (text) => parse(text, file) as Root);
 };
+
+type ParsedBlock = { key: number; content: string; parser?: Plugin };
+
+// Reuse the grammar pass that identified this block. Plugins may mutate their
+// input and read offsets against the local source (e.g. Windows file links).
+function blockParser(block: RootContent): Plugin {
+  return function () {
+    this.parser = () => {
+      const node = structuredClone(block);
+      relocate(node, start, block.position!.start as Origin);
+      return { type: 'root', children: [node] } as Root;
+    };
+  };
+}
 
 const blockGrammar = unified()
   .use(remarkParse)
@@ -117,7 +132,7 @@ export class StreamingMarkdownBlocks {
   get requiresFullDocument(): boolean {
     return this.cache.requiresFullDocument;
   }
-  update(source: string): Array<{ key: number; content: string }> {
+  update(source: string): ParsedBlock[] {
     this.initialized = true;
     return this.cache.blocks(source, (text) => blockGrammar.parse(text));
   }

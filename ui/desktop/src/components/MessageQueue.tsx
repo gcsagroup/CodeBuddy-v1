@@ -202,15 +202,15 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                       {queuePreview(message.content) || intl.formatMessage(i18n.attachments, { count: message.attachmentCount ?? message.images.length })}
                       {message.content && (message.attachmentCount ?? message.images.length) > 0 && <span className="ml-1 text-xs text-text-secondary"> · {intl.formatMessage(followUpMessages.attachments, {count: message.attachmentCount ?? message.images.length})}</span>}
                     </span>
-                    <div className="flex shrink-0 items-center">
+                    {!message.localOnly && (!sending || unknown) && <div className="flex shrink-0 items-center">
                       <Button type="button" variant="ghost" size="sm" className="size-7 shrink-0 p-0 text-text-secondary hover:text-text-primary"
                         title={intl.formatMessage(unknown ? i18n.checkAndRequeue : i18n.prioritySendHint)}
                         aria-label={intl.formatMessage(unknown ? i18n.checkAndRequeue : i18n.prioritySend)}
                         disabled={sendDisabled}
                         onClick={() => unknown ? onConfirmNotSent?.(message.id) : onSteerMessage?.(message.id)}>
-                        {sending && !unknown ? <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin motion-reduce:animate-none" /> : <Send aria-hidden="true" className="size-3.5" strokeWidth={1.6} />}
+                        <Send aria-hidden="true" className="size-3.5" strokeWidth={1.6} />
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" className="size-7 shrink-0 p-0 text-text-secondary hover:text-text-primary"
+                      {!unknown && <><Button type="button" variant="ghost" size="sm" className="size-7 shrink-0 p-0 text-text-secondary hover:text-text-primary"
                         data-queue-edit-trigger={message.id}
                         title={intl.formatMessage(i18n.edit)} aria-label={intl.formatMessage(i18n.edit)}
                         disabled={locked || sending || unknown || !onEditMessage || waitingMessageId === message.id}
@@ -221,8 +221,8 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
                         title={intl.formatMessage(i18n.removeFromQueue)} aria-label={intl.formatMessage(i18n.removeFromQueue)}
                         disabled={locked || sending || unknown} onClick={() => onRemoveMessage(message.id)}>
                         <Trash2 aria-hidden="true" className="size-3.5" strokeWidth={1.6} />
-                      </Button>
-                    </div>
+                      </Button></>}
+                    </div>}
                   </>
                 )}
               </div>

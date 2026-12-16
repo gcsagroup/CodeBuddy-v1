@@ -52,8 +52,9 @@ function provider(name: string, models: string[], configured = true): ProviderDe
     },
   };
 }
-function setup() {
+function setup(path = '/codepro/pair') {
   const changed = vi.fn();
+  const setView = vi.fn();
   const view = render(
     <ModelsBottomBar
       sessionId="chat"
@@ -61,18 +62,18 @@ function setup() {
       sessionModel="model-A"
       sessionProvider="p"
       dropdownRef={{ current: document.createElement('div') }}
-      setView={vi.fn()}
+      setView={setView}
       onModelChanged={changed}
     />,
     {
       wrapper: ({ children }) => (
-        <MemoryRouter initialEntries={['/codepro/pair']}>
+        <MemoryRouter initialEntries={[path]}>
           <IntlTestWrapper>{children}</IntlTestWrapper>
         </MemoryRouter>
       ),
     }
   );
-  return { ...view, changed };
+  return { ...view, changed, setView };
 }
 async function openModels(user: ReturnType<typeof userEvent.setup>) {
   const trigger = await screen.findByRole('button', { name: 'Thinking effort: On' });
@@ -80,6 +81,20 @@ async function openModels(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'model-A' }));
   return trigger;
 }
+it.each(['/codepro/pair', '/pair'])('opens model management in the current workspace from %s', async path => {
+  const user = userEvent.setup();
+  const { setView } = setup(path);
+  await openModels(user);
+  await user.click(await screen.findByRole('button', { name: 'Manage model connections' }));
+  if (path === '/codepro/pair') {
+    expect(mocks.navigate).toHaveBeenCalledWith('/codepro/settings', { state: { section: 'models' } });
+    expect(setView).not.toHaveBeenCalled();
+  } else {
+    expect(setView).toHaveBeenCalledWith('configureProviders');
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  }
+});
+
 it('refreshes remote inventory once, shows new models and preserves selection', async () => {
   const user = userEvent.setup();
   setup();
@@ -223,13 +238,18 @@ describe('direct model selection', () => {
     expect(mocks.change.mock.calls[0][2]).toHaveProperty('updateDefaults', true);
   });
   it('keeps other connections folded and leaves the current selection intact when toggling groups', async () => {
+    const current = provider('p', ['model-A', 'model-B']);
+    current.metadata.display_name = 'qwen4';
     vi.mocked(acpListProviderDetails).mockResolvedValue([
       provider('other-key', ['other-model']),
-      provider('p', ['model-A', 'model-B']),
+      current,
     ]);
     const user = userEvent.setup();
     setup();
-    await openModels(user);
+    const trigger = await openModels(user);
+    expect(trigger).toHaveTextContent('model-A');
+    expect(trigger).not.toHaveTextContent('qwen4');
+    expect(screen.getByRole('button', { name: 'qwen4 (2)' })).toBeVisible();
     expect(await screen.findByRole('button', { name: 'model-A' })).toHaveAttribute(
       'aria-pressed',
       'true'

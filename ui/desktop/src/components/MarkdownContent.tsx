@@ -1,3 +1,4 @@
+import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import React, {
   useState,
   useEffect,
@@ -218,6 +219,7 @@ const CodeBlock = memo(function CodeBlock({
     // building thousands of syntax spans when reopening a conversation.
     if (
       streaming ||
+      language === 'text' ||
       children.length > 8000 ||
       children.split('\n').some((line) => line.length >= 1000)
     ) {
@@ -341,11 +343,13 @@ const MarkdownContent = memo(function MarkdownContent({
   revealAt,
   animateIncoming = false,
   streaming = animateIncoming,
-  sessionId,
+  sessionId: messageSessionId,
 }: MarkdownContentProps) {
+  const sessionId = useSubagentNavigation(messageSessionId)?.parentSessionId ?? messageSessionId;
   const intl = useIntl();
   const previewLabel = intl.formatMessage(panelMessages.previewMedia);
-  const [pendingLink, setPendingLink] = useState<{ protocol: string; href: string } | null>(null);
+  // Mount on first use and keep the dialog through close for the exit animation.
+  const [pendingLink, setPendingLink] = useState<{ protocol: string; href: string } | null>();
   const [linkMenuError, setLinkMenuError] = useState('');
   const webMenuContext = useRef({ sessionId, intl });
   webMenuContext.current = { sessionId, intl };
@@ -499,7 +503,7 @@ const MarkdownContent = memo(function MarkdownContent({
           />
         );
         return sessionId && props.href ? (
-          <GeneratedMediaReference sessionId={sessionId} href={props.href} fallback={link} />
+          <GeneratedMediaReference sessionId={messageSessionId!} href={props.href} fallback={link} />
         ) : (
           link
         );
@@ -507,7 +511,7 @@ const MarkdownContent = memo(function MarkdownContent({
       img: ({ src, alt }) =>
         sessionId && typeof src === 'string' && workspaceLinkPath(src) ? (
           <GeneratedMediaReference
-            sessionId={sessionId}
+            sessionId={messageSessionId!}
             href={workspaceLinkPath(src)!}
             fallback={
               <GeneratedMediaFiles
@@ -523,15 +527,21 @@ const MarkdownContent = memo(function MarkdownContent({
         ),
       code: MarkdownCode,
     }),
-    [sessionId, previewLabel, showWebLinkMenu]
+    [sessionId, messageSessionId, previewLabel, showWebLinkMenu]
   );
 
   const urlTransform = useCallback(
     (url: string) => (sessionId && workspaceLinkPath(url) ? url : customUrlTransform(url)),
     [sessionId]
   );
+  // One unformatted paragraph has no Markdown structure to parse. Keep any
+  // possible markup, links, indentation or animated text on the normal path.
   const renderMarkdown = (markdown: string, key: string) =>
-    revealAt === undefined ? (
+    revealAt === undefined &&
+    !animateIncoming &&
+    /^[\p{L}\p{N}][\p{L}\p{N}\p{M} ,!?;，。！？、；：“”‘’（）…—]*$/u.test(markdown) ? (
+      <p key={key}>{markdown.trimEnd()}</p>
+    ) : revealAt === undefined ? (
       <MarkdownBlocks
         key={key}
         content={markdown}
@@ -606,18 +616,20 @@ const MarkdownContent = memo(function MarkdownContent({
           </p>
         )}
       </div>
-      <ConfirmationModal
-        isOpen={pendingLink !== null}
-        title={intl.formatMessage(i18n.openExternalLink)}
-        message={intl.formatMessage(i18n.openProtocolLink, {
-          protocol: pendingLink?.protocol ?? '',
-        })}
-        detail={intl.formatMessage(i18n.thisWillOpen, { href: pendingLink?.href ?? '' })}
-        onConfirm={handleConfirmOpen}
-        onCancel={handleCancelOpen}
-        confirmLabel={intl.formatMessage(i18n.open)}
-        cancelLabel={intl.formatMessage(i18n.cancel)}
-      />
+      {pendingLink !== undefined && (
+        <ConfirmationModal
+          isOpen={pendingLink !== null}
+          title={intl.formatMessage(i18n.openExternalLink)}
+          message={intl.formatMessage(i18n.openProtocolLink, {
+            protocol: pendingLink?.protocol ?? '',
+          })}
+          detail={intl.formatMessage(i18n.thisWillOpen, { href: pendingLink?.href ?? '' })}
+          onConfirm={handleConfirmOpen}
+          onCancel={handleCancelOpen}
+          confirmLabel={intl.formatMessage(i18n.open)}
+          cancelLabel={intl.formatMessage(i18n.cancel)}
+        />
+      )}
     </StreamingMarkdownContext.Provider>
   );
 });

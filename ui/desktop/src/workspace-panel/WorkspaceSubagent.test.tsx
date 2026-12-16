@@ -274,6 +274,8 @@ it('reads only the selected child with an incremental cursor and stops viewing o
   expect(readSubagentConversation).toHaveBeenLastCalledWith('parent', 'child', 2);
   expect(screen.getByText('Review complete')).toBeVisible();
   expect(screen.getByRole('status')).toHaveTextContent('Turn ended');
+  expect(screen.getByRole('status')).toHaveClass('sr-only');
+  expect(screen.getByText('Read only')).toHaveClass('sr-only');
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   view.unmount();
   await act(async () => {
@@ -708,4 +710,67 @@ it('shows sanitized file preparation without adding a tool request and removes i
   expect(screen.queryByText('14 KB')).toBeNull();
   expect(screen.queryByText(/Generating file contents/)).toBeNull();
   expect(screen.getByText('Turn interrupted')).toBeVisible();
+});
+
+it('restores the child reading position after leaving the tab and returning', async () => {
+  vi.mocked(readSubagentConversation).mockResolvedValue(first);
+  const positions = new Map<string, number>();
+  const open = () => render(
+    <WorkspaceSubagent parentSessionId="parent" childSessionId="child" title="Review"
+      readingPositions={positions} />,
+    { wrapper: IntlTestWrapper }
+  );
+  const view = open();
+  await act(async () => {});
+  const viewport = '[data-radix-scroll-area-viewport]';
+  const scroll = view.container.querySelector(viewport)!;
+  Object.defineProperties(scroll, {
+    scrollHeight: { value: 2000, configurable: true },
+    clientHeight: { value: 300, configurable: true },
+  });
+  fireEvent.wheel(scroll, { deltaY: -100 });
+  fireEvent.scroll(scroll, { target: { scrollTop: 300 } });
+  view.unmount();
+  const reopened = open();
+  await act(async () => {});
+  expect(reopened.container.querySelector(viewport)?.scrollTop).toBe(300);
+});
+
+it('keeps a single observer and catches up after hidden chunks without replay or stale frames', () => {
+  let receive!: Parameters<typeof watchSubagentConversation>[3];
+  const stop = vi.fn();
+  vi.mocked(watchSubagentConversation).mockImplementationOnce((_p, _c, _a, cb) => {
+    receive = cb;
+    return stop;
+  });
+  const child = (active: boolean) => (
+    <WorkspaceSubagent active={active} parentSessionId="parent" childSessionId="child" title="Review" />
+  );
+  const view = render(child(true), { wrapper: IntlTestWrapper });
+  const chunk = (text: string) => act(() => {
+    receive({ type: 'stream', frame: {
+      type: 'chunk', attemptId: 'a', chunk: { type: 'text-delta', text },
+    } });
+  });
+  act(() => {
+    receive({ type: 'ready', events: first.events });
+    receive({ type: 'stream', frame: { type: 'start', attemptId: 'a', turn: 1, step: 2 } });
+  });
+  chunk('Hello');
+  view.rerender(child(false));
+  chunk(' from');
+  chunk(' background');
+  expect(screen.queryByText('Hello from background')).toBeNull();
+  view.rerender(child(true));
+  expect(screen.getByText('Hello from background')).toBeVisible();
+  expect(watchSubagentConversation).toHaveBeenCalledTimes(1);
+  chunk('!');
+  act(() => {
+    receive({ type: 'reset' });
+    receive({ type: 'ready', events: first.events });
+    vi.advanceTimersByTime(40);
+  });
+  expect(screen.queryByText(/Hello/)).toBeNull();
+  view.unmount();
+  expect(stop).toHaveBeenCalledTimes(1);
 });

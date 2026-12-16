@@ -19,6 +19,7 @@ const i18n = defineMessages({
 });
 
 interface SessionIndicatorsProps {
+  isStopping?: boolean;
   isStreaming: boolean;
   hasUnread: boolean;
   hasError: boolean;
@@ -29,12 +30,17 @@ interface SessionIndicatorsProps {
  * Visual indicators for session status (priority order: error > streaming > unread)
  */
 export const SessionIndicators = React.memo<SessionIndicatorsProps>(
-  ({ isStreaming, hasUnread, hasError, awaitingReply }) => {
+  ({ isStreaming, isStopping, hasUnread, hasError, awaitingReply }) => {
     const intl = useIntl();
     const errorLabel = intl.formatMessage(i18n.error);
     const streamingLabel = intl.formatMessage(i18n.streaming);
     const unreadLabel = intl.formatMessage(i18n.newActivity);
 
+    if (isStopping) return (
+      <span role="status" className="shrink-0 text-xs text-text-secondary">
+        {intl.formatMessage({ id: 'runAdvice.stopping', defaultMessage: 'Stopping…' })}
+      </span>
+    );
     if (awaitingReply) return (
       <span role="status" className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900 dark:bg-amber-950 dark:text-amber-200">
         <MessageCircleQuestionMark aria-hidden="true" className="size-3.5" />

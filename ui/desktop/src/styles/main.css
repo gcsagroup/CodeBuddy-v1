@@ -50,6 +50,14 @@
   --color-choice-text: #fff;
 }
 
+/* Keep the composer glyph white even when monochrome actions invert in dark mode. */
+:root.dark[data-accent='black'] .composer-primary {
+  --color-action: #24262b;
+  --color-action-hover: #383b42;
+  --color-on-action: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 28%);
+}
+
 /* Small loaders keep their existing accessible labels and button geometry. */
 .notification-spinner, .lucide-loader-circle.animate-spin, .lucide-loader.animate-spin,
 div.animate-spin.rounded-full, span.animate-spin.rounded-full {

@@ -15,6 +15,29 @@ vi.mock('./icons', () => ({
 }));
 
 describe('MarkdownContent', () => {
+  it('keeps external app links pending until confirmed, including after reopening', async () => {
+    const previous = window.electron;
+    const openExternal = vi.fn();
+    window.electron = { ...previous, openExternal };
+    try {
+      const content = '[First](demo-app://first) [Second](demo-app://second)';
+      const { rerender } = renderWithIntl(<MarkdownContent content={content} />);
+      fireEvent.click(screen.getByRole('link', { name: 'First' }));
+      expect(screen.getByRole('dialog')).toHaveTextContent('demo-app://first');
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      fireEvent.click(screen.getByRole('link', { name: 'Second' }));
+      rerender(<MarkdownContent content={content + ' more'} />);
+      expect(screen.getByRole('dialog')).toHaveTextContent('demo-app://second');
+      expect(openExternal).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(openExternal).toHaveBeenCalledExactlyOnceWith('demo-app://second');
+    } finally {
+      window.electron = previous;
+    }
+  });
+
   it('shows standalone documents as cards with preview and open-with actions, leaving prose and web links inline', () => {
     const received = vi.fn();
     window.addEventListener('codebuddy:open-workspace-file', received);
@@ -645,6 +668,19 @@ console.log('Hello, World!');
       });
     });
 
+    it('preserves highlighted code when plain text and HTML occur together', async () => {
+      const plain = 'hello <span>world</span>';
+      const html = '<style>body { color:red; }</style><script>const ready = true;</script>';
+      const content = ['```text', plain, '```', '', '```html', html, '```'].join('\n');
+      const { container } = renderWithIntl(<MarkdownContent content={content} />);
+      expect(container.querySelector('[data-plain-code] code')?.textContent).toBe(plain);
+      await waitFor(() => {
+        const tokens = Array.from(container.querySelectorAll('code .token'), (node) => node.textContent);
+        expect(tokens).toEqual(expect.arrayContaining(['const', 'color']));
+      });
+      expect(container.querySelectorAll('pre code')[1].textContent).toBe(html);
+    });
+
     it('renders language-less fenced code as a block instead of inline code', async () => {
       const content = `\`\`\`
 React + Electron + Vite
@@ -1122,6 +1158,20 @@ it.each([false, true])(
   }
 );
 
+it('keeps Windows links in a growing table relative to the block after a multi-line prefix', () => {
+  const prefix = '标题😀\r\n\r\n前言\r\n\r\n| 资料 |\r\n| --- |\r\n';
+  const row = String.raw`| [File](D:\docs\note.md) |`;
+  const view = renderWithIntl(<MarkdownContent sessionId="table" streaming content={prefix + row} />);
+  const link = screen.getByRole('link', { name: 'File' });
+  const content = prefix + row + '\r\n| 第二行 |';
+  view.rerender(<MarkdownContent sessionId="table" streaming content={content} />);
+  expect(screen.getByRole('link', { name: 'File' })).toBe(link);
+  expect(link.getAttribute('href')).toContain('D:/docs/note.md');
+  view.rerender(<MarkdownContent sessionId="table" content={content} />);
+  expect(screen.getByRole('link', { name: 'File' })).toBe(link);
+  expect(screen.getByRole('cell', { name: '第二行' })).toBeVisible();
+});
+
 it.each(['C:/project/src/main.ts:141', 'C:/project/src/main.ts#L141'])(
   'preserves the source location for preview, editor and context menu: %s',
   (href) => {
@@ -1200,6 +1250,18 @@ it.each([false, true])(
 );
 
 describe('streaming document identity', () => {
+  it('keeps plain streaming prose on settlement and parses newly appended markup', () => {
+    const text = '核对结果，保留用户修改。'.repeat(120);
+    const view = renderWithIntl(<MarkdownContent content={text} streaming />);
+    const paragraph = view.container.querySelector('p');
+    expect(paragraph?.textContent).toBe(text);
+    view.rerender(<MarkdownContent content={text} />);
+    expect(view.container.querySelector('p')).toBe(paragraph);
+    view.rerender(<MarkdownContent content={text + ' **完成** [说明](https://example.org)'} streaming />);
+    expect(view.container.querySelector('strong')).toHaveTextContent('完成');
+    expect(screen.getByRole('link', { name: '说明' })).toHaveAttribute('href', 'https://example.org');
+  });
+
   const source =
     'First.\n\n[focused](https://example.com/focus).\n\nRead [guide][g].\n\nFourth.\n\nFifth.';
   it.each([
@@ -1213,12 +1275,13 @@ describe('streaming document identity', () => {
     expect(screen.getByRole('link', { name: 'focused' })).toBe(link);
     expect(document.activeElement).toBe(link);
   });
-  it('keeps an unrelated focused block when a late reference requires document-wide parsing', () => {
-    const view = renderWithIntl(<MarkdownContent content={source} streaming />);
+  it.each([0, 30])('preserves focus with %i preceding paragraphs and a late reference', (count) => {
+    const message = 'Earlier paragraph.\n\n'.repeat(count) + source;
+    const view = renderWithIntl(<MarkdownContent content={message} streaming />);
     const link = screen.getByRole('link', { name: 'focused' });
     link.focus();
     view.rerender(
-      <MarkdownContent content={source + '\n\n[g]: https://example.com/guide'} streaming />
+      <MarkdownContent content={message + '\n\n[g]: https://example.com/guide'} streaming />
     );
     expect(screen.getByRole('link', { name: 'guide' })).toHaveAttribute(
       'href',

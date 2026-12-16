@@ -768,6 +768,19 @@ function userSteerChunkNotification(
   };
 }
 
+it('withdraws only the definitely rejected preview, retaining other pending messages', () => {
+  const id = 'rejected-preview';
+  try {
+    for (const key of ['first', 'second']) {
+      const local = message(key, 'same text');
+      local.metadata = { ...local.metadata, steer: true, pendingDelivery: 'unconfirmed', agentVisible: false };
+      acpChatSessionActions.addPendingLocalSteerMessage(id, local);
+    }
+    acpChatSessionActions.rejectPendingLocalSteerMessage(id, 'first');
+    expect(acpChatSessionStore.getSnapshot(id)?.messages.map(m => m.id)).toEqual(['second']);
+  } finally { acpChatSessionActions.deleteSnapshot(id); }
+});
+
 it.each([true, false])('confirms an early steering bubble once when its native echo uses steer=%s', steer => {
   const id = `early-steering-confirmation-${steer}`;
   const local = message('early-bubble', 'New correction');
@@ -781,6 +794,7 @@ it.each([true, false])('confirms an early steering bubble once when its native e
         _meta: { goose: { messageId: local.id, steer } },
       } });
     }
+    acpChatSessionActions.rejectPendingLocalSteerMessage(id, local.id!);
     const messages = acpChatSessionStore.getSnapshot(id)!.messages;
     expect(messages).toHaveLength(1);
     expect(messages[0].content).toEqual([{ type: 'text', text: 'New correction' }]);
@@ -2653,6 +2667,31 @@ describe('acpChatSessionStore', () => {
 
 describe('useAcpChatSessionSnapshot', () => {
   const sessionId = 'hook-session-1';
+
+  it('skips hidden text paints, keeps the store live and catches up on activation', () => {
+    const id = 'background-stream';
+    acpChatSessionActions.setChatState(id, ChatState.Streaming);
+    const view = renderHook((hidden) => useAcpChatSessionSnapshot(id, hidden), { initialProps: true });
+    const chunk = () => act(() => {
+      acpChatSessionActions.applyAcpSessionNotification({
+        sessionId: id,
+        update: { sessionUpdate: 'agent_message_chunk', messageId: 'reply', content: { type: 'text', text: 'x' } },
+      });
+    });
+    chunk();
+    const first = view.result.current;
+    for (let i = 0; i < 50; i++) chunk();
+    expect(view.result.current).toBe(first);
+    const text = [{ type: 'text', text: 'x'.repeat(51) }];
+    expect(acpChatSessionStore.getSnapshot(id)?.messages[0].content).toEqual(text);
+    view.rerender(false);
+    expect(view.result.current?.messages[0].content).toEqual(text);
+    chunk();
+    expect(view.result.current?.messages[0].content).toEqual([{ type: 'text', text: 'x'.repeat(52) }]);
+    view.rerender(true);
+    act(() => { acpChatSessionActions.setChatState(id, ChatState.WaitingForUserInput); });
+    expect(view.result.current?.chatState).toBe(ChatState.WaitingForUserInput);
+  });
 
   it.each(['complete', 'fail'])(
     'applies every history chunk while rendering only load boundaries: %s',

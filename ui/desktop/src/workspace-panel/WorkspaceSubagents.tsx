@@ -1,5 +1,6 @@
 import {
   createContext,
+  memo,
   useCallback,
   useContext,
   useEffect,
@@ -236,7 +237,7 @@ function SubagentActivity({ turn }: { turn: SubagentTurn }) {
   );
 }
 
-function CatalogRow({
+const CatalogRow = memo(function CatalogRow({
   parentSessionId,
   ancestors,
   entry,
@@ -290,7 +291,7 @@ function CatalogRow({
       </div>
     </li>
   );
-}
+});
 
 interface SubagentCatalogSnapshot {
   parentSessionId: string;
@@ -535,23 +536,24 @@ function SubagentCatalogCache({
       clearTimeout(timer);
     };
   }, [parentSessionId, enabled, active, revision]);
-  return (
-    <>
-      {enabled &&
-        children
-          ?.filter((entry) => entry.mode === 'continuable' || entry.mode === 'one-shot')
-          .map((entry) => (
-            <SubagentObservation
-              key={entry.id}
-              parentSessionId={parentSessionId}
-              childSessionId={entry.id}
-              ancestors={ROOT_PATH}
-              onChange={onTurn}
-              active={active}
-              revision={revision}
-            />
-          ))}
-    </>
+  // A turn update changes the published snapshot, not the list of readers.
+  return useMemo(
+    () =>
+      enabled &&
+      children
+        ?.filter((entry) => entry.mode === 'continuable' || entry.mode === 'one-shot')
+        .map((entry) => (
+          <SubagentObservation
+            key={entry.id}
+            parentSessionId={parentSessionId}
+            childSessionId={entry.id}
+            ancestors={ROOT_PATH}
+            onChange={onTurn}
+            active={active}
+            revision={revision}
+          />
+        )),
+    [enabled, children, parentSessionId, onTurn, active, revision]
   );
 }
 

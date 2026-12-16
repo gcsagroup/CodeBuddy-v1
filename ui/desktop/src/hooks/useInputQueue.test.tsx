@@ -203,6 +203,22 @@ it('an old owner cannot erase recovered records after leaving and returning to t
  expect(api.mock.calls.filter(([, command]) => command.action==='enqueue')).toHaveLength(1);
 });
 describe('input delivery recovery', () => {
+  it('holds a rejected correction with attachments for editing without a second send', async () => {
+    vi.mocked(inputQueueRequest).mockImplementation(async (_id, command) => {
+      if (command.action === 'enqueue') throw recoveryRejected();
+      return recoverySnapshot;
+    });
+    const { result } = renderHook(() => useInputQueue('session'));
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    const rejected = vi.fn();
+    await act(async () => { await result.current.mutate({ action: 'enqueue', expectedRunId: 'old-run', items: [recoveryItem] }, undefined, undefined, rejected); });
+    expect(rejected).toHaveBeenCalledOnce();
+    await act(async () => { await result.current.requeueRejected(true); });
+    const calls = vi.mocked(inputQueueRequest).mock.calls.map(([, cmd]) => cmd).filter(cmd => cmd.action !== 'get');
+    expect(calls.map(c => c.action)).toEqual(['enqueue', 'import']);
+    expect(calls[1].items).toEqual([{ ...recoveryItem, mode: 'queue' }]);
+    expect(result.current.busy).toBe(false);
+  });
   it('changes a definitely rejected target only after an explicit choice, preserving the original input', async () => {
     let sends = 0;
     vi.mocked(inputQueueRequest).mockImplementation(async (_id, command) => {

@@ -4,7 +4,7 @@ import { parseCompactionLifecycle } from '../../types/compactionLifecycle';
 import type { Message, SystemNotificationContent } from '../../types/message';
 import { parseSubagentLifecycle } from '../../types/subagentLifecycle';
 import { SubagentAvatar } from '../SubagentAvatar';
-import { openSubagentConversation } from '../../workspace-panel/subagentPanel';
+import { openSubagentConversation, subagentParent, useSubagentNavigation } from '../../workspace-panel/subagentPanel';
 import { defineMessages, useIntl } from '../../i18n';
 import { formatSubagentLabel } from '../toolActionPresentation';
 import { isRecord } from '../../acp/adapter/shared';
@@ -30,6 +30,7 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
   sessionId,
 }) => {
   const intl = useIntl();
+  const navigation = useSubagentNavigation(sessionId);
   const data = notification.data;
   if (sessionId && isRecord(data) && data.event === 'managed_turn_result' && data.outcome === 'completed' &&
       typeof data.sessionId === 'string' && typeof data.requestId === 'string')
@@ -63,7 +64,7 @@ export const SystemNotificationInline: React.FC<SystemNotificationInlineProps> =
         className="flex min-h-7 max-w-full items-center gap-1.5 py-1 text-left text-sm text-text-secondary hover:text-text-primary"
         onClick={() =>
           openSubagentConversation({
-            parentSessionId: lifecycle.session_id,
+            ...subagentParent(lifecycle.session_id, navigation),
             childSessionId: lifecycle.child_session_id,
             title: formatSubagentLabel(intl, lifecycle.label),
           })

@@ -16,6 +16,10 @@
 
 import {
   Activity,
+  Component,
+  startTransition,
+  createContext,
+  use,
   Fragment,
   memo,
   useCallback,
@@ -27,6 +31,7 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import isEqual from 'lodash/isEqual';
 import ThinkingIcon from './ThinkingIcon';
 import { AgentDraftCard, AgentDraftCards, agentDraftReceipt } from './custom-agents/AgentDraftCard';
 import { UserRound } from 'lucide-react';
@@ -188,6 +193,7 @@ interface ProgressiveMessageListProps {
   messages: Message[];
   sessionType?: import('../types/session').SessionType;
   readOnly?: boolean;
+  skipReplay?: boolean;
   messageEditingDisabled?: boolean;
   chat: Pick<ChatType, 'sessionId'>;
   activeRunId?: string | null;
@@ -227,15 +233,196 @@ interface ProgressiveMessageListProps {
   onNavigationReady?: (element: HTMLElement) => void;
 }
 
+// Delivery order and animation stay in useOrderedToolPresentation. Only the
+// displayed tail crosses the layout boundary, never the unpaced transport text.
+const PresentedTail = createContext<Message | undefined>(undefined);
+
+type LayoutProps = ProgressiveMessageListProps & {
+  presented: Message[];
+  presentationPending: boolean;
+  navigationMessageId?: string;
+};
+
+function sameStreamStructure(previous: Message[], next: Message[], thinkingId?: string) {
+  const before = previous[previous.length - 1];
+  const after = next[next.length - 1];
+  if (!before || !after || before.role !== 'assistant' || after.role !== 'assistant' ||
+      !after.id || before.id !== after.id || before.created !== after.created ||
+      !after.metadata.userVisible || after.metadata.nativeTurn?.ended || isConversationTurnStart(after) ||
+      before.content.length !== after.content.length || !after.content.length ||
+      !isEqual(before.metadata, after.metadata)) return false;
+  const end = after.content.length - 1;
+  const a = before.content[end];
+  const b = after.content[end];
+  // A model may append its reply to the same message as its reasoning.
+  // Only the last text part is live; any change to the preceding thoughts
+  // must rebuild the disclosure and its content ranges.
+  if (end > 0 && (thinkingId || b.type !== 'text' ||
+      !after.content.slice(0, end).every((part, index) =>
+        part.type === 'thinking' && isEqual(part, before.content[index])
+      ))) return false;
+  const compatible = thinkingId
+    ? after.id === thinkingId && a.type === 'thinking' && b.type === 'thinking' &&
+      a.signature === b.signature && !!a.thinking.trim() && !!b.thinking.trim()
+    : a.type === 'text' && b.type === 'text' && !!a.text.trim() && !!b.text.trim() &&
+      a.annotations === b.annotations && a._meta === b._meta;
+  return compatible && previous.length === next.length &&
+    next.every((item, index) => index === next.length - 1 || previous[index] === item);
+}
+
+// Raw and displayed prefixes must both match. A late receipt, visibility change,
+// edit to history or new control callback takes the full layout path.
+const TranscriptLayout = memo(function TranscriptLayout({
+  presented, ...props
+}: LayoutProps) {
+  // Observe the subagent catalog once, outside the recursive turn renderer.
+  // A status-only update without child records keeps the original source array.
+  const changeSource = useConversationChangeMessages(
+    props.readOnly || props.renderMessage || props.foldTurns === false ? undefined : props.chat.sessionId,
+    props.messages
+  );
+  const responses = useMemo(
+    () =>
+      new Map(props.messages.flatMap(getToolResponses).map((response) => [response.id, response])),
+    [props.messages]
+  );
+  const chains = useMemo(() => identifyConsecutiveToolCalls(props.messages), [props.messages]);
+  const computerTargets = useMemo(() => computerActionTargets(props.messages), [props.messages]);
+  const mediaJobs = useMemo(
+    () => collectMediaJobs(props.messages, presented),
+    [props.messages, presented]
+  );
+  return (
+    <ProgressiveMessageListContent
+      {...props}
+      messages={props.renderMessage ? props.messages : presented}
+      sourceMessages={props.messages}
+      changeSource={changeSource}
+      sharedToolResponses={responses}
+      sharedToolChains={chains}
+      sharedComputerTargets={computerTargets}
+      sharedMediaJobs={mediaJobs}
+    />
+  );
+}, (prev, next) => {
+  if (
+    (next.isStreamingMessage && !next.readOnly && !next.messageEditingDisabled) ||
+    next.searchActive ||
+    next.renderMessage ||
+    next.navigationMessageId ||
+    next.cancelling ||
+    (next.thinkingActivity && !next.thinkingActivity.messageId) ||
+    next.activeToolCallIds?.length ||
+    next.messages[next.messages.length - 1]?.id !== next.presented[next.presented.length - 1]?.id
+  ) return false;
+  const keys = Object.keys(next) as (keyof LayoutProps)[];
+  return keys.length === Object.keys(prev).length && keys.every((key) => {
+    if (!Object.prototype.hasOwnProperty.call(prev, key)) return false;
+    if (key === 'messages' || key === 'presented') {
+      // Activating a cached chat republishes arrays. Reuse idle layout only
+      // when both the source and displayed rows are identical, in order.
+      if (next.isStreamingMessage || prev[key] === next[key]) return true;
+      const prior = prev[key];
+      return prior.length === next[key].length && next[key].every((row, i) => row === prior[i]);
+    }
+    // The list and thinking indicator only use the identity, not the arrival timestamp.
+    if (key === 'thinkingActivity') return prev[key]?.messageId === next[key]?.messageId;
+    // A published ACP snapshot copies the array, not its event objects.
+    if (key === 'toolCallNotifications' && prev[key] && next[key]) {
+      const prior = prev[key];
+      if (prior.size !== next[key].size) return false;
+      for (const [id, events] of next[key]) {
+        const old = prior.get(id);
+        if (!old || old.length !== events.length || events.some((event, i) => event !== old[i])) {
+          return false;
+        }
+      }
+      return true;
+    }
+    if (key === 'chat' || key === 'activeToolCallIds') return isEqual(prev[key], next[key]);
+    return Object.is(prev[key], next[key]);
+  }) && (!next.isStreamingMessage || (
+    sameStreamStructure(prev.messages, next.messages, next.thinkingActivity?.messageId) &&
+    sameStreamStructure(prev.presented, next.presented, next.thinkingActivity?.messageId)
+  ));
+});
+
+const TranscriptPrompt = memo(UserMessage);
+
+// While the turn runs, a whole text row without a footer has no actions,
+// tools or confirmations that depend on the growing transcript. Reconcile
+// again on settlement so no old transcript snapshot survives the turn.
+const TranscriptReply = memo(
+  function TranscriptReply(props: React.ComponentProps<typeof GooseMessage>) {
+    const followTail = props.isStreaming && (!props.groupedProcess ||
+      (!props.contentRange && props.message.content.length === 1 &&
+        props.message.content[0].type === 'thinking' && props.message.id &&
+        props.message.id === props.thinkingActivity?.messageId));
+    const tail = followTail ? use(PresentedTail) : undefined;
+    const message = tail?.id && tail.id === props.message.id ? tail : props.message;
+    return <GooseMessage {...props} message={message} />;
+  },
+  (previous, next) =>
+    previous.isTurnRunning === true &&
+    next.isTurnRunning === true &&
+    !previous.isStreaming &&
+    !next.isStreaming &&
+    previous.showMessageFooter === false &&
+    next.showMessageFooter === false &&
+    !previous.contentRange &&
+    !next.contentRange &&
+    previous.sessionId === next.sessionId &&
+    previous.compactTools === next.compactTools &&
+    previous.message === next.message &&
+    next.message.content.length === 1 &&
+    next.message.content[0].type === 'text'
+);
+
+// Activity pauses effects, but still renders new props in the background.
+// Keep the last committed transcript until this session becomes visible again.
+const SessionTranscript = memo(
+  OrderedMessageList,
+  (previous, next) =>
+    previous.active === false &&
+    next.active === false &&
+    previous.chat.sessionId === next.chat.sessionId
+);
+
 export default memo(function ProgressiveMessageList(props: ProgressiveMessageListProps) {
   // Only the display subtree sleeps. Session transport and native task state
   // remain mounted in BaseChat; disclosure state survives tab switches.
   return <Activity mode={props.active === false ? 'hidden' : 'visible'}>
-    <OrderedMessageList key={props.chat.sessionId} {...props} />
+    <SessionTranscript key={props.chat.sessionId} {...props} />
   </Activity>;
 });
 
-function EarlierHistorySentinel({ onLoad }: { onLoad: (element: HTMLDivElement) => void }) {
+type HistoryViewportProps = {
+  root: React.RefObject<HTMLDivElement | null>;
+  limit: number;
+  hold: React.ContextType<typeof ScrollLayoutAnchorContext>;
+  children: React.ReactNode;
+};
+
+// A wheel event can move the reader while React prepares the older turns.
+// Capture the current paragraph immediately before DOM mutation, not at request time.
+class HistoryViewport extends Component<HistoryViewportProps> {
+  getSnapshotBeforeUpdate(previous: HistoryViewportProps) {
+    const { root, limit, hold } = this.props;
+    if (!hold || limit <= previous.limit) return null;
+    const first = root.current?.querySelector('[data-chat-turn-id]');
+    return first ? hold(first) : null;
+  }
+
+  componentDidUpdate(_previous: HistoryViewportProps, _state: unknown, release: (() => void) | null) {
+    release?.();
+  }
+
+  render() {
+    return <div ref={this.props.root} className="contents">{this.props.children}</div>;
+  }
+}
+
+function EarlierHistorySentinel({ onLoad, preload = false }: { onLoad: () => void; preload?: boolean }) {
   const target = useRef<HTMLDivElement>(null);
   const following = useContext(ScrollFollowingContext);
   useEffect(() => {
@@ -247,16 +434,53 @@ function EarlierHistorySentinel({ onLoad }: { onLoad: (element: HTMLDivElement) 
     const observer = new IntersectionObserver((entries) => {
       if (!requested && entries.some((entry) => entry.isIntersecting)) {
         requested = true;
-        onLoad(element);
+        onLoad();
       }
-    });
+    }, preload ? {
+      root: element.closest('[data-radix-scroll-area-viewport]'),
+      rootMargin: '1200px 0px 0px',
+    } : undefined);
     observer.observe(element);
-    return () => observer.disconnect();
-  }, [onLoad, following]);
+    return () => {
+      requested = true;
+      observer.disconnect();
+    };
+  }, [onLoad, following, preload]);
   return <div ref={target} data-history-sentinel aria-hidden="true" className="h-px" />;
 }
 
-function HistoryTurnBody({ defer, reveal, children }: {
+// A text delta in a later turn cannot change earlier branch boundaries or
+// schedule receipts. Check the immutable prefix once per pair of snapshots.
+function streamingHistory(source: Message[]) {
+  const tail = source[source.length - 1];
+  if (!tail?.id || !tail.content.every((part) => part.type === 'text')) return;
+  const prompt = tail.role === 'user' && tail.metadata.nativeTurn?.start && !tail.metadata.nativeTurn.ended;
+  if (!prompt && (tail.role !== 'assistant' || isConversationTurnStart(tail))) return;
+  const comparisons = new WeakMap<Message[], boolean>();
+  return {
+    source,
+    matches(previous: Message[]) {
+      // A new prompt always renders. Its snapshot can then anchor the first
+      // text delta, before the assistant message has an existing ID to match.
+      if (prompt) return false;
+      if (previous === source) return true;
+      const known = comparisons.get(previous);
+      if (known !== undefined) return known;
+      const prior = previous[previous.length - 1];
+      const firstText = previous.length + 1 === source.length && prior?.role === 'user' &&
+        prior.metadata.nativeTurn?.start && tail.metadata.nativeTurn?.start === false;
+      const continuation = previous.length === source.length && prior?.role === 'assistant' && prior.id === tail.id;
+      const same = (firstText || continuation) &&
+        source.every((item, i) => i === source.length - 1 || item === previous[i]);
+      comparisons.set(previous, same);
+      return same;
+    },
+  };
+}
+
+const HistoryTurnBody = memo(function HistoryTurnBody({ defer, reveal, children }: {
+  history?: ReturnType<typeof streamingHistory>;
+  inputs?: readonly unknown[];
   defer: boolean;
   reveal: boolean;
   children: React.ReactNode;
@@ -279,30 +503,27 @@ function HistoryTurnBody({ defer, reveal, children }: {
   }, [defer, mounted, reveal]);
   // Keep mounted disclosures and selections when the reader scrolls away.
   return mounted || reveal || !defer ? children : <div ref={placeholder} aria-hidden="true" className="min-h-[75vh]" />;
-}
+}, (prev, next) => {
+  const before = prev.inputs;
+  const inputs = next.inputs;
+  return !!inputs && !!before && inputs.length === before.length &&
+    prev.defer === next.defer && prev.reveal === next.reveal &&
+    inputs.every((item, index) => item === before[index]) &&
+    !!prev.history && !!next.history?.matches(prev.history.source);
+});
 
-function OrderedMessageList(props: ProgressiveMessageListProps) {
-  // React development measures retain native memory even when the transcript
-  // stays unchanged. Bound the buffer on commits, including cached reactivation;
-  // transcript-length intervals miss both that path and long single turns.
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    if (window.performance.getEntriesByType('measure').length < 10_000) return;
-    window.performance.clearMeasures();
-    window.performance.clearMarks();
-  });
-  const navigationRoot = useRef<HTMLDivElement>(null);
-  const navigatedRequest = useRef<number | undefined>(undefined);
-  const [visibleLimit, setVisibleLimit] = useState(props.maxVisibleMessages ?? 40);
-  const following = useContext(ScrollFollowingContext);
-  const holdAnchor = useContext(ScrollLayoutAnchorContext);
-  const releaseAnchor = useRef<(() => void) | null>(null);
-  const firstVisibleId = useRef<string | null | undefined>(undefined);
-  const windowed = props.foldTurns !== false && !props.renderMessage;
-  const projectedMessages = useMemo(() => {
-    if (props.renderMessage) return props.messages;
+// One selector per conversation. A cache miss always rebuilds from the raw
+// messages, including late receipts that can affect an earlier turn.
+function createMessageProjection(sessionId: string) {
+  let prior: { source: Message[]; visible: Message[] } | undefined;
+  return (messages: Message[], streaming: boolean, thinkingId?: string) => {
+    if (streaming && prior && sameStreamStructure(prior.source, messages, thinkingId)) {
+      const visible = prior.visible.slice();
+      visible[visible.length - 1] = messages[messages.length - 1];
+      return visible;
+    }
     const turns: Message[][] = [];
-    for (const message of props.messages) {
+    for (const message of messages) {
       if (!turns.length || isConversationTurnStart(message)) turns.push([]);
       turns[turns.length - 1].push(message);
     }
@@ -318,7 +539,7 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
     for (const turn of turns) {
       for (let index = 0; index < turn.length; ) {
         const terminal = getTurnTerminalRecord(turn[index]);
-        if (!terminal || terminal.session_id !== props.chat.sessionId) {
+        if (!terminal || terminal.session_id !== sessionId) {
           index += 1;
           continue;
         }
@@ -327,7 +548,7 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
         else index += 1;
       }
     }
-    return turns.flatMap((turn) => {
+    const projected = turns.flatMap((turn) => {
       // Harness already supplies native ACP calls and receipts. Its compatibility
       // activity feed also includes child audits, whose native cards belong to
       // the child conversation. Keep all those audits out of the parent display.
@@ -409,7 +630,56 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
       }
       return visible;
     });
-  }, [props.messages, props.renderMessage, props.chat.sessionId]);
+    // Filtering can move a native turn boundary to the first surviving row.
+    // Replacing that row directly would lose its projected metadata.
+    prior = streaming && messages.length > 0 &&
+      projected[projected.length - 1] === messages[messages.length - 1]
+      ? { source: messages, visible: projected }
+      : undefined;
+    return projected;
+  };
+}
+
+function OrderedMessageList(props: ProgressiveMessageListProps) {
+  // React development measures retain native memory even when the transcript
+  // stays unchanged. Bound the buffer on commits, including cached reactivation;
+  // transcript-length intervals miss both that path and long single turns.
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    if (window.performance.getEntriesByType('measure').length < 10_000) return;
+    window.performance.clearMeasures();
+    window.performance.clearMarks();
+  });
+  const navigationRoot = useRef<HTMLDivElement>(null);
+  const navigatedRequest = useRef<number | undefined>(undefined);
+  const [visibleLimit, setVisibleLimit] = useState(props.maxVisibleMessages ?? 40);
+  const following = useContext(ScrollFollowingContext);
+  const holdAnchor = useContext(ScrollLayoutAnchorContext);
+  const firstVisibleId = useRef<string | null | undefined>(undefined);
+  const windowed = props.foldTurns !== false && !props.renderMessage;
+  // Release older DOM only on returning to the live edge, never while reading history.
+  const wasFollowing = useRef(following);
+  useLayoutEffect(() => {
+    const resumed = following && !wasFollowing.current;
+    wasFollowing.current = following;
+    const limit = props.maxVisibleMessages ?? 40;
+    // Queue the reset even if the larger window is still rendering in a transition.
+    if (!resumed || !windowed || props.searchActive ||
+        props.navigationTarget || sessionHasPendingPermission(props.chat.sessionId)) return;
+    const root = navigationRoot.current;
+    if (!root || root.contains(root.ownerDocument.activeElement)) return;
+    const selection = root.ownerDocument.getSelection();
+    if (selection && !selection.isCollapsed && selection.rangeCount && selection.getRangeAt(0).intersectsNode(root)) return;
+    setVisibleLimit(limit);
+  }, [following, windowed, visibleLimit, props.maxVisibleMessages, props.searchActive,
+    props.navigationTarget, props.chat.sessionId]);
+  const project = useMemo(() => createMessageProjection(props.chat.sessionId), [props.chat.sessionId]);
+  const projectedMessages = useMemo(
+    () => props.renderMessage
+      ? props.messages
+      : project(props.messages, !!props.isStreamingMessage, props.thinkingActivity?.messageId),
+    [project, props.messages, props.renderMessage, props.isStreamingMessage, props.thinkingActivity?.messageId]
+  );
   let startIndex =
     windowed && !props.searchActive ? Math.max(0, projectedMessages.length - visibleLimit) : 0;
   if (startIndex > 0) {
@@ -437,31 +707,29 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
     // Search can visit any old match. Keep the prior reading window so closing
     // search cannot pin the entire history when the reader is away from the tail.
     if (!props.searchActive) firstVisibleId.current = projectedMessages[startIndex]?.id;
-    releaseAnchor.current?.();
-    releaseAnchor.current = null;
   }, [projectedMessages, startIndex, props.searchActive]);
-  useEffect(() => () => releaseAnchor.current?.(), []);
   const visibleMessages = useMemo(
     () => projectedMessages.slice(startIndex),
     [projectedMessages, startIndex]
   );
-  const responses = useMemo(
-    () =>
-      new Map(props.messages.flatMap(getToolResponses).map((response) => [response.id, response])),
-    [props.messages]
-  );
-  const chains = useMemo(() => identifyConsecutiveToolCalls(props.messages), [props.messages]);
-  const computerTargets = useMemo(() => computerActionTargets(props.messages), [props.messages]);
-  const presentation = useOrderedToolPresentation(visibleMessages, !!props.isStreamingMessage);
-  const mediaJobs = useMemo(
-    () => collectMediaJobs(props.messages, presentation.messages),
-    [props.messages, presentation.messages]
+  // startIndex already rounds back to the beginning of a turn. Step past
+  // the actual visible slice so a long turn is loaded once, not in fragments.
+  // The sentinel requests another turn if the viewport still needs content.
+  const nextLimit = visibleMessages.length + Math.max(1, props.batchSize ?? 1);
+  const loadEarlier = useCallback(() => {
+    startTransition(() => setVisibleLimit(nextLimit));
+  }, [nextLimit]);
+  const presentation = useOrderedToolPresentation(
+    visibleMessages,
+    !!props.isStreamingMessage,
+    props.skipReplay
   );
   const historyMessageCount = props.messages.length;
   const historySessionId = props.chat.sessionId;
   // Completion/navigation callbacks belong to this committed list, not each
   // historical body. Changing them must not rebuild unchanged message cards.
-  const { onHistoryRendered, navigationTarget, onNavigationReady, ...contentProps } = props;
+  const { onHistoryRendered, navigationTarget, onNavigationReady, active: _active,
+    skipReplay: _skipReplay, ...contentProps } = props;
   useLayoutEffect(() => {
     if (historyMessageCount > 0 && !presentation.pending) {
       onHistoryRendered?.(historySessionId);
@@ -481,30 +749,23 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
     }
   }, [navigationTarget, onNavigationReady, presentation.messages]);
   return (
-    <div ref={navigationRoot} className="contents">
+    <HistoryViewport root={navigationRoot} limit={visibleLimit} hold={following || props.searchActive || props.navigationTarget ? null : holdAnchor}>
+      {/* Match WorkHistoryWindow overscan while browsing. During live updates,
+          only fetch history at the edge so new output never competes with speculative work. */}
       {startIndex > 0 && (
-        <EarlierHistorySentinel
-          onLoad={(element) => {
-            releaseAnchor.current?.();
-            releaseAnchor.current = holdAnchor?.(element.nextElementSibling ?? element) ?? null;
-            setVisibleLimit(
-              (limit) => limit + Math.max(props.batchSize ?? 20, props.maxVisibleMessages ?? 40)
-            );
-          }}
-        />
+        <EarlierHistorySentinel preload={!props.isStreamingMessage} onLoad={loadEarlier} />
       )}
-      <ProgressiveMessageListContent
-        {...contentProps}
-        navigationMessageId={navigationIndex >= 0 && windowed ? navigationTarget?.messageId : undefined}
-        messages={props.renderMessage ? props.messages : presentation.messages}
-        sourceMessages={props.messages}
-        sharedToolResponses={responses}
-        sharedToolChains={chains}
-        sharedComputerTargets={computerTargets}
-        sharedMediaJobs={mediaJobs}
-        presentationPending={!props.renderMessage && presentation.pending}
-      />
-    </div>
+      <PresentedTail.Provider
+        value={props.isStreamingMessage ? presentation.messages[presentation.messages.length - 1] : undefined}
+      >
+        <TranscriptLayout
+          {...contentProps}
+          navigationMessageId={navigationIndex >= 0 && windowed ? navigationTarget?.messageId : undefined}
+          presented={presentation.messages}
+          presentationPending={!props.renderMessage && presentation.pending}
+        />
+      </PresentedTail.Provider>
+    </HistoryViewport>
   );
 }
 
@@ -593,6 +854,8 @@ function toolFactsFor(messages: Message[]) {
   return facts;
 }
 
+const ignoreAppend = () => {};
+
 const ProgressiveMessageListContent = memo(function ProgressiveMessageListContent({
   messages,
   mainConversation,
@@ -604,7 +867,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   activeRunId,
   cancelling,
   toolCallNotifications = new Map(),
-  append = () => {},
+  append = ignoreAppend,
   isUserMessage,
   batchSize = 20,
   batchDelay = 20,
@@ -627,6 +890,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   renderRange,
   navigationMessageId,
   sourceMessages = messages,
+  changeSource = sourceMessages,
   presentationPending = false,
   sharedToolResponses,
   sharedToolChains,
@@ -640,6 +904,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   navigationMessageId?: string;
   renderRange?: readonly [number, number];
   sourceMessages?: Message[];
+  changeSource?: Message[];
   presentationPending?: boolean;
   sharedToolResponses?: ReadonlyMap<string, ToolResponseMessageContent>;
   sharedToolChains?: number[][];
@@ -656,7 +921,10 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   };
 }): React.ReactNode {
   const intl = useIntl();
-  const mediaSnapshot = useMediaJobs(readOnly ? '' : chat.sessionId);
+  const usesSharedJobs = foldTurns || !!renderRange;
+  const mediaSnapshot = useMediaJobs(
+    readOnly || (usesSharedJobs && sharedMediaJobs?.size === 0) ? '' : chat.sessionId
+  );
   const [renderedCount, setRenderedCount] = useState(() => {
     // Initialize with either all messages (if small) or first batch (if large)
     return (foldTurns && !renderMessage) || messages.length <= showLoadingThreshold
@@ -787,9 +1055,12 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   // Simple progressive loading - start immediately when component mounts if needed
   useEffect(() => {
     if (searchActive || (foldTurns && !renderMessage) || messages.length <= showLoadingThreshold) {
-      setRenderedCount(messages.length);
-      setIsLoading(false);
-      // For small lists, call completion callback immediately
+      // SessionTranscript already windows whole turns. Updating the flat-list
+      // counter here would render every mounted turn again and notify twice.
+      if (!foldTurns || renderMessage) {
+        setRenderedCount(messages.length);
+        setIsLoading(false);
+      }
       if (onRenderingComplete) {
         setTimeout(() => onRenderingComplete(), 50);
       }
@@ -852,10 +1123,6 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   const toolCallChains = useMemo(() => identifyConsecutiveToolCalls(messages), [messages]);
   // Share one history projection across visible turn cards, including during
   // search. Loading more turns must not rescan all receipts once per card.
-  const changeSource = useConversationChangeMessages(
-    readOnly ? undefined : chat.sessionId,
-    sourceMessages
-  );
   const conversationChanges = useMemo(
     () =>
       foldTurns && !renderMessage ? collectConversationChanges(changeSource, workspaceRoot) : [],
@@ -1107,7 +1374,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           {renderSystemNotification(lifecycleNotification(item)!, false)}
         </Fragment>
       ) : (
-        <GooseMessage
+        <TranscriptReply
           activePlanRequestId={activePlanRequestId}
           key={`${item.id ?? getToolRequests(item)[0]?.id ?? `tool-${item.created}`}:${range?.[0] ?? parts.get(item)?.start ?? 0}`}
           compactTools
@@ -1752,7 +2019,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                         <UserRound size={17} />
                       </span>
                     )}
-                    <UserMessage
+                    <TranscriptPrompt
                       message={message}
                       readOnly={readOnly || messageEditingDisabled}
                       onMessageUpdate={onMessageUpdate}
@@ -1761,7 +2028,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                   </>
                 )
               ) : (
-                <GooseMessage
+                <TranscriptReply
                   activePlanRequestId={activePlanRequestId}
                   compactTools={compactTools}
                   sessionId={chat.sessionId}
@@ -1776,6 +2043,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     (footer?.messageIndex === undefined || footer.messageIndex === index) &&
                     (!part || part.footer)
                   }
+                  showBranchAction={!readOnly}
                   usageOverride={footer?.usage}
                   createdOverride={footer?.created}
                   messages={sourceMessages}
@@ -1862,6 +2130,9 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
       return [index];
     });
     if (starts.length === 0 || starts[0] !== 0) starts.unshift(0);
+    const history = isStreamingMessage && !searchActive && !cancelling && !livePermissions.size
+      ? streamingHistory(sourceMessages)
+      : undefined;
     const cancellingTurn = cancellingStart === undefined ? undefined : messages[cancellingStart];
     const renderSlice = (
       turn: Message[],
@@ -1919,8 +2190,12 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
       />
     );
     return (
-      <>
-        {starts.map((start, turnIndex) => {
+      <WorkHistoryWindow
+        turns
+        targetId={navigationMessageId}
+        keepAllMounted={keepAllWorkHistoryMounted}
+        prepareSearch={searchActive}
+        rows={starts.map((start, turnIndex) => {
           const items = messages.slice(start, starts[turnIndex + 1] ?? messages.length);
           // An incoming project report has its own author and lifetime. Keep it
           // outside the current prompt's collapsible tool history and footer.
@@ -2158,6 +2433,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
               })
             ),
           ];
+          const answerFiles = conversationChanges.find((change) => change.id === turn[0]?.id)?.files;
           const deliveredPaths = turnMedia.flatMap((job) =>
             mediaOutputPaths(mediaJobObservation(job, mediaSnapshot).receipt)
           );
@@ -2168,6 +2444,20 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 className={mainConversation ? 'main-conversation-turn mb-6' : 'mb-6'}
               >
                 <HistoryTurnBody
+                  history={history}
+                  inputs={history && !latest && !turnMedia.length && turn.every((item) =>
+                    item.content.every((part) =>
+                      part.type === 'text' || part.type === 'thinking' || part.type === 'toolResponse' ||
+                      (part.type === 'toolRequest' && sharedToolResponses?.has(part.id) &&
+                        !activeToolCallIds?.includes(part.id) && !toolCallNotifications.has(part.id))
+                    )
+                  ) ? [
+                    chat.sessionId, mainConversation, sessionType, readOnly, messageEditingDisabled,
+                    onMessageUpdate, isUserMessage, workspaceRoot, suppressProviderThinking, intl,
+                    submitElicitationResponse, append, resubmitMessage, resumeAfterWorkspace, activeRunId,
+                    answerFiles,
+                    ...turn,
+                  ] : undefined}
                   defer={!!navigationMessageId && navigationMessageId !== turn[0]?.id &&
                     (starts[turnIndex + 1] ?? messages.length) <= messages.length - maxVisibleMessages}
                   reveal={searchActive || livePermissions.size > 0}
@@ -2204,7 +2494,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     <AnswerFilesProvider
                       sessionId={chat.sessionId}
                       turnId={turn[0]?.id ?? String(start)}
-                      files={conversationChanges.find((change) => change.id === turn[0]?.id)?.files}
+                      files={answerFiles}
                     >
                       {renderSlice(
                         turn,
@@ -2259,7 +2549,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
             </DeliveredMediaScope>
           );
         })}
-      </>
+      />
     );
   }
 

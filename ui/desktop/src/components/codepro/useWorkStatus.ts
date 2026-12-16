@@ -50,6 +50,7 @@ const labels = defineMessages({
 });
 
 interface WorkStatusInput {
+  visible?: boolean;
   chatState: ChatState;
   activity?: PromptActivity;
   stage?: string;
@@ -153,10 +154,10 @@ export function useWorkStatus(input: WorkStatusInput) {
   const [now, setNow] = useState(Date.now);
   const active = input.chatState === ChatState.Streaming || input.chatState === ChatState.Thinking;
   useEffect(() => {
-    if (!active) return;
+    if (!active || input.visible === false) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, [active]);
+  }, [active, input.visible]);
   const selection = selectWorkStatus(input, Math.max(now, Date.now()));
   const { source } = selection;
   const statusKey = JSON.stringify([

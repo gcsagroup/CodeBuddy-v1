@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { IntlProvider } from 'react-intl';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { Message } from '../types/message';
 import { ConversationTimeline } from './ConversationTimeline';
@@ -110,7 +111,8 @@ it('indexes visible user turns, keeps previews current and navigates by stable m
       scrollRef={{ current: null }}
       onNavigate={onNavigate}
     />,
-    { wrapper: IntlTestWrapper }
+    // Keep locale context stable across rerenders to isolate background deltas.
+    { wrapper: ({ children }) => <IntlProvider locale="en">{children}</IntlProvider> }
   );
   expect(screen.getAllByRole('button')).toHaveLength(2);
   expect(screen.queryByRole('button', { name: /Internal context/ })).toBeNull();
@@ -122,6 +124,25 @@ it('indexes visible user turns, keeps previews current and navigates by stable m
     ? { ...message, content: [{ type: 'text' as const, text: 'Updated reply' }] } : message);
   view.rerender(<ConversationTimeline messages={updated} scrollRef={{ current: null }} onNavigate={onNavigate} />);
   expect(within(await screen.findByRole('tooltip')).getByText('Updated reply')).toBeInTheDocument();
+
+  // Switch away with a keyboard preview open. Background changes should be
+  // visible on return, without reopening a portal or replacing the tick.
+  const first = screen.getByRole('button', { name: 'Go to turn 1: First request' });
+  const timeline = (active: boolean, history: Message[]) => (
+    <ConversationTimeline active={active} messages={history}
+      scrollRef={{ current: null }} onNavigate={onNavigate} />
+  );
+  view.rerender(timeline(false, updated));
+  await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+  expect(screen.queryByRole('navigation')).toBeNull();
+  const renders = tooltipRenders.mock.calls.length;
+  view.rerender(timeline(false, messages));
+  expect(tooltipRenders.mock.calls.length).toBe(renders);
+  view.rerender(timeline(true, messages));
+  expect(screen.queryByRole('tooltip')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Go to turn 1: First request' })).toBe(first);
+  fireEvent.focus(first);
+  expect(within(await screen.findByRole('tooltip')).getByText('Visible reply')).toBeInTheDocument();
 });
 
 it('keeps the last visible answer and normalizes long excerpts across whitespace boundaries', async () => {

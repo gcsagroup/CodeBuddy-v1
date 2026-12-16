@@ -1,6 +1,6 @@
 import { NativeScheduleCards } from './schedule/NativeScheduleCards';
 import { useHasDeliveredMedia } from './GeneratedMedia';
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import ImagePreview from './ImagePreview';
 import { formatMessageTimestamp } from '../utils/timeUtils';
 import { formatFailureDiagnostic } from '../utils/failureDiagnostic';
@@ -261,6 +261,7 @@ interface GooseMessageProps {
   renderToolRequest?: (request: ToolRequestMessageContent) => ReactNode | undefined;
   computerTargets?: ReadonlyMap<string, string>;
   showMessageFooter?: boolean;
+  showBranchAction?: boolean;
   usageOverride?: MessageUsage;
   createdOverride?: number;
   messages: Message[];
@@ -369,6 +370,10 @@ function hasPriorAnswerText(terminal: TurnTerminalRecord, messages: Message[]): 
   return false;
 }
 
+// Pass only the individual request and receipt to the memo boundary. A new
+// transcript array alone does not invalidate a tool's rendered details.
+const ToolRecord = memo(ToolCallWithResponse);
+
 export default function GooseMessage({
   activePlanRequestId,
   compactTools = false,
@@ -381,6 +386,7 @@ export default function GooseMessage({
   renderToolRequest,
   computerTargets,
   showMessageFooter = true,
+  showBranchAction = true,
   usageOverride,
   createdOverride,
   messages,
@@ -782,7 +788,7 @@ export default function GooseMessage({
             const isApprovalClicked = confirmationContent && !isPending && hasResponse;
             return (
               <div className="goose-message-tool mt-1" key={key}>
-                <ToolCallWithResponse
+                <ToolRecord
                   planActive={activePlanRequestId === toolRequest.id}
                   compact={compactTools}
                   sessionId={sessionId}
@@ -831,11 +837,13 @@ export default function GooseMessage({
                     alwaysVisible
                   />
                 )}
-                <ConversationBranchButton
-                  sessionId={sessionId}
-                  message={message}
-                  messages={messages}
-                />
+                {showBranchAction && (
+                  <ConversationBranchButton
+                    sessionId={sessionId}
+                    message={message}
+                    messages={messages}
+                  />
+                )}
                 {displayedUsage && (
                   <MessageUsageStats usage={displayedUsage} compact={compactTools} turnTotal={!!usageOverride} />
                 )}

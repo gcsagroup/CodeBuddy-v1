@@ -1,3 +1,4 @@
+import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import { useMemo } from 'react';
 import { useIntl } from '../i18n';
 import { openWorkspaceFile, workspaceLinkPath } from '../workspace-panel/workspaceFilePanel';
@@ -16,9 +17,10 @@ export function requestedFileReferences(text: string): string[] {
   return [...paths];
 }
 
-export function AnswerWorkspaceLinks({ sessionId, request, answer }: {
+export function AnswerWorkspaceLinks({ sessionId: messageSessionId, request, answer }: {
   sessionId: string; request: string; answer: string;
 }) {
+  const sessionId = useSubagentNavigation(messageSessionId)?.parentSessionId ?? messageSessionId;
   const intl = useIntl();
   const paths = useMemo(() => requestedFileReferences(request), [request]);
   const excluded = useMemo(() => [...answer.matchAll(/\]\(\s*(?:<([^<>\n]+)>|([^()\s]+))\s*\)/g)]

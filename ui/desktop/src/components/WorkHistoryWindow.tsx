@@ -37,7 +37,8 @@ type HistoryPageVisibility = {
 };
 type ObservePage = (element: HTMLElement, visibility: HistoryPageVisibility) => () => void;
 
-function HistoryPage({ children, observe, keepMounted, measuredLayout, rowKeys, prepareSearch }: {
+function HistoryPage({ children, observe, keepMounted, measuredLayout, rowKeys, prepareSearch, turnId }: {
+  turnId?: string;
   children: ReactNode;
   observe: ObservePage;
   keepMounted: boolean;
@@ -75,11 +76,14 @@ function HistoryPage({ children, observe, keepMounted, measuredLayout, rowKeys, 
   return (
     <div
       ref={pageRef}
-      className={measuredLayout ? 'flow-root' : 'contents'}
+      // Let a turn's top and bottom margins collapse as they do in the
+      // ordinary list. Reserve the same margins while its body is detached.
+      className={!measuredLayout ? 'contents' : turnId === undefined ? 'flow-root' : 'mt-[16px] mb-6'}
       style={height !== undefined ? { minHeight: height } : restoredForSearch ? {
         contentVisibility: 'auto',
         containIntrinsicBlockSize: `auto ${savedHeight}px`,
       } : undefined}
+      data-chat-turn-id={height === undefined ? undefined : turnId}
       data-work-history-placeholder={height === undefined ? undefined : ''}
       data-work-history-search-pending={searchPending ? '' : undefined}
       onClickCapture={event => {
@@ -98,7 +102,9 @@ function rowKey(row: ReactNode, index: number): string {
   return isValidElement(row) && row.key !== null ? String(row.key) : String(index);
 }
 
-export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false }: {
+export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false, turns = false, targetId }: {
+  turns?: boolean;
+  targetId?: string;
   rows: readonly ReactNode[];
   keepAllMounted: boolean;
   prepareSearch?: boolean;
@@ -106,7 +112,10 @@ export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false 
   const hostRef = useRef<HTMLDivElement>(null);
   const observer = useRef<IntersectionObserver | null>(null);
   const callbacks = useRef(new Map<HTMLElement, HistoryPageVisibility>());
-  const measuredLayout = rows.length > MIN_WINDOWED_ROWS;
+  // Turns have stable keys and variable sizes. Grouping them by index would
+  // remount disclosures whenever earlier history is prepended.
+  const pageSize = turns ? 1 : ROWS_PER_PAGE;
+  const measuredLayout = rows.length > (turns ? 12 : MIN_WINDOWED_ROWS);
   const observe = useCallback<ObservePage>((element, visibility) => {
     callbacks.current.set(element, visibility);
     observer.current?.observe(element);
@@ -219,8 +228,8 @@ export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false 
 
   const pages = [];
   const pageKeyOccurrences = new Map<string, number>();
-  for (let index = 0; index < rows.length; index += ROWS_PER_PAGE) {
-    const page = rows.slice(index, index + ROWS_PER_PAGE);
+  for (let index = 0; index < rows.length; index += pageSize) {
+    const page = rows.slice(index, index + pageSize);
     const firstKey = rowKey(page[0], index);
     const occurrence = pageKeyOccurrences.get(firstKey) ?? 0;
     pageKeyOccurrences.set(firstKey, occurrence + 1);
@@ -232,7 +241,9 @@ export function WorkHistoryWindow({ rows, keepAllMounted, prepareSearch = false 
         observe={observe}
         measuredLayout={measuredLayout}
         prepareSearch={prepareSearch}
-        keepMounted={keepAllMounted || !measuredLayout || index + ROWS_PER_PAGE * 2 >= rows.length}
+        turnId={turns ? firstKey : undefined}
+        keepMounted={keepAllMounted || !measuredLayout || firstKey === targetId ||
+          index + pageSize * 2 >= rows.length}
       >
         {page}
       </HistoryPage>

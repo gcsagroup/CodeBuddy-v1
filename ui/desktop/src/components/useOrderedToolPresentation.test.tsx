@@ -1,5 +1,6 @@
-import { act, renderHook } from '@testing-library/react';
-import { StrictMode } from 'react';
+import { act, render, renderHook } from '@testing-library/react';
+import { Profiler, StrictMode, useLayoutEffect } from 'react';
+import { ScrollFollowingContext } from './ui/scroll-follow-context';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Message } from '../types/message';
 import { getToolRequests } from '../types/message';
@@ -46,6 +47,73 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
+});
+
+it('keeps the catch-up deadline when a frame runs after a new transcript commits', () => {
+  const initial = [user, assistant([{ type: 'text', text: 'Start' }])];
+  const next = [user, assistant([{ type: 'text', text: 'Start' + prose }])];
+  const { result, rerender } = renderHook(
+    (messages: Message[]) => {
+      const shown = useOrderedToolPresentation(messages, true);
+      // Deliver the next browser frame after layout, before passive effect cleanup.
+      useLayoutEffect(() => {
+        if (messages === next) vi.advanceTimersByTime(16);
+      }, [messages]);
+      return shown;
+    },
+    { initialProps: initial }
+  );
+
+  rerender(next);
+  expect(result.current.pending).toBe(true);
+  act(() => vi.advanceTimersByTime(700));
+  expect(result.current.pending).toBe(false);
+  expect(result.current.messages).toEqual(next);
+});
+
+it('shows updates in reading mode without a second commit and paces only later text on return', () => {
+  const committed = vi.fn();
+  function Reply({ messages }: { messages: Message[] }) {
+    const shown = useOrderedToolPresentation(messages, true);
+    return <div>{publicText(shown.messages.filter((message) => message.role === 'assistant'))}</div>;
+  }
+  const view = (following: boolean, text: string) => (
+    <ScrollFollowingContext.Provider value={following}>
+      <Profiler id="reply" onRender={committed}>
+        <Reply messages={[user, assistant([{ type: 'text', text }])]} />
+      </Profiler>
+    </ScrollFollowingContext.Provider>
+  );
+  const { container, rerender } = render(view(false, 'Before'));
+  committed.mockClear();
+  rerender(view(false, prose));
+  expect(container.textContent).toBe(prose);
+  expect(committed).toHaveBeenCalledTimes(1);
+  rerender(view(true, prose + ' next'));
+  expect(container.textContent).toBe(prose);
+  act(() => vi.advanceTimersByTime(500));
+  expect(container.textContent).toBe(prose + ' next');
+});
+
+it('reveals a resumed snapshot immediately and paces only new arrivals afterwards', () => {
+  const history = [user, assistant([{ type: 'text', text: 'Before' }])];
+  const resumed = [user, assistant([{ type: 'text', text: prose }, command])];
+  const { result, rerender } = renderHook(
+    ({ messages, skipReplay }) => useOrderedToolPresentation(messages, true, skipReplay),
+    { initialProps: { messages: history, skipReplay: false } }
+  );
+
+  rerender({ messages: resumed, skipReplay: true });
+  expect(result.current.messages).toEqual(resumed);
+  expect(result.current.pending).toBe(false);
+
+  const next = [user, assistant([{ type: 'text', text: prose }, command, { type: 'text', text: prose }])];
+  rerender({ messages: next, skipReplay: false });
+  expect(result.current.messages).toEqual(resumed);
+  expect(result.current.pending).toBe(true);
+  act(() => vi.advanceTimersByTime(1200));
+  expect(result.current.messages).toEqual(next);
+  expect(result.current.pending).toBe(false);
 });
 
 it('settles replayed fragments sharing a message id even when the caller projects a fresh array per render', () => {

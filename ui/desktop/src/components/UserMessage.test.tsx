@@ -19,6 +19,15 @@ describe('UserMessage', () => {
     metadata: { agentVisible: true, userVisible: true },
   };
 
+  it('shows a staged guide once without a pending label or edit action', () => {
+    render(<UserMessage message={{ ...message, metadata: {
+      ...message.metadata, steer: true, pendingDelivery: 'unconfirmed',
+    } }} />, { wrapper: IntlTestWrapper });
+    expect(screen.getByText('你好')).toBeVisible();
+    expect(screen.queryByText('Awaiting confirmation')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Edit/ })).toBeNull();
+  });
+
   it('collapses rendered overflow in either chat width while copying and editing the complete original', async () => {
     const user = userEvent.setup(), text = 'A long agent handoff with C:\\project\\nested-path\\file.md.\n'.repeat(18);
     const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(600);

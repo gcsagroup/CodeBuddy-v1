@@ -171,6 +171,13 @@ export default function BaseChat({
   const isMobile = useIsMobile();
   const navContext = useNavigationContextSafe();
   const setView = useNavigation();
+  // The composer only navigates on user actions. Keep its handler stable across
+  // route changes, but always dispatch with the latest committed location.
+  const navigationRef = useRef(setView);
+  useLayoutEffect(() => { navigationRef.current = setView; }, [setView]);
+  const navigateFromComposer = useCallback<typeof setView>(
+    (view, options) => navigationRef.current(view, options), []
+  );
   const isNavCollapsed = !navContext?.isNavExpanded;
   const contentClassName = cn('pr-1 pb-10 pt-12', (isMobile || isNavCollapsed) && 'pt-16');
   const { droppedFiles, setDroppedFiles, handleDrop, handleDragOver } = useFileDrop();
@@ -205,6 +212,7 @@ export default function BaseChat({
     queueProcessingBlocked,
     onMessageUpdate,
   } = useChatSession({
+    background: !isActiveSession,
     sessionId,
     onStreamFinish,
   });
@@ -265,7 +273,8 @@ export default function BaseChat({
   const currentTool = useMemo(() => {
     if (chatState === ChatState.WaitingForUserInput || chatState === ChatState.Compacting)
       return undefined;
-    const active = new Set(activeToolCallIds ?? []);
+    if (!activeToolCallIds?.length) return undefined;
+    const active = new Set(activeToolCallIds);
     const request = messages.flatMap(getToolRequests).find((item) => active.has(item.id));
     const call = request ? presentedToolCall(request) : undefined;
     return call && request
@@ -454,20 +463,14 @@ export default function BaseChat({
     );
   }, [sessionId, chatState, sessionLoadError]);
 
-  // Generate command history from user messages (most recent first)
-  const commandHistory = useMemo(() => {
-    return messages
-      .reduce<string[]>((history, message) => {
-        if (message.role === 'user') {
-          const text = getTextAndImageContent(message).textContent.trim();
-          if (text) {
-            history.push(text);
-          }
-        }
-        return history;
-      }, [])
-      .reverse();
-  }, [messages]);
+  // Only keyboard history navigation needs to extract past prompts.
+  const historyMessages = useRef(messages);
+  useLayoutEffect(() => { historyMessages.current = messages; }, [messages]);
+  const commandHistory = useCallback(() => historyMessages.current
+    .filter((message) => message.role === 'user')
+    .map((message) => getTextAndImageContent(message).textContent.trim())
+    .filter(Boolean)
+    .reverse(), []);
 
   const sessionModel = session?.model_config?.model_name ?? null;
   const sessionProvider = session?.provider_name ?? null;
@@ -518,9 +521,28 @@ export default function BaseChat({
     setView('chat');
   };
 
+  const onPermissionSaving = useCallback((saving: boolean) => {
+    setSavingModeSessionId((current) =>
+      saving ? sessionId : current === sessionId ? undefined : current
+    );
+  }, [sessionId]);
+
   const loadingHistory =
     chatState === ChatState.LoadingConversation ||
     (!!workspaceReconfirmation && (workspaceInspecting || workspaceReconfirmationPending));
+  const openPermissions = useCallback(() => setPermissionOpenRequest((value) => value + 1), []);
+  const clearDroppedFiles = useCallback(() => setDroppedFiles([]), [setDroppedFiles]);
+  const permissionBusy = loadingHistory || chatState !== ChatState.Idle || acpRecovering;
+  const permissionControl = useMemo(() => session && (
+    <SessionPermissionSummary
+      openRequest={permissionOpenRequest}
+      inline
+      key={sessionId}
+      session={session}
+      busy={permissionBusy}
+      onSavingChange={onPermissionSaving}
+    />
+  ), [session, sessionId, permissionOpenRequest, permissionBusy, onPermissionSaving]);
   const hasHistory = messages.length > 0;
   // A callback from a previous activation must never reveal the current chat.
   const historyCommit = useMemo(() => ({
@@ -539,7 +561,7 @@ export default function BaseChat({
 
   const handleHistoryRendered = useCallback(
     (renderedSessionId: string) => {
-      if (!historyCommit.active || renderedSessionId !== historyCommit.sessionId) return;
+      if (!historyCommit.active || historyCommit.rendered || renderedSessionId !== historyCommit.sessionId) return;
       // Only the target list's committed DOM can release the loading boundary.
       traceSessionLoad(renderedSessionId, 'history_dom_committed');
       historyCommit.rendered = true;
@@ -814,6 +836,9 @@ export default function BaseChat({
                   >
                     <ProgressiveMessageList
                       active={isActiveSession}
+                      // The activation snapshot is history, even if a run is still live.
+                      // Resume ordered animation only for arrivals after the first commit.
+                      skipReplay={showHistoryLoading}
                       mainConversation={session?.global_conversation}
                       currentModel={sessionModel}
                       searchActive={searchActive}
@@ -863,9 +888,9 @@ export default function BaseChat({
             ) : null}
           </ScrollArea>
 
-          {!showHistoryLoading && <ConversationTimeline
+          <ConversationTimeline active={isActiveSession && !showHistoryLoading}
             key={sessionId} messages={presentedHistory} scrollRef={scrollRef} onNavigate={navigateToTurn}
-          />}
+          />
           {showHistoryLoading && <ConversationLoading />}
 
           {!atLatest && !showHistoryLoading && (
@@ -1023,29 +1048,15 @@ export default function BaseChat({
             >
               <ChatInput
                 externalModelOpenRequest={modelOpenRequest}
-                onOpenPermissions={() => setPermissionOpenRequest((value) => value + 1)}
-                modelToolbarSlot={
-                  session && (
-                    <SessionPermissionSummary
-                      openRequest={permissionOpenRequest}
-                      inline
-                      key={sessionId}
-                      session={session}
-                      busy={loadingHistory || chatState !== ChatState.Idle || acpRecovering}
-                      onSavingChange={(saving) =>
-                        setSavingModeSessionId((current) =>
-                          saving ? sessionId : current === sessionId ? undefined : current
-                        )
-                      }
-                    />
-                  )
-                }
+                onOpenPermissions={openPermissions}
+                modelToolbarSlot={permissionControl}
                 inputRef={chatInputRef}
                 sessionId={sessionId}
                 handleSubmit={chatInputSubmit}
                 onSubmissionAccepted={handleUserSubmissionAccepted}
                 chatState={loadingHistory ? ChatState.LoadingConversation : chatState}
                 onStop={stopStreaming}
+                stopping={Boolean(cancelling || (stoppedRequest && (activeRunId || queueProcessingBlocked)))}
                 onContinue={stoppedRequest && chatState === ChatState.Idle && !activeRunId &&
                   !loadingHistory && !cancelling && !queueProcessingBlocked && !acpRecovering &&
                   !modeSaving && !workspaceReconfirmation
@@ -1061,7 +1072,7 @@ export default function BaseChat({
                 initialValue={initialPrompt}
                 draftDelivery={draftDelivery}
                 onDraftDelivered={onRouteDraftDelivered}
-                setView={setView}
+                setView={navigateFromComposer}
                 totalTokens={
                   tokenState.contextUsageKnown === false
                     ? (session?.usage?.total_tokens ?? undefined)
@@ -1077,21 +1088,8 @@ export default function BaseChat({
                 liveSpeed={tokenState.liveSpeed}
                 lastSampledSpeed={tokenState.lastSampledSpeed}
                 contextCapacitySource={tokenState.contextCapacitySource}
-                accumulatedInputTokens={
-                  tokenState?.accumulatedInputTokens ??
-                  session?.accumulated_usage?.input_tokens ??
-                  undefined
-                }
-                accumulatedOutputTokens={
-                  tokenState?.accumulatedOutputTokens ??
-                  session?.accumulated_usage?.output_tokens ??
-                  undefined
-                }
-                accumulatedCost={
-                  tokenState?.accumulatedCost ?? session?.accumulated_cost ?? undefined
-                }
                 droppedFiles={droppedFiles}
-                onFilesProcessed={() => setDroppedFiles([])} // Clear dropped files after processing
+                onFilesProcessed={clearDroppedFiles}
                 messages={messages}
                 disableAnimation={disableAnimation}
                 recipe={recipe}

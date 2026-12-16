@@ -1,3 +1,4 @@
+import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import {
   memo,
   useMemo,
@@ -109,7 +110,7 @@ export function GeneratedMediaFiles({
 
 const MediaTaskOutputs = memo(
   function MediaTaskOutputs({
-    sessionId,
+    sessionId: messageSessionId,
     paths,
     taskLabel,
     labels,
@@ -119,6 +120,7 @@ const MediaTaskOutputs = memo(
     taskLabel?: string;
     labels?: Record<string, string>;
   }) {
+    const sessionId = useSubagentNavigation(messageSessionId)?.parentSessionId ?? messageSessionId;
     const files = useWorkspaceFileReferences({
       sessionId,
       content: '',

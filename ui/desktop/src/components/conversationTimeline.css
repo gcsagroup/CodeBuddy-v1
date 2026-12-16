@@ -14,6 +14,9 @@
   overscroll-behavior-y: contain;
   scrollbar-width: none;
 }
+.conversation-timeline[hidden] {
+  display: none;
+}
 .conversation-timeline::-webkit-scrollbar {
   display: none;
 }

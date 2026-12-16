@@ -444,7 +444,8 @@ export function createSubagentConversationProjection(sessionId: string) {
       });
       return this.messages;
     },
-    stream(frame: NonNullable<SubagentViewUpdate['frame']>) {
+    // Consumers read messages when publishing, not on every incoming delta.
+    stream(frame: NonNullable<SubagentViewUpdate['frame']>): void {
       if (frame.type === 'start') {
         live = {
           attemptId: frame.attemptId,
@@ -460,7 +461,7 @@ export function createSubagentConversationProjection(sessionId: string) {
           execution: { phase: 'model', childCount: 0, modelRequestPhase: 'waiting' },
         };
       }
-      if (!live || live.attemptId !== frame.attemptId) return this.messages;
+      if (!live || live.attemptId !== frame.attemptId) return;
       if (frame.type === 'end') {
         live = undefined;
         activity = undefined;
@@ -498,7 +499,6 @@ export function createSubagentConversationProjection(sessionId: string) {
           },
         });
       }
-      return this.messages;
     },
     get messages(): Message[] {
       if (!live) return messages;

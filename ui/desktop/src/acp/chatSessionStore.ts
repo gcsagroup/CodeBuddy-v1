@@ -76,7 +76,7 @@ export interface AcpChatSessionSnapshot {
   pendingCancelPromptAttemptId: string | null;
 }
 
-type SnapshotListener = (snapshot: AcpChatSessionSnapshot) => void;
+type SnapshotListener = (snapshot: AcpChatSessionSnapshot, textChunk?: boolean) => void;
 
 interface StoreEntry extends AcpChatSessionSnapshot {
   liveToolCallIds: Set<string>;
@@ -146,6 +146,7 @@ export interface AcpChatSessionActions {
 
   setMessages(sessionId: string, messages: Message[]): AcpChatSessionSnapshot;
   addPendingLocalSteerMessage(sessionId: string, message: Message): AcpChatSessionSnapshot;
+  rejectPendingLocalSteerMessage(sessionId: string, id: string): void;
   setChatState(sessionId: string, chatState: ChatState): AcpChatSessionSnapshot;
   resolveUserInputRequest(
     sessionId: string,
@@ -178,7 +179,7 @@ export interface AcpChatSessionActions {
 }
 
 interface AcpChatSessionStoreInternal extends AcpChatSessionStore, AcpChatSessionActions {
-  subscribe(sessionId: string, listener: (snapshot: AcpChatSessionSnapshot) => void): () => void;
+  subscribe(sessionId: string, listener: SnapshotListener): () => void;
 }
 
 function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
@@ -291,7 +292,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
 
   const petObservations = new Map<string, string>();
   const petLiveSessions = new Set<string>();
-  const notify = (sessionId: string, entry: StoreEntry): AcpChatSessionSnapshot => {
+  const notify = (sessionId: string, entry: StoreEntry, textChunk = false): AcpChatSessionSnapshot => {
     const snapshot = snapshotFromEntry(entry);
     // Replay rebuilds the transcript in chunks. Publish the reconciled task once
     // finishSessionLoad has applied the host's current run and terminal state.
@@ -317,7 +318,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     const listeners = listenersBySessionId.get(sessionId);
     if (listeners) {
       for (const listener of listeners) {
-        listener(snapshot);
+        listener(snapshot, textChunk);
       }
     }
     trimIdleHistory(sessionId);
@@ -401,6 +402,13 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     retainPendingLocalSteerMessageIds(entry);
     entry.adapter = createAdapterForEntry(entry);
     return notify(sessionId, entry);
+  };
+
+  const rejectPendingLocalSteerMessage = (sessionId: string, id: string) => {
+    const entry = sessionsById.get(sessionId);
+    if (!entry?.pendingLocalSteerMessageIds.delete(id)) return;
+    applyChatStateChanges(entry, entry.adapter.rejectPendingLocalSteerMessage(id));
+    notify(sessionId, entry);
   };
 
   const addPendingLocalSteerMessage: AcpChatSessionActions['addPendingLocalSteerMessage'] = (
@@ -849,7 +857,9 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     // Completion/failure and interactive permission actions still publish.
     const snapshot = entry.sessionReplayActive
       ? snapshotFromEntry(entry)
-      : notify(notification.sessionId, entry);
+      : notify(notification.sessionId, entry,
+          (update.sessionUpdate === 'agent_message_chunk' ||
+            update.sessionUpdate === 'agent_thought_chunk') && update.content.type === 'text');
     if (replayStarted !== undefined) recordSessionReplay(notification.sessionId, replayStarted);
     return snapshot;
   };
@@ -1007,6 +1017,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     clearPromptError,
     setMessages,
     addPendingLocalSteerMessage,
+    rejectPendingLocalSteerMessage,
     setChatState,
     resolveUserInputRequest,
     startPromptRequest,
@@ -1041,17 +1052,19 @@ export function subscribeToAcpChatSession(
   sessionId: string,
   listener: (snapshot: AcpChatSessionSnapshot) => void
 ): () => void {
-  return acpChatSessionStoreInternal.subscribe(sessionId, listener);
+  return acpChatSessionStoreInternal.subscribe(sessionId, (snapshot) => listener(snapshot));
 }
 
 interface AcpChatSessionSnapshotState {
   sessionId: string;
+  background: boolean;
   snapshot: AcpChatSessionSnapshot | undefined;
 }
 
-export function useAcpChatSessionSnapshot(sessionId: string): AcpChatSessionSnapshot | undefined {
+export function useAcpChatSessionSnapshot(sessionId: string, background = false): AcpChatSessionSnapshot | undefined {
   const [snapshotState, setSnapshotState] = useState<AcpChatSessionSnapshotState>(() => ({
     sessionId,
+    background,
     snapshot: acpChatSessionStoreInternal.getSnapshot(sessionId),
   }));
 
@@ -1059,21 +1072,30 @@ export function useAcpChatSessionSnapshot(sessionId: string): AcpChatSessionSnap
     const initialSnapshot = acpChatSessionStoreInternal.getSnapshot(sessionId);
     setSnapshotState({
       sessionId,
+      background,
       snapshot: initialSnapshot,
     });
 
     // History is covered by the loading view. Apply every update to the store,
     // but render its first loading state and final snapshot rather than every token.
     let replayLoading = initialSnapshot?.chatState === ChatState.LoadingConversation;
-    return acpChatSessionStoreInternal.subscribe(sessionId, (snapshot) => {
+    let previousState = initialSnapshot?.chatState;
+    return acpChatSessionStoreInternal.subscribe(sessionId, (snapshot, textChunk) => {
+      // Only skip repeated prose/thought paints. The store and other subscribers
+      // still receive every event, including tools, approvals and terminal state.
+      const sameState = previousState === snapshot.chatState;
+      previousState = snapshot.chatState;
+      if (background && textChunk && sameState &&
+          (snapshot.chatState === ChatState.Streaming || snapshot.chatState === ChatState.Thinking)) return;
       const loading = snapshot.chatState === ChatState.LoadingConversation;
       if (loading && replayLoading) return;
       replayLoading = loading;
-      setSnapshotState({ sessionId, snapshot });
+      setSnapshotState({ sessionId, background, snapshot });
     });
-  }, [sessionId]);
+  }, [sessionId, background]);
 
-  if (snapshotState.sessionId !== sessionId) {
+  // The first visible render must already contain the complete hidden tail.
+  if (snapshotState.sessionId !== sessionId || snapshotState.background !== background) {
     return acpChatSessionStoreInternal.getSnapshot(sessionId);
   }
 
@@ -1104,6 +1126,7 @@ function actionsFromStore(store: AcpChatSessionStoreInternal): AcpChatSessionAct
     clearPromptError: store.clearPromptError,
     setMessages: store.setMessages,
     addPendingLocalSteerMessage: store.addPendingLocalSteerMessage,
+    rejectPendingLocalSteerMessage: store.rejectPendingLocalSteerMessage,
     setChatState: store.setChatState,
     resolveUserInputRequest: store.resolveUserInputRequest,
     startPromptRequest: store.startPromptRequest,

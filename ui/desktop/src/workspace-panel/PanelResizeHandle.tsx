@@ -41,31 +41,35 @@ export function PanelResizeHandle({
       }}
       onDoubleClick={onResetWidth}
       onPointerDown={(e) => {
-        if (e.button !== 0) return;
+        if (e.button !== 0 || resizeCleanup.current) return;
         e.preventDefault();
-        resizeCleanup.current?.();
+        const { pointerId } = e;
         const start = e.clientX;
         const target = e.currentTarget;
-        target.setPointerCapture(e.pointerId);
+        target.setPointerCapture(pointerId);
         let requested = width;
+        let moved = false;
         // eslint-disable-next-line no-undef
         const move = (event: PointerEvent) => {
+          if (event.pointerId !== pointerId) return;
+          moved = true;
           requested = width + start - event.clientX;
           onWidthChange?.(requested, false);
         };
-        const cleanup = () => {
+        const finish = (commit: boolean) => {
           target.removeEventListener('pointermove', move);
           target.removeEventListener('pointerup', stop);
           target.removeEventListener('pointercancel', stop);
           target.removeEventListener('lostpointercapture', stop);
           resizeCleanup.current = undefined;
+          if (moved) onWidthChange?.(commit ? requested : width);
         };
         // eslint-disable-next-line no-undef
         const stop = (event: PointerEvent) => {
-          cleanup();
-          onWidthChange?.(event.type === 'pointerup' ? requested : width);
+          if (event.pointerId === pointerId) finish(event.type === 'pointerup');
         };
-        resizeCleanup.current = cleanup;
+        // A removed handle may never receive lostpointercapture.
+        resizeCleanup.current = () => finish(false);
         target.addEventListener('pointermove', move);
         target.addEventListener('pointerup', stop);
         target.addEventListener('pointercancel', stop);

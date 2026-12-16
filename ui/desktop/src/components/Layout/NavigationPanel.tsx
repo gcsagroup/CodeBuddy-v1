@@ -129,23 +129,28 @@ interface SessionRowProps {
   hasSchedule?: boolean;
   session: SessionListItem;
   active: boolean;
-  status: SessionStatus | undefined;
-  onClick: () => void;
+  streamState?: StreamState;
+  isStopping?: boolean;
+  hasUnreadActivity?: boolean;
+  onClick: (id: string) => void;
   onRenamed: () => void;
   onForked?: (id: string) => void;
 }
 
-export const SessionRow: React.FC<SessionRowProps> = ({
+export const SessionRow = React.memo(function SessionRow({
   awaitingReply,
   nested = true,
   hasSchedule = false,
   session,
   active,
-  status,
-  onClick,
+  streamState,
+  isStopping,
+  hasUnreadActivity: hasUnread = false,
+  onClick: selectSession,
   onRenamed,
   onForked,
-}) => {
+}: SessionRowProps) {
+  const onClick = () => selectSession(session.id);
   const intl = useIntl();
   const [isArchiving, setIsArchiving] = useState(false);
   const archiving = useRef(false);
@@ -156,14 +161,13 @@ export const SessionRow: React.FC<SessionRowProps> = ({
   // Older versions embedded the role avatar in the generated title itself.
   const role = session.agentProfile;
   const displayName = role && session.name === role.avatar + ' ' + role.name ? role.name : session.name;
-  const isStreaming = status?.streamState === 'streaming';
-  const hasError = status?.streamState === 'error';
-  const hasUnread = status?.hasUnreadActivity ?? false;
+  const isStreaming = streamState === 'streaming';
+  const hasError = streamState === 'error';
   const archiveLabel = intl.formatMessage({
     id: 'sessions.action.archive',
     defaultMessage: 'Archive session',
   });
-  const isBusy = isStreaming || status?.streamState === 'loading';
+  const isBusy = isStreaming || streamState === 'loading';
   const fullTitle = displayName || intl.formatMessage(i18n.untitledSession);
   const [cardOpenedAt, setCardOpenedAt] = useState(Date.now);
   const updated = [session.updatedAt, session.lastMessageAt, session.createdAt]
@@ -271,7 +275,7 @@ export const SessionRow: React.FC<SessionRowProps> = ({
             >
               <Archive className="size-3.5" aria-hidden="true" />
             </button>
-            <SessionIndicators awaitingReply={awaitingReply} isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+            <SessionIndicators isStopping={isStopping} awaitingReply={awaitingReply} isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
           </div>
         </TooltipTrigger>
         <TooltipContent side="right" align="start" sideOffset={8} collisionPadding={12}
@@ -299,7 +303,7 @@ export const SessionRow: React.FC<SessionRowProps> = ({
       </SidebarTooltip>
     </SessionActionsContextMenu>
   );
-};
+});
 
 interface ProjectSessionGroupProps {
   onNewChat?: (path: string) => void;
@@ -309,13 +313,22 @@ interface ProjectSessionGroupProps {
   renderSession: (session: SessionListItem) => React.ReactNode;
 }
 
-export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({
+// The rows follow selection and task updates. Keep those updates out of the
+// project header, menus and dialogs while preserving their local state.
+const ProjectRowRenderer = React.createContext<ProjectSessionGroupProps['renderSession']>(() => null);
+
+export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({ renderSession, ...props }) => (
+  <ProjectRowRenderer.Provider value={renderSession}>
+    <ProjectGroupView {...props} />
+  </ProjectRowRenderer.Provider>
+);
+
+const ProjectGroupView = React.memo(function ProjectGroupView({
   group,
   activeCount = 0,
   avatars = {},
-  renderSession,
   onNewChat,
-}) => {
+}: Omit<ProjectSessionGroupProps, 'renderSession'>) {
   const agent = group.sessions.find(session => session.agentProfile)?.agentProfile;
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
@@ -450,7 +463,9 @@ export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({
       </div>
       <CollapsibleContent className="codepro-disclosure-content">
         <div className="ml-3 pl-2.5 pt-1">
-          {group.sessions.map((session) => renderSession(session))}
+          <ProjectRowRenderer.Consumer>
+            {render => group.sessions.map(session => render(session))}
+          </ProjectRowRenderer.Consumer>
         </div>
       </CollapsibleContent>
       {isEditing && <ProjectEditor cwd={group.path} name={displayName} onClose={() => setIsEditing(false)}
@@ -466,7 +481,7 @@ export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({
       </Dialog>
     </Collapsible>
   );
-};
+});
 
 interface NavigationProps {
   className?: string;
@@ -474,17 +489,29 @@ interface NavigationProps {
   needsTrafficLightInset?: boolean;
 }
 
-export function NavigationChatsSection({
-  children,
-  title,
-  newChat,
-  menuItems,
-}: {
+interface NavigationSectionProps {
   children: React.ReactNode;
   title?: string;
   newChat?: { label: string; open: () => void };
   menuItems?: React.ReactNode;
-}) {
+}
+
+// Keep the disclosure and Radix menu mounted independently of changing chat rows.
+// The slots still receive the current route's actions, including while a menu is open.
+const SectionSlots = React.createContext<NavigationSectionProps>({ children: null });
+
+export function NavigationChatsSection(props: NavigationSectionProps) {
+  return (
+    <SectionSlots.Provider value={props}>
+      <NavigationSectionView title={props.title} hasActions={!!props.newChat} />
+    </SectionSlots.Provider>
+  );
+}
+
+const NavigationSectionView = React.memo(function NavigationSectionView({
+  title,
+  hasActions,
+}: { title?: string; hasActions: boolean }) {
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
   const section = title ?? intl.formatMessage(i18n.chats);
@@ -502,29 +529,35 @@ export function NavigationChatsSection({
           />
           <span className="truncate">{section}</span>
         </CollapsibleTrigger>
-        {newChat && <>
+        {hasActions && <>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className={actionClass} aria-label={more} title={more}><MoreHorizontal size={15} /></button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {menuItems}
+              <SectionSlots.Consumer>{({ menuItems }) => menuItems}</SectionSlots.Consumer>
               <DropdownMenuItem onSelect={() => setExpanded(!expanded)}>
                 {intl.formatMessage(expanded ? i18n.collapseGroup : i18n.expandGroup)}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <button type="button" className={actionClass} onClick={newChat.open} title={newChat.label} aria-label={newChat.label}>
-            <MessageCirclePlus size={15} />
-          </button>
+          <SectionSlots.Consumer>
+            {({ newChat }) => newChat && (
+              <button type="button" className={actionClass} onClick={newChat.open} title={newChat.label} aria-label={newChat.label}>
+                <MessageCirclePlus size={15} />
+              </button>
+            )}
+          </SectionSlots.Consumer>
         </>}
       </div>
       <CollapsibleContent className="codepro-disclosure-content min-h-0">
-        <div className="pl-2 pr-1 pb-2 pt-1">{children}</div>
+        <div className="pl-2 pr-1 pb-2 pt-1">
+          <SectionSlots.Consumer>{({ children }) => children}</SectionSlots.Consumer>
+        </div>
       </CollapsibleContent>
     </Collapsible>
   );
-}
+});
 
 interface NavigationHeaderSlotProps {
   onNewChat: () => void;
@@ -615,7 +648,10 @@ export const Navigation: React.FC<NavigationProps> = ({
     handleSessionClick,
   } = useNavigationSessions();
   const navigate = useNavigate();
-  const openDraft = (workingDir: string) => { if (workingDir) setSidebarProjectVisible(workingDir, true); navigate(withWorkspaceMode('/pair', workspaceMode), { state: { draftOnly: true, workingDir } }); };
+  const openDraft = useCallback((workingDir: string) => {
+    if (workingDir) setSidebarProjectVisible(workingDir, true);
+    navigate(withWorkspaceMode('/pair', workspaceMode), { state: { draftOnly: true, workingDir } });
+  }, [navigate, workspaceMode]);
   const [creatingWorkspace, setCreatingWorkspace] = useState(false);
   const chooseWorkspace = () => setCreatingWorkspace(true);
   const pinnedProjects = useProjectPins();
@@ -710,6 +746,11 @@ export const Navigation: React.FC<NavigationProps> = ({
   const mainState = taskStates?.get(mainId ?? '')?.state ??
     (mainId && sessionStatuses.get(mainId)?.streamState === 'streaming' ? 'working' : undefined);
 
+  const selectSession = useCallback((id: string) => {
+    clearUnread(id);
+    handleSessionClick(id);
+  }, [clearUnread, handleSessionClick]);
+
   const renderSession = (session: SessionListItem, nested = true) => {
     const task = taskStates?.get(session.id);
     const local = sessionStatuses.get(session.id);
@@ -720,14 +761,10 @@ export const Navigation: React.FC<NavigationProps> = ({
         nested={nested}
         hasSchedule={scheduledSessions.has(session.id)}
         active={session.id === activeSessionId}
-        status={{
-          streamState: streamStateFor(session.id),
-          hasUnreadActivity: taskStates ? task?.state === 'completed' : local?.hasUnreadActivity ?? false,
-        }}
-        onClick={() => {
-          clearUnread(session.id);
-          handleSessionClick(session.id);
-        }}
+        streamState={streamStateFor(session.id)}
+        isStopping={task?.state === 'working' && task.activity?.kind === 'stopping'}
+        hasUnreadActivity={taskStates ? task?.state === 'completed' : local?.hasUnreadActivity ?? false}
+        onClick={selectSession}
         onRenamed={fetchSessions}
         awaitingReply={Boolean(task?.questions?.length)}
         onForked={handleSessionClick}

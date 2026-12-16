@@ -1,5 +1,6 @@
 import { fireEvent, render as testingRender, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readSessionPins } from '../../utils/sessionPins';
@@ -53,7 +54,7 @@ describe('chat row archive button', () => {
 
   it('shows full title, update time and workspace on focus without opening the session', async () => {
     const onClick = vi.fn();
-    render(<SessionRow session={session} active={false} status={undefined} onClick={onClick} onRenamed={vi.fn()} />);
+    render(<SessionRow session={session} active={false} onClick={onClick} onRenamed={vi.fn()} />);
     await userEvent.tab();
     const card = await screen.findByRole('tooltip');
     expect(within(card).getByText(session.name)).toBeInTheDocument();
@@ -68,7 +69,7 @@ describe('chat row archive button', () => {
   it('shows the last update as relative and exact time instead of the creation date', async () => {
     const now = Date.now();
     const updatedAt = new Date(now - 14 * 60_000).toISOString();
-    render(<SessionRow session={{ ...session, updatedAt }} active={false} status={undefined} onClick={vi.fn()} onRenamed={vi.fn()} />);
+    render(<SessionRow session={{ ...session, updatedAt }} active={false} onClick={vi.fn()} onRenamed={vi.fn()} />);
     await userEvent.tab();
     const card = await screen.findByRole('tooltip');
     expect(within(card).getByText('14 minutes ago')).toBeVisible();
@@ -78,7 +79,7 @@ describe('chat row archive button', () => {
   });
 
   it('handles unbound workspaces and missing dates without inventing metadata', async () => {
-    render(<SessionRow session={{ ...session, workingDir: '', updatedAt: '', createdAt: '' }} active={false} status={undefined} onClick={vi.fn()} onRenamed={vi.fn()} />);
+    render(<SessionRow session={{ ...session, workingDir: '', updatedAt: '', createdAt: '' }} active={false} onClick={vi.fn()} onRenamed={vi.fn()} />);
     await userEvent.tab();
     const card = await screen.findByRole('tooltip');
     expect(within(card).getByText('No workspace')).toBeInTheDocument();
@@ -88,18 +89,19 @@ describe('chat row archive button', () => {
 
   it('opens the owning chat by keyboard before the secondary actions', async () => {
     const onClick = vi.fn();
-    render(<SessionRow session={session} active={false} status={undefined} onClick={onClick} onRenamed={vi.fn()} />);
+    render(<SessionRow session={session} active={false} onClick={onClick} onRenamed={vi.fn()} />);
     await userEvent.tab();
     expect(screen.getByRole('button', { name: session.name })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     expect(onClick).toHaveBeenCalledOnce();
+    expect(onClick).toHaveBeenCalledWith(session.id);
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Pin session' })).toHaveFocus();
   });
 
   it('hides the legacy generated title avatar but preserves custom emoji titles', () => {
     const role = { id: 'role', name: 'My', avatar: '🤖', revision: 1 };
-    const props = { active: false, status: undefined, onClick: () => {}, onRenamed: () => {} };
+    const props = { active: false, onClick: () => {}, onRenamed: () => {} };
     const { rerender } = render(<SessionRow {...props} session={{ ...session, name: '🤖 My', agentProfile: role }} />);
     expect(screen.getByText('My')).toBeVisible();
     expect(screen.queryByText('🤖 My')).not.toBeInTheDocument();
@@ -109,7 +111,7 @@ describe('chat row archive button', () => {
 
   it('archives through the existing service without opening or renaming the chat', async () => {
     const onClick = vi.fn();
-    render(<SessionRow session={session} active status={undefined} onClick={onClick} onRenamed={vi.fn()} />);
+    render(<SessionRow session={session} active onClick={onClick} onRenamed={vi.fn()} />);
     expect(screen.queryByRole('button', { name: 'Rename session' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Archive session' }));
     await waitFor(() => expect(acpArchiveSession).toHaveBeenCalledExactlyOnceWith('rename-fixture'));
@@ -121,7 +123,7 @@ describe('chat row archive button', () => {
     let rejectArchive!: (reason: Error) => void;
     vi.mocked(acpArchiveSession).mockImplementationOnce(() => new Promise((_, reject) => { rejectArchive = reject; }));
     const onClick = vi.fn();
-    render(<SessionRow session={session} active status={undefined} onClick={onClick} onRenamed={vi.fn()} />);
+    render(<SessionRow session={session} active onClick={onClick} onRenamed={vi.fn()} />);
     const archive = screen.getByRole('button', { name: 'Archive session' });
     fireEvent.click(archive);
     fireEvent.click(archive);
@@ -137,14 +139,14 @@ describe('chat row archive button', () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
   it('allows native drag initiation without the outer menu cancelling pointer defaults', () => {
-    const view = render(<div onPointerDown={event => event.preventDefault()}><SessionRow session={session} status={undefined} active onClick={vi.fn()} onRenamed={vi.fn()} /></div>);
+    const view = render(<div onPointerDown={event => event.preventDefault()}><SessionRow session={session} active onClick={vi.fn()} onRenamed={vi.fn()} /></div>);
     const row = view.container.querySelector('[data-session-row]')!;
     expect(row).toHaveAttribute('draggable', 'true');
     expect(fireEvent.pointerDown(row, { button: 0 })).toBe(true);
   });
   it('keeps the automation clock visible independently of chat activity', () => {
     const base = { session, active: true, hasSchedule: true, onClick: vi.fn(), onRenamed: vi.fn() };
-    const view = render(<SessionRow {...base} status={undefined} />);
+    const view = render(<SessionRow {...base} />);
     expect(screen.getByLabelText('Automation tasks')).toBeVisible();
     for (const status of [
       { streamState: 'loading' as const, hasUnreadActivity: false },
@@ -152,14 +154,14 @@ describe('chat row archive button', () => {
       { streamState: 'error' as const, hasUnreadActivity: false },
       { streamState: 'idle' as const, hasUnreadActivity: true },
     ]) {
-      view.rerender(<SessionRow {...base} status={status} />);
+      view.rerender(<SessionRow {...base} {...status} />);
       expect(screen.getByLabelText('Automation tasks')).toBeVisible();
     }
     view.rerender(
-      <SessionRow {...base} status={{ streamState: 'idle', hasUnreadActivity: false }} />
+      <SessionRow {...base} streamState="idle" hasUnreadActivity={false} />
     );
     expect(screen.getByLabelText('Automation tasks')).toBeVisible();
-    view.rerender(<SessionRow {...base} hasSchedule={false} status={undefined} />);
+    view.rerender(<SessionRow {...base} hasSchedule={false} />);
     expect(screen.queryByLabelText('Automation tasks')).not.toBeInTheDocument();
   });
 
@@ -168,7 +170,7 @@ describe('chat row archive button', () => {
       <SessionRow
         session={session}
         active
-        status={{ streamState, hasUnreadActivity: false }}
+        streamState={streamState} hasUnreadActivity={false}
         onClick={vi.fn()}
         onRenamed={vi.fn()}
       />
@@ -223,6 +225,43 @@ describe('project group label', () => {
     window.localStorage.clear();
   });
 
+  it('keeps selection, actions and running state current when a project reopens', async () => {
+    const sessions = ['One', 'Two'].map(name => ({
+      name, id: name, workingDir: 'D:/studio', createdAt: '2026-10-09',
+      updatedAt: '2026-10-09', messageCount: 1,
+    }));
+    const group = { path: 'D:/studio', label: 'Studio', sessions, lastActivityAt: '2026-10-09' };
+    const selected = vi.fn();
+    const show = (active: string) => (
+      <ProjectSessionGroup group={group} activeCount={1} renderSession={item => (
+        <SessionRow key={item.id} session={item} active={item.id === active}
+          streamState={item.id === active ? 'streaming' : 'idle'}
+          onClick={id => selected(active, id)} onRenamed={vi.fn()} />
+      )} />
+    );
+    const view = testingRender(show('One'), {
+      wrapper: ({ children }) => <IntlProvider locale="en">{children}</IntlProvider>,
+    });
+    const toggle = screen.getByRole('button', { name: 'Studio' });
+    expect(screen.getByRole('button', { name: 'One' })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    view.rerender(show('Two'));
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    const two = await screen.findByRole('button', { name: 'Two' });
+    expect(two).toHaveAttribute('aria-current', 'page');
+    const one = screen.getByRole('button', { name: 'One' });
+    expect(one).not.toHaveAttribute('aria-current');
+    expect(within(two.closest<HTMLElement>('[data-session-row]')!)
+      .getByRole('button', { name: /archive/i })).toBeDisabled();
+    await userEvent.click(one);
+    expect(selected).toHaveBeenCalledWith('Two', 'One');
+    view.rerender(show('One'));
+    expect(one).toHaveAttribute('aria-current', 'page');
+    expect(two).not.toHaveAttribute('aria-current');
+  });
+
   it('uses the workspace agent avatar instead of a folder', () => {
     const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: { id: 'role', name: 'Writer', avatar: '📚', revision: 1 } }] } as never;
     const { container } = render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
@@ -233,7 +272,7 @@ describe('project group label', () => {
   it('updates only the workspace avatar when its current template changes', () => {
     const role = { id: 'role', name: 'Writer', avatar: '📚', revision: 1 };
     const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: role }] } as never;
-    const child = () => <SessionRow session={{ id: 'role-chat', name: 'Chat', agentProfile: role } as never} active={false} status={undefined} onClick={() => {}} onRenamed={() => {}} />;
+    const child = () => <SessionRow session={{ id: 'role-chat', name: 'Chat', agentProfile: role } as never} active={false} onClick={() => {}} onRenamed={() => {}} />;
     const { rerender } = render(<ProjectSessionGroup group={group} avatars={{ role: '📚' }} renderSession={child} />);
     expect(screen.getAllByText('📚')).toHaveLength(1);
     rerender(<ProjectSessionGroup group={group} avatars={{ role: '🦊' }} renderSession={child} />);
@@ -348,7 +387,7 @@ it('pins directly with only pin and archive hover actions and preserves title na
   localStorage.clear();
   const session: SessionListItem = { id: 'pin-fixture', name: 'Pin fixture', workingDir: 'C:/fixture', createdAt: '2026-11-05', updatedAt: '2026-11-05', messageCount: 1 };
   const onClick = vi.fn();
-  render(<SessionRow session={session} active status={undefined} onClick={onClick} onRenamed={vi.fn()} />);
+  render(<SessionRow session={session} active onClick={onClick} onRenamed={vi.fn()} />);
   expect(screen.queryByRole('button', { name: 'Session actions' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Pin session' }));
   expect(readSessionPins()).toContain(session.id);

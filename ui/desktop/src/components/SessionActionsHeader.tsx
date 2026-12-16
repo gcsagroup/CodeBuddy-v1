@@ -400,7 +400,9 @@ export function SessionActionsContextMenu({
   const intl = useIntl();
   const pins = useSessionPins();
   const pinned = pins.includes(session.id);
-  const [menuOpen, setMenuOpen] = useState(false);
+  // Keep dialogs unmounted until this row's first menu interaction. Once opened,
+  // retain the subtree for focus restoration, close animations and pending actions.
+  const [menuOpen, setMenuOpen] = useState<boolean>();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
@@ -618,7 +620,7 @@ export function SessionActionsContextMenu({
 
   return (
     <>
-      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+      <DropdownMenu open={menuOpen ?? false} onOpenChange={setMenuOpen}>
         <DropdownMenuTrigger asChild>
           <div
             onPointerDown={(event) => event.preventDefault()}
@@ -636,181 +638,185 @@ export function SessionActionsContextMenu({
             {children}
           </div>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
-          <DropdownMenuItem
-            onSelect={() => {
-              try {
-                setSessionPinned(session.id, !pinned);
-              } catch (error) {
-                toast.error(intl.formatMessage(i18n.pinFailed, { error: errorMessage(error) }));
-              }
-            }}
-          >
-            {pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
-            {intl.formatMessage(pinned ? i18n.unpin : i18n.pin)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setIsRenameOpen(true)}>
-            <Edit2 className="size-4" />
-            {intl.formatMessage(i18n.renameSession)}
-          </DropdownMenuItem>
-          {session.workingDir && (
-            <DropdownMenuItem onSelect={() => void handleOpenFolder()}>
-              <FolderOpen className="size-4" />
-              {intl.formatMessage(i18n.openFolder)}
-            </DropdownMenuItem>
-          )}
-          <DropdownMenuItem disabled={isArchiving} onSelect={() => void handleArchive()}>
-            <Archive className="size-4" />
-            {intl.formatMessage(i18n.archive)}
-          </DropdownMenuItem>
-          <DropdownMenuItem className="text-red-600" disabled={isDeleting || isArchiving} onSelect={() => setDeleteTarget(session)}>
-            <Trash2 className="size-4" />
-            {intl.formatMessage(i18n.delete)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => void handleCopySessionId()}>
-            <Copy className="size-4" />
-            {intl.formatMessage(i18n.copySessionId)}
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled={isExporting} onSelect={() => void handleExport()}>
-            <Download className="size-4" />
-            {intl.formatMessage(i18n.export)}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator />
-          <DropdownMenuItem
-            disabled={isDuplicating || !canForkSession(session.sessionType)}
-            title={
-              !canForkSession(session.sessionType)
-                ? intl.formatMessage(sessionCapabilityMessages.forkUnavailable)
-                : intl.formatMessage(i18n.branchHint)
-            }
-            onSelect={() => void handleDuplicate()}
-          >
-            {isDuplicating ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <GitBranch className="size-4" />
-            )}
-            {intl.formatMessage(i18n.duplicateSession)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => void handleViewJson()}>
-            {isJsonLoading ? (
-              <LoaderCircle className="size-4 animate-spin" />
-            ) : (
-              <FileJson className="size-4" />
-            )}
-            {intl.formatMessage(i18n.viewJson)}
-          </DropdownMenuItem>
-          <DropdownMenuItem onSelect={() => setIsDiagnosticsOpen(true)}>
-            <Download className="size-4" />
-            {intl.formatMessage(i18n.exportLog)}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <DiagnosticExportDialog
-        key={session.id}
-        sessionId={session.id}
-        open={isDiagnosticsOpen}
-        onOpenChange={setIsDiagnosticsOpen}
-      />
-      <ConfirmationModal
-        isOpen={!!deleteTarget}
-        title={intl.formatMessage(i18n.deleteTitle)}
-        message={intl.formatMessage(i18n.deleteMessage, { name: deleteTarget?.name ?? '' })}
-        confirmLabel={intl.formatMessage(i18n.delete)}
-        cancelLabel={intl.formatMessage(i18n.cancelDelete)}
-        confirmVariant="destructive"
-        isSubmitting={isDeleting}
-        onCancel={() => { if (!deleting.current) setDeleteTarget(null); }}
-        onConfirm={() => void handleDelete()}
-      />
-
-      <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{intl.formatMessage(i18n.renameTitle)}</DialogTitle>
-          </DialogHeader>
-          <input
-            type="text"
-            value={renameValue}
-            onChange={(event) => setRenameValue(event.target.value)}
-            onKeyDown={handleRenameKeyDown}
-            placeholder={intl.formatMessage(i18n.renamePlaceholder)}
-            className="w-full rounded-lg border border-border-primary bg-background-primary p-3 text-text-primary outline-none focus:ring-2 focus:ring-border-active"
-            disabled={isRenaming}
-            maxLength={200}
-            autoFocus
-          />
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsRenameOpen(false)} disabled={isRenaming}>
-              {intl.formatMessage(i18n.cancel)}
-            </Button>
-            <Button
-              onClick={() => void handleRename()}
-              disabled={isRenaming || !renameValue.trim()}
+        {menuOpen !== undefined && (
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuItem
+              onSelect={() => {
+                try {
+                  setSessionPinned(session.id, !pinned);
+                } catch (error) {
+                  toast.error(intl.formatMessage(i18n.pinFailed, { error: errorMessage(error) }));
+                }
+              }}
             >
-              {isRenaming ? intl.formatMessage(i18n.saving) : intl.formatMessage(i18n.save)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={isJsonOpen} onOpenChange={handleJsonOpenChange}>
-        <DialogContent className="grid max-h-[85vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>{intl.formatMessage(i18n.jsonTitle)}</DialogTitle>
-          </DialogHeader>
-          <div className="min-h-0 overflow-hidden rounded-lg border border-border-primary bg-background-secondary">
-            {isJsonLoading ? (
-              <div className="flex h-64 items-center justify-center gap-2 text-sm text-text-secondary">
+              {pinned ? <PinOff className="size-4" /> : <Pin className="size-4" />}
+              {intl.formatMessage(pinned ? i18n.unpin : i18n.pin)}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setIsRenameOpen(true)}>
+              <Edit2 className="size-4" />
+              {intl.formatMessage(i18n.renameSession)}
+            </DropdownMenuItem>
+            {session.workingDir && (
+              <DropdownMenuItem onSelect={() => void handleOpenFolder()}>
+                <FolderOpen className="size-4" />
+                {intl.formatMessage(i18n.openFolder)}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem disabled={isArchiving} onSelect={() => void handleArchive()}>
+              <Archive className="size-4" />
+              {intl.formatMessage(i18n.archive)}
+            </DropdownMenuItem>
+            <DropdownMenuItem className="text-red-600" disabled={isDeleting || isArchiving} onSelect={() => setDeleteTarget(session)}>
+              <Trash2 className="size-4" />
+              {intl.formatMessage(i18n.delete)}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void handleCopySessionId()}>
+              <Copy className="size-4" />
+              {intl.formatMessage(i18n.copySessionId)}
+            </DropdownMenuItem>
+            <DropdownMenuItem disabled={isExporting} onSelect={() => void handleExport()}>
+              <Download className="size-4" />
+              {intl.formatMessage(i18n.export)}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              disabled={isDuplicating || !canForkSession(session.sessionType)}
+              title={
+                !canForkSession(session.sessionType)
+                  ? intl.formatMessage(sessionCapabilityMessages.forkUnavailable)
+                  : intl.formatMessage(i18n.branchHint)
+              }
+              onSelect={() => void handleDuplicate()}
+            >
+              {isDuplicating ? (
                 <LoaderCircle className="size-4 animate-spin" />
-                {intl.formatMessage(i18n.loadingJson)}
-              </div>
-            ) : (
-              <div className="max-h-[60vh] overflow-auto p-3">
-                <JsonTree value={jsonValue} onOpenText={setFullTextSelection} />
+              ) : (
+                <GitBranch className="size-4" />
+              )}
+              {intl.formatMessage(i18n.duplicateSession)}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void handleViewJson()}>
+              {isJsonLoading ? (
+                <LoaderCircle className="size-4 animate-spin" />
+              ) : (
+                <FileJson className="size-4" />
+              )}
+              {intl.formatMessage(i18n.viewJson)}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setIsDiagnosticsOpen(true)}>
+              <Download className="size-4" />
+              {intl.formatMessage(i18n.exportLog)}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        )}
+      </DropdownMenu>
+      {menuOpen !== undefined && <>
+        <DiagnosticExportDialog
+          key={session.id}
+          sessionId={session.id}
+          open={isDiagnosticsOpen}
+          onOpenChange={setIsDiagnosticsOpen}
+        />
+        <ConfirmationModal
+          isOpen={!!deleteTarget}
+          title={intl.formatMessage(i18n.deleteTitle)}
+          message={intl.formatMessage(i18n.deleteMessage, { name: deleteTarget?.name ?? '' })}
+          confirmLabel={intl.formatMessage(i18n.delete)}
+          cancelLabel={intl.formatMessage(i18n.cancelDelete)}
+          confirmVariant="destructive"
+          isSubmitting={isDeleting}
+          onCancel={() => { if (!deleting.current) setDeleteTarget(null); }}
+          onConfirm={() => void handleDelete()}
+        />
+
+        <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{intl.formatMessage(i18n.renameTitle)}</DialogTitle>
+            </DialogHeader>
+            <input
+              type="text"
+              value={renameValue}
+              onChange={(event) => setRenameValue(event.target.value)}
+              onKeyDown={handleRenameKeyDown}
+              placeholder={intl.formatMessage(i18n.renamePlaceholder)}
+              className="w-full rounded-lg border border-border-primary bg-background-primary p-3 text-text-primary outline-none focus:ring-2 focus:ring-border-active"
+              disabled={isRenaming}
+              maxLength={200}
+              autoFocus
+            />
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsRenameOpen(false)} disabled={isRenaming}>
+                {intl.formatMessage(i18n.cancel)}
+              </Button>
+              <Button
+                onClick={() => void handleRename()}
+                disabled={isRenaming || !renameValue.trim()}
+              >
+                {isRenaming ? intl.formatMessage(i18n.saving) : intl.formatMessage(i18n.save)}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={isJsonOpen} onOpenChange={handleJsonOpenChange}>
+          <DialogContent className="grid max-h-[85vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-4xl">
+            <DialogHeader>
+              <DialogTitle>{intl.formatMessage(i18n.jsonTitle)}</DialogTitle>
+            </DialogHeader>
+            <div className="min-h-0 overflow-hidden rounded-lg border border-border-primary bg-background-secondary">
+              {isJsonLoading ? (
+                <div className="flex h-64 items-center justify-center gap-2 text-sm text-text-secondary">
+                  <LoaderCircle className="size-4 animate-spin" />
+                  {intl.formatMessage(i18n.loadingJson)}
+                </div>
+              ) : (
+                <div className="max-h-[60vh] overflow-auto p-3">
+                  <JsonTree value={jsonValue} onOpenText={setFullTextSelection} />
+                </div>
+              )}
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setIsJsonOpen(false)}>
+                {intl.formatMessage(i18n.close)}
+              </Button>
+              <Button onClick={() => void handleCopyJson()} disabled={!jsonText || isJsonLoading}>
+                {intl.formatMessage(i18n.copyJson)}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog
+          open={!!fullTextSelection}
+          onOpenChange={(open) => !open && setFullTextSelection(null)}
+        >
+          <DialogContent className="grid max-h-[80vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
+            <DialogHeader>
+              <DialogTitle>{intl.formatMessage(i18n.fullTextTitle)}</DialogTitle>
+            </DialogHeader>
+            {fullTextSelection && (
+              <div className="min-h-0 space-y-3">
+                <code className="block truncate rounded-md bg-background-secondary px-3 py-2 text-xs text-text-secondary">
+                  {fullTextSelection.path}
+                </code>
+                <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border-primary bg-background-secondary p-4 text-xs leading-5 text-text-primary">
+                  {fullTextSelection.value}
+                </pre>
               </div>
             )}
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setIsJsonOpen(false)}>
-              {intl.formatMessage(i18n.close)}
-            </Button>
-            <Button onClick={() => void handleCopyJson()} disabled={!jsonText || isJsonLoading}>
-              {intl.formatMessage(i18n.copyJson)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!fullTextSelection}
-        onOpenChange={(open) => !open && setFullTextSelection(null)}
-      >
-        <DialogContent className="grid max-h-[80vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{intl.formatMessage(i18n.fullTextTitle)}</DialogTitle>
-          </DialogHeader>
-          {fullTextSelection && (
-            <div className="min-h-0 space-y-3">
-              <code className="block truncate rounded-md bg-background-secondary px-3 py-2 text-xs text-text-secondary">
-                {fullTextSelection.path}
-              </code>
-              <pre className="max-h-[55vh] overflow-auto whitespace-pre-wrap break-words rounded-lg border border-border-primary bg-background-secondary p-4 text-xs leading-5 text-text-primary">
-                {fullTextSelection.value}
-              </pre>
-            </div>
-          )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setFullTextSelection(null)}>
-              {intl.formatMessage(i18n.close)}
-            </Button>
-            <Button onClick={() => void handleCopyFullText()} disabled={!fullTextSelection}>
-              {intl.formatMessage(i18n.copyText)}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setFullTextSelection(null)}>
+                {intl.formatMessage(i18n.close)}
+              </Button>
+              <Button onClick={() => void handleCopyFullText()} disabled={!fullTextSelection}>
+                {intl.formatMessage(i18n.copyText)}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      </>}
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getAcpControlClient } from '../acp/acpConnection';
 import { currentLocale } from '../i18n';
 import { selectNativeText } from '../utils/nativeLocalization';
@@ -77,7 +77,9 @@ export function MediaJobsProvider({
   return <MediaJobsContext.Provider value={snapshot}>{children}</MediaJobsContext.Provider>;
 }
 export function useMediaJobs(sessionId: string) {
-  const snapshot = useContext(MediaJobsContext);
+  // React.use lets text-only history skip this subscription entirely.
+  if (!sessionId) return emptyMediaJobs;
+  const snapshot = use(MediaJobsContext);
   return snapshot.sessionId === sessionId ? snapshot : emptyMediaJobs;
 }
 

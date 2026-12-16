@@ -1,3 +1,15 @@
+[data-markdown-page][data-measured] {
+  content-visibility: auto;
+}
+
+[data-markdown-page][data-measured] > :first-child {
+  margin-top: 0 !important;
+}
+
+[data-markdown-page][data-measured] > :last-child {
+  margin-bottom: 0 !important;
+}
+
 /* Fixed columns keep already visible table cells from moving as later rows arrive.
    Keep the same layout after streaming ends to avoid a final reflow. */
 .codepro-stream-prose table {

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AppLayout } from './AppLayout';
+import { AppLayout, CODEPRO_TASK_PANEL_WIDTH_KEY } from './AppLayout';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 import { openNativeSchedule } from '../schedule/scheduleEvents';
 import { OPEN_WORKSPACE_FILE } from '../../workspace-panel/workspaceFilePanel';
@@ -126,6 +126,51 @@ it('keeps one conversation search action beside the expanded sidebar and opens i
   expect(await screen.findByRole('dialog')).toBeVisible();
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(state.setNav).not.toHaveBeenCalled();
+});
+
+it('previews the panel width during a drag and saves only the final width', async () => {
+  const key = CODEPRO_TASK_PANEL_WIDTH_KEY;
+  window.localStorage.setItem(key, '420');
+  render(<AppLayout activeSessions={[]} />, { wrapper: IntlTestWrapper });
+  const handle = await screen.findByRole('separator', { name: /resize/i });
+  handle.setPointerCapture = vi.fn();
+  const save = vi.spyOn(Storage.prototype, 'setItem');
+  const writes = () => save.mock.calls.filter(([name]) => name === key);
+  fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 700 });
+  for (let i = 1; i <= 30; i++) {
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 700 - i * 4 });
+  }
+  expect(handle).toHaveAttribute('aria-valuenow', '540');
+  expect(writes()).toHaveLength(0);
+  fireEvent.pointerUp(handle, { pointerId: 1, clientX: 580 });
+  expect(writes()).toEqual([[key, '540']]);
+  for (const cancel of [fireEvent.pointerCancel, fireEvent.lostPointerCapture]) {
+    fireEvent.pointerDown(handle, { button: 0, pointerId: 2, clientX: 580 });
+    fireEvent.pointerMove(handle, { pointerId: 2, clientX: 480 });
+    cancel(handle, { pointerId: 2 });
+    expect(handle).toHaveAttribute('aria-valuenow', '540');
+    expect(window.localStorage.getItem(key)).toBe('540');
+  }
+  fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+  expect(window.localStorage.getItem(key)).toBe('572');
+  fireEvent.doubleClick(handle);
+  expect(window.localStorage.getItem(key)).toBeNull();
+});
+
+it('drops a pending width if a workspace file replaces the schedule during a drag', async () => {
+  window.localStorage.setItem(CODEPRO_TASK_PANEL_WIDTH_KEY, '420');
+  render(<AppLayout activeSessions={[]} />, { wrapper: IntlTestWrapper });
+  const handle = await screen.findByRole('separator', { name: /resize/i });
+  handle.setPointerCapture = vi.fn();
+  fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 700 });
+  fireEvent.pointerMove(handle, { pointerId: 1, clientX: 600 });
+  expect(handle).toHaveAttribute('aria-valuenow', '520');
+  fireEvent.click(screen.getByRole('button', { name: 'Open generated image' }));
+  await screen.findByText('cat-book.png');
+  act(() => openNativeSchedule('task-a'));
+  const restored = await screen.findByRole('separator', { name: /resize/i });
+  expect(restored).toHaveAttribute('aria-valuenow', '420');
+  expect(window.localStorage.getItem(CODEPRO_TASK_PANEL_WIDTH_KEY)).toBe('420');
 });
 
 it('hands the first file click to the ordinary workspace without retaining hidden save effects', async () => {

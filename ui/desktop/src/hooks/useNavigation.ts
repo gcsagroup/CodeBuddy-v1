@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { createNavigationHandler } from '../utils/navigationUtils';
 
@@ -11,7 +12,10 @@ export const useNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const workspaceMode = location.pathname.startsWith('/codepro') ? 'codepro' : 'code';
-  return createNavigationHandler(navigate, workspaceMode, location);
+  return useMemo(
+    () => createNavigationHandler(navigate, workspaceMode, location),
+    [navigate, workspaceMode, location]
+  );
 };
 
 export type setViewType = ReturnType<typeof useNavigation>;

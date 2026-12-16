@@ -4,6 +4,7 @@ import { deliverMainConversationMessage } from '../pets/mainConversation';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { IntlProvider } from 'react-intl';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { ChatState } from '../types/chatState';
 import type { MessageSubmissionLifecycle } from '../hooks/useChatSessionTypes';
@@ -81,11 +82,13 @@ vi.mock('./alerts', () => ({
   AlertType: { Error: 'error', Warning: 'warning', Info: 'info' },
   useAlerts: () => ({ alerts: [], addAlert: vi.fn(), clearAlerts: vi.fn() }),
 }));
-vi.mock('../hooks/useAudioRecorder', () => ({ useAudioRecorder: () => ({ isEnabled: false }) }));
+const inputRender = vi.hoisted(() => vi.fn(() => ({ isEnabled: false })));
+vi.mock('../hooks/useAudioRecorder', () => ({ useAudioRecorder: inputRender }));
 vi.mock('./bottom_menu/DirSwitcher', () => ({ DirSwitcher: () => null }));
-vi.mock('./custom-agents/AgentSelector', () => ({ AgentSelector: () => null }));
+const controls = vi.hoisted(() => ({ agent: vi.fn(() => null), model: vi.fn() }));
+vi.mock('./custom-agents/AgentSelector', () => ({ AgentSelector: controls.agent }));
 vi.mock('./settings/models/bottom_bar/ModelsBottomBar', () => ({
-  default: () => <button>Model selector</button>,
+  default: () => { controls.model(); return <button>Model selector</button>; },
 }));
 vi.mock('./bottom_menu/BottomMenuExtensionSelection', () => ({
   BottomMenuExtensionSelection: () => null,
@@ -197,11 +200,55 @@ describe('large pasted drafts', () => {
     vi.mocked(getSessionExtensions).mockResolvedValue([]);
   });
   afterEach(() => vi.unstubAllGlobals());
+  it('keeps selectors stable during typing and transcript updates but refreshes model changes', () => {
+    const props = { sessionId: 'typing', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Streaming };
+    // Keep the locale catalog stable so each delta changes only the transcript and usage.
+    const catalog = {};
+    const view = render(<ChatInput {...props} />, {
+      wrapper: ({ children }) => <IntlProvider locale="en" messages={catalog}>{children}</IntlProvider>,
+    });
+    controls.agent.mockClear();
+    controls.model.mockClear();
+    const input = screen.getByTestId('chat-input');
+    for (let i = 1; i <= 20; i++) {
+      fireEvent.change(input, { target: { value: 'draft ' + i } });
+      const item: Message = {
+        id: 'reply', role: 'assistant', created: 1,
+        content: [{ type: 'text', text: 'x'.repeat(i) }],
+        metadata: { userVisible: true, agentVisible: true },
+      };
+      inputRender.mockClear();
+      view.rerender(<ChatInput {...props} messages={[item]} totalTokens={i} />);
+      // The first message changes the empty-draft state. Later deltas only
+      // update the usage strip, without running the input's voice hook.
+      if (i > 1) expect(inputRender).not.toHaveBeenCalled();
+    }
+    expect(input).toHaveValue('draft 20');
+    expect(controls.agent).not.toHaveBeenCalled();
+    expect(controls.model).not.toHaveBeenCalled();
+    view.rerender(<ChatInput {...props} sessionModel="another-model" />);
+    expect(controls.model).toHaveBeenCalled();
+  });
+
   it('uses the send button for continuation only when the stopped composer is empty', () => {
     const onContinue = vi.fn();
     const props = { sessionId: 'stopped', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle, onContinue };
-    render(<ChatInput {...props} />, { wrapper: IntlTestWrapper });
+    const view = render(<ChatInput {...props} onContinue={undefined} />, { wrapper: IntlTestWrapper });
+    expect(screen.queryByLabelText('按住说话')).toBeNull();
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).toBeDisabled();
+    fireEvent.click(send);
+    expect(props.handleSubmit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'hello' } });
+    expect(send).toBeEnabled();
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: '' } });
+    expect(send).toBeDisabled();
+    view.rerender(<ChatInput {...props} stopping onContinue={undefined} />);
+    expect(screen.queryByLabelText('按住说话')).toBeNull();
+    expect(document.querySelector('button[aria-busy="true"]')).toBeDisabled();
+    view.rerender(<ChatInput {...props} />);
     const button = screen.getByRole('button', { name: 'Continue task' });
+    expect(screen.queryByLabelText('按住说话')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Send$/ })).toBeNull();
     fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'new request' } });
     expect(screen.getByRole('button', { name: /^Send$/ })).toBe(button);
@@ -616,11 +663,11 @@ describe('compact queue presentation', () => {
  });
  it.each([false,true])('keeps uncertain delivery protected with activeRun=%s', active => {
   const confirm=vi.fn();render(<MessageQueue {...props} onConfirmNotSent={confirm} hasActiveRun={active} queuedMessages={[{...item,delivery:'submitting'}]}/>,{wrapper:IntlTestWrapper});
-  expect(screen.getAllByRole('button')).toHaveLength(3);
+  expect(screen.getAllByRole('button')).toHaveLength(1);
   const retry=screen.getByRole('button',{name:'Check sending status and requeue'});
   expect(retry).toHaveProperty('disabled',active);
-  expect(screen.getByRole('button',{name:'Edit message'})).toBeDisabled();
-  expect(screen.getByRole('button',{name:'Remove this message from queue'})).toBeDisabled();
+  expect(screen.queryByRole('button',{name:'Edit message'})).toBeNull();
+  expect(screen.queryByRole('button',{name:'Remove this message from queue'})).toBeNull();
   if(!active){fireEvent.click(retry);expect(confirm).toHaveBeenCalledExactlyOnceWith('first');}
  });
 });
@@ -973,8 +1020,9 @@ describe('server owned queue controls', () => {
   it('blocks edit delete clear and duplicate switching while a selected batch is in flight', () => {
     render(<MessageQueue hasActiveRun queuedMessages={[{id:'a',content:'original',images:[],timestamp:1}]} sendingMessageIds={new Set(['a'])} onRemoveMessage={vi.fn()} onClearQueue={vi.fn()} onSendNow={vi.fn()} onSteerMessage={vi.fn()} onEditMessage={vi.fn()} />, {wrapper:IntlTestWrapper});
     expect(screen.queryByRole('button',{name:'Clear All'})).toBeNull();
-    expect(screen.getByRole('button',{name:'Remove this message from queue'})).toBeDisabled();
-    expect(screen.getByRole('button',{name:'Send sooner'})).toBeDisabled();
+    expect(screen.queryByRole('button',{name:'Remove this message from queue'})).toBeNull();
+    expect(screen.queryByRole('button',{name:'Edit message'})).toBeNull();
+    expect(screen.queryByRole('button',{name:'Send sooner'})).toBeNull();
   });
 });
 
@@ -1136,7 +1184,7 @@ it('can resume an idle pending row while another message is already owned by nat
  vi.mocked(inputQueueRequest).mockClear().mockResolvedValue({version:1,revision:1,paused:true,activeRunId:null,selection:null,items});
  const view=setup(vi.fn());view.changeState(ChatState.Idle);await screen.findByText('Pending request');
  const buttons=screen.getAllByRole('button',{name:'Send sooner'});
- expect(buttons[0]).toBeDisabled();expect(buttons[1]).toBeEnabled();fireEvent.click(buttons[1]);
+ expect(buttons).toHaveLength(1);expect(buttons[0]).toBeEnabled();fireEvent.click(buttons[0]);
  await waitFor(()=>expect(inputQueueRequest).toHaveBeenCalledWith('queue-test',expect.objectContaining({action:'resume'})));
  expect(view.onStop).not.toHaveBeenCalled();
 });
@@ -1260,33 +1308,38 @@ describe('follow-up mode routing', () => {
     setup(vi.fn());
     expect(await screen.findByText('Next turn request')).toBeVisible();
     expect(screen.queryByText('Active correction')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Send sooner' })).toHaveProperty('disabled', state === 'pending');
+    expect(screen.getByRole('button', { name: 'Send sooner' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Edit message' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Remove this message from queue' })).toBeEnabled();
   });
 
   it.each([
     ['uncertain', 'running', 'running'],
     ['pending', null, 'running'],
     ['pending', 'replacement', 'running'],
-  ] as const)('retains recoverable steering rows with state=%s and activeRun=%s', async (state, activeRunId, targetRunId) => {
+  ] as const)('never renders a guide as an ordinary queue row with state=%s and activeRun=%s', async (state, activeRunId, targetRunId) => {
     vi.mocked(inputQueueRequest).mockResolvedValue({ version: 1, revision: 1, paused: true,
       activeRunId, steering: true, selection: null, items: [
         { id: 'recover', content: 'Recover this correction', timestamp: 1, desktopGeneration: '', images: [], mode: 'steer', targetRunId, state },
       ] });
     setup(vi.fn());
     await waitFor(() => expect(inputQueueRequest).toHaveBeenCalled());
-    expect(await screen.findByText('Recover this correction')).toBeVisible();
+    expect(document.querySelector('[data-queue-row]')).toBeNull();
+    expect(screen.queryByText('Recover this correction')).toBeNull();
   });
 
-  it('keeps recovery controls enabled when an uncertain delivery blocks a pending steering item', async () => {
+  it('only offers guide recovery after the run ends, without displaying a queue', async () => {
     vi.mocked(inputQueueRequest).mockResolvedValue({ version: 1, revision: 1, paused: true,
-      activeRunId: 'running', steering: true, selection: null, items: [
+      activeRunId: null, steering: true, selection: null, items: [
         { id: 'unknown', content: 'Unknown correction', timestamp: 1, desktopGeneration: '', images: [], mode: 'steer', targetRunId: 'running', state: 'uncertain' },
         { id: 'waiting', content: 'Blocked correction', timestamp: 2, desktopGeneration: '', images: [], mode: 'steer', targetRunId: 'running', state: 'pending' },
       ] });
     setup(vi.fn());
     expect(await screen.findByText('Unknown correction')).toBeVisible();
-    expect(screen.getByText('Blocked correction')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Check sending status and requeue' })).toBeDisabled();
+    expect(document.querySelector('[data-queue-row]')).toBeNull();
+    expect(screen.queryByText('Blocked correction')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Check sending status and requeue/ }));
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalledWith('queue-test', expect.objectContaining({action: 'resolve', id: 'unknown'})));
   });
 
   it('does not flash the queue saving notice while a steering command is durably staged', async () => {
@@ -1311,6 +1364,76 @@ describe('follow-up mode routing', () => {
     expect(accepted).toHaveBeenCalledOnce();
     await act(async () => ack.resolve(snapshot));
     bubble.mockRestore();
+  });
+
+  it('returns a definitely rejected guide to the composer without a queue or confirmation panel', async () => {
+    followUpChoice.mode = 'steer';
+    const snapshot = { version: 1 as const, revision: 1, paused: false, activeRunId: 'running', steering: true, selection: null, items: [] };
+    vi.mocked(inputQueueRequest).mockImplementation(async (_id, command) => {
+      if (command.action === 'enqueue') throw Object.assign(new Error('Run changed'), { code: -32602 });
+      if (command.action === 'import') return { ...snapshot, paused: true, activeRunId: null,
+        items: (command.items as { id: string; content: string }[]).map(item => ({
+          ...item, state: 'pending' as const, desktopGeneration: '', timestamp: 1, images: [],
+        })) };
+      return snapshot;
+    });
+    const view = setup(vi.fn());
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalled());
+    const input = screen.getByTestId('chat-input');
+    fireEvent.change(input, { target: { value: 'A rejected correction' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalledWith('queue-test', expect.objectContaining({action:'enqueue'})));
+    view.changeState(ChatState.Idle);
+    await waitFor(() => expect(input).toHaveValue('A rejected correction'));
+    expect(screen.queryByText('Run changed')).toBeNull();
+    expect(document.querySelector('[data-queue-row]')).toBeNull();
+    expect(vi.mocked(inputQueueRequest).mock.calls.map(([, c]) => c.action).filter(a => a !== 'get')).toEqual(['enqueue']);
+  });
+
+  it('never queues a guide if the run disappears before the first poll', async () => {
+    followUpChoice.mode = 'steer';
+    vi.mocked(inputQueueRequest).mockResolvedValue({ version: 1, revision: 0, activeRunId: null,
+      steering: true, paused: false, selection: null, items: [] });
+    setup(vi.fn());
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalled());
+    const input = screen.getByTestId('chat-input');
+    fireEvent.change(input, { target: { value: 'Do not queue' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(vi.mocked(inputQueueRequest).mock.calls.length).toBeGreaterThan(1));
+    expect(vi.mocked(inputQueueRequest).mock.calls.every(([, c]) => c.action === 'get')).toBe(true);
+    expect(input).toHaveValue('Do not queue');
+    expect(document.querySelector('[data-queue-row]')).toBeNull();
+  });
+
+  it('preserves newer typing when a previous guide is rejected', async () => {
+    followUpChoice.mode = 'steer';
+    const ack = deferred<Awaited<ReturnType<typeof inputQueueRequest>>>();
+    const snapshot = { version: 1 as const, revision: 1, paused: false, activeRunId: 'running', steering: true, selection: null, items: [] };
+    vi.mocked(inputQueueRequest).mockImplementation(async (_id, c) => c.action === 'get' ? snapshot : ack.promise);
+    setup(vi.fn());
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalled());
+    const input = screen.getByTestId('chat-input');
+    fireEvent.change(input, { target: { value: 'Earlier guide' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    fireEvent.change(input, { target: { value: 'New draft' } });
+    await act(async () => ack.reject(Object.assign(new Error('Run changed'), { code: -32602 })));
+    expect(input).toHaveValue('New draft');
+    expect(screen.queryByText('Run changed')).toBeNull();
+    expect(document.querySelector('[data-queue-row]')).toBeNull();
+    fireEvent.change(input, { target: { value: '' } });
+    await waitFor(() => expect(input).toHaveValue('Earlier guide'));
+  });
+
+  it('sends an idle follow-up normally while the queue poll still names the previous run', async () => {
+    followUpChoice.mode = 'steer';
+    const submit = vi.fn(), view = setup(submit);
+    await waitFor(() => expect(inputQueueRequest).toHaveBeenCalledWith('queue-test', expect.objectContaining({ action: 'get' })));
+    view.changeState(ChatState.Idle);
+    const input = screen.getByTestId('chat-input');
+    fireEvent.change(input, { target: { value: 'Next question' } });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    await waitFor(() => expect(submit).toHaveBeenCalledTimes(1));
+    expect(vi.mocked(inputQueueRequest).mock.calls.some(([, command]) => command.action === 'enqueue')).toBe(false);
   });
 
   it.each([

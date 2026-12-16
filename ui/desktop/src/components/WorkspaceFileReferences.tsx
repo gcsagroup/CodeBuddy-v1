@@ -1,3 +1,4 @@
+import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import { useState } from 'react';
 import { ChevronRight, File } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
@@ -8,7 +9,7 @@ import { WorkspaceMedia } from '../workspace-panel/WorkspaceMedia';
 import { useWorkspaceFileReferences } from './useWorkspaceFileReferences';
 
 export function WorkspaceFileReferences({
-  sessionId,
+  sessionId: messageSessionId,
   content,
   paths,
   excludePaths,
@@ -18,6 +19,7 @@ export function WorkspaceFileReferences({
   paths?: string[];
   excludePaths?: string[];
 }) {
+  const sessionId = useSubagentNavigation(messageSessionId)?.parentSessionId ?? messageSessionId;
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
   const files = useWorkspaceFileReferences({ sessionId, content, paths, excludePaths });

@@ -49,6 +49,28 @@ function notifyVisibility(element: HTMLElement, isIntersecting: boolean) {
 }
 
 describe('work history window', () => {
+  it('restores just the targeted turn and keeps its identity on prepend', () => {
+    const turns = Array.from({ length: 20 }, (_, i) => <button key={i}>Turn {i}</button>);
+    const show = (targetId?: string, prefix = false) => (
+      <div data-radix-scroll-area-viewport="">
+        <WorkHistoryWindow turns targetId={targetId} keepAllMounted={false}
+          rows={prefix ? [<button key="earlier">Earlier</button>, ...turns] : turns} />
+      </div>
+    );
+    const view = render(show());
+    const first = screen.getByText('Turn 0').parentElement!;
+    const second = screen.getByText('Turn 1').parentElement!;
+    notifyVisibility(first, false);
+    notifyVisibility(second, false);
+    expect(first).toHaveAttribute('data-chat-turn-id', '0');
+    expect(screen.queryByText('Turn 0')).toBeNull();
+    view.rerender(show('0'));
+    const button = screen.getByText('Turn 0');
+    fireEvent.click(button);
+    view.rerender(show(undefined, true));
+    expect(screen.getByText('Turn 0')).toBe(button);
+    expect(screen.queryByText('Turn 1')).toBeNull();
+  });
   it('does not remount offscreen rows when a hidden ancestor reports zero height', () => {
     render(history());
     const page = screen.getByText('Work 0').parentElement!;

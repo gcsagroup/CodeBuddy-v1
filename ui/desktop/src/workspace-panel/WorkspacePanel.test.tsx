@@ -1522,3 +1522,28 @@ it('replaces the new page with the chosen function and reopens one empty page fr
   expect(screen.queryByRole('tab', { name: 'New tab' })).toBeNull();
   expect(screen.getAllByRole('tab', { name: 'Files' })).toHaveLength(1);
 });
+
+it('retains recent child views across switches and releases closed or evicted views', () => {
+  const { scope } = panel();
+  const open = (id: string) =>
+    fireEvent(window, new CustomEvent('codebuddy:open-subagent-conversation', {
+      detail: { parentSessionId: scope.sessionId, childSessionId: id, title: id },
+    }));
+  open('First');
+  const first = screen.getByText('child-conversation:First');
+  open('Second');
+  expect(first).not.toBeVisible();
+  open('Third');
+  open('First');
+  expect(screen.getByText('child-conversation:First')).toBe(first);
+  expect(first).toBeVisible();
+  open('Fourth');
+  expect(screen.queryByText('child-conversation:Second')).toBeNull();
+  expect(first).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close First' }));
+  expect(first).not.toBeInTheDocument();
+  fireEvent(window, new CustomEvent(AppEvents.SESSION_CONVERSATION_CHANGED, {
+    detail: { sessionId: scope.sessionId },
+  }));
+  expect(screen.queryAllByText(/^child-conversation:/)).toHaveLength(0);
+});

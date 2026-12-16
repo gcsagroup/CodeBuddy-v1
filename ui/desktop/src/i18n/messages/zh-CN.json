@@ -10223,6 +10223,9 @@
   "followUp.queuedSend": {
     "defaultMessage": "排队到下一轮（Ctrl+Enter 引导）"
   },
+  "followUp.holdForEdit": {
+    "defaultMessage": "保留并编辑"
+  },
   "followUp.requeue": {
     "defaultMessage": "确定未发送：改为排队"
   },

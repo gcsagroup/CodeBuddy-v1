@@ -14,7 +14,7 @@ import { readSubagentConversation } from '../acp/subagentConversation';
 import { AppEvents } from '../constants/events';
 import type { Message } from '../types/message';
 import { collectConversationChanges } from '../components/codepro/conversationChanges';
-import { CodeProConversationFiles } from '../components/codepro/CodeProConversationFiles';
+import ProgressiveMessageList from '../components/ProgressiveMessageList';
 
 vi.mock('../acp/subagentCatalog', () => ({ readSubagentCatalog: vi.fn() }));
 vi.mock('../acp/subagentConversation', async (original) => ({
@@ -247,12 +247,28 @@ it('shares preloaded child edit evidence with the main card without leaking into
     },
   ];
   function MainCard({ sessionId }: { sessionId: string }) {
-    const source = useConversationChangeMessages(sessionId, messages);
+    const boundary: Message = {
+      id: 'phase', role: 'assistant', created: 2,
+      metadata: { userVisible: true, agentVisible: false },
+      content: [{
+        type: 'systemNotification', notificationType: 'progressMessage', msg: '',
+        data: {
+          type: 'codepro_response_phase', schema_version: 1, event_type: 'response_phase',
+          event_id: 'phase', session_id: sessionId, run_id: 'run', phase: 'answer',
+          source_user_message_id: 'human', answer_message_id: 'answer', created_at: 2,
+        },
+      }],
+    };
+    const answer: Message = {
+      id: 'answer', role: 'assistant', created: 3,
+      metadata: { userVisible: true, agentVisible: true },
+      content: [{ type: 'text', text: 'Done' }],
+    };
     return (
-      <CodeProConversationFiles
-        messages={messages}
-        sourceChanges={collectConversationChanges(source)}
-        sessionId={sessionId}
+      <ProgressiveMessageList
+        messages={[...messages, boundary, answer]}
+        chat={{ sessionId }}
+        isUserMessage={(item) => item.role === 'user'}
       />
     );
   }

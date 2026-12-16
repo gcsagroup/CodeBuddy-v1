@@ -233,26 +233,13 @@ function ThinkingEffortSlider({
           className="flex h-8 min-w-0 max-w-full cursor-default items-center gap-1 rounded-md px-1.5 text-xs text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary disabled:opacity-60"
         >
           {triggerContent}
-          <span className="inline-grid shrink-0 text-left">
-            <span className="col-start-1 row-start-1 flex items-center gap-1">
-              <span className="@max-[24rem]/composer:hidden">{compactLabel(settings.value)}</span>
-              {saving ? (
-                <LoaderCircle className="size-3 shrink-0 animate-spin" aria-hidden="true" />
-              ) : (
-                <DropdownChevron open={open || modelMenuOpen} className="size-3" />
-              )}
-            </span>
-            {/* Reserve space after the arrow, keeping the visible label and arrow together. */}
-            {settings.options.map((effort) => (
-              <span
-                key={effort}
-                aria-hidden="true"
-                className="invisible col-start-1 row-start-1 flex items-center gap-1 @max-[24rem]/composer:hidden"
-              >
-                {compactLabel(effort)}
-                <span className="size-3 shrink-0" />
-              </span>
-            ))}
+          <span className="flex shrink-0 items-center gap-1">
+            <span className="@max-[24rem]/composer:hidden">{compactLabel(settings.value)}</span>
+            {saving ? (
+              <LoaderCircle className="size-3 shrink-0 animate-spin" aria-hidden="true" />
+            ) : (
+              <DropdownChevron open={open || modelMenuOpen} className="size-3" />
+            )}
           </span>
         </button>
       </Popover.Trigger>

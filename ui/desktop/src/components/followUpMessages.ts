@@ -12,6 +12,7 @@ export const followUpMessages = defineMessages({
   loading: { id: 'followUp.loading', defaultMessage: 'Loading follow-up mode' },
   loadFailed: { id: 'followUp.loadFailed', defaultMessage: 'Could not read follow-up mode. Reopen chat settings and retry.' },
   retry: { id: 'followUp.retry', defaultMessage: 'Retry' },
+  holdForEdit: { id: 'followUp.holdForEdit', defaultMessage: 'Keep for editing' },
   requeue: { id: 'followUp.requeue', defaultMessage: 'Not sent: queue this message instead' },
   unavailable: { id: 'followUp.unavailable', defaultMessage: 'This runtime does not support steering. Restart the updated preview, or queue this message instead.' },
   localPending: { id: 'followUp.localPending', defaultMessage: 'Unconfirmed local messages ({count})' },

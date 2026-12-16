@@ -1,5 +1,5 @@
 import { PanelResizeHandle } from './PanelResizeHandle';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -71,6 +71,7 @@ import {
   OPEN_SUBAGENT_CATALOG,
   OPEN_SUBAGENT_CONVERSATION,
   type SubagentConversationTarget,
+  SubagentNavigation,
 } from './subagentPanel';
 import { panelMessages as m } from './workspacePanelMessages';
 import type { PanelEntry, PanelScope } from './workspacePanelTypes';
@@ -271,6 +272,10 @@ function FileTree({
   );
 }
 
+// Keep only recently viewed transcripts alive, scoped to this workbench.
+const RetainedSubagent = memo(WorkspaceSubagent);
+const MAX_OPEN_TRANSCRIPTS = 3;
+
 export function WorkspacePanelContent({
   scope,
   expanded,
@@ -299,6 +304,14 @@ export function WorkspacePanelContent({
     const saved = readWorkbench(key);
     return saved.active === 'git' ? { ...saved, active: 'start' } : saved;
   });
+  const [recentChildren, setRecentChildren] = useState(() =>
+    state.tabs.filter(tab => tab.kind === 'subagent' && tab.id === state.active).map(tab => tab.id)
+  );
+  const readingPositions = useRef(new Map<string, number>());
+  const returnTabs = useRef(new Map<string, string>());
+  useEffect(() => {
+    if (childReveal && childReveal.id !== state.active) setChildReveal(undefined);
+  }, [childReveal, state.active]);
   const [confirmation, setConfirmation] = useState<{
     message: string;
     resolve: (value: boolean) => void;
@@ -337,12 +350,40 @@ export function WorkspacePanelContent({
       : undefined;
     setError(message ? intl.formatMessage(message) : reason);
   }, [intl]);
+  const withoutTab = useCallback((state: WorkbenchState, id: string) => {
+    const tabs = state.tabs.filter(tab => tab.id !== id);
+    const origin = returnTabs.current.get(id);
+    returnTabs.current.delete(id);
+    readingPositions.current.delete(id);
+    for (const [target, source] of returnTabs.current) {
+      if (source === id) returnTabs.current.delete(target);
+    }
+    const fallback = origin && tabs.some(tab => tab.id === origin) ? origin : 'start';
+    return { ...state, tabs, active: state.active === id ? fallback : state.active };
+  }, []);
   const update = useCallback(
     (apply: (s: WorkbenchState) => WorkbenchState) => {
-      const next = apply(latest.current);
+      const previous = latest.current;
+      const next = apply(previous);
+      if (previous.active !== next.active) {
+        const source = next.tabs.find(tab => tab.id === previous.active);
+        const destination = next.tabs.find(tab => tab.id === next.active);
+        if (source?.kind === 'subagent' && destination &&
+            ['file', 'file-info', 'reference', 'browser', 'change'].includes(destination.kind)) {
+          returnTabs.current.set(next.active, source.id);
+        }
+      }
       latest.current = next;
       saveWorkbench(key, next);
-      if (alive.current) setState(next);
+      if (!alive.current) return;
+      if (previous.active !== next.active || previous.tabs.length !== next.tabs.length) {
+        setRecentChildren(ids => {
+          const retained = ids.filter(id => next.tabs.some(tab => tab.id === id && tab.kind === 'subagent'));
+          if (!next.tabs.some(tab => tab.id === next.active && tab.kind === 'subagent')) return retained;
+          return [next.active, ...retained.filter(id => id !== next.active)].slice(0, MAX_OPEN_TRANSCRIPTS);
+        });
+      }
+      setState(next);
     },
     [key]
   );
@@ -350,6 +391,8 @@ export function WorkspacePanelContent({
     const changed = (event: Event) => {
       if ((event as CustomEvent<{ sessionId: string }>).detail?.sessionId !== scope.sessionId)
         return;
+      readingPositions.current.clear();
+      returnTabs.current.clear();
       // These native child addresses belong to the retired conversation.
       // Keep file tabs and unsaved drafts in the unchanged workspace.
       update((current) => ({
@@ -404,11 +447,7 @@ export function WorkspacePanelContent({
       );
       update((s) =>
         detail.closed
-          ? {
-              ...s,
-              tabs: s.tabs.filter((t) => t.id !== detail.id),
-              active: s.active === detail.id ? 'start' : s.active,
-            }
+          ? withoutTab(s, detail.id)
           : {
               ...s,
               tabs: s.tabs.some((t) => t.id === detail.id)
@@ -428,7 +467,7 @@ export function WorkspacePanelContent({
     };
     window.addEventListener(BROWSER_TAB_EVENT, changed);
     return () => window.removeEventListener(BROWSER_TAB_EVENT, changed);
-  }, [scope, key, update, intl, onExpandedChange]);
+  }, [scope, key, update, withoutTab, intl, onExpandedChange]);
   useEffect(() => {
     let disposed = false;
     const open = (event: Event) => {
@@ -997,11 +1036,7 @@ export function WorkspacePanelContent({
           action: tab.kind === 'terminal' ? 'terminal-close' : 'browser-close',
           id: tab.id,
         });
-      update((s) => ({
-        ...s,
-        tabs: s.tabs.filter((t) => t.id !== tab.id),
-        active: s.active === tab.id ? 'start' : s.active,
-      }));
+      update(state => withoutTab(state, tab.id));
       return true;
     } catch (e) {
       fail(e);
@@ -1114,7 +1149,7 @@ export function WorkspacePanelContent({
       fail(e);
     }
   };
-  const panelContent = (
+  const panelContent = (expanded || contentMounted) && (
     <div className="workspace-panel flex h-full flex-col border-l border-border-primary bg-background-primary text-text-primary">
       <ConfirmationModal
         isOpen={!!confirmation}
@@ -1323,7 +1358,26 @@ export function WorkspacePanelContent({
           </button>
         </div>
       )}
-      {selected?.kind === 'local-files' ? (
+      {state.tabs.map(tab => {
+        if (tab.kind !== 'subagent' || !recentChildren.includes(tab.id)) return null;
+        const active = tab.id === state.active;
+        return (
+          <div key={tab.id} hidden={!active} className={active ? 'flex min-h-0 flex-1' : 'hidden'}>
+            <SubagentNavigation.Provider value={tab}>
+              <RetainedSubagent
+                active={active && expanded}
+                readingPositions={readingPositions.current}
+                revealLatestRequest={childReveal?.id === tab.id ? childReveal.request : undefined}
+                parentSessionId={tab.parentSessionId}
+                childSessionId={tab.childSessionId}
+                title={formatSubagentLabel(intl, tab.title)}
+                ancestorSessionIds={tab.ancestorSessionIds}
+              />
+            </SubagentNavigation.Provider>
+          </div>
+        );
+      })}
+      {selected?.kind === 'subagent' ? null : selected?.kind === 'local-files' ? (
         <WorkspaceLocalFiles key={selected.id} selection={selected.selection} />
       ) : state.active === 'subagents' ? (
         <WorkspaceSubagents
@@ -1341,7 +1395,7 @@ export function WorkspacePanelContent({
           messages={messages}
           selection={selected?.kind === 'change' ? selected : undefined}
         />
-      ) : (!available && selected?.kind !== 'subagent' && selected?.kind !== 'goal') ||
+      ) : (!available && selected?.kind !== 'goal') ||
         state.active === 'start' ? (
         <div className="wb-start">
           <Compass className="wb-start-mark" size={38} strokeWidth={1.3} aria-hidden="true" />
@@ -1662,15 +1716,6 @@ export function WorkspacePanelContent({
                 }))
               }
             />
-          ) : selected?.kind === 'subagent' ? (
-            <WorkspaceSubagent
-              key={selected.id}
-              revealLatestRequest={childReveal?.id === selected.id ? childReveal.request : undefined}
-              parentSessionId={selected.parentSessionId}
-              childSessionId={selected.childSessionId}
-              title={formatSubagentLabel(intl, selected.title)}
-              ancestorSessionIds={selected.ancestorSessionIds}
-            />
           ) : selected?.kind === 'terminal' ? (
             <WorkspaceTerminal key={selected.id} scope={scope} id={selected.id} />
           ) : selected?.kind === 'browser' ? (
@@ -1712,7 +1757,7 @@ export function WorkspacePanelContent({
           if (!expanded) setContentMounted(false);
         }}
       >
-        {(expanded || contentMounted) && panelContent}
+        {panelContent}
       </motion.aside>
     </>
   );

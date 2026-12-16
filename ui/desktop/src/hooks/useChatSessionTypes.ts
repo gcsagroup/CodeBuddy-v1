@@ -10,6 +10,7 @@ import type { AcpElicitationRequest } from '../acp/elicitationRequests';
 import type { PromptActivity } from '../acp/chatSessionStore';
 
 export interface UseChatSessionParams {
+  background?: boolean;
   sessionId: string;
   onStreamFinish: () => void;
   onSessionLoaded?: () => void;

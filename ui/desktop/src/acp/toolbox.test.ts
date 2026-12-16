@@ -11,6 +11,15 @@ vi.mock('./capabilityUsage', () => ({ listCapabilityUsage: vi.fn() }));
 describe('loadToolbox', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('passes silent mode only for a background refresh', async () => {
+    vi.mocked(listManagedSkills).mockResolvedValue({ skills: [], destinationRoots: [] });
+    vi.mocked(getConfiguredExtensions).mockResolvedValue({ extensions: [], warnings: [] });
+    await loadToolbox('/project', undefined, { includeUsage: false, background: true });
+    expect(getConfiguredExtensions).toHaveBeenLastCalledWith(true);
+    await loadToolbox('/project', undefined, { includeUsage: false });
+    expect(getConfiguredExtensions).toHaveBeenLastCalledWith(false);
+  });
+
   it('publishes extensions before a slow skill scan and skips unused menu statistics', async () => {
     let finish!: (value: Awaited<ReturnType<typeof listManagedSkills>>) => void;
     vi.mocked(listManagedSkills).mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));

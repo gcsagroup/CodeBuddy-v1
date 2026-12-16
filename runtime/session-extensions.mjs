@@ -171,6 +171,10 @@ export async function harnessMcpServer(
   if (!server || typeof server.name !== "string")
     throw invalid("MCP server name is required");
   const toolCallTimeoutMs = mcpToolCallTimeoutMs(ext);
+  const startupTimeoutMs = server._meta?.startupTimeoutMs;
+  if (startupTimeoutMs !== undefined && (!Number.isSafeInteger(startupTimeoutMs) || startupTimeoutMs < 1 || startupTimeoutMs > 3600000))
+    throw invalid('Invalid MCP startup timeout');
+  const startup = startupTimeoutMs === undefined ? {} : { startupTimeoutMs };
   const resolved = Object.assign(Object.create(null), environment);
   const inline = server.command
     ? []
@@ -211,7 +215,7 @@ export async function harnessMcpServer(
       selectedTools: ext.available_tools?.length ? ext.available_tools : null,
       ...(ext.display_name ? { displayName: ext.display_name } : {}),
       sessionApprovalScope: 'module',
-      toolCallTimeoutMs,
+      toolCallTimeoutMs, ...startup,
       transport: "stdio",
       cwd: server._meta?.cwd ? path.resolve(cwd, server._meta.cwd) : cwd,
       command: server.command,
@@ -250,7 +254,7 @@ export async function harnessMcpServer(
     features.add('mcp_apps_disable_form_deferral');
     headers[key] = [...features].join(',');
   }
-  return { serverName: server.name, selectedTools: ext.available_tools?.length ? ext.available_tools : null, ...(ext.display_name ? { displayName: ext.display_name } : {}), sessionApprovalScope: 'module', toolCallTimeoutMs, transport: "streamable-http", url, headers };
+  return { serverName: server.name, selectedTools: ext.available_tools?.length ? ext.available_tools : null, ...(ext.display_name ? { displayName: ext.display_name } : {}), sessionApprovalScope: 'module', toolCallTimeoutMs, ...startup, transport: "streamable-http", url, headers };
 }
 
 // Session preparation reports an unavailable extension through the existing

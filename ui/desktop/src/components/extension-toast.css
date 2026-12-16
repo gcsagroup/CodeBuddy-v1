@@ -54,6 +54,8 @@
 .completion-popup-close { position: absolute; inset: 9px 9px auto auto; padding: 2px 6px; font-size: 18px; color: var(--color-text-secondary); }
 .completion-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 5px;
   text-align: start;
   width: 100%;
@@ -69,6 +71,7 @@
 .completion-card-reply button:disabled { opacity: .5; cursor: default; }
 .completion-card-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
   margin-bottom: 3px;
@@ -273,6 +276,39 @@
     top: 44px;
   }
 }
+/* Keep the workspace picker and draft reachable below the title bar when
+   zoom leaves very little vertical space. Longer notices scroll in place. */
+@media (max-width: 30rem) and (max-height: 30rem) {
+  .codebuddy-toasts.Toastify__toast-container--top-right {
+    max-height: 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .codebuddy-toasts.Toastify__toast-container--top-right .Toastify__toast {
+    flex: none;
+    align-items: center;
+    min-height: 2rem;
+    max-height: none;
+    margin-bottom: 0;
+    padding: 1px 28px 1px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .codebuddy-toasts.Toastify__toast-container--top-right .Toastify__toast-icon {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    padding: 1px;
+    margin-right: 4px;
+  }
+  .codebuddy-toasts.Toastify__toast-container--top-right .Toastify__close-button {
+    top: 3px;
+    right: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .codebuddy-toasts .Toastify__toast {
     animation-duration: 1ms;

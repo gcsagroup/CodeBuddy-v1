@@ -45,7 +45,10 @@ test('concurrent reads share OS credential work without retaining plaintext or f
   assert.equal(credentialProcesses - before, 1);
   before = credentialProcesses;
   assert.deepEqual(await Promise.all([revealSecret(first), revealSecret(second)]), ['fixture-first', 'fixture-rotated']);
-  assert.equal(credentialProcesses - before, 2, 'settled results must not be cached');
+  assert.equal(credentialProcesses - before, process.platform === 'darwin' ? 1 : 2, 'Mac batches concurrent envelopes');
+  before = credentialProcesses;
+  assert.equal(await revealSecret(first), 'fixture-first');
+  assert.equal(credentialProcesses - before, 1, 'settled results must not be cached');
   const invalid = {kind:first.kind,ciphertext:'invalid-fixture'};
   before = credentialProcesses;
   const errors = await Promise.allSettled([revealSecret(invalid), revealSecret(invalid)]);
@@ -159,8 +162,8 @@ test("one operation decrypts each required definition once and never decrypts di
   const snapshot = await resolveSessionExtensions(session, settings);
   assert.equal(
     credentialProcesses - before,
-    3,
-    "one enabled global definition, one session definition and one server list",
+    process.platform === 'darwin' ? 2 : 3,
+    "Mac batches global and server reads before the conditional session definition",
   );
   assert.deepEqual(
     snapshot.selected.map((entry) => entry.configKey),
@@ -218,7 +221,7 @@ test("one operation decrypts each required definition once and never decrypts di
   assert.equal(snapshots, 1);
   assert.equal(
     credentialProcesses - before,
-    3,
+    process.platform === 'darwin' ? 2 : 3,
     "all permission checks share the operation result without subprocesses",
   );
 });

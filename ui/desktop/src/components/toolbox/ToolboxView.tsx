@@ -486,11 +486,12 @@ export default function ToolboxView() {
   const [repositoryOpen, setRepositoryOpen] = useState(false);
   const model = useMemo(() => groupRepositoryTools(result.model), [result.model]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (background = false) => {
     const version = ++refreshVersion.current;
     if (sessionId && !projectDir) return;
     try {
       const next = await loadToolbox(projectDir, undefined, {
+        background,
         onPartial: partial => {
           if (version === refreshVersion.current) { setResult(partial); setLoading(false); }
         },
@@ -524,7 +525,8 @@ export default function ToolboxView() {
     void refresh();
   }, [refresh, extensionsList]);
   useEffect(() => {
-    const onFocus = () => { void refresh(); void refreshSession(); };
+    // Closing an OS prompt also restores window focus. Never reopen it from this event.
+    const onFocus = () => { void refresh(true); void refreshSession(); };
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, [refresh, refreshSession]);

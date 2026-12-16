@@ -72,6 +72,18 @@ function CurrentPath() {
 describe('ToolboxView', () => {
   beforeEach(() => vi.clearAllMocks());
 
+  it('keeps focus recovery silent but lets a manual retry request access', async () => {
+    vi.mocked(loadToolbox).mockResolvedValue({
+      model: buildToolboxModel({ skills: [], apps: [], extensions: [] }), errors: {}, warnings: [],
+    });
+    renderView();
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    await act(async () => { window.dispatchEvent(new Event('focus')); });
+    expect(loadToolbox).toHaveBeenLastCalledWith(expect.any(String), undefined, expect.objectContaining({ background: true }));
+    await userEvent.click(retry);
+    expect(loadToolbox).toHaveBeenLastCalledWith(expect.any(String), undefined, expect.objectContaining({ background: false }));
+  });
+
   it('shows per-conversation selections, adds custom MCP, and preserves the return link', async () => {
     const computer = { type: 'builtin' as const, name: 'qwen_computer', enabled: true };
     const custom = { type: 'stdio' as const, name: 'custom_fixture', enabled: true, cmd: 'node', args: ['fixture.cjs'], envs: {} };

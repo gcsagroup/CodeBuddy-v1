@@ -241,3 +241,38 @@ it('keeps import outside the scroll area until the last item is deselected', asy
   expect(footer).toBeEmptyDOMElement();
   view.unmount();
 });
+
+it('finds plugin-only and unavailable connections without selecting or importing them', async () => {
+  request.mockResolvedValueOnce({ ...scan, items: [
+    { ...scan.items[2], name: 'desktop-bridge', detail: 'Disabled at source; MCP executable missing or not executable' },
+    { ...scan.items[2], id: 'plugin', kind: 'skill', name: 'desktop-guide', detail: 'Codex plugin skills require their host' },
+  ] });
+  render(<CapabilityImportSettings />);
+  fireEvent.click(screen.getByText(t('Scan this computer', '扫描这台电脑', '掃描這台電腦')));
+  fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'desktop' } });
+  const panel = screen.getAllByText('desktop-bridge').find(el => el.closest('ul'))!.closest('ul')!;
+  expect(panel).toBeVisible();
+  expect(panel).toHaveTextContent(/executable|路径|路徑/);
+  expect(panel).toHaveTextContent(/Codex/);
+  expect(panel).toHaveTextContent('desktop-guide');
+  expect(screen.queryByRole('checkbox', { name: /desktop-(bridge|guide)/ })).toBeNull();
+  expect(request).toHaveBeenCalledOnce();
+});
+
+it('keeps only failed MCP entries selected and explains Keychain access separately', async () => {
+  render(<CapabilityImportSettings />);
+  request.mockResolvedValueOnce(scan);
+  fireEvent.click(screen.getByText(t('Scan this computer', '扫描这台电脑', '掃描這台電腦')));
+  fireEvent.click(await screen.findByRole('checkbox', { name: /my-skill/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /my-tools/ }));
+  request.mockResolvedValueOnce({
+    results: [
+      { id: 'skill', status: 'imported' },
+      { id: 'mcp', status: 'failed', detail: 'Mac Keychain access unavailable' },
+    ],
+  });
+  fireEvent.click(screen.getByRole('button', { name: /\(2\)/ }));
+  expect(await screen.findByText(/signed-in Mac desktop|已登录的 Mac 桌面|已登入的 Mac 桌面/)).toBeVisible();
+  expect(screen.getByRole('checkbox', { name: /my-tools/ })).toBeChecked();
+  expect(screen.getByRole('button', { name: /\(1\)/ })).toBeEnabled();
+});

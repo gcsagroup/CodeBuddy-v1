@@ -92,9 +92,9 @@ export async function getConfiguredGooseExtensions(): Promise<GooseExtensionEntr
   return response.extensions;
 }
 
-export async function getConfiguredExtensions(): Promise<ConfiguredExtensionsResponse> {
+export async function getConfiguredExtensions(background = false): Promise<ConfiguredExtensionsResponse> {
   const client = await getAcpClient();
-  const response = await client.goose.configExtensionsList_unstable({});
+  const response = await client.goose.configExtensionsList_unstable(background ? { _meta: { background } } : {});
   return {
     extensions: response.extensions
       .map(gooseExtensionEntryToExtensionEntry)
@@ -159,13 +159,13 @@ export function extensionConfigToGooseExtension(config: ExtensionConfig): GooseE
   }
 }
 
-export async function addConfigExtension(config: ExtensionConfig, enabled: boolean): Promise<void> {
+export async function addConfigExtension(config: ExtensionConfig, enabled: boolean, background = false): Promise<void> {
   const extension = extensionConfigToGooseExtension(config);
   if (!extension) {
     throw new Error(`Unsupported extension type for ACP: ${config.type}`);
   }
   const client = await getAcpClient();
-  await client.goose.configExtensionsAdd_unstable({ extension, enabled });
+  await client.goose.configExtensionsAdd_unstable({ extension, enabled, ...(background && { _meta: { background } }) });
 }
 
 export async function updateConfigExtension(

@@ -6,9 +6,11 @@
 
 設定 → **匯入與匯出** → 掃描。可指定 Codex/Claude Code 根目錄、專案及額外技能目錄；檢視來源、衝突與相容性後勾選匯入。技能可複製或共用原目錄，保留相對參考資源；共用來源更新由既有目錄偵測，不回寫來源。新技能與 MCP 預設停用，分別到管理頁啟用；MCP 先檢查命令、位址、憑證及連線。匯入成功不代表連線或工具執行成功。
 
-支援 Codex Home 的 skills、使用者/專案 `.agents/skills`、Codex `config.toml`；Claude `.claude/skills`、使用者 `.claude.json`、明確選取的專案條目及 `.mcp.json`。相容標準 `SKILL.md` 與基本 stdio/HTTP MCP、靜態環境變數及標頭、憑證變數引用、Codex 非空工具允許清單及工具超時。變數須於 CodeBuddy 設定，不搬移登入會話。
+支援 Codex Home 的 skills、使用者/專案 `.agents/skills`、Codex `config.toml`；Claude `.claude/skills`、使用者 `.claude.json`、明確選取的專案條目及 `.mcp.json`。相容標準 `SKILL.md` 與基本 stdio/HTTP MCP、靜態環境變數及標頭、憑證變數引用、Codex 非空工具允許清單、啟動逾時 `startup_timeout_sec` 及工具逾時。變數須於 CodeBuddy 設定，不搬移登入會話。
 
-Claude 專用 hooks、fork context、agent/model/allowed-tools、動態命令與參數替換，以及 SSE、headers helper、命令參數變數、啟動超時及 deny list 等不可完整映射欄位標示需適配。舊 commands、雲端插件及內建工具不自動轉換。掃描不執行、不安裝、不登入。快照綁定連線、10 分鐘到期；匯入前核對來源，MCP 透過既有加密設定保存。同名不覆寫，重複登記不建立副本。複製遵循既有安全檔案樹規則，內部符號連結可能無法複製；MCP 不雙向同步，更新透過工具管理編輯。
+掃描會檢查 Codex 已啟用且只有一個本機快取版本的外掛。可獨立執行的 MCP 設定可供選取。外掛技能說明與依賴 Codex 專用功能的服務會列為需要適配，可搜尋名稱查看原因。掃描會標明來源已停用的服務，並檢查明確指定的工作目錄和程式路徑。透過 PATH 尋找的指令、相依套件與登入權限仍須在工具箱測試。多個服務提供同名工具時，請核對傳回的工具與實際呼叫的服務名稱。
+
+Claude 專用 hooks、fork context、agent/model/allowed-tools、動態命令與參數替換，以及 SSE、headers helper、命令參數變數及 deny list 等不可完整映射欄位標示需適配。舊 commands、雲端插件及內建工具不自動轉換。掃描不執行、不安裝、不登入。快照綁定連線、10 分鐘到期；匯入前核對來源，MCP 透過既有加密設定保存。同名不覆寫，重複登記不建立副本。複製遵循既有安全檔案樹規則，內部符號連結可能無法複製；MCP 不雙向同步，更新透過工具管理編輯。
 
 移除右側「打電話」、主對話電話入口、即時通話專用頁面與服務，舊頁面選擇返回首頁。移除影片生成註冊、預設模型、模型發現及測試入口；保留語音輸入、朗讀、圖片生成、媒體庫及歷史影片，不刪除使用者媒體。
 

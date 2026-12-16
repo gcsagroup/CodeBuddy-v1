@@ -8,10 +8,19 @@ import path from 'node:path';
 import { createHarnessDriver } from '../index.mjs';
 const { installToolDiscovery } = await import('../tool-discovery.mjs');
 
+function scopedTools(catalog) {
+  return {
+    schemas: () => catalog,
+    view: () => ({ visible: new Map(catalog.map(tool => [tool.name, tool])) }),
+    register() {},
+    get() {},
+  };
+}
+
 test('compact discovery gives the actual desktop skill entry only for an eligible connected chat', () => {
   const catalog = [{ name: 'skill' }];
   const sections = new Map(), hooks = new Map();
-  const ctx = { tools: { schemas: () => catalog, register() {}, get() {} },
+  const ctx = { tools: scopedTools(catalog),
     systemPrompt: { section: section => sections.set(section.name, section) },
     on: (name, hook) => hooks.set(name, hook) };
   const agent = { id: 'main', session: { log: [], requestHeader() {} } };
@@ -36,7 +45,7 @@ test('desktop skill revelation respects scoped registries and the originating ag
   const hooks = new Map(), sections = new Map();
   const catalog = [{ name: 'mcp__qwen_computer__list_apps', parameters: { type: 'object' } }];
   const agent = { id: 'observer', session: { requestHeader: () => undefined } };
-  const ctx = { tools: { schemas: () => catalog, register() {}, get() {} },
+  const ctx = { tools: scopedTools(catalog),
     systemPrompt: { section(section) { sections.set(section.name, section); } }, on: (name, fn) => hooks.set(name, fn) };
   installToolDiscovery(ctx, agent);
   const assemble = () => hooks.get('system-prompt/assemble')({}, {}, async () => ({ tools: catalog }));

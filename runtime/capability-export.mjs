@@ -59,6 +59,7 @@ export async function exportCapabilities({ library, settings }, input) {
           throw Error(`Cannot preserve MCP tool restrictions: ${server.name}`);
         config.enabled_tools = extension.available_tools;
       }
+      if (server._meta?.startupTimeoutMs) config.startup_timeout_sec = server._meta.startupTimeoutMs / 1000;
       if (extension.timeout !== undefined) config.tool_timeout_sec = extension.timeout;
       servers[server.name] = config;
       manifest.tools.push({ name: server.name, enabled: false });

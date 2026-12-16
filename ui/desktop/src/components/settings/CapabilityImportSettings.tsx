@@ -41,6 +41,27 @@ interface Item {
   requiredVariables?: string[];
   status: string;
 }
+function importDetail(detail?: string) {
+  const messages: Record<string, string> = {
+    'Mac Keychain access unavailable': t(
+      'Could not save the connection securely. Open CodeBuddy from your signed-in Mac desktop and retry when Keychain is available.',
+      '无法安全保存连接。请从已登录的 Mac 桌面打开 CodeBuddy，待钥匙串可用后重试。',
+      '無法安全儲存連線。請從已登入的 Mac 桌面開啟 CodeBuddy，待鑰匙圈可用後重試。'
+    ),
+    'Import failed; check source and destination access': t(
+      'Check read and write permissions for the source and destination.',
+      '请检查来源和目标位置的读写权限。',
+      '請檢查來源和目的位置的讀寫權限。'
+    ),
+    'Disabled at source': t('Disabled in the source configuration.', '来源配置已停用。', '來源設定已停用。'),
+    'MCP working directory missing': t('Working directory not found. Check the source configuration.', '找不到工作目录，请检查来源配置。', '找不到工作目錄，請檢查來源設定。'),
+    'MCP executable missing or not executable': t('The configured program is missing or cannot run. Check the executable path.', '指定的程序不存在或无法执行，请核对启动路径。', '指定的程式不存在或無法執行，請核對啟動路徑。'),
+    'Codex plugin skills require their host': t('Codex plugin instructions. A standalone tool connection is required to use them outside Codex.', '这是 Codex 插件的技能说明。单独复制说明无法连接插件工具。', '這是 Codex 外掛的技能說明。單獨複製說明無法連線外掛工具。'),
+    'Codex plugin requires host integration': t('This plugin uses settings or permissions specific to Codex. Use a standalone MCP configuration.', '此插件依赖 Codex 专用设置或权限，请使用可独立运行的 MCP 配置。', '此外掛依賴 Codex 專用設定或權限，請使用可獨立執行的 MCP 設定。'),
+  };
+  return detail?.split('; ').map(part => Object.prototype.hasOwnProperty.call(messages, part) ? messages[part] : part).join(' ');
+}
+
 const skillIcons = new Map([
   ['architecture-designer', Network],
   ['code-review-and-quality', FileCheck],
@@ -169,11 +190,11 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
   }
   const items = scan?.items ?? [];
   const candidates = items.filter((item) => item.status === 'ready' || item.status === 'conflict');
-  const visible = candidates.filter(
-    (item) =>
-      (kind === 'all' || item.kind === kind) &&
-      `${item.name} ${item.source} ${item.path}`.toLowerCase().includes(query.toLowerCase())
-  );
+  const matches = (item: Item) =>
+    (kind === 'all' || item.kind === kind) &&
+    `${item.name} ${item.source} ${item.path}`.toLowerCase().includes(query.trim().toLowerCase());
+  const visible = candidates.filter(matches);
+  const incompatible = items.filter(item => item.status === 'unsupported' && matches(item));
   const selectable = (item: Item) =>
     item.status === 'ready' || (item.status === 'conflict' && mode === 'share');
   const selectedItems = candidates.filter((item) => selected.includes(item.id));
@@ -380,6 +401,11 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                 <ChevronDown aria-hidden className="size-4 shrink-0" />
               </summary>
               <div className="space-y-2 pb-3">
+                {services > 0 && (
+                  <p className="text-xs text-text-secondary">
+                    {t('Configuration saved. Test the connection in Toolbox before enabling.', '已保存配置，尚未验证连接。请先在工具箱测试，再启用。', '已儲存設定，尚未驗證連線。請先在工具箱測試，再啟用。')}
+                  </p>
+                )}
                 <ul className="max-h-60 overflow-y-auto pr-2">
                   {[...failed, ...skipped, ...imported].map((result) => {
                     const item = items.find((item) => item.id === result.id);
@@ -405,7 +431,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                           </div>
                           {result.detail && (
                             <p className="mt-1 break-words text-xs text-text-secondary">
-                              {result.detail}
+                              {importDetail(result.detail)}
                             </p>
                           )}
                         </div>
@@ -416,7 +442,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
               </div>
             </details>
           )}
-          {scan && candidates.length > 0 && (
+          {scan && (candidates.length > 0 || items.some(item => item.status === 'unsupported')) && (
             <details open className="codepro-disclosure">
               <summary className="cursor-pointer py-3 font-medium">
                 <span className="flex items-baseline gap-2">
@@ -486,7 +512,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                   )}
                 </div>
                 <div className="max-h-96 overflow-y-auto">
-                  {!visible.length && (
+                  {!visible.length && !(query.trim() && incompatible.length) && (
                     <p className="py-4 text-center text-sm text-text-secondary">
                       {query
                         ? t('No matches', '没有匹配的内容', '沒有符合的內容')
@@ -532,6 +558,9 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                             )}
                           </span>
                         )}
+                        {item.detail === 'Disabled at source' && (
+                          <span className="block text-xs text-text-secondary">{importDetail(item.detail)}</span>
+                        )}
                         {!!item.requiredVariables?.length && (
                           <span className="block text-xs">
                             {t('Configure variables', '需配置变量', '需設定變數')}:{' '}
@@ -555,6 +584,25 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                     </label>
                   ))}
                 </div>
+                {incompatible.length > 0 && (
+                  <details className="codepro-disclosure border-t border-border-subtle" open={Boolean(query.trim())}>
+                    <summary className="flex cursor-pointer items-center justify-between gap-2 py-3 text-sm">
+                      <span>{t('Needs adaptation', '需要适配', '需要適配')} · {incompatible.length}</span>
+                      <ChevronDown aria-hidden className="size-4 shrink-0" />
+                    </summary>
+                    <ul className="max-h-60 overflow-auto pb-2">
+                      {incompatible.map(item => (
+                        <li key={item.id} className="break-words py-2 text-sm">
+                          <span className="break-all font-medium">{item.name}</span>
+                          <span className="ml-2 text-xs text-text-secondary">
+                            {sourceName(item.source)} · {item.kind === 'mcp' ? 'MCP' : t('Skill', '技能', '技能')}
+                          </span>
+                          <p className="mt-1 text-xs leading-5 text-text-secondary">{importDetail(item.detail)}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
                 {(selectedSkills || hasConflicts) && (
                   <div className="flex flex-wrap items-center justify-between gap-3 py-1">
                     <div className="min-w-0 flex-[1_1_14rem]">
@@ -693,7 +741,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                           </p>
                           {item.status === 'unsupported' && item.detail && (
                             <p className="mt-1 break-words text-xs text-text-secondary">
-                              {item.detail}
+                              {importDetail(item.detail)}
                             </p>
                           )}
                         </div>

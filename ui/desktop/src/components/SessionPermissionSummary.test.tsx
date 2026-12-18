@@ -104,34 +104,19 @@ describe('SessionPermissionSummary', () => {
     expect(screen.getByText('Workspace permissions have not been synchronized.')).toBeVisible();
   });
 
-  it.each<[string, string | null]>([
-    [
-      'writable_project',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    [
-      'root_container',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    [
-      'project_container',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    ['unbound', 'Working directory: /project. This does not grant permission for every action.'],
-  ])('shows the relevant scope for %s', (workspaceBinding, expected) => {
-    render(
-      <SessionPermissionSummary
-        session={session({ goose_mode: 'workspace-write', extension_data: { workspaceBinding } })}
-      />,
-      { wrapper: IntlTestWrapper }
-    );
-    fireEvent.click(screen.getByText('Workspace write'));
-    if (expected === null) {
-      expect(screen.queryByText(/^Bound project:/)).not.toBeInTheDocument();
-    } else {
-      expect(screen.getByText(expected)).toBeVisible();
+  it.each(['writable_project', 'root_container', 'project_container', 'unbound'])(
+    'omits the working directory for %s',
+    (workspaceBinding) => {
+      render(
+        <SessionPermissionSummary
+          session={session({ goose_mode: 'workspace-write', extension_data: { workspaceBinding } })}
+        />,
+        { wrapper: IntlTestWrapper }
+      );
+      fireEvent.click(screen.getByText('Workspace write'));
+      expect(screen.queryByText(/\/project/)).not.toBeInTheDocument();
     }
-  });
+  );
 
   it('makes autonomous full access explicit in the session summary', () => {
     render(<SessionPermissionSummary session={session({ goose_mode: 'danger-full-access' })} />, {
@@ -154,11 +139,7 @@ describe('SessionPermissionSummary', () => {
       { wrapper: IntlTestWrapper }
     );
     fireEvent.click(screen.getByText('Read only'));
-    expect(
-      screen.getByText(
-        'Working directory: /project. This does not grant permission for every action.'
-      )
-    ).toBeVisible();
+    expect(screen.queryByText(/Working directory:/)).not.toBeInTheDocument();
     rerender(
       <SessionPermissionSummary session={session({ id: 'two', goose_mode: 'workspace-write' })} />
     );

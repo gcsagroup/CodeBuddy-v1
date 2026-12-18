@@ -6837,7 +6837,7 @@
     "defaultMessage": "测试"
   },
   "modeSelectionItem.autonomousDescription": {
-    "defaultMessage": "不使用文件与命令沙箱。明确的工具限制仍有效。每次安装 MCP 扩展都需要确认。"
+    "defaultMessage": "可以直接修改工作区外的文件、运行命令。每次安装 MCP 扩展仍会先问你。"
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "完全访问"
@@ -6849,16 +6849,16 @@
     "defaultMessage": "仅聊天"
   },
   "modeSelectionItem.manualDescription": {
-    "defaultMessage": "在只读沙箱内读取文件、运行命令。超出沙箱范围的操作可能请求审批。"
+    "defaultMessage": "可以看文件、查问题，不会直接修改文件。"
   },
   "modeSelectionItem.manualLabel": {
-    "defaultMessage": "仅可查看"
+    "defaultMessage": "仅查看"
   },
   "modeSelectionItem.smartDescription": {
-    "defaultMessage": "读取文件、运行命令，写入限制在工作区与平台临时目录内。超出沙箱范围的操作可能请求审批。"
+    "defaultMessage": "可以直接改工作区里的文件。改其他地方的文件时，可能会先问你。"
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "工作区内修改"
+    "defaultMessage": "可编辑"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "模型服务需要凭据或拒绝了当前凭据，请在设置中检查该提供商。"
@@ -10047,7 +10047,7 @@
     "defaultMessage": "完全访问"
   },
   "sessionPermissions.busy": {
-    "defaultMessage": "对本机所有对话生效。进行中的操作沿用原权限。"
+    "defaultMessage": "适用于本机所有对话，正在执行的操作不受影响。"
   },
   "sessionPermissions.container": {
     "defaultMessage": "根目录：{path}。写入文件前需选择项目。"
@@ -10062,13 +10062,13 @@
     "defaultMessage": "不使用文件与命令沙箱。明确的工具限制仍有效。每次安装 MCP 扩展都需要确认。"
   },
   "sessionPermissions.manualLabel": {
-    "defaultMessage": "仅可查看"
+    "defaultMessage": "仅查看"
   },
   "sessionPermissions.onlySession": {
-    "defaultMessage": "对本机所有对话生效。单个工具的授权规则仍然适用。"
+    "defaultMessage": "适用于本机所有对话"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "如何批准操作？"
+    "defaultMessage": "希望 CodeBuddy 如何执行操作？"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "项目父目录：{path}。父目录未授予项目写入权限。"
@@ -10083,7 +10083,7 @@
     "defaultMessage": "正在切换权限…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "工作区内修改"
+    "defaultMessage": "可编辑"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "尚未授权任何项目的写入权限。"

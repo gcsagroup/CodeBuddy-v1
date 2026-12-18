@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Phiên chưa đặt tên"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Đã cập nhật"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Vừa xong"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Cuộc trò chuyện gần đây: {count} · Đang chạy: {active}"

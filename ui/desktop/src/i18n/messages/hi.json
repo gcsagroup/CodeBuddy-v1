@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "शीर्षकहीन सत्र"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "अपडेट किया गया"
+  "navigationPanel.justNow": {
+    "defaultMessage": "अभी"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "हाल की बातचीत: {count} · जारी: {active}"

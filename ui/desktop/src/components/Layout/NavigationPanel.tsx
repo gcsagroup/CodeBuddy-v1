@@ -283,23 +283,22 @@ export const SessionRow = React.memo(function SessionRow({
         </TooltipTrigger>
         <TooltipContent side="right" align="start" sideOffset={8} collisionPadding={12}
           arrowClassName="invisible pointer-events-none"
-          className={sidebarCardClass}>
-          <div className="text-sm font-medium leading-5 [overflow-wrap:anywhere]">{fullTitle}</div>
-          <div className="mt-2 flex items-center gap-1.5 text-xs text-text-secondary">
-            <Clock3 className="size-3.5 shrink-0" aria-hidden="true" />
-            <span>{intl.formatMessage({ id: 'navigationPanel.updatedAt', defaultMessage: 'Updated' })}</span>
-            {updated ? <time dateTime={updated.toISOString()}>
-              <span className="block">{intl.formatRelativeTime(Math.round(elapsedSeconds / relativeDivisor), relativeUnit, { numeric: 'auto' })}</span>
-              <span className="block mt-0.5">{intl.formatDate(updated, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-            </time>
-              : <span>{intl.formatMessage({ id: 'navigationPanel.unknownTime', defaultMessage: 'Time unavailable' })}</span>}
+          className={cn(sidebarCardClass, 'px-2.5 py-2 shadow-sm')}>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 text-sm font-semibold leading-5 [overflow-wrap:anywhere]">{fullTitle}</span>
+            <span className="shrink-0 text-xs text-text-secondary">
+              {updated ? (
+                <time dateTime={updated.toISOString()}>
+                  {Math.abs(elapsedSeconds) < 60
+                    ? intl.formatMessage({ id: 'navigationPanel.justNow', defaultMessage: 'Just now' })
+                    : intl.formatRelativeTime(Math.round(elapsedSeconds / relativeDivisor), relativeUnit, { numeric: 'auto' })}
+                </time>
+              ) : intl.formatMessage({ id: 'navigationPanel.unknownTime', defaultMessage: 'Time unavailable' })}
+            </span>
           </div>
-          <div className="mt-2 flex items-start gap-1.5 text-sm">
-            <Folder className="mt-0.5 size-4 shrink-0 text-text-secondary" aria-hidden="true" />
-            <div className="min-w-0 [overflow-wrap:anywhere]">
-              <div>{workspace}</div>
-              {session.workingDir && <div className="mt-0.5 text-xs leading-4 text-text-secondary">{session.workingDir}</div>}
-            </div>
+          <div className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
+            <Folder className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 truncate">{workspace}</span>
           </div>
         </TooltipContent>
 

@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Безымянный сеанс"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Обновлено"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Только что"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Недавние чаты: {count} · В работе: {active}"

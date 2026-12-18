@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "無題のセッション"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "更新日時"
+  "navigationPanel.justNow": {
+    "defaultMessage": "たった今"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "最近の会話 {count} 件 · 実行中 {active} 件"

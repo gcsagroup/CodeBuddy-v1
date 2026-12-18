@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Session sans titre"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Mis à jour"
+  "navigationPanel.justNow": {
+    "defaultMessage": "À l’instant"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Conversations récentes : {count} · En cours : {active}"

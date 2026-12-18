@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Başlıksız oturum"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Güncellendi"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Az önce"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Son sohbetler: {count} · Devam eden: {active}"

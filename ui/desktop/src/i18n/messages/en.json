@@ -7613,6 +7613,9 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Expand group"
   },
+  "navigationPanel.justNow": {
+    "defaultMessage": "Just now"
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
@@ -7660,9 +7663,6 @@
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Untitled session"
-  },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Updated"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "{count,plural,one{# recent conversation · {active} running} other{# recent conversations · {active} running}}"

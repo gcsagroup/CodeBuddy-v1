@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "未命名工作階段"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "最近更新"
+  "navigationPanel.justNow": {
+    "defaultMessage": "剛剛"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "{count} 個最近對話 · {active} 個執行中"

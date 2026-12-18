@@ -7661,8 +7661,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Sesi tanpa judul"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Diperbarui"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Baru saja"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Percakapan terbaru: {count} · Berjalan: {active}"

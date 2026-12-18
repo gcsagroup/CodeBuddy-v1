@@ -59,14 +59,14 @@ describe('chat row archive button', () => {
     const card = await screen.findByRole('tooltip');
     expect(within(card).getByText(session.name)).toBeInTheDocument();
     expect(within(card).getByText('project')).toBeInTheDocument();
-    expect(within(card).getByText(session.workingDir)).toBeInTheDocument();
+    expect(card).not.toHaveTextContent(session.workingDir);
     expect(card.querySelector('time')).toHaveAttribute('datetime', '2026-10-09T00:00:00.000Z');
     expect(onClick).not.toHaveBeenCalled();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('tooltip')).not.toBeInTheDocument());
   });
 
-  it('shows the last update as relative and exact time instead of the creation date', async () => {
+  it('shows only relative time and keeps the exact update in datetime', async () => {
     const now = Date.now();
     const updatedAt = new Date(now - 14 * 60_000).toISOString();
     render(<SessionRow session={{ ...session, updatedAt }} active={false} onClick={vi.fn()} onRenamed={vi.fn()} />);
@@ -75,7 +75,7 @@ describe('chat row archive button', () => {
     expect(within(card).getByText('14 minutes ago')).toBeVisible();
     const time = card.querySelector('time')!;
     expect(time).toHaveAttribute('datetime', updatedAt);
-    expect(time.children).toHaveLength(2);
+    expect(time.textContent).toBe('14 minutes ago');
   });
 
   it('handles unbound workspaces and missing dates without inventing metadata', async () => {

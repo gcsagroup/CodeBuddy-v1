@@ -3,7 +3,7 @@ import { expect, test } from './fixtures';
 test.setTimeout(600_000);
 
 // Queue controls selects the isolated streaming server in fixtures.ts.
-test('Queue controls keep the chat aligned during live workspace resizing', async ({ appPage: page }) => {
+test('Queue controls keep the chat aligned during live workspace resizing', async ({ appPage: page }, testInfo) => {
   const input = page.locator('[data-testid="chat-input"]:visible:not([readonly])');
   const stop = page.getByRole('button', { name: '停止', exact: true });
   const card = page.locator('.shell-composer-card:visible');
@@ -19,6 +19,9 @@ test('Queue controls keep the chat aligned during live workspace resizing', asyn
     expect(await card.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
   };
 
+  // The fixture saves its local model after the onboarding guard's first read.
+  await page.goto(page.url().split('#')[0] + '#/codepro');
+  await page.reload();
   await page.setViewportSize({ width: 1920, height: 1080 });
   await expect(input).toHaveValue('');
   await input.fill('QUEUE_HOLD layout');
@@ -29,7 +32,10 @@ test('Queue controls keep the chat aligned during live workspace resizing', asyn
   await input.fill(draft);
   await checkLayout();
   const initial = (await card.boundingBox())!.width;
-  expect(initial).toBeCloseTo(704, 0);
+  await page.screenshot({ path: testInfo.outputPath('wide.png'), scale: 'css' });
+  // The 44rem content column is 704px at the old 14px text setting.
+  const rem = await page.evaluate(() => parseFloat(window.getComputedStyle(document.documentElement).fontSize));
+  expect(initial).toBeCloseTo(44 * rem, 0);
   await page.getByRole('button', { name: '打开工作区面板' }).click();
   const handle = page.getByRole('separator', { name: '调整工作区面板宽度' });
   await expect(handle).toBeVisible();
@@ -44,11 +50,13 @@ test('Queue controls keep the chat aligned during live workspace resizing', asyn
   await page.mouse.up();
   await expect.poll(async () => (await card.boundingBox())!.width).toBeLessThan(initial - 20);
   await checkLayout();
+  await page.screenshot({ path: testInfo.outputPath('split.png'), scale: 'css' });
   await page.getByRole('button', { name: '收起面板' }).click();
   await expect.poll(async () => (await card.boundingBox())!.width).toBeCloseTo(initial, 0);
   for (const width of [1000, 480, 1280]) {
     await page.setViewportSize({ width, height: 720 });
     await checkLayout();
+    if (width === 480) await page.screenshot({ path: testInfo.outputPath('narrow.png'), scale: 'css' });
   }
   await input.fill('');
   await expect(stop).toBeVisible();

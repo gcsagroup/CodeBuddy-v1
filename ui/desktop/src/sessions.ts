@@ -1,3 +1,4 @@
+import { isDefaultChatTitle } from './i18n/chatTitle';
 import type { Session } from './types/session';
 import type { ExtensionConfig } from './types/extensions';
 import { DEFAULT_CHAT_TITLE } from './contexts/ChatContext';
@@ -22,7 +23,9 @@ export function getSessionDisplayName(session: Session): string {
 }
 
 export function shouldShowNewChatTitle(session: Session): boolean {
-  return !session.user_set_name && session.message_count === 0 && !session.recipe?.title;
+  // A running first turn can have a title before its messages are committed.
+  return !session.user_set_name && session.message_count === 0 && !session.recipe?.title &&
+    isDefaultChatTitle(session.name);
 }
 
 export function resumeSession(session: Session, setView: setViewType) {

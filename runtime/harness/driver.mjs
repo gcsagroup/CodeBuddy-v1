@@ -2752,6 +2752,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       await ctx.sessionController.releaseIdle(sessionId);
     },
     async rename(sessionId, title) { return ctx.sessionController.rename({ sessionId, title }); },
+    previewTitle(text) { return fallbackSessionTitle(text, 5, 40); },
     async generateTitle(sessionId, input, signal) {
       const agent = await resolveAgent(sessionId);
       const fallback = () => {

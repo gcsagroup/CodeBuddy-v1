@@ -27,6 +27,9 @@ async function includeRuntimeAsset(file) {
 function includeDependencyFile(directory, file) {
   const relative = path.relative(directory, file).split(path.sep).join('/');
   if (relative.endsWith('.map')) return false;
+  // Only the compiled Node dependency trees pass here. Keep all language
+  // server stubs and declarations in the separately verified tool payloads.
+  if (process.platform === 'win32' && /\.d\.[cm]?ts$/i.test(relative)) return false;
   // Compiled SDK entry points are used by the embedded Node runtime.
   const packageName = path.basename(directory);
   if (packageName === 'zod' && relative.startsWith('src/') && relative.includes('/tests/') && /\.tsx?$/.test(relative)) return false;
@@ -51,7 +54,7 @@ async function copyUiRuntimeDependencies(repoRoot, destination) {
 }
 
 function distributionTarget(platform = process.platform, arch = process.arch) {
-  if (platform === 'win32' && arch === 'x64') return { node: 'node.exe', office: 'win-x64' };
+  if (platform === 'win32' && arch === 'x64') return { node: 'codebuddy-runtime.exe', office: 'win-x64' };
   if (platform === 'darwin' && ['arm64', 'x64'].includes(arch)) return { node: 'node', office: `mac-${arch}` };
   throw new Error(`Unsupported Harness distribution: ${platform}/${arch}`);
 }
@@ -62,7 +65,7 @@ function assertOfficeTarget(manifest, platform = process.platform, arch = proces
     throw new Error(`Office payload ${manifest.platform}/${manifest.arch} does not match ${platform}/${arch}`);
 }
 
-async function copyRuntimeSources(runtime, destination) {
+async function copyRuntimeSources(runtime, destination, { bundleNavigation = false } = {}) {
   powerShellRuntime(runtime);
   const pyrightIdentity = await fs.readFile(path.join(runtime, 'assets/pyright-runtime.json'), 'utf8')
     .then(JSON.parse, error => { if (error.code === 'ENOENT') return undefined; throw error; });
@@ -98,18 +101,27 @@ async function copyRuntimeSources(runtime, destination) {
     serenaManifest = manifest;
   }
   await fs.mkdir(destination, { recursive: true });
+  const bundled = bundleNavigation && serenaManifest && pyrightIdentity;
+  const navigation = new Set([serena, path.join(runtime, 'assets/pyright')]);
   for (const entry of await fs.readdir(runtime, { withFileTypes: true })) {
     // Legacy local distribution keys must never be shipped, even if left on disk.
     if (entry.name === 'distribution-credentials.json') continue;
     if (entry.isFile() && /\.(mjs|cjs|json)$/.test(entry.name) || entry.name === 'assets') {
       await fs.cp(path.join(runtime, entry.name), path.join(destination, entry.name), {
         recursive: true, dereference: true,
-        filter: includeRuntimeAsset,
+        filter: file => bundled && navigation.has(file) ? false : includeRuntimeAsset(file),
       });
     }
   }
   if (serenaManifest)
     await fs.writeFile(path.join(destination, 'assets', 'serena-runtime.json'), JSON.stringify(serenaManifest, null, 2) + '\n');
+  if (bundled) {
+    const { execFile } = require('node:child_process');
+    await require('node:util').promisify(execFile)(path.join(runtime, 'py/dependencies/python/python.exe'), [
+      '-I', '-B', path.join(__dirname, 'bundle-navigation.py'),
+      path.join(runtime, 'assets'), path.join(destination, 'assets/navigation.zip'),
+    ], { windowsHide: true });
+  }
 }
 
 async function copyHarnessSources(harness, destination) {
@@ -148,20 +160,74 @@ function includeHarnessFile(relative, platform = process.platform, arch = proces
     && !/^third_party\/conpty\/[^/]+\/win10-arm64(?:\/|$)/.test(entry);
 }
 
+// Many hundreds of tiny ESM files are opened before the first Windows
+// conversation. Bundle the public entry points together so imports through
+// different subpaths keep the same schema constructors and registries.
+async function bundleSchemaEntries(directory, target, pkg) {
+  const entries = Object.values(pkg.exports)
+    .map(value => value.import).filter(file => file && !file.includes('*'));
+  const extension = path.extname(entries[0]);
+  const esbuild = createRequire(path.resolve(__dirname, '../ui/desktop/package.json'))('esbuild');
+  const result = await esbuild.build({
+    absWorkingDir: directory, entryPoints: entries, outbase: directory, outdir: target,
+    outExtension: { '.js': extension }, chunkNames: 'shared/[hash]',
+    platform: 'node', target: 'node24', format: 'esm', packages: 'external',
+    bundle: true, splitting: true, write: false, legalComments: 'inline',
+  });
+  const outputs = new Map(result.outputFiles.map(file => [file.path, file.contents]));
+  for (const entry of entries) {
+    if (!outputs.has(path.resolve(target, entry))) throw Error('Missing bundled schema entry: ' + entry);
+  }
+  for (const [file, bytes] of outputs) {
+    if (!file.startsWith(target + path.sep)) throw Error('Unexpected schema output');
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, bytes, { flag: 'wx' });
+  }
+  return outputs;
+}
+
 async function copyRuntimeDependency(runtime, directory, destination) {
   const relative = path.relative(runtime, directory);
   if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`Harness dependency is outside runtime: ${directory}`);
   const target = path.join(destination, 'runtime', relative);
   let upstreamTests;
+  let bundlerOnly;
+  if (process.platform === 'win32' && /[/\\]node_modules[/\\]@(smithy|aws-sdk)[/\\][^/\\]+$/.test(directory)) {
+    // Node uses main/exports. The module field points bundlers to a second tree.
+    const pkg = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
+    if (/^(?:\.\/)?dist-cjs\//.test(pkg.main) && /^(?:\.\/)?dist-es\//.test(pkg.module) &&
+        !pkg.exports && !pkg.imports && !pkg.bin) {
+      await fs.access(path.join(directory, pkg.main));
+      bundlerOnly = path.join(directory, 'dist-es');
+    }
+  }
   if (process.platform === 'win32' && relative === path.join('harness/node_modules/@mixmark-io/domino')) {
     const pkg = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
     // Turndown uses this version's lib/ parser; test/ is its upstream Mocha corpus.
     if (pkg.name === '@mixmark-io/domino' && pkg.version === '2.2.0') upstreamTests = path.join(directory, 'test');
   }
+  let bundled;
+  let bundledSources;
+  if (process.platform === 'win32' &&
+      ['typebox', 'zod'].some(name => relative === path.join('harness', 'node_modules', name))) {
+    const pkg = JSON.parse(await fs.readFile(path.join(directory, 'package.json'), 'utf8'));
+    // Keep unreviewed versions untouched. Do not bundle the Harness contracts,
+    // native modules, CommonJS entries or per-locale wildcard exports.
+    if ((pkg.name === 'typebox' && pkg.version === '1.3.27') ||
+        (pkg.name === 'zod' && pkg.version === '4.6.7')) {
+      bundled = await bundleSchemaEntries(directory, target, pkg);
+      // This pinned package exposes only explicit ESM entry points. Their
+      // shared chunks replace the private implementation tree entirely.
+      if (pkg.name === 'typebox' && Object.entries(pkg.exports).every(([name, entry]) =>
+        !name.includes('*') && entry.import && entry.default === entry.import))
+        bundledSources = path.join(directory, 'build');
+    }
+  }
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.cp(directory, target, { recursive: true, dereference: true, filter: file =>
     file === directory || !['node_modules', '.bin', '.cache', '.DS_Store'].includes(path.basename(file)) &&
-    file !== upstreamTests && !file.endsWith('.d.ts') && includeDependencyFile(directory, file) &&
+    !bundled?.has(path.join(target, path.relative(directory, file))) &&
+    file !== bundledSources && file !== upstreamTests && file !== bundlerOnly && !file.endsWith('.d.ts') && includeDependencyFile(directory, file) &&
     includeHarnessFile('runtime/' + path.relative(runtime, file).replaceAll('\\', '/')) });
   return target;
 }
@@ -195,10 +261,28 @@ async function stageHarness(repoRoot, destination, options = {}) {
     await fs.cp(source, target, { recursive: true, dereference: true, filter: includeRuntimeAsset });
   };
   await copy(process.execPath, path.join(destination, 'node', target.node));
-  await copy(path.join(runtime, 'py'), path.join(destination, 'runtime/py'));
+  const py = path.join(runtime, 'py');
+  const pyTarget = path.join(destination, 'runtime/py');
+  if (process.platform === 'win32') {
+    const python = path.join(py, 'dependencies/python');
+    const library = path.join(python, 'Lib');
+    // CPython searches its built-in versioned zip before Lib, including in
+    // isolated mode. Leave extensions and packages needing real paths loose.
+    const packages = ['site-packages/tzdata', 'site-packages/openpyxl', 'site-packages/xlsxwriter',
+      'encodings', 'email', 'unittest', 'xml', 'pydoc_data',
+      'urllib', 'html', 'http', 'tomllib', 'concurrent', 'wsgiref', 'xmlrpc', 'dbm', 'asyncio', 'json', 'logging'];
+    const skip = new Set(packages.map(name => path.join(library, name)));
+    for (const name of ['include', 'libs', 'tcl/nmake', 'tcl/tk8.6/demos', 'tcl/tix8.4.3/demos'])
+      skip.add(path.join(python, name));
+    await fs.cp(py, pyTarget, { recursive: true, dereference: true,
+      filter: file => !skip.has(file) && includeRuntimeAsset(file) });
+    await require('node:util').promisify(require('node:child_process').execFile)(
+      path.join(python, 'python.exe'), ['-I', '-B', path.join(__dirname, 'bundle-python.py'),
+        library, path.join(pyTarget, 'dependencies/python'), ...packages], { windowsHide: true });
+  } else await copy(py, pyTarget);
   await copy(path.join(runtime, 'office'), path.join(destination, 'runtime/office'));
   await copy(nodeLicense, path.join(destination, 'node/LICENSE'));
-  await copyRuntimeSources(runtime, path.join(destination, 'runtime'));
+  await copyRuntimeSources(runtime, path.join(destination, 'runtime'), { bundleNavigation: process.platform === 'win32' });
   const avatarDir = 'ui/desktop/src/assets/agent-avatars';
   await copy(path.join(repoRoot, avatarDir), path.join(destination, avatarDir));
   const harness = path.join(runtime, 'harness');

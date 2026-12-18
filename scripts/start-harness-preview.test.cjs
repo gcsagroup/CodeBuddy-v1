@@ -187,7 +187,7 @@ for (const configured of [false, true]) {
     assert.ok(fs.statSync(path.join(expectedHome, 'state', 'electron-app')).isDirectory());
     assert.ok(fs.statSync(path.join(expectedHome, 'profiles', 'local', 'state', 'electron')).isDirectory());
     assert.equal(observed.preview, '1');
-    assert.equal(observed.initialRoute, configured ? null : '/configure-providers');
+    assert.equal(observed.initialRoute, null, 'a missing default must not force provider setup');
     assert.equal(observed.protocol, 'true');
     assert.equal(observed.legacyRoot, null);
     assert.equal(observed.electronRunAsNode, null);

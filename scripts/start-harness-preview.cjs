@@ -300,11 +300,9 @@ async function startPreview(options = {}) {
     ]);
     if (backendStatus.interrupted) return 0;
     receipt.runtimeIdentity = backendStatus.runtime;
-    if (backendStatus.modelConfigured !== true) {
-      env.CODEBUDDY_PREVIEW_INITIAL_ROUTE = '/configure-providers';
-    } else {
-      delete env.CODEBUDDY_PREVIEW_INITIAL_ROUTE;
-    }
+    // Match installed startup. The renderer checks saved connections, including
+    // existing profiles that have never chosen a global default.
+    delete env.CODEBUDDY_PREVIEW_INITIAL_ROUTE;
     const desktop = spawnLogged(executable, commands.desktop.args, { cwd: commands.desktop.cwd, env }, receipt.desktopLog, true);
     owned.push(desktop);
     receipt.desktopPid = desktop.child.pid || null;

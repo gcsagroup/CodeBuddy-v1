@@ -22,7 +22,8 @@ test('drop regenerated Python caches and development files, never bytecode-only 
   assert.equal(keep('src/index.ts'), true);
   await fs.writeFile(path.join(sdk, 'index.js'), 'exports.ready = true');
   assert.equal(keep('src/index.ts'), false);
-  for (const file of ['index.js', 'index.mjs', 'LICENSE', 'native.node', 'src/only.ts', 'index.d.mts', 'index.d.cts']) assert.equal(keep(file), true);
+  for (const file of ['index.js', 'index.mjs', 'LICENSE', 'native.node', 'src/only.ts']) assert.equal(keep(file), true);
+  for (const file of ['index.d.mts', 'index.d.cts', 'index.d.ts']) assert.equal(keep(file), process.platform !== 'win32');
   assert.equal(keep('index.js.map'), false);
   const zod = path.join(dir, 'zod');
   assert.equal(includeDependencyFile(zod, path.join(zod, 'src/v4/core/tests/a.test.ts')), false);
@@ -172,4 +173,40 @@ test('Windows staging fails without pinned PowerShell and preserves the validate
     assert.deepEqual(await fs.readFile(path.join(source, file)), await fs.readFile(path.join(target, file)));
   await fs.writeFile(path.join(source, 'assets/powershell/pwsh.exe'), 'changed');
   await assert.rejects(copyRuntimeSources(source, path.join(root, 'damaged')), /hash mismatch/);
+});
+
+test('Windows cold start bundles shared schema entry points without changing validation or package identity', {
+  skip: process.platform !== 'win32',
+}, async t => {
+  const { copyRuntimeDependency } = require('./stage-harness-distribution.cjs');
+  const { pathToFileURL } = require('node:url');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'cb-schema-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const runtime = path.resolve(__dirname, '../runtime');
+  const source = name => path.join(runtime, 'harness/node_modules', name);
+  const load = (root, name) => import(pathToFileURL(path.join(root, name)));
+  const typebox = await copyRuntimeDependency(runtime, source('typebox'), dir);
+  const zod = await copyRuntimeDependency(runtime, source('zod'), dir);
+  for (const [name, target] of [['typebox', typebox], ['zod', zod]]) {
+    const manifest = await fs.readFile(path.join(target, 'package.json'), 'utf8');
+    assert.equal(manifest, await fs.readFile(path.join(source(name), 'package.json'), 'utf8'));
+    for (const entry of Object.values(JSON.parse(manifest).exports)) {
+      if (!entry.import || entry.import.includes('*')) continue;
+      const packaged = await load(target, entry.import);
+      const original = await load(source(name), entry.import);
+      assert.deepEqual(Object.keys(packaged), Object.keys(original), entry.import);
+    }
+  }
+  const staged = await fs.readdir(typebox, { recursive: true });
+  assert.ok(staged.filter(file => file.endsWith('.mjs')).length < 100,
+    'the bundled package should not reinstall hundreds of private modules');
+  const { Type } = await load(typebox, 'build/index.mjs');
+  const { Compile } = await load(typebox, 'build/compile/index.mjs');
+  const validator = Compile(Type.Object({ id: Type.String() }));
+  assert.equal(validator.Check({ id: 'ok' }), true);
+  assert.equal(validator.Check({ id: 1 }), false);
+  const { z } = await load(zod, 'index.js');
+  assert.equal(z.ZodString, (await load(zod, 'v4/index.js')).ZodString);
+  assert.equal(z.string().safeParse(1).success, false);
+  assert.equal(require(path.join(zod, 'index.cjs')).z.string().parse('ok'), 'ok');
 });

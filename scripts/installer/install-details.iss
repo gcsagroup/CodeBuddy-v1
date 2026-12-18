@@ -4,6 +4,8 @@ var
   InstallItemLabel: TNewStaticText;
   InstalledFileIndex: TStringList;
   DetailsComponent: String;
+  InstallRootPrefix: String;
+  SampleInstallComponent: Boolean;
 
 procedure RecordInstallDetail(const Detail: String);
 begin
@@ -13,15 +15,25 @@ end;
 
 procedure ShowInstallingFile;
 var
-  FilePath, AppPrefix, Component: String;
+  FilePath, Component: String;
 begin
+#ifdef PackageIndex
+  if not SampleInstallComponent then Exit;
+#endif
+  { The user can change the destination until file copying begins. }
+  if InstallRootPrefix = '' then InstallRootPrefix := AddBackslash(ExpandConstant('{app}'));
   FilePath := ExpandConstant(CurrentFilename);
-  AppPrefix := AddBackslash(ExpandConstant('{app}'));
-  if CompareText(Copy(FilePath, 1, Length(AppPrefix)), AppPrefix) = 0 then
+  if CompareText(Copy(FilePath, 1, Length(InstallRootPrefix)), InstallRootPrefix) = 0 then
   begin
-    Delete(FilePath, 1, Length(AppPrefix));
+    Delete(FilePath, 1, Length(InstallRootPrefix));
+#ifndef PackageIndex
     InstalledFileIndex.Add(FilePath);
+#endif
   end;
+  { Record every path, but do not classify tens of thousands of filenames
+    between visible progress updates. }
+  if not SampleInstallComponent then Exit;
+  SampleInstallComponent := False;
   Component := InstallationComponent(FilePath);
   if Component <> DetailsComponent then
   begin
@@ -34,8 +46,8 @@ end;
 procedure InitializeInstallDetails(Top: Integer);
 begin
   InstalledFileIndex := TStringList.Create;
-  InstalledFileIndex.Sorted := True;
-  InstalledFileIndex.Duplicates := dupIgnore;
+  { The uninstall observer scans this list. It does not need a sorted index. }
+  SampleInstallComponent := True;
   InstallItemLabel := TNewStaticText.Create(WizardForm);
   InstallItemLabel.Parent := WizardForm.InstallingPage;
   InstallItemLabel.SetBounds(WizardForm.ProgressGauge.Left, Top, WizardForm.ProgressGauge.Width, ScaleY(20));

@@ -46,6 +46,12 @@ try {
   { cwd: evidence, windowsHide: true, encoding: 'utf8', timeout: 30000 });
   assert.equal(python.error, undefined);
   assert.equal(python.status, 0, python.stderr);
+  if (process.platform === 'win32') {
+    const zipped = spawnSync(dependencies.value.python, ['-I', '-B', '-c',
+      'import asyncio, tzdata, encodings, zoneinfo, openpyxl, xlsxwriter; assert all(".zip" in m.__file__ for m in [asyncio, tzdata, encodings, openpyxl, xlsxwriter]); assert zoneinfo.ZoneInfo("Asia/Shanghai").key == "Asia/Shanghai"; asyncio.run(asyncio.sleep(0))'],
+    { cwd: evidence, windowsHide: true, encoding: 'utf8', timeout: 30000 });
+    assert.equal(zipped.status, 0, zipped.stderr);
+  }
   const { checkOffice } = await import(pathToFileURL(path.join(stage, 'runtime/office-check.mjs')));
   await checkOffice(dependencies.value.python);
   // Use relocated bundled Node/Python/Pyright, including after macOS signing.

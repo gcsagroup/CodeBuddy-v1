@@ -40,15 +40,16 @@ WizardSmallImageFile={#ProductImage}
 WizardImageFile=
 WizardStyle=modern light
 WizardSizePercent=100,100
-; Keep the offline payload in one solid stream. The larger dictionary is
-; especially useful for related Electron, language and Office libraries.
-Compression=lzma2/ultra64
-SolidCompression=yes
+; A moderate dictionary compresses the large binaries while independent
+; streams keep verified upgrades from decoding files they already have.
+Compression=lzma2/normal
+SolidCompression=no
 CloseApplications=no
 RestartApplications=no
 Uninstallable=yes
 UninstallDisplayName=CodeBuddy
-SetupLogging=yes
+; The full per-file trace is available with /LOG or /LOG="path".
+SetupLogging=no
 UninstallLogging=yes
 
 [Languages]
@@ -78,9 +79,22 @@ FinishedLabelNoIcons=CodeBuddy 已安装到你的电脑。%n%n单击“完成”
 ClickFinish=
 
 [Files]
+#ifdef PackageHashes
+Source: "{#UpgradeVerifier}"; Flags: dontcopy noencryption
+Source: "{#PackageHashes}"; Flags: dontcopy noencryption
+Source: "{#PackageIndex}"; DestDir: "{app}\resources"; DestName: "installed-files.txt"; Flags: ignoreversion; BeforeInstall: BeginPayloadCopy
+#else
+#ifdef PackageIndex
+Source: "{#PackageIndex}"; DestDir: "{app}\resources"; DestName: "installed-files.txt"; Flags: ignoreversion
+#endif
+#endif
 Source: "{#ProductImage}"; DestDir: "{app}\resources"; DestName: "installer-logo.png"; Flags: ignoreversion; BeforeInstall: ShowInstallingFile
+#ifdef PackageHashes
+Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; BeforeInstall: ShowInstallingFile; Check: NeedsPackagedFile
+#else
 Source: "{#AppSource}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; BeforeInstall: ShowInstallingFile
-Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion; BeforeInstall: ShowInstallingFile
+#endif
+Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion; BeforeInstall: FinishPayloadCopy
 Source: "..\..\runtime\tools\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs; BeforeInstall: ShowInstallingFile
 
 [Icons]
@@ -114,6 +128,7 @@ var
   StartMenuShortcut: TNewCheckBox;
   LaunchOnFinish: TNewCheckBox;
   ProgressText: TNewStaticText;
+  LastProgressPercent: Integer;
   ShortcutsApplied: Boolean;
 
 procedure ApplyShortcutChoices;
@@ -135,20 +150,6 @@ begin
   ShortcutsApplied := True;
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssInstall then
-    RecordInstallDetail('开始准备 CodeBuddy')
-  else if CurStep = ssPostInstall then
-  begin
-    InstalledFileIndex.SaveToFile(ExpandConstant('{app}\resources\installed-files.txt'));
-    RecordInstallDetail('已完成 · 应用已准备就绪');
-  end;
-  { Silent installs and closing the finished page must apply the same defaults. }
-  if (CurStep = ssDone) and not ShortcutsApplied then
-    ApplyShortcutChoices;
-end;
-
 procedure LaunchOnFinishClick(Sender: TObject);
 begin
   if WizardForm.RunList.Items.Count > 0 then
@@ -156,9 +157,65 @@ begin
 end;
 
 #include "installer-ui.iss"
+#ifdef PackageHashes
+#include "verified-upgrade.iss"
+#endif
+
+procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);
+begin
+  if WizardSilent or (CurPageID <> wpInstalling) or not Confirm then Exit;
+  Confirm := False;
+  Cancel := TaskDialogMsgBox('要停止安装 CodeBuddy 吗？',
+    '继续安装会保留当前进度。退出后需要重新运行安装包。', mbConfirmation,
+    MB_YESNO, ['继续安装', '退出安装'], 0) = IDNO;
+#ifdef PackageHashes
+  if Cancel and VerifyingUpgrade then
+    SaveStringToFile(ExpandConstant('{tmp}\cancel.verify'), '1', False);
+#endif
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then
+  begin
+    RecordInstallDetail('开始准备 CodeBuddy');
+#ifdef PackageHashes
+    BeginVerifiedUpgrade(PreviousScopeDirectory, ProgressText, InstallItemLabel);
+#endif
+  end
+  else if CurStep = ssPostInstall then
+  begin
+#ifndef PackageIndex
+    InstalledFileIndex.SaveToFile(ExpandConstant('{app}\resources\installed-files.txt'));
+#endif
+#ifdef PackageHashes
+    if ReuseRoot <> '' then begin
+      ShowUpgradeProgress(100, '更新完成');
+      ProgressText.Caption := '100%';
+    end;
+    Log('Verified existing files reused: ' + IntToStr(ReusedFiles));
+#endif
+    RecordInstallDetail('已完成 · 应用已准备就绪');
+  end;
+  { Silent installs and closing the finished page must apply the same defaults. }
+  if (CurStep = ssDone) and not ShortcutsApplied then
+    ApplyShortcutChoices;
+end;
+
+procedure FinishPayloadCopy;
+begin
+#ifdef PackageHashes
+  if ReuseRoot <> '' then begin
+    ShowUpgradeProgress(98, '正在完成更新…');
+    Exit;
+  end;
+#endif
+  ShowInstallingFile;
+end;
 
 procedure InitializeWizard;
 begin
+  LastProgressPercent := -1;
   InitializeInstallerUI;
   InitializeLocationSummary;
   WizardForm.Left := StrToIntDef(ExpandConstant('{param:WIZARDX|}'), WizardForm.Left);
@@ -224,7 +281,7 @@ begin
       Log(Problem);
       Result := False;
     end;
-    if Result and not WizardSilent then
+    if Result and not WizardSilent and DirExists(WizardDirValue) then
     begin
       Problem := RunningCodeBuddyMessageForDirectory(WizardDirValue);
       if Problem <> '' then Result := WaitForUpdateExit(WizardDirValue);
@@ -275,9 +332,21 @@ begin
 end;
 
 procedure CurInstallProgressChanged(CurProgress, MaxProgress: Integer);
+var
+  Percent: Integer;
 begin
-  if MaxProgress > 0 then
-    ProgressText.Caption := IntToStr(Round(100.0 * CurProgress / MaxProgress)) + '%';
+#ifdef PackageHashes
+  if ReuseRoot <> '' then begin
+    if CheckedFiles > 0 then SampleInstallComponent := True;
+    Exit;
+  end;
+#endif
+  if MaxProgress <= 0 then Exit;
+  Percent := Trunc(100.0 * CurProgress / MaxProgress);
+  if LastProgressPercent = Percent then Exit;
+  LastProgressPercent := Percent;
+  ProgressText.Caption := IntToStr(Percent) + '%';
+  SampleInstallComponent := True;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);

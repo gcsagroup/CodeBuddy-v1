@@ -111,7 +111,7 @@ for (const arch of ['arm64', 'x64']) {
 test('Office staging requires the host platform and architecture', () => {
   assert.deepEqual(distributionTarget('darwin', 'arm64'), { node: 'node', office: 'mac-arm64' });
   assert.deepEqual(distributionTarget('darwin', 'x64'), { node: 'node', office: 'mac-x64' });
-  assert.deepEqual(distributionTarget('win32', 'x64'), { node: 'node.exe', office: 'win-x64' });
+  assert.deepEqual(distributionTarget('win32', 'x64'), { node: 'codebuddy-runtime.exe', office: 'win-x64' });
   assert.throws(() => distributionTarget('darwin', 'universal'), /Unsupported/);
   assert.throws(() => assertOfficeTarget({ platform: 'win32', arch: 'x64' }, 'darwin', 'arm64'), /does not match/);
   assert.throws(() => assertOfficeTarget({ platform: 'darwin', arch: 'x64' }, 'darwin', 'arm64'), /does not match/);

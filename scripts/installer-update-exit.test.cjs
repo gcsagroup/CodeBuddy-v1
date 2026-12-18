@@ -67,6 +67,12 @@ begin
   Stage := Stage + 1;
   if Stage = 1 then begin
     Require(UpdateExitButton.Enabled = (Mode <> 'worker'), 'Exit button reflects actual main process');
+    Require(UpdateExitForm.ClientWidth < ScaleX(480), 'Prompt must fit inside the directory wizard');
+    Require(UpdateExitText.Top + UpdateExitText.Height < UpdateExitButton.Top, 'Message clears the action row');
+    Require(UpdateExitLinks.Left + UpdateExitLinks.Width < UpdateExitButton.Left, 'Links clear the update action');
+    Require(Pos('重新检测', UpdateExitLinks.Caption) > 0, 'Manual recheck is available without a timer');
+    Require((Pos('返回应用', UpdateExitLinks.Caption) > 0) = (Mode <> 'worker'), 'Reveal only while the main process exists');
+    Require(UpdateExitForm.ActiveControl <> UpdateExitButton, 'Opening the prompt must not default to quitting');
     if (Mode = 'request') or (Mode = 'legacy') or (Mode = 'retry') then
       PostMessage(UpdateExitButton.Handle, $00F5, 0, 0);
     if (Mode = 'manual') or (Mode = 'worker') then

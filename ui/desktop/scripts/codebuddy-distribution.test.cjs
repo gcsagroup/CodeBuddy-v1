@@ -8,6 +8,22 @@ const { TYPE, parse } = require('@formatjs/icu-messageformat-parser');
 const desktopRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(desktopRoot, '..', '..');
 
+test('Windows Electron locale pruning keeps supported regions and the fallback', async t => {
+  const root = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'cb-electron-locales-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const dir = path.join(root, 'locales');
+  fs.mkdirSync(dir);
+  const keep = ['zh-CN.pak', 'zh-TW.pak', 'en-GB.pak', 'pt-BR.pak', 'pt-PT.pak', 'es-419.pak', 'hi.pak', 'metadata.txt'];
+  for (const name of [...keep, 'af.pak']) fs.writeFileSync(path.join(dir, name), name);
+  const { packageAfterExtract } = require('../forge.config.ts').hooks;
+  await packageAfterExtract({}, root, '41.1.0', 'darwin');
+  await assert.rejects(packageAfterExtract({}, root, '41.1.0', 'win32'), /en-US/);
+  assert.ok(fs.existsSync(path.join(dir, 'af.pak')));
+  fs.writeFileSync(path.join(dir, 'en-US.pak'), 'fallback');
+  await packageAfterExtract({}, root, '41.1.0', 'win32');
+  assert.deepEqual(fs.readdirSync(dir).sort(), [...keep, 'en-US.pak'].sort());
+});
+
 test('Windows Vite packages include the hoisted PTY runtime and native prebuild', async (t) => {
   const os = require('node:os');
   const buildPath = fs.mkdtempSync(path.join(os.tmpdir(), 'win-pty-package-'));
@@ -159,11 +175,12 @@ test('desktop sources consume the CodeBuddy distribution metadata', () => {
   assert.match(updatesConfig, /UPDATES_ENABLED\s*=\s*distro\.updatesEnabled/);
   assert.match(updatesConfig, /TELEMETRY_UI_ENABLED\s*=\s*distro\.telemetryUiEnabled/);
   assert.doesNotMatch(githubUpdater, /aaif-goose/);
-  assert.match(githubUpdater, /erjinyi-bool\/CodeBuddy-v1/);
+  assert.match(githubUpdater, /UPDATE_REPOSITORY\s*=\s*['"]gcsagroup\/CodeBuddy-v1['"]/);
   assert.match(indexHtml, /<title>CodeBuddy<\/title>/);
 
   const mainProcess = readDesktopFile(path.join('src', 'main.ts'));
-  assert.match(mainProcess, /app\.setName\(distro\.productName\)/);
+  assert.match(mainProcess, /const identity = desktopIdentity\(distro\.productName, process\.platform, harnessPackaged\)/);
+  assert.match(mainProcess, /app\.setName\(identity\.name\)/);
   assert.match(mainProcess, /CODEBUDDY_DISABLE_PROTOCOL_REGISTRATION/);
   assert.match(mainProcess, /CODEBUDDY_USER_DATA_DIR/);
   assert.match(mainProcess, /app\.setPath\(['"]userData['"],\s*isolatedUserDataDir\)/);
@@ -204,16 +221,14 @@ test('a fresh Harness profile has no bundled endpoint or forced model selection'
   await store.flush();
 });
 
-test('onboarding connects a user-supplied endpoint without a bundled recommendation', () => {
-  const providerSelector = readDesktopFile(
-    path.join('src', 'components', 'onboarding', 'ProviderSelector.tsx')
-  );
-
-  assert.doesNotMatch(providerSelector, /RECOMMENDED_PROVIDER/);
-  assert.match(providerSelector, /<CustomProviderForm/);
-  assert.match(providerSelector, /compactSetup/);
-  assert.match(providerSelector, /discoverModels=\{acpDiscoverCustomProviderModels\}/);
-  assert.match(providerSelector, /onConfigured\(result\.provider_name, data\.models\[0\]\)/);
+test('onboarding offers Loop API without shipping credentials or a preset model', () => {
+  const config = readJson(path.join(repoRoot, 'runtime', 'default-model.json'));
+  assert.deepEqual(config, {
+    loopApi: {
+      apiUrl: 'https://api.loopapi.net/v1',
+      keysUrl: 'https://www.loopapi.net/console/keys',
+    },
+  });
 });
 
 test('all locale catalogs keep the FormatJS message descriptor shape', () => {
@@ -494,7 +509,7 @@ test('Harness Windows build verifies the staged runtime before packaging and sto
   assert.match(runs[0].args[0], /typescript[\\/]bin[\\/]tsc$/);
   assert.match(runs[1].args[0], /i18n-compile\.js$/);
   assert.match(runs[2].args[0], /verify-harness-stage\.mjs$/);
-  assert.equal(runs[2].executable, path.join(fixture.stage, 'node/node.exe'));
+  assert.equal(runs[2].executable, path.join(fixture.stage, 'node/codebuddy-runtime.exe'));
   assert.equal(runs[3].args[1], 'make');
   assert.equal(runs[3].options.env.CODEBUDDY_HARNESS_RESOURCE_DIR, fixture.stage);
   const failed = windowsBuild(t, { failStep: args => args[0].endsWith('verify-harness-stage.mjs') });
@@ -1069,7 +1084,7 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
   assert.equal(prevented, 1, 'the final quit must not start shutdown again');
 });
 
-test('Harness startup shows a centered first-paint loader before React becomes ready', () => {
+test('Harness startup shows a centered first-paint loader before React becomes ready', async () => {
   const mainProcess = readDesktopFile('src/main.ts');
   const createChatStart = mainProcess.indexOf('const createChat = async');
   const createLauncherStart = mainProcess.indexOf('const createLauncher =', createChatStart);
@@ -1085,7 +1100,14 @@ test('Harness startup shows a centered first-paint loader before React becomes r
   assert.match(html, /class="startup-loader first-paint" role="status"/);
   assert.match(html, /src\/styles\/startup-loader\.css/);
   const loader = readDesktopFile('src/styles/startup-loader.css');
-  assert.match(loader, /place-items: center/);
+  assert.match(loader, /place-items: (?:safe )?center/);
+  const { firstPaintAssets } = await import('./first-paint-assets.mjs');
+  const render = firstPaintAssets().transformIndexHtml.handler;
+  const built = render(html.replace('./src/styles/startup-loader.css', './assets/main.css'));
+  assert.match(built, /<style>[\s\S]*@keyframes welcome-orbit-turn/);
+  assert.match(built, /welcome-orbit-mark" src="data:image\/png;base64,/);
+  assert.ok(built.indexOf('./assets/main.css') > built.indexOf('class="startup-loader first-paint"'));
+  assert.equal(render('<html><head></head><body></body></html>'), '<html><head></head><body></body></html>');
   assert.match(loader, /#root > \.startup-loader[^}]*position: fixed; inset: 0/);
   assert.match(reactReady, /window\.show\(\)/);
   assert.match(reactReady, /window\.webContents\.invalidate\(\)/);

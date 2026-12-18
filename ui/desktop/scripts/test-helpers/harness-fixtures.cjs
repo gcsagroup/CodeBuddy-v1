@@ -77,7 +77,7 @@ function windowsBuild(t, { args = [], failStep } = {}) {
   return { root, desktop, stage, calls, packaged, run: module.exports };
 }
 
-function harnessService(t) {
+function harnessService(t, onProfileReady) {
   const root = temporaryRoot(t);
   const resourcesPath = path.join(root, 'resources');
   const distribution = path.join(resourcesPath, 'harness-distribution');
@@ -85,7 +85,7 @@ function harnessService(t) {
   fs.writeFileSync(path.join(distribution, 'manifest.json'), JSON.stringify({ engine: 'deepseek-harness', schemaVersion: 1 }));
   fs.writeFileSync(path.join(distribution, 'node', process.platform === 'win32' ? 'node.exe' : 'node'), 'fixture');
   const child = new EventEmitter();
-  Object.assign(child, { stdout: new PassThrough(), stderr: new PassThrough(), connected: true });
+  Object.assign(child, { pid: 123, stdout: new PassThrough(), stderr: new PassThrough(), connected: true });
   const calls = [], timers = new Map();
   child.send = message => calls.push({ kind: 'send', message });
   child.kill = () => { calls.push({ kind: 'kill' }); child.emit('exit', 0); };
@@ -105,7 +105,7 @@ function harnessService(t) {
     },
   });
   let unexpected = 0;
-  const ready = exports.startHarnessService({ resourcesPath, home: path.join(root, 'home'),
+  const ready = exports.startHarnessService({ resourcesPath, onProfileReady, home: path.join(root, 'home'),
     workspace: path.join(root, 'workspace'), onUnexpectedExit: () => unexpected++ });
   return { ready, child, calls, timers, root, unexpected: () => unexpected,
     announce(url = 'http://127.0.0.1:4567') { child.emit('message', { type: 'ready', engine: 'deepseek-harness', url, pid: 123 }); } };

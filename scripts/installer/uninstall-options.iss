@@ -106,7 +106,7 @@ begin
   end;
   if CleanupMode <> '' then
   begin
-    Node := ExpandConstant('{app}\resources\harness-distribution\node\node.exe');
+    Node := ExpandConstant('{app}\resources\harness-distribution\node\codebuddy-runtime.exe');
     Helper := ExpandConstant('{app}\resources\harness-distribution\runtime\windows-uninstall.cjs');
     Report := ExpandConstant('{userappdata}\CodeBuddy\uninstall-cleanup.json');
     if not ForceDirectories(ExtractFileDir(Report)) then

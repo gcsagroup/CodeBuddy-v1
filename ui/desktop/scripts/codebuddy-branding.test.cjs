@@ -60,7 +60,9 @@ test('unified navigation preserves titlebar clearance and legacy session routes 
 
   assert.doesNotMatch(appLayout, /left-1\/2 top-\[10px\]/);
   assert.match(navigationPanel, /data-testid="navigation-header-slot"/);
-  assert.match(navigationPanel, /needsTrafficLightInset && 'pt-10'/);
+  // Padding scrolls away at high zoom. Reserve the native controls outside the scrollport.
+  assert.match(appLayout, /needsTrafficLightInset = safeIsMacOS && !isFullScreen/);
+  assert.match(navigationPanel, /needsTrafficLightInset && 'border-t-\[2\.5rem\] border-t-transparent'/);
   assert.match(navigationPanel, /flex h-10 min-w-0 items-center/);
   assert.doesNotMatch(navigationPanel, /<WorkspaceSwitcher/);
   assert.match(unifiedMode, /'\/': '\/codepro'/);
@@ -73,9 +75,14 @@ test('unified navigation preserves titlebar clearance and legacy session routes 
 
 test('packaged Harness admits only loopback IPC readiness and supplies a fresh service secret', async t => {
   const { harnessService } = require('./test-helpers/harness-fixtures.cjs');
-  const fixture = harnessService(t);
+  const profiles = [];
+  const fixture = harnessService(t, saved => profiles.push(saved));
   let ready = false;
   fixture.ready.then(() => { ready = true; });
+  fixture.child.emit('message', { type: 'profile-ready', pid: 321, hasConnections: false });
+  fixture.child.emit('message', { type: 'profile-ready', pid: 123, hasConnections: 'false' });
+  fixture.child.emit('message', { type: 'profile-ready', pid: 123, hasConnections: true });
+  assert.deepEqual(profiles, [true], 'only the current service can report saved connections');
   fixture.announce('http://example.com:4567');
   fixture.announce('https://127.0.0.1:4567');
   await new Promise(resolve => setImmediate(resolve));

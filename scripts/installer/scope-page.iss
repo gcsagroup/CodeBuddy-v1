@@ -1,8 +1,10 @@
+#include "wizard-layout.iss"
+
 var
   ScopePage: TWizardPage;
   Machine, Personal: TNewRadioButton;
   StatusText: TNewStaticText;
-  PreviousMachine, PreviousUser: String;
+  PreviousMachine, PreviousUser, SetupTitle: String;
   FixedScope, HandoffComplete, MachineRequested, EnginePrepared: Boolean;
   PrepareTimer: UINT_PTR;
 
@@ -10,6 +12,12 @@ function SetPrepareTimer(Wnd: HWND; Id: UINT_PTR; Delay: UINT; Callback: LongWor
   external 'SetTimer@user32.dll stdcall';
 function KillPrepareTimer(Wnd: HWND; Id: UINT_PTR): Boolean;
   external 'KillTimer@user32.dll stdcall';
+function FindSetupWizard(ClassName, Caption: String): HWND;
+  external 'FindWindowW@user32.dll stdcall';
+function SetupWindowVisible(Wnd: HWND): Boolean;
+  external 'IsWindowVisible@user32.dll stdcall';
+function ShowSetupWindow(Wnd: HWND; Command: Integer): Boolean;
+  external 'ShowWindow@user32.dll stdcall';
 
 procedure StopPrepareTimer;
 begin
@@ -29,7 +37,7 @@ procedure ScopeChanged(Sender: TObject);
 var Existing: String;
 begin
   if Machine.Checked then Existing := PreviousMachine else Existing := PreviousUser;
-  if Existing <> '' then StatusText.Caption := '将覆盖升级此范围的现有 CodeBuddy，无需先卸载。' + #13#10 + '安装目录：' + Existing
+  if Existing <> '' then StatusText.Caption := '将覆盖升级已有版本，无需先卸载。'
   else if Machine.Checked then StatusText.Caption := '为所有用户安装需要管理员权限。'
   else StatusText.Caption := '只有当前 Windows 用户可以使用此安装。';
   UpdateScopeShield(WizardForm.CurPageID);
@@ -51,8 +59,9 @@ begin
   Info.AutoSize := False;
   Info.WordWrap := True;
   Info.SetBounds(ScaleX(30), ScaleY(Y), ScopePage.SurfaceWidth - ScaleX(36), ScaleY(44));
-  if Directory <> '' then Info.Caption := '已有 CodeBuddy：' + Directory
-  else Info.Caption := '未检测到此范围的安装，将安装新副本。';
+  Info.Font.Color := $006B6763;
+  if Directory <> '' then Info.Caption := '已安装：' + Directory
+  else Info.Caption := '尚未安装';
   Info.Hint := Info.Caption;
   Info.ShowHint := True;
 end;
@@ -71,15 +80,14 @@ begin
   RegQueryStringValue(HKCU64, Key, 'Inno Setup: App Path', PreviousUser);
   RegQueryStringValue(HKLM64, Key, 'Inno Setup: App Path', PreviousMachine);
   ScopePage := CreateCustomPage(wpWelcome, '安装选项', '为哪位用户安装 CodeBuddy？');
+  InitializeWizardLayout;
   WizardForm.InnerPage.Color := clBtnFace;
   ScopePage.Surface.Color := clBtnFace;
   WizardForm.MainPanel.Color := clWhite;
-  WizardForm.WizardSmallBitmapImage.SetBounds(WizardForm.MainPanel.ClientWidth - ScaleX(64),
-    ScaleY(12), ScaleX(40), ScaleY(40));
   Intro := TNewStaticText.Create(WizardForm);
   Intro.Parent := ScopePage.Surface;
   Intro.Caption := '覆盖升级请选择原来的安装范围。现有用户数据会保留。';
-  Machine := AddChoice(32, '为使用这台电脑的任何人安装（所有用户）');
+  Machine := AddChoice(32, '为此电脑上的所有用户安装');
   AddPreviousInstallation(58, PreviousMachine);
   Personal := AddChoice(110, '仅为我安装（' + GetUserNameString + '）');
   AddPreviousInstallation(136, PreviousUser);
@@ -102,10 +110,20 @@ begin
   Result := (PageID = ScopePage.ID) and FixedScope;
 end;
 
+procedure CheckDirectoryWizard(Wnd: HWND; Msg: UINT; Id: UINT_PTR; Time: DWORD);
+var Child: HWND;
+begin
+  Child := FindSetupWizard('TWizardForm', SetupTitle);
+  if (Child = 0) or (Child = WizardForm.Handle) or not SetupWindowVisible(Child) then Exit;
+  StopPrepareTimer;
+  { Keep Inno's form logically visible so its normal finish path still skips
+    wpReady. Only hide the native window once the next wizard is visible. }
+  ShowSetupWindow(WizardForm.Handle, SW_HIDE);
+end;
+
 #ifdef BundledData
 procedure PrepareApplicationData(Wnd: HWND; Msg: UINT; Id: UINT_PTR; Time: DWORD);
-var
-  Temp: String;
+var Temp: String;
 begin
   StopPrepareTimer;
   Temp := AddBackslash(ExpandConstant('{tmp}'));
@@ -118,6 +136,8 @@ begin
     Log('Application data preparation failed: ' + GetExceptionMessage);
     SaveStringToFile(Temp + 'prepare.failed', '1', False);
   end;
+  if not FixedScope then
+    PrepareTimer := SetPrepareTimer(0, 0, 35, CreateCallback(@CheckDirectoryWizard));
 end;
 #endif
 
@@ -140,26 +160,32 @@ begin
       Params := Params + ' ' + AddQuotes(Arg);
   end;
   StopPrepareTimer;
+  SetupTitle := WizardForm.Caption;
   if not FixedScope then
+  begin
     Params := Params + ' /WIZARDX=' + IntToStr(WizardForm.Left) + ' /WIZARDY=' + IntToStr(WizardForm.Top);
-  StatusText.Caption := '正在准备安装…';
+    WizardForm.Caption := 'CodeBuddy 安装选项';
+  end;
+  StatusText.Caption := '正在打开安装目录设置…';
   WizardForm.NextButton.Enabled := False;
+  WizardForm.Enabled := False;
   WizardForm.Repaint;
   try
     if not EnginePrepared then begin
       ExtractTemporaryFile('CodeBuddy-Install.exe');
       EnginePrepared := True;
     end;
-    WizardForm.Hide;
+    if FixedScope then WizardForm.Hide;
 #ifdef BundledData
-    { Exec pumps this hidden window's messages while the native child owns
-      the visible UI and UAC. Publish the slice only after extraction succeeds. }
+    { Exec pumps timer messages while the native child owns UAC. }
     if not FileExists(ExpandConstant('{tmp}\CodeBuddy-Install-1.bin')) then begin
       DeleteFile(ExpandConstant('{tmp}\prepare.failed'));
       PrepareTimer := SetPrepareTimer(0, 0, 50, CreateCallback(@PrepareApplicationData));
       if PrepareTimer = 0 then RaiseException('无法开始准备安装文件。');
     end;
 #endif
+    if (PrepareTimer = 0) and not FixedScope then
+      PrepareTimer := SetPrepareTimer(0, 0, 35, CreateCallback(@CheckDirectoryWizard));
     Log('Starting installation: ' + Copy(Params, 1, Pos(' ', Params + ' ') - 1));
     if Exec(ExpandConstant('{tmp}\CodeBuddy-Install.exe'), Params, ExpandConstant('{src}'),
       SW_SHOWNORMAL, ewWaitUntilTerminated, ExitCode) then begin
@@ -175,11 +201,12 @@ begin
     StatusText.Caption := '无法准备安装程序：' + GetExceptionMessage;
   end;
   StopPrepareTimer;
+  WizardForm.Enabled := True;
   Log('Installation result: ' + IntToStr(Result) + ' ' + StatusText.Caption);
-  { Inno forces wpReady while the outer wizard is hidden, ignoring
-    DisableReadyPage. Restore it before returning to native navigation so a
-    successful child can finish the outer setup instead of stranding it. }
-  if not FixedScope then WizardForm.Show;
+  if not FixedScope and (Result <> 0) then begin
+    WizardForm.Caption := SetupTitle;
+    ShowSetupWindow(WizardForm.Handle, SW_SHOWNORMAL);
+  end;
   WizardForm.NextButton.Enabled := True;
 end;
 procedure CancelButtonClick(CurPageID: Integer; var Cancel, Confirm: Boolean);

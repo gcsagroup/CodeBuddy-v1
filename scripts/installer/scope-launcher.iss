@@ -61,6 +61,12 @@ end;
 
 procedure CurPageChanged(CurPageID: Integer);
 begin
+  { The child has already shown completion. The outer setup has no files
+    to install and should never paint a second empty progress page. }
+  if HandoffComplete and (CurPageID = wpInstalling) then begin
+    WizardForm.Hide;
+    Exit;
+  end;
   UpdateScopeShield(CurPageID);
   if CurPageID = ScopePage.ID then begin
     WizardForm.NextButton.Caption := SetupMessage(msgButtonNext);

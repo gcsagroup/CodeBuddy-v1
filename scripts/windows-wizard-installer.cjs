@@ -49,7 +49,8 @@ function stageInstallerApplication(packaged, longestRelativePath, temporaryRoot 
   return input;
 }
 
-function inspectApplication(packaged, stage) {
+function inspectApplication(packaged, stage, index, checksums) {
+  const runtimeHashes = new Map();
   const manifestFile = path.join(packaged, 'resources/harness-distribution/manifest.json');
   const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
   if (manifest.engine !== 'deepseek-harness' || manifest.schemaVersion !== 1 || !Array.isArray(manifest.files)) throw new Error('Invalid packaged runtime manifest');
@@ -61,6 +62,7 @@ function inspectApplication(packaged, stage) {
   for (const entry of manifest.files) {
     const file = path.resolve(packaged, 'resources/harness-distribution', entry.path);
     if (!file.startsWith(prefix) || hash(file) !== entry.sha256) throw new Error(`Packaged runtime identity mismatch: ${entry.path}`);
+    if (checksums) runtimeHashes.set(file, entry.sha256);
   }
   let longestRelativePath = 0;
   let files = 0;
@@ -70,17 +72,36 @@ function inspectApplication(packaged, stage) {
       const full = path.join(directory, entry.name);
       if (entry.isSymbolicLink()) throw new Error(`Installer input must not contain links: ${full}`);
       if (entry.isDirectory()) walk(full);
-      else { longestRelativePath = Math.max(longestRelativePath, path.relative(packaged, full).length); files += 1; installedBytes += fs.statSync(full).size; }
+      else {
+        const relative = path.relative(packaged, full);
+        index?.push(relative.replaceAll('/', '\\'));
+        longestRelativePath = Math.max(longestRelativePath, relative.length);
+        checksums?.push((runtimeHashes.get(full) ?? hash(full)) + ' ' + relative.replaceAll('/', '\\'));
+        files += 1;
+        installedBytes += fs.statSync(full).size;
+      }
     }
   };
   walk(packaged);
   return { sourceDigest: manifest.sourceDigest, appAsarSha256: hash(path.join(packaged, 'resources/app.asar')), longestRelativePath, files, installedBytes };
 }
 
+function compileUpgradeVerifier(output) {
+  const compiler = path.join(process.env.WINDIR, 'Microsoft.NET/Framework64/v4.0.30319/csc.exe');
+  const exe = path.join(output, 'VerifyUpgrade.exe');
+  const result = spawnSync(compiler, ['/nologo', '/optimize+', '/target:exe', '/out:' + exe,
+    path.join(__dirname, 'installer/VerifyUpgrade.cs')], { encoding: 'utf8', windowsHide: true });
+  if (result.error) throw result.error;
+  if (result.status !== 0) throw new Error(result.stdout + result.stderr);
+  return exe;
+}
+
 function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir }) {
   const desktop = path.join(root, 'ui/desktop');
   const packaged = appDir ?? path.join(desktop, 'out/CodeBuddy-win32-x64');
-  const identity = inspectApplication(packaged, stage);
+  const files = [];
+  const checksums = [];
+  const identity = inspectApplication(packaged, stage, files, checksums);
   const compilerInput = stageInstallerApplication(packaged, identity.longestRelativePath);
   if (compilerInput !== packaged) {
     const copied = inspectApplication(compilerInput, stage);
@@ -100,6 +121,17 @@ function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir })
   if (fs.existsSync(path.join(output, 'CodeBuddy-Setup.exe')))
     output = fs.mkdtempSync(path.join(output, 'build-'));
   const target = path.join(output, 'CodeBuddy-Setup.exe');
+  // The file list for the uninstall progress display is known at build time.
+  // Keep Inno's own uninstall log authoritative for actual file removal.
+  const index = path.join(output, 'installed-files.txt');
+  const licenses = path.join(root, 'runtime/tools/licenses');
+  files.push('resources\\installer-logo.png', 'LICENSE.txt');
+  for (const name of fs.readdirSync(licenses, { recursive: true }))
+    if (fs.statSync(path.join(licenses, name)).isFile()) files.push(path.win32.join('licenses', name));
+  fs.writeFileSync(index, '\uFEFF' + files.sort().join('\r\n') + '\r\n');
+  const digestIndex = path.join(output, 'package-sha256.txt');
+  const verifier = compileUpgradeVerifier(output);
+  fs.writeFileSync(digestIndex, '\uFEFF' + checksums.join('\r\n') + '\r\n');
   const args = [`/DAppSource=${compilerInput}`, `/DAppVersion=${version}`, `/DOutputDir=${output}`,
     `/DProductIcon=${path.join(desktop, 'src/images/icon.ico')}`, `/DProductImage=${path.join(desktop, 'src/images/icon-512.png')}`,
     `/DChineseMessages=${tools.chineseMessages}`, `/DMaxRelativePath=${identity.longestRelativePath}`,
@@ -108,12 +140,16 @@ function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir })
   const data = path.join(output, 'CodeBuddy-Install-1.bin');
   const defines = [...args.slice(0, -1), '/DBundledData=' + data];
   const launcher = [...defines, '/DInnerSetup=' + inner, path.join(root, 'scripts/installer/scope-launcher.iss')];
-  for (const command of [[...defines, args.at(-1)], launcher]) {
+  for (const command of [[...defines, '/DPackageIndex=' + index, '/DPackageHashes=' + digestIndex,
+    '/DUpgradeVerifier=' + verifier, args.at(-1)], launcher]) {
     const result = spawnSync(tools.compiler, command, { cwd: root, stdio: 'inherit', windowsHide: true });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Inno Setup compilation exited ${result.status}`);
   }
   fs.unlinkSync(inner);
+  fs.unlinkSync(index);
+  fs.unlinkSync(digestIndex);
+  fs.unlinkSync(verifier);
   fs.unlinkSync(data);
   if (!fs.existsSync(target)) throw new Error('Inno Setup did not produce CodeBuddy-Setup.exe');
   const receipt = { installer: 'inno', version, builtAt: new Date().toISOString(), compiler: tools.compiler, compilerInput,
@@ -122,4 +158,4 @@ function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir })
   return { target, ...receipt };
 }
 
-module.exports = { buildOptions, resolveCompiler, inspectApplication, stageInstallerApplication, makeWizardInstaller };
+module.exports = { buildOptions, resolveCompiler, inspectApplication, stageInstallerApplication, makeWizardInstaller, compileUpgradeVerifier };

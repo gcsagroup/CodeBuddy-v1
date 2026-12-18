@@ -54,7 +54,7 @@ async function main() {
     console.log(JSON.stringify({ squirrelInstallPathsVerified: true, longestInstallPath }));
   }
   if (finalizeOnly) { console.log(await finalizeInstaller({ desktop, vendor })); return; }
-  run([path.join(root, 'scripts/verify-harness-stage.mjs'), stage], root, path.join(stage, 'node/node.exe'));
+  run([path.join(root, 'scripts/verify-harness-stage.mjs'), stage], root, path.join(stage, 'node/codebuddy-runtime.exe'));
   const forgePackage = require.resolve('@electron-forge/cli/package.json', { paths: [desktop] });
   const forge = JSON.parse(fs.readFileSync(forgePackage, 'utf8'));
   const forgeBin = path.resolve(path.dirname(forgePackage), forge.bin['electron-forge']);

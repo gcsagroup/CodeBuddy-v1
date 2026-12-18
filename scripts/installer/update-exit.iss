@@ -1,7 +1,9 @@
 { UI owns the wait; the application owns task confirmation and normal shutdown. }
 var
   UpdateExitForm: TSetupForm;
-  UpdateExitText: TNewStaticText;
+  UpdateExitHeading, UpdateExitText: TNewStaticText;
+  UpdateExitLinks: TNewLinkLabel;
+  UpdateExitHasMain: Boolean;
   UpdateExitButton: TNewButton;
   UpdateExitTarget: String;
   UpdateExitTimer: UINT_PTR;
@@ -14,6 +16,21 @@ function SetUpdateExitTimer(Wnd: HWND; Event: UINT_PTR; Elapse: UINT; Callback: 
   external 'SetTimer@user32.dll stdcall';
 function KillUpdateExitTimer(Wnd: HWND; Event: UINT_PTR): Boolean;
   external 'KillTimer@user32.dll stdcall';
+
+procedure ShowUpdateExitOptions;
+begin
+  UpdateExitHasMain := GuardMainRunning;
+  if GuardMainRunning then begin
+    UpdateExitHeading.Caption := 'CodeBuddy 正在运行';
+    UpdateExitText.Caption := '退出应用后，安装程序会自动继续。' + #13#10 +
+      '如有任务正在运行，CodeBuddy 会先请你确认。';
+    UpdateExitLinks.Caption := '<a id="return">返回应用</a>　　<a id="check">重新检测</a>';
+  end else begin
+    UpdateExitHeading.Caption := '正在检查应用状态';
+    UpdateExitText.Caption := '请稍候，确认应用已退出后将自动继续更新。';
+    UpdateExitLinks.Caption := '<a id="check">重新检测</a>';
+  end;
+end;
 
 procedure CheckUpdateExit;
 var Problem: String;
@@ -30,6 +47,12 @@ begin
       PostMessage(UpdateExitButton.Handle, $00F5, 0, 0);
       Exit;
     end;
+    if UpdateExitHasMain <> GuardMainRunning then ShowUpdateExitOptions;
+    if not GuardMainRunning then begin
+      UpdateExitButton.Enabled := False;
+      UpdateExitText.Caption := Problem;
+      Exit;
+    end;
     if UpdateExitRequested then begin
       { A dispatched request is not consent: the user may cancel in the app.
         Allow an explicit retry without guessing the app's confirmation state. }
@@ -37,14 +60,12 @@ begin
         UpdateExitButton.Enabled := GuardMainRunning;
         UpdateExitButton.Caption := '再次请求退出';
       end;
-      if UpdateExitTick - UpdateExitStarted >= 30000 then
-        UpdateExitText.Caption := '应用尚未退出。如果应用显示任务确认，请先处理该提示；旧版本可能需要从托盘菜单手动退出。' + #13#10#13#10 +
-          '如果刚才取消了退出，可点击“再次请求退出”。也可以暂不更新；不会强制结束任务。';
-    end else begin
-      UpdateExitButton.Enabled := GuardMainRunning;
-      if not GuardMainRunning then
-        UpdateExitText.Caption := Problem + #13#10#13#10 + '主窗口已退出或无法定位，仅剩后台进程时请等待清理完成。此窗口会自动重新检测。';
-    end;
+      if UpdateExitTick - UpdateExitStarted >= 30000 then begin
+        UpdateExitHeading.Caption := '仍在等待应用退出';
+        UpdateExitText.Caption := '请返回应用确认退出。旧版本可从托盘菜单退出。' + #13#10 +
+          '如果已取消退出，可以再次请求。';
+      end;
+    end else UpdateExitButton.Enabled := True;
   finally
     UpdateExitBusy := False;
   end;
@@ -53,11 +74,6 @@ end;
 procedure UpdateExitTimerTick(Wnd: HWND; Msg: UINT; Timer: UINT_PTR; Time: DWORD);
 begin
   if (UpdateExitForm <> nil) and (not UpdateExitReady) then CheckUpdateExit;
-end;
-
-procedure RetryUpdateExit(Sender: TObject);
-begin
-  CheckUpdateExit;
 end;
 
 procedure RequestUpdateExit(Sender: TObject);
@@ -76,10 +92,14 @@ begin
   if Started then begin
     UpdateExitRequested := True;
     UpdateExitStarted := UpdateExitTick;
-    UpdateExitText.Caption := '正在等待 CodeBuddy 退出…' + #13#10#13#10 +
-      '如有任务正在执行，请在 CodeBuddy 中确认是否退出。取消后可再次请求退出；应用正常收尾后将自动继续安装。';
+    UpdateExitButton.Caption := '等待退出…';
+    UpdateExitHeading.Caption := '正在等待 CodeBuddy 退出';
+    UpdateExitText.Caption := '如有任务正在运行，请返回应用确认是否退出。' + #13#10 +
+      '退出后将自动继续更新。';
   end else begin
-    UpdateExitText.Caption := '无法请求应用退出。请保存工作，从 CodeBuddy 托盘菜单退出后重新检测；不会强制结束任务。';
+    UpdateExitHeading.Caption := '无法请求退出';
+    UpdateExitText.Caption := '请保存工作，从系统托盘退出 CodeBuddy。' + #13#10 +
+      '退出后将自动继续更新。';
     UpdateExitButton.Enabled := True;
   end;
 end;
@@ -99,55 +119,99 @@ begin
   end;
 end;
 
+procedure UpdateExitLinkClick(Sender: TObject; const Link: String; LinkType: TSysLinkType);
+begin
+  if Link = 'return' then RevealUpdateApp(Sender)
+  else if Link = 'check' then CheckUpdateExit;
+end;
+
 function WaitForUpdateExit(const Directory: String): Boolean;
-var RetryButton, CancelButton, ReturnButton: TNewButton; Heading: TNewStaticText;
+var
+  CancelButton: TNewButton;
+  Mark: TBitmapImage;
+  Divider: TPanel;
+  Margin, TextLeft, RowTop: Integer;
 begin
   Result := False;
   UpdateExitTarget := Directory;
   UpdateExitRequested := False;
   UpdateExitReady := False;
   UpdateExitBusy := False;
-  UpdateExitForm := CreateCustomForm(540, 290, False, False);
+  UpdateExitForm := CreateCustomForm(ScaleX(428), ScaleY(157), False, False);
   try
     UpdateExitForm.Caption := '更新 CodeBuddy';
-    UpdateExitForm.Position := poScreenCenter;
     UpdateExitForm.Font.Assign(WizardForm.Font);
-    Heading := TNewStaticText.Create(UpdateExitForm);
-    Heading.Parent := UpdateExitForm;
-    Heading.SetBounds(ScaleX(24), ScaleY(22), ScaleX(492), ScaleY(28));
-    Heading.Font.Style := [fsBold];
-    Heading.Caption := '更新前需要退出 CodeBuddy';
+    { Match the wizard units after font scaling, including high DPI desktops. }
+    UpdateExitForm.ClientWidth := ScaleX(428);
+    UpdateExitForm.ClientHeight := ScaleY(157);
+    UpdateExitForm.Color := clWindow;
+    UpdateExitForm.Position := poScreenCenter;
+    if WizardForm.Visible then begin
+      UpdateExitForm.Position := poDesigned;
+      UpdateExitForm.Left := WizardForm.Left + (WizardForm.Width - UpdateExitForm.Width) div 2;
+      UpdateExitForm.Top := WizardForm.Top + (WizardForm.Height - UpdateExitForm.Height) div 2;
+    end;
+
+    Margin := ScaleX(20);
+    Mark := TBitmapImage.Create(UpdateExitForm);
+    Mark.Parent := UpdateExitForm;
+    if WizardForm.WizardSmallBitmapImage.PngImage.Width > 0 then
+      Mark.PngImage.Assign(WizardForm.WizardSmallBitmapImage.PngImage)
+    else
+      Mark.Bitmap.Assign(WizardForm.WizardSmallBitmapImage.Bitmap);
+    Mark.Stretch := True;
+    Mark.BackColor := clWindow;
+    Mark.SetBounds(Margin, ScaleY(21), ScaleX(36), ScaleX(36));
+    TextLeft := Mark.Left + Mark.Width + ScaleX(14);
+
+    UpdateExitHeading := TNewStaticText.Create(UpdateExitForm);
+    UpdateExitHeading.Parent := UpdateExitForm;
+    UpdateExitHeading.Font.Size := 12;
+    UpdateExitHeading.Font.Style := [fsBold];
+    UpdateExitHeading.Font.Color := clWindowText;
+    UpdateExitHeading.SetBounds(TextLeft, ScaleY(19), UpdateExitForm.ClientWidth - TextLeft - Margin, ScaleY(24));
     UpdateExitText := TNewStaticText.Create(UpdateExitForm);
     UpdateExitText.Parent := UpdateExitForm;
-    UpdateExitText.SetBounds(ScaleX(24), ScaleY(62), ScaleX(492), ScaleY(120));
     UpdateExitText.AutoSize := False;
     UpdateExitText.WordWrap := True;
-    UpdateExitText.Caption := 'CodeBuddy 正在运行。请选择正常退出后继续更新，或暂不更新。' + #13#10#13#10 +
-      '如有任务正在执行，应用会请你确认；安装程序不会强制结束进程。手动退出后也会自动继续。';
+    if not HighContrastActive then UpdateExitText.Font.Color := $00645447;
+    UpdateExitText.SetBounds(TextLeft, ScaleY(48), UpdateExitForm.ClientWidth - TextLeft - Margin, ScaleY(51));
+
+    RowTop := UpdateExitForm.ClientHeight - ScaleY(55);
+    Divider := TPanel.Create(UpdateExitForm);
+    Divider.Parent := UpdateExitForm;
+    Divider.BevelOuter := bvNone;
+    Divider.ParentBackground := False;
+    Divider.Caption := '';
+    Divider.Color := clBtnShadow;
+    if not HighContrastActive then Divider.Color := $00EBE7E4;
+    Divider.SetBounds(0, RowTop, UpdateExitForm.ClientWidth, 1);
+
+    UpdateExitLinks := TNewLinkLabel.Create(UpdateExitForm);
+    UpdateExitLinks.Parent := UpdateExitForm;
+    UpdateExitLinks.AutoSize := False;
+    UpdateExitLinks.UseVisualStyle := HighContrastActive;
+    UpdateExitLinks.OnLinkClick := @UpdateExitLinkClick;
+    UpdateExitLinks.TabStop := True;
+    UpdateExitLinks.SetBounds(Margin, RowTop + ScaleY(19), ScaleX(163), ScaleY(23));
+
     UpdateExitButton := TNewButton.Create(UpdateExitForm);
     UpdateExitButton.Parent := UpdateExitForm;
-    UpdateExitButton.SetBounds(ScaleX(24), ScaleY(235), ScaleX(184), ScaleY(32));
-    UpdateExitButton.Caption := '退出并继续更新';
+    UpdateExitButton.SetBounds(UpdateExitForm.ClientWidth - Margin - ScaleX(112),
+      RowTop + ScaleY(13), ScaleX(112), ScaleY(29));
+    UpdateExitButton.Caption := '退出并更新';
     UpdateExitButton.OnClick := @RequestUpdateExit;
-    RetryButton := TNewButton.Create(UpdateExitForm);
-    RetryButton.Parent := UpdateExitForm;
-    RetryButton.SetBounds(ScaleX(220), ScaleY(235), ScaleX(136), ScaleY(32));
-    RetryButton.Caption := '重新检测';
-    RetryButton.OnClick := @RetryUpdateExit;
     CancelButton := TNewButton.Create(UpdateExitForm);
     CancelButton.Parent := UpdateExitForm;
-    CancelButton.SetBounds(ScaleX(368), ScaleY(235), ScaleX(148), ScaleY(32));
+    CancelButton.SetBounds(UpdateExitButton.Left - ScaleX(90), UpdateExitButton.Top,
+      ScaleX(82), UpdateExitButton.Height);
     CancelButton.Caption := '暂不更新';
     CancelButton.ModalResult := mrCancel;
     CancelButton.Cancel := True;
     CancelButton.Default := True;
     UpdateExitForm.ActiveControl := CancelButton;
     UpdateExitButton.Enabled := GuardMainRunning;
-    ReturnButton := TNewButton.Create(UpdateExitForm);
-    ReturnButton.Parent := UpdateExitForm;
-    ReturnButton.SetBounds(ScaleX(24), ScaleY(188), ScaleX(160), ScaleY(30));
-    ReturnButton.Caption := '返回 CodeBuddy';
-    ReturnButton.OnClick := @RevealUpdateApp;
+    ShowUpdateExitOptions;
     UpdateExitTimer := SetUpdateExitTimer(0, 0, 2000, CreateCallback(@UpdateExitTimerTick));
     { If a timer cannot be created, manual recheck remains available. }
     Result := UpdateExitForm.ShowModal = mrOk;

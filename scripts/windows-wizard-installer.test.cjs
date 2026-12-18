@@ -5,7 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
-const { buildOptions, resolveCompiler, inspectApplication, stageInstallerApplication } = require('./windows-wizard-installer.cjs');
+const { buildOptions, resolveCompiler, inspectApplication, stageInstallerApplication, compileUpgradeVerifier } = require('./windows-wizard-installer.cjs');
 
 test('native installer has no data selection page, uses the default and preserves existing UTF-8 locations', { timeout: 60000 }, t => {
   if (process.platform !== 'win32') return t.skip('Requires the native Windows Inno compiler');
@@ -146,8 +146,12 @@ function application(t) {
 
 test('installer input binds every runtime file to the stage and measures the actual relative install paths', t => {
   const { packaged, stage } = application(t);
-  const result = inspectApplication(packaged, stage);
+  const index = [];
+  const result = inspectApplication(packaged, stage, index);
   assert.equal(result.files, 4);
+  assert.equal(index.length, result.files);
+  assert.ok(index.includes('resources\\harness-distribution\\runtime.mjs'));
+  assert.ok(index.every(file => !path.win32.isAbsolute(file)));
   assert.equal(result.sourceDigest, 'fixture-digest');
   assert.equal(result.longestRelativePath, 'resources/harness-distribution/manifest.json'.length);
   assert.match(result.appAsarSha256, /^[a-f0-9]{64}$/);
@@ -239,4 +243,80 @@ end;
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root, 'runtime-receipt.json'), 'utf8')), { passed: true });
   assert.equal(fs.readFileSync(path.join(root, 'installed/中文.txt'), 'utf8'), 'fixture contents');
   assert.equal(fs.readFileSync(path.join(root, 'installed/nested/payload.txt'), 'utf8'), 'fixture contents');
+});
+
+test('upgrade verifies actual bytes and restores damaged, missing and unowned files', { timeout: 60000 }, t => {
+  if (process.platform !== 'win32') return t.skip('Requires Inno Setup');
+  const { compiler } = resolveCompiler();
+  const root = fs.mkdtempSync(path.resolve(__dirname, '../target/installer-reuse-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const app = path.join(root, 'installed');
+  const index = path.join(app, 'resources/installed-files.txt');
+  fs.mkdirSync(path.dirname(index), { recursive: true });
+  for (const f of ['unins000.exe', 'unins000.dat']) fs.writeFileSync(path.join(app, f), '');
+  const files = ['中文.txt', 'broken.txt', 'missing.txt', 'changed.txt', 'unowned.txt'];
+  const digest = crypto.createHash('sha256').update('correct').digest('hex');
+  const input = path.join(root, 'payload');
+  fs.mkdirSync(input);
+  for (const file of files) {
+    fs.writeFileSync(path.join(input, file), 'correct');
+    if (file !== 'missing.txt') fs.writeFileSync(path.join(app, file), file === 'broken.txt' ? 'corrupt' : 'correct');
+  }
+  fs.writeFileSync(index, '\uFEFF' + files.slice(0, 4).join('\r\n'));
+  fs.writeFileSync(path.join(root, 'package-sha256.txt'), '\uFEFF' + files.map(f => digest + ' ' + f).join('\r\n'));
+  compileUpgradeVerifier(root);
+  const script = path.join(root, 'reuse.iss');
+  fs.writeFileSync(script, `
+[Setup]
+AppId=CodeBuddyVerifiedUpgradeFixture
+AppName=UpgradeFixture
+AppVersion=1
+DefaultDirName={src}\\installed
+UsePreviousAppDir=no
+PrivilegesRequired=lowest
+Uninstallable=no
+CreateUninstallRegKey=no
+DisableWelcomePage=yes
+DisableDirPage=yes
+DisableProgramGroupPage=yes
+DisableReadyPage=yes
+OutputDir=${root}
+OutputBaseFilename=fixture
+Compression=zip/7
+SolidCompression=no
+[Files]
+Source: "VerifyUpgrade.exe"; Flags: dontcopy noencryption
+Source: "package-sha256.txt"; Flags: dontcopy noencryption
+Source: "package-sha256.txt"; DestDir: "{app}"; BeforeInstall: BeginPayloadCopy
+Source: "payload\\*"; DestDir: "{app}"; Flags: ignoreversion; Check: NeedsPackagedFile
+[Code]
+#include "${path.join(__dirname, 'installer/verified-upgrade.iss')}"
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssInstall then begin
+    if ExpandConstant('{param:FAILWORKER|0}') = '1' then
+      SaveStringToFile(ExpandConstant('{tmp}\\cancel.verify'), '1', False);
+    BeginVerifiedUpgrade(ExpandConstant('{app}'), WizardForm.StatusLabel, WizardForm.FilenameLabel);
+    { A verified file replaced before the copy decision must be repaired. }
+    SaveStringToFile(ExpandConstant('{app}\\changed.txt'), 'changed while verifying', False);
+  end;
+  if CurStep = ssPostInstall then Log('REUSED=' + IntToStr(ReusedFiles));
+end;
+`);
+  const compile = spawnSync(compiler, ['/Q', script], { encoding: 'utf8', windowsHide: true });
+  assert.equal(compile.status, 0, compile.stdout + compile.stderr);
+  const log = path.join(root, 'install.log');
+  const run = spawnSync(path.join(root, 'fixture.exe'), ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=' + log], { windowsHide: true, timeout: 20000 });
+  const detail = fs.readFileSync(log, 'utf8');
+  assert.equal(run.status, 0, detail);
+  assert.match(detail, /Files verified for reuse: 2\b/);
+  assert.match(detail, /REUSED=1\b/);
+  for (const file of files) assert.equal(fs.readFileSync(path.join(app, file), 'utf8'), 'correct');
+  const fallback = path.join(root, 'fallback.log');
+  const retry = spawnSync(path.join(root, 'fixture.exe'), ['/VERYSILENT', '/FAILWORKER=1', '/SUPPRESSMSGBOXES', '/NORESTART', '/LOG=' + fallback], { windowsHide: true, timeout: 20000 });
+  const fallbackLog = fs.readFileSync(fallback, 'utf8');
+  assert.equal(retry.status, 0, fallbackLog);
+  assert.match(fallbackLog, /Verification unavailable/);
+  assert.match(fallbackLog, /REUSED=0\b/);
+  for (const file of files) assert.equal(fs.readFileSync(path.join(app, file), 'utf8'), 'correct');
 });

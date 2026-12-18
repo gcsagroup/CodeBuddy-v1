@@ -44,7 +44,8 @@ it('keeps invalid and failed drafts, allows depth zero and saves only explicit l
     maxDepth: 0,
     maxActiveSubagents: 4,
   });
-  expect(dirty).toHaveBeenLastCalledWith(false);
+  // The status renders before the effect notifies the parent about the saved draft.
+  await waitFor(() => expect(dirty).toHaveBeenLastCalledWith(false));
   expect(save).toBeDisabled();
 });
 

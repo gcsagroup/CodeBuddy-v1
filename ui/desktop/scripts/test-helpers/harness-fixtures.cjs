@@ -77,7 +77,9 @@ function windowsBuild(t, { args = [], failStep } = {}) {
   return { root, desktop, stage, calls, packaged, run: module.exports };
 }
 
-function harnessService(t, onProfileReady) {
+async function harnessService(t, onProfileReady) {
+  // The manifest is read asynchronously before the child can receive messages.
+  const { promise: spawned, resolve: signalSpawn } = Promise.withResolvers();
   const root = temporaryRoot(t);
   const resourcesPath = path.join(root, 'resources');
   const distribution = path.join(resourcesPath, 'harness-distribution');
@@ -100,13 +102,14 @@ function harnessService(t, onProfileReady) {
     setTimeout(fn, delay) { const key = Symbol(); timers.set(key, { fn, delay }); return key; },
     clearTimeout(key) { timers.delete(key); },
     require(name) {
-      if (name === 'node:child_process') return { spawn(...args) { calls.push({ kind: 'spawn', args }); return child; } };
+      if (name === 'node:child_process') return { spawn(...args) { calls.push({ kind: 'spawn', args }); signalSpawn(); return child; } };
       return serviceRequire(name);
     },
   });
   let unexpected = 0;
   const ready = exports.startHarnessService({ resourcesPath, onProfileReady, home: path.join(root, 'home'),
     workspace: path.join(root, 'workspace'), onUnexpectedExit: () => unexpected++ });
+  await Promise.race([spawned, ready]);
   return { ready, child, calls, timers, root, unexpected: () => unexpected,
     announce(url = 'http://127.0.0.1:4567') { child.emit('message', { type: 'ready', engine: 'deepseek-harness', url, pid: 123 }); } };
 }

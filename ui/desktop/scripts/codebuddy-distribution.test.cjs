@@ -256,8 +256,8 @@ test('CodeBuddy starts in Simplified Chinese and keeps an in-app language switch
 
   assert.match(settingsSource, /language:\s*['"]zh-CN['"]/);
   assert.match(appSettingsSource, /useState<LanguageSetting>\(defaultSettings\.language\)/);
-  assert.match(appSettingsSource, /setSetting\(['"]language['"],\s*nextLanguage\)/);
-  assert.match(appSettingsSource, /reloadApp\(\)/);
+  assert.match(appSettingsSource, /setSetting\(reply \? 'replyLanguage' : 'language', nextLanguage\)/);
+  assert.match(appSettingsSource, /if \(!reply\) window\.electron\.reloadApp\(\)/);
 });
 
 function untranslatedLiteralText(message) {
@@ -296,7 +296,9 @@ test('locale copy detection preserves visible text in ICU branches and rich text
 
 test('the Simplified Chinese catalog has no untranslated English UI copy', () => {
   const zhCN = readJson(path.join(desktopRoot, 'src', 'i18n', 'messages', 'zh-CN.json'));
+  assert.equal(zhCN['presetLabel.TechnicalWriter.tag3'].defaultMessage, 'README');
   const technicalOnlyMessageIds = new Set([
+    'presetLabel.TechnicalWriter.tag3',
     'codeProModels.visionDefaultModel',
     'codeProModels.visionDefaultProvider',
     'customProviderForm.apiUrlPlaceholder',
@@ -1038,7 +1040,7 @@ test('the installer and lifecycle executable selectors order semantic versions n
 
 test('desktop shutdown waits for its Harness owner and bounds an unresponsive service', async t => {
   const { harnessService } = require('./test-helpers/harness-fixtures.cjs');
-  const fixture = harnessService(t);
+  const fixture = await harnessService(t);
   fixture.announce();
   const service = await fixture.ready;
   let closed = false;
@@ -1104,8 +1106,8 @@ test('Harness startup shows a centered first-paint loader before React becomes r
   const { firstPaintAssets } = await import('./first-paint-assets.mjs');
   const render = firstPaintAssets().transformIndexHtml.handler;
   const built = render(html.replace('./src/styles/startup-loader.css', './assets/main.css'));
-  assert.match(built, /<style>[\s\S]*@keyframes welcome-orbit-turn/);
-  assert.match(built, /welcome-orbit-mark" src="data:image\/png;base64,/);
+  assert.match(built, /<style>[\s\S]*\.startup-loader__mark path\s*\{\s*d: path\("[^"]+"\);[\s\S]*@keyframes startup-trace[\s\S]*<\/style>/);
+  assert.match(built, /<svg class="startup-loader__mark"[^>]*>[\s\S]*<g class="startup-loader__ink"><path[\s\S]*<\/svg>/);
   assert.ok(built.indexOf('./assets/main.css') > built.indexOf('class="startup-loader first-paint"'));
   assert.equal(render('<html><head></head><body></body></html>'), '<html><head></head><body></body></html>');
   assert.match(loader, /#root > \.startup-loader[^}]*position: fixed; inset: 0/);

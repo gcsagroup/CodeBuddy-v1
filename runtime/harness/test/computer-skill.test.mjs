@@ -101,7 +101,7 @@ test('compact first request offers the selected pending desktop connection witho
   assert.match(JSON.stringify(first.messages), /Pending MCP: exa/);
   assert.doesNotMatch(JSON.stringify(first), /Wait via servers|Wait for pending MCP/i);
   const discovery = first.tools.find(t => t.function.name === 'search_mcp_tools').function;
-  assert.match(discovery.parameters.properties.servers.description, /only if needed/i);
+  assert.match(discovery.parameters.properties.servers.description, /wait only for needed MCP names/i);
   assert.ok(!first.tools.some(t => t.function.name.startsWith('mcp__')));
   const pending = await create([{ serverName: 'qwen_computer', transport: 'streamable-http', url: `${baseUrl}/mcp`, backgroundStart: true }]);
   await driver.prompt(pending.sessionId, '请检查目标窗口。');

@@ -76,7 +76,7 @@ test('unified navigation preserves titlebar clearance and legacy session routes 
 test('packaged Harness admits only loopback IPC readiness and supplies a fresh service secret', async t => {
   const { harnessService } = require('./test-helpers/harness-fixtures.cjs');
   const profiles = [];
-  const fixture = harnessService(t, saved => profiles.push(saved));
+  const fixture = await harnessService(t, saved => profiles.push(saved));
   let ready = false;
   fixture.ready.then(() => { ready = true; });
   fixture.child.emit('message', { type: 'profile-ready', pid: 321, hasConnections: false });

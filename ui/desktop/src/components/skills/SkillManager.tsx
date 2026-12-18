@@ -205,10 +205,43 @@ const i18n = defineMessages({
   },
 });
 
+const builtInSkillNames = defineMessages({
+  'diagnose-windows-sandbox-acl': { id: 'builtinSkill.windowsAccess', defaultMessage: 'Windows permissions' },
+  'computer-use': { id: 'toolbox.computerGuide', defaultMessage: 'Desktop operation guide' },
+  'web-acceptance': { id: 'builtinSkill.web-acceptance', defaultMessage: 'Web acceptance' },
+  'code-navigation': { id: 'builtinSkill.code-navigation', defaultMessage: 'Code definitions and references' },
+  'versioned-docs': { id: 'builtinSkill.versioned-docs', defaultMessage: 'Version-matched documentation' },
+  'media-quality': { id: 'builtinSkill.media-quality', defaultMessage: 'Media quality inspection' },
+  'systematic-debugging': { id: 'builtinSkill.systematic-debugging', defaultMessage: 'Systematic Debugging' },
+  'verification-before-completion': { id: 'builtinSkill.verification-before-completion', defaultMessage: 'Verification Before Completion' },
+  'modern-web-guidance': { id: 'builtinSkill.modern-web-guidance', defaultMessage: 'Modern Web Guidance' },
+  'agent-creator': { id: 'builtinSkill.agent-creator', defaultMessage: 'Agent creator' },
+});
+const builtInSkillDescriptions = defineMessages({
+  'diagnose-windows-sandbox-acl': { id: 'builtinSkill.windowsAccessDescription', defaultMessage: 'Diagnose unexpected access denials in the DSH sandbox and repair confirmed ACL errors.' },
+  'computer-use': {
+    id: 'toolbox.computerGuideDescription',
+    defaultMessage:
+      'Guides the model through observation, input and result verification. Uses the Computer control tools.',
+  },
+  'web-acceptance': { id: 'toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility', defaultMessage: 'Check browser interactions, mobile layout and accessibility.' },
+  'code-navigation': { id: 'toolboxLocalization.findCodeDefinitionsAndReferencesToAssess', defaultMessage: 'Find code definitions and references to assess change impact.' },
+  'versioned-docs': { id: 'toolboxLocalization.lookUpAPIDocumentationForTheProject', defaultMessage: 'Look up API documentation for the project dependency version.' },
+  'media-quality': { id: 'toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation', defaultMessage: 'Inspect media dimensions, transparent bounds and animation timing.' },
+  'systematic-debugging': { id: 'toolboxLocalization.reproduceAFailureAndTraceItsCause', defaultMessage: 'Reproduce a failure and trace its cause before fixing it.' },
+  'verification-before-completion': { id: 'toolboxLocalization.runChecksAndExamineTheirResultsBefore', defaultMessage: 'Run checks and examine their results before reporting completion.' },
+  'modern-web-guidance': { id: 'toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb', defaultMessage: 'Offline guides for building and reviewing web interfaces.' },
+  'agent-creator': { id: 'builtinSkill.agentCreatorDescription', defaultMessage: 'Create a reusable custom agent or refine a draft. Not for running regular tasks.' },
+});
+
 export function localizeKnownBuiltInSkill(
   source: Pick<SourceEntry, 'name' | 'description'>,
-  _intl: IntlShape
+  intl: IntlShape
 ) {
+  if (Object.prototype.hasOwnProperty.call(builtInSkillNames, source.name)) {
+    const key = source.name as keyof typeof builtInSkillNames;
+    return { name: intl.formatMessage(builtInSkillNames[key]), description: intl.formatMessage(builtInSkillDescriptions[key]) };
+  }
   return { name: source.name, description: source.description };
 }
 
@@ -437,7 +470,7 @@ export default function SkillManager({
       const visible = skillPresentation(skill, intl);
       return (
         !needle ||
-        `${visible.name} ${visible.description}`.toLocaleLowerCase(intl.locale).includes(needle)
+        `${skill.name} ${visible.name} ${visible.description}`.toLocaleLowerCase(intl.locale).includes(needle)
       );
     });
   }, [intl, search, skills]);

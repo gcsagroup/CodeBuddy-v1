@@ -43,6 +43,7 @@ vi.mock('../chatSessionStore', () => ({
     startPromptRequest: vi.fn(() => true),
     finishPromptRequest: vi.fn(),
     startPromptAttempt: vi.fn(),
+    setPromptReplyLocale: vi.fn(),
     finishPromptAttemptIfCurrent: vi.fn(),
     isCurrentPromptAttempt: vi.fn(),
     setMessages: vi.fn(),
@@ -538,6 +539,17 @@ describe('acpChatSessionController.submitMessage', () => {
       expect(onFinish).toHaveBeenCalledTimes(scenario === 'current' ? 1 : 0);
     }
   );
+
+  it('uses the same fixed language for the progress display and outgoing turn', async () => {
+    vi.mocked(window.electron.getSetting).mockResolvedValueOnce('ja');
+    const message = userMessage();
+    await acpChatSessionController.submitMessage(SESSION_ID, message, {
+      getCurrentSnapshot: () => snapshotWithActivePrompt(null), onFinish: vi.fn(),
+    });
+    const attempt = vi.mocked(acpChatSessionActions.startPromptAttempt).mock.calls[0][1];
+    expect(acpChatSessionActions.setPromptReplyLocale).toHaveBeenCalledWith(SESSION_ID, attempt, 'ja');
+    expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, message, undefined, undefined, 'ja');
+  });
 
   it('reports a native output limit instead of silently completing or automatically retrying', async () => {
     vi.mocked(acpPromptSession).mockResolvedValue({ stopReason: 'max_tokens' } as never);

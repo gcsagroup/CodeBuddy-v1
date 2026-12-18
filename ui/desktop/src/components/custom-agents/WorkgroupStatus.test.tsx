@@ -1,9 +1,13 @@
-import { act, fireEvent, render, screen, waitFor, cleanup } from '@testing-library/react';
+import type { ReactElement } from 'react';
+import { IntlProvider } from 'react-intl';
+import zh from '../../i18n/messages/zh-CN.json';
+import { act, fireEvent, render as baseRender, screen, waitFor, cleanup } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WorkgroupStatus } from './WorkgroupStatus';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
-vi.mock('react-intl', () => ({ useIntl: () => ({ locale: 'zh-CN' }) }));
+const messages = Object.fromEntries(Object.entries(zh).map(([id, m]) => [id, m.defaultMessage]));
+const render = (ui: ReactElement) => baseRender(ui, { wrapper: ({ children }) => <IntlProvider locale="zh-CN" messages={messages}>{children}</IntlProvider> });
 vi.mock('./agentApi', () => ({ teamRequest: request }));
 afterEach(() => { cleanup(); request.mockReset(); });
 

@@ -19,7 +19,7 @@
 .toolbox-card-heading h3 { width: 100%; font-size: 14px; line-height: 20px; font-weight: 600; }
 .toolbox-card-heading > span { border: 0; padding: 0; border-radius: 0; font-size: 10px; line-height: 16px; background: transparent; }
 .toolbox-card-heading > span + span::before { content: "·"; padding-right: 7px; color: var(--color-text-muted); }
-.toolbox-card-description { margin-top: 5px; font-size: 12px; line-height: 19px; -webkit-line-clamp: 1; }
+.toolbox-card-description { margin-top: 5px; font-size: 12px; line-height: 19px; overflow-wrap: anywhere; }
 .toolbox-card-usage { margin-top: 7px; font-size: 10px; line-height: 15px; }
 .toolbox-card-toggle { width: 48px; padding-right: 12px; }
 .toolbox-card[data-status="failed"] .toolbox-card-status { color: #c14c48; }

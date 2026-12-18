@@ -58,6 +58,7 @@ export interface AcpSnapshotOptions {
 
 export interface AcpSubmitMessageOptions extends AcpSnapshotOptions {
   submittedAtMs?: number;
+  formatSubmitError?(message: string, unknownFailure: boolean): string;
   onFinish(error?: string): void | Promise<void>;
   onAccepted?(): void;
   onRejectedBeforeAcceptance?(): void;
@@ -488,9 +489,15 @@ async function submitMessage(
       await applySessionThinkingDraft(sessionId, selected.provider_name, selected.model_config.model_name);
       assertNoPendingPromptCancellation(sessionId);
     }
-    const response = checkpointContext
-      ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext)
-      : await acpPromptSession(sessionId, userMessage, turnRetry);
+    const replyLanguage = await window.electron.getSetting('replyLanguage').catch(() => undefined);
+    assertNoPendingPromptCancellation(sessionId);
+    const fixed = replyLanguage && replyLanguage !== 'system' ? replyLanguage : undefined;
+    if (fixed) acpChatSessionActions.setPromptReplyLocale(sessionId, promptAttemptId, fixed);
+    const response = fixed
+      ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext, fixed)
+      : checkpointContext
+        ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext)
+        : await acpPromptSession(sessionId, userMessage, turnRetry);
     if (!accepted && response.stopReason === 'cancelled') {
       options.onRejectedBeforeAcceptance?.();
     } else if (!accepted) {
@@ -606,9 +613,14 @@ async function submitMessage(
       errorData !== null &&
       'kind' in errorData &&
       errorData.kind === 'vision_error';
+
+    const diagnostic = errorData && typeof errorData === 'object' && 'diagnostic' in errorData
+      ? errorData.diagnostic : undefined;
+    const unknownFailure = !!diagnostic && typeof diagnostic === 'object' &&
+      'code' in diagnostic && diagnostic.code === 'UNKNOWN_FAILURE' && !('httpStatus' in diagnostic);
     const submitError =
       acpChatSessionStore.getSnapshot(sessionId)?.promptError ??
-      (visionError ? errorMessage(error) : 'Submit error: ' + errorMessage(error));
+      (visionError ? errorMessage(error) : options.formatSubmitError?.(errorMessage(error), unknownFailure) ?? 'Submit error: ' + errorMessage(error));
     if (
       acpChatSessionActions.finishPromptAttemptIfCurrent(sessionId, promptAttemptId, submitError)
     ) {

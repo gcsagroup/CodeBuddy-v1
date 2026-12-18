@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "Cara ejen ini bekerja"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "Tindakan gagal. Cuba lagi."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "Ikon aplikasi"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "Avatar untuk ejen baharu {number}"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "Tutup dan kekalkan draf"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "Arahan kerjasama"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "Sahkan buang"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "Sahkan simpanan"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "Sahkan simpanan terakhir sebelum menyerahkan kandungan berbeza."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "Tidak dapat memuatkan draf."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "Imej tersuai"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "Terangkan ejen atau pasukan dalam chat, kemudian semak dan simpan draf di sini."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "Buang draf"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "Buang draf ini? Ejen dan pasukan sedia ada akan dikekalkan."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "Draf sudah dibuang."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "Draf sudah disimpan. Tetapan dikongsi dikekalkan."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "Draf dibuang."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "Draf disimpan: {names}. Tidak dipilih secara automatik."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "Contoh tugasan pasukan"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (sedia ada)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "Kekalkan"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "Simpanan terakhir tidak disahkan. Cuba semula tindakan asal dan kekalkan kandungan ini sehingga disahkan."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "Ejen utama"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "Ahli"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "Nama"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (sumber berubah)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (baharu)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "Ejen baharu: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "Ejen baharu: {agents} · Pasukan baharu: {teams} · Menunggu"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "Ejen baharu: {agents} · Pasukan baharu: {teams}. Menyimpan tidak memilih atau menjalankannya atau memasang kemahiran atau alat."
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "Pasukan baharu"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "Tiada draf tertunda. Draf tidak pernah diterbitkan atau dijalankan secara automatik."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "Memproses…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "Muat semula"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "Pulihkan tetapan peranan"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "Cuba semula pengesahan simpanan"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "Semak draf"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "Semak draf cadangan"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "Arahan peranan"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "Arahan peranan untuk pasukan ini"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "Ejen disimpan: {agents} · Pasukan: {teams}. Pilih secara berasingan dalam Ejen atau Pasukan. Tiada tugas dimulakan."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "Versi dipilih {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "Sumber berubah. Sahkan versi {version}"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "Sumber dipadam. Pilih pengganti."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "Tag dan contoh tugasan"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "Avatar pasukan"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "Penerangan pasukan"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "Nama pasukan"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "Tanggungjawab pasukan"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "Tetapan pasukan · Peranan dikongsi kekal tidak berubah"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "Tag pasukan"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "Versi dipilih tidak dapat dipratonton di sini. Pasukan hanya akan menggunakan tetapan terkini selepas anda mengesahkan."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "Pilihan baharu sedang menunggu input seterusnya; konfigurasi diterima pakai ini milik tugas terdahulu."
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "Konfigurasi utama diterima pakai"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "Model dan sumber ejen"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "Disekat"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "Perubahan di sini menjejaskan ejen utama. Ahli mengekalkan tetapan model bebas mereka."
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "Dikonfigurasi termasuk ketua: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "Pendelegasian dalam perbualan ini"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "Gagal"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "Diwarisi daripada pemanggil"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "Terganggu"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "Rekod model mesej terkini"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "Had dicapai"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "Ahli dengan giliran yang diperhatikan, tidak termasuk ketua: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "Konfigurasi permintaan ahli asli"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "Tiada snapshot model yang diterima pakai tersedia."
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "Belum ada konfigurasi permintaan asli dibaca."
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "Rekod penyertaan tidak lengkap."
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "Direkodkan sebelum penghantaran; ini tidak mengesahkan permintaan telah dihantar atau berjaya."
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "Muat semula tidak tersedia; konfigurasi terakhir yang boleh dibaca dipaparkan."
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "Tetapan peranan"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "Tetapan ahli pasukan yang dipilih"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "Sumber tidak tersedia"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "Tetapan pasukan"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "Giliran berakhir"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "Sedang berjalan"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "Ejen tidak tersedia"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "Gunakan kemas kini"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "Ejen terbina dalam"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "Semak status tugas"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "Tutup"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "Tukar kepada ejen yang boleh diganti"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "Tidak dapat menukar ejen"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "Tidak dapat memuatkan ejen dan pasukan"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "Ejen tersuai"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "Pembantu lalai"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "Selepas penukaran, anda boleh menukar atau mengalih keluar ejen dalam perbualan ini. Sekatan alat, perkhidmatan dan kebenaran dikekalkan."
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "Peranan ruang kerja lama"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "Urus ejen dan pasukan"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "Tugas seterusnya menggunakan {next}. Pilihan semasa masih {current}."
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "Tiada ejen atau pasukan yang sepadan"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "Ejen terkini dan terbina dalam"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "Muat semula"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "Buang "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "Buang pilihan"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "Pulihkan model dan pemikiran yang dikonfigurasi"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "Hasil"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "Cari ejen dan pasukan"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "Pilih ejen"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "Mulakan tugas baharu dengan pilihan ini"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "Pasukan"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "ejen tidak tersedia"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "Sumber tidak tersedia: {resources}. Perkhidmatan yang dinyahdayakan kekal dimatikan."
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "Pilihan anda tidak tersedia. Pilih semula atau gunakan pembantu lalai."
+  },
   "agentStarter.architecture": {
     "defaultMessage": "Semak seni bina semasa dan cadangkan pelan yang praktikal untuk perubahan ini."
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "Pergi ke laman utama"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "Kemas kini terakhir: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "Hasil alat terakhir: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "Tulis dan nyahpepijat kod"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Cuba tanya saya, “Bolehkah anda menyemak kemajuan projek saya?”"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "Saya boleh menyemak kemajuan projek, mencari keperluan terdahulu atau melaraskan kebenaran untuk satu sembang. Saya juga boleh mencipta folder projek, menyerahkan kerja kepada sembang projek dan memberikan ringkasan apabila selesai."
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "Susun dokumen dan data"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "Saya boleh membantu anda memahami kod, mengurus dokumen dan data, menyelesaikan tugas serta menyemak hasilnya. Apakah yang ingin anda lakukan?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "Rancang, laksana dan semak"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "Saya CodeBuddy. Mari kita bekerjasama!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "cari sambungan..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "Lihat data anda secara automatik dengan sambungan penjanaan UI ini."
   },
   "builtInExtension.autoVisualiser.name": {
     "defaultMessage": "Auto Visualiser"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "Ekstrak kandungan PDF, simpan fail web dan urus fail cache. Gunakan kemahiran Office untuk Word, Excel dan PowerPoint."
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "Fail PDF dan web"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "Alat pembangunan umum yang berguna untuk kejuruteraan perisian."
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "Pembangun"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "Ajarkan keutamaan anda kepada CodeBuddy sepanjang penggunaan."
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memori global legasi"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "Pencipta ejen"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "Cipta ejen tersuai boleh guna semula atau perhalusi draf. Bukan untuk menjalankan tugasan biasa."
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "Definisi dan rujukan kod"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "Pemeriksaan kualiti media"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "Panduan web moden"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "Penyahpepijatan sistematik"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "Pengesahan sebelum selesai"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "Dokumentasi sepadan versi"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Penerimaan web"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Kebenaran Windows"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "Diagnosis penolakan akses luar jangka dalam kotak pasir DSH dan baiki ralat ACL."
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "Cari fungsi dan periksa struktur kod sumber."
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "Cipta dan urus aplikasi kecil dalam tetingkap terasing."
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "Visualisasikan data dan sahkan jenis carta serta nilainya."
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "Cari perbualan sebelumnya untuk keputusan terdahulu."
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "Jalankan TypeScript dan periksa hasil serta ralatnya."
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "Ambil rekod aktiviti projek untuk memberikan konteks bagi tugasan kemudian."
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "Ekstrak teks dan imej PDF atau simpan fail web; gunakan kemahiran dokumen Office untuk Word, Excel dan PowerPoint."
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "Baca fail projek, sunting kod dan jalankan ujian."
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "Temui sambungan dan aktifkan atau nyahaktifkannya untuk tugasan."
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "Periksa perubahan dan sejarah; pratonton dan laksanakan operasi kawalan versi yang dibenarkan."
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "Simpan atau ambil memori global legasi, disimpan berasingan daripada memori projek."
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "Ingat konvensyen projek dan ambil semula dalam tugasan kemudian."
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "Buka aplikasi, periksa tetingkapnya dan kendalikan kawalan yang ditetapkan."
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "Temui dan muat arahan kemahiran yang relevan dengan tugasan."
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "Ringkaskan fail terpilih berhubung dengan soalan."
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "Wakilkan subtugasan bebas dan kumpulkan hasilnya."
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "Selenggara senarai semak sesi; item yang ditanda tidak membuktikan penerimaan."
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "Suntik konteks kekal yang dikonfigurasi ke dalam permintaan model; keupayaan ini tidak mendedahkan alat boleh panggil."
+  },
   "cardButtons.configure": {
     "defaultMessage": "Konfigurasi"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Klik di sini untuk membawa CodeBuddy kembali ke fokus."
   },
+  "chatInput.addAction": {
+    "defaultMessage": "Tambah lampiran atau ciri"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "Lampirkan fail"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Tetingkap konteks"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "Mesej sembang utama tidak dapat disimpan. Muat semula baris gilir untuk menyemak status."
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓ untuk menavigasi mesej"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "Memproses fail yang dilepaskan..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "Masukkan dalam baris gilir"
   },
   "chatInput.recording": {
     "defaultMessage": "Merakam..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "Memulakan semula sesi..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "Semak status dan cuba lagi jika perlu"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "Menyimpan mesej dalam baris gilir…"
+  },
   "chatInput.send": {
     "defaultMessage": "Hantar"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "Hentikan"
   },
   "chatInput.transcribing": {
     "defaultMessage": "Mentranskripsi..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Buka butiran alat secara automatik"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "Tidak dapat menghantar mesej."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "Permintaan gagal tanpa sebab khusus. Semak sambungan atau cuba model lain. Jangan kongsi sembang mentah atau respons perkhidmatan."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "Sembang Baharu"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "Memproses tugas"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "Folder projek tidak dapat dipilih. Cuba lagi."
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "Terangkan tugas, hasil yang dijangka dan cara menyemaknya…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "CodePro tidak dapat dimulakan dalam ruang kerja yang dipilih."
@@ -3111,7 +3531,7 @@
     "defaultMessage": "Masa tamat — kesan susulan mungkin perlu disemak"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Batal"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "Tidak dinyatakan"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Pemadatan konteks"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "Terangkan matlamat anda; ejen akan terus bekerja ke arahnya"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "Hantar mesej, / untuk arahan, @ untuk fail atau perbualan"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "Terangkan tugasan untuk dirancang sebelum pelaksanaan"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Memproses..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "Kapasiti: katalog CodeBuddy; penyebaran mungkin menggunakan had yang lebih rendah"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "Kapasiti: dikonfigurasi"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "Kapasiti belum disahkan; bajet lalai. Konfigurasikannya dalam tetapan model"
+  },
+  "contextHint.label": {
+    "defaultMessage": "Konteks"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "Anggaran penjanaan langsung; pemadatan automatik diperiksa antara langkah"
+  },
+  "contextHint.local": {
+    "defaultMessage": "Anggaran tempatan"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "Kapasiti tertunda"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "Semakan awal permintaan terakhir ({source}) — input {input}, had output {output}, tetingkap {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "Bilangan pelayan"
+  },
+  "contextHint.service": {
+    "defaultMessage": "Kapasiti: dilaporkan oleh perkhidmatan"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "Anggaran sesi. Bajet input dan output disemak untuk model yang dipilih semasa menghantar"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "Ambang pemadatan automatik"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "Tidak diketahui"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "Penggunaan konteks"
+  },
+  "contextHint.used": {
+    "defaultMessage": "{value}% digunakan"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "Tahun"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "Pilih contoh, kemudian pilih “Simpan dan gunakan” untuk menyimpan salinan dan mengisi draf."
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "Contoh dipilih. “Simpan dan gunakan” menyimpan salinan walaupun anda membatalkan tugas baharu kemudian."
   },
   "customProviderForm.add": {
     "defaultMessage": "Tambah"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "Pilih direktori…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "Pilih folder"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Direktori semasa"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "Sambung ke pelayan CodeBuddy yang berjalan di tempat lain (memerlukan memulakan semula aplikasi)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "Diterima. Menunggu untuk diproses dalam tugas semasa"
   },
   "followUp.attachments": {
     "defaultMessage": "Lampiran: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "Beratur"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "Tunggu giliran seterusnya (Ctrl+Enter untuk beri arahan)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "Belum dihantar. Masukkan dalam baris gilir"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Cuba lagi"
   },
   "followUp.steer": {
     "defaultMessage": "Arahkan"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "Beri arahan kepada tugas semasa (Ctrl+Enter untuk beratur)"
   },
   "followUp.title": {
     "defaultMessage": "Tambahkan mesej baharu kepada tugas semasa"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Guna {modelId}"
   },
+  "mainChat.clear": {
+    "defaultMessage": "Kosongkan sejarah"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "Kosongkan sejarah sembang utama"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "Mengosongkan…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "Kosongkan sejarah sembang utama?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "Hanya mesej dan konteks sembang utama akan dipadamkan. Memori yang disimpan, sembang lain dan fail projek akan dikekalkan. Tunggu sehingga tugas selesai atau hentikannya dahulu."
+  },
+  "mainChat.failed": {
+    "defaultMessage": "Sejarah tidak dapat dikosongkan. Cuba lagi."
+  },
+  "mainChat.label": {
+    "defaultMessage": "Sembang utama"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "Batal"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Memori projek"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memori"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Akses tulis dalam ruang kerja"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "Pengurusan konteks"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "Perkhidmatan model"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "Pengecaman dan sintesis pertuturan"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "Urus input suara dan main balik balasan."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "Penglihatan dan delegasi"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Top P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "Tetapan model imej sandaran"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Pemadatan konteks"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "Pilih model sandaran pilihan untuk pemadatan konteks."
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "Model dan sambungan"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "Sambungan tersuai tidak dapat dimuatkan. Konfigurasi tersimpan anda tidak diubah."
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "Kapasiti konteks"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "Laraskan had konteks model jika maklumat perkhidmatan tiada."
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "Sambungan model tersuai"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "Urus sambungan model tempatan, LAN dan hos sendiri."
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "Penjanaan imej dan video"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "Konfigurasikan perkhidmatan untuk menjana imej dan video."
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "Memuatkan sambungan tersuai…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Cuba lagi"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "Subejen"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "Gunakan model utama dahulu, dengan model sandaran jika perlu."
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "Memaparkan senarai terakhir yang disimpan."
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "Dilumpuhkan"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "Penyedia ini dilumpuhkan. Pilih model lain atau aktifkan penyedia dalam tetapan sebelum menghantar."
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "Tiada model dikonfigurasi"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "Model tidak dapat dimuatkan."
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "Memuatkan model..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "Urus sambungan model"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Tiada model yang sepadan"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "Tiada senarai disimpan."
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "Muat semula model"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "Senarai model dikemas kini."
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "Memuat semula model…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Cuba lagi"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "Cari model atau sambungan"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "Pilih Model"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "Pilih atau tukar model"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "Papar lebih sedikit"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "Papar {count} lagi"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "Tidak dapat menukar model. Cuba lagi."
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "Pertukaran gagal"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "Menukar model…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Ejen dan pasukan"
   },
   "navigation.itemHome": {
     "defaultMessage": "Sembang Baharu"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "Tetapan"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Kotak alat"
   },
   "navigation.manageChats": {
     "defaultMessage": "Urus sembang"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "Cari perbualan"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "Tugas"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Runtuhkan kumpulan"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "Pilih ruang kerja dan mulakan perbualan"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "Tiada tugasan terkini"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "Tiada ruang kerja"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Batal"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "Pilih akar sistem fail untuk digunakan hanya sebagai bekas projek."
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "Pilih folder induk projek"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "Pilih bekas akar"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "Memilih…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "Sahkan projek"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "Pengesahan bekas projek tiada"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "Projek telah dicipta di {path}, tetapi penerusan terganggu. Cuba lagi untuk meneruskan di sini."
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "Dicipta"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "Projek dicipta di {path}. Meneruskan di sini sekarang."
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "Mencipta…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "Penciptaan projek dibatalkan. Tiada direktori dicipta."
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "Tidak dapat memeriksa folder induk projek. Pilih folder lain."
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "Pilih folder yang boleh ditulis. Hanya projek baharu di dalamnya akan mendapat akses tulis."
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "Pilih folder tempatan sedia ada di bawah akar sistem fail."
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "Muat semula pengesahan projek"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "Tugas ini tidak dapat memperbaharui pengesahan projeknya. Semak bahawa ia masih menunggu folder projek."
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "Kemas kini aplikasi dan backend bersama-sama untuk memuat semula pengesahan projek ini."
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "Memuat semula…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "Akses ruang kerja ditolak. Cuba lagi untuk menggunakan kebenaran yang sama."
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "Tiada direktori akan dicipta sehingga anda menyemak dan mengesahkan laluan anak yang tepat."
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "Tidak dapat memilih akar sistem fail. Cuba lagi."
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "Pilih akar sistem fail untuk digunakan sebagai bekas projek"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "Persediaan ruang kerja gagal. Keadaan projek tidak diketahui dan mungkin memerlukan semakan manual."
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "Kemas kini aplikasi dan backend bersama-sama untuk mencipta projek dalam folder induk. Tiada direktori dicipta."
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "Mencipta folder projek yang selamat di sini, kemudian meneruskan dalam perbualan ini."
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "Mulakan tugas baharu dengan pilihan ini"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "Menggunakan “{name}” memerlukan tugas baharu. Perbualan semasa mengekalkan ahli, mesej dan semakannya."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "Pelayan mungkin sedang dimulakan atau tidak tersedia buat sementara waktu."
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "Periksa struktur kod, fail dan hubungan simbol."
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "Analisis kod"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "Cipta dan urus aplikasi kecil yang berjalan dalam tetingkap terasing."
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "Alat mini"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "Cari perbualan sebelumnya dan baca ringkasannya."
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "Ingatan perbualan"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "Panggil sambungan melalui pelaksanaan kod untuk mengurangkan penggunaan token."
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "Mod kod"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "Baca sejarah aktiviti terhad untuk tugas semasa."
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "Memori aktiviti"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "Baca masa, tentukan bandar dan semak cuaca berserta sumber."
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "Masa dan cuaca"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "Perhati dan kawal aplikasi desktop."
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "Baca, tulis dan edit fail, serta jalankan arahan shell."
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "Alat pembangunan"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "Temui, dayakan dan nyahdayakan sambungan."
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "Pengurus sambungan"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "Jalankan operasi Git berstruktur yang terhad."
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "Urus sesi ejen dan kerja mereka."
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "Penyelarasan ejen"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Perhati dan uji laman web dalam tetingkap Edge (Windows) atau Chrome (Mac) berasingan dengan Playwright MCP."
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "Sambung ke tab Chrome atau Edge yang anda pilih. Pasang sambungan Playwright rasmi dan sahkan sambungan dalam pelayar anda."
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "Simpan peraturan projek, keutamaan dan fakta yang disahkan dengan kebenaran pengguna."
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Memori projek"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "Temui dan muatkan arahan kemahiran yang dipasang dan terbina dalam."
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Kemahiran"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "Baca fail atau direktori dan jana ringkasan."
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "Peringkasan"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "Muatkan pengetahuan dan delegasikan tugas kepada ejen."
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "Delegasi"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "Jejak langkah dan kemajuan tugas semasa."
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "Senarai semak tugas"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "Tambah konteks yang dikonfigurasi pada setiap giliran perbualan."
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "Konteks berterusan"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "Semak permintaan, respons dan ralat terhadap kontrak API serta klien lama."
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "Jurutera Ujian API"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "Ujian API"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "Kontrak"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "Keserasian ke belakang"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "Semak perubahan untuk kes tepi yang boleh menyebabkan kehilangan data, memecahkan keserasian atau menyebabkan regresi."
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "Penyemak Kod"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "Semakan kod"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "Kes tepi"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "Regresi"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "Tulis artikel, catatan sosial dan teks produk untuk audiens sasaran."
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "Pencipta Kandungan"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "Perancangan kandungan"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "Penulisan"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "Penyuntingan"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "Terokai kualiti dan taburan data, semak pengiraan dan laporkan penemuan boleh ulang."
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "Penganalisis Data"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "Penerokaan"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "Semakan kualiti"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "Analisis"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "Selaraskan pelaksanaan, tangani maklum balas dan semak hasil serahan berdasarkan bukti."
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "Peneraju Penyampaian"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "Penyelarasan"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "Penyampaian"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "Pengesahan"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "Peneraju menyelaraskan pembangunan dan QA bebas, serta mendapatkan bantuan produk atau seni bina jika perlu."
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "Pasukan Pembangunan"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "Pembangunan"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "Ujian bebas"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "Penyampaian"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "Bina halaman dan komponen, betulkan kawalan terhalang serta pulihkan akses papan kekunci dan permintaan yang gagal."
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "Pembangun Frontend"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "Komponen"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "Interaksi"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "Pengujian frontend"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "Ulang ukuran dalam keadaan yang sepadan, simpan masa mentah dan kenal pasti langkah perlahan."
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "Jurutera Prestasi"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "Prestasi"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "Penanda aras"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "Kependaman"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "Tukar permintaan menjadi matlamat, skop, aliran pengguna dan kriteria penerimaan."
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "Pengurus Produk"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "Keperluan"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "Spesifikasi"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "Kriteria penerimaan"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "Semak secara bebas apa yang dipaparkan oleh UI, apa yang berlaku dan apa yang kekal selepas mula semula."
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "Jurutera QA"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "Semakan bebas"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "Penghasilan semula"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "Ujian regresi"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "Semak kod, API, prestasi, dokumen dan aliran kerja utama untuk penghalang keluaran."
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "Pasukan Kesiapan Keluaran"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "Kesiapan keluaran"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "Semakan regresi"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "Nota keluaran"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "Siasat kecacatan, laksanakan perubahan dan semak kod dalam projek sedia ada."
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "Pembangun Kanan"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "Full stack"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "Penyahpepijatan"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "Kualiti kod"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "Semak antara muka dan kekangan sedia ada, kemudian bandingkan reka bentuk yang boleh dilaksanakan."
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "Arkitek Perisian"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "Antara muka"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "Timbang tara"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "Keserasian"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "Sahkan titik masuk projek dan tulis panduan persediaan, contoh API dan nota keluaran."
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "Penulis Teknikal"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "Dokumentasi"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "Mula pantas"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "Hasilkan semula kegagalan, cabar penjelasan dan sahkan pembaikan. Ukur langkah perlahan jika perlu."
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "Pasukan Penyelesaian Masalah"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "Diagnosis"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "Pembaikan bersasar"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "Ujian regresi"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "Cari tempat pengguna tersekat dan cadangkan pembaikan yang sepadan dengan reka bentuk sedia ada."
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "Pereka UI"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "Hierarki"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "Reka bentuk UI"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "Kebolehgunaan"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "Pereka bentuk mencari isu kebolehgunaan, pembangun frontend membetulkannya dan QA menyemak hasilnya."
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "Pasukan Penambahbaikan UI"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "Kebolehgunaan"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "Skrin sempit"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "Akses papan kekunci"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "Ketua penyelesaian masalah"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "Jurutera"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "Penyiasat kod sumber"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "Penyemak penyelesaian"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "Penguji penghasilan semula ralat"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Jenis ralat (cth., \"rate_limit\", \"auth\" - tanpa butiran)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Giliran ini: {minutes} min {seconds} saat"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "Muat lagi"
   },
   "projectBrief.files": {
     "defaultMessage": "Fail yang diubah ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Keselamatan dan kebenaran"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "Token pengesahan untuk perkhidmatan pengelasan"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "Digunakan untuk semua perbualan pada peranti ini."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "Bagaimanakah tindakan diluluskan?"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Akses tulis dalam ruang kerja"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "Tiada projek dibenarkan untuk penulisan."
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Ikon dok"
   },
+  "settings.language.auto": {
+    "defaultMessage": "Automatik"
+  },
   "settings.language.description": {
     "defaultMessage": "Pilih bahasa paparan untuk CodeBuddy"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "Bahasa Portugis"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "Bahasa balasan"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "Digunakan untuk balasan dan kemajuan mulai mesej seterusnya. Anda boleh meminta bahasa lain dalam sembang."
   },
   "settings.language.russian": {
     "defaultMessage": "Bahasa Rusia"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "Umum"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "Sambungan dan keselamatan"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "Tiada tetapan sepadan"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "Am"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "Sembang diarkibkan"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "Akaun dan kredensial"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "Tingkah laku dan respons"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "Import kemahiran dan alat"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "Pintasan papan kekunci"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memori"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "Model dan masa jalan"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "Haiwan peliharaan maya"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Keselamatan dan kebenaran"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "Cari dalam tetapan"
   },
   "settingsMenu.back": {
     "defaultMessage": "Kembali ke menu"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "Simpan"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "Layari..."
   },
   "skillManager.cancel": {
     "defaultMessage": "Batal"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "Tutup"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "Sahkan padam"
   },
   "skillManager.content": {
     "defaultMessage": "Arahan"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "Semak perubahan"
   },
   "skillManager.copy": {
     "defaultMessage": "Salin"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "Cipta kemahiran"
   },
   "skillManager.delete": {
     "defaultMessage": "Padam"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "Pindahkan “{target}” ke storan boleh dipulihkan?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "Padam kemahiran?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "Cipta, import, edit, salin, padam dan pulihkan kemahiran. {shortcut} untuk mencari."
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "Penerangan"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "Lokasi pemasangan"
   },
   "skillManager.details": {
     "defaultMessage": "Butiran kemahiran"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "Dilumpuhkan"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "Kandungan SKILL.md"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "Muat turun daripada pautan"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "Direktori kemahiran GitHub atau pautan HTTPS SKILL.md"
   },
   "skillManager.edit": {
     "defaultMessage": "Edit"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "Tiada kemahiran dipasang"
   },
   "skillManager.enable": {
     "defaultMessage": "Dayakan"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "Didayakan"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "Operasi dibatalkan."
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "Destinasi sudah mengandungi kemahiran dengan nama ini."
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "Kemahiran tidak dapat dimuat turun atau disahkan."
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "Kemahiran yang dimuat turun melebihi bilangan fail atau saiz yang dibenarkan."
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "Pratonton telah tamat tempoh. Semak perubahan sekali lagi."
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "Fail atau folder kemahiran yang dipilih tidak ditemui."
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md mempunyai frontmatter tidak sah atau tidak lengkap."
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "Fail berpaut tidak dibenarkan dalam kemahiran yang diimport."
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "Nama folder dan nama skill mesti sepadan."
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "Folder projek tidak lagi wujud."
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "Skill ini baca sahaja. Salin sebelum menyunting."
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "Item pemulihan tidak lagi tersedia."
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "Skill tidak lagi wujud. Muat semula dan cuba lagi."
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "Skill telah berubah. Muat semula dan semak semula."
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "Gunakan pautan skill HTTPS awam. Alamat rangkaian setempat dan peribadi disekat."
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "Gunakan direktori skill GitHub atau pautan HTTPS SKILL.md terus."
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "Pilih fail SKILL.md atau folder skill."
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "Operasi skill gagal"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "Operasi skill gagal: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "Import skill setempat"
   },
   "skillManager.instructions": {
     "defaultMessage": "Arahan"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "Memuatkan skill..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "Nama skill"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "Gunakan huruf kecil, nombor dan tanda sempang."
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "Tiada skill sepadan ditemui"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "Tidak didayakan dalam CodeBuddy"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "Fail: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "Sasaran: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "Semak perubahan skill"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Baca sahaja"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "Baru dipadam"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "Pulihkan"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Cuba lagi"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "Terapkan perubahan"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "Dibina dalam"
   },
   "skillManager.scope.global": {
     "defaultMessage": "Global"
   },
   "skillManager.scope.plugin": {
-    "defaultMessage": "Plugin"
+    "defaultMessage": "Pemalam"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "Projek"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "Cari skill..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "Sumber lain diutamakan: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "Dikongsi pada komputer ini"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "Ditemui daripada folder skill dikongsi. Mendayakan membolehkan CodeBuddy memuatkan arahan ini. Pelaksanaan arahan masih mengikut kebenaran semasa anda."
   },
   "skillManager.source": {
     "defaultMessage": "Sumber"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md atau folder skill"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Skill"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "Benarkan CodeBuddy menggunakan skill di {target}. Pilihan ini disimpan untuk profil CodeBuddy ini."
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "Dayakan skill dikongsi ini?"
   },
   "skillManager.use": {
     "defaultMessage": "Gunakan kemahiran"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Carian sumber web"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Cuba semula"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Gunakan penyedia lain"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "Utamakan halangan, kekalkan gaya visual dan bandingkan hasil."
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "Tambah baik halaman tetapan supaya semua butang kekal boleh diakses."
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "Semak aliran kerja ini dan cadangkan penambahbaikan tanpa menyunting kod."
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "Betulkan kawalan yang terlindung, label panjang, fokus dan pemulihan ralat apabila dibenarkan."
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "Uji aliran utama, skrin sempit, zum, papan kekunci dan pemulihan ralat secara bebas."
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "Permintaan semakan sahaja tidak mengubah fail. Bandingkan aliran yang sama sebelum dan selepas, termasuk skrin sempit, zum dan navigasi papan kekunci. Ketua mengendalikan langkah yang memerlukan kelulusan. Sertakan perbandingan, siapa yang menguji setiap langkah dan sebarang jurang dalam balasan akhir."
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "Semak antara muka, data dan keserasian yang terjejas."
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "Agihkan kerja, tangani maklum balas, sahkan hasil kerja dan laporkan kerja yang tinggal."
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "Laksanakan, semak dan serahkan hasil kepada QA."
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "Tambah carian dan penomboran. Mengosongkan carian harus memulihkan senarai penuh."
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "Semak apa yang tinggal daripada ciri separa siap ini dan selesaikannya."
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "Uji semula versi yang dikemukakan secara bebas. Ubah ujian atau fixture hanya dengan kebenaran. Laporkan kecacatan dan jurang."
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "Jelaskan skop, aliran pengguna dan kriteria penerimaan."
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "Jurutera melaksanakan perubahan. QA menyemak versi yang diserahkan secara bebas, termasuk pemulihan daripada hasil kosong dan penomboran lengkap. Ketua menyemak bukti dan melaporkan isu yang belum selesai."
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "Semak gejala, timbang bukti dan koordinasikan pembaikan."
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "Periksa kod dan log tanpa menyunting. Pisahkan fakta daripada andaian."
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "Cari sebab penyimpanan gagal, betulkannya dan ulangi langkah yang sama."
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "Halaman ini kadangkala tersekat. Kenal pasti langkah perlahan dahulu."
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "Bandingkan sampel yang sepadan dan bezakan kelewatan tetap daripada turun naik."
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "Cabari punca yang dicadangkan dan semak kes yang terlepas tanpa menyunting."
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "Mulakan dengan penghasilan semula minimum, uji penjelasan yang bersaing dan bandingkan hasil sebelum dan selepas pembaikan yang dibenarkan. Laporkan bukti yang hilang apabila pengulangan lanjut tidak menambah apa-apa."
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "Hasilkan semula dan uji semula secara berasingan. Laporkan arahan dan keputusan."
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "Jalankan semakan keserasian dengan klien lama dan laporkan keputusan."
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "Sahkan skop, bukti dan penghalang keluaran. Laporkan kesediaan tanpa menerbitkan."
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "Semak langkah persediaan dan draf nota keluaran dengan had yang diketahui."
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "Adakah versi ini sedia untuk pengguna? Senaraikan penghalang dan kawasan yang belum diuji."
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "Semak isu diketahui dan keputusan regresi, kemudian draf nota keluaran tanpa menerbitkan."
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "Bandingkan garis dasar yang sepadan dan berikan masa mentah serta had."
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "Hasilkan semula kerosakan diketahui secara bebas dan semak bukti regresi untuk versi ini."
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "Semak perubahan tanpa menyunting. Cari kecacatan dan pencetusnya."
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "Ketua memilih pakar berdasarkan risiko dan menyemak bukti untuk versi ini secara bebas. Laporkan penghalang, kecacatan diketahui, semakan selesai, jurang dan nota keluaran. Tiada penerbitan automatik."
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "Ketua boleh menjawab sendiri atau menugaskan dan meringkaskan. Kerjasama juga menjejak serahan dan semakan bebas. Panggilan tambahan boleh meningkatkan masa dan penggunaan token."
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "Had semasa. Kapasiti model belum disahkan"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "Model ini tidak menyediakan pilihan untuk mematikan penaakulan. Tahap terendahnya ialah {level}."
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "Tetingkap konteks"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Lalai perkhidmatan"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "Model memilih tahap penaakulannya sendiri. Ini tidak mematikan penaakulan."
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "Tahap penaakulan tidak dapat disimpan. Cuba lagi."
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "Tinggi"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "Membaca…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "Rendah"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "Maksimum"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "Sederhana"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "Minimum"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "Tiada kawalan yang disahkan"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "Penaakulan dimatikan"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "Aktif"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "Tetapan model tidak dapat dibaca"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "Semak semula keupayaan model"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "Disahkan menggunakan templat tokenizer model ini tanpa penjanaan. Kualiti penaakulan belum diukur."
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "Tahap penaakulan"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "Tidak dinyatakan"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "Tahap boleh laras belum disahkan. Lalai perkhidmatan digunakan."
@@ -10437,7 +11337,7 @@
     "defaultMessage": "Gunakan lalai model"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "Sangat tinggi"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "Edit fail"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "Fail disunting"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "Cari fail"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "Menyediakan parameter{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "Menjana {target} {count} baris diterima — belum disimpan"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "Menjana kandungan fail{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "Gunakan papan kekunci"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "Baca fail"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "Fail dibaca"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "Paparkan hasil"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "Sedang dijalankan: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "Tangkap skrin"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "Cari"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "Cari kandungan fail"
   },
   "toolAction.shell": {
     "defaultMessage": "Jalankan arahan"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "Perintah dijalankan"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "Mencari di web"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "Tulis fail"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "Fail ditulis"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "Menulis fail{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "Tambah kemahiran"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "Keupayaan lanjutan dan keserasian"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "Ketersediaan"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "Kemahiran terbina dalam"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "Alat untuk tindakan seperti kawalan desktop dan operasi Git setempat."
@@ -11019,40 +11922,43 @@
     "defaultMessage": "Membimbing model untuk memerhati, memasukkan data dan mengesahkan hasil. Menggunakan alat kawalan komputer."
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "Kawalan komputer boleh memerhati tetingkap, memeriksa kawalan, menangkap tangkapan skrin dan melakukan tindakan tetikus dan papan kekunci terhad. Tindakan berisiko tinggi masih memerlukan kelulusan berasingan."
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "Penapis alat dikonfigurasi"
   },
   "toolbox.description": {
     "defaultMessage": "Urus kemahiran yang dipasang dan pelayan MCP luaran yang disambungkan."
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "Status penerimaan"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "Contoh penggunaan"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "Alat disertakan"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "Tiada penapis alat dikonfigurasi. Baca inventori di bawah untuk melihat alat yang tersedia."
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "Tidak disahkan untuk pemasangan ini. Mendayakan keupayaan tidak membuktikan tindakannya berjaya. Kebenaran dan keperluan sambungan disemak semasa setiap panggilan."
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "Lumpuhkan {name}"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "Penemuan alat gagal"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "Dayakan {name}"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "Didayakan · belum disahkan"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Cari di web dengan Exa."
   },
   "toolbox.externalHelp": {
     "defaultMessage": "Sambungan ke perkhidmatan luar seperti repositori, isu dan permintaan tarik GitHub."
@@ -11061,19 +11967,22 @@
     "defaultMessage": "Sambungkan GitHub untuk mengurus repositori jauh, isu, permintaan tarik dan CI."
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "Perbualan berikut memuatkan alat yang didayakan sebelum giliran seterusnya. Alat yang dinyahdayakan tidak boleh dipanggil."
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "Pelaksanaan"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "Baca inventori alat"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "Kemahiran yang dipasang"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "Penemuan berjaya. Ini mengesahkan inventori alat, bukan kejayaan pelaksanaan alat-alat ini."
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "Memuatkan alat…"
   },
   "toolbox.localGit": {
     "defaultMessage": "Git setempat"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "Panduan yang dimuatkan oleh model untuk menggunakan alat. Kemahiran tidak mengaktifkan alat asasnya."
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "Belum ada apa-apa yang dikonfigurasikan dalam bahagian ini."
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "Tiada alat yang sepadan"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Dokumen Office"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "Diperlukan"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} diperlukan"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Cuba lagi"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "Cari alat"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "Semua"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "Alat mini saya"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "Keupayaan terbina dalam"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "MCP luaran"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "Kemahiran"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "Bahagian kotak alat"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "Tambah ke perbualan ini"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "Semak sambungan"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "Alat untuk perbualan ini"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "Dayakan alat ini dahulu"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "Pemuatan gagal. Jika giliran sedang berjalan, hentikannya dahulu, kemudian cuba lagi."
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "Memuatkan ke dalam perbualan ini…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "Tidak dimuatkan dalam perbualan ini"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "Kembali ke perbualan"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "Perbualan semasa"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "Ditambah ke perbualan ini · sambungan tidak disemak"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "Status perbualan tidak tersedia; muat semula untuk mencuba lagi"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "Dipasang"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "Dikonfigurasi dan aktif"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "Dinyahdayakan"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "Gagal"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "Kebenaran diperlukan"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "Sedia"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "Persediaan diperlukan"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "Memulakan…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "Menghentikan…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "Perbualan semasa disegerakkan."
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "Menyambung di latar belakang…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "Pilihan tersuai"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "Perbualan baharu mengikut keupayaan kotak alat yang didayakan. Perbualan tersuai sedia ada mengekalkan pilihan masing-masing."
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "Sambungan gagal"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "Ikut kotak alat"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "Disimpan · perubahan digunakan sebelum giliran seterusnya. Tugasan semasa diteruskan."
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "Disambungkan"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "Pilihan ditentukan ejen"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "Cuba semula sambungan"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Cari di web dan ekstrak kandungan halaman dengan Tavily."
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Kotak alat"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{Penggunaan berjaya: #} other{Penggunaan berjaya: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "Semak interaksi pelayar, susun atur mudah alih dan kebolehaksesan."
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "Repositori kod"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "Cari definisi dan rujukan kod untuk menilai kesan perubahan."
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "Periksa dimensi media, sempadan lutsinar dan masa animasi."
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "Rujuk dokumentasi API untuk versi kebergantungan projek."
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "Urus perubahan setempat, commit dan cawangan. Sambungkan GitHub untuk pull request, isu dan Actions."
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Panduan luar talian untuk membina dan menyemak antara muka web."
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "Hasilkan semula kegagalan dan jejak puncanya sebelum membetulkannya."
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "Jalankan semakan dan teliti hasilnya sebelum melaporkan penyiapan."
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "Tambah alat di sini, kemudian kembali ke perbualan yang sama. Tiada sembang baharu diperlukan."
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "Repositori kod"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "Pembangunan dan nyahpepijat"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "Kemahiran umum"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "Imej, video dan haiwan peliharaan"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "Git setempat terbina dalam. Log masuk untuk mengurus repositori GitHub."
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Pembangunan web dan penerimaan"
   },
   "typography.default": {
     "defaultMessage": "Lalai CodeBuddy"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "Menu aplikasi"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "Kelulusan diperlukan: {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "Menghentikan…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "Menyemak hasil"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "Memproses hasil subejen"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "{count} pembantu sedang bekerja"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "Menyambung ke perkhidmatan model"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "Menunggu respons model"
   },
   "workStatus.minutes": {
     "defaultMessage": "· {minutes} min {seconds} saat dalam keadaan ini"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "Menyediakan permintaan"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "Menunggu jawapan anda"
   },
   "workStatus.request": {
     "defaultMessage": "Panggilan model {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· {minutes, plural, =0 {} other {# min }}{seconds} saat untuk panggilan ini"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "Menerima respons model"
   },
   "workStatus.responseWait": {
     "defaultMessage": "Menunggu perkhidmatan model"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "Menulis balasan"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "Sedang menaakul"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "Menyemak hasil alat"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "Perkhidmatan model belum mengembalikan kandungan. Anda boleh terus menunggu atau menghentikan permintaan ini."
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "Terima tugas"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "Penerimaan tidak disahkan"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "Diterima"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "Tugaskan semakan"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "Ditugaskan, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "Ditugaskan, pelaksanaan gagal"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "Ditugaskan, pelaksanaan dihentikan"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "Menunggu penerimaan"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "Disekat"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "Batal tugas"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "Tutup"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "Runtuhkan"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "Arahan"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "Dikonfigurasi: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "Skop yang diisytiharkan"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · Ahli lain"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "Kelompok pendua disekat"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "Bukti"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "Kembangkan"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "Gagal"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "Fail"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "Semakan akhir"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "Pengesahan akhir"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "Menyiapkan"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "Matlamat selesai"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "Penyerahan"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "Senggang"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "Sedang berjalan"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "Semakan bebas"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "Terganggu"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "Pengecualian terakhir"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · Keluar terakhir "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "Lima terkini dalam direktori yang sama. Perubahan di luar tulisan yang direkodkan tidak diketahui."
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "Ketua"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "Ketua menerima pemberitahuan tamat giliran"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "Memuatkan…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "Ejen utama"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "Ahli gagal"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "Ahli"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "Menghantar mesej kepada ketua"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "Mesej"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "Tiada rekod penerimaan"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "Tiada mesej lagi"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "Tiada tugas lagi"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "Had output dicapai"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "Dijeda"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "Menyediakan pasukan"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "Kemajuan"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "Baca fail"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "Perlu disemak semula"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "Arahan berulang"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "Semakan tamat"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "Menyemak"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "Token sesi"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "Sumber perlu disemak semula"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "Dimulakan: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "Bermula"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "Status tidak tersedia"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "Penyerahan berubah"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "Tugas"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "Aktiviti pasukan"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "Kerjasama pasukan"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "Pasukan termasuk ketua"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "Kemajuan pasukan"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "Giliran pasukan dihentikan"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "Ketua belum menetapkan tugas lagi."
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "Giliran tamat"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "Giliran dihentikan"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "Tidak ditugaskan"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "Kemas kini matlamat"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "Penggunaan tertunda"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "Pengesahan diperlukan"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "Sahkan tugas"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "Menunggu "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "Bekerja"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · Tulisan direkodkan"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "Semua giliran"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "Jumlah mengira suntingan fail yang direkodkan. Suntingan daripada arahan, alat luaran dan ejen anak mungkin tidak disertakan."
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "Belum ada perubahan fail yang direkodkan."
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "Perubahan ini tidak lagi wujud dalam rekod perbualan."
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "Sunting {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "Tiada diff sejarah dikembalikan untuk operasi ini."
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "Sesetengah suntingan yang direkodkan tiada diff sejarah. Jumlah baris adalah separa."
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "Perubahan"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} fail merentas {turns} giliran"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "Diff panjang ini telah dipendekkan."
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "Giliran {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "Rekod terdahulu"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "Pengubahsuaian fail direkodkan, tetapi diff sejarahnya tidak tersedia."
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "Batal"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "Akar boleh tulis"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "Semua tugas penjanaan"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "Sudah selesai; hasil yang disimpan dikekalkan."
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "Batalkan penjanaan"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "Pembatalan tidak disahkan. Perkhidmatan mungkin masih menjana; terus semak tugas ini dan jangan hantar tugas lain."
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "Dibatalkan"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "Membatalkan…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "Selesai"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "Mengesahkan penghantaran"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "Tidak dapat mengesahkan pembatalan. Kekalkan tugas ini dan semak statusnya semula."
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "Kemajuan nod semasa"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "Peringkat semasa"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "Menyahkod audio"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "Menyahkod bingkai"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "Memuat turun output"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "Masa berlalu"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "Mengekod video"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "Gagal"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "Menjana"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "Penjanaan dibatalkan. Perkhidmatan ini tidak dapat menyambung semula daripada bingkai perantaraan; menjana semula akan memulakan tugas baharu."
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "Pratonton penjanaan"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "Imej"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "Memuatkan model"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "Memuatkan pratonton…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "Memuatkan imej rujukan"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "Memuatkan pengekod teks"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "Tiada kemajuan baharu selama"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "Sila tunggu"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "Menyediakan"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "Menyediakan penjanaan"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "Menyediakan prompt dan pengondisian"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "Fail pratonton tidak tersedia"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "Kedudukan baris gilir"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "Dalam baris gilir"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "Menyambung semula ke kemas kini kemajuan; tugas tidak dihantar semula."
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "Pensampelan"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "Menyimpan output"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "Status tidak tersedia"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "Status tugas tidak disahkan. Menunggu kemas kini…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "Pelayan masih menyenaraikan tugas ini sebagai sedang berjalan. Ini mungkin pengiraan perlahan atau tersekat; sambungan sahaja tidak dapat membezakannya. Semak log pelayan dan penggunaan sumber sebelum mencuba semula."
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "Panel ini terus menyemak tugas yang dihantar. Teruskan di sini untuk mendapatkan hasil yang sama."
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "Video"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "Menunggu penjanaan"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "Menunggu status tugas…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "Kembangkan"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "Kembangkan video"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "Buka secara luaran"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "Buka dalam panel sisi"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "Simpan sebagai"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "Tambah ke sembang"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Alamat web"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "Kembali"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "Kembali ke folder"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} ialah fail binari atau menggunakan pengekodan teks yang tidak disokong. Pratonton dan suntingan teks tidak tersedia; fail tidak berubah."
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "Pelayar"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "{action} gagal"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "Kawalan pelayar"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Layari halaman web"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "Pilih aplikasi…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "Tukar editor kod lalai…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "Kosongkan paparan terminal"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "Tutup"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "Tutup tab lain"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "Runtuhkan panel"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "Tutup tab di sebelah kanan"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "Tutup terminal ini dan hentikan perintah yang sedang berjalan?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "Buka dalam editor kod"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "Salin kandungan fail"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "Salin pautan"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "Buang suntingan tidak disimpan pada fail ini?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "Dokumen ini dibuka dalam aplikasi berkaitannya."
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "Sesetengah fon tidak tersedia. Susun atur pratonton mungkin berbeza daripada asal."
@@ -11595,145 +12927,148 @@
     "defaultMessage": "Muat turun salinan"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "Sunting"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "Editor fail"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "Folder ini kosong."
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "Masukkan alamat di atas untuk melayari halaman web."
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "Keluar"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows menafikan akses ke fail ini. Semak kebenarannya atau pilih salinan yang boleh dibaca."
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "Fail ini telah dialihkan atau dipadam. Semak lokasinya dan buka pautan sekali lagi."
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "Tindakan ini terhad kepada ruang kerja semasa. Fail dari ruang kerja lain boleh dibuka sebagai rujukan baca sahaja."
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "Fail ini melebihi had saiz pratonton. Buka salinan yang lebih kecil atau gunakan aplikasi asalnya."
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "Pokok fail ruang kerja"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "Format ini tidak boleh dipratonton. Gunakan Buka dalam aplikasi atau simpan salinan yang disokong."
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "Fail ruang kerja"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "Layari fail dalam ruang kerja sesi ini"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "Fail"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "Maju"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "Penjanaan"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git dan semakan"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "Periksa perubahan dan semak ruang kerja ini"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "Buka alamat"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "Tindakan pautan tidak dapat diselesaikan. Cuba lagi."
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "Memuatkan"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "Layari fail tempatan tanpa menukar ruang kerja perbualan ini."
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "Kembangkan atau pulihkan panel"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "Media tidak dapat dimuatkan. Muat semula pratonton atau semak fail tempatan dan format."
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "Tab baharu"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "Pilih ruang kerja dan buka perbualan untuk menggunakan fail dan terminal."
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "Buka panel ruang kerja"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "Buka dalam pelayar lalai"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "Buka dalam aplikasi lalai"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "Buka fail"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "Buka folder"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "Buka imej dalam tab baharu"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "Buka fail atau folder"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "Buka dalam tab baharu"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "Buka dengan"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "Ruang kerja"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "Mainkan video"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "Pratonton"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "Lihat dalam panel kanan"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "Rujukan baca sahaja; ruang kerja dan kebenaran fail tidak berubah."
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "Muat semula"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "Fail ruang kerja yang dirujuk"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "Muat semula fail daripada cakera"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "Ubah saiz panel ruang kerja"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "Mulakan semula CodeBuddy untuk memuatkan ciri pembukaan fail ini."
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "Tunjukkan dalam folder"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "Sedang berjalan"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "Simpan fail ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "Simpan sebagai…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "Simpan pautan sebagai…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "Cari nama fail"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "Hasil terhad. Perincikan nama fail; folder pergantungan/binaan tidak dicari."
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "Pilih fail untuk pratonton"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "Buka folder semasa dalam pengurus fail"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "Mula"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "Hentikan pemuatan"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "Terminal baharu"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "Jalankan arahan dalam ruang kerja sesi ini"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Gangguan Ctrl+C"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "Alat ruang kerja"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "Perubahan tidak disimpan"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "Balut baris"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "Semua subagen"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "Tiada rekod perbualan lagi."
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Baca sahaja"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "Muat semula perbualan"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "Pembacaan gagal. Rekod perbualan yang dimuatkan sebelum ini dikekalkan di bawah."
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{Rekod giliran masih terbuka} completed{Giliran tamat} failed{Giliran gagal} interrupted{Giliran diganggu} limited{Had output dicapai} blocked{Giliran disekat} other{Status belum tersedia}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "Perbualan subagen"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "Sesetengah rekod panjang dipendekkan."
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "Tiada subagen dalam direktori ini."
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "Tamat · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "Agen luaran"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "Memuatkan subagen…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "Tiada subejen sedang berjalan"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "Muat semula subagen"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "Sedang berjalan · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "Direktori tidak dapat dimuat semula. Entri yang dimuatkan sebelum ini dipaparkan di bawah."
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "Subagen"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "Perbualan tidak tersedia"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Status tidak diketahui · {count}"

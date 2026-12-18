@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "Bu ajanın çalışma biçimi"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "İşlem başarısız. Tekrar deneyin."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "Uygulama simgesi"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "Yeni ajan {number} için avatar"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "Kapat ve taslağı sakla"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "İş birliği talimatları"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "Atmayı onayla"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "Kaydetmeyi onayla"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "Farklı içerik göndermeden önce son kaydı onaylayın."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "Taslaklar yüklenemedi."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "Özel görsel"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "Ajanı veya ekibi sohbette tanımlayın, ardından taslağı burada inceleyip kaydedin."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "Taslağı at"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "Bu taslak atılsın mı? Mevcut ajanlar ve ekipler korunacak."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "Taslak zaten atıldı."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "Taslak zaten kaydedildi. Paylaşılan ayarlar korundu."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "Taslak atıldı."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "Taslak kaydedildi: {names}. Otomatik olarak seçilmedi."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "Örnek ekip görevleri"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (mevcut)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "Koru"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "Son kayıt onaylanmadı. Özgün işlemi yeniden deneyin ve onaylanana kadar bu içeriği koruyun."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "Lider ajan"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "Üye"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "Ad"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (kaynak değişti)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (yeni)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "Yeni ajan: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "Yeni ajanlar: {agents} · Yeni ekipler: {teams} · Beklemede"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "Yeni ajanlar: {agents} · Yeni ekipler: {teams}. Kaydetmek bunları seçmez veya çalıştırmaz; beceri ya da araç yüklemez."
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "Yeni ekip"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "Bekleyen taslak yok. Taslaklar hiçbir zaman otomatik olarak yayımlanmaz veya çalıştırılmaz."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "İşleniyor…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "Yenile"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "Rol ayarlarını geri yükle"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "Kaydetme onayını yeniden dene"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "Taslağı incele"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "Önerilen taslağı incele"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "Rol talimatları"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "Bu ekip için rol talimatları"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "Kaydedilen ajanlar: {agents} · Ekipler: {teams}. Bunları Ajanlar veya Ekipler bölümünde ayrı ayrı seçin. Görev başlatılmadı."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "Seçilen sürüm {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "Kaynak değişti. {version} sürümünü onaylayın"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "Kaynak silindi. Yerine bir kaynak seçin."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "Etiketler ve örnek görevler"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "Ekip avatarı"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "Ekip açıklaması"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "Ekip adı"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "Ekip sorumlulukları"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "Ekip ayarları · Paylaşılan roller değişmeden kalır"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "Ekip etiketleri"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "Seçilen sürüm burada önizlenemiyor. Ekip, en son ayarları yalnızca siz onayladıktan sonra kullanacak."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "Yeni bir seçim sonraki girdiyi bekliyor; bu benimsenen yapılandırma önceki göreve ait."
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "Benimsenen ana yapılandırma"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "Ajan modelleri ve kaynakları"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "Engellendi"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "Buradaki değişiklikler ana ajanı etkiler. Üyeler bağımsız model ayarlarını korur."
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "Yapılandırılanlar (lider dahil): {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "Bu konuşmadaki delegasyon"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "Başarısız"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "Çağırandan devralındı"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "Kesildi"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "Son mesaj model kaydı"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "Sınıra ulaşıldı"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "Gözlemlenen turları olan üyeler (lider hariç): {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "Yerel üye istek yapılandırması"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "Benimsenen model anlık görüntüsü mevcut değil."
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "Henüz yerel istek yapılandırması okunmadı."
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "Katılım kayıtları eksik."
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "Gönderimden önce kaydedildi; bu, isteğin gönderildiğini veya başarılı olduğunu doğrulamaz."
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "Yenileme kullanılamıyor; son okunabilir yapılandırma gösteriliyor."
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "Rol ayarı"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "Seçili takım üyesi ayarları"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "Kaynak kullanılamıyor"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "Takım ayarı"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "Tur sona erdi"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "Çalışıyor"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "Ajan kullanılamıyor"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "Güncellemeyi uygula"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "Yerleşik ajanlar"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "Görev durumunu denetle"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "Kapat"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "Değiştirilebilir ajana dönüştür"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "Ajanlar değiştirilemedi"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "Ajanlar ve takımlar yüklenemedi"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "Özel ajan"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "Varsayılan asistan"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "Dönüştürme sonrasında bu sohbette ajanları değiştirebilir veya kaldırabilirsiniz. Araç, hizmet ve izin kısıtlamaları korunur."
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "Eski çalışma alanı rolü"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "Ajanları ve takımları yönet"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "Sonraki görev {next} kullanır. Geçerli seçim hâlâ {current}."
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "Eşleşen ajan veya takım yok"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "Son kullanılan ve yerleşik ajanlar"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "Yeniden yükle"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "Kaldır "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "Seçimi kaldır"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "Yapılandırılmış modeli ve düşünmeyi geri yükle"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "Sonuçlar"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "Ajan ve takım ara"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "Ajan seç"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "Bu seçimle yeni bir görev başlat"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "Takımlar"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "kullanılamayan ajan"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "Kullanılamayan kaynaklar: {resources}. Devre dışı hizmetler kapalı kalır."
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "Seçiminiz kullanılamıyor. Yeniden seçin veya varsayılan asistanı kullanın."
+  },
   "agentStarter.architecture": {
     "defaultMessage": "Mevcut mimariyi incele ve bu değişiklik için uygulanabilir bir plan öner."
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "Ana sayfaya git"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "Son güncelleme: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "Son araç sonucu: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "Kod yaz ve hataları ayıkla"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "“Projemin ilerlemesini kontrol eder misin?” diye sorabilirsiniz."
@@ -1722,16 +2034,16 @@
     "defaultMessage": "Bir projenin ilerlemesini kontrol edebilir, önceki bir gereksinimi bulabilir veya tek bir sohbetin izinlerini ayarlayabilirim. Ayrıca proje klasörü oluşturabilir, işi bir proje sohbetine devredebilir ve tamamlandığında size bir özet sunabilirim."
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "Belge ve verileri düzenle"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "Kodu anlamanıza, belge ve verileri düzenlemenize, işleri tamamlayıp sonuçları kontrol etmenize yardımcı olabilirim. Ne yapmak istersiniz?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "Planla, uygula ve doğrula"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "Ben CodeBuddy. Birlikte çalışalım!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "uzantıları ara..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "Bu UI oluşturma uzantısıyla verilerinizi otomatik olarak görün."
   },
   "builtInExtension.autoVisualiser.name": {
     "defaultMessage": "Auto Visualiser"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "PDF içeriğini ayıklayın, web dosyalarını kaydedin ve önbelleğe alınmış dosyaları yönetin. Word, Excel ve PowerPoint için Office becerilerini kullanın."
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "PDF ve web dosyaları"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "Yazılım mühendisliği için faydalı genel geliştirme araçları."
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "Geliştirici"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "Kullanırken tercihlerinizi CodeBuddy'ye öğretin."
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Eski genel bellek"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "Ajan oluşturucu"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "Yeniden kullanılabilir bir özel ajan oluşturun veya bir taslağı iyileştirin. Normal görevleri çalıştırmak için değildir."
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "Kod tanımları ve referansları"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "Medya kalite incelemesi"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "Modern Web Rehberi"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "Sistematik Hata Ayıklama"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "Tamamlamadan Önce Doğrulama"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "Sürümle eşleşen belgeler"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Web kabulü"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Windows izinleri"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "DSH korumalı alanındaki beklenmedik erişim retlerini inceler ve ACL hatalarını düzeltir."
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "İşlevleri bulun ve kaynak kodu yapısını inceleyin."
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "Yalıtılmış pencerelerde küçük uygulamalar oluşturun ve yönetin."
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "Verileri görselleştirin ve grafik türünü ve değerlerini doğrulayın."
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "Daha önceki kararları bulmak için önceki konuşmalarda arayın."
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "TypeScript çalıştırın ve sonucunu ve hatalarını inceleyin."
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "Sonraki görevler için bağlam sağlamak üzere proje etkinlik kayıtlarını getirin."
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "PDF metin ve görsellerini çıkarın veya web dosyalarını kaydedin; Word, Excel ve PowerPoint için Office belge becerilerini kullanın."
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "Proje dosyalarını okuyun, kod düzenleyin ve testleri çalıştırın."
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "Uzantıları keşfedin ve bir görev için etkinleştirin veya devre dışı bırakın."
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "Değişiklikleri ve geçmişi inceleyin; yetkili sürüm denetimi işlemlerini önizleyin ve gerçekleştirin."
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "Proje belleğinden ayrı olarak depolanan eski genel bellekleri kaydedin veya getirin."
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "Proje kurallarını hatırlayın ve sonraki görevlerde bunları getirin."
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "Bir uygulamayı açın, penceresini inceleyin ve belirtilen denetimi işletin."
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "Görevle ilgili beceri talimatlarını keşfedin ve yükleyin."
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "Seçili dosyaları bir soruyla ilişkili olarak özetleyin."
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "Bağımsız alt görevleri devredin ve sonuçlarını toplayın."
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "Bir oturum denetim listesi tutun; işaretli bir öğe kabul kanıtı değildir."
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "Yapılandırılmış kalıcı bağlamı model isteklerine ekleyin; bu yetenek çağrılabilir araç sunmaz."
+  },
   "cardButtons.configure": {
     "defaultMessage": "Yapılandır"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "CodeBuddy'yi tekrar odağa almak için buraya tıklayın."
   },
+  "chatInput.addAction": {
+    "defaultMessage": "Ek veya özellik ekle"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "Dosya ekle"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Bağlam penceresi"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "Ana sohbet mesajı kaydedilemedi. Durumu kontrol etmek için sırayı yenileyin."
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "Mesajlarda gezinmek için {prefix}↑/{prefix}↓"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "Bırakılan dosyalar işleniyor..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "Sıraya al"
   },
   "chatInput.recording": {
     "defaultMessage": "Kaydediliyor..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "Oturum yeniden başlatılıyor..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "Durumu kontrol et ve gerekirse yeniden dene"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "Sıradaki mesaj kaydediliyor…"
+  },
   "chatInput.send": {
     "defaultMessage": "Gönder"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "Durdur"
   },
   "chatInput.transcribing": {
     "defaultMessage": "Metne dönüştürülüyor..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Araç ayrıntılarını otomatik genişlet"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "Mesaj gönderilemedi."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "İstek belirli bir neden olmadan başarısız oldu. Bağlantıyı kontrol edin veya başka bir model deneyin. Ham sohbet veya hizmet yanıtlarını paylaşmayın."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "Yeni Sohbet"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "Görev işleniyor"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "Proje klasörü seçilemedi. Yeniden deneyin."
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "Görevi, beklenen sonucu ve nasıl doğrulanacağını açıklayın…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "CodePro seçilen çalışma alanında başlatılamıyor."
@@ -3111,7 +3531,7 @@
     "defaultMessage": "Zaman aşımı — etkilerin kontrol edilmesi gerekebilir"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "İptal"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "Belirtilmedi"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Bağlam sıkıştırma"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "Hedefinizi açıklayın; ajan bu hedefe doğru çalışmaya devam eder."
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "Mesaj gönderin; komutlar için /, dosyalar veya konuşmalar için @"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "Uygulamadan önce planlamak için görevi açıklayın"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "İşleniyor..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "Kapasite: CodeBuddy kataloğu; dağıtım daha düşük bir sınır kullanabilir"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "Kapasite: yapılandırıldı"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "Kapasite doğrulanmadı; varsayılan bütçe. Model ayarlarından yapılandırın"
+  },
+  "contextHint.label": {
+    "defaultMessage": "Bağlam"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "Canlı üretim tahmini; otomatik sıkıştırma adımlar arasında kontrol edilir"
+  },
+  "contextHint.local": {
+    "defaultMessage": "Yerel tahmin"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "Kapasite beklemede"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "Son istek kontrolü ({source}) — giriş {input}, çıkış sınırı {output}, pencere {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "Sunucu sayısı"
+  },
+  "contextHint.service": {
+    "defaultMessage": "Kapasite: hizmet tarafından bildirildi"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "Oturum tahmini. Gönderirken seçili model için giriş ve çıkış bütçeleri kontrol edilir"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "Otomatik sıkıştırma eşiği"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "Bilinmiyor"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "Bağlam kullanımı"
+  },
+  "contextHint.used": {
+    "defaultMessage": "%{value} kullanıldı"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "Yıl"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "Bir örnek seçin, ardından bir kopya kaydetmek ve taslağı doldurmak için “Kaydet ve uygula” seçeneğini seçin."
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "Örnek seçildi. “Kaydet ve uygula” yeni görevi daha sonra iptal etseniz bile bir kopyayı kaydeder."
   },
   "customProviderForm.add": {
     "defaultMessage": "Ekle"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "Dizin seç…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "Klasör seç"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Geçerli dizin"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "Başka bir yerde çalışan bir CodeBuddy sunucusuna bağlanın (uygulamanın yeniden başlatılmasını gerektirir)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "Alındı. Geçerli görevde işlenmeyi bekliyor"
   },
   "followUp.attachments": {
     "defaultMessage": "Ekler: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "Sıraya al"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "Sonraki tur için sıraya al (yönlendirmek için Ctrl+Enter)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "Gönderilmedi. Mesajı sıraya al"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Yeniden dene"
   },
   "followUp.steer": {
     "defaultMessage": "Yönlendir"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "Geçerli görevi yönlendir (sıraya almak için Ctrl+Enter)"
   },
   "followUp.title": {
     "defaultMessage": "Yeni iletileri geçerli göreve ekle"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId}'yi kullanın"
   },
+  "mainChat.clear": {
+    "defaultMessage": "Geçmişi temizle"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "Ana sohbet geçmişini temizle"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "Temizleniyor…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "Ana sohbet geçmişi temizlensin mi?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "Yalnızca ana sohbetin mesajları ve bağlamı silinir. Kayıtlı anılar, diğer sohbetler ve proje dosyaları korunur. Devam eden görevin bitmesini bekleyin veya önce görevi durdurun."
+  },
+  "mainChat.failed": {
+    "defaultMessage": "Geçmiş temizlenemedi. Tekrar deneyin."
+  },
+  "mainChat.label": {
+    "defaultMessage": "Ana sohbet"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "İptal"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Proje belleği"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Bellek"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Çalışma alanına yazma"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "Bağlam yönetimi"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "Model hizmetleri"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "Konuşma tanıma ve sentezleme"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "Sesli girişi ve yanıt oynatmayı yönetin."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "Görme ve delegasyon"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Üst P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "Yedek görsel modeli ayarları"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Bağlam sıkıştırma"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "Bağlam sıkıştırma için isteğe bağlı bir yedek model seçin."
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "Modeller ve bağlantılar"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "Özel bağlantılar yüklenemedi. Kayıtlı yapılandırmanız değiştirilmedi."
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "Bağlam kapasitesi"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "Hizmet bilgisi yoksa modelin bağlam sınırlarını ayarlayın."
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "Özel model bağlantıları"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "Yerel, LAN ve kendi barındırdığınız model bağlantılarını yönetin."
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "Görsel ve video oluşturma"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "Görsel ve video oluşturma hizmetini yapılandırın."
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "Özel bağlantılar yükleniyor…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Yeniden dene"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "Alt ajanlar"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "Önce ana modeli, gerektiğinde yedek modeli kullanın."
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "Son kaydedilen liste gösteriliyor."
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "Devre dışı"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "Sağlayıcı devre dışı. Göndermeden önce başka bir model seçin veya ayarlardan sağlayıcıyı etkinleştirin."
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "Yapılandırılmış model yok"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "Modeller yüklenemedi."
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "Model yükleniyor..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "Model bağlantılarını yönet"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Eşleşen model yok"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "Kayıtlı liste yok."
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "Modelleri yenile"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "Model listesi güncellendi."
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "Modeller yenileniyor…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Yeniden dene"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "Model veya bağlantı ara"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "Modeli Seçin"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "Model seç veya değiştir"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "Daha az göster"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "{count} tane daha göster"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "Model değiştirilemedi. Tekrar deneyin."
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "Geçiş başarısız"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "Model değiştiriliyor…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Ajanlar ve ekipler"
   },
   "navigation.itemHome": {
     "defaultMessage": "Yeni Sohbet"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "Ayarlar"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Araçlar"
   },
   "navigation.manageChats": {
     "defaultMessage": "Sohbetleri yönet"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "Sohbetlerde ara"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "Görevler"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Grubu daralt"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "Bir çalışma alanı seçip sohbet başlatın"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "Yakın zamanda görev yok"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "Çalışma alanı yok"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "İptal"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "Yalnızca proje kapsayıcısı olarak kullanılacak bir dosya sistemi kökü seçin."
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "Proje üst klasörünü seçin"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "Kök kapsayıcıyı seçin"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "Seçiliyor…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "Projeyi onayla"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "Proje kapsayıcısı onayı eksik"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "Proje {path} konumunda oluşturuldu, ancak devam etme kesintiye uğradı. Buradan devam etmek için yeniden deneyin."
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "Oluşturuldu"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "Proje {path} konumunda oluşturuldu. Şimdi buradan devam ediliyor."
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "Oluşturuluyor…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "Proje oluşturma iptal edildi. Hiçbir dizin oluşturulmadı."
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "Proje üst klasörü incelenemedi. Başka bir klasör seçin."
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "Yazılabilir bir klasör seçin. Yalnızca içindeki yeni proje yazma erişimi alacak."
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "Dosya sistemi kökünün altında mevcut bir yerel klasör seçin."
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "Proje onayını yenile"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "Bu görev proje onayını yenileyemedi. Hâlâ bir proje klasörü bekleyip beklemediğini kontrol edin."
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "Bu proje onayını yenilemek için uygulamayı ve arka ucu birlikte güncelleyin."
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "Yenileniyor…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "Çalışma alanı erişimi reddedildi. Aynı yetkilendirmeyi kullanmak için yeniden deneyin."
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "Tam alt yolunu inceleyip onaylayana kadar hiçbir dizin oluşturulmayacak."
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "Dosya sistemi kökü seçilemedi. Tekrar deneyin."
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "Proje kapsayıcısı olarak kullanılacak bir dosya sistemi kökü seçin"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "Çalışma alanı kurulumu başarısız oldu. Proje durumu bilinmiyor ve manuel inceleme gerektirebilir."
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "Üst klasörde proje oluşturmak için uygulamayı ve arka ucu birlikte güncelleyin. Hiçbir dizin oluşturulmadı."
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "Burada güvenli bir proje klasörü oluşturuluyor, ardından bu sohbette devam ediliyor."
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "Bu seçimle yeni bir görev başlat"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "“{name}” kullanmak yeni bir görev gerektirir. Geçerli konuşma üyelerini, mesajlarını ve incelemelerini korur."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "Sunucu başlatılıyor veya geçici olarak kullanılamıyor olabilir."
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "Kod yapısını, dosyaları ve sembol ilişkilerini inceleyin."
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "Kod analizi"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "Yalıtılmış pencerelerde çalışan küçük uygulamalar oluşturun ve yönetin."
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "Mini araçlar"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "Önceki konuşmaları arayın ve özetlerini okuyun."
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "Konuşma hatırlama"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "Belirteç kullanımını azaltmak için kod yürütme yoluyla uzantıları çağırın."
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "Kod modu"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "Geçerli görevin sınırlı etkinlik geçmişini okur."
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "Etkinlik belleği"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "Saati okur, şehirleri çözer ve kaynaklarla hava durumunu sorgular."
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "Saat ve hava durumu"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "Masaüstü uygulamalarını gözlemler ve denetler."
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "Dosyaları okur, yazar ve düzenler; shell komutlarını çalıştırır."
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "Geliştirme araçları"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "Uzantıları keşfeder, etkinleştirir ve devre dışı bırakır."
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "Uzantı yöneticisi"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "Sınırlı, yapılandırılmış Git işlemlerini çalıştırır."
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "Ajan oturumlarını ve çalışmalarını yönetir."
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "Ajan koordinasyonu"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Playwright MCP ile ayrı bir Edge (Windows) veya Chrome (Mac) penceresinde web sitelerini gözlemler ve test eder."
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "Seçtiğiniz bir Chrome veya Edge sekmesine bağlanın. Resmi Playwright uzantısını yükleyin ve bağlantıyı tarayıcınızda onaylayın."
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "Kullanıcı tarafından yetkilendirilmiş proje kurallarını, tercihleri ve doğrulanmış gerçekleri depolar."
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Proje belleği"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "Yüklü ve yerleşik beceri talimatlarını keşfeder ve yükler."
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Beceriler"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "Dosyaları veya dizinleri okur ve bir özet oluşturur."
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "Özetleme"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "Bilgi yükler ve görevleri ajanlara devreder."
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "Devretme"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "Geçerli görevin adımlarını ve ilerlemesini izler."
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "Görev kontrol listesi"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "Her sohbet turuna yapılandırılmış bağlam ekler."
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "Kalıcı bağlam"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "İstekleri, yanıtları ve hataları API sözleşmesine ve eski istemcilere göre kontrol et."
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "API Test Mühendisi"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "API testi"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "Sözleşmeler"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "Geriye dönük uyumluluk"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "Veri kaybına, uyumluluk sorunlarına veya regresyonlara yol açabilecek uç durumlar için değişiklikleri incele."
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "Kod İnceleyicisi"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "Kod incelemesi"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "Uç durumlar"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "Regresyonlar"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "Hedef kitle için makaleler, sosyal medya gönderileri ve ürün metinleri yazın."
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "İçerik Oluşturucu"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "İçerik planlama"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "Yazma"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "Düzenleme"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "Veri kalitesini ve dağılımını keşfedin, hesaplamaları kontrol edin ve yeniden üretilebilir bulguları raporlayın."
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "Veri Analisti"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "Keşif"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "Kalite kontrolleri"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "Analiz"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "Uygulamayı koordine et, geri bildirimleri ele al ve teslimatları kanıtlarla doğrula."
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "Teslimat Lideri"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "Koordinasyon"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "Teslimat"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "Doğrulama"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "Lider, geliştirmeyi ve bağımsız QA'yı koordine eder; gerektiğinde ürün veya mimari desteği alır."
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "Geliştirme Ekibi"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "Geliştirme"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "Bağımsız test"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "Teslimat"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "Sayfalar ve bileşenler oluşturun, gizlenmiş denetimleri düzeltin ve klavye erişimini ve başarısız istekleri geri yükleyin."
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "Ön Uç Geliştirici"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "Bileşenler"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "Etkileşim"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "Ön uç testi"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "Eşleşen koşullar altında ölçümleri tekrarla, ham süreleri sakla ve yavaş adımları belirle."
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "Performans Mühendisi"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "Performans"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "Kıyaslama"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "Gecikme"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "İstekleri hedeflere, kapsama, kullanıcı akışlarına ve kabul kriterlerine dönüştürün."
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "Ürün Yöneticisi"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "Gereksinimler"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "Belirtimler"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "Kabul kriterleri"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "Arayüzün ne gösterdiğini, ne olduğunu ve yeniden başlatma sonrasında nelerin kalıcı olduğunu bağımsız olarak kontrol et."
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "QA Mühendisi"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "Bağımsız kontroller"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "Yeniden üretme"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "Regresyon testi"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "Sürüm engelleyicileri için kodu, API'leri, performansı, dokümanları ve temel iş akışlarını kontrol et."
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "Sürüme Hazırlık Ekibi"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "Sürüme hazırlık"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "Regresyon kontrolleri"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "Sürüm notları"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "Mevcut bir projede hataları araştırın, değişiklikleri uygulayın ve kodu inceleyin."
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "Kıdemli Geliştirici"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "Tam yığın"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "Hata ayıklama"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "Kod kalitesi"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "Mevcut arayüzleri ve kısıtları incele, ardından uygulanabilir tasarımları karşılaştır."
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "Yazılım Mimarı"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "Arayüzler"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "Ödünleşimler"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "Uyumluluk"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "Proje giriş noktalarını doğrula ve kurulum kılavuzları, API örnekleri ve sürüm notları yaz."
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "Teknik Yazar"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "Dokümantasyon"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "Hızlı başlangıç"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "Hataları yeniden üret, açıklamaları sorgula ve düzeltmeleri doğrula. Gerektiğinde yavaş adımları ölç."
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "Sorun Giderme Ekibi"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "Tanılama"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "Hedefli düzeltmeler"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "Regresyon testi"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "Kullanıcıların nerede takıldığını bulun ve mevcut tasarıma uyan düzeltmeler önerin."
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI Tasarımcısı"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "Hiyerarşi"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "UI tasarımı"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "Kullanılabilirlik"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "Bir tasarımcı kullanılabilirlik sorunlarını bulur, bir ön uç geliştiricisi bunları düzeltir ve QA sonucu kontrol eder."
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "Arayüz İyileştirme Ekibi"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "Kullanılabilirlik"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "Dar ekranlar"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "Klavye erişimi"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "Sorun giderme lideri"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "Mühendis"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "Kaynak kodu araştırmacısı"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "Çözüm denetçisi"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "Hata tekrarlama test uzmanı"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Hata türleri (ör. \"rate_limit\", \"auth\" - ayrıntı yok)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Bu tur: {minutes} dk {seconds} sn"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "Daha fazla yükle"
   },
   "projectBrief.files": {
     "defaultMessage": "Değiştirilen dosyalar ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Güvenlik ve izinler"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "Sınıflandırma hizmeti için kimlik doğrulama belirteci"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "Bu cihazdaki tüm sohbetler için geçerlidir."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "İşlemler nasıl onaylansın?"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Çalışma alanına yazma"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "Hiçbir proje için yazma yetkisi verilmedi."
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Bağlantı noktası simgesi"
   },
+  "settings.language.auto": {
+    "defaultMessage": "Otomatik"
+  },
   "settings.language.description": {
     "defaultMessage": "CodeBuddy için görüntüleme dilini seçin"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "Portekizce"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "Yanıt dili"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "Sonraki mesajdan itibaren yanıtlar ve ilerleme için geçerlidir. Sohbette başka bir dil isteyebilirsiniz."
   },
   "settings.language.russian": {
     "defaultMessage": "Rusça"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "Ortak"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "Bağlantılar ve güvenlik"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "Eşleşen ayar yok"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "Genel"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "Arşivlenen sohbetler"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "Hesaplar ve kimlik bilgileri"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "Davranış ve yanıtlar"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "Beceri ve araçları içe aktar"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "Klavye kısayolları"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Bellek"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "Modeller ve çalışma zamanı"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "Sanal evcil hayvanlar"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Güvenlik ve izinler"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "Ayarlarda ara"
   },
   "settingsMenu.back": {
     "defaultMessage": "Menüye dön"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "Kaydet"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "Göz at..."
   },
   "skillManager.cancel": {
     "defaultMessage": "İptal"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "Kapat"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "Silmeyi onayla"
   },
   "skillManager.content": {
     "defaultMessage": "Talimatlar"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "Değişikliği incele"
   },
   "skillManager.copy": {
     "defaultMessage": "Kopyala"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "Beceri oluştur"
   },
   "skillManager.delete": {
     "defaultMessage": "Sil"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "“{target}” kurtarılabilir depolamaya taşınsın mı?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "Beceri silinsin mi?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "Becerileri oluşturun, içe aktarın, düzenleyin, kopyalayın, silin ve geri yükleyin. Aramak için {shortcut}."
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "Açıklama"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "Yükleme konumu"
   },
   "skillManager.details": {
     "defaultMessage": "Beceri ayrıntıları"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "Devre dışı"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "SKILL.md içeriği"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "Bağlantıdan indir"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "GitHub beceri dizini veya HTTPS SKILL.md bağlantısı"
   },
   "skillManager.edit": {
     "defaultMessage": "Düzenle"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "Yüklü beceri yok"
   },
   "skillManager.enable": {
     "defaultMessage": "Etkinleştir"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "Etkin"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "İşlem iptal edildi."
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "Hedefte bu adla bir beceri zaten var."
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "Beceri indirilemedi veya doğrulanamadı."
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "İndirilen beceri izin verilen dosya sayısını veya boyutunu aşıyor."
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "Önizlemenin süresi doldu. Değişikliği yeniden inceleyin."
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "Seçilen beceri dosyası veya klasörü bulunamadı."
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md geçersiz veya eksik frontmatter içeriyor."
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "İçe aktarılan becerilerde bağlantılı dosyalara izin verilmez."
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "Klasör adı ve beceri adı eşleşmelidir."
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "Proje klasörü artık mevcut değil."
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "Bu beceri salt okunur. Düzenlemeden önce kopyalayın."
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "Kurtarma öğesi artık kullanılamıyor."
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "Beceri artık mevcut değil. Yenileyip tekrar deneyin."
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "Beceri değişti. Yenileyip yeniden inceleyin."
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "Herkese açık bir HTTPS beceri bağlantısı kullanın. Yerel ve özel ağ adresleri engellenir."
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "Bir GitHub beceri dizini veya doğrudan HTTPS SKILL.md bağlantısı kullanın."
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "Bir SKILL.md dosyası veya beceri klasörü seçin."
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "Beceri işlemi başarısız oldu"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "Beceri işlemi başarısız oldu: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "Yerel beceriyi içe aktar"
   },
   "skillManager.instructions": {
     "defaultMessage": "Talimatlar"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "Beceriler yükleniyor..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "Beceri adı"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "Küçük harfler, sayılar ve tireler kullanın."
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "Eşleşen beceri bulunamadı"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "CodeBuddy'de etkin değil"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "Dosyalar: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "Hedef: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "Beceri değişikliğini incele"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Salt okunur"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "Son silinenler"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "Geri yükle"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Tekrar dene"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "Değişikliği uygula"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "Yerleşik"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "Genel"
   },
   "skillManager.scope.plugin": {
-    "defaultMessage": "Plugin"
+    "defaultMessage": "Eklenti"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "Proje"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "Beceri ara..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "Başka bir kaynak önceliklidir: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "Bu bilgisayarda paylaşılan"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "Paylaşılan beceriler klasöründe bulundu. Etkinleştirildiğinde CodeBuddy bu talimatları yükleyebilir. Komutlar geçerli izinlerinize göre çalıştırılır."
   },
   "skillManager.source": {
     "defaultMessage": "Kaynak"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md veya beceri klasörü"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Beceriler"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "CodeBuddy'nin {target} konumundaki beceriyi kullanmasına izin verin. Bu seçim bu CodeBuddy profili için kaydedilir."
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "Bu paylaşılan beceri etkinleştirilsin mi?"
   },
   "skillManager.use": {
     "defaultMessage": "Beceriyi kullan"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Web kaynakları araması"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Yeniden dene"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Başka sağlayıcı kullan"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "Engelleri önceliklendirin, görsel stili koruyun ve sonuçları karşılaştırın."
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "Tüm düğmeler erişilebilir kalacak şekilde ayarlar sayfasını iyileştirin."
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "Bu iş akışını inceleyin ve kodu düzenlemeden iyileştirme önerin."
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "Yetkilendirildiğinde örtülen kontrolleri, uzun etiketleri, odağı ve hata kurtarmayı düzeltin."
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "Ana akışı, dar ekranları, yakınlaştırmayı, klavyeyi ve hata kurtarmayı bağımsız olarak test edin."
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "Yalnızca inceleme istekleri dosyaları değiştirmez. Aynı akışı öncesi ve sonrasıyla karşılaştırın; dar ekranlar, yakınlaştırma ve klavye gezinmesi dahil. Lider onay gerektiren adımları yönetir. Son yanıta karşılaştırmayı, her adımı kimin test ettiğini ve varsa eksikleri ekleyin."
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "Etkilenen arayüzleri, verileri ve uyumluluğu inceleyin."
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "İşi atayın, geri bildirimleri yönetin, teslimatları doğrulayın ve kalan işleri raporlayın."
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "Uygulayın, kontrol edin ve sonucu QA'ya teslim edin."
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "Arama ve sayfalama ekleyin. Aramayı temizlemek tam listeyi geri getirmelidir."
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "Bu yarım kalmış özelliğin kalan kısmını kontrol edip tamamlayın."
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "Gönderilen sürümü bağımsız olarak yeniden test edin. Testleri veya test düzeneklerini yalnızca izinle değiştirin. Hataları ve eksikleri raporlayın."
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "Kapsamı, kullanıcı akışlarını ve kabul kriterlerini netleştirin."
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "Bir mühendis değişikliği uygular. QA teslim edilen sürümü bağımsız olarak kontrol eder; boş sonuçlardan kurtulma ve eksiksiz sayfalama dahil. Lider kanıtları kontrol eder ve açık kalan sorunları raporlar."
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "Belirtileri kontrol edin, kanıtları tartın ve düzeltmeyi koordine edin."
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "Kodu ve günlükleri düzenlemeden inceleyin. Olguları varsayımlardan ayırın."
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "Kaydetmenin neden başarısız olduğunu bulun, düzeltin ve aynı adımları yineleyin."
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "Bu sayfa bazen takılıyor. Önce yavaş adımı belirleyin."
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "Eşleşen örnekleri karşılaştırın ve sabit gecikmeleri dalgalanmalardan ayırın."
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "Önerilen nedeni sorgulayın ve düzenlemeden gözden kaçan durumları kontrol edin."
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "Minimal bir yeniden üretimle başlayın, rakip açıklamaları test edin ve yetkili bir düzeltmeden önceki ve sonraki sonuçları karşılaştırın. Daha fazla tekrar bir şey katmayacaksa eksik kanıtları raporlayın."
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "Yalıtılmış olarak yeniden üretin ve yeniden test edin. Komutları ve sonuçları raporlayın."
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "Eski istemcilere karşı uyumluluk kontrolleri çalıştırın ve sonuçları raporlayın."
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "Kapsamı, kanıtları ve sürüm engelleyicilerini doğrulayın. Yayımlamadan hazır olma durumunu raporlayın."
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "Kurulum adımlarını kontrol edin ve bilinen sınırlamalarla sürüm notlarını taslak olarak hazırlayın."
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "Bu sürüm kullanıcılar için hazır mı? Engelleyicileri ve test edilmemiş alanları listeleyin."
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "Bilinen sorunları ve regresyon sonuçlarını kontrol edin, ardından yayımlamadan sürüm notlarını taslak olarak hazırlayın."
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "Eşleşen bir temel ölçümle karşılaştırın ve ham sürelerle sınırlamaları sunun."
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "Bilinen arızaları bağımsız olarak yeniden üretin ve bu sürümün regresyon kanıtlarını kontrol edin."
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "Değişiklikleri düzenlemeden inceleyin. Hataları ve tetikleyicilerini bulun."
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "Lider risklere göre uzmanları seçer ve bu sürümün kanıtlarını bağımsız olarak kontrol eder. Engelleyicileri, bilinen hataları, tamamlanan kontrolleri, eksikleri ve sürüm notlarını raporlayın. Otomatik yayımlama yok."
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "Lider tek başına yanıtlayabilir veya devredip özetleyebilir. İş birliği ayrıca devirleri ve bağımsız kontrolleri izler. Ek çağrılar süreyi ve token kullanımını artırabilir."
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "Mevcut sınır. Model kapasitesi doğrulanmadı"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "Bu model düşünmeyi kapatma seçeneği sunmuyor. En düşük düzeyi {level}."
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "Bağlam penceresi"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Hizmet varsayılanı"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "Model düşünme düzeyini kendisi seçer. Bu, düşünmeyi kapatmaz."
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "Düzey kaydedilemedi. Tekrar deneyin."
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "Yüksek"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "Okunuyor…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "Düşük"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "En yüksek"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "Orta"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "En düşük"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "Doğrulanmış ayar yok"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "Akıl yürütme kapalı"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "Açık"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "Model ayarları okunamadı"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "Model yeteneklerini yeniden denetle"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "Bu modelin tokenizer şablonuyla, çıktı üretilmeden doğrulandı. Düşünme kalitesi ölçülmedi."
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "Akıl yürütme düzeyi"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "Belirtilmedi"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "Ayarlanabilir düzeyler doğrulanmadı. Hizmet varsayılanı kullanılıyor."
@@ -10437,7 +11337,7 @@
     "defaultMessage": "Model varsayılanını kullan"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "Çok yüksek"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "Dosyayı düzenle"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "Düzenlenen dosya"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "Dosya bul"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "İşlem parametreleri hazırlanıyor{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "{target} oluşturuluyor {count} satır alındı — henüz kaydedilmedi"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "Dosya içeriği oluşturuluyor{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "Klavyeyi kullan"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "Dosyayı oku"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "Okunan dosya"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "Sonucu göster"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "Devam ediyor: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "Ekran görüntüsü al"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "Ara"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "Dosya içeriklerinde ara"
   },
   "toolAction.shell": {
     "defaultMessage": "Komut çalıştır"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "Komut çalıştırıldı"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "Web’de aranıyor"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "Dosyaya yaz"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "Yazılan dosya"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "Dosya yazılıyor{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "Beceri ekle"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "Gelişmiş ve uyumluluk yetenekleri"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "Kullanılabilirlik"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "Yerleşik beceriler"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "Masaüstü kontrolü ve yerel Git işlemleri gibi eylemleri gerçekleştiren araçlar."
@@ -11019,40 +11922,43 @@
     "defaultMessage": "Modeli gözlem, giriş ve sonuç doğrulama konusunda yönlendirir. Bilgisayar kontrol araçlarını kullanır."
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "Bilgisayar denetimi pencereleri gözlemleyebilir, denetimleri inceleyebilir, ekran görüntüsü alabilir ve sınırlı fare ve klavye eylemleri gerçekleştirebilir. Yüksek riskli eylemler yine de ayrı onay gerektirir."
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "Yapılandırılmış araç filtresi"
   },
   "toolbox.description": {
     "defaultMessage": "Yüklü becerileri ve bağlı harici MCP sunucularını yönetin."
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "Kabul durumu"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "Örnek kullanım"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "Dahil edilen araçlar"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "Araç filtresi yapılandırılmadı. Kullanılabilir araçları görmek için aşağıdaki envanteri okuyun."
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "Bu kurulum için doğrulanmadı. Bir yeteneği etkinleştirmek, eylemlerinin başarılı olacağını kanıtlamaz. İzinler ve bağlantı gereksinimleri her çağrı sırasında denetlenir."
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "{name} öğesini devre dışı bırak"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "Araç keşfi başarısız oldu"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "{name} öğesini etkinleştir"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "Etkin · doğrulanmadı"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Exa ile web’de arama yapın."
   },
   "toolbox.externalHelp": {
     "defaultMessage": "GitHub depoları, sorunları ve çekme istekleri gibi dış hizmetlere bağlantılar."
@@ -11061,19 +11967,22 @@
     "defaultMessage": "Uzak depoları, sorunları, çekme isteklerini ve CI süreçlerini yönetmek için GitHub’a bağlanın."
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "Sonraki konuşmalar, sıradaki turdan önce etkin araçları yükler. Devre dışı araçlar çağrılamaz."
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "Uygulama"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "Araç envanterini oku"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "Yüklü beceriler"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "Keşif başarılı. Bu, araç envanterini doğrular; bu araçların başarıyla yürütüldüğünü doğrulamaz."
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "Araçlar yükleniyor…"
   },
   "toolbox.localGit": {
     "defaultMessage": "Yerel Git"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "Modelin araç kullanmak için yüklediği kılavuzlar. Bir beceri, kullandığı araçları etkinleştirmez."
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "Bu bölümde henüz yapılandırılmış bir şey yok."
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "Eşleşen araç yok"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Office belgeleri"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "Gerekli"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} gerekli"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Tekrar dene"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "Araçlarda ara"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "Tümü"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "Mini araçlarım"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "Yerleşik yetenekler"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "Harici MCP"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "Beceriler"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "Araç kutusu bölümleri"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "Bu konuşmaya ekle"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "Bağlantıyı kontrol et"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "Bu konuşmanın araçları"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "Önce bu aracı etkinleştir"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "Yükleme başarısız. Bir tur çalışıyorsa önce onu durdur, sonra tekrar dene."
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "Bu konuşmaya yükleniyor…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "Bu konuşmada yüklenmedi"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "Konuşmaya dön"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "Geçerli konuşma"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "Bu konuşmaya eklendi · bağlantı kontrol edilmedi"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "Konuşma durumu kullanılamıyor; tekrar denemek için yenile"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "Yüklü"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "Yapılandırıldı ve etkin"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "Devre dışı"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "Başarısız"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "İzin gerekli"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "Hazır"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "Kurulum gerekli"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "Başlatılıyor…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "Durduruluyor…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "Geçerli konuşma senkronize edildi."
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "Arka planda bağlanıyor…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "Özel seçim"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "Yeni konuşmalar etkin araç kutusu yeteneklerini takip eder. Mevcut özel konuşmalar seçimlerini korur."
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "Bağlantı başarısız"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "Araç kutusunu takip et"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "Kaydedildi · değişiklikler sonraki turdan önce uygulanır. Geçerli görev devam eder."
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "Bağlandı"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "Ajan tanımlı seçim"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "Bağlantıları yeniden dene"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Tavily ile web’de arama yapın ve sayfa içeriğini çıkarın."
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Araç kutusu"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{Başarılı kullanımlar: #} other{Başarılı kullanımlar: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "Tarayıcı etkileşimlerini, mobil düzeni ve erişilebilirliği kontrol edin."
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "Kod depoları"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "Değişiklik etkisini değerlendirmek için kod tanımlarını ve başvurularını bulun."
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "Medya boyutlarını, saydam sınırları ve animasyon zamanlamasını inceleyin."
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "Proje bağımlılık sürümü için API belgelerine bakın."
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "Yerel değişiklikleri, commit'leri ve dalları yönetin. Çekme istekleri, sorunlar ve Actions için GitHub'a bağlanın."
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Web arayüzleri oluşturma ve inceleme için çevrimdışı kılavuzlar."
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "Bir hatayı düzeltmeden önce yeniden üretip nedenini izleyin."
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "Tamamlandığını bildirmeden önce denetimleri çalıştırıp sonuçlarını inceleyin."
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "Araçları buraya ekleyin, ardından aynı konuşmaya dönün. Yeni sohbet gerekmez."
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "Kod depoları"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "Geliştirme ve hata ayıklama"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "Genel beceriler"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "Görseller, video ve evcil hayvanlar"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "Yerel Git yerleşiktir. GitHub depolarını yönetmek için oturum açın."
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Web geliştirme ve kabul"
   },
   "typography.default": {
     "defaultMessage": "CodeBuddy varsayılanı"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "Uygulama menüsü"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "Onayınız gerekiyor: {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "Durduruluyor…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "Sonuçlar doğrulanıyor"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "Alt ajanların sonuçları işleniyor"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "Çalışan asistan sayısı: {count}"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "Model hizmetine bağlanılıyor"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "Modelin yanıtı bekleniyor"
   },
   "workStatus.minutes": {
     "defaultMessage": "· Bu durumda {minutes} dk {seconds} sn"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "İstek hazırlanıyor"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "Yanıtınız bekleniyor"
   },
   "workStatus.request": {
     "defaultMessage": "Model çağrısı {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· Bu çağrıda {minutes, plural, =0 {} other {# dk }}{seconds} sn"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "Model yanıtı alınıyor"
   },
   "workStatus.responseWait": {
     "defaultMessage": "Model hizmeti bekleniyor"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "Yanıt yazılıyor"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "Düşünüyor"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "Araç sonuçları inceleniyor"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "Model hizmeti henüz içerik döndürmedi. Beklemeye devam edebilir veya bu isteği durdurabilirsiniz."
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "Görevi kabul et"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "Kabul doğrulanmadı"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "Kabul edildi"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "İnceleme ata"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "Atandı, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "Atandı, yürütme başarısız oldu"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "Atandı, yürütme durduruldu"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "Kabul bekleniyor"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "Engellendi"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "Görevi iptal et"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "Kapat"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "Daralt"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "Komut"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "Yapılandırılan: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "Bildirilen kapsam"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · Farklı üye"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "Yinelenen toplu işlem engellendi"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "Kanıt"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "Genişlet"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "Başarısız"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "Dosyalar"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "Son inceleme"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "Son doğrulama"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "Tamamlanıyor"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "Hedef tamamlandı"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "Devir"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "Boşta"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "Devam ediyor"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "Bağımsız inceleme"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "Kesildi"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "Son istisna"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · Son çıkış "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "Aynı dizindeki son beş. Kayıtlı yazmalar dışındaki değişiklikler bilinmiyor."
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "Lider"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "Lider bir tur sonu bildirimi aldı"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "Yükleniyor…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "Ana ajan"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "Üye başarısız oldu"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "Üyeler"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "Lidere mesaj gönderildi"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "Mesajlar"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "Kabul kaydı yok"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "Henüz mesaj yok"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "Henüz görev yok"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "Çıktı sınırına ulaşıldı"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "Duraklatıldı"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "Ekip hazırlanıyor"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "İlerleme"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "Dosya oku"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "Yeniden kontrol gerekli"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "Yinelenen komutlar"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "İnceleme sona erdi"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "İnceleniyor"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "Oturum belirteçleri"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "Kaynağın yeniden kontrol edilmesi gerekiyor"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "Başlatılan: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "Başlatılıyor"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "Durum kullanılamıyor"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "Gönderim değişti"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "Görevler"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "Ekip etkinliği"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "Ekip işbirliği"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "Lider dahil ekip"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "Ekip ilerlemesi"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "Ekip turu durduruldu"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "Lider henüz görev atamadı."
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "Tur sona erdi"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "Tur durduruldu"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "Atanmadı"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "Hedefi güncelle"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "Kullanım bekliyor"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "Doğrulama gerekli"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "Görevi doğrula"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "Bekleniyor "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "Çalışıyor"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · Yazma kaydedildi"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "Tüm turlar"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "Toplamlar, kayıtlı dosya düzenlemelerini sayar. Komut, harici araç ve alt ajan düzenlemeleri dahil olmayabilir."
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "Henüz kayıtlı dosya değişikliği yok."
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "Bu değişiklik artık konuşma kayıtlarında mevcut değil."
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "Düzenleme {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "Bu işlem için geçmiş fark döndürülmedi."
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "Bazı kayıtlı düzenlemelerin geçmiş farkı yok. Satır toplamları kısmi."
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "Değişiklikler"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} dosya, {turns} tur genelinde"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "Bu uzun fark kısaltıldı."
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "Tur {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "Önceki kayıtlar"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "Bir dosya değişikliği kaydedildi, ancak geçmiş farkı kullanılamıyor."
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "İptal"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "Yazılabilir kök"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "Tüm oluşturma işleri"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "Zaten tamamlandı; kayıtlı sonuç korunur."
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "Oluşturmayı iptal et"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "İptal onaylanmadı. Hizmet hâlâ oluşturuyor olabilir; yeni bir görev göndermek yerine bu görevi kontrol etmeye devam edin."
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "İptal edildi"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "İptal ediliyor…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "Tamamlandı"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "Gönderim onaylanıyor"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "İptal doğrulanamadı. Bu görevi koruyun ve durumunu yeniden kontrol edin."
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "Geçerli düğüm ilerlemesi"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "Geçerli aşama"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "Ses kod çözülüyor"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "Kareler kod çözülüyor"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "Çıktı indiriliyor"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "Geçen süre"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "Video kodlanıyor"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "Başarısız"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "Oluşturuluyor"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "Oluşturma iptal edildi. Bu hizmet ara kareden devam edemez; yeniden oluşturmak yeni bir iş başlatır."
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "Oluşturma önizlemesi"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "Görsel"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "Model yükleniyor"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "Önizleme yükleniyor…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "Referans görseller yükleniyor"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "Metin kodlayıcı yükleniyor"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "Şu süredir yeni ilerleme yok:"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "Lütfen bekleyin"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "Hazırlanıyor"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "Oluşturma hazırlanıyor"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "İstem ve koşullandırma hazırlanıyor"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "Önizleme dosyası kullanılamıyor"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "Kuyruk konumu"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "Kuyrukta"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "İlerleme güncellemelerine yeniden bağlanılıyor; iş yeniden gönderilmez."
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "Örnekleme"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "Çıktı kaydediliyor"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "Durum kullanılamıyor"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "Görev durumu onaylanmadı. Güncelleme bekleniyor…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "Sunucu bu işi hâlâ çalışıyor olarak listeliyor. Bu yavaş bir hesaplama veya takılma olabilir; bağlantı tek başına bunları ayırt edemez. Yeniden denemeden önce sunucu günlüklerini ve kaynak kullanımını kontrol edin."
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "Bu panel gönderilen işleri kontrol etmeye devam eder. Aynı sonucu almak için burada devam edin."
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "Video"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "Oluşturma bekleniyor"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "İş durumu bekleniyor…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "Genişlet"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "Videoyu genişlet"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "Harici olarak aç"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "Yan panelde aç"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "Farklı kaydet"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "Sohbete ekle"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Web adresi"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "Geri"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "Klasöre dön"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} ikili bir dosya veya desteklenmeyen bir metin kodlaması kullanıyor. Metin önizleme ve düzenleme kullanılamıyor; dosya değiştirilmedi."
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "Tarayıcı"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "{action} başarısız oldu"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "Tarayıcı denetimi"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Web sayfalarına göz at"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "Uygulama seç…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "Varsayılan kod düzenleyicisini değiştir…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "Terminal ekranını temizle"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "Kapat"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "Diğer sekmeleri kapat"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "Paneli daralt"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "Sağdaki sekmeleri kapat"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "Bu terminal kapatılsın ve çalışan komutları durdurulsun mu?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "Kod düzenleyicide aç"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "Dosya içeriğini kopyala"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "Bağlantıyı kopyala"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "Bu dosyadaki kaydedilmemiş düzenlemeler atılsın mı?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "Bu belge ilişkili uygulamasında açılır."
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "Bazı yazı tipleri kullanılamıyor. Önizleme düzeni asıl belgeden farklı olabilir."
@@ -11595,145 +12927,148 @@
     "defaultMessage": "Bir kopya indir"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "Düzenle"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "Dosya düzenleyicisi"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "Bu klasör boş."
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "Bir web sayfasına göz atmak için yukarıya bir adres girin."
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "Çıkıldı"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows bu dosyaya erişimi reddetti. İzinlerini kontrol edin veya okunabilir bir kopya seçin."
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "Bu dosya taşındı veya silindi. Konumunu kontrol edip bağlantıyı yeniden açın."
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "Bu işlem geçerli çalışma alanıyla sınırlıdır. Başka bir çalışma alanındaki dosyalar salt okunur referans olarak açılabilir."
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "Bu dosya önizleme boyut sınırını aşıyor. Daha küçük bir kopya açın veya özgün uygulamasını kullanın."
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "Çalışma alanı dosya ağacı"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "Bu biçim önizlenemiyor. Uygulamada Aç seçeneğini kullanın veya desteklenen bir kopya kaydedin."
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "Çalışma alanı dosyaları"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "Bu oturumun çalışma alanındaki dosyalara göz atın"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "Dosyalar"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "İleri"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "Oluşturma"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git ve inceleme"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "Değişiklikleri inceleyin ve bu çalışma alanını gözden geçirin"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "Adresi aç"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "Bağlantı işlemi tamamlanamadı. Tekrar deneyin."
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "Yükleniyor"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "Bu konuşmanın çalışma alanını değiştirmeden yerel dosyalara göz atın."
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "Paneli genişlet veya geri yükle"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "Medya yüklenemedi. Önizlemeyi yeniden yükleyin veya yerel dosyayı ve biçimi kontrol edin."
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "Yeni sekme"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "Dosya ve terminalleri kullanmak için bir çalışma alanı seçip bir konuşma açın."
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "Çalışma alanı panelini aç"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "Varsayılan tarayıcıda aç"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "Varsayılan uygulamada aç"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "Dosyayı aç"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "Klasör aç"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "Resmi yeni sekmede aç"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "Dosya veya klasör aç"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "Yeni sekmede aç"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "Birlikte aç"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "Çalışma alanı"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "Videoyu oynat"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "Önizleme"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "Sağ panelde görüntüle"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "Salt okunur başvuru; çalışma alanı ve dosya izinleri değişmez."
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "Yenile"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "Başvurulan çalışma alanı dosyaları"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "Dosyayı diskten yeniden yükle"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "Çalışma alanı panelini yeniden boyutlandır"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "Bu dosya açma özelliğini yüklemek için CodeBuddy'yi yeniden başlatın."
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "Klasörde göster"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "Çalışıyor"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "Dosyayı kaydet ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "Farklı kaydet…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "Bağlantıyı farklı kaydet…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "Dosya adlarında ara"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "Sonuçlar sınırlı. Dosya adını daraltın; bağımlılık/derleme klasörleri aranmaz."
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "Önizlemek için bir dosya seçin"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "Geçerli klasörü dosya yöneticisinde aç"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "Başlat"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "Yüklemeyi durdur"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "Yeni terminal"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "Bu oturumun çalışma alanında komut çalıştır"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Ctrl+C ile kes"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "Çalışma alanı araçları"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "Kaydedilmemiş değişiklikler"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "Satırları sar"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "Tüm alt ajanlar"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "Henüz konuşma kaydı yok."
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Salt okunur"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "Konuşmayı yenile"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "Okuma başarısız oldu. Daha önce yüklenen konuşma kayıtları aşağıda korunuyor."
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{Tur kaydı hâlâ açık} completed{Tur sona erdi} failed{Tur başarısız oldu} interrupted{Tur kesildi} limited{Çıktı sınırına ulaşıldı} blocked{Tur engellendi} other{Durum henüz mevcut değil}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "Alt ajan konuşması"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "Bazı uzun kayıtlar kısaltıldı."
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "Bu dizinde alt ajan yok."
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "Sona erdi · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "Harici ajan"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "Alt ajanlar yükleniyor…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "Çalışan alt ajan yok"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "Alt ajanları yenile"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "Çalışıyor · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "Dizin yenilenemedi. Daha önce yüklenen girdiler aşağıda gösteriliyor."
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "Alt ajanlar"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "Konuşma kullanılamıyor"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Durum bilinmiyor · {count}"

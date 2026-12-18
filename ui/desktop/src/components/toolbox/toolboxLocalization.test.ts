@@ -50,11 +50,29 @@ describe('toolbox localization', () => {
     expect(item.description).not.toContain('MCP');
     expect(item.extensionSource?.name).toBe('qwen_computer');
   });
+  it('localizes the built-in weather tool without changing its identifier', () => {
+    const intl = createIntl({
+      locale: 'zh-CN',
+      messages: Object.fromEntries(Object.entries(zhCN).map(([key, value]) => [key, value.defaultMessage])),
+    });
+    const model = buildToolboxModel({
+      skills: [], apps: [],
+      extensions: [{ type: 'builtin', name: 'commonqueries', enabled: false }],
+    });
+    const item = localizeToolboxItem(model.capabilities[0], intl);
+    expect(item.name).toBe('时间与天气');
+    expect(item.extensionSource?.name).toBe('commonqueries');
+  });
+
   it.each([
+    ['computer-use', '桌面操作指南'],
     ['systematic-debugging', '系统化排错'],
     ['verification-before-completion', '完成前验证'],
   ])('shows the bundled %s skill in Chinese', (name, title) => {
-    const intl = createIntl({ locale: 'zh-CN' });
+    const intl = createIntl({
+      locale: 'zh-CN',
+      messages: Object.fromEntries(Object.entries(zhCN).map(([key, value]) => [key, value.defaultMessage])),
+    });
     const model = buildToolboxModel({
       skills: [{ type: 'builtinSkill', name, description: name, content: '', global: true, path: 'builtin://skills/' + name }],
       apps: [], extensions: [],

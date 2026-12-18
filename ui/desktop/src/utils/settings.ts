@@ -59,6 +59,7 @@ export interface Settings extends Typography {
   useSystemTheme: boolean;
   accentColor: 'blue' | 'black';
   language: LanguageSetting;
+  replyLanguage: LanguageSetting;
   responseStyle: string;
   followUpMode: 'queue' | 'steer';
   showPricing: boolean;
@@ -105,6 +106,7 @@ export const defaultSettings: Settings = {
   useSystemTheme: true,
   accentColor: 'blue',
   language: 'zh-CN',
+  replyLanguage: 'system',
   responseStyle: 'concise',
   followUpMode: 'steer',
   showPricing: true,

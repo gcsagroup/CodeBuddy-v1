@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ToolboxItem } from '../../types/toolbox';
 import { useIntl } from '../../i18n';
-import { selectNativeText } from '../../utils/nativeLocalization';
 import { Button } from '../ui/button';
 
 const PAGE_SIZE = 24;
@@ -34,7 +33,7 @@ export function ProgressiveToolboxGrid({ entries, renderItem }: {
     </div>
     {hasMore && <div ref={sentinel} className="mt-3 flex items-center gap-3">
       <Button variant="outline" onClick={() => setLimit(value => value + PAGE_SIZE)}>
-        {selectNativeText(intl.locale, 'Load more', '加载更多', '載入更多')}
+        {intl.formatMessage({ id: 'progressiveToolboxGrid.loadMore', defaultMessage: 'Load more' })}
       </Button>
       <span className="text-xs text-text-muted">{Math.min(limit, entries.length)} / {entries.length}</span>
     </div>}

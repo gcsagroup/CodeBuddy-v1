@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "Come lavora questo agente"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "Azione non riuscita. Riprova."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "Icona dell’app"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "Avatar per il nuovo agente {number}"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "Chiudi e mantieni bozza"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "Istruzioni di collaborazione"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "Conferma scarto"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "Conferma salvataggio"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "Conferma l'ultimo salvataggio prima di inviare contenuti diversi."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "Impossibile caricare le bozze."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "Immagine personalizzata"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "Descrivi l'agente o il team in chat, poi rivedi e salva la bozza qui."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "Scarta bozza"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "Scartare questa bozza? Gli agenti e i team esistenti verranno mantenuti."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "Bozza già scartata."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "Bozza già salvata. Le impostazioni condivise sono state mantenute."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "Bozza scartata."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "Bozza salvata: {names}. Non selezionata automaticamente."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "Attività di esempio del team"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (esistente)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "Mantieni"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "Ultimo salvataggio non confermato. Riprova l'azione originale e mantieni questo contenuto fino alla conferma."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "Agente leader"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "Membro"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "Nome"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (origine modificata)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (nuovo)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "Nuovo agente: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "Nuovi agenti: {agents} · Nuovi team: {teams} · In sospeso"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "Nuovi agenti: {agents} · Nuovi team: {teams}. Il salvataggio non li seleziona né li esegue e non installa skill o strumenti."
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "Nuovo team"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "Nessuna bozza in sospeso. Le bozze non vengono mai pubblicate o eseguite automaticamente."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "Elaborazione…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "Aggiorna"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "Ripristina impostazioni del ruolo"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "Riprova conferma salvataggio"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "Revisiona bozza"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "Rivedi bozza proposta"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "Istruzioni del ruolo"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "Istruzioni del ruolo per questo team"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "Agenti salvati: {agents} · Team: {teams}. Selezionali separatamente in Agenti o Team. Nessuna attività avviata."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "Versione selezionata {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "Origine modificata. Conferma la versione {version}"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "Origine eliminata. Scegli una sostituzione."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "Tag e attività di esempio"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "Avatar del team"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "Descrizione del team"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "Nome del team"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "Responsabilità del team"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "Impostazioni del team · I ruoli condivisi restano invariati"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "Tag del team"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "La versione selezionata non può essere visualizzata in anteprima qui. Il team utilizzerà le impostazioni più recenti solo dopo la conferma."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "Una nuova selezione è in attesa del prossimo input; questa configurazione adottata appartiene all'attività precedente."
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "Configurazione principale adottata"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "Modelli e origini dell'agente"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "Bloccato"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "Le modifiche qui influiscono sull'agente principale. I membri mantengono le proprie impostazioni di modello indipendenti."
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "Configurati, incluso il lead: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "Delega in questa conversazione"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "Operazione non riuscita"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "Ereditato dal chiamante"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "Interrotto"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "Ultimo record del modello del messaggio"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "Limite raggiunto"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "Membri con turni osservati, escluso il lead: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "Configurazione della richiesta nativa del membro"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "Nessuno snapshot del modello adottato disponibile."
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "Nessuna configurazione di richiesta nativa ancora letta."
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "I registri di partecipazione sono incompleti."
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "Registrata prima dell'invio; non conferma che una richiesta sia stata inviata o sia riuscita."
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "Aggiornamento non disponibile; è mostrata l'ultima configurazione leggibile."
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "Impostazioni ruolo"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "Impostazioni dei membri del team selezionati"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "Origine non disponibile"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "Impostazioni team"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "Turno terminato"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "In esecuzione"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "Agente non disponibile"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "Applica aggiornamento"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "Agenti predefiniti"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "Controlla stato attività"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "Chiudi"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "Converti in agente intercambiabile"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "Impossibile modificare gli agenti"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "Impossibile caricare agenti e team"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "Agente personalizzato"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "Assistente predefinito"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "Dopo la conversione puoi cambiare o rimuovere agenti in questa chat. Restano i limiti su strumenti, servizi e autorizzazioni."
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "Ruolo precedente dell’area di lavoro"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "Gestisci agenti e team"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "La prossima attività usa {next}. La selezione attuale è ancora {current}."
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "Nessun agente o team corrispondente"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "Agenti recenti e predefiniti"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "Ricarica"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "Rimuovi "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "Rimuovi selezione"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "Ripristina modello e ragionamento configurati"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "Risultati"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "Cerca agenti e team"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "Seleziona agente"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "Avvia una nuova attività con questa selezione"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "Team"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "agente non disponibile"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "Risorse non disponibili: {resources}. I servizi disattivati restano disattivati."
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "La selezione non è disponibile. Scegli di nuovo o usa l'assistente predefinito."
+  },
   "agentStarter.architecture": {
     "defaultMessage": "Esamina l’architettura attuale e proponi un piano pratico per questa modifica."
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "Vai alla home"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "Ultimo aggiornamento: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "Ultimo risultato dello strumento: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "Scrivi e correggi codice"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Prova a chiedermi: «Puoi controllare i progressi del mio progetto?»"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "Posso controllare i progressi di un progetto, trovare un requisito precedente o modificare le autorizzazioni di una singola chat. Posso anche creare una cartella di progetto, affidare il lavoro a una chat del progetto e fornirti un riepilogo al termine."
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "Organizza documenti e dati"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "Posso aiutarti a capire il codice, organizzare documenti e dati e verificare i risultati. Cosa vuoi fare?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "Pianifica, esegui e verifica"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "Sono CodeBuddy. Lavoriamo insieme!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "cerca estensioni..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "Visualizza automaticamente i tuoi dati con questa estensione di generazione UI."
   },
   "builtInExtension.autoVisualiser.name": {
     "defaultMessage": "Auto Visualiser"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "Estrai contenuti PDF, salva file web e gestisci file memorizzati nella cache. Usa le abilità Office per Word, Excel e PowerPoint."
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "PDF e file web"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "Strumenti di sviluppo generali utili per lo sviluppo software."
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "Sviluppatore"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "Insegna a CodeBuddy le tue preferenze man mano che procedi."
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memoria globale legacy"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "Creatore di agenti"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "Crea un agente personalizzato riutilizzabile o rifinisci una bozza. Non per eseguire attività ordinarie."
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "Definizioni e riferimenti del codice"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "Verifica della qualità dei contenuti multimediali"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "Guida web moderna"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "Debugging sistematico"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "Verifica prima del completamento"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "Documentazione allineata alla versione"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Accettazione web"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Permessi di Windows"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "Analizza gli accessi negati imprevisti nella sandbox DSH e corregge gli errori ACL."
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "Trova funzioni e ispeziona la struttura del codice sorgente."
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "Crea e gestisci piccole applicazioni in finestre isolate."
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "Visualizza i dati e verifica il tipo di grafico e i valori."
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "Cerca nelle conversazioni precedenti le decisioni già prese."
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "Esegui TypeScript e ispeziona risultato ed errori."
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "Recupera i registri delle attività del progetto per fornire contesto alle attività successive."
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "Estrai testo e immagini dai PDF o salva file web; usa le skill per i documenti Office di Word, Excel e PowerPoint."
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "Leggi i file del progetto, modifica il codice ed esegui i test."
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "Scopri le estensioni e abilitale o disabilitale per un'attività."
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "Ispeziona modifiche e cronologia; visualizza in anteprima ed esegui operazioni di controllo versione autorizzate."
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "Salva o recupera memorie globali legacy, archiviate separatamente dalla memoria del progetto."
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "Ricorda le convenzioni del progetto e recuperale nelle attività successive."
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "Apri un'applicazione, ispeziona la sua finestra e aziona un controllo specificato."
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "Scopri e carica le istruzioni delle skill pertinenti all'attività."
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "Riassumi i file selezionati in relazione a una domanda."
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "Delega sottotask indipendenti e raccogline i risultati."
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "Mantieni una checklist di sessione; un elemento spuntato non è prova di accettazione."
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "Inietta il contesto persistente configurato nelle richieste al modello; questa funzionalità non espone strumenti richiamabili."
+  },
   "cardButtons.configure": {
     "defaultMessage": "Configura"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Fai clic qui per riportare CodeBuddy in primo piano."
   },
+  "chatInput.addAction": {
+    "defaultMessage": "Aggiungi allegati o funzioni"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "Allega file"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Finestra di contesto"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "Impossibile salvare il messaggio della chat principale. Aggiorna la coda per verificare."
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓ per navigare tra i messaggi"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "Elaborazione dei file rilasciati..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "Metti in coda"
   },
   "chatInput.recording": {
     "defaultMessage": "Registrazione in corso..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "Riavvio della sessione..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "Verifica lo stato e riprova se necessario"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "Salvataggio del messaggio in coda…"
+  },
   "chatInput.send": {
     "defaultMessage": "Invia"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "Interrompi"
   },
   "chatInput.transcribing": {
     "defaultMessage": "Trascrizione in corso..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Espandi i dettagli degli strumenti"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "Impossibile inviare il messaggio."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "La richiesta non è riuscita senza un motivo specifico. Controlla la connessione o prova un altro modello. Non condividere il testo grezzo della chat o le risposte del servizio."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "Nuova chat"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "Elaborazione in corso"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "Impossibile scegliere una cartella di progetto. Riprova."
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "Descrivi l’attività, il risultato atteso e come verificarlo…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "Impossibile avviare CodePro nell’area di lavoro selezionata."
@@ -3111,7 +3531,7 @@
     "defaultMessage": "Tempo scaduto — potrebbe essere necessario verificare gli effetti"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Annulla"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "Non specificato"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Compattazione del contesto"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "Descrivi il tuo obiettivo; l'agente continuerà a lavorare per raggiungerlo"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "Invia un messaggio, / per i comandi, @ per file o conversazioni"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "Descrivi l'attività da pianificare prima dell'implementazione"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Elaborazione in corso..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "Capacità: catalogo CodeBuddy; la distribuzione potrebbe usare un limite inferiore"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "Capacità: configurata"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "Capacità non confermata; budget predefinito. Configurala nelle impostazioni del modello"
+  },
+  "contextHint.label": {
+    "defaultMessage": "Contesto"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "Stima della generazione in tempo reale; la compattazione automatica viene controllata tra i passaggi"
+  },
+  "contextHint.local": {
+    "defaultMessage": "Stima locale"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "Capacità in attesa"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "Controllo preliminare dell'ultima richiesta ({source}) — input {input}, limite output {output}, finestra {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "Numero di server"
+  },
+  "contextHint.service": {
+    "defaultMessage": "Capacità: segnalata dal servizio"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "Stima della sessione. I budget di input e output vengono verificati per il modello selezionato durante l'invio"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "Soglia di compattazione automatica"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "Sconosciuto"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "Utilizzo del contesto"
+  },
+  "contextHint.used": {
+    "defaultMessage": "{value}% utilizzato"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "Anno"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "Scegli un esempio, poi seleziona “Salva e applica” per salvare una copia e compilare la bozza."
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "Esempio selezionato. “Salva e applica” salva una copia anche se in seguito annulli la nuova attività."
   },
   "customProviderForm.add": {
     "defaultMessage": "Aggiungi"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "Scegli cartella…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "Scegli cartella"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Cartella corrente"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "Connettiti a un server CodeBuddy in esecuzione altrove (richiede il riavvio dell'app)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "Ricevuto, in attesa di elaborazione nell’attività corrente"
   },
   "followUp.attachments": {
     "defaultMessage": "Allegati: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "In coda"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "Accoda per il prossimo turno (Ctrl+Enter per modificare l’attività)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "Messaggio non inviato. Metti in coda"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Riprova"
   },
   "followUp.steer": {
     "defaultMessage": "Guida"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "Modifica l’attività corrente (Ctrl+Enter per accodare)"
   },
   "followUp.title": {
     "defaultMessage": "Aggiungi nuovi messaggi al compito in corso"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Usa {modelId}"
   },
+  "mainChat.clear": {
+    "defaultMessage": "Cancella cronologia"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "Cancella cronologia della chat principale"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "Cancellazione…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "Cancellare la cronologia della chat principale?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "Verranno cancellati solo i messaggi e il contesto della chat principale. I ricordi salvati, le altre chat e i file del progetto saranno conservati. Attendi la fine dell’attività in corso o interrompila prima di procedere."
+  },
+  "mainChat.failed": {
+    "defaultMessage": "Impossibile cancellare la cronologia. Riprova."
+  },
+  "mainChat.label": {
+    "defaultMessage": "Chat principale"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "Annulla"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Memoria del progetto"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memoria"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Scrittura nell’area di lavoro"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "Gestione del contesto"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "Servizi modello"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "Riconoscimento e sintesi vocale"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "Gestisci input vocale e riproduzione delle risposte."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "Visione e delega"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Top P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "Backup delle impostazioni del modello di immagini"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Compattazione del contesto"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "Scegli un modello di backup facoltativo per la compattazione del contesto."
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "Modelli e connessioni"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "Impossibile caricare le connessioni personalizzate. La configurazione salvata non è stata modificata."
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "Capacità del contesto"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "Regola i limiti del contesto se mancano le informazioni del servizio."
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "Connessioni ai modelli personalizzate"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "Gestisci connessioni ai modelli locali, LAN e self-hosted."
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "Generazione di immagini e video"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "Configura il servizio per generare immagini e video."
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "Caricamento delle connessioni personalizzate…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Riprova"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "Sottoagenti"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "Usa prima il modello principale e quello di riserva se necessario."
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "È visibile l’ultimo elenco salvato."
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "Disattivato"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "Il fornitore è disattivato. Scegli un altro modello o riattivalo nelle impostazioni prima dell’invio."
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "Nessun modello configurato"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "Impossibile caricare i modelli."
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "Caricamento modello..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "Gestisci connessioni ai modelli"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Nessun modello corrispondente"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "Nessun elenco salvato."
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "Aggiorna modelli"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "Elenco modelli aggiornato."
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "Aggiornamento modelli…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Riprova"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "Cerca modelli o connessioni"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "Seleziona modello"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "Scegli o cambia modello"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "Mostra meno"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "Mostra altri {count}"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "Impossibile cambiare modello. Riprova."
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "Cambio non riuscito"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "Cambio modello…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Agenti e gruppi"
   },
   "navigation.itemHome": {
     "defaultMessage": "Nuova chat"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "Impostazioni"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Strumenti"
   },
   "navigation.manageChats": {
     "defaultMessage": "Gestisci chat"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "Cerca conversazioni"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "Attività"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Comprimi gruppo"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "Scegli uno spazio di lavoro e avvia una conversazione"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "Nessuna attività recente"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "Nessuno spazio di lavoro"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Annulla"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "Scegli una radice del file system da usare solo come contenitore di progetto."
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "Scegli la cartella padre del progetto"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "Scegli il contenitore radice"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "Scelta in corso…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "Conferma progetto"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "Manca la conferma del contenitore di progetto"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "Il progetto è stato creato in {path}, ma la continuazione è stata interrotta. Riprova per continuare qui."
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "Creato"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "Progetto creato in {path}. Continuazione qui ora."
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "Creazione in corso…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "Creazione del progetto annullata. Non è stata creata alcuna directory."
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "Impossibile controllare la cartella padre del progetto. Scegli un'altra cartella."
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "Scegli una cartella scrivibile. Solo il nuovo progetto al suo interno riceverà accesso in scrittura."
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "Scegli una cartella locale esistente sotto la radice del file system."
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "Aggiorna conferma progetto"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "Questa attività non ha potuto rinnovare la conferma del progetto. Verifica che sia ancora in attesa di una cartella di progetto."
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "Aggiorna insieme app e backend per rinnovare questa conferma del progetto."
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "Aggiornamento in corso…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "Accesso all'area di lavoro negato. Riprova per usare la stessa autorizzazione."
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "Non verrà creata alcuna directory finché non esamini e confermi il percorso figlio esatto."
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "Impossibile scegliere una radice del file system. Riprova."
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "Seleziona una radice del file system da usare come contenitore di progetto"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "Configurazione dell'area di lavoro non riuscita. Lo stato del progetto è sconosciuto e potrebbe richiedere una verifica manuale."
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "Aggiorna insieme app e backend per creare progetti in una cartella padre. Non è stata creata alcuna directory."
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "Creazione di una cartella di progetto sicura qui, poi continuazione in questa conversazione."
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "Avvia una nuova attività con questa selezione"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "L'uso di “{name}” richiede una nuova attività. La conversazione attuale mantiene i suoi membri, i messaggi e le revisioni."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "Il server potrebbe essere in fase di avvio o temporaneamente non disponibile."
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "Analizza la struttura del codice, i file e le relazioni tra i simboli."
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "Analisi del codice"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "Crea e gestisci piccole app che vengono eseguite in finestre isolate."
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "Mini strumenti"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "Cerca nelle conversazioni precedenti e leggi i relativi riepiloghi."
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "Recupero conversazioni"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "Chiama le estensioni tramite l'esecuzione di codice per ridurre l'uso di token."
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "Modalità codice"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "Leggi la cronologia attività limitata dell'attività corrente."
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "Memoria attività"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "Leggi l'ora, risolvi le città e interroga il meteo con fonti."
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "Ora e meteo"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "Osserva e controlla le applicazioni desktop."
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "Leggi, scrivi e modifica file ed esegui comandi shell."
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "Strumenti di sviluppo"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "Scopri, abilita e disabilita le estensioni."
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "Gestore estensioni"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "Esegui operazioni Git strutturate e limitate."
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "Gestisci le sessioni degli agenti e il loro lavoro."
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "Coordinamento agenti"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Osserva e testa siti web in una finestra separata di Edge (Windows) o Chrome (Mac) con Playwright MCP."
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "Connettiti a una scheda Chrome o Edge che selezioni. Installa l'estensione ufficiale Playwright e conferma la connessione nel browser."
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "Archivia regole di progetto, preferenze e fatti verificati autorizzati dall'utente."
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Memoria progetto"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "Scopri e carica le istruzioni delle skill installate e integrate."
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Skill"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "Leggi file o directory e genera un riepilogo."
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "Sintesi"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "Carica conoscenze e delega attività agli agenti."
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "Delega"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "Tieni traccia dei passaggi e dell'avanzamento dell'attività corrente."
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "Checklist attività"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "Aggiungi contesto configurato a ogni turno della conversazione."
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "Contesto persistente"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "Verifica richieste, risposte ed errori rispetto al contratto API e ai client meno recenti."
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "Ingegnere test API"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "Test API"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "Contratti"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "Retrocompatibilità"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "Esamina le modifiche per casi limite che potrebbero perdere dati, compromettere la compatibilità o causare regressioni."
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "Revisore del codice"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "Revisione del codice"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "Casi limite"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "Regressioni"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "Scrivi articoli, post social e testi di prodotto per il pubblico previsto."
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "Creatore di contenuti"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "Pianificazione dei contenuti"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "Scrittura"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "Modifica"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "Esplora qualità e distribuzione dei dati, verifica i calcoli e riporta risultati riproducibili."
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "Analista dati"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "Esplorazione"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "Controlli di qualità"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "Analisi"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "Coordina l'implementazione, gestisci il feedback e verifica i deliverable rispetto alle evidenze."
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "Responsabile della consegna"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "Coordinamento"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "Consegna"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "Verifica"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "Il lead coordina lo sviluppo e il QA indipendente, coinvolgendo supporto di prodotto o architettura quando necessario."
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "Team di sviluppo"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "Sviluppo"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "Test indipendenti"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "Consegna"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "Crea pagine e componenti, correggi controlli oscurati e ripristina l'accesso da tastiera e le richieste non riuscite."
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "Sviluppatore frontend"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "Componenti"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "Interazione"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "Test frontend"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "Ripeti le misurazioni in condizioni equivalenti, conserva i tempi grezzi e individua i passaggi lenti."
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "Ingegnere delle prestazioni"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "Prestazioni"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "Benchmark"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "Latenza"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "Trasforma le richieste in obiettivi, ambito, flussi utente e criteri di accettazione."
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "Responsabile prodotto"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "Requisiti"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "Specifiche"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "Criteri di accettazione"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "Verifica in modo indipendente cosa mostra la UI, cosa è successo e cosa persiste dopo il riavvio."
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "Ingegnere QA"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "Controlli indipendenti"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "Riproduzione"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "Test di regressione"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "Controlla codice, API, prestazioni, documentazione e flussi di lavoro chiave per blocchi al rilascio."
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "Team di preparazione al rilascio"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "Preparazione al rilascio"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "Controlli di regressione"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "Note di rilascio"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "Analizza difetti, implementa modifiche e rivedi il codice in un progetto esistente."
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "Sviluppatore senior"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "Full stack"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "Debugging"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "Qualità del codice"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "Rivedi le interfacce e i vincoli esistenti, poi confronta i design fattibili."
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "Architetto software"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "Interfacce"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "Compromessi"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "Compatibilità"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "Verifica i punti di ingresso del progetto e scrivi guide di configurazione, esempi API e note di rilascio."
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "Redattore tecnico"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "Documentazione"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "Avvio rapido"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "Riproduci i guasti, metti in discussione le spiegazioni e verifica le correzioni. Misura i passaggi lenti quando necessario."
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "Team di risoluzione problemi"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "Diagnosi"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "Correzioni mirate"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "Test di regressione"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "Individua dove gli utenti si bloccano e suggerisci correzioni coerenti con il design esistente."
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI Designer"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "Gerarchia"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "UI design"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "Usabilità"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "Un designer individua problemi di usabilità, uno sviluppatore frontend li corregge e il QA controlla il risultato."
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "Team di miglioramento UI"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "Usabilità"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "Schermi stretti"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "Accesso da tastiera"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "Responsabile della diagnosi"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "Ingegnere"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "Analista del codice sorgente"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "Revisore delle soluzioni"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "Tester di riproduzione degli errori"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Tipi di errore (es. \"rate_limit\", \"auth\" - nessun dettaglio)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Questo turno: {minutes} min {seconds} sec"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "Carica altro"
   },
   "projectBrief.files": {
     "defaultMessage": "File modificati ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Sicurezza e autorizzazioni"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "Token di autenticazione per il servizio di classificazione"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "Si applica a tutte le chat su questo dispositivo."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "Come approvare le azioni?"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Scrittura nell’area di lavoro"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "Nessun progetto è autorizzato alla scrittura."
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Icona del dock"
   },
+  "settings.language.auto": {
+    "defaultMessage": "Automatica"
+  },
   "settings.language.description": {
     "defaultMessage": "Scegli la lingua di visualizzazione per CodeBuddy"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "Portoghese"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "Lingua delle risposte"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "Si applica alle risposte e ai progressi dal prossimo messaggio. Puoi chiedere un’altra lingua nella chat."
   },
   "settings.language.russian": {
     "defaultMessage": "Russo"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "Comuni"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "Connessioni e sicurezza"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "Nessuna impostazione corrispondente"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "Generale"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "Chat archiviate"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "Account e credenziali"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "Comportamento e risposte"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "Importa competenze e strumenti"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "Scorciatoie da tastiera"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Memoria"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "Modelli e runtime"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "Animali virtuali"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Sicurezza e autorizzazioni"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "Cerca nelle impostazioni"
   },
   "settingsMenu.back": {
     "defaultMessage": "Torna al menu"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "Salva"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "Sfoglia..."
   },
   "skillManager.cancel": {
     "defaultMessage": "Annulla"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "Chiudi"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "Conferma eliminazione"
   },
   "skillManager.content": {
     "defaultMessage": "Istruzioni"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "Esamina modifica"
   },
   "skillManager.copy": {
     "defaultMessage": "Copia"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "Crea skill"
   },
   "skillManager.delete": {
     "defaultMessage": "Elimina"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "Spostare “{target}” nell'archivio recuperabile?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "Eliminare la skill?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "Crea, importa, modifica, copia, elimina e ripristina skill. {shortcut} per cercare."
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "Descrizione"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "Posizione di installazione"
   },
   "skillManager.details": {
     "defaultMessage": "Dettagli della competenza"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "Disattivata"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "Contenuto di SKILL.md"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "Scarica dal link"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "Directory skill GitHub o link HTTPS a SKILL.md"
   },
   "skillManager.edit": {
     "defaultMessage": "Modifica"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "Nessuna skill installata"
   },
   "skillManager.enable": {
     "defaultMessage": "Attiva"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "Attiva"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "L'operazione è stata annullata."
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "La destinazione contiene già una skill con questo nome."
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "Non è stato possibile scaricare o convalidare la skill."
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "La skill scaricata supera il numero o la dimensione di file consentiti."
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "L'anteprima è scaduta. Esamina di nuovo la modifica."
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "Il file o la cartella della skill selezionata non è stato trovato."
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md ha un frontmatter non valido o incompleto."
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "I file collegati non sono consentiti nelle skill importate."
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "Il nome della cartella e il nome della skill devono coincidere."
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "La cartella del progetto non esiste più."
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "Questa skill è di sola lettura. Copiala prima di modificarla."
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "L'elemento di ripristino non è più disponibile."
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "La skill non esiste più. Aggiorna e riprova."
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "La skill è cambiata. Aggiorna e rivedila."
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "Usa un link HTTPS pubblico per la skill. Gli indirizzi locali e di rete privata sono bloccati."
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "Usa una directory skill su GitHub o un link HTTPS diretto a SKILL.md."
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "Seleziona un file SKILL.md o una cartella skill."
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "Operazione sulla skill non riuscita"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "Operazione sulla skill non riuscita: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "Importa skill locale"
   },
   "skillManager.instructions": {
     "defaultMessage": "Istruzioni"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "Caricamento skill..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "Nome della skill"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "Usa lettere minuscole, numeri e trattini."
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "Nessuna skill corrispondente trovata"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "Non abilitata in CodeBuddy"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "File: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "Destinazione: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "Rivedi modifica alla skill"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Sola lettura"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "Eliminata di recente"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "Ripristina"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Riprova"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "Applica modifica"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "Integrata"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "Globale"
   },
   "skillManager.scope.plugin": {
     "defaultMessage": "Plugin"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "Progetto"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "Cerca skill..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "Un'altra origine ha la precedenza: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "Condivisa su questo computer"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "Individuata dalla cartella delle skill condivise. Abilitandola, CodeBuddy può caricare queste istruzioni. L'esecuzione dei comandi segue comunque i tuoi permessi attuali."
   },
   "skillManager.source": {
     "defaultMessage": "Origine"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md o cartella skill"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Skill"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "Consenti a CodeBuddy di usare la skill in {target}. Questa scelta viene salvata per questo profilo CodeBuddy."
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "Abilitare questa skill condivisa?"
   },
   "skillManager.use": {
     "defaultMessage": "Usa competenza"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Ricerca sul Web"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Riprova"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Usa un altro provider"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "Prioritizza gli ostacoli, preserva lo stile visivo e confronta i risultati."
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "Migliora la pagina delle impostazioni affinché tutti i pulsanti restino accessibili."
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "Esamina questo flusso di lavoro e suggerisci miglioramenti senza modificare il codice."
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "Correggi controlli oscurati, etichette lunghe, focus e recupero dagli errori quando autorizzato."
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "Testa in modo indipendente il flusso principale, schermi stretti, zoom, tastiera e recupero dagli errori."
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "Le richieste di sola revisione lasciano i file invariati. Confronta lo stesso flusso prima e dopo, inclusi schermi stretti, zoom e navigazione da tastiera. Il lead gestisce i passaggi che richiedono approvazione. Includi nella risposta finale il confronto, chi ha testato ogni passaggio e eventuali lacune."
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "Esamina le interfacce, i dati e la compatibilità interessati."
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "Assegna il lavoro, gestisci il feedback, verifica i risultati e segnala il lavoro rimanente."
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "Implementa, verifica e consegna il risultato a QA."
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "Aggiungi ricerca e paginazione. Cancellare la ricerca deve ripristinare l'elenco completo."
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "Verifica cosa resta di questa funzionalità parzialmente realizzata e completala."
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "Riprova in modo indipendente la versione inviata. Modifica test o fixture solo con autorizzazione. Segnala difetti e lacune."
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "Chiarisci ambito, flussi utente e criteri di accettazione."
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "Un ingegnere implementa la modifica. QA verifica in modo indipendente la versione consegnata, inclusi il recupero da risultati vuoti e la paginazione completa. Il lead controlla le prove e segnala i problemi ancora aperti."
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "Controlla i sintomi, valuta le prove e coordina la correzione."
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "Ispeziona codice e log senza modificare. Distingui i fatti dalle ipotesi."
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "Scopri perché il salvataggio non riesce, correggilo e ripeti gli stessi passaggi."
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "Questa pagina a volte si blocca. Individua prima il passaggio lento."
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "Confronta campioni corrispondenti e distingui i ritardi costanti dalle fluttuazioni."
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "Metti in dubbio la causa proposta e verifica i casi trascurati senza modificare."
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "Parti da una riproduzione minima, verifica spiegazioni alternative e confronta i risultati prima e dopo una correzione autorizzata. Segnala le prove mancanti quando ulteriori ripetizioni non aggiungerebbero nulla."
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "Riproduci e riprova in isolamento. Segnala comandi e risultati."
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "Esegui controlli di compatibilità con client meno recenti e segnala i risultati."
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "Conferma ambito, prove e blocchi di rilascio. Segnala la preparazione senza pubblicare."
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "Controlla i passaggi di configurazione e prepara le note di rilascio con le limitazioni note."
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "Questa versione è pronta per gli utenti? Elenca blocchi e aree non testate."
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "Controlla problemi noti e risultati delle regressioni, poi prepara le note di rilascio senza pubblicarle."
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "Confronta una baseline corrispondente e fornisci tempi grezzi e limitazioni."
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "Riproduci in modo indipendente i guasti noti e controlla le prove delle regressioni per questa versione."
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "Esamina le modifiche senza modificare. Individua difetti e relative cause scatenanti."
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "Il lead seleziona gli specialisti in base al rischio e verifica in modo indipendente le prove per questa versione. Segnala blocchi, difetti noti, controlli completati, lacune e note di rilascio. Nessuna pubblicazione automatica."
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "Il responsabile può rispondere da solo oppure delegare e riassumere. La collaborazione tiene anche traccia dei passaggi di consegne e dei controlli indipendenti. Chiamate aggiuntive possono aumentare tempo e uso di token."
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "Limite attuale. Capacità del modello non confermata"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "Questo modello non permette di disattivare il ragionamento. Il livello minimo è {level}."
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "Finestra di contesto"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Predefinito del servizio"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "Il modello sceglie il livello di ragionamento. Questo non disattiva il ragionamento."
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "Impossibile salvare il livello. Riprova."
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "Alta"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "Lettura…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "Bassa"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "Massima"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "Media"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "Minima"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "Nessun controllo verificato"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "Ragionamento disattivato"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "Attivo"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "Impossibile leggere le impostazioni del modello"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "Ricontrolla le capacità del modello"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "Validato con il template del tokenizer di questo modello, senza generazione. La qualità del ragionamento non è stata misurata."
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "Intensità di ragionamento"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "Non disponibile"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "I livelli regolabili non sono confermati. È in uso il valore predefinito del servizio."
@@ -10437,7 +11337,7 @@
     "defaultMessage": "Usa il valore predefinito del modello"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "Molto alta"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "Modifica file"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "File modificato"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "Cerca file"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "Preparazione dei parametri{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "Generazione di {target} {count} righe ricevute — non ancora salvate"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "Generazione del contenuto del file{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "Usa tastiera"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "Leggi file"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "File letto"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "Mostra risultato"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "In corso: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "Acquisisci schermata"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "Cerca"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "Cerca nei file"
   },
   "toolAction.shell": {
     "defaultMessage": "Esegui comando"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "Comando eseguito"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "Ricerca sul web"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "Scrivi file"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "File scritto"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "Scrittura del file{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "Aggiungi competenza"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "Capacità avanzate e di compatibilità"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "Disponibilità"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "Competenze integrate"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "Strumenti per azioni come il controllo del desktop e le operazioni Git locali."
@@ -11019,40 +11922,43 @@
     "defaultMessage": "Guida il modello nell’osservazione, nell’immissione e nella verifica dei risultati. Usa gli strumenti di controllo del computer."
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "Il controllo del computer può osservare finestre, ispezionare controlli, acquisire screenshot ed eseguire azioni limitate di mouse e tastiera. Le azioni ad alto rischio richiedono comunque un'approvazione separata."
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "Filtro strumenti configurato"
   },
   "toolbox.description": {
     "defaultMessage": "Gestisci le competenze installate e i server MCP esterni connessi."
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "Stato di accettazione"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "Esempio d'uso"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "Strumenti inclusi"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "Nessun filtro strumenti configurato. Leggi l'inventario qui sotto per vedere gli strumenti disponibili."
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "Non verificata per questa installazione. Abilitare una capacità non dimostra che le sue azioni riescano. I permessi e i requisiti di connessione vengono controllati a ogni chiamata."
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "Disabilita {name}"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "Rilevamento strumenti non riuscito"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "Abilita {name}"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "Abilitato · non verificato"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Cerca sul web con Exa."
   },
   "toolbox.externalHelp": {
     "defaultMessage": "Connessioni a servizi esterni come repository, issue e pull request di GitHub."
@@ -11061,19 +11967,22 @@
     "defaultMessage": "Collega GitHub per gestire repository remoti, issue, pull request e CI."
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "Le conversazioni successive caricano gli strumenti abilitati prima del turno successivo. Gli strumenti disabilitati non possono essere chiamati."
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "Implementazione"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "Leggi l'inventario degli strumenti"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "Competenze installate"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "Rilevamento riuscito. Questo verifica l'inventario degli strumenti, non l'esecuzione riuscita di questi strumenti."
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "Caricamento strumenti…"
   },
   "toolbox.localGit": {
     "defaultMessage": "Git locale"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "Guide caricate dal modello per usare gli strumenti. Una competenza non attiva gli strumenti sottostanti."
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "In questa sezione non è ancora configurato nulla."
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "Nessuno strumento corrispondente"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Documenti Office"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "Obbligatorio"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} è obbligatorio"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Riprova"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "Cerca strumenti"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "Tutti"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "I miei mini strumenti"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "Funzionalità integrate"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "MCP esterno"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "Competenze"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "Sezioni di Toolbox"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "Aggiungi a questa conversazione"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "Verifica connessione"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "Strumenti per questa conversazione"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "Abilita prima questo strumento"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "Caricamento non riuscito. Se è in corso un turno, interrompilo prima, poi riprova."
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "Caricamento in questa conversazione…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "Non caricato in questa conversazione"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "Torna alla conversazione"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "Conversazione attuale"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "Aggiunto a questa conversazione · connessione non verificata"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "Stato della conversazione non disponibile; aggiorna per riprovare"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "Installato"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "Configurato e attivo"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "Disabilitato"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "Non riuscito"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "Autorizzazione necessaria"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "Pronto"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "Configurazione necessaria"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "Avvio…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "Arresto…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "La conversazione attuale è sincronizzata."
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "Connessione in background…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "Selezione personalizzata"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "Le nuove conversazioni seguono le capacità abilitate di Toolbox. Le conversazioni personalizzate esistenti mantengono la loro selezione."
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "Connessione non riuscita"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "Segui Toolbox"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "Salvato · le modifiche si applicano prima del turno successivo. L'attività attuale continua."
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "Connesso"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "Selezione definita dall'agente"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "Riprova connessioni"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Cerca sul web ed estrai il contenuto delle pagine con Tavily."
   },
   "toolbox.title": {
     "defaultMessage": "Toolbox"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{Utilizzi riusciti: #} other{Utilizzi riusciti: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "Verifica interazioni del browser, layout mobile e accessibilità."
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "Repository di codice"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "Trova definizioni e riferimenti nel codice per valutare l'impatto delle modifiche."
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "Ispeziona dimensioni dei contenuti multimediali, limiti trasparenti e tempi di animazione."
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "Consulta la documentazione API per la versione della dipendenza del progetto."
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "Gestisci modifiche locali, commit e branch. Collega GitHub per pull request, issue e Actions."
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Guide offline per creare e revisionare interfacce web."
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "Riproduci un errore e tracciane la causa prima di correggerlo."
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "Esegui i controlli ed esamina i risultati prima di segnalare il completamento."
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "Aggiungi strumenti qui, poi torna alla stessa conversazione. Non serve una nuova chat."
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "Repository di codice"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "Sviluppo e debug"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "Competenze generali"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "Immagini, video e pet"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "Git locale è integrato. Accedi per gestire i repository GitHub."
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Sviluppo web e accettazione"
   },
   "typography.default": {
     "defaultMessage": "Predefinito di CodeBuddy"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "Menu dell’applicazione"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "Autorizza l’azione {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "Arresto in corso…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "Verifica dei risultati"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "Elaborazione dei risultati dei sottoagenti"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "Assistenti attivi: {count}"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "Connessione al servizio del modello"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "In attesa della risposta del modello"
   },
   "workStatus.minutes": {
     "defaultMessage": "· {minutes} min {seconds} s in questo stato"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "Preparazione della richiesta"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "In attesa della tua risposta"
   },
   "workStatus.request": {
     "defaultMessage": "Chiamata al modello {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· {minutes, plural, =0 {} other {# min }}{seconds} s per questa chiamata"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "Ricezione della risposta del modello"
   },
   "workStatus.responseWait": {
     "defaultMessage": "In attesa del servizio del modello"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "Scrittura della risposta"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "Ragionamento in corso"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "Verifica dei risultati degli strumenti"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "Il servizio del modello non ha ancora restituito contenuti. Puoi continuare ad attendere o interrompere questa richiesta."
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "Accetta attività"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "Accettazione non confermata"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "Accettato"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "Assegna revisione"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "Assegnato, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "Assegnato, esecuzione non riuscita"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "Assegnato, esecuzione interrotta"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "In attesa di accettazione"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "Bloccato"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "Annulla attività"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "Chiudi"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "Comprimi"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "Comando"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "Configurati: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "Ambito dichiarato"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · Membro diverso"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "Batch duplicato bloccato"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "Evidenze"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "Espandi"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "Non riuscito"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "File"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "Revisione finale"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "Verifica finale"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "Completamento"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "Obiettivo completato"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "Passaggio di consegne"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "Inattivo"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "In corso"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "Revisione indipendente"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "Interrotto"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "Ultima eccezione"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · Ultima uscita "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "Gli ultimi cinque nella stessa directory. Le modifiche esterne alle scritture registrate sono sconosciute."
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "Responsabile"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "Il lead ha ricevuto un avviso di fine turno"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "Caricamento…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "Agente principale"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "Membro non riuscito"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "Membri"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "Ha inviato un messaggio al lead"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "Messaggi"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "Nessun record di accettazione"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "Ancora nessun messaggio"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "Nessuna attività per ora"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "Limite di output raggiunto"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "In pausa"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "Preparazione del team"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "Avanzamento"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "Leggi file"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "Ricontrollo necessario"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "Comandi ripetuti"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "Revisione terminata"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "Revisione in corso"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "Token della sessione"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "Fonte da ricontrollare"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "Avviati: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "Avvio"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "Stato non disponibile"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "Invio modificato"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "Attività"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "Attività del team"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "Collaborazione del team"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "Team, lead incluso"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "Avanzamento del team"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "Turno del team interrotto"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "Il lead non ha ancora assegnato attività."
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "Turno terminato"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "Turno interrotto"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "Non assegnato"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "Aggiorna obiettivo"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "Utilizzo in sospeso"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "Verifica necessaria"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "Verifica attività"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "In attesa di "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "In esecuzione"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · Scrittura registrata"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "Tutti i turni"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "I totali contano le modifiche ai file registrate. Le modifiche da comandi, strumenti esterni e agenti figli potrebbero non essere incluse."
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "Nessuna modifica ai file registrata finora."
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "Questa modifica non è più presente nei registri della conversazione."
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "Modifica {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "Nessun diff storico restituito per questa operazione."
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "Alcune modifiche registrate non hanno un diff storico. I totali delle righe sono parziali."
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "Modifiche"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} file in {turns} turni"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "Questo diff lungo è stato ridotto."
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "Turno {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "Record precedenti"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "È stata registrata una modifica a un file, ma il relativo diff storico non è disponibile."
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "Annulla"
@@ -11513,20 +12701,164 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "Radice scrivibile"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "Tutti i job di generazione"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "Già completato; il risultato salvato viene mantenuto."
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "Annulla generazione"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "Annullamento non confermato. Il servizio potrebbe essere ancora in fase di generazione; continua a controllare questa attività invece di inviarne un'altra."
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "Annullato"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "Annullamento…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "Completato"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "Conferma dell'invio"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "Impossibile confermare l'annullamento. Mantieni questa attività e controlla di nuovo lo stato."
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "Avanzamento del nodo corrente"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "Fase corrente"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "Decodifica audio"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "Decodifica fotogrammi"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "Scaricamento output"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "Tempo trascorso"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "Codifica video"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "Non riuscito"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "Generazione"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "Generazione annullata. Questo servizio non può riprendere da un fotogramma intermedio; generare di nuovo avvia un nuovo job."
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "Anteprima di generazione"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "Immagine"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "Caricamento modello"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "Caricamento anteprima…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "Caricamento immagini di riferimento"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "Caricamento encoder di testo"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "Nessun nuovo avanzamento da"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "Attendere"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "Preparazione"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "Preparazione della generazione"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "Preparazione del prompt e del condizionamento"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "File di anteprima non disponibile"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "Posizione in coda"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "In coda"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "Riconnessione agli aggiornamenti di avanzamento; il job non viene reinviato."
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "Campionamento"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "Salvataggio output"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "Stato non disponibile"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "Stato dell'attività non confermato. In attesa di un aggiornamento…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "Il server indica ancora questo job come in esecuzione. Potrebbe essere un calcolo lento o un blocco; la sola connessione non può distinguerli. Controlla i log del server e l'utilizzo delle risorse prima di riprovare."
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "Questo pannello continua a controllare i job inviati. Continua qui per recuperare lo stesso risultato."
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "Video"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "In attesa di generazione"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "In attesa dello stato del job…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "Espandi"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "Espandi video"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "Apri esternamente"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "Apri nel pannello laterale"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "Salva come"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "Aggiungi alla chat"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Indirizzo web"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "Indietro"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "Torna alla cartella"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} è un file binario o usa una codifica di testo non supportata. Anteprima e modifica del testo non disponibili; il file è invariato."
   },
   "workspacePanel.browser": {
     "defaultMessage": "Browser"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "Controllo del browser"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Sfoglia pagine web"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "Scegli applicazione…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "Cambia editor di codice predefinito…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "Pulisci schermata del terminale"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "Chiudi"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "Chiudi le altre schede"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "Comprimi pannello"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "Chiudi le schede a destra"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "Chiudere questo terminale e arrestare i comandi in esecuzione?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "Apri nell'editor di codice"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "Copia contenuto del file"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "Copia link"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "Scartare le modifiche non salvate a questo file?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "Questo documento si apre nell'applicazione associata."
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "Alcuni caratteri non sono disponibili. Il layout dell’anteprima potrebbe differire dall’originale."
@@ -11595,145 +12927,148 @@
     "defaultMessage": "Scarica una copia"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "Modifica"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "Editor di file"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "Questa cartella è vuota."
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "Inserisci un indirizzo sopra per navigare a una pagina web."
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "Terminato"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows ha negato l'accesso a questo file. Controlla le autorizzazioni o scegli una copia leggibile."
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "Questo file è stato spostato o eliminato. Controlla la posizione e apri di nuovo il collegamento."
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "Questa azione è limitata all'area di lavoro corrente. I file di un'altra area di lavoro possono essere aperti come riferimenti in sola lettura."
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "Questo file supera il limite di dimensione per l'anteprima. Apri una copia più piccola o usa l'applicazione originale."
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "Albero dei file dell'area di lavoro"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "Questo formato non può essere visualizzato in anteprima. Usa Apri nell'applicazione o salva una copia supportata."
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "File dell'area di lavoro"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "Sfoglia i file nell'area di lavoro di questa sessione"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "File"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "Avanti"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "Generazione"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git e revisione"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "Esamina le modifiche e rivedi questa area di lavoro"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "Apri indirizzo"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "Impossibile completare l’azione del link. Riprova."
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "Caricamento"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "Sfoglia i file locali senza modificare l'area di lavoro di questa conversazione."
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "Espandi o ripristina pannello"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "Impossibile caricare il contenuto multimediale. Ricarica l'anteprima o controlla il file locale e il formato."
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "Nuova scheda"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "Seleziona un'area di lavoro e apri una conversazione per usare file e terminali."
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "Apri il pannello di lavoro"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "Apri nel browser predefinito"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "Apri nell'applicazione predefinita"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "Apri file"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "Apri cartella"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "Apri immagine in una nuova scheda"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "Apri file o cartella"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "Apri in una nuova scheda"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "Apri con"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "Area di lavoro"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "Riproduci video"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "Anteprima"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "Visualizza nel pannello destro"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "Riferimento di sola lettura; l’area di lavoro e i permessi del file restano invariati."
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "Aggiorna"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "File referenziati dell'area di lavoro"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "Ricarica file dal disco"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "Ridimensiona pannello dell'area di lavoro"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "Riavvia CodeBuddy per caricare questa funzione di apertura file."
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "Mostra nella cartella"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "In esecuzione"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "Salva file ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "Salva con nome…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "Salva link con nome…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "Cerca nomi file"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "Risultati limitati. Affina il nome del file; le cartelle di dipendenze/build non vengono cercate."
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "Seleziona un file da visualizzare in anteprima"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "Apri cartella corrente nel gestore file"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "Avvia"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "Interrompi caricamento"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "Nuovo terminale"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "Esegui comandi nell'area di lavoro di questa sessione"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Interruzione Ctrl+C"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "Strumenti dell'area di lavoro"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "Modifiche non salvate"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "A capo automatico"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "Tutti i subagenti"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "Ancora nessun record di conversazione."
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Sola lettura"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "Aggiorna conversazione"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "Lettura non riuscita. I record di conversazione caricati in precedenza sono mantenuti di seguito."
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{Record del turno ancora aperto} completed{Turno terminato} failed{Turno non riuscito} interrupted{Turno interrotto} limited{Limite di output raggiunto} blocked{Turno bloccato} other{Stato non ancora disponibile}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "Conversazione del subagente"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "Alcuni record lunghi sono abbreviati."
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "Nessun subagente in questa directory."
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "Terminati · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "Agente esterno"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "Caricamento subagenti…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "Nessun sottoagente in esecuzione"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "Aggiorna subagenti"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "In esecuzione · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "Impossibile aggiornare la directory. Le voci caricate in precedenza sono mostrate di seguito."
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "Subagenti"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "Conversazione non disponibile"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Stato sconosciuto · {count}"

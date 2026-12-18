@@ -78,6 +78,10 @@ export function useChatSession({
   onSessionLoaded,
 }: UseChatSessionParams): UseChatSessionResult {
   const intl = useIntl();
+  const formatSubmitError = useCallback((message: string, unknownFailure: boolean) =>
+    unknownFailure
+      ? intl.formatMessage({ id: 'chatSubmit.unknown', defaultMessage: 'The request failed without a specific reason. Check the connection or try another model. Do not share raw chat or service responses.' }) + ' [UNKNOWN_FAILURE]'
+      : intl.formatMessage({ id: 'chatSubmit.failed', defaultMessage: 'Could not send the message.' }) + ' ' + message, [intl]);
   const acpSnapshot = useAcpChatSessionSnapshot(sessionId, background);
   const session = acpSnapshot?.session;
   const chatState = acpSnapshot?.chatState ?? ChatState.LoadingConversation;
@@ -283,12 +287,14 @@ export function useChatSession({
         submittedAtMs: lifecycle?.submittedAtMs,
         getCurrentSnapshot,
         onFinish,
+        formatSubmitError,
         onAccepted,
         onRejectedBeforeAcceptance: lifecycle?.onRejectedBeforeAcceptance,
         onDeliveryUncertain: lifecycle?.onDeliveryUncertain,
       });
     },
-    [getCurrentSnapshot, onFinish, sessionId]
+    [getCurrentSnapshot, onFinish,
+ formatSubmitError, sessionId]
   );
 
   const resumeAfterWorkspace = useCallback(
@@ -297,9 +303,11 @@ export function useChatSession({
       await acpChatSessionController.resumeAfterWorkspace(sessionId, sourceMessage, sourceRunId, {
         getCurrentSnapshot,
         onFinish,
+        formatSubmitError,
       });
     },
-    [getCurrentSnapshot, onFinish, sessionId]
+    [getCurrentSnapshot, onFinish,
+ formatSubmitError, sessionId]
   );
 
   const submitElicitationResponse = useCallback(
@@ -343,6 +351,7 @@ export function useChatSession({
         await acpChatSessionController.updateMessage(sessionId, messageId, newContent, editType, {
           getCurrentSnapshot,
           onFinish,
+          formatSubmitError,
         }, retainedImageIndexes);
       } catch (error) {
         const errorMsg = errorMessage(error);
@@ -354,7 +363,8 @@ export function useChatSession({
         });
       }
     },
-    [getCurrentSnapshot, onFinish, sessionId]
+    [getCurrentSnapshot, onFinish,
+ formatSubmitError, sessionId]
   );
 
   const updateSession = useCallback(

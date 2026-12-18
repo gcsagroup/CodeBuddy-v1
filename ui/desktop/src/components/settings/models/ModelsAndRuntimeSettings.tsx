@@ -1,5 +1,4 @@
 import './runtime-settings.css';
-import { selectNativeText } from '../../../utils/nativeLocalization';
 import { SpeechSettings } from './SpeechSettings';
 import { SPEECH_ENABLED } from '../../../updates';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -187,15 +186,15 @@ export default function ModelsAndRuntimeSettings({
       <SettingsMenu
         groups={[
           {
-            title: selectNativeText(intl.locale, 'Model services', '模型服务', '模型服務'),
+            title: intl.formatMessage({ id: 'modelGroup.services', defaultMessage: 'Model services' }),
             ids: SPEECH_ENABLED ? ['connections', 'generation', 'speech'] : ['connections', 'generation'],
           },
           {
-            title: selectNativeText(intl.locale, 'Vision and delegation', '识图与协作', '識圖與協作'),
+            title: intl.formatMessage({ id: 'modelGroup.vision', defaultMessage: 'Vision and delegation' }),
             ids: ['vision', 'subagents'],
           },
           {
-            title: selectNativeText(intl.locale, 'Context management', '上下文管理', '上下文管理'),
+            title: intl.formatMessage({ id: 'modelGroup.context', defaultMessage: 'Context management' }),
             ids: ['compaction', 'context'],
           },
         ]}
@@ -212,8 +211,8 @@ export default function ModelsAndRuntimeSettings({
             id: 'speech',
             keepAlive: true,
             dirty: speechDirty,
-            title: selectNativeText(intl.locale, 'Speech recognition and synthesis', '语音识别与合成', '語音辨識與合成'),
-            description: selectNativeText(intl.locale, 'Manage voice input and reply playback.', '管理语音输入和回复播报服务。', '管理語音輸入與回覆播報服務。'),
+            title: intl.formatMessage({ id: 'modelGroup.speech', defaultMessage: 'Speech recognition and synthesis' }),
+            description: intl.formatMessage({ id: 'modelGroup.speechDescription', defaultMessage: 'Manage voice input and reply playback.' }),
             icon: <Mic className="h-5 w-5" />,
             content: <SpeechSettings onDirtyChange={setSpeechDirty} />,
           },

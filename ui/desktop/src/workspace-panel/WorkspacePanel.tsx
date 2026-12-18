@@ -88,7 +88,6 @@ import {
   MediaJobsProvider,
   WorkspaceGeneration,
   useMediaJobs,
-  mediaText,
 } from './WorkspaceGeneration';
 import './workspacePanel.css';
 import { OPEN_GOAL_EDITOR } from './goalPanel';
@@ -1237,11 +1236,11 @@ export function WorkspacePanelContent({
                 className="wb-tab-label"
                 onClick={() => activate('media')}
               >
-                {mediaText('Generation', '生成预览', '生成預覽')}
+                {intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}
               </button>
               <button
                 className="wb-tab-close"
-                aria-label={`${intl.formatMessage(m.close)} ${mediaText('Generation', '生成预览', '生成預覽')}`}
+                aria-label={`${intl.formatMessage(m.close)} ${intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}`}
                 onClick={() =>
                   update((current) => ({
                     ...current,
@@ -1445,11 +1444,11 @@ export function WorkspacePanelContent({
                 update((current) => ({ ...current, active: 'media', mediaHidden: false }))
               }
             >
-              {mediaText('Generation', '生成预览', '生成預覽')}
+              {intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}
             </button>
           )}
           <p
-            className="mt-4 max-w-full truncate text-[11px] text-text-secondary"
+            className="mt-4 max-w-full whitespace-normal [overflow-wrap:anywhere] text-[11px] text-text-secondary"
             title={scope.root}
           >
             {available ? scope.root : intl.formatMessage(m.noWorkspace)}

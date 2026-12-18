@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "Как работает этот агент"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "Действие не выполнено. Повторите попытку."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "Значок приложения"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "Аватар нового агента {number}"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "Закрыть и оставить черновик"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "Инструкции по совместной работе"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "Подтвердить удаление"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "Подтвердить сохранение"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "Подтвердите последнее сохранение, прежде чем отправлять другое содержимое."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "Не удалось загрузить черновики."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "Своё изображение"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "Опишите агента или команду в чате, затем проверьте и сохраните черновик здесь."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "Удалить черновик"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "Удалить этот черновик? Существующие агенты и команды останутся."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "Черновик уже удалён."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "Черновик уже сохранён. Общие настройки остались прежними."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "Черновик удалён."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "Черновик сохранён: {names}. Не выбран автоматически."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "Примеры задач команды"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (существующий)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "Оставить"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "Последнее сохранение не подтверждено. Повторите исходное действие и сохраняйте это содержимое до подтверждения."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "Ведущий агент"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "Участник"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "Название"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (источник изменён)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (новый)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "Новый агент: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "Новые агенты: {agents} · Новые команды: {teams} · Ожидает"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "Новые агенты: {agents} · Новые команды: {teams}. Сохранение не выбирает и не запускает их и не устанавливает навыки или инструменты."
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "Новая команда"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "Нет ожидающих черновиков. Черновики никогда не публикуются и не запускаются автоматически."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "Обработка…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "Обновить"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "Восстановить настройки роли"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "Повторить подтверждение сохранения"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "Проверить черновик"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "Проверить предложенный черновик"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "Инструкции роли"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "Инструкции роли для этой команды"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "Сохранённые агенты: {agents} · Команды: {teams}. Выберите их отдельно в разделах «Агенты» или «Команды». Задача не запущена."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "Выбрана версия {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "Источник изменён. Подтвердите версию {version}"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "Источник удалён. Выберите замену."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "Теги и примеры задач"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "Аватар команды"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "Описание команды"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "Название команды"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "Обязанности команды"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "Настройки команды · Общие роли не меняются"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "Теги команды"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "Выбранную версию нельзя здесь предпросмотреть. Команда будет использовать последние настройки только после вашего подтверждения."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "Новый выбор ожидает следующего ввода; эта принятая конфигурация относится к предыдущей задаче."
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "Принята основная конфигурация"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "Модели и источники агентов"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "Заблокировано"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "Изменения здесь влияют на основного агента. У участников сохраняются собственные настройки модели."
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "Настроено включая ведущего: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "Делегирование в этом диалоге"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "Ошибка"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "Наследуется от вызывающего"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "Прервано"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "Последняя запись модели сообщения"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "Достигнут лимит"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "Участники с зафиксированными ходами, кроме ведущего: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "Собственная конфигурация запроса участника"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "Снимок принятой конфигурации модели недоступен."
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "Собственная конфигурация запроса ещё не прочитана."
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "Записи об участии неполны."
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "Записано перед отправкой; это не подтверждает, что запрос отправлен или выполнен успешно."
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "Обновление недоступно; показана последняя доступная для чтения конфигурация."
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "Настройка роли"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "Настройки выбранного участника команды"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "Источник недоступен"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "Настройка команды"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "Ход завершён"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "Работает"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "Агент недоступен"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "Применить обновление"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "Встроенные агенты"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "Проверить статус задачи"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "Преобразовать в сменяемого агента"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "Не удалось изменить агентов"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "Не удалось загрузить агентов и команды"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "Пользовательский агент"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "Ассистент по умолчанию"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "После преобразования в этом чате можно будет менять и убирать агентов. Ограничения на инструменты, сервисы и права сохранятся."
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "Прежняя роль рабочей области"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "Управление агентами и командами"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "Следующая задача будет использовать {next}. Текущий выбор по-прежнему {current}."
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "Подходящих агентов или команд нет"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "Недавние и встроенные агенты"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "Перезагрузить"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "Удалить "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "Убрать выбор"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "Восстановить заданные модель и режим рассуждения"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "Результаты"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "Поиск агентов и команд"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "Выбрать агента"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "Начать новую задачу с этим выбором"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "Команды"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "недоступный агент"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "Недоступные ресурсы: {resources}. Отключённые сервисы остаются отключёнными."
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "Ваш выбор недоступен. Выберите снова или используйте ассистента по умолчанию."
+  },
   "agentStarter.architecture": {
     "defaultMessage": "Изучи текущую архитектуру и предложи практический план этого изменения."
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "На главную"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "Последнее обновление: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "Последний результат инструмента: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "Написать и отладить код"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Попробуйте спросить: «Можешь проверить ход моего проекта?»"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "Я могу проверить ход проекта, найти прежнее требование или изменить разрешения для отдельного чата. Также я могу создать папку проекта, передать работу проектному чату и принести сводку после завершения."
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "Упорядочить документы и данные"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "Помогу разобраться в коде, упорядочить документы и данные, выполнить задачу и проверить результат. Что нужно сделать?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "Составить план, выполнить и проверить"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "Я CodeBuddy. Давайте начнём!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "поиск расширений..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "Автоматически просматривайте данные с помощью этого расширения для генерации интерфейса."
   },
   "builtInExtension.autoVisualiser.name": {
     "defaultMessage": "Auto Visualiser"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "Извлекайте содержимое PDF, сохраняйте веб-файлы и управляйте кэшированными файлами. Используйте навыки Office для Word, Excel и PowerPoint."
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "PDF и веб-файлы"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "Общие инструменты разработки для программной инженерии."
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "Разработчик"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "Обучайте CodeBuddy своим предпочтениям по мере работы."
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Устаревшая глобальная память"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "Создатель агентов"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "Создавать многоразового пользовательского агента или дорабатывать черновик. Не для выполнения обычных задач."
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "Определения и ссылки в коде"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "Проверка качества медиа"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "Руководство по современному вебу"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "Систематическая отладка"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "Проверка перед завершением"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "Документация под версию"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Веб-приёмка"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Разрешения Windows"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "Диагностика неожиданных отказов в доступе в песочнице DSH и исправление ошибок ACL."
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "Находить функции и изучать структуру исходного кода."
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "Создавать небольшие приложения в изолированных окнах и управлять ими."
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "Визуализировать данные и проверять тип диаграммы и значения."
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "Искать в предыдущих беседах принятые ранее решения."
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "Выполнять TypeScript и проверять результат и ошибки."
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "Извлекать записи активности проекта для контекста последующих задач."
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "Извлекать текст и изображения из PDF или сохранять веб-файлы; используйте навыки работы с документами Office для Word, Excel и PowerPoint."
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "Читать файлы проекта, редактировать код и запускать тесты."
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "Находить расширения и включать или отключать их для задачи."
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "Просматривать изменения и историю; предварительно просматривать и выполнять разрешённые операции контроля версий."
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "Сохранять или извлекать устаревшие глобальные воспоминания, хранящиеся отдельно от памяти проекта."
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "Запоминать соглашения проекта и извлекать их в последующих задачах."
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "Открыть приложение, изучить его окно и воздействовать на указанный элемент управления."
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "Находить и загружать инструкции навыков, относящиеся к задаче."
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "Суммировать выбранные файлы применительно к вопросу."
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "Делегировать независимые подзадачи и собирать их результаты."
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "Вести чек-лист сеанса; отмеченный пункт не является доказательством приёмки."
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "Внедрять настроенный постоянный контекст в запросы к модели; эта возможность не предоставляет вызываемых инструментов."
+  },
   "cardButtons.configure": {
     "defaultMessage": "Настроить"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Нажмите здесь, чтобы сфокусироваться на CodeBuddy."
   },
+  "chatInput.addAction": {
+    "defaultMessage": "Добавить вложение или функцию"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "Прикрепить файл"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Контекстное окно"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "Не удалось сохранить сообщение в основном чате. Обновите очередь для проверки."
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓ для навигации по сообщениям"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "Обработка перетащенных файлов..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "В очередь"
   },
   "chatInput.recording": {
     "defaultMessage": "Запись..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "Перезапуск сеанса..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "Проверить статус и при необходимости повторить"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "Сохранение сообщения в очереди…"
+  },
   "chatInput.send": {
     "defaultMessage": "Отправить"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "Остановить"
   },
   "chatInput.transcribing": {
     "defaultMessage": "Расшифровка..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Раскрывать детали инструментов по умолчанию"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "Не удалось отправить сообщение."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "Запрос завершился ошибкой без указания причины. Проверьте подключение или попробуйте другую модель. Не делитесь исходными сообщениями чата или ответами сервиса."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "Новый чат"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "Выполнение задачи"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "Не удалось выбрать папку проекта. Повторите попытку."
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "Опишите задачу, ожидаемый результат и способ проверки…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "Не удалось запустить CodePro в выбранной рабочей области."
@@ -3111,7 +3531,7 @@
     "defaultMessage": "Время ожидания истекло — последствия могут требовать проверки"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Отмена"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "Не указано"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Сжатие контекста"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "Опишите цель — агент будет продолжать работать над ней"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "Отправьте сообщение, / для команд, @ для файлов или бесед"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "Опишите задачу, чтобы спланировать её перед реализацией"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Обработка..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "Ёмкость: каталог CodeBuddy; развёртывание может использовать меньший лимит"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "Ёмкость: задана"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "Ёмкость не подтверждена; бюджет по умолчанию. Настройте её в параметрах модели"
+  },
+  "contextHint.label": {
+    "defaultMessage": "Контекст"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "Оценка генерации в реальном времени; автокомпакт проверяется между шагами"
+  },
+  "contextHint.local": {
+    "defaultMessage": "Локальная оценка"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "Ёмкость: ожидается"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "Предварительная проверка последнего запроса ({source}) — ввод {input}, лимит вывода {output}, окно {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "Количество серверов"
+  },
+  "contextHint.service": {
+    "defaultMessage": "Ёмкость: указана сервисом"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "Оценка сеанса. Бюджеты ввода и вывода проверяются для выбранной модели при отправке"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "Порог автокомпакта"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "Неизвестно"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "Использование контекста"
+  },
+  "contextHint.used": {
+    "defaultMessage": "Использовано {value}%"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "Год"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "Выберите пример, затем нажмите «Сохранить и применить», чтобы сохранить копию и заполнить черновик."
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "Пример выбран. «Сохранить и применить» сохраняет копию, даже если позже отменить новую задачу."
   },
   "customProviderForm.add": {
     "defaultMessage": "Добавить"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "Выбрать каталог…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "Выбрать папку"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Текущий каталог"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "Подключиться к серверу CodeBuddy, запущенному в другом месте (требуется перезапуск приложения)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "Получено. Ожидает обработки в текущей задаче"
   },
   "followUp.attachments": {
     "defaultMessage": "Вложения: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "В очередь"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "В очередь на следующий ход (Ctrl+Enter — уточнить задачу)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "Не отправлено. Добавить в очередь"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Повторить"
   },
   "followUp.steer": {
     "defaultMessage": "Направлять"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "Уточнить текущую задачу (Ctrl+Enter — в очередь)"
   },
   "followUp.title": {
     "defaultMessage": "Добавлять новые сообщения к текущей задаче"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Использовать {modelId}"
   },
+  "mainChat.clear": {
+    "defaultMessage": "Очистить историю"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "Очистить историю основного чата"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "Очистка…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "Очистить историю основного чата?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "Будут удалены только сообщения и контекст основного чата. Сохранённые воспоминания, другие чаты и файлы проекта останутся. Дождитесь завершения текущей задачи или сначала остановите её."
+  },
+  "mainChat.failed": {
+    "defaultMessage": "Не удалось очистить историю. Повторите попытку."
+  },
+  "mainChat.label": {
+    "defaultMessage": "Основной чат"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "Отмена"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Память проекта"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Память"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Запись в рабочей области"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "Управление контекстом"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "Сервисы моделей"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "Распознавание и синтез речи"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "Управление голосовым вводом и воспроизведением ответов."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "Визуальные возможности и делегирование"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Top P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "Настройки резервной модели для изображений"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Сжатие контекста"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "Выберите дополнительную резервную модель для сжатия контекста."
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "Модели и подключения"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "Не удалось загрузить пользовательские подключения. Ваша сохранённая конфигурация не изменена."
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "Объём контекста"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "Настройте лимиты контекста, если сервис не предоставляет данные."
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "Пользовательские подключения моделей"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "Управляйте локальными, LAN и самостоятельно размещёнными подключениями моделей."
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "Генерация изображений и видео"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "Настройте сервис для генерации изображений и видео."
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "Загрузка пользовательских подключений…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Повторить"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "Субагенты"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "Сначала используйте основную модель, при необходимости — резервную."
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "Показан последний сохранённый список."
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "Отключён"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "Провайдер отключён. Перед отправкой выберите другую модель или включите его в настройках."
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "Нет настроенных моделей"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "Не удалось загрузить модели."
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "Загрузка модели..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "Управление подключениями моделей"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Подходящие модели не найдены"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "Нет сохранённого списка."
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "Обновить модели"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "Список моделей обновлён."
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "Обновление моделей…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Повторить"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "Поиск моделей или подключений"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "Выбрать модель"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "Выбрать или сменить модель"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "Показать меньше"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "Показать ещё {count}"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "Не удалось сменить модель. Повторите попытку."
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "Не удалось переключить"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "Смена модели…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Агенты и команды"
   },
   "navigation.itemHome": {
     "defaultMessage": "Новый чат"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "Настройки"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Инструменты"
   },
   "navigation.manageChats": {
     "defaultMessage": "Управление чатами"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "Поиск по чатам"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "Задачи"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Свернуть группу"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "Выбрать рабочую область и начать чат"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "Нет недавних задач"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "Нет рабочей области"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Отмена"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "Выберите корень файловой системы, который будет использоваться только как контейнер проекта."
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "Выберите родительскую папку проекта"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "Выберите корневой контейнер"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "Выбор…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "Подтвердить проект"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "Отсутствует подтверждение контейнера проекта"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "Проект создан в {path}, но продолжение было прервано. Повторите попытку, чтобы продолжить здесь."
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "Создано"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "Проект создан в {path}. Продолжаем здесь."
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "Создание…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "Создание проекта отменено. Каталог не создан."
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "Не удалось проверить родительскую папку проекта. Выберите другую папку."
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "Выберите папку с правом записи. Право записи получит только новый проект внутри неё."
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "Выберите существующую локальную папку внутри корня файловой системы."
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "Обновить подтверждение проекта"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "Эта задача не смогла продлить подтверждение проекта. Проверьте, что она всё ещё ожидает папку проекта."
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "Обновите приложение и бэкенд вместе, чтобы обновить это подтверждение проекта."
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "Обновление…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "Доступ к рабочей области отклонён. Повторите попытку, чтобы использовать ту же авторизацию."
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "Каталог не будет создан, пока вы не проверите и не подтвердите точный путь дочерней папки."
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "Не удалось выбрать корень файловой системы. Повторите попытку."
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "Выберите корень файловой системы в качестве контейнера проекта"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "Не удалось настроить рабочую область. Состояние проекта неизвестно и может потребовать ручной проверки."
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "Обновите приложение и бэкенд вместе, чтобы создавать проекты в родительской папке. Каталог не создан."
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "Создаём безопасную папку проекта здесь, затем продолжим в этом чате."
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "Начать новую задачу с этим выбором"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "Использование «{name}» требует новой задачи. Текущий диалог сохраняет участников, сообщения и проверки."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "Сервер может запускаться или быть временно недоступен."
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "Изучайте структуру кода, файлы и связи между символами."
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "Анализ кода"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "Создавайте и управляйте небольшими приложениями, работающими в изолированных окнах."
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "Мини-инструменты"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "Ищите предыдущие беседы и читайте их сводки."
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "Воспоминание бесед"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "Вызывайте расширения через выполнение кода, чтобы сократить расход токенов."
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "Режим кода"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "Чтение ограниченной истории активности для текущей задачи."
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "Память активности"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "Чтение времени, определение городов и запрос погоды с источниками."
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "Время и погода"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "Наблюдение за настольными приложениями и управление ими."
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "Чтение, запись и редактирование файлов, а также запуск команд оболочки."
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "Инструменты разработки"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "Поиск, включение и отключение расширений."
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "Менеджер расширений"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "Выполнение ограниченных структурированных операций Git."
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "Управление сеансами агентов и их работой."
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "Координация агентов"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Наблюдение за веб-сайтами и их тестирование в отдельном окне Edge (Windows) или Chrome (Mac) с помощью Playwright MCP."
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "Подключение к выбранной вкладке Chrome или Edge. Установите официальное расширение Playwright и подтвердите подключение в браузере."
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "Хранение разрешённых пользователем правил проекта, предпочтений и проверенных фактов."
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Память проекта"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "Поиск и загрузка инструкций установленных и встроенных навыков."
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Навыки"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "Чтение файлов или каталогов и создание сводки."
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "Суммаризация"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "Загрузка знаний и делегирование задач агентам."
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "Делегирование"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "Отслеживание шагов и прогресса текущей задачи."
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "Чек-лист задачи"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "Добавление настроенного контекста в каждый ход диалога."
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "Постоянный контекст"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "Проверяйте запросы, ответы и ошибки на соответствие контракту API и старым клиентам."
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "Инженер по тестированию API"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "Тестирование API"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "Контракты"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "Обратная совместимость"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "Проверяйте изменения на граничные случаи, которые могут вызвать потерю данных, нарушить совместимость или привести к регрессиям."
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "Ревьюер кода"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "Ревью кода"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "Граничные случаи"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "Регрессии"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "Писать статьи, посты для соцсетей и тексты для продукта для целевой аудитории."
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "Создатель контента"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "Планирование контента"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "Написание"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "Редактирование"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "Исследовать качество и распределение данных, проверять расчёты и сообщать воспроизводимые результаты."
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "Аналитик данных"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "Исследование"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "Проверки качества"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "Анализ"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "Координируйте реализацию, учитывайте обратную связь и сверяйте результаты с доказательствами."
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "Руководитель поставки"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "Координация"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "Поставка"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "Проверка"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "Руководитель координирует разработку и независимый QA, при необходимости привлекая помощь по продукту или архитектуре."
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "Команда разработки"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "Разработка"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "Независимое тестирование"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "Поставка"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "Создавать страницы и компоненты, исправлять перекрытые элементы управления и восстанавливать доступ с клавиатуры и работу с неудачными запросами."
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "Фронтенд-разработчик"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "Компоненты"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "Взаимодействие"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "Тестирование фронтенда"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "Повторяйте измерения в одинаковых условиях, сохраняйте исходные замеры и находите медленные этапы."
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "Инженер по производительности"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "Производительность"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "Бенчмаркинг"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "Задержка"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "Превращать запросы в цели, объём работ, пользовательские сценарии и критерии приёмки."
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "Продакт-менеджер"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "Требования"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "Спецификации"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "Критерии приёмки"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "Независимо проверяйте, что показывает UI, что произошло и что сохраняется после перезапуска."
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "QA-инженер"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "Независимые проверки"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "Воспроизведение"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "Регрессионное тестирование"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "Проверяйте код, API, производительность, документацию и ключевые сценарии на наличие блокеров выпуска."
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "Команда готовности к выпуску"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "Готовность к выпуску"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "Регрессионные проверки"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "Примечания к выпуску"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "Исследовать дефекты, вносить изменения и проверять код в существующем проекте."
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "Старший разработчик"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "Полный стек"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "Отладка"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "Качество кода"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "Проверьте существующие интерфейсы и ограничения, затем сравните допустимые варианты решения."
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "Архитектор ПО"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "Интерфейсы"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "Компромиссы"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "Совместимость"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "Проверяйте точки входа в проект и пишите руководства по настройке, примеры API и примечания к выпуску."
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "Технический писатель"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "Документация"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "Быстрый старт"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "Воспроизводите сбои, оспаривайте объяснения и проверяйте исправления. При необходимости измеряйте медленные этапы."
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "Команда устранения неполадок"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "Диагностика"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "Точечные исправления"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "Регрессионное тестирование"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "Находить, где пользователи застревают, и предлагать исправления в рамках существующего дизайна."
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI-дизайнер"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "Иерархия"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "UI-дизайн"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "Юзабилити"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "Дизайнер находит проблемы удобства использования, фронтенд-разработчик исправляет их, а QA проверяет результат."
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "Команда улучшения UI"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "Удобство использования"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "Узкие экраны"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "Доступ с клавиатуры"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "Руководитель диагностики"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "Инженер"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "Аналитик исходного кода"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "Рецензент решений"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "Тестировщик воспроизведения ошибок"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Типы ошибок (например, «rate_limit», «auth» - без подробностей)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Этот ход: {minutes} мин {seconds} с"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "Загрузить ещё"
   },
   "projectBrief.files": {
     "defaultMessage": "Изменённые файлы ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Безопасность и разрешения"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "Токен аутентификации для сервиса классификации"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "Применяется ко всем чатам на этом устройстве."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "Как подтверждать действия?"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Запись в рабочей области"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "Запись не разрешена ни для одного проекта."
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Значок Dock"
   },
+  "settings.language.auto": {
+    "defaultMessage": "Автоматически"
+  },
   "settings.language.description": {
     "defaultMessage": "Выберите язык интерфейса CodeBuddy"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "Португальский"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "Язык ответов"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "Применяется к ответам и ходу работы со следующего сообщения. В чате можно попросить другой язык."
   },
   "settings.language.russian": {
     "defaultMessage": "Русский"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "Общие"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "Подключения и безопасность"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "Нет подходящих настроек"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "Основные"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "Архивные чаты"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "Аккаунты и учётные данные"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "Поведение и ответы"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "Импорт навыков и инструментов"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "Сочетания клавиш"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Память"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "Модели и среда выполнения"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "Виртуальные питомцы"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Безопасность и разрешения"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "Поиск по настройкам"
   },
   "settingsMenu.back": {
     "defaultMessage": "Вернуться в меню"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "Сохранить"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "Обзор..."
   },
   "skillManager.cancel": {
     "defaultMessage": "Отмена"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "Закрыть"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "Подтвердить удаление"
   },
   "skillManager.content": {
     "defaultMessage": "Инструкции"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "Проверить изменение"
   },
   "skillManager.copy": {
     "defaultMessage": "Копировать"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "Создать навык"
   },
   "skillManager.delete": {
     "defaultMessage": "Удалить"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "Переместить «{target}» в хранилище для восстановления?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "Удалить навык?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "Создавайте, импортируйте, редактируйте, копируйте, удаляйте и восстанавливайте навыки. {shortcut} — поиск."
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "Описание"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "Место установки"
   },
   "skillManager.details": {
     "defaultMessage": "Сведения о навыке"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "Отключен"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "Содержимое SKILL.md"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "Скачать по ссылке"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "Каталог навыка на GitHub или HTTPS-ссылка на SKILL.md"
   },
   "skillManager.edit": {
     "defaultMessage": "Изменить"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "Навыки не установлены"
   },
   "skillManager.enable": {
     "defaultMessage": "Включить"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "Включен"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "Операция отменена."
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "В месте назначения уже есть навык с таким именем."
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "Не удалось скачать или проверить навык."
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "Скачанный навык превышает допустимое количество файлов или размер."
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "Предпросмотр устарел. Проверьте изменение снова."
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "Выбранный файл или папка навыка не найдены."
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "В SKILL.md некорректный или неполный frontmatter."
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "Связанные файлы не допускаются в импортированных навыках."
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "Имя папки и имя навыка должны совпадать."
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "Папка проекта больше не существует."
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "Этот навык доступен только для чтения. Скопируйте его перед редактированием."
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "Элемент восстановления больше недоступен."
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "Навык больше не существует. Обновите и повторите попытку."
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "Навык изменился. Обновите и проверьте его снова."
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "Используйте публичную HTTPS-ссылку на навык. Локальные и частные сетевые адреса заблокированы."
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "Используйте каталог навыка на GitHub или прямую HTTPS-ссылку на SKILL.md."
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "Выберите файл SKILL.md или папку навыка."
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "Не удалось выполнить операцию с навыком"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "Не удалось выполнить операцию с навыком: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "Импортировать локальный навык"
   },
   "skillManager.instructions": {
     "defaultMessage": "Инструкции"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "Загрузка навыков..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "Название навыка"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "Используйте строчные буквы, цифры и дефисы."
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "Подходящие навыки не найдены"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "Не включено в CodeBuddy"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "Файлы: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "Назначение: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "Проверьте изменение навыка"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Только чтение"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "Недавно удалённые"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "Восстановить"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Повторить"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "Применить изменение"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "Встроенный"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "Глобальный"
   },
   "skillManager.scope.plugin": {
-    "defaultMessage": "Plugin"
+    "defaultMessage": "Плагин"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "Проект"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "Поиск навыков..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "Другой источник имеет приоритет: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "Общие на этом компьютере"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "Обнаружено в общей папке навыков. Включение позволит CodeBuddy загружать эти инструкции. Выполнение команд по-прежнему подчиняется вашим текущим разрешениям."
   },
   "skillManager.source": {
     "defaultMessage": "Источник"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md или папка навыка"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Навыки"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "Разрешить CodeBuddy использовать навык в {target}. Этот выбор сохраняется для этого профиля CodeBuddy."
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "Включить этот общий навык?"
   },
   "skillManager.use": {
     "defaultMessage": "Использовать навык"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Поиск веб-источников"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Повторить"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Использовать другого провайдера"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "Расставьте препятствия по приоритету, сохраните визуальный стиль и сравните результаты."
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "Улучшите страницу настроек, чтобы все кнопки оставались доступными."
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "Проверьте этот рабочий процесс и предложите улучшения без редактирования кода."
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "Исправьте перекрытые элементы управления, длинные подписи, фокус и восстановление после ошибок, когда есть разрешение."
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "Независимо проверьте основной сценарий, узкие экраны, масштабирование, клавиатуру и восстановление после ошибок."
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "Запросы только на проверку не изменяют файлы. Сравните один и тот же сценарий до и после, включая узкие экраны, масштабирование и навигацию с клавиатуры. Руководитель выполняет шаги, требующие одобрения. В итоговом ответе укажите сравнение, кто проверял каждый шаг, и все пробелы."
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "Проверьте затронутые интерфейсы, данные и совместимость."
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "Назначайте задачи, обрабатывайте отзывы, проверяйте результаты и сообщайте об оставшейся работе."
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "Реализуйте, проверьте и передайте результат в QA."
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "Добавьте поиск и пагинацию. Очистка поиска должна восстанавливать полный список."
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "Проверьте, что осталось от этой частично реализованной функции, и завершите её."
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "Повторно протестируйте представленную версию независимо. Меняйте тесты или фикстуры только с разрешения. Сообщайте о дефектах и пробелах."
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "Уточните объём, пользовательские сценарии и критерии приёмки."
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "Инженер реализует изменение. QA независимо проверяет переданную версию, включая восстановление после пустых результатов и полную пагинацию. Руководитель проверяет доказательства и сообщает о нерешённых проблемах."
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "Проверьте симптомы, взвесьте доказательства и скоординируйте исправление."
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "Изучите код и логи без редактирования. Отделяйте факты от предположений."
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "Выясните, почему сохранение не удаётся, исправьте это и повторите те же шаги."
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "Эта страница иногда зависает. Сначала определите медленный шаг."
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "Сравните сопоставимые выборки и отличайте устойчивые задержки от колебаний."
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "Подвергните сомнению предложенную причину и проверьте пропущенные случаи без редактирования."
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "Начните с минимального воспроизведения, проверьте конкурирующие объяснения и сравните результаты до и после одобренного исправления. Указывайте на недостающие доказательства, когда дальнейшее повторение ничего не даст."
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "Воспроизведите и повторно протестируйте изолированно. Сообщайте команды и результаты."
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "Выполните проверки совместимости со старыми клиентами и сообщите результаты."
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "Подтвердите объём, доказательства и блокеры выпуска. Сообщите о готовности без публикации."
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "Проверьте шаги настройки и подготовьте черновик примечаний к выпуску с известными ограничениями."
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "Готова ли эта версия для пользователей? Перечислите блокеры и непроверенные области."
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "Проверьте известные проблемы и результаты регрессии, затем подготовьте черновик примечаний к выпуску без публикации."
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "Сравните с сопоставимой базовой линией и предоставьте исходные замеры и ограничения."
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "Независимо воспроизведите известные неисправности и проверьте доказательства регрессии для этой версии."
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "Проверьте изменения без редактирования. Найдите дефекты и условия их возникновения."
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "Руководитель выбирает специалистов с учётом рисков и независимо проверяет доказательства для этой версии. Сообщите о блокерах, известных дефектах, выполненных проверках, пробелах и примечаниях к выпуску. Без автоматической публикации."
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "Ведущий может ответить сам или делегировать и обобщить. Совместная работа также отслеживает передачи и независимые проверки. Дополнительные вызовы могут увеличить время и расход токенов."
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "Текущий лимит. Вместимость модели не подтверждена"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "Эта модель не позволяет отключить рассуждения. Минимальный уровень — {level}."
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "Окно контекста"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "По умолчанию сервиса"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "Модель сама выбирает уровень рассуждений. Это не отключает рассуждения."
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "Не удалось сохранить уровень. Повторите попытку."
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "Высокий"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "Чтение…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "Низкий"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "Максимальный"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "Средний"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "Минимальный"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "Нет проверенных настроек"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "Рассуждение выключено"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "Вкл."
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "Не удалось прочитать настройки модели"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "Повторно проверить возможности модели"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "Проверено с шаблоном токенизатора этой модели без генерации. Качество рассуждений не измерялось."
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "Уровень рассуждения"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "Нет данных"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "Настраиваемые уровни не подтверждены. Используется значение сервиса по умолчанию."
@@ -10437,7 +11337,7 @@
     "defaultMessage": "Использовать настройку модели по умолчанию"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "Очень высокий"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "Редактирование файла"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "Изменён файл"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "Найти файлы"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "Подготовка параметров{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "Создание {target} получено строк: {count} — ещё не сохранено"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "Создание содержимого файла{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "Использование клавиатуры"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "Чтение файла"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "Прочитан файл"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "Показ результата"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "Выполняется: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "Снимок экрана"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "Поиск"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "Поиск по содержимому файлов"
   },
   "toolAction.shell": {
     "defaultMessage": "Запуск команды"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "Команда выполнена"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "Поиск в интернете"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "Запись файла"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "Записан файл"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "Запись файла{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "Добавить навык"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "Дополнительные возможности и совместимость"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "Доступность"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "Встроенные навыки"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "Инструменты для управления рабочим столом и локальных операций Git."
@@ -11019,40 +11922,43 @@
     "defaultMessage": "Помогает модели наблюдать, вводить данные и проверять результат. Использует инструменты управления компьютером."
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "Управление компьютером может наблюдать за окнами, проверять элементы управления, делать снимки экрана и выполнять ограниченные действия мышью и клавиатурой. Действия с высоким риском по-прежнему требуют отдельного одобрения."
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "Настроенный фильтр инструментов"
   },
   "toolbox.description": {
     "defaultMessage": "Управляйте установленными навыками и подключенными внешними серверами MCP."
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "Статус принятия"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "Пример использования"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "Включённые инструменты"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "Фильтр инструментов не настроен. Просмотрите перечень ниже, чтобы увидеть доступные инструменты."
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "Не проверено для этой установки. Включение возможности не гарантирует успешного выполнения её действий. Разрешения и требования к подключению проверяются при каждом вызове."
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "Отключить {name}"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "Не удалось обнаружить инструменты"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "Включить {name}"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "Включено · не проверено"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Поиск в интернете с помощью Exa."
   },
   "toolbox.externalHelp": {
     "defaultMessage": "Подключения к внешним сервисам, включая репозитории, задачи и запросы на слияние GitHub."
@@ -11061,19 +11967,22 @@
     "defaultMessage": "Подключите GitHub для управления удалёнными репозиториями, задачами, запросами на слияние и CI."
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "В последующих диалогах включённые инструменты загружаются перед следующим ходом. Отключённые инструменты вызвать нельзя."
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "Реализация"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "Просмотреть список инструментов"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "Установленные навыки"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "Обнаружение выполнено. Проверен перечень инструментов, но не успешное выполнение этих инструментов."
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "Загрузка инструментов…"
   },
   "toolbox.localGit": {
     "defaultMessage": "Локальный Git"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "Руководства, загружаемые моделью для работы с инструментами. Навык не включает используемые им инструменты."
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "В этом разделе пока ничего не настроено."
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "Подходящих инструментов нет"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Документы Office"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "Обязательно"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} требуется"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Повторить"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "Поиск инструментов"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "Все"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "Мои мини-инструменты"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "Встроенные возможности"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "Внешний MCP"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "Навыки"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "Разделы инструментария"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "Добавить в этот диалог"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "Проверить подключение"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "Инструменты для этого диалога"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "Сначала включите этот инструмент"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "Не удалось загрузить. Если сейчас идёт ход, сначала остановите его, затем повторите."
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "Загрузка в этот диалог…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "Не загружено в этот диалог"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "Вернуться к диалогу"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "Текущий диалог"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "Добавлено в этот диалог · подключение не проверено"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "Статус диалога недоступен; обновите, чтобы повторить"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "Установлено"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "Настроено и включено"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "Отключено"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "Ошибка"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "Требуется разрешение"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "Готово"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "Требуется настройка"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "Запуск…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "Остановка…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "Текущий диалог синхронизирован."
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "Подключение в фоне…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "Пользовательский выбор"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "Новые диалоги используют включённые возможности инструментария. Существующие пользовательские диалоги сохраняют свой выбор."
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "Ошибка подключения"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "Как в инструментарии"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "Сохранено · изменения вступят в силу перед следующим ходом. Текущая задача продолжается."
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "Подключено"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "Выбор, заданный агентом"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "Повторить подключения"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Поиск в интернете и извлечение текста страниц с помощью Tavily."
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Инструментарий"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{Успешных использований: #} other{Успешных использований: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "Проверяйте взаимодействие в браузере, мобильную вёрстку и доступность."
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "Репозитории кода"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "Находите определения и ссылки в коде, чтобы оценить влияние изменений."
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "Проверяйте размеры медиа, границы прозрачности и тайминги анимации."
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "Ищите документацию API для версии зависимости проекта."
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "Управляйте локальными изменениями, коммитами и ветками. Подключите GitHub для пул-реквестов, issues и Actions."
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Офлайн-руководства по созданию и проверке веб-интерфейсов."
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "Воспроизведите сбой и проследите его причину перед исправлением."
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "Запускайте проверки и изучайте результаты перед отчётом о завершении."
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "Добавьте инструменты здесь, затем вернитесь в тот же диалог. Новый чат не нужен."
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "Репозитории кода"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "Разработка и отладка"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "Общие навыки"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "Изображения, видео и питомцы"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "Локальный Git встроен. Войдите, чтобы управлять репозиториями GitHub."
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Веб-разработка и приёмка"
   },
   "typography.default": {
     "defaultMessage": "По умолчанию в CodeBuddy"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "Меню приложения"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "Требуется подтверждение: {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "Остановка…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "Проверка результатов"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "Обработка результатов субагентов"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "Активных помощников: {count}"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "Подключение к сервису модели"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "Ожидание ответа модели"
   },
   "workStatus.minutes": {
     "defaultMessage": "· {minutes} мин {seconds} с в этом состоянии"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "Подготовка запроса"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "Ожидание вашего ответа"
   },
   "workStatus.request": {
     "defaultMessage": "Вызов модели {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· {minutes, plural, =0 {} other {# мин }}{seconds} с на этот вызов"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "Получение ответа модели"
   },
   "workStatus.responseWait": {
     "defaultMessage": "Ожидание ответа сервиса модели"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "Подготовка ответа"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "Размышление"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "Проверка результатов инструментов"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "Сервис модели пока не вернул содержимое. Можно продолжить ожидание или остановить этот запрос."
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "Принять задачу"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "Приёмка не подтверждена"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "Принято"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "Назначить проверку"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "Назначено, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "Назначено, выполнение не удалось"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "Назначено, выполнение остановлено"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "Ожидает приёмки"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "Заблокировано"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "Отменить задачу"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "Закрыть"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "Свернуть"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "Команда"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "Настроено: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "Заявленная область"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · Другой участник"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "Повторный пакет заблокирован"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "Доказательства"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "Развернуть"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "Ошибка"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "Файлы"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "Финальная проверка"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "Финальная проверка"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "Завершение"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "Цель достигнута"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "Передача"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "Ожидание"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "В процессе"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "Независимая проверка"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "Прервано"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "Последнее исключение"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · Последний код выхода "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "Последние пять в том же каталоге. Изменения вне зафиксированных записей неизвестны."
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "Ведущий"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "Руководитель получил уведомление о завершении хода"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "Загрузка…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "Основной агент"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "Ошибка участника"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "Участники"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "Отправлено сообщение руководителю"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "Сообщения"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "Нет записи о приёмке"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "Сообщений пока нет"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "Задач пока нет"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "Достигнут лимит вывода"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "Приостановлено"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "Подготовка команды"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "Прогресс"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "Прочитать файл"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "Требуется повторная проверка"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "Повторяющиеся команды"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "Проверка завершена"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "Проверка"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "Токены сеанса"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "Источник требует повторной проверки"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "Запущено: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "Запуск"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "Статус недоступен"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "Отправка изменена"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "Задачи"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "Активность команды"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "Командная работа"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "Команда, включая руководителя"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "Прогресс команды"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "Ход команды остановлен"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "Руководитель ещё не назначил задачи."
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "Ход завершён"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "Ход остановлен"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "Не назначено"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "Обновить цель"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "Использование ожидается"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "Требуется проверка"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "Проверить задачу"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "Ожидание "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "Работает"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · Запись зафиксирована"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "Все ходы"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "Итоги учитывают записанные правки файлов. Правки команд, внешних инструментов и дочерних агентов могут не учитываться."
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "Записанных изменений файлов пока нет."
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "Этого изменения больше нет в записях диалога."
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "Правка {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "Для этой операции не был возвращён исторический diff."
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "Для некоторых записанных правок нет исторического diff. Итоги по строкам неполные."
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "Изменения"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} файлов за {turns} ходов"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "Этот длинный diff был сокращён."
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "Ход {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "Более ранние записи"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "Изменение файла было записано, но его исторический diff недоступен."
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "Отмена"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "Корень с правом записи"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "Все задачи генерации"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "Уже завершено; сохранённый результат остаётся."
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "Отменить генерацию"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "Отмена не подтверждена. Сервис может всё ещё выполнять генерацию; продолжайте отслеживать эту задачу вместо отправки новой."
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "Отменено"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "Отмена…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "Завершено"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "Подтверждение отправки"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "Не удалось подтвердить отмену. Оставьте эту задачу и проверьте её статус ещё раз."
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "Прогресс текущего узла"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "Текущий этап"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "Декодирование аудио"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "Декодирование кадров"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "Скачивание результата"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "Прошло"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "Кодирование видео"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "Ошибка"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "Генерация"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "Генерация отменена. Этот сервис не может продолжить с промежуточного кадра; повторная генерация запустит новую задачу."
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "Предпросмотр генерации"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "Изображение"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "Загрузка модели"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "Загрузка предпросмотра…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "Загрузка референсных изображений"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "Загрузка текстового энкодера"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "Нет прогресса уже"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "Подождите"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "Подготовка"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "Подготовка генерации"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "Подготовка промпта и условий"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "Файл предпросмотра недоступен"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "Позиция в очереди"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "В очереди"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "Переподключение к обновлениям прогресса; задача не отправляется повторно."
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "Сэмплирование"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "Сохранение результата"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "Статус недоступен"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "Статус задачи не подтверждён. Ожидание обновления…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "Сервер всё ещё показывает эту задачу как выполняющуюся. Это может быть медленное вычисление или зависание; одно лишь соединение не позволяет их различить. Проверьте журналы сервера и использование ресурсов перед повторной попыткой."
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "Эта панель продолжает проверять отправленные задачи. Продолжите здесь, чтобы получить тот же результат."
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "Видео"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "Ожидание генерации"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "Ожидание статуса задачи…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "Развернуть"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "Развернуть видео"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "Открыть во внешнем приложении"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "Открыть в боковой панели"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "Сохранить как"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "Добавить в чат"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Веб-адрес"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "Назад"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "Назад к папке"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} — двоичный файл или использует неподдерживаемую текстовую кодировку. Предпросмотр текста и редактирование недоступны; файл не изменён."
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "Браузер"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "Не удалось выполнить: {action}"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "Управление браузером"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Просмотр веб-страниц"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "Выбрать приложение…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "Изменить редактор кода по умолчанию…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "Очистить экран терминала"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "Закрыть"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "Закрыть другие вкладки"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "Свернуть панель"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "Закрыть вкладки справа"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "Закрыть этот терминал и остановить выполняющиеся в нём команды?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "Открыть в редакторе кода"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "Копировать содержимое файла"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "Копировать ссылку"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "Отменить несохранённые изменения в этом файле?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "Этот документ открывается в связанном приложении."
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "Некоторые шрифты недоступны. Макет предпросмотра может отличаться от оригинала."
@@ -11595,145 +12927,148 @@
     "defaultMessage": "Скачать копию"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "Редактировать"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "Редактор файлов"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "Эта папка пуста."
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "Введите адрес выше, чтобы открыть веб-страницу."
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "Завершён"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows запретила доступ к этому файлу. Проверьте его разрешения или выберите читаемую копию."
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "Этот файл был перемещён или удалён. Проверьте его расположение и откройте ссылку снова."
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "Это действие ограничено текущей рабочей областью. Файлы из другой рабочей области можно открыть только как ссылки для чтения."
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "Файл превышает ограничение размера для предпросмотра. Откройте меньшую копию или используйте исходное приложение."
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "Дерево файлов рабочей области"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "Этот формат нельзя предпросмотреть. Используйте «Открыть в приложении» или сохраните копию в поддерживаемом формате."
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "Файлы рабочей области"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "Просмотр файлов в рабочей области этой сессии"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "Файлы"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "Вперёд"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "Генерация"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git и проверка"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "Просматривайте изменения и проверяйте эту рабочую область"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "Открыть адрес"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "Не удалось выполнить действие со ссылкой. Повторите попытку."
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "Загрузка"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "Просматривайте локальные файлы, не меняя рабочую область этого диалога."
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "Развернуть или восстановить панель"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "Не удалось загрузить медиафайл. Перезагрузите предпросмотр или проверьте локальный файл и формат."
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "Новая вкладка"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "Выберите рабочую область и откройте диалог, чтобы использовать файлы и терминалы."
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "Открыть рабочую панель"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "Открыть в браузере по умолчанию"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "Открыть в приложении по умолчанию"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "Открыть файл"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "Открыть папку"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "Открыть изображение в новой вкладке"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "Открыть файл или папку"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "Открыть в новой вкладке"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "Открыть с помощью"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "Рабочая область"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "Воспроизвести видео"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "Предпросмотр"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "Показать в правой панели"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "Ссылка только для чтения; рабочая область и права доступа к файлу не изменяются."
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "Обновить"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "Файлы рабочей области, указанные в ссылках"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "Перезагрузить файл с диска"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "Изменить размер панели рабочей области"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "Перезапустите CodeBuddy, чтобы загрузить эту функцию открытия файлов."
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "Показать в папке"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "Выполняется"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "Сохранить файл ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "Сохранить как…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "Сохранить ссылку как…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "Поиск по именам файлов"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "Результаты ограничены. Уточните имя файла; папки зависимостей и сборки не ищутся."
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "Выберите файл для предпросмотра"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "Открыть текущую папку в файловом менеджере"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "Запустить"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "Остановить загрузку"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "Новый терминал"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "Выполнять команды в рабочей области этого сеанса"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Прерывание Ctrl+C"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "Инструменты рабочей области"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "Несохранённые изменения"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "Перенос строк"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "Все субагенты"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "Записей о разговорах пока нет."
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Только чтение"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "Обновить разговор"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "Не удалось прочитать. Ранее загруженные записи разговоров сохранены ниже."
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{Запись хода всё ещё открыта} completed{Ход завершён} failed{Ход не удался} interrupted{Ход прерван} limited{Достигнут лимит вывода} blocked{Ход заблокирован} other{Статус пока недоступен}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "Разговор субагента"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "Некоторые длинные записи сокращены."
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "В этом каталоге нет субагентов."
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "Завершены · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "Внешний агент"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "Загрузка субагентов…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "Нет работающих субагентов"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "Обновить субагентов"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "Выполняются · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "Не удалось обновить каталог. Ранее загруженные элементы показаны ниже."
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "Субагенты"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "Разговор недоступен"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Статус неизвестен · {count}"

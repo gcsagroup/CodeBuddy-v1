@@ -1,5 +1,4 @@
 import { SessionSearchDialog } from '../sessions/SessionSearchDialog';
-import { selectNativeText } from '../../utils/nativeLocalization';
 import { PanelResizeHandle } from '../../workspace-panel/PanelResizeHandle';
 import { NativeScheduleDetails } from '../schedule/NativeScheduleDetails';
 import { useNativeSchedulePanel } from '../schedule/useNativeSchedulePanel';
@@ -38,6 +37,7 @@ import {
 } from '../../workspace-panel/WorkspacePanel';
 
 const i18n = defineMessages({
+  searchConversations: { id: 'navigation.searchConversations', defaultMessage: 'Search conversations' },
   openNavigation: {
     id: 'appLayout.openNavigation',
     defaultMessage: 'Open navigation',
@@ -339,8 +339,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
             )}
             variant="ghost"
             size="xs"
-            title={isNavExpanded ? selectNativeText(intl.locale, 'Search conversations', '搜索会话', '搜尋對話') : navToggleTitle}
-            aria-label={isNavExpanded ? selectNativeText(intl.locale, 'Search conversations', '搜索会话', '搜尋對話') : navToggleTitle}
+            title={isNavExpanded ? intl.formatMessage(i18n.searchConversations) : navToggleTitle}
+            aria-label={isNavExpanded ? intl.formatMessage(i18n.searchConversations) : navToggleTitle}
             aria-expanded={isNavExpanded ? searchOpen : false}
           >
             {isNavExpanded ? <Search className="size-[18px]" /> : <PanelLeft className="size-[18px]" />}

@@ -18,6 +18,35 @@ const projectDir = path.join(__dirname, '..');
 const messagesDir = path.join(projectDir, 'src', 'i18n', 'messages');
 const enPath = path.join(messagesDir, 'en.json');
 
+// These first-screen labels require localized wording. Other entries can
+// legitimately share a product name, abbreviation or format with English.
+const localizedLabels = new Set([
+  'baseChat.mainWelcome',
+  'baseChat.mainIntroduction',
+  'baseChat.mainCode',
+  'baseChat.mainData',
+  'baseChat.mainTasks',
+  'codeProHub.goalPlaceholder',
+  'dirSwitcher.chooseFolder',
+  'sessionPermissions.smartLabel',
+  'modelsBottomBar.selectOrChangeModel',
+  'sessionPermissions.pickerTitle',
+  'settingsCenter.searchPlaceholder',
+  'workspacePanel.open',
+  'navigation.searchConversations',
+  'mainChat.clearHistory',
+  'mainChat.confirm',
+  'mainChat.description',
+  'mainChat.failed',
+  'chatInput.retryDelivery',
+  'modelsBottomBar.disabledNotice',
+  'toolAction.writeRunning',
+  'toolAction.generatingFileHeadline',
+  'workStatus.check',
+  'thinkingEffortPicker.error',
+  'modeSelectionItem.smartLabel',
+]);
+
 function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
@@ -78,11 +107,18 @@ function validateLocale(locale, en, enKeys) {
   const missing = enKeys.filter((key) => !Object.prototype.hasOwnProperty.call(translated, key));
   const extra = localeKeys.filter((key) => !Object.prototype.hasOwnProperty.call(en, key));
   const placeholderIssues = [];
+  const untranslated = [];
 
   for (const key of enKeys) {
-    if (!translated[key]) continue;
+    if (!translated[key]) {
+      if (localizedLabels.has(key)) untranslated.push(key);
+      continue;
+    }
     const source = en[key].defaultMessage || '';
     const target = translated[key].defaultMessage || '';
+    if (localizedLabels.has(key) && (!target.trim() || target.trim() === source.trim())) {
+      untranslated.push(key);
+    }
     const sourcePlaceholders = extractPlaceholders(source);
     const targetPlaceholders = extractPlaceholders(target);
     if (JSON.stringify(sourcePlaceholders) !== JSON.stringify(targetPlaceholders)) {
@@ -90,13 +126,16 @@ function validateLocale(locale, en, enKeys) {
     }
   }
 
-  return { locale, missingFile: false, missing, extra, placeholderIssues };
+  return { locale, missingFile: false, missing, extra, placeholderIssues, untranslated };
 }
 
 function printIssues(result) {
   const { locale, missingFile, missing, extra, placeholderIssues } = result;
   if (missingFile) {
     console.error('Missing locale file for ' + locale + '.');
+  }
+  if (result.untranslated?.length) {
+    console.error('Untranslated first-screen labels in ' + locale + ':', result.untranslated);
   }
   if (missing.length) {
     console.error(
@@ -129,8 +168,8 @@ if (!locales.length) {
 
 const results = locales.map((locale) => validateLocale(locale, en, enKeys));
 const failures = results.filter(
-  ({ missingFile, missing, extra, placeholderIssues }) =>
-    missingFile || missing.length || extra.length || placeholderIssues.length
+  ({ missingFile, missing, extra, placeholderIssues, untranslated }) =>
+    missingFile || missing.length || extra.length || placeholderIssues.length || untranslated.length
 );
 
 for (const result of failures) {

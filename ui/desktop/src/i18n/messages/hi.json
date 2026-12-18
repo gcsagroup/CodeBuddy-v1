@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "यह एजेंट कैसे काम करता है"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "कार्रवाई विफल. फिर से प्रयास करें."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "ऐप आइकन"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "नए एजेंट {number} के लिए अवतार"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "बंद करें और ड्राफ़्ट रखें"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "सहयोग निर्देश"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "हटाने की पुष्टि करें"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "सहेजने की पुष्टि करें"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "अलग सामग्री सबमिट करने से पहले पिछली बार सहेजने की पुष्टि करें."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "ड्राफ़्ट लोड नहीं हो सके."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "कस्टम छवि"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "चैट में एजेंट या टीम का वर्णन करें, फिर यहाँ ड्राफ़्ट की समीक्षा करके सहेजें."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "ड्राफ़्ट हटाएँ"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "यह ड्राफ़्ट हटाएँ? मौजूदा एजेंट और टीमें रखी जाएँगी."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "ड्राफ़्ट पहले ही हटाया जा चुका है."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "ड्राफ़्ट पहले ही सहेजा जा चुका है. साझा सेटिंग्स रखी गईं."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "ड्राफ़्ट हटा दिया गया."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "ड्राफ़्ट सहेजा गया: {names}. स्वतः चयनित नहीं."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "उदाहरण टीम कार्य"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (मौजूदा)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "रखें"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "पिछला सहेजना अपुष्ट है. मूल कार्रवाई फिर से करें और पुष्टि होने तक यह सामग्री रखें."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "मुख्य एजेंट"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "सदस्य"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "नाम"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (स्रोत बदला)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (नया)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "नया एजेंट: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "नए एजेंट: {agents} · नई टीमें: {teams} · लंबित"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "नए एजेंट: {agents} · नई टीमें: {teams}. सहेजने से वे चुने या चलाए नहीं जाते और न ही स्किल या टूल इंस्टॉल होते हैं।"
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "नई टीम"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "कोई लंबित ड्राफ़्ट नहीं. ड्राफ़्ट कभी भी स्वतः प्रकाशित या चलाए नहीं जाते."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "प्रक्रिया हो रही है…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "रीफ़्रेश करें"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "भूमिका सेटिंग्स पुनर्स्थापित करें"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "सहेजने की पुष्टि फिर से करें"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "ड्राफ़्ट की समीक्षा करें"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "प्रस्तावित ड्राफ़्ट की समीक्षा करें"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "भूमिका निर्देश"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "इस टीम के लिए भूमिका निर्देश"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "सहेजे गए एजेंट: {agents} · टीमें: {teams}. उन्हें एजेंट या टीमें में अलग से चुनें. कोई कार्य शुरू नहीं हुआ."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "चयनित संस्करण {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "स्रोत बदल गया. संस्करण {version} की पुष्टि करें"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "स्रोत हटा दिया गया. विकल्प चुनें."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "टैग और उदाहरण कार्य"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "टीम अवतार"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "टीम विवरण"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "टीम का नाम"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "टीम की ज़िम्मेदारियाँ"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "टीम सेटिंग्स · साझा भूमिकाएँ अपरिवर्तित रहती हैं"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "टीम टैग"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "चयनित संस्करण का यहाँ पूर्वावलोकन नहीं किया जा सकता. पुष्टि करने के बाद ही टीम नवीनतम सेटिंग्स का उपयोग करेगी."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "एक नया चयन अगले इनपुट का इंतज़ार कर रहा है; यह अपनाया गया कॉन्फ़िगरेशन पिछले कार्य का है।"
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "अपनाया गया मुख्य कॉन्फ़िगरेशन"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "एजेंट मॉडल और स्रोत"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "अवरुद्ध"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "यहाँ के बदलाव मुख्य एजेंट को प्रभावित करते हैं। सदस्य अपनी स्वतंत्र मॉडल सेटिंग्स रखते हैं।"
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "कॉन्फ़िगर किया गया, लीड सहित: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "इस बातचीत में डेलिगेशन"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "विफल"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "कॉलर से विरासत में मिला"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "बाधित"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "नवीनतम संदेश मॉडल रिकॉर्ड"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "सीमा पूरी हुई"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "देखे गए टर्न वाले सदस्य, लीड को छोड़कर: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "मूल सदस्य अनुरोध कॉन्फ़िगरेशन"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "कोई अपनाया गया मॉडल स्नैपशॉट उपलब्ध नहीं है।"
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "अभी तक कोई मूल अनुरोध कॉन्फ़िगरेशन नहीं पढ़ा गया।"
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "भागीदारी के रिकॉर्ड अधूरे हैं।"
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "प्रेषण से पहले दर्ज किया गया; यह भेजे गए या सफल अनुरोध की पुष्टि नहीं करता।"
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "रिफ़्रेश उपलब्ध नहीं; अंतिम पठनीय कॉन्फ़िगरेशन दिखाया गया है।"
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "भूमिका सेटिंग"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "चयनित टीम सदस्य सेटिंग्स"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "स्रोत उपलब्ध नहीं"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "टीम सेटिंग"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "टर्न समाप्त"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "काम कर रहा है"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "एजेंट उपलब्ध नहीं"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "अपडेट लागू करें"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "अंतर्निहित एजेंट"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "कार्य स्थिति जाँचें"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "बदले जा सकने वाले एजेंट में बदलें"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "एजेंट बदले नहीं जा सके"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "एजेंट और टीमें लोड नहीं हो सकीं"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "कस्टम एजेंट"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "डिफ़ॉल्ट सहायक"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "बदलने के बाद आप इस चैट में एजेंट बदल या हटा सकते हैं। टूल, सेवाओं और अनुमतियों पर मौजूदा पाबंदियाँ बनी रहेंगी।"
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "कार्यस्थान की पुरानी भूमिका"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "एजेंट और टीमें प्रबंधित करें"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "अगला कार्य {next} का उपयोग करेगा। वर्तमान चयन अभी भी {current} है।"
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "कोई मेल खाते एजेंट या टीमें नहीं"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "हाल के और अंतर्निहित एजेंट"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "पुनः लोड करें"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "हटाएँ "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "चयन हटाएँ"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "कॉन्फ़िगर किया गया मॉडल और सोच बहाल करें"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "परिणाम"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "एजेंट और टीमें खोजें"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "एजेंट चुनें"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "इस चयन के साथ नया कार्य शुरू करें"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "टीमें"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "अनुपलब्ध एजेंट"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "अनुपलब्ध संसाधन: {resources}. अक्षम सेवाएँ बंद रहती हैं।"
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "आपका चयन उपलब्ध नहीं है। फिर से चुनें या डिफ़ॉल्ट सहायक का उपयोग करें।"
+  },
   "agentStarter.architecture": {
     "defaultMessage": "मौजूदा आर्किटेक्चर की समीक्षा करें और इस बदलाव के लिए एक व्यावहारिक योजना सुझाएँ।"
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "घर जाओ"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "पिछला अपडेट: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "टूल का पिछला परिणाम: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "कोड लिखें और डीबग करें"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "मुझसे पूछें, “क्या आप मेरे प्रोजेक्ट की प्रगति देख सकते हैं?”"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "मैं प्रोजेक्ट की प्रगति देख सकता हूँ, कोई पुरानी आवश्यकता ढूँढ सकता हूँ या एक चैट की अनुमतियाँ बदल सकता हूँ। मैं प्रोजेक्ट फ़ोल्डर बनाकर काम प्रोजेक्ट चैट को सौंप सकता हूँ और पूरा होने पर सारांश भी दे सकता हूँ।"
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "दस्तावेज़ और डेटा व्यवस्थित करें"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "मैं कोड समझने, दस्तावेज़ और डेटा व्यवस्थित करने और काम पूरा करके परिणाम जाँचने में मदद कर सकता हूँ। बताइए, आप क्या करना चाहते हैं?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "योजना बनाएँ, काम करें और जाँचें"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "मैं CodeBuddy हूँ। चलिए साथ काम करें।"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "एक्सटेंशन खोजें..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "इस UI जनरेशन एक्सटेंशन के साथ अपना डेटा अपने आप देखें।"
   },
   "builtInExtension.autoVisualiser.name": {
     "defaultMessage": "Auto Visualiser"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "PDF सामग्री निकालें, वेब फ़ाइलें सहेजें और कैशेड फ़ाइलें प्रबंधित करें। Word, Excel और PowerPoint के लिए Office स्किल्स का उपयोग करें।"
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "PDF और वेब फ़ाइलें"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "सॉफ़्टवेयर इंजीनियरिंग के लिए उपयोगी सामान्य विकास उपकरण।"
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "डेवलपर"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "चलते-चलते CodeBuddy को अपनी प्राथमिकताएँ सिखाएँ।"
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "लेगेसी वैश्विक मेमोरी"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "एजेंट निर्माता"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "पुन: प्रयोज्य कस्टम एजेंट बनाएँ या ड्राफ्ट परिष्कृत करें। नियमित कार्य चलाने के लिए नहीं।"
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "कोड परिभाषाएँ और संदर्भ"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "मीडिया गुणवत्ता निरीक्षण"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "आधुनिक वेब मार्गदर्शन"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "व्यवस्थित डिबगिंग"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "पूर्णता से पहले सत्यापन"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "संस्करण-अनुरूप दस्तावेज़ीकरण"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "वेब स्वीकृति"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Windows अनुमतियाँ"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "DSH सैंडबॉक्स में पहुँच अस्वीकार होने के अप्रत्याशित कारणों की जाँच करें और ACL त्रुटियाँ ठीक करें।"
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "फ़ंक्शन खोजें और स्रोत-कोड संरचना जाँचें।"
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "अलग-अलग विंडो में छोटे एप्लिकेशन बनाएँ और प्रबंधित करें।"
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "डेटा को विज़ुअलाइज़ करें और चार्ट प्रकार व मान सत्यापित करें।"
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "पिछले निर्णयों के लिए पिछली बातचीत खोजें।"
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "TypeScript निष्पादित करें और उसका परिणाम व त्रुटियाँ जाँचें।"
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "बाद के कार्यों के लिए संदर्भ देने हेतु प्रोजेक्ट गतिविधि रिकॉर्ड प्राप्त करें।"
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "PDF से टेक्स्ट और छवियाँ निकालें या वेब फ़ाइलें सहेजें; Word, Excel और PowerPoint के लिए Office दस्तावेज़ कौशलों का उपयोग करें।"
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "प्रोजेक्ट फ़ाइलें पढ़ें, कोड संपादित करें और परीक्षण चलाएँ।"
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "एक्सटेंशन खोजें और किसी कार्य के लिए उन्हें सक्षम या अक्षम करें।"
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "परिवर्तन और इतिहास जाँचें; अधिकृत संस्करण-नियंत्रण कार्रवाइयों का पूर्वावलोकन करें और निष्पादन करें।"
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "पुरानी वैश्विक मेमोरियाँ सहेजें या प्राप्त करें, जो प्रोजेक्ट मेमोरी से अलग संग्रहीत हैं।"
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "प्रोजेक्ट परिपाटियाँ याद रखें और बाद के कार्यों में उन्हें प्राप्त करें।"
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "एक एप्लिकेशन खोलें, उसकी विंडो जाँचें और निर्दिष्ट नियंत्रण संचालित करें।"
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "कार्य से संबंधित कौशल निर्देश खोजें और लोड करें।"
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "किसी प्रश्न के संबंध में चयनित फ़ाइलों का सारांश दें।"
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "स्वतंत्र उपकार्य सौंपें और उनके परिणाम एकत्र करें।"
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "सत्र चेकलिस्ट बनाए रखें; चेक किया गया आइटम स्वीकृति का प्रमाण नहीं है।"
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "कॉन्फ़िगर किया गया स्थायी संदर्भ मॉडल अनुरोधों में इंजेक्ट करें; यह क्षमता कोई कॉल करने योग्य टूल उजागर नहीं करती।"
+  },
   "cardButtons.configure": {
     "defaultMessage": "कॉन्फ़िगर करें"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "CodeBuddy को फोकस में वापस लाने के लिए यहां क्लिक करें।"
   },
+  "chatInput.addAction": {
+    "defaultMessage": "अटैचमेंट या सुविधा जोड़ें"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "फ़ाइल जोड़ें"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "प्रसंग विंडो"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "मुख्य चैट का संदेश सहेजा नहीं गया। स्थिति जाँचने के लिए कतार रीफ़्रेश करें।"
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "संदेशों को नेविगेट करने के लिए {prefix}↑/{prefix}↓"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "छोड़ी गई फ़ाइलें संसाधित हो रही हैं..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "कतार में डालें"
   },
   "chatInput.recording": {
     "defaultMessage": "रिकॉर्डिंग..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "सत्र पुनः प्रारंभ हो रहा है..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "स्थिति जाँचें और ज़रूरत हो तो दोबारा कोशिश करें"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "कतार का संदेश सहेजा जा रहा है…"
+  },
   "chatInput.send": {
     "defaultMessage": "भेजें"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "रोकें"
   },
   "chatInput.transcribing": {
     "defaultMessage": "प्रतिलेखन..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "टूल के विवरण अपने आप दिखाएँ"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "संदेश भेजा नहीं जा सका."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "अनुरोध किसी विशिष्ट कारण के बिना विफल रहा. कनेक्शन जाँचें या दूसरा मॉडल आज़माएँ. कच्ची चैट या सेवा प्रतिक्रियाएँ साझा न करें."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "नई चैट"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "कार्य जारी है"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "प्रोजेक्ट फ़ोल्डर नहीं चुना जा सका। फिर प्रयास करें।"
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "काम, अपेक्षित परिणाम और जाँचने का तरीका बताएँ…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "चुने गए कार्यस्थान में CodePro शुरू नहीं किया जा सका।"
@@ -3111,7 +3531,7 @@
     "defaultMessage": "समय समाप्त — प्रभावों की जाँच आवश्यक हो सकती है"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "रद्द करें"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "निर्दिष्ट नहीं"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "संदर्भ संकुचन"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "अपना लक्ष्य बताएँ; एजेंट उसकी ओर काम करता रहेगा"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "संदेश भेजें, कमांड के लिए /, फ़ाइलों या बातचीत के लिए @ दबाएँ"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "कार्यान्वयन से पहले योजना बनाने के लिए कार्य बताएँ"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "प्रसंस्करण..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "क्षमता: CodeBuddy कैटलॉग; डिप्लॉयमेंट निचली सीमा का उपयोग कर सकता है"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "क्षमता: कॉन्फ़िगर की गई"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "क्षमता अपुष्ट; डिफ़ॉल्ट बजट. इसे मॉडल सेटिंग्स में कॉन्फ़िगर करें"
+  },
+  "contextHint.label": {
+    "defaultMessage": "संदर्भ"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "लाइव जनरेशन अनुमान; ऑटो-कम्पैक्शन चरणों के बीच जाँचा जाता है"
+  },
+  "contextHint.local": {
+    "defaultMessage": "स्थानीय अनुमान"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "क्षमता लंबित"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "अंतिम अनुरोध प्रीफ़्लाइट ({source}) — इनपुट {input}, आउटपुट सीमा {output}, विंडो {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "सर्वर संख्या"
+  },
+  "contextHint.service": {
+    "defaultMessage": "क्षमता: सेवा द्वारा रिपोर्ट की गई"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "सेशन अनुमान. भेजते समय चयनित मॉडल के लिए इनपुट और आउटपुट बजट जाँचे जाते हैं"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "ऑटो-कम्पैक्शन सीमा"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "अज्ञात"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "संदर्भ उपयोग"
+  },
+  "contextHint.used": {
+    "defaultMessage": "{value}% उपयोग"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "वर्ष"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "एक उदाहरण चुनें, फिर प्रति सहेजने और ड्राफ़्ट भरने के लिए “सहेजें और लागू करें” चुनें।"
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "उदाहरण चयनित है। “सहेजें और लागू करें” एक प्रति सहेजता है, भले ही आप बाद में नया कार्य रद्द कर दें।"
   },
   "customProviderForm.add": {
     "defaultMessage": "जोड़ें"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "निर्देशिका चुनें..."
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "फ़ोल्डर चुनें"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "वर्तमान निर्देशिका"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "कहीं और चल रहे CodeBuddy सर्वर से कनेक्ट करें (ऐप पुनरारंभ की आवश्यकता है)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "मिल गया। मौजूदा काम में प्रक्रिया की प्रतीक्षा है"
   },
   "followUp.attachments": {
     "defaultMessage": "अटैचमेंट: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "कतार"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "अगली बारी के लिए कतार में डालें (निर्देश के लिए Ctrl+Enter)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "भेजा नहीं गया। संदेश कतार में डालें"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "फिर कोशिश करें"
   },
   "followUp.steer": {
     "defaultMessage": "निर्देश दें"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "मौजूदा काम को निर्देश दें (कतार के लिए Ctrl+Enter)"
   },
   "followUp.title": {
     "defaultMessage": "नए संदेश मौजूदा काम में जोड़ें"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId} का प्रयोग करें"
   },
+  "mainChat.clear": {
+    "defaultMessage": "इतिहास साफ़ करें"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "मुख्य चैट का इतिहास साफ़ करें"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "साफ़ किया जा रहा है…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "मुख्य चैट का इतिहास साफ़ करें?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "सिर्फ़ मुख्य चैट के संदेश और संदर्भ हटेंगे। सहेजी गई यादें, दूसरी चैट और प्रोजेक्ट की फ़ाइलें बनी रहेंगी। पहले चल रहा काम पूरा होने दें या उसे रोकें।"
+  },
+  "mainChat.failed": {
+    "defaultMessage": "इतिहास साफ़ नहीं हो सका। फिर से कोशिश करें।"
+  },
+  "mainChat.label": {
+    "defaultMessage": "मुख्य चैट"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "रद्द करें"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "प्रोजेक्ट मेमोरी"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "मेमोरी"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "कार्यक्षेत्र में लिखने की अनुमति"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "संदर्भ प्रबंधन"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "मॉडल सेवाएँ"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "वाक् पहचान और संश्लेषण"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "वॉइस इनपुट और उत्तर प्लेबैक प्रबंधित करें."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "विज़न और डेलिगेशन"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "शीर्ष पी"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "बैकअप इमेज मॉडल सेटिंग्स"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "संदर्भ संकुचन"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "संदर्भ संकुचन के लिए वैकल्पिक बैकअप मॉडल चुनें।"
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "मॉडल और कनेक्शन"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "कस्टम कनेक्शन लोड नहीं हो सके। आपका सहेजा गया कॉन्फ़िगरेशन नहीं बदला गया।"
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "संदर्भ क्षमता"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "सेवा की जानकारी न होने पर मॉडल की संदर्भ सीमा समायोजित करें।"
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "कस्टम मॉडल कनेक्शन"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "स्थानीय, LAN और स्व-होस्टेड मॉडल कनेक्शन प्रबंधित करें।"
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "छवि और वीडियो निर्माण"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "छवि और वीडियो बनाने की सेवा कॉन्फ़िगर करें।"
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "कस्टम कनेक्शन लोड हो रहे हैं…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "फिर से प्रयास करें"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "उप-एजेंट"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "पहले मुख्य मॉडल का उपयोग करें, ज़रूरत पर बैकअप मॉडल लें।"
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "पिछली सहेजी गई सूची दिखाई जा रही है।"
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "बंद"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "यह प्रदाता बंद है। भेजने से पहले दूसरा मॉडल चुनें या सेटिंग में प्रदाता चालू करें।"
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "कोई मॉडल सेट नहीं है"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "मॉडल लोड नहीं हो सके।"
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "मॉडल लोड हो रहा है..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "मॉडल कनेक्शन प्रबंधित करें"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "कोई मेल खाता मॉडल नहीं"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "कोई सूची सहेजी नहीं गई।"
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "मॉडल रीफ़्रेश करें"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "मॉडल की सूची अपडेट हो गई।"
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "मॉडल रीफ़्रेश हो रहे हैं…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "फिर कोशिश करें"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "मॉडल या कनेक्शन खोजें"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "मॉडल का चयन करें"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "मॉडल चुनें या बदलें"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "कम दिखाएँ"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "{count} और दिखाएँ"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "मॉडल बदल नहीं सके। फिर से कोशिश करें।"
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "बदलाव विफल"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "मॉडल बदला जा रहा है…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "एजेंट और टीमें"
   },
   "navigation.itemHome": {
     "defaultMessage": "नई चैट"
@@ -7104,13 +7617,16 @@
     "defaultMessage": "अनुसूचक"
   },
   "navigation.itemSettings": {
-    "defaultMessage": "Settings"
+    "defaultMessage": "सेटिंग"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "टूलबॉक्स"
   },
   "navigation.manageChats": {
     "defaultMessage": "चैट प्रबंधित करें"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "चैट खोजें"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "कार्य"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "समूह समेटें"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "कार्यक्षेत्र चुनकर बातचीत शुरू करें"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "हाल के कोई कार्य नहीं"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "कोई कार्यक्षेत्र नहीं"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "रद्द करें"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "ऐसा फ़ाइल सिस्टम रूट चुनें जिसका उपयोग केवल प्रोजेक्ट कंटेनर के रूप में हो।"
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "प्रोजेक्ट पैरेंट फ़ोल्डर चुनें"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "रूट कंटेनर चुनें"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "चयन हो रहा है…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "प्रोजेक्ट की पुष्टि करें"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "प्रोजेक्ट कंटेनर की पुष्टि नहीं मिली"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "प्रोजेक्ट {path} पर बन गया, लेकिन आगे बढ़ना बाधित हुआ। यहाँ जारी रखने के लिए फिर से प्रयास करें।"
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "बन गया"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "प्रोजेक्ट {path} पर बन गया। अब यहीं जारी है।"
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "बना रहे हैं…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "प्रोजेक्ट बनाना रद्द किया गया। कोई डायरेक्टरी नहीं बनाई गई।"
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "प्रोजेक्ट पैरेंट फ़ोल्डर की जाँच नहीं हो सकी। दूसरा फ़ोल्डर चुनें।"
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "लिखने योग्य फ़ोल्डर चुनें। केवल उसके अंदर नए प्रोजेक्ट को लेखन पहुँच मिलेगी।"
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "फ़ाइल सिस्टम रूट के अंतर्गत मौजूद स्थानीय फ़ोल्डर चुनें।"
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "प्रोजेक्ट पुष्टि रीफ़्रेश करें"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "यह कार्य अपनी प्रोजेक्ट पुष्टि नवीनीकृत नहीं कर सका। जाँचें कि यह अभी भी प्रोजेक्ट फ़ोल्डर की प्रतीक्षा कर रहा है।"
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "इस प्रोजेक्ट पुष्टि को रीफ़्रेश करने के लिए ऐप और बैकएंड को एक साथ अपडेट करें।"
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "रीफ़्रेश हो रहा है…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "वर्कस्पेस पहुँच अस्वीकृत हुई। उसी अनुमति का उपयोग करने के लिए फिर से प्रयास करें।"
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "जब तक आप सटीक चाइल्ड पथ की समीक्षा और पुष्टि नहीं करते, कोई डायरेक्टरी नहीं बनाई जाएगी।"
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "फ़ाइल सिस्टम रूट नहीं चुना जा सका। फिर से प्रयास करें।"
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "प्रोजेक्ट कंटेनर के रूप में उपयोग करने के लिए फ़ाइल सिस्टम रूट चुनें"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "वर्कस्पेस सेटअप विफल। प्रोजेक्ट की स्थिति अज्ञात है और मैन्युअल समीक्षा की आवश्यकता हो सकती है।"
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "पैरेंट फ़ोल्डर में प्रोजेक्ट बनाने के लिए ऐप और बैकएंड को एक साथ अपडेट करें। कोई डायरेक्टरी नहीं बनाई गई।"
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "यहाँ सुरक्षित प्रोजेक्ट फ़ोल्डर बना रहे हैं, फिर इस बातचीत में जारी रखेंगे।"
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "इस चयन के साथ नया कार्य शुरू करें"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "“{name}” का उपयोग करने के लिए नया कार्य आवश्यक है। मौजूदा बातचीत अपने सदस्यों, संदेशों और समीक्षाओं को बनाए रखती है।"
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "सर्वर चालू हो सकता है या अस्थायी रूप से अनुपलब्ध हो सकता है।"
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "कोड संरचना, फ़ाइलें और सिंबल संबंधों का निरीक्षण करें।"
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "कोड विश्लेषण"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "आइसोलेटेड विंडो में चलने वाले छोटे ऐप बनाएँ और प्रबंधित करें।"
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "मिनी टूल्स"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "पिछली बातचीत खोजें और उनके सारांश पढ़ें।"
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "बातचीत रिकॉल"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "टोकन उपयोग कम करने के लिए कोड एक्ज़ीक्यूशन के ज़रिए एक्सटेंशन कॉल करें।"
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "कोड मोड"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "वर्तमान कार्य के लिए सीमित गतिविधि इतिहास पढ़ें।"
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "गतिविधि मेमोरी"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "समय पढ़ें, शहर निर्धारित करें और स्रोतों के साथ मौसम क्वेरी करें।"
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "समय और मौसम"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "डेस्कटॉप एप्लिकेशन देखें और नियंत्रित करें।"
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "फ़ाइलें पढ़ें, लिखें और संपादित करें, तथा शेल कमांड चलाएँ।"
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "डेवलपमेंट टूल्स"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "एक्सटेंशन खोजें, सक्षम करें और अक्षम करें।"
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "एक्सटेंशन मैनेजर"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "सीमित, संरचित Git ऑपरेशन चलाएँ।"
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "एजेंट सत्र और उनके कार्य प्रबंधित करें।"
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "एजेंट समन्वय"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Playwright MCP के साथ अलग Edge (Windows) या Chrome (Mac) विंडो में वेबसाइटें देखें और टेस्ट करें।"
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "अपने चुने हुए Chrome या Edge टैब से कनेक्ट करें। आधिकारिक Playwright एक्सटेंशन इंस्टॉल करें और ब्राउज़र में कनेक्शन की पुष्टि करें।"
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "उपयोगकर्ता-अधिकृत प्रोजेक्ट नियम, प्राथमिकताएँ और सत्यापित तथ्य संग्रहीत करें।"
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "प्रोजेक्ट मेमोरी"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "इंस्टॉल और अंतर्निहित स्किल निर्देश खोजें और लोड करें।"
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "स्किल्स"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "फ़ाइलें या डायरेक्टरी पढ़ें और सारांश बनाएँ।"
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "सारांशीकरण"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "ज्ञान लोड करें और एजेंट को कार्य सौंपें।"
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "कार्य सौंपना"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "वर्तमान कार्य के चरण और प्रगति ट्रैक करें।"
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "कार्य चेकलिस्ट"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "प्रत्येक चैट टर्न में कॉन्फ़िगर किया गया संदर्भ जोड़ें।"
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "स्थायी संदर्भ"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "API अनुबंध और पुराने क्लाइंट के विरुद्ध अनुरोध, प्रतिक्रियाएँ और त्रुटियाँ जाँचें।"
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "API टेस्ट इंजीनियर"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "API परीक्षण"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "अनुबंध"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "बैकवर्ड संगतता"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "ऐसे एज केस के लिए बदलावों की समीक्षा करें जो डेटा खो सकते हैं, संगतता तोड़ सकते हैं या रिग्रेशन पैदा कर सकते हैं।"
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "कोड समीक्षक"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "कोड समीक्षा"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "एज केस"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "रिग्रेशन"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "इच्छित दर्शकों के लिए लेख, सोशल पोस्ट और प्रोडक्ट कॉपी लिखें।"
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "कंटेंट क्रिएटर"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "कंटेंट योजना"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "लेखन"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "संपादन"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "डेटा गुणवत्ता और वितरण का पता लगाएँ, गणनाएँ जाँचें और पुनरुत्पाद्य निष्कर्ष रिपोर्ट करें।"
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "डेटा विश्लेषक"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "अन्वेषण"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "गुणवत्ता जाँच"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "विश्लेषण"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "कार्यान्वयन का समन्वय करें, फ़ीडबैक संबोधित करें और डिलीवरेबल्स को साक्ष्य के आधार पर जाँचें।"
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "डिलीवरी लीड"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "समन्वय"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "डिलीवरी"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "सत्यापन"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "लीड विकास और स्वतंत्र QA का समन्वय करता है, आवश्यकता होने पर उत्पाद या आर्किटेक्चर सहायता लाता है।"
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "विकास टीम"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "विकास"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "स्वतंत्र परीक्षण"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "डिलीवरी"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "पेज और कंपोनेंट बनाएँ, ढके हुए नियंत्रण ठीक करें और कीबोर्ड पहुँच व विफल अनुरोध बहाल करें।"
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "फ्रंटएंड डेवलपर"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "कंपोनेंट"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "इंटरैक्शन"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "फ्रंटएंड परीक्षण"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "मिलती परिस्थितियों में माप दोहराएँ, कच्चे समय रखें और धीमे चरणों का पता लगाएँ।"
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "प्रदर्शन इंजीनियर"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "प्रदर्शन"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "बेंचमार्किंग"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "विलंबता"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "अनुरोधों को लक्ष्यों, दायरे, उपयोगकर्ता प्रवाहों और स्वीकृति मानदंडों में बदलें।"
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "प्रोडक्ट मैनेजर"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "आवश्यकताएँ"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "विनिर्देश"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "स्वीकृति मानदंड"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "स्वतंत्र रूप से जाँचें कि UI क्या दिखाता है, क्या हुआ और पुनरारंभ के बाद क्या बना रहता है।"
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "QA इंजीनियर"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "स्वतंत्र जाँच"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "पुनरुत्पादन"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "रिग्रेशन परीक्षण"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "रिलीज़ बाधाओं के लिए कोड, API, प्रदर्शन, दस्तावेज़ और मुख्य वर्कफ़्लो जाँचें।"
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "रिलीज़ तैयारी टीम"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "रिलीज़ तैयारी"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "रिग्रेशन जाँच"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "रिलीज़ नोट्स"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "मौजूदा प्रोजेक्ट में दोषों की जाँच करें, परिवर्तन लागू करें और कोड की समीक्षा करें।"
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "वरिष्ठ डेवलपर"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "फ़ुल स्टैक"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "डिबगिंग"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "कोड गुणवत्ता"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "मौजूदा इंटरफ़ेस और बाधाओं की समीक्षा करें, फिर व्यवहार्य डिज़ाइनों की तुलना करें।"
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "सॉफ़्टवेयर आर्किटेक्ट"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "इंटरफ़ेस"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "ट्रेड-ऑफ़"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "संगतता"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "प्रोजेक्ट प्रवेश बिंदुओं को सत्यापित करें और सेटअप गाइड, API उदाहरण और रिलीज़ नोट्स लिखें।"
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "तकनीकी लेखक"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "दस्तावेज़ीकरण"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "त्वरित शुरुआत"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "विफलताओं को पुनरुत्पादित करें, स्पष्टीकरणों को चुनौती दें और सुधार सत्यापित करें। आवश्यकतानुसार धीमे चरणों को मापें।"
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "समस्या-निवारण टीम"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "निदान"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "लक्षित सुधार"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "रिग्रेशन परीक्षण"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "जहाँ उपयोगकर्ता अटकते हैं, वह खोजें और मौजूदा डिज़ाइन में फिट होने वाले समाधान सुझाएँ।"
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI डिज़ाइनर"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "पदानुक्रम"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "UI डिज़ाइन"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "उपयोगिता"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "डिज़ाइनर उपयोगिता समस्याएँ ढूँढता है, फ्रंटएंड डेवलपर उन्हें ठीक करता है और QA परिणाम जाँचता है।"
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "UI सुधार टीम"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "उपयोगिता"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "संकीर्ण स्क्रीन"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "कीबोर्ड पहुँच"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "समस्या निवारण प्रमुख"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "इंजीनियर"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "स्रोत कोड विश्लेषक"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "समाधान समीक्षक"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "त्रुटि पुनरुत्पादन परीक्षक"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "त्रुटि प्रकार (उदाहरण के लिए, \"रेट_लिमिट\", \"ऑथ\" - कोई विवरण नहीं)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "इस चरण में: {minutes} मिनट {seconds} सेकंड"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "और लोड करें"
   },
   "projectBrief.files": {
     "defaultMessage": "बदली गई फ़ाइलें ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "सुरक्षा और अनुमतियाँ"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "वर्गीकरण सेवा के लिए प्रमाणीकरण टोकन"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "इस डिवाइस की सभी चैट पर लागू होता है।"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "कार्रवाइयों की मंज़ूरी कैसे दें?"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "कार्यक्षेत्र में लिखने की अनुमति"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "किसी प्रोजेक्ट में लिखने की अनुमति नहीं दी गई है।"
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "डॉक आइकन"
   },
+  "settings.language.auto": {
+    "defaultMessage": "स्वचालित"
+  },
   "settings.language.description": {
     "defaultMessage": "CodeBuddy के लिए प्रदर्शन भाषा चुनें"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "पुर्तगाली"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "उत्तर की भाषा"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "अगले संदेश से उत्तर और प्रगति पर लागू होगा। चैट में दूसरी भाषा का अनुरोध कर सकते हैं।"
   },
   "settings.language.russian": {
     "defaultMessage": "रूसी"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "सामान्य"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "कनेक्शन और सुरक्षा"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "कोई मेल खाती सेटिंग नहीं"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "जनरल"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "संग्रहीत चैट"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "खाते और क्रेडेंशियल"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "व्यवहार और प्रतिक्रियाएँ"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "कौशल और टूल आयात करें"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "कीबोर्ड शॉर्टकट"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "मेमोरी"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "मॉडल और रनटाइम"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "वर्चुअल पेट्स"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "सुरक्षा और अनुमतियाँ"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "सेटिंग में खोजें"
   },
   "settingsMenu.back": {
     "defaultMessage": "मेन्यू पर लौटें"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "सहेजें"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "ब्राउज़ करें..."
   },
   "skillManager.cancel": {
     "defaultMessage": "रद्द करें"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "बंद करें"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "हटाने की पुष्टि करें"
   },
   "skillManager.content": {
     "defaultMessage": "निर्देश"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "बदलाव की समीक्षा करें"
   },
   "skillManager.copy": {
     "defaultMessage": "प्रतिलिपि"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "कौशल बनाएँ"
   },
   "skillManager.delete": {
     "defaultMessage": "हटाएँ"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "“{target}” को पुनर्प्राप्ति योग्य स्टोरेज में ले जाएँ?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "स्किल हटाएँ?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "स्किल बनाएँ, आयात करें, संपादित करें, कॉपी करें, हटाएँ और पुनर्स्थापित करें। खोजने के लिए {shortcut}।"
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "विवरण"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "इंस्टॉल स्थान"
   },
   "skillManager.details": {
     "defaultMessage": "कौशल विवरण"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "अक्षम"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "SKILL.md सामग्री"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "लिंक से डाउनलोड करें"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "GitHub स्किल डायरेक्टरी या HTTPS SKILL.md लिंक"
   },
   "skillManager.edit": {
     "defaultMessage": "संपादित करें"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "कोई स्किल इंस्टॉल नहीं है"
   },
   "skillManager.enable": {
     "defaultMessage": "सक्षम करें"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "सक्षम"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "ऑपरेशन रद्द किया गया।"
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "गंतव्य में इस नाम की स्किल पहले से मौजूद है।"
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "स्किल डाउनलोड या सत्यापित नहीं की जा सकी।"
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "डाउनलोड की गई स्किल अनुमत फ़ाइल संख्या या आकार से अधिक है।"
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "पूर्वावलोकन समाप्त हो गया। बदलाव की फिर से समीक्षा करें।"
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "चयनित स्किल फ़ाइल या फ़ोल्डर नहीं मिला।"
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md का frontmatter अमान्य या अधूरा है।"
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "आयातित स्किल में लिंक की गई फ़ाइलें अनुमत नहीं हैं।"
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "फ़ोल्डर नाम और स्किल नाम मेल खाने चाहिए।"
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "प्रोजेक्ट फ़ोल्डर अब मौजूद नहीं है।"
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "यह स्किल केवल पढ़ने योग्य है। संपादन से पहले इसकी प्रति बनाएँ।"
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "रिकवरी आइटम अब उपलब्ध नहीं है।"
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "स्किल अब मौजूद नहीं है। रीफ़्रेश करें और फिर से प्रयास करें।"
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "स्किल बदल गई है। रीफ़्रेश करें और उसकी फिर से समीक्षा करें।"
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "सार्वजनिक HTTPS स्किल लिंक का उपयोग करें। स्थानीय और निजी नेटवर्क पते अवरुद्ध हैं।"
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "GitHub स्किल डायरेक्टरी या सीधा HTTPS SKILL.md लिंक का उपयोग करें।"
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "SKILL.md फ़ाइल या स्किल फ़ोल्डर चुनें।"
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "स्किल ऑपरेशन विफल रहा"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "स्किल ऑपरेशन विफल रहा: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "स्थानीय स्किल आयात करें"
   },
   "skillManager.instructions": {
     "defaultMessage": "अनुदेश"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "स्किल लोड हो रही हैं..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "स्किल का नाम"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "छोटे अक्षर, संख्याएँ और हाइफ़न का उपयोग करें।"
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "कोई मेल खाती स्किल नहीं मिली"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "CodeBuddy में सक्षम नहीं"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "फ़ाइलें: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "लक्ष्य: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "स्किल परिवर्तन की समीक्षा करें"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "केवल पढ़ने योग्य"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "हाल ही में हटाई गई"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "पुनर्स्थापित करें"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "फिर से प्रयास करें"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "परिवर्तन लागू करें"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "अंतर्निहित"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "वैश्विक"
   },
   "skillManager.scope.plugin": {
-    "defaultMessage": "Plugin"
+    "defaultMessage": "प्लगइन"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "प्रोजेक्ट"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "स्किल खोजें..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "एक अन्य स्रोत प्राथमिकता लेता है: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "इस कंप्यूटर पर साझा"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "साझा स्किल फ़ोल्डर से खोजा गया। सक्षम करने पर CodeBuddy इन निर्देशों को लोड कर सकता है। कमांड निष्पादन अभी भी आपकी वर्तमान अनुमतियों का पालन करता है।"
   },
   "skillManager.source": {
     "defaultMessage": "स्रोत"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md या स्किल फ़ोल्डर"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "स्किल"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "CodeBuddy को {target} पर स्किल का उपयोग करने दें। यह विकल्प इस CodeBuddy प्रोफ़ाइल के लिए सहेजा जाता है।"
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "यह साझा स्किल सक्षम करें?"
   },
   "skillManager.use": {
     "defaultMessage": "कौशल का उपयोग करें"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "वेब स्रोतों की खोज"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "पुनः प्रयास करें"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "अन्य प्रदाता का उपयोग करें"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "बाधाओं को प्राथमिकता दें, दृश्य शैली बनाए रखें और परिणामों की तुलना करें।"
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "सेटिंग्स पेज को सुधारें ताकि सभी बटन सुलभ रहें।"
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "इस वर्कफ़्लो की समीक्षा करें और बिना कोड संपादित किए सुधार सुझाएँ।"
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "अधिकृत होने पर ढके नियंत्रण, लंबे लेबल, फ़ोकस और त्रुटि रिकवरी ठीक करें।"
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "मुख्य फ़्लो, संकरी स्क्रीन, ज़ूम, कीबोर्ड और त्रुटि रिकवरी का स्वतंत्र रूप से परीक्षण करें।"
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "केवल-समीक्षा अनुरोध फ़ाइलों को अछूता छोड़ते हैं। उसी फ़्लो की पहले और बाद में तुलना करें, जिसमें संकरी स्क्रीन, ज़ूम और कीबोर्ड नेविगेशन शामिल हैं। लीड स्वीकृति वाले चरण संभालता है। अंतिम उत्तर में तुलना, प्रत्येक चरण किसने परखा और कोई भी कमी शामिल करें।"
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "प्रभावित इंटरफ़ेस, डेटा और संगतता की समीक्षा करें।"
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "काम सौंपें, फ़ीडबैक संभालें, डिलीवरेबल्स सत्यापित करें और शेष काम की रिपोर्ट करें।"
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "लागू करें, जाँचें और परिणाम QA को सौंपें।"
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "खोज और पेजिनेशन जोड़ें। खोज साफ़ करने पर पूरी सूची फिर से दिखनी चाहिए।"
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "इस आंशिक रूप से बने फ़ीचर में क्या शेष है, जाँचें और उसे पूरा करें।"
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "सबमिट किए गए वर्शन का स्वतंत्र रूप से पुनः परीक्षण करें। टेस्ट या fixtures केवल अनुमति से बदलें। दोष और कमियाँ रिपोर्ट करें।"
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "दायरा, उपयोगकर्ता फ़्लो और स्वीकृति मानदंड स्पष्ट करें।"
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "एक इंजीनियर बदलाव लागू करता है। QA स्वतंत्र रूप से डिलीवर किए गए वर्शन की जाँच करता है, जिसमें खाली परिणामों से रिकवरी और पूर्ण पेजिनेशन शामिल है। लीड साक्ष्य की जाँच करता है और शेष समस्याओं की रिपोर्ट करता है।"
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "लक्षण जाँचें, साक्ष्य तौलें और फ़िक्स का समन्वय करें।"
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "बिना संपादन किए कोड और लॉग की जाँच करें। तथ्यों को अनुमानों से अलग करें।"
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "पता लगाएँ कि सहेजना क्यों विफल हो रहा है, उसे ठीक करें और वही चरण दोहराएँ।"
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "यह पेज कभी-कभी अटक जाता है। पहले धीमे चरण की पहचान करें।"
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "मेल खाते नमूनों की तुलना करें और स्थिर देरी को उतार-चढ़ाव से अलग करें।"
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "प्रस्तावित कारण को चुनौती दें और बिना संपादन किए छूटे मामलों की जाँच करें।"
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "न्यूनतम पुनरुत्पादन से शुरू करें, प्रतिस्पर्धी व्याख्याओं का परीक्षण करें और अधिकृत फ़िक्स से पहले और बाद के परिणामों की तुलना करें। जब आगे दोहराने से कुछ नहीं जुड़ेगा, तो अनुपलब्ध साक्ष्य की रिपोर्ट करें।"
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "अलग-थलग परिस्थिति में पुनरुत्पादन और पुनः परीक्षण करें। कमांड और परिणाम रिपोर्ट करें।"
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "पुराने क्लाइंट के साथ संगतता जाँचें चलाएँ और परिणाम रिपोर्ट करें।"
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "दायरा, साक्ष्य और रिलीज़ ब्लॉकर की पुष्टि करें। बिना प्रकाशित किए तैयारी की रिपोर्ट करें।"
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "सेटअप चरण जाँचें और ज्ञात सीमाओं के साथ रिलीज़ नोट्स का मसौदा बनाएँ।"
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "क्या यह वर्शन उपयोगकर्ताओं के लिए तैयार है? ब्लॉकर और बिना परीक्षण वाले क्षेत्र सूचीबद्ध करें।"
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "ज्ञात समस्याएँ और रिग्रेशन परिणाम जाँचें, फिर बिना प्रकाशित किए रिलीज़ नोट्स का मसौदा बनाएँ।"
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "मेल खाते बेसलाइन की तुलना करें और कच्चे समय और सीमाएँ प्रदान करें।"
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "ज्ञात खराबियों का स्वतंत्र रूप से पुनरुत्पादन करें और इस वर्शन के रिग्रेशन साक्ष्य की जाँच करें।"
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "बिना संपादन किए बदलावों की समीक्षा करें। दोष और उनके ट्रिगर का पता लगाएँ।"
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "लीड जोखिम के आधार पर विशेषज्ञ चुनता है और इस वर्शन के साक्ष्य की स्वतंत्र रूप से जाँच करता है। ब्लॉकर, ज्ञात दोष, पूर्ण जाँचें, कमियाँ और रिलीज़ नोट्स रिपोर्ट करें। कोई स्वचालित प्रकाशन नहीं।"
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "लीड अकेले उत्तर दे सकता है या कार्य सौंपकर सारांश दे सकता है। सहयोग हैंडऑफ़ और स्वतंत्र जाँचों को भी ट्रैक करता है। अतिरिक्त कॉल समय और टोकन उपयोग बढ़ा सकते हैं।"
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "मौजूदा सीमा। मॉडल की क्षमता की पुष्टि नहीं हुई है"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "इस मॉडल में विचार बंद करने का विकल्प नहीं है। इसका सबसे कम स्तर {level} है।"
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "कॉन्टेक्स्ट विंडो"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "सेवा का डिफ़ॉल्ट"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "मॉडल अपना विचार स्तर चुनता है। इससे विचार बंद नहीं होता।"
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "तर्क का स्तर सहेजा नहीं गया। फिर से कोशिश करें।"
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "उच्च"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "पढ़ रहे हैं…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "कम"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "अधिकतम"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "मध्यम"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "न्यूनतम"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "कोई सत्यापित नियंत्रण नहीं"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "सोच बंद है"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "चालू"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "मॉडल की सेटिंग नहीं पढ़ सके"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "मॉडल की क्षमताएँ दोबारा जाँचें"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "इस मॉडल के टोकनाइज़र टेम्पलेट से बिना जनरेशन के सत्यापित किया गया। विचार की गुणवत्ता नहीं मापी गई है।"
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "तर्क का स्तर"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "उपलब्ध नहीं"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "समायोज्य स्तरों की पुष्टि नहीं हुई है। सेवा का डिफ़ॉल्ट उपयोग में है।"
@@ -10437,7 +11337,7 @@
     "defaultMessage": "मॉडल का डिफ़ॉल्ट उपयोग करें"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "बहुत उच्च"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "फ़ाइल संपादित करें"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "फ़ाइल बदली गई"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "फ़ाइलें खोजें"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "पैरामीटर तैयार हो रहे हैं{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "{target} तैयार हो रहा है {count} पंक्तियाँ प्राप्त हुईं — अभी सहेजा नहीं गया"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "फ़ाइल की सामग्री बन रही है{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "कीबोर्ड का उपयोग करें"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "फ़ाइल पढ़ें"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "फ़ाइल पढ़ी गई"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "परिणाम दिखाएँ"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "जारी है: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "स्क्रीनशॉट लें"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "खोजें"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "फ़ाइलों में खोजें"
   },
   "toolAction.shell": {
     "defaultMessage": "कमांड चलाएँ"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "कमांड चलाई गई"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "वेब पर खोज जारी है"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "फ़ाइल लिखें"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "फ़ाइल लिखी गई"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "फ़ाइल लिखी जा रही है{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "कौशल जोड़ें"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "उन्नत और संगतता क्षमताएँ"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "उपलब्धता"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "अंतर्निहित कौशल"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "डेस्कटॉप नियंत्रण और स्थानीय Git संचालन जैसे कार्यों के उपकरण।"
@@ -11019,40 +11922,43 @@
     "defaultMessage": "मॉडल को अवलोकन, इनपुट और परिणाम सत्यापन में मार्गदर्शन देती है। कंप्यूटर नियंत्रण उपकरणों का उपयोग करती है।"
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "कंप्यूटर नियंत्रण विंडो देख सकता है, नियंत्रणों का निरीक्षण कर सकता है, स्क्रीनशॉट ले सकता है और सीमित माउस व कीबोर्ड क्रियाएँ कर सकता है। उच्च-जोखिम वाली क्रियाओं के लिए अभी भी अलग अनुमोदन आवश्यक है।"
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "कॉन्फ़िगर किया गया टूल फ़िल्टर"
   },
   "toolbox.description": {
     "defaultMessage": "इंस्टॉल किए गए कौशल और जुड़े बाहरी MCP सर्वर प्रबंधित करें।"
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "स्वीकृति स्थिति"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "उदाहरण उपयोग"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "शामिल टूल"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "कोई टूल फ़िल्टर कॉन्फ़िगर नहीं है। उपलब्ध टूल देखने के लिए नीचे सूची पढ़ें।"
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "इस इंस्टॉलेशन के लिए सत्यापित नहीं। क्षमता सक्षम करना यह सिद्ध नहीं करता कि उसकी क्रियाएँ सफल होंगी। अनुमतियाँ और कनेक्शन आवश्यकताएँ प्रत्येक कॉल के दौरान जाँची जाती हैं।"
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "{name} अक्षम करें"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "टूल खोज विफल रही"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "{name} सक्षम करें"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "सक्षम · सत्यापित नहीं"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Exa से वेब पर खोजें।"
   },
   "toolbox.externalHelp": {
     "defaultMessage": "GitHub रिपॉज़िटरी, इश्यू और पुल रिक्वेस्ट जैसी बाहरी सेवाओं के कनेक्शन।"
@@ -11061,19 +11967,22 @@
     "defaultMessage": "दूरस्थ रिपॉज़िटरी, इश्यू, पुल रिक्वेस्ट और CI प्रबंधित करने के लिए GitHub जोड़ें।"
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "आगामी बातचीत अगले टर्न से पहले सक्षम टूल लोड करती हैं। अक्षम टूल कॉल नहीं किए जा सकते।"
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "कार्यान्वयन"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "टूल इन्वेंटरी पढ़ें"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "इंस्टॉल किए गए कौशल"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "खोज सफल। यह टूल इन्वेंटरी सत्यापित करता है, इन टूल्स के सफल निष्पादन को नहीं।"
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "टूल लोड हो रहे हैं…"
   },
   "toolbox.localGit": {
     "defaultMessage": "स्थानीय Git"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "उपकरण उपयोग करने के लिए मॉडल द्वारा लोड की गई मार्गदर्शिकाएँ। कौशल अपने आधारभूत उपकरणों को सक्षम नहीं करता।"
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "इस अनुभाग में अभी कुछ भी कॉन्फ़िगर नहीं है।"
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "कोई मेल खाता टूल नहीं"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Office दस्तावेज़"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "आवश्यक"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} आवश्यक है"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "फिर से प्रयास करें"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "टूल खोजें"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "सभी"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "मेरे मिनी टूल"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "अंतर्निहित क्षमताएँ"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "बाहरी MCP"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "कौशल"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "टूलबॉक्स अनुभाग"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "इस बातचीत में जोड़ें"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "कनेक्शन जांचें"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "इस बातचीत के लिए टूल"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "पहले इस टूल को सक्षम करें"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "लोड विफल। यदि कोई टर्न चल रहा है, तो पहले उसे रोकें, फिर पुनः प्रयास करें।"
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "इस बातचीत में लोड हो रहा है…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "इस बातचीत में लोड नहीं है"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "बातचीत पर लौटें"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "वर्तमान बातचीत"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "इस बातचीत में जोड़ा गया · कनेक्शन जांचा नहीं गया"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "बातचीत की स्थिति उपलब्ध नहीं; पुनः प्रयास के लिए रीफ़्रेश करें"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "इंस्टॉल किया गया"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "कॉन्फ़िगर और सक्षम"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "अक्षम"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "विफल"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "अनुमति आवश्यक"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "तैयार"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "सेटअप आवश्यक"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "शुरू हो रहा है…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "रोका जा रहा है…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "वर्तमान बातचीत सिंक्रोनाइज़ है।"
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "पृष्ठभूमि में कनेक्ट हो रहा है…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "कस्टम चयन"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "नई बातचीत सक्षम टूलबॉक्स क्षमताओं का पालन करती हैं। मौजूदा कस्टम बातचीत अपना चयन बनाए रखती हैं।"
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "कनेक्शन विफल"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "टूलबॉक्स का पालन करें"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "सहेजा गया · बदलाव अगले टर्न से पहले लागू होंगे। वर्तमान कार्य जारी रहेगा।"
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "कनेक्टेड"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "एजेंट-निर्धारित चयन"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "कनेक्शन पुनः प्रयास करें"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Tavily से वेब पर खोजें और पेज की सामग्री निकालें।"
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "टूलबॉक्स"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{सफल उपयोग: #} other{सफल उपयोग: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "ब्राउज़र इंटरैक्शन, मोबाइल लेआउट और एक्सेसिबिलिटी जाँचें।"
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "कोड रिपॉज़िटरी"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "बदलाव के प्रभाव का आकलन करने के लिए कोड परिभाषाएँ और संदर्भ खोजें।"
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "मीडिया आयाम, पारदर्शी सीमाएँ और एनिमेशन टाइमिंग जाँचें।"
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "प्रोजेक्ट डिपेंडेंसी संस्करण के लिए API दस्तावेज़ देखें।"
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "स्थानीय बदलाव, कमिट और ब्रांच प्रबंधित करें। पुल रिक्वेस्ट, इश्यू और Actions के लिए GitHub कनेक्ट करें।"
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "वेब इंटरफ़ेस बनाने और समीक्षा करने के लिए ऑफ़लाइन गाइड।"
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "ठीक करने से पहले विफलता दोहराएँ और उसका कारण खोजें।"
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "पूर्णता रिपोर्ट करने से पहले जाँचें चलाएँ और उनके परिणाम देखें।"
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "यहाँ टूल जोड़ें, फिर उसी बातचीत पर लौटें। नई चैट की ज़रूरत नहीं।"
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "कोड रिपॉज़िटरी"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "विकास और डिबगिंग"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "सामान्य कौशल"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "इमेज, वीडियो और पालतू"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "स्थानीय Git अंतर्निहित है। GitHub रिपॉज़िटरी प्रबंधित करने के लिए साइन इन करें।"
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "वेब विकास और स्वीकृति"
   },
   "typography.default": {
     "defaultMessage": "CodeBuddy का डिफ़ॉल्ट"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "एप्लिकेशन मेन्यू"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "आपकी मंज़ूरी चाहिए: {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "रोका जा रहा है…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "नतीजे जाँचे जा रहे हैं"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "उप-एजेंट के नतीजों पर काम चल रहा है"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "{count} सहायक काम कर रहे हैं"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "मॉडल सेवा से जुड़ रहे हैं"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "मॉडल के जवाब की प्रतीक्षा है"
   },
   "workStatus.minutes": {
     "defaultMessage": "· इस स्थिति में {minutes} मिनट {seconds} सेकंड"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "अनुरोध तैयार हो रहा है"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "आपके जवाब की प्रतीक्षा है"
   },
   "workStatus.request": {
     "defaultMessage": "मॉडल कॉल {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· इस कॉल में {minutes, plural, =0 {} other {# मिनट }}{seconds} सेकंड"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "मॉडल का जवाब मिल रहा है"
   },
   "workStatus.responseWait": {
     "defaultMessage": "मॉडल सेवा की प्रतीक्षा है"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "उत्तर लिखा जा रहा है"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "विचार जारी है"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "टूल के नतीजों की जाँच जारी है"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "मॉडल सेवा ने अभी तक कोई सामग्री नहीं भेजी है। आप प्रतीक्षा जारी रख सकते हैं या इस अनुरोध को रोक सकते हैं।"
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "कार्य स्वीकार करें"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "स्वीकृति अपुष्ट"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "स्वीकृत"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "समीक्षा सौंपें"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "सौंपा गया, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "सौंपा गया, निष्पादन विफल"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "सौंपा गया, निष्पादन रुका"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "स्वीकृति की प्रतीक्षा"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "अवरुद्ध"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "कार्य रद्द करें"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "बंद करें"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "संकुचित करें"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "कमांड"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "कॉन्फ़िगर किए गए: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "घोषित दायरा"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · अलग सदस्य"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "डुप्लिकेट बैच रोका गया"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "प्रमाण"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "विस्तार करें"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "विफल"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "फ़ाइलें"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "अंतिम समीक्षा"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "अंतिम सत्यापन"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "समाप्त किया जा रहा है"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "लक्ष्य पूर्ण"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "हैंडऑफ़"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "निष्क्रिय"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "प्रगति पर"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "स्वतंत्र समीक्षा"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "बाधित"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "अंतिम अपवाद"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · अंतिम एक्ज़िट "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "एक ही डायरेक्टरी में नवीनतम पाँच। रिकॉर्ड किए गए लेखन के बाहर के बदलाव अज्ञात हैं।"
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "लीड"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "लीड को टर्न-समाप्ति सूचना मिली"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "लोड हो रहा है…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "मुख्य एजेंट"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "सदस्य विफल"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "सदस्य"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "लीड को संदेश भेजा"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "संदेश"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "कोई स्वीकृति रिकॉर्ड नहीं"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "अभी कोई संदेश नहीं"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "अभी कोई कार्य नहीं"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "आउटपुट सीमा पूरी"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "रोका गया"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "टीम तैयार की जा रही है"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "प्रगति"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "फ़ाइल पढ़ें"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "पुनः जाँच आवश्यक"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "दोहराए गए कमांड"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "समीक्षा समाप्त"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "समीक्षा हो रही है"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "सत्र टोकन"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "स्रोत की पुनः जाँच आवश्यक"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "शुरू किए गए: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "शुरू हो रहा है"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "स्थिति उपलब्ध नहीं"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "सबमिशन बदला गया"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "कार्य"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "टीम गतिविधि"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "टीम सहयोग"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "टीम (लीड सहित)"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "टीम प्रगति"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "टीम टर्न रुका"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "लीड ने अभी तक कार्य सौंपे नहीं हैं।"
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "टर्न समाप्त"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "टर्न रुका"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "असाइन नहीं"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "लक्ष्य अपडेट करें"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "उपयोग लंबित"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "सत्यापन आवश्यक"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "कार्य सत्यापित करें"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "प्रतीक्षा में "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "कार्यरत"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · लेखन रिकॉर्ड हुआ"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "सभी टर्न"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "कुल योग रिकॉर्ड किए गए फ़ाइल संपादन गिनते हैं। कमांड, बाहरी टूल और चाइल्ड-एजेंट संपादन शामिल नहीं हो सकते।"
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "अभी तक कोई रिकॉर्ड किया गया फ़ाइल परिवर्तन नहीं।"
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "यह परिवर्तन अब बातचीत के रिकॉर्ड में मौजूद नहीं है।"
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "संपादन {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "इस ऑपरेशन के लिए कोई ऐतिहासिक diff नहीं लौटाया गया।"
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "कुछ दर्ज किए गए संपादनों का ऐतिहासिक diff नहीं है। पंक्ति कुल आंशिक हैं।"
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "बदलाव"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} फ़ाइलें, {turns} टर्न में"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "यह लंबा diff छोटा कर दिया गया है।"
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "टर्न {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "पिछले रिकॉर्ड"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "फ़ाइल में बदलाव दर्ज हुआ, लेकिन उसका ऐतिहासिक diff उपलब्ध नहीं है।"
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "रद्द करें"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "लिखने योग्य रूट"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "सभी जनरेशन जॉब"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "पहले ही पूरा हो चुका है; सहेजा गया परिणाम सुरक्षित रखा गया है।"
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "जनरेशन रद्द करें"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "रद्द करना पुष्ट नहीं हुआ है। सेवा अभी भी जनरेट कर रही हो सकती है; किसी अन्य कार्य को सबमिट करने के बजाय इसी कार्य की जाँच जारी रखें।"
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "रद्द"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "रद्द किया जा रहा है…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "पूरा हुआ"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "सबमिशन की पुष्टि हो रही है"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "रद्द करने की पुष्टि नहीं हो सकी। इस कार्य को रखें और इसकी स्थिति फिर से जाँचें।"
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "वर्तमान नोड प्रगति"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "वर्तमान चरण"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "ऑडियो डिकोड हो रहा है"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "फ़्रेम डिकोड हो रहे हैं"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "आउटपुट डाउनलोड हो रहा है"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "बीता समय"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "वीडियो एनकोड हो रहा है"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "विफल"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "जनरेट हो रहा है"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "जनरेशन रद्द हो गया है। यह सेवा किसी मध्यवर्ती फ़्रेम से फिर से शुरू नहीं कर सकती; दोबारा जनरेट करने पर नया जॉब शुरू होगा।"
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "जनरेशन प्रीव्यू"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "छवि"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "मॉडल लोड हो रहा है"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "प्रीव्यू लोड हो रहा है…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "संदर्भ चित्र लोड हो रहे हैं"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "टेक्स्ट एनकोडर लोड हो रहा है"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "नई प्रगति नहीं होने की अवधि"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "कृपया प्रतीक्षा करें"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "तैयारी हो रही है"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "जनरेशन की तैयारी हो रही है"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "प्रॉम्प्ट और कंडीशनिंग तैयार की जा रही है"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "प्रीव्यू फ़ाइल उपलब्ध नहीं है"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "कतार में स्थान"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "कतार में"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "प्रगति अपडेट से फिर से कनेक्ट हो रहा है; जॉब दोबारा सबमिट नहीं किया गया है।"
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "सैंपलिंग"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "आउटपुट सहेजा जा रहा है"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "स्थिति उपलब्ध नहीं है"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "कार्य की स्थिति अपुष्ट है। अपडेट की प्रतीक्षा है…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "सर्वर अभी भी इस जॉब को चालू बताता है। यह धीमी गणना या रुकावट हो सकती है; केवल कनेक्शन से इनमें अंतर नहीं किया जा सकता। दोबारा प्रयास करने से पहले सर्वर लॉग और संसाधन उपयोग जाँचें।"
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "यह पैनल सबमिट किए गए जॉब की जाँच करता रहता है। वही परिणाम पाने के लिए यहीं जारी रखें।"
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "वीडियो"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "जनरेशन की प्रतीक्षा है"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "जॉब स्थिति की प्रतीक्षा है…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "बड़ा करें"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "वीडियो बड़ा करें"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "बाहरी रूप से खोलें"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "साइड पैनल में खोलें"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "इस रूप में सहेजें"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "चैट में जोड़ें"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "वेब पता"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "वापस"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "फ़ोल्डर पर वापस"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} बाइनरी फ़ाइल है या असमर्थित टेक्स्ट एन्कोडिंग का उपयोग करती है। टेक्स्ट पूर्वावलोकन और संपादन उपलब्ध नहीं हैं; फ़ाइल अपरिवर्तित है।"
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "ब्राउज़र"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "{action} विफल हुआ"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "ब्राउज़र नियंत्रण"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "वेब पृष्ठ ब्राउज़ करें"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "एप्लिकेशन चुनें…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "डिफ़ॉल्ट कोड एडिटर बदलें…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "टर्मिनल डिस्प्ले साफ़ करें"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "बंद करें"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "अन्य टैब बंद करें"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "पैनल संक्षिप्त करें"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "दाईं ओर के टैब बंद करें"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "इस टर्मिनल को बंद करें और इसके चल रहे कमांड रोकें?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "कोड एडिटर में खोलें"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "फ़ाइल की सामग्री कॉपी करें"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "लिंक कॉपी करें"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "इस फ़ाइल के असहेजे संपादन रद्द करें?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "यह दस्तावेज़ अपने संबंधित एप्लिकेशन में खुलता है।"
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "कुछ फ़ॉन्ट उपलब्ध नहीं हैं। पूर्वावलोकन का लेआउट मूल से भिन्न हो सकता है।"
@@ -11595,145 +12927,148 @@
     "defaultMessage": "एक कॉपी डाउनलोड करें"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "संपादित करें"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "फ़ाइल एडिटर"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "यह फ़ोल्डर खाली है।"
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "वेब पृष्ठ ब्राउज़ करने के लिए ऊपर पता दर्ज करें।"
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "बाहर निकला"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows ने इस फ़ाइल तक पहुँच अस्वीकार कर दी। इसकी अनुमतियाँ जाँचें या पढ़ने योग्य प्रति चुनें।"
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "यह फ़ाइल स्थानांतरित या हटा दी गई थी। इसका स्थान जाँचें और लिंक फिर से खोलें।"
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "यह कार्रवाई वर्तमान वर्कस्पेस तक सीमित है। दूसरे वर्कस्पेस की फ़ाइलें केवल-पढ़ने के संदर्भ के रूप में खोली जा सकती हैं।"
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "यह फ़ाइल पूर्वावलोकन आकार सीमा से अधिक है। छोटी प्रति खोलें या इसका मूल एप्लिकेशन उपयोग करें।"
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "वर्कस्पेस फ़ाइल ट्री"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "इस प्रारूप का पूर्वावलोकन नहीं हो सकता। एप्लिकेशन में खोलें उपयोग करें या समर्थित प्रति सहेजें।"
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "वर्कस्पेस फ़ाइलें"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "इस सत्र वर्कस्पेस में फ़ाइलें ब्राउज़ करें"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "फ़ाइलें"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "आगे"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "जनरेशन"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git और समीक्षा"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "बदलाव जाँचें और इस वर्कस्पेस की समीक्षा करें"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "पता खोलें"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "लिंक की कार्रवाई पूरी नहीं हुई। फिर कोशिश करें।"
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "लोड हो रहा है"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "इस वार्तालाप का वर्कस्पेस बदले बिना स्थानीय फ़ाइलें ब्राउज़ करें।"
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "पैनल विस्तारित या पुनर्स्थापित करें"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "मीडिया लोड नहीं हो सका। पूर्वावलोकन पुनः लोड करें या स्थानीय फ़ाइल और प्रारूप जाँचें।"
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "नया टैब"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "फ़ाइलें और टर्मिनल उपयोग करने के लिए वर्कस्पेस चुनें और वार्तालाप खोलें।"
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "कार्यक्षेत्र पैनल खोलें"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "डिफ़ॉल्ट ब्राउज़र में खोलें"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "डिफ़ॉल्ट एप्लिकेशन में खोलें"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "फ़ाइल खोलें"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "फ़ोल्डर खोलें"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "इमेज नए टैब में खोलें"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "फ़ाइल या फ़ोल्डर खोलें"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "नए टैब में खोलें"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "इसके साथ खोलें"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "वर्कस्पेस"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "वीडियो चलाएँ"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "पूर्वावलोकन"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "दाएँ पैनल में देखें"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "केवल पढ़ने योग्य संदर्भ; कार्यक्षेत्र और फ़ाइल की अनुमतियाँ अपरिवर्तित हैं।"
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "रीफ़्रेश करें"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "संदर्भित वर्कस्पेस फ़ाइलें"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "फ़ाइल को डिस्क से पुनः लोड करें"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "वर्कस्पेस पैनल का आकार बदलें"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "इस फ़ाइल-खोलने की सुविधा को लोड करने के लिए CodeBuddy को पुनः आरंभ करें।"
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "फ़ोल्डर में दिखाएँ"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "चल रहा है"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "फ़ाइल सहेजें ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "इस रूप में सहेजें…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "लिंक इस रूप में सहेजें…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "फ़ाइल नाम खोजें"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "परिणाम सीमित हैं। फ़ाइल नाम अधिक सटीक करें; निर्भरता/बिल्ड फ़ोल्डर खोजे नहीं जाते।"
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "पूर्वावलोकन के लिए फ़ाइल चुनें"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "वर्तमान फ़ोल्डर को फ़ाइल मैनेजर में खोलें"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "शुरू करें"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "लोड होना रोकें"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "नया टर्मिनल"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "इस सत्र वर्कस्पेस में कमांड चलाएँ"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Ctrl+C से बाधित करें"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "वर्कस्पेस टूल"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "सहेजे न गए बदलाव"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "पंक्तियाँ रैप करें"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "सभी सबएजेंट"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "अभी तक कोई बातचीत रिकॉर्ड नहीं।"
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "केवल पढ़ने के लिए"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "बातचीत रीफ़्रेश करें"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "पढ़ना विफल रहा। पहले लोड किए गए बातचीत रिकॉर्ड नीचे बनाए रखे गए हैं।"
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{टर्न रिकॉर्ड अभी भी खुला है} completed{टर्न समाप्त} failed{टर्न विफल} interrupted{टर्न बाधित} limited{आउटपुट सीमा पूरी हुई} blocked{टर्न अवरुद्ध} other{स्थिति अभी उपलब्ध नहीं है}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "सबएजेंट बातचीत"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "कुछ लंबे रिकॉर्ड छोटे किए गए हैं।"
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "इस निर्देशिका में कोई सबएजेंट नहीं हैं।"
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "समाप्त · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "बाहरी एजेंट"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "सबएजेंट लोड हो रहे हैं…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "कोई उप-एजेंट नहीं चल रहा है"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "सबएजेंट रीफ़्रेश करें"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "चल रहे · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "निर्देशिका रीफ़्रेश नहीं हो सकी। पहले लोड की गई प्रविष्टियाँ नीचे दिखाई गई हैं।"
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "सबएजेंट"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "बातचीत उपलब्ध नहीं"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "स्थिति अज्ञात · {count}"

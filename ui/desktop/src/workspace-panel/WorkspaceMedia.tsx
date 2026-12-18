@@ -6,8 +6,6 @@ import { openWorkspaceFile, type WorkspaceFileTarget } from './workspaceFilePane
 import { ImageLightbox } from '../components/ImagePreview';
 import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
 import { Download, ExternalLink, Maximize2, PanelRight } from 'lucide-react';
-import { selectNativeText } from '../utils/nativeLocalization';
-import { currentLocale } from '../i18n';
 import '../components/media-cards.css';
 
 export function WorkspaceMedia({
@@ -33,13 +31,12 @@ export function WorkspaceMedia({
   }, [media.url]);
   const returnFocus = useRef<HTMLElement | null>(null);
   const playhead = useRef(0);
-  const text = (en: string, cn: string, tw: string) => selectNativeText(currentLocale, en, cn, tw);
   const actions = target && (
     <span className="media-actions">
       <button
         type="button"
-        title={text('Open in side panel', '在侧栏中打开', '在側欄中開啟')}
-        aria-label={text('Open in side panel', '在侧栏中打开', '在側欄中開啟')}
+        title={intl.formatMessage({ id: 'workspaceMedia.openInSidePanel', defaultMessage: 'Open in side panel' })}
+        aria-label={intl.formatMessage({ id: 'workspaceMedia.openInSidePanel', defaultMessage: 'Open in side panel' })}
         onClick={() => {
           setExpandedMedia(undefined);
           openWorkspaceFile(target);
@@ -49,16 +46,16 @@ export function WorkspaceMedia({
       </button>
       <button
         type="button"
-        title={text('Save as', '另存为', '另存新檔')}
-        aria-label={text('Save as', '另存为', '另存新檔')}
+        title={intl.formatMessage({ id: 'workspaceMedia.saveAs', defaultMessage: 'Save as' })}
+        aria-label={intl.formatMessage({ id: 'workspaceMedia.saveAs', defaultMessage: 'Save as' })}
         onClick={() => openWorkspaceFile({ ...target, action: 'save-as' })}
       >
         <Download size={16} />
       </button>
       <button
         type="button"
-        title={text('Open externally', '用默认应用打开', '用預設應用程式開啟')}
-        aria-label={text('Open externally', '用默认应用打开', '用預設應用程式開啟')}
+        title={intl.formatMessage({ id: 'workspaceMedia.openExternally', defaultMessage: 'Open externally' })}
+        aria-label={intl.formatMessage({ id: 'workspaceMedia.openExternally', defaultMessage: 'Open externally' })}
         onClick={() => openWorkspaceFile({ ...target, action: 'open-external' })}
       >
         <ExternalLink size={16} />
@@ -108,7 +105,7 @@ export function WorkspaceMedia({
         <span className="media-actions">
           <button
             type="button"
-            aria-label={text('Expand video', '放大视频', '放大影片')}
+            aria-label={intl.formatMessage({ id: 'workspaceMedia.expandVideo', defaultMessage: 'Expand video' })}
             onClick={() => {
               playhead.current = video.current?.currentTime ?? 0;
               video.current?.pause();
@@ -116,7 +113,7 @@ export function WorkspaceMedia({
             }}
           >
             <Maximize2 size={16} />
-            {text('Expand', '放大', '放大')}
+            {intl.formatMessage({ id: 'workspaceMedia.expand', defaultMessage: 'Expand' })}
           </button>
           {actions}
         </span>

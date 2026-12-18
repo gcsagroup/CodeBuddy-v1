@@ -54,6 +54,20 @@ export function toolPlanContent(
   response?: ToolResponseMessageContent
 ): string | undefined {
   if (typeof args.content === 'string') return args.content;
+  const todos = toolTodos(args, response);
+  if (!todos) return;
+  return todos
+    .map(
+      (item) =>
+        `- [${item.status === 'completed' ? 'x' : item.status === 'in_progress' ? '-' : ' '}] ${item.content}`
+    )
+    .join('\n');
+}
+
+export function toolTodos(
+  args: Record<string, unknown>,
+  response?: ToolResponseMessageContent
+): { content: string; status: string }[] | undefined {
   const result = response?.toolResult;
   const value =
     result?.status === 'success' && result.value && typeof result.value === 'object'
@@ -71,12 +85,7 @@ export function toolPlanContent(
     )
   )
     return;
-  return todos
-    .map(
-      (item) =>
-        `- [${item.status === 'completed' ? 'x' : item.status === 'in_progress' ? '-' : ' '}] ${item.content}`
-    )
-    .join('\n');
+  return todos;
 }
 
 export function presentedToolCall(

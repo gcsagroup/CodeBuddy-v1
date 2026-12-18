@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "工作方式"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "操作失敗，請重試。"
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "應用程式圖示"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "新智慧體 {number} 頭像"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "關閉並保留"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "協作指令"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "確認捨棄"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "確認儲存"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "請先確認上次儲存，無法以相同操作提交不同內容。"
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "無法載入草稿。"
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "自訂圖片"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "在聊天中描述需要的智慧體或團隊，然後在這裡檢查並儲存草稿。"
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "捨棄草稿"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "確定捨棄此草稿？不會刪除現有智慧體或團隊。"
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "此草稿已捨棄。"
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "此草稿已儲存，未刪除共用設定。"
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "已捨棄草稿。"
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "此草稿已儲存：{names}。尚未自動選用。"
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "團隊範例任務"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": "（現有角色）"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "保留"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "尚未確認上次儲存結果。請重試原操作，確認前保留目前內容。"
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "主智慧體"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "成員"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "名稱"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name}（來源已變更）"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": "（本次新增）"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "新智慧體：{name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "{agents} 個新智慧體 · {teams} 個新團隊 · 待確認"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "將新增 {agents} 個智慧體、{teams} 個團隊。僅儲存設定，不選用、不啟動，也不安裝技能或工具。"
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "新團隊"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "暫無待確認草稿。草稿不會自動發佈或執行。"
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "處理中…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "重新整理"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "還原角色設定"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "重試確認儲存"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "檢查草稿"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "檢查候選草稿"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "角色指令"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "團隊角色指令"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "已儲存 {agents} 個智慧體、{teams} 個團隊，可在智慧體或團隊中選用；未啟動任務。"
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "已選版本 {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "來源已變更，確認採用版本 {version}"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "來源已刪除，請替換"
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "標籤與範例任務"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "團隊頭像"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "團隊說明"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "團隊名稱"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "團隊分工"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "團隊設定 · 不修改共用角色"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "團隊標籤"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "無法預覽所選舊版本。確認後團隊才會採用最新設定。"
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "新的選擇等待後續輸入採用；這裡顯示的仍屬於原任務。"
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "主智慧體已採用設定"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "智慧體模型與來源"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "受阻"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "這裡僅修改主智慧體；成員保留各自的獨立模型設定。"
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "設定 {count} 人（含負責人）"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "本對話的委派紀錄"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "執行失敗"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "沿用呼叫方"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "已中斷"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "最近訊息的模型記錄"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "已達限制"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "已觀察到 {count} 名成員執行（不含負責人）"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "成員原生請求設定"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "尚無已採用的模型快照。"
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "尚未讀取到原生請求設定。"
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "成員執行紀錄暫不完整。"
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "記錄於派發前，不代表請求已送出或成功。"
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "重新整理暫不可用，顯示上次可讀取的設定。"
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "角色設定"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "所選團隊的成員設定"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "來源暫不可用"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "本隊設定"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "本輪已結束"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "執行中"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "智慧體無法使用"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "套用更新"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "預設範本"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "檢查任務狀態"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "關閉"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "轉換為可切換的智慧體"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "切換智慧體失敗"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "無法載入自訂智慧體"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "自訂智慧體"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "預設助手"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "轉換後可在此對話切換或移除智慧體。原有工具、服務和權限限制仍會保留。"
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "舊工作區角色"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "管理自訂智慧體與團隊"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "下個任務將使用{next}。目前仍為{current}。"
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "找不到相符的智慧體或團隊"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "最近使用與預設範本"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "重新載入"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "移除"
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "移除目前選擇"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "還原設定中的模型與思考"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "搜尋結果"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "搜尋智慧體與團隊"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "選擇智慧體"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "使用所選設定開始新任務"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "團隊"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "無法使用的智慧體"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "資源提示：{resources}。未啟用的服務不會自動開啟。"
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "所選智慧體已無法使用，請重新選擇或恢復預設助手。"
+  },
   "agentStarter.architecture": {
     "defaultMessage": "看看現有架構，為這次修改提出可落實的方案。"
   },
@@ -1793,6 +2105,39 @@
   "builtInExtension.memory.name": {
     "defaultMessage": "舊版全域記憶"
   },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "智慧體建立助手"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "建立可重複使用的自訂智慧體或調整草稿，不用於執行一般任務。"
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "程式碼定義與引用"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "媒體與動畫品質檢查"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "現代 Web 開發指南"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "系統化除錯"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "完成前驗證"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "按版本查詢文件"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "網頁交付驗收"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Windows 權限診斷"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "診斷 DSH 沙箱意外拒絕存取的原因，修復已確認的 ACL 錯誤。"
+  },
   "businessApproval.allowSession": {
     "defaultMessage": "本對話允許{business}"
   },
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "工作區"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "查找原始檔中的函式與程式碼結構。"
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "建立和管理在獨立視窗中執行的小工具。"
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "將資料繪製成圖表，核對圖形類型和資料。"
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "搜尋過去的對話，找回討論過的方案。"
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "執行一段 TypeScript，並檢查執行結果和錯誤。"
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "檢索專案活動記錄，為後續任務補充上下文。"
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "擷取 PDF 文字和圖片，儲存網頁檔案；Word、Excel 和 PowerPoint 請使用 Office 文件技能。"
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "讀取專案檔案，修改程式碼並執行測試。"
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "查詢擴充功能，並按任務需要啟用或停用。"
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "查看變更和提交記錄，預覽並執行已授權的版本控制操作。"
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "儲存或檢索舊版全域記憶；與專案記憶分別儲存。"
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "記住目前專案的約定，並在後續任務中查詢。"
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "開啟應用程式，觀察視窗並操作指定控制項。"
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "探索並載入適合目前任務的技能說明。"
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "針對指定問題摘要檔案內容。"
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "將獨立子任務交給其他代理並收集結果。"
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "儲存並更新目前對話的任務清單；勾選不代表驗收通過。"
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "將設定的常駐上下文注入模型請求，不提供可呼叫工具。"
+  },
   "cardButtons.configure": {
     "defaultMessage": "設定"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "按一下這裡讓 CodeBuddy 重新回到焦點。"
   },
+  "chatInput.addAction": {
+    "defaultMessage": "新增附件或功能"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "附加檔案"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "上下文視窗"
@@ -1864,6 +2266,9 @@
   },
   "chatInput.listening": {
     "defaultMessage": "Listening"
+  },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "無法儲存主對話訊息，請重新整理佇列以確認。"
   },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓ 可瀏覽訊息"
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "正在重新啟動工作階段…"
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "檢查狀態，必要時重試"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "正在儲存待傳送的訊息…"
+  },
   "chatInput.send": {
     "defaultMessage": "傳送"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "停止"
   },
   "chatInput.transcribing": {
     "defaultMessage": "正在轉錄…"
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "工具詳情"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "訊息傳送失敗。"
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "請求未完成，原因不明。請檢查連線或切換模型後重試。請勿分享原始對話或服務回應。"
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "新對話"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "驗收目標"
@@ -3470,6 +3890,51 @@
   "confirmationModal.processing": {
     "defaultMessage": "正在處理…"
   },
+  "contextHint.catalog": {
+    "defaultMessage": "容量：CodeBuddy 模型目錄，部署時可設定更低上限"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "容量：手動設定"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "容量未確認，使用預設預算，可在模型設定中調整"
+  },
+  "contextHint.label": {
+    "defaultMessage": "上下文"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "生成中即時估算，在步驟之間檢查自動壓縮"
+  },
+  "contextHint.local": {
+    "defaultMessage": "本機估算"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "容量待查詢"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "最近請求預檢（{source}）輸入 {input}，輸出上限 {output}，視窗 {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "伺服器計數"
+  },
+  "contextHint.service": {
+    "defaultMessage": "容量：模型服務提供"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "對話用量估算，傳送時依目前模型另行計算輸入及輸出預算"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "自動壓縮門檻"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "未知"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "上下文用量"
+  },
+  "contextHint.used": {
+    "defaultMessage": "已用 {value}%"
+  },
   "conversation.turnDuration": {
     "defaultMessage": "用時 {minutes} 分鐘 {seconds} 秒"
   },
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "年"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "選取範例後，點選「儲存並套用」才會儲存副本並填入草稿。"
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "已選取範例。點選「儲存並套用」會儲存副本，即使之後取消新任務，副本也會保留。"
   },
   "customProviderForm.add": {
     "defaultMessage": "新增"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "使用 {modelId}"
   },
+  "mainChat.clear": {
+    "defaultMessage": "清空記錄"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "清空主對話記錄"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "正在清空…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "清空主對話記錄？"
+  },
+  "mainChat.description": {
+    "defaultMessage": "只會清空主對話的訊息與上下文，保留已儲存的記憶、其他對話及專案檔案。請先等候執行中的任務完成或停止任務。"
+  },
+  "mainChat.failed": {
+    "defaultMessage": "無法清空記錄，請重試。"
+  },
+  "mainChat.label": {
+    "defaultMessage": "主對話"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "取消"
   },
@@ -6491,6 +6983,21 @@
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA 的高吞吐推理模型，面向持續執行的 Agent 工作流程。"
   },
+  "modelGroup.context": {
+    "defaultMessage": "上下文管理"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "模型服務"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "語音辨識與合成"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "管理語音輸入與回覆播報服務。"
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "識圖與協作"
+  },
   "modelImageCapability.auto": {
     "defaultMessage": "跟隨服務資訊（預設）"
   },
@@ -6812,6 +7319,12 @@
   "modelsBottomBar.cachedList": {
     "defaultMessage": "目前顯示上次儲存的模型。"
   },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "已停用"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "目前廠商已停用，請切換模型或在設定中重新啟用後再傳送。"
+  },
   "modelsBottomBar.empty": {
     "defaultMessage": "暫無已設定模型"
   },
@@ -7112,6 +7625,9 @@
   "navigation.manageChats": {
     "defaultMessage": "管理聊天"
   },
+  "navigation.searchConversations": {
+    "defaultMessage": "搜尋對話"
+  },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "封存專案中的對話"
   },
@@ -7261,6 +7777,12 @@
   },
   "needsWorkspace.writableProjectRequired": {
     "defaultMessage": "需要一個可寫入的專案目錄。確認前不會建立任何目錄。"
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "使用所選設定開始新任務"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "使用「{name}」需要建立新任務。目前對話的成員、訊息和驗收記錄都會保留。"
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "伺服器可能正在啟動或暫時無法使用。"
@@ -7533,7 +8055,7 @@
     "defaultMessage": "取得時間、解析城市和查詢天氣，並傳回資料來源。"
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "常用查詢"
+    "defaultMessage": "時間與天氣"
   },
   "platformExtension.computer.description": {
     "defaultMessage": "觀察及控制桌面應用程式。"
@@ -7612,6 +8134,276 @@
   },
   "platformExtension.tom.name": {
     "defaultMessage": "常駐上下文"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "對照介面約定與舊版用戶端，驗證請求、回應與錯誤處理的相容性。"
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "介面測試工程師"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "API 測試"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "介面契約"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "向後相容"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "審查變更，找出可能遺漏資料、破壞相容性或引發回歸的邊界情況。"
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "程式碼審查員"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "程式碼審查"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "邊界條件"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "回歸風險"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "根據讀者與管道安排文章、社群內容和產品文案。"
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "內容創作專家"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "內容企劃"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "多管道寫作"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "文案編輯"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "探索資料品質與分布，核對計算方式，提出可複查的結論。"
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "資料分析師"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "資料探索"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "品質檢查"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "分析報告"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "安排開發分工、處理回饋，核對實際產物與交付結果。"
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "交付負責人"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "任務協調"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "開發交付"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "結果核對"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "交付負責人安排開發與獨立測試，按需請產品與架構人員參與。"
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "開發交付團隊"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "開發實作"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "獨立測試"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "交付核對"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "實作頁面與元件，處理按鈕遮擋、鍵盤操作及載入失敗後的復原。"
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "前端開發工程師"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "元件開發"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "互動實作"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "前端測試"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "在相同條件下複測耗時，保留原始樣本並找出變慢的環節。"
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "效能評測工程師"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "效能評測"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "基準測試"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "延遲分析"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "把需求整理成目標、範圍、使用流程與可驗證的驗收標準。"
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "產品經理"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "需求整理"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "功能規格"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "驗收標準"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "獨立驗證關鍵操作，分別核對畫面回饋、實際結果與重啟後的資料。"
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "QA 工程師"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "獨立驗證"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "缺陷重現"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "回歸測試"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "按版本風險核對程式碼、介面、效能、文件和關鍵流程，列出交付阻礙。"
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "版本驗收團隊"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "版本驗收"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "回歸檢查"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "版本說明"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "分析現有專案、排查缺陷，完成實作與程式碼審查。"
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "資深開發工程師"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "全端開發"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "問題排查"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "程式碼品質"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "核對現有結構、介面與限制，提出可行方案與取捨。"
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "架構師"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "介面設計"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "技術取捨"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "相容性"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "根據專案實際入口撰寫入門指南、介面範例與版本說明。"
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "技術文件工程師"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "技術文件"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "快速入門"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "重現故障，交叉核對原因與修正結果。遇到卡頓時按需評測。"
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "問題排查團隊"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "定位問題"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "最小修正"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "回歸驗證"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "找出頁面裡讓人卡住的步驟，提出符合現有風格的改法。"
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI 設計師"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "資訊層級"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "介面設計"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "互動體驗"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "UI 設計師找出操作障礙，前端調整介面，QA 獨立驗證。"
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "介面最佳化團隊"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "介面最佳化"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "窄螢幕適配"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "鍵盤操作"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "排查負責人"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "工程師"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "原始碼調查員"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "方案審查員"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "重現驗證員"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "錯誤類型（例如「rate_limit」、「auth」－不含詳細資料）"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "本輪用時 {minutes} 分 {seconds} 秒"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "載入更多"
   },
   "projectBrief.files": {
     "defaultMessage": "已修改檔案（{count}）"
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Dock 圖示"
   },
+  "settings.language.auto": {
+    "defaultMessage": "自動"
+  },
   "settings.language.description": {
     "defaultMessage": "選擇 CodeBuddy 的顯示語言"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "葡萄牙語"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "回覆語言"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "從下一則訊息起用於回覆和進度摘要。也可以在對話中指定語言。"
   },
   "settings.language.russian": {
     "defaultMessage": "俄語"
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "使用其他廠商…"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "依影響排序障礙，沿用既有風格並比較調整前後的結果。"
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "讓設定頁更好用，別擋住按鈕。"
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "只評審這個頁面的操作流程，列出問題和改法，不改程式碼。"
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "獲授權後處理長文案、按鈕遮擋、焦點與失敗復原。"
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "獨立複測主流程、窄螢幕、縮放、鍵盤與異常復原。"
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "僅要求評審時全員唯讀。比較同一流程調整前後的結果，包含窄螢幕、縮放與鍵盤操作。需授權的步驟交由負責人處理。在最終回覆中列出前後對照、各自的檢查結果與未測範圍。"
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "核對受影響的介面、資料與相容性。"
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "安排分工、處理回饋，核對產物與證據並說明待辦事項。"
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "實作、自行檢查並交接給 QA。"
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "為清單加上搜尋與分頁，清空搜尋後能恢復完整清單。"
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "這個功能做到一半了，看看還差什麼並繼續完成。"
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "獨立複測交付版本，僅在獲授權時修改測試或測試資料。回報缺陷和未測項目。"
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "釐清範圍、使用流程與驗收條件。"
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "工程師實作，QA 獨立驗證交接版本，包含空結果復原與分頁完整性。負責人核對實際證據並說明未完成事項。"
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "核對現象、評估證據並協調修正。"
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "唯讀檢查程式碼與紀錄，區分事實與推測。"
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "查清儲存失敗的原因，修好後用同樣的步驟複測。"
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "這個頁面偶爾卡頓，先定位慢在哪一步。"
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "比較同條件樣本，區分穩定延遲與偶發波動。"
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "獨立反證原因與修正方案，找出遺漏的情況，不改檔案。"
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "從最小重現開始，檢查其他可能原因，經授權修正後比較前後結果。沒有新證據時說明缺口，避免重複相同檢查。"
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "在隔離環境重現並複測，說明指令與結果。"
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "驗證舊版用戶端相容性，說明案例與實際結果。"
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "確認範圍、證據與交付阻礙，提出驗收結論，不發布。"
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "核對入門步驟，整理版本說明與已知限制。"
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "看看這個版本能不能交給使用者，列出阻礙與未測範圍。"
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "核對已知問題和回歸結果，整理版本說明，不要發布。"
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "同條件比較基準，提供原始樣本與適用範圍。"
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "獨立重現已知故障，核對本版回歸證據。"
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "唯讀審查差異，指出缺陷位置與觸發條件。"
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "負責人依風險安排成員並獨立複核本版證據。列出交付阻礙、已知故障、實際檢查、未測範圍與版本說明，不自動發布。"
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "負責人可直接回答，或按需委派後彙整。團隊協作還能查看任務交接與獨立驗收。額外呼叫可能增加時間和 Token 用量。"
+  },
   "technicalValue.collapse": {
     "defaultMessage": "收合{label}"
   },
@@ -10584,7 +11484,7 @@
     "defaultMessage": "輸出結果"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} 进行中"
+    "defaultMessage": "正在{action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "擷取畫面"
@@ -11009,6 +11909,9 @@
   "toolbox.availability": {
     "defaultMessage": "可用範圍"
   },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "內建技能"
+  },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "執行實際操作的工具，例如桌面控制、本機 Git 操作。"
   },
@@ -11054,6 +11957,9 @@
   "toolbox.enabledUnverified": {
     "defaultMessage": "已啟用 · 未驗證"
   },
+  "toolbox.exaDescription": {
+    "defaultMessage": "使用 Exa 搜尋網頁。"
+  },
   "toolbox.externalHelp": {
     "defaultMessage": "連接外部服務，例如 GitHub 遠端儲存庫、議題和提取請求。"
   },
@@ -11068,6 +11974,9 @@
   },
   "toolbox.inspectTools": {
     "defaultMessage": "讀取工具清單"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "已安裝技能"
   },
   "toolbox.inventoryOnly": {
     "defaultMessage": "工具探索成功。這只驗證工具清單，不代表這些工具的功能已通過實際操作驗收。"
@@ -11213,11 +12122,62 @@
   "toolbox.sync.retry": {
     "defaultMessage": "重試連線"
   },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "使用 Tavily 搜尋網頁並擷取內文。"
+  },
   "toolbox.title": {
     "defaultMessage": "工具箱"
   },
   "toolbox.usage": {
     "defaultMessage": "已成功使用 {count} 次"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "檢查網頁互動、手機版面和無障礙問題。"
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "程式碼儲存庫"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "尋找程式碼定義與引用，分析變更影響範圍。"
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "檢查尺寸、透明輪廓、空白影格和動畫時序。"
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "依專案相依版本查詢 API 文件與官方依據。"
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "管理本機變更、提交與分支；連線 GitHub 後可處理 PR、Issue 與 Actions。"
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "開發或審查網頁時，按需查閱表單、版面、互動、無障礙和效能指南。"
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "重現異常，追蹤原因，再修正問題。"
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "交付前執行相關檢查，核對結果後再回報完成。"
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "新增工具後可返回原對話使用，無需建立新對話。"
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "程式碼儲存庫"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "開發與除錯"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "通用技能"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "圖片、影片與寵物"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "已內建本機 Git，登入後可管理 GitHub 儲存庫。"
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "網頁開發與驗收"
   },
   "typography.default": {
     "defaultMessage": "CodeBuddy 預設"
@@ -11387,6 +12347,234 @@
   "workStatus.waitingHint": {
     "defaultMessage": "模型服務尚未傳回內容，你可以繼續等待，也可以停止本次請求。"
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "任務驗收"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "驗收有效性未確認"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "已驗收"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "分派複核"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "已分派，"
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "已分派，執行失敗"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "已分派，執行已停止"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "已提交，待驗收"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "受阻"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "撤銷任務"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "關閉"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "收起原文"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "執行命令"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "團隊共 {count} 人"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "申報範圍"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · 換人執行"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "已攔截重複呼叫"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "驗收回執"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "展開原文"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "執行失敗"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "交付檔案"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "最終核對"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "最終核對中"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "正在收尾"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "目標已完成"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "任務交接"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "閒置"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "進行中"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "獨立複核"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "已中斷"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "最近異常"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · 上次結束碼 "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "同一目錄下最近五次。僅顯示已記錄的變化，其他變化未知。"
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "負責人"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "負責人收到過回合結束通知"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "正在讀取執行記錄…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "主 Agent"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "成員執行失敗"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "團隊成員"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "已向負責人傳訊息"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "成員訊息"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "缺少驗收記錄"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "暫無已送達的成員訊息。"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "尚未派發任務"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "已達輸出限制"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "目標已暫停"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "正在準備團隊"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "協作進度"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "讀取檔案"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "驗收已失效，需要複驗"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "相同命令再次執行"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "審查活動已結束"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "審查活動進行中"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "對話 Token"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "來源任務驗收已失效，需要複驗"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "已啟動 {count} 人"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "啟動中"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "無法讀取協作狀態"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "提交內容已變更"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "分工與任務"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "協作內容"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "團隊協作"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "全隊含負責人"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "團隊協作進度"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "團隊本輪已停止"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "主 Agent 尚未派發任務。"
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "本輪結束"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "本輪已停止"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "待領取"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "更新目標"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "等待用量回執"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "仍需核對驗收"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "任務複核"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "等待 "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "執行中"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · 期間有寫入"
+  },
   "workspaceChanges.all": {
     "defaultMessage": "全部輪次"
   },
@@ -11513,6 +12701,150 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "可寫入根目錄"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "查看全部生成任務"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "任務已經完成，已保留結果。"
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "取消生成"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "尚未確認服務端停止，任務可能仍在生成。請繼續查看此任務，不要重複提交。"
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "正在取消…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "已完成"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "正在確認提交結果"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "未能確認取消，請保留此任務並稍後查看狀態。"
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "目前階段進度"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "目前階段"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "解碼音訊"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "解碼畫面"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "下載生成結果"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "已等待"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "合成影片"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "生成失敗"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "生成中"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "生成已取消。目前服務不支援從中間進度恢復；再次生成會建立新任務。"
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "生成預覽"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "圖片"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "載入模型"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "載入預覽…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "載入參考圖片"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "載入文字編碼器"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "進度未更新"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "請稍候"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "準備中"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "準備生成"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "準備提示詞與畫面條件"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "預覽檔案暫不可用"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "佇列位置"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "排隊中"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "正在恢復進度連線，任務不會重複提交。"
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "取樣生成"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "儲存生成結果"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "暫未取得任務狀態"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "任務狀態待確認，正在等待更新…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "伺服器仍列為執行中。可能是計算緩慢，也可能停滯，僅憑連線正常尚不能區分。重試前請檢查伺服器日誌與資源用量。"
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "此面板持續追蹤已提交任務，繼續查看即可取回原任務結果。"
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "影片"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "等待生成結果"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "等候讀取任務狀態…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "放大"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "放大影片"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "用預設應用程式開啟"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "在側欄中開啟"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "另存新檔"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "新增至聊天"
   },
@@ -11638,6 +12970,9 @@
   },
   "workspacePanel.forward": {
     "defaultMessage": "下一頁"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "生成預覽"
   },
   "workspacePanel.git": {
     "defaultMessage": "Git 與審查"

@@ -39,12 +39,14 @@ export async function acpPromptSession(
   sessionId: string,
   message: Message,
   turnRetry?: CodeProTurnRetryMetadata,
-  checkpointContext?: CodeProCheckpointContext
+  checkpointContext?: CodeProCheckpointContext,
+  replyLocale?: string
 ): Promise<PromptResponse> {
   if (!await window.electron.requestNetworkAccess()) return { stopReason: 'cancelled' };
   const client = await getAcpClient();
   const meta = {
     'codebuddy/client-locale': currentLocale,
+    ...(replyLocale ? { 'codebuddy/reply-locale': replyLocale } : {}),
     ...(message.metadata.queuedWhileBusy === true && !turnRetry
       ? { 'codebuddy/input-origin': 'queued-while-busy' }
       : {}),

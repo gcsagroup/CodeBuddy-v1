@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "Cách tác nhân này làm việc"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "Thao tác thất bại. Hãy thử lại."
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "Biểu tượng ứng dụng"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "Ảnh đại diện cho agent mới {number}"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "Đóng và giữ bản nháp"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "Hướng dẫn cộng tác"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "Xác nhận hủy"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "Xác nhận lưu"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "Hãy xác nhận lần lưu cuối cùng trước khi gửi nội dung khác."
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "Không thể tải bản nháp."
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "Ảnh tùy chỉnh"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "Mô tả agent hoặc nhóm trong cuộc trò chuyện, sau đó xem xét và lưu bản nháp tại đây."
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "Hủy bản nháp"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "Hủy bản nháp này? Agent và nhóm hiện có sẽ được giữ lại."
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "Bản nháp đã bị hủy bỏ."
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "Bản nháp đã được lưu. Các thiết lập dùng chung đã được giữ lại."
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "Đã hủy bản nháp."
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "Đã lưu bản nháp: {names}. Không tự động được chọn."
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "Tác vụ ví dụ của nhóm"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " (hiện có)"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "Giữ"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "Lần lưu cuối chưa được xác nhận. Hãy thử lại thao tác gốc và giữ nội dung này cho đến khi được xác nhận."
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "Agent phụ trách"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "Thành viên"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "Tên"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name} (nguồn đã thay đổi)"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": " (mới)"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "Agent mới: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "Agent mới: {agents} · Nhóm mới: {teams} · Đang chờ"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "Agent mới: {agents} · Nhóm mới: {teams}. Lưu không chọn hoặc chạy chúng, cũng không cài kỹ năng hay công cụ."
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "Nhóm mới"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "Không có bản nháp đang chờ. Bản nháp không bao giờ được tự động xuất bản hoặc chạy."
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "Đang xử lý…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "Làm mới"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "Khôi phục thiết lập vai trò"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "Thử lại xác nhận lưu"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "Xem lại bản nháp"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "Xem xét bản nháp đề xuất"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "Hướng dẫn vai trò"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "Hướng dẫn vai trò cho nhóm này"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "Agent đã lưu: {agents} · Nhóm: {teams}. Hãy chọn riêng trong Agent hoặc Nhóm. Không có tác vụ nào được bắt đầu."
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "Phiên bản đã chọn {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "Nguồn đã thay đổi. Xác nhận phiên bản {version}"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "Nguồn đã bị xóa. Hãy chọn nguồn thay thế."
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "Thẻ và tác vụ ví dụ"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "Ảnh đại diện nhóm"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "Mô tả nhóm"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "Tên nhóm"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "Trách nhiệm của nhóm"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "Thiết lập nhóm · Vai trò dùng chung không thay đổi"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "Thẻ nhóm"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "Không thể xem trước phiên bản đã chọn tại đây. Nhóm sẽ chỉ dùng thiết lập mới nhất sau khi bạn xác nhận."
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "Lựa chọn mới đang chờ đầu vào tiếp theo; cấu hình đã áp dụng này thuộc về tác vụ trước đó."
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "Đã áp dụng cấu hình chính"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "Mô hình và nguồn của agent"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "Bị chặn"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "Thay đổi tại đây ảnh hưởng đến agent chính. Các thành viên vẫn giữ cài đặt mô hình độc lập của riêng mình."
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "Đã cấu hình gồm cả trưởng nhóm: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "Ủy quyền trong cuộc trò chuyện này"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "Thất bại"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "Kế thừa từ bên gọi"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "Đã bị gián đoạn"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "Bản ghi mô hình tin nhắn mới nhất"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "Đã đạt giới hạn"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "Thành viên có lượt được quan sát, không bao gồm trưởng nhóm: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "Cấu hình yêu cầu thành viên native"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "Không có bản chụp mô hình đã áp dụng."
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "Chưa đọc cấu hình yêu cầu native nào."
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "Hồ sơ tham gia chưa đầy đủ."
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "Được ghi lại trước khi gửi; điều này không xác nhận yêu cầu đã gửi hoặc thành công."
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "Không thể làm mới; đang hiển thị cấu hình đọc được gần nhất."
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "Cài đặt vai trò"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "Cài đặt thành viên nhóm đã chọn"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "Nguồn không khả dụng"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "Cài đặt nhóm"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "Lượt đã kết thúc"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "Đang xử lý"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "Agent không khả dụng"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "Áp dụng cập nhật"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "Agent tích hợp sẵn"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "Kiểm tra trạng thái tác vụ"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "Đóng"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "Chuyển thành tác nhân có thể thay đổi"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "Không thể thay đổi agent"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "Không thể tải agent và nhóm"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "Agent tùy chỉnh"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "Trợ lý mặc định"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "Sau khi chuyển đổi, bạn có thể đổi hoặc gỡ tác nhân trong cuộc trò chuyện này. Các giới hạn về công cụ, dịch vụ và quyền vẫn được giữ nguyên."
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "Vai trò cũ của không gian làm việc"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "Quản lý agent và nhóm"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "Tác vụ tiếp theo dùng {next}. Lựa chọn hiện tại vẫn là {current}."
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "Không có agent hoặc nhóm phù hợp"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "Agent gần đây và tích hợp sẵn"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "Tải lại"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "Gỡ "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "Gỡ lựa chọn"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "Khôi phục mô hình và chế độ suy nghĩ đã cấu hình"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "Kết quả"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "Tìm kiếm agent và nhóm"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "Chọn agent"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "Bắt đầu tác vụ mới với lựa chọn này"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "Nhóm"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "agent không khả dụng"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "Tài nguyên không khả dụng: {resources}. Dịch vụ đã tắt vẫn ở trạng thái tắt."
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "Lựa chọn của bạn không khả dụng. Hãy chọn lại hoặc dùng trợ lý mặc định."
+  },
   "agentStarter.architecture": {
     "defaultMessage": "Xem xét kiến trúc hiện tại và đề xuất kế hoạch thực tế cho thay đổi này."
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "Về trang chủ"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "Cập nhật gần nhất: {stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "Kết quả công cụ gần nhất: {action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "Viết và gỡ lỗi mã"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Hãy thử hỏi tôi: “Bạn có thể kiểm tra tiến độ dự án của tôi không?”"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "Tôi có thể kiểm tra tiến độ dự án, tìm yêu cầu trước đây hoặc điều chỉnh quyền cho một cuộc trò chuyện. Tôi cũng có thể tạo thư mục dự án, giao việc cho cuộc trò chuyện dự án và gửi bản tóm tắt khi hoàn tất."
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "Sắp xếp tài liệu và dữ liệu"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "Mình có thể giúp bạn hiểu mã, sắp xếp tài liệu và dữ liệu, thực hiện công việc rồi kiểm tra kết quả. Bạn muốn làm gì?"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "Lập kế hoạch, thực hiện và kiểm tra"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "Mình là CodeBuddy. Cùng bắt đầu nhé!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "tìm kiếm tiện ích mở rộng..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "Tự động xem dữ liệu của bạn với tiện ích tạo UI này."
   },
   "builtInExtension.autoVisualiser.name": {
-    "defaultMessage": "Auto Visualiser"
+    "defaultMessage": "Trình trực quan hóa tự động"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "Trích xuất nội dung PDF, lưu tệp web và quản lý tệp cache. Dùng kỹ năng Office cho Word, Excel và PowerPoint."
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "Tệp PDF và web"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "Các công cụ phát triển chung hữu ích cho kỹ thuật phần mềm."
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "Nhà phát triển"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "Dạy CodeBuddy sở thích của bạn trong quá trình sử dụng."
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Bộ nhớ toàn cục kế thừa"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "Trình tạo tác nhân"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "Tạo tác nhân tùy chỉnh có thể tái sử dụng hoặc tinh chỉnh bản nháp. Không dùng để chạy các tác vụ thông thường."
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "Định nghĩa và tham chiếu mã"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "Kiểm tra chất lượng phương tiện"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "Hướng dẫn Web hiện đại"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "Gỡ lỗi có hệ thống"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "Xác minh trước khi hoàn tất"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "Tài liệu khớp phiên bản"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Nghiệm thu Web"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Quyền truy cập Windows"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "Chẩn đoán lỗi từ chối truy cập bất thường trong hộp cát DSH và sửa lỗi ACL."
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "Tìm hàm và kiểm tra cấu trúc mã nguồn."
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "Tạo và quản lý ứng dụng nhỏ trong các cửa sổ cô lập."
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "Trực quan hóa dữ liệu và xác minh loại biểu đồ và giá trị."
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "Tìm kiếm các cuộc hội thoại trước để tìm quyết định trước đó."
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "Thực thi TypeScript và kiểm tra kết quả và lỗi."
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "Truy xuất bản ghi hoạt động dự án để cung cấp ngữ cảnh cho các tác vụ sau."
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "Trích xuất văn bản và hình ảnh từ PDF hoặc lưu tệp web; dùng kỹ năng tài liệu Office cho Word, Excel và PowerPoint."
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "Đọc tệp dự án, sửa mã và chạy kiểm thử."
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "Khám phá tiện ích mở rộng và bật hoặc tắt chúng cho một tác vụ."
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "Kiểm tra thay đổi và lịch sử; xem trước và thực hiện các thao tác kiểm soát phiên bản được cấp phép."
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "Lưu hoặc truy xuất bộ nhớ toàn cục kế thừa, được lưu tách biệt với bộ nhớ dự án."
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "Ghi nhớ quy ước dự án và truy xuất chúng trong các tác vụ sau."
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "Mở ứng dụng, kiểm tra cửa sổ và thao tác một điều khiển được chỉ định."
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "Khám phá và tải hướng dẫn kỹ năng liên quan đến tác vụ."
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "Tóm tắt các tệp đã chọn liên quan đến một câu hỏi."
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "Ủy quyền các tác vụ con độc lập và thu thập kết quả."
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "Duy trì danh sách kiểm tra phiên; mục đã đánh dấu không phải bằng chứng chấp nhận."
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "Chèn ngữ cảnh bền vững đã cấu hình vào yêu cầu mô hình; khả năng này không cung cấp công cụ có thể gọi."
+  },
   "cardButtons.configure": {
     "defaultMessage": "Cấu hình"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "Nhấp vào đây để đưa CodeBuddy trở lại tiêu điểm."
   },
+  "chatInput.addAction": {
+    "defaultMessage": "Thêm tệp đính kèm hoặc tính năng"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "Đính kèm tệp"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "Cửa sổ ngữ cảnh"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "Không lưu được tin nhắn của cuộc trò chuyện chính. Làm mới hàng đợi để kiểm tra."
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓ để điều hướng tin nhắn"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "Đang xử lý các tệp đã thả..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "Thêm vào hàng đợi"
   },
   "chatInput.recording": {
     "defaultMessage": "Đang ghi âm..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "Đang khởi động lại phiên..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "Kiểm tra trạng thái và thử lại nếu cần"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "Đang lưu tin nhắn trong hàng đợi…"
+  },
   "chatInput.send": {
     "defaultMessage": "Gửi"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "Dừng"
   },
   "chatInput.transcribing": {
     "defaultMessage": "Đang chuyển lời nói thành văn bản..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "Mặc định mở rộng chi tiết công cụ"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "Không thể gửi tin nhắn."
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "Yêu cầu thất bại không có lý do cụ thể. Kiểm tra kết nối hoặc thử mô hình khác. Không chia sẻ nội dung trò chuyện thô hoặc phản hồi dịch vụ."
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "Trò chuyện mới"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "Đang xử lý tác vụ"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "Không thể chọn thư mục dự án. Hãy thử lại."
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "Mô tả công việc, kết quả mong muốn và cách kiểm tra…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "Không thể khởi động CodePro trong không gian làm việc đã chọn."
@@ -3111,7 +3531,7 @@
     "defaultMessage": "Hết thời gian — có thể cần kiểm tra tác động tiếp theo"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Hủy"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "Chưa chỉ định"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Nén ngữ cảnh"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "Mô tả mục tiêu của bạn; tác nhân sẽ tiếp tục hướng tới mục tiêu đó"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "Gửi tin nhắn, / cho lệnh, @ cho tệp hoặc hội thoại"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "Mô tả tác vụ để lập kế hoạch trước khi triển khai"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "Đang xử lý..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "Dung lượng: danh mục CodeBuddy; triển khai có thể dùng giới hạn thấp hơn"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "Dung lượng: đã cấu hình"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "Dung lượng chưa được xác nhận; ngân sách mặc định. Cấu hình trong cài đặt mô hình"
+  },
+  "contextHint.label": {
+    "defaultMessage": "Ngữ cảnh"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "Ước tính tạo trực tiếp; tự động nén được kiểm tra giữa các bước"
+  },
+  "contextHint.local": {
+    "defaultMessage": "Ước tính cục bộ"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "Dung lượng đang chờ"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "Kiểm tra yêu cầu gần nhất ({source}) — đầu vào {input}, giới hạn đầu ra {output}, cửa sổ {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "Số lượng máy chủ"
+  },
+  "contextHint.service": {
+    "defaultMessage": "Dung lượng: do dịch vụ báo cáo"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "Ước tính phiên. Ngân sách đầu vào và đầu ra được kiểm tra cho mô hình đã chọn khi gửi"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "Ngưỡng tự động nén"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "Không rõ"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "Mức sử dụng ngữ cảnh"
+  },
+  "contextHint.used": {
+    "defaultMessage": "Đã dùng {value}%"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "Năm"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "Chọn một ví dụ, rồi chọn “Lưu và áp dụng” để lưu bản sao và điền vào bản nháp."
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "Đã chọn ví dụ. “Lưu và áp dụng” lưu một bản sao ngay cả khi bạn hủy tác vụ mới sau đó."
   },
   "customProviderForm.add": {
     "defaultMessage": "Thêm"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "Chọn thư mục…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "Chọn thư mục"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "Thư mục hiện tại"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "Kết nối tới một máy chủ CodeBuddy đang chạy ở nơi khác (cần khởi động lại ứng dụng)"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "Đã nhận, chờ xử lý trong tác vụ hiện tại"
   },
   "followUp.attachments": {
     "defaultMessage": "Tệp đính kèm: {count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "Xếp hàng"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "Xếp hàng cho lượt sau (Ctrl+Enter để điều chỉnh tác vụ)"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "Chưa gửi. Thêm tin nhắn vào hàng đợi"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Thử lại"
   },
   "followUp.steer": {
     "defaultMessage": "Hướng dẫn"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "Điều chỉnh tác vụ hiện tại (Ctrl+Enter để xếp hàng)"
   },
   "followUp.title": {
     "defaultMessage": "Thêm tin nhắn mới vào tác vụ hiện tại"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "Sử dụng {modelId}"
   },
+  "mainChat.clear": {
+    "defaultMessage": "Xóa lịch sử"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "Xóa lịch sử trò chuyện chính"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "Đang xóa…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "Xóa lịch sử trò chuyện chính?"
+  },
+  "mainChat.description": {
+    "defaultMessage": "Chỉ tin nhắn và ngữ cảnh của cuộc trò chuyện chính bị xóa. Bộ nhớ đã lưu, các cuộc trò chuyện khác và tệp dự án được giữ lại. Hãy chờ tác vụ đang chạy kết thúc hoặc dừng tác vụ trước."
+  },
+  "mainChat.failed": {
+    "defaultMessage": "Không thể xóa lịch sử. Hãy thử lại."
+  },
+  "mainChat.label": {
+    "defaultMessage": "Trò chuyện chính"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "Hủy"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Bộ nhớ dự án"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Bộ nhớ"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Ghi trong không gian làm việc"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "Quản lý ngữ cảnh"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "Dịch vụ mô hình"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "Nhận dạng và tổng hợp giọng nói"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "Quản lý nhập giọng nói và phát lại phản hồi."
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "Thị giác và giao việc"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Top P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "Cài đặt mô hình hình ảnh dự phòng"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "Nén ngữ cảnh"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "Chọn mô hình dự phòng tùy chọn cho nén ngữ cảnh."
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "Mô hình và kết nối"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "Không thể tải kết nối tùy chỉnh. Cấu hình đã lưu của bạn không thay đổi."
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "Dung lượng ngữ cảnh"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "Điều chỉnh giới hạn ngữ cảnh khi thiếu thông tin từ dịch vụ."
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "Kết nối mô hình tùy chỉnh"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "Quản lý kết nối mô hình cục bộ, LAN và tự lưu trữ."
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "Tạo hình ảnh và video"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "Cấu hình dịch vụ tạo hình ảnh và video."
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "Đang tải kết nối tùy chỉnh…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Thử lại"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "Tác nhân con"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "Ưu tiên mô hình chính, dùng mô hình dự phòng khi cần."
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "Đang hiển thị danh sách đã lưu gần nhất."
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "Đã tắt"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "Nhà cung cấp này đã bị tắt. Chọn mô hình khác hoặc bật lại trong cài đặt trước khi gửi."
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "Chưa cấu hình mô hình nào"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "Không tải được mô hình."
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "Đang tải mô hình..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "Quản lý kết nối mô hình"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "Không có mô hình phù hợp"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "Chưa lưu danh sách nào."
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "Làm mới mô hình"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "Đã cập nhật danh sách mô hình."
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "Đang làm mới mô hình…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Thử lại"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "Tìm mô hình hoặc kết nối"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "Chọn mô hình"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "Chọn hoặc đổi mô hình"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "Hiển thị ít hơn"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "Hiển thị thêm {count}"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "Không đổi được mô hình. Hãy thử lại."
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "Chuyển đổi thất bại"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "Đang đổi mô hình…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "Tác nhân và nhóm"
   },
   "navigation.itemHome": {
     "defaultMessage": "Trò chuyện mới"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "Cài đặt"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Hộp công cụ"
   },
   "navigation.manageChats": {
     "defaultMessage": "Quản lý cuộc trò chuyện"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "Tìm cuộc trò chuyện"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "Nhiệm vụ"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Thu gọn nhóm"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "Chọn không gian làm việc và bắt đầu trò chuyện"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "Không có tác vụ gần đây"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "Không có không gian làm việc"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "Hủy"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "Chọn thư mục gốc hệ thống tệp chỉ để làm vùng chứa dự án."
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "Chọn thư mục cha của dự án"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "Chọn vùng chứa gốc"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "Đang chọn…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "Xác nhận dự án"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "Thiếu xác nhận vùng chứa dự án"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "Dự án đã được tạo tại {path}, nhưng quá trình tiếp tục đã bị gián đoạn. Thử lại để tiếp tục tại đây."
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "Đã tạo"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "Đã tạo dự án tại {path}. Đang tiếp tục tại đây."
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "Đang tạo…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "Đã hủy tạo dự án. Không có thư mục nào được tạo."
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "Không thể kiểm tra thư mục cha của dự án. Hãy chọn thư mục khác."
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "Chọn một thư mục có thể ghi. Chỉ dự án mới bên trong thư mục đó sẽ được cấp quyền ghi."
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "Chọn một thư mục cục bộ hiện có dưới thư mục gốc hệ thống tệp."
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "Làm mới xác nhận dự án"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "Tác vụ này không thể gia hạn xác nhận dự án. Hãy kiểm tra xem nó có vẫn đang chờ thư mục dự án không."
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "Cập nhật ứng dụng và backend cùng nhau để làm mới xác nhận dự án này."
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "Đang làm mới…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "Quyền truy cập workspace đã bị từ chối. Thử lại để dùng cùng quyền cấp phép."
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "Không có thư mục nào sẽ được tạo cho đến khi bạn xem xét và xác nhận đường dẫn con chính xác."
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "Không thể chọn thư mục gốc hệ thống tệp. Hãy thử lại."
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "Chọn thư mục gốc hệ thống tệp để dùng làm vùng chứa dự án"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "Thiết lập workspace thất bại. Trạng thái dự án chưa rõ và có thể cần xem xét thủ công."
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "Cập nhật ứng dụng và backend cùng nhau để tạo dự án trong thư mục cha. Không có thư mục nào được tạo."
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "Đang tạo thư mục dự án an toàn tại đây, sau đó tiếp tục trong cuộc trò chuyện này."
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "Bắt đầu tác vụ mới với lựa chọn này"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "Sử dụng “{name}” yêu cầu một tác vụ mới. Cuộc trò chuyện hiện tại vẫn giữ các thành viên, tin nhắn và đánh giá."
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "Máy chủ có thể đang khởi động hoặc tạm thời không khả dụng."
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "Kiểm tra cấu trúc mã, tệp và quan hệ ký hiệu."
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "Phân tích mã"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "Tạo và quản lý ứng dụng nhỏ chạy trong cửa sổ cô lập."
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "Công cụ nhỏ"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "Tìm kiếm hội thoại trước và đọc tóm tắt của chúng."
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "Gợi nhớ hội thoại"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "Gọi tiện ích mở rộng thông qua thực thi mã để giảm lượng token sử dụng."
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "Chế độ mã"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "Đọc lịch sử hoạt động có giới hạn của tác vụ hiện tại."
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "Bộ nhớ hoạt động"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "Đọc giờ, xác định thành phố và truy vấn thời tiết kèm nguồn."
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "Thời gian và thời tiết"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "Quan sát và điều khiển ứng dụng máy tính."
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "Đọc, ghi và sửa tệp, đồng thời chạy lệnh shell."
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "Công cụ phát triển"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "Khám phá, bật và tắt tiện ích mở rộng."
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "Trình quản lý tiện ích mở rộng"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "Chạy các thao tác Git có giới hạn và có cấu trúc."
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "Quản lý phiên agent và công việc của chúng."
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "Điều phối agent"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "Quan sát và kiểm thử trang web trong cửa sổ Edge (Windows) hoặc Chrome (Mac) riêng biệt bằng Playwright MCP."
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "Kết nối với thẻ Chrome hoặc Edge bạn chọn. Cài tiện ích Playwright chính thức và xác nhận kết nối trong trình duyệt."
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "Lưu quy tắc dự án, tùy chọn và sự kiện đã xác minh do người dùng cho phép."
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "Bộ nhớ dự án"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "Khám phá và tải hướng dẫn kỹ năng đã cài đặt và tích hợp sẵn."
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Kỹ năng"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "Đọc tệp hoặc thư mục và tạo bản tóm tắt."
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "Tóm tắt"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "Tải kiến thức và giao việc cho agent."
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "Giao việc"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "Theo dõi các bước và tiến độ của tác vụ hiện tại."
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "Danh sách kiểm tra tác vụ"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "Thêm ngữ cảnh đã cấu hình vào mỗi lượt hội thoại."
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "Ngữ cảnh liên tục"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "Kiểm tra yêu cầu, phản hồi và lỗi so với hợp đồng API và các client cũ."
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "Kỹ sư kiểm thử API"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "Kiểm thử API"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "Hợp đồng"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "Tương thích ngược"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "Rà soát thay đổi để tìm các trường hợp biên có thể làm mất dữ liệu, phá vỡ tương thích hoặc gây hồi quy."
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "Người rà soát mã"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "Rà soát mã"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "Trường hợp biên"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "Hồi quy"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "Viết bài viết, bài đăng mạng xã hội và nội dung sản phẩm cho đối tượng mục tiêu."
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "Nhà sáng tạo nội dung"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "Lập kế hoạch nội dung"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "Viết"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "Chỉnh sửa"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "Khám phá chất lượng và phân phối dữ liệu, kiểm tra tính toán và báo cáo các phát hiện có thể tái lập."
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "Nhà phân tích dữ liệu"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "Khám phá"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "Kiểm tra chất lượng"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "Phân tích"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "Điều phối triển khai, xử lý phản hồi và đối chiếu sản phẩm bàn giao với bằng chứng."
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "Trưởng nhóm triển khai"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "Điều phối"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "Triển khai"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "Xác minh"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "Trưởng nhóm điều phối phát triển và QA độc lập, huy động hỗ trợ về sản phẩm hoặc kiến trúc khi cần."
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "Nhóm phát triển"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "Phát triển"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "Kiểm thử độc lập"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "Triển khai"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "Xây dựng trang và thành phần, sửa điều khiển bị che khuất, khôi phục truy cập bàn phím và sửa các yêu cầu thất bại."
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "Lập trình viên Frontend"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "Thành phần"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "Tương tác"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "Kiểm thử Frontend"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "Lặp lại phép đo trong điều kiện tương đồng, giữ thời gian thô và xác định các bước chậm."
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "Kỹ sư hiệu năng"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "Hiệu năng"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "Đo chuẩn"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "Độ trễ"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "Chuyển yêu cầu thành mục tiêu, phạm vi, luồng người dùng và tiêu chí chấp nhận."
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "Quản lý sản phẩm"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "Yêu cầu"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "Đặc tả"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "Tiêu chí chấp nhận"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "Tự kiểm tra độc lập những gì UI hiển thị, những gì đã xảy ra và những gì còn tồn tại sau khi khởi động lại."
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "Kỹ sư QA"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "Kiểm tra độc lập"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "Tái hiện"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "Kiểm thử hồi quy"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "Kiểm tra mã, API, hiệu năng, tài liệu và các luồng công việc chính để tìm điểm chặn phát hành."
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "Nhóm sẵn sàng phát hành"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "Sẵn sàng phát hành"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "Kiểm tra hồi quy"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "Ghi chú phát hành"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "Điều tra lỗi, triển khai thay đổi và đánh giá mã trong dự án hiện có."
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "Lập trình viên cấp cao"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "Full stack"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "Gỡ lỗi"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "Chất lượng mã"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "Xem xét giao diện và ràng buộc hiện có, rồi so sánh các thiết kế khả thi."
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "Kiến trúc sư phần mềm"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "Giao diện"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "Đánh đổi"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "Tương thích"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "Xác minh điểm khởi đầu của dự án và viết hướng dẫn thiết lập, ví dụ API và ghi chú phát hành."
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "Người viết tài liệu kỹ thuật"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "Tài liệu"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "Bắt đầu nhanh"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "Tái hiện lỗi, chất vấn các giải thích và xác minh bản sửa. Đo các bước chậm khi cần."
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "Nhóm xử lý sự cố"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "Chẩn đoán"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "Sửa lỗi có mục tiêu"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "Kiểm thử hồi quy"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "Tìm nơi người dùng bị mắc kẹt và đề xuất cách sửa phù hợp với thiết kế hiện có."
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "Nhà thiết kế UI"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "Phân cấp"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "Thiết kế UI"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "Khả dụng"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "Nhà thiết kế tìm ra vấn đề khả dụng, lập trình viên frontend khắc phục và QA kiểm tra kết quả."
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "Nhóm cải thiện UI"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "Khả dụng"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "Màn hình hẹp"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "Truy cập bàn phím"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "Trưởng nhóm chẩn đoán"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "Kỹ sư"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "Người phân tích mã nguồn"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "Người đánh giá giải pháp"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "Người kiểm thử tái hiện lỗi"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "Loại lỗi (ví dụ: \"rate_limit\", \"auth\" - không có chi tiết)"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "Lượt này: {minutes} phút {seconds} giây"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "Tải thêm"
   },
   "projectBrief.files": {
     "defaultMessage": "Tệp đã thay đổi ({count})"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Bảo mật và quyền"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "Mã thông báo xác thực cho dịch vụ phân loại"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "Áp dụng cho mọi cuộc trò chuyện trên thiết bị này."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "Cách phê duyệt thao tác"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "Ghi trong không gian làm việc"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "Chưa có dự án nào được cấp quyền ghi."
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Biểu tượng dock"
   },
+  "settings.language.auto": {
+    "defaultMessage": "Tự động"
+  },
   "settings.language.description": {
     "defaultMessage": "Chọn ngôn ngữ hiển thị cho CodeBuddy"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "Tiếng Bồ Đào Nha"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "Ngôn ngữ trả lời"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "Áp dụng cho câu trả lời và tiến độ từ tin nhắn tiếp theo. Bạn có thể yêu cầu ngôn ngữ khác trong cuộc trò chuyện."
   },
   "settings.language.russian": {
     "defaultMessage": "Tiếng Nga"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "Phổ biến"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "Kết nối và bảo mật"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "Không có cài đặt phù hợp"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "Chung"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "Cuộc trò chuyện đã lưu trữ"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "Tài khoản và thông tin xác thực"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "Hành vi và phản hồi"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "Nhập kỹ năng và công cụ"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "Phím tắt"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "Bộ nhớ"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "Mô hình và môi trường chạy"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "Thú cưng ảo"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "Bảo mật và quyền"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "Tìm trong cài đặt"
   },
   "settingsMenu.back": {
     "defaultMessage": "Về menu"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "Lưu"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "Duyệt..."
   },
   "skillManager.cancel": {
     "defaultMessage": "Hủy"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "Đóng"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "Xác nhận xóa"
   },
   "skillManager.content": {
     "defaultMessage": "Hướng dẫn"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "Xem xét thay đổi"
   },
   "skillManager.copy": {
     "defaultMessage": "Sao chép"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "Tạo kỹ năng"
   },
   "skillManager.delete": {
     "defaultMessage": "Xóa"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "Chuyển “{target}” đến vùng lưu trữ có thể khôi phục?"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "Xóa kỹ năng?"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "Tạo, nhập, chỉnh sửa, sao chép, xóa và khôi phục kỹ năng. {shortcut} để tìm kiếm."
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "Mô tả"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "Vị trí cài đặt"
   },
   "skillManager.details": {
     "defaultMessage": "Chi tiết kỹ năng"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "Đã tắt"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "Nội dung SKILL.md"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "Tải xuống từ liên kết"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "Thư mục kỹ năng GitHub hoặc liên kết HTTPS SKILL.md"
   },
   "skillManager.edit": {
     "defaultMessage": "Chỉnh sửa"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "Chưa cài đặt kỹ năng nào"
   },
   "skillManager.enable": {
     "defaultMessage": "Bật"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "Đã bật"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "Thao tác đã bị hủy."
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "Đích đến đã chứa một kỹ năng có tên này."
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "Không thể tải xuống hoặc xác thực kỹ năng."
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "Kỹ năng đã tải xuống vượt quá số lượng tệp hoặc kích thước cho phép."
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "Bản xem trước đã hết hạn. Hãy xem xét lại thay đổi."
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "Không tìm thấy tệp hoặc thư mục kỹ năng đã chọn."
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md có frontmatter không hợp lệ hoặc không đầy đủ."
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "Không cho phép tệp liên kết trong kỹ năng đã nhập."
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "Tên thư mục và tên kỹ năng phải khớp nhau."
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "Thư mục dự án không còn tồn tại."
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "Kỹ năng này chỉ đọc. Hãy sao chép trước khi chỉnh sửa."
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "Mục khôi phục không còn khả dụng."
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "Kỹ năng không còn tồn tại. Hãy làm mới và thử lại."
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "Kỹ năng đã thay đổi. Hãy làm mới và xem xét lại."
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "Hãy dùng liên kết kỹ năng HTTPS công khai. Địa chỉ mạng cục bộ và riêng tư bị chặn."
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "Hãy dùng thư mục kỹ năng GitHub hoặc liên kết SKILL.md HTTPS trực tiếp."
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "Chọn tệp SKILL.md hoặc thư mục kỹ năng."
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "Thao tác kỹ năng thất bại"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "Thao tác kỹ năng thất bại: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "Nhập kỹ năng cục bộ"
   },
   "skillManager.instructions": {
     "defaultMessage": "Hướng dẫn"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "Đang tải kỹ năng..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "Tên kỹ năng"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "Dùng chữ thường, số và dấu gạch nối."
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "Không tìm thấy kỹ năng phù hợp"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "Chưa bật trong CodeBuddy"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "Tệp: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "Đích: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "Xem xét thay đổi kỹ năng"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Chỉ đọc"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "Đã xóa gần đây"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "Khôi phục"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Thử lại"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "Áp dụng thay đổi"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "Tích hợp sẵn"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "Toàn cục"
   },
   "skillManager.scope.plugin": {
     "defaultMessage": "Plugin"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "Dự án"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "Tìm kỹ năng..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "Một nguồn khác được ưu tiên: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "Được chia sẻ trên máy tính này"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "Được phát hiện từ thư mục kỹ năng dùng chung. Khi bật, CodeBuddy có thể tải các hướng dẫn này. Việc thực thi lệnh vẫn tuân theo quyền hiện tại của bạn."
   },
   "skillManager.source": {
     "defaultMessage": "Nguồn"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md hoặc thư mục kỹ năng"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "Kỹ năng"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "Cho phép CodeBuddy dùng kỹ năng tại {target}. Lựa chọn này được lưu cho hồ sơ CodeBuddy này."
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "Bật kỹ năng dùng chung này?"
   },
   "skillManager.use": {
     "defaultMessage": "Dùng kỹ năng"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Tìm tài liệu trên web"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "Thử lại"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Sử dụng nhà cung cấp khác"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "Ưu tiên các trở ngại, giữ nguyên phong cách hiển thị và so sánh kết quả."
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "Cải thiện trang cài đặt để tất cả nút luôn truy cập được."
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "Rà soát quy trình này và đề xuất cải tiến mà không chỉnh sửa mã."
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "Khắc phục các điều khiển bị che, nhãn dài, tiêu điểm và khôi phục sau lỗi khi được phép."
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "Kiểm thử độc lập luồng chính, màn hình hẹp, thu phóng, bàn phím và khôi phục sau lỗi."
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "Yêu cầu chỉ rà soát không đụng tới tệp. So sánh cùng một luồng trước và sau, gồm màn hình hẹp, thu phóng và điều hướng bàn phím. Trưởng nhóm xử lý các bước cần phê duyệt. Trong câu trả lời cuối, bao gồm phần so sánh, người kiểm thử từng bước và mọi khoảng trống."
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "Rà soát các giao diện, dữ liệu và khả năng tương thích bị ảnh hưởng."
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "Phân công công việc, xử lý phản hồi, xác minh sản phẩm bàn giao và báo cáo công việc còn lại."
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "Triển khai, kiểm tra và bàn giao kết quả cho QA."
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "Thêm tìm kiếm và phân trang. Xóa tìm kiếm phải khôi phục toàn bộ danh sách."
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "Kiểm tra phần còn lại của tính năng đang xây dở này và hoàn thiện nó."
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "Kiểm thử lại độc lập phiên bản đã gửi. Chỉ thay đổi kiểm thử hoặc fixture khi được phép. Báo cáo lỗi và khoảng trống."
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "Làm rõ phạm vi, luồng người dùng và tiêu chí chấp nhận."
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "Kỹ sư triển khai thay đổi. QA kiểm tra độc lập phiên bản đã giao, gồm khả năng khôi phục khi không có kết quả và phân trang đầy đủ. Trưởng nhóm kiểm tra bằng chứng và báo cáo các vấn đề còn tồn đọng."
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "Kiểm tra triệu chứng, cân nhắc bằng chứng và điều phối việc khắc phục."
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "Xem mã và nhật ký mà không chỉnh sửa. Tách sự thật khỏi giả định."
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "Tìm hiểu vì sao lưu thất bại, khắc phục và lặp lại các bước tương tự."
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "Trang này đôi khi bị treo. Xác định bước chậm trước tiên."
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "So sánh các mẫu tương ứng và phân biệt độ trễ ổn định với dao động."
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "Phản biện nguyên nhân được đề xuất và kiểm tra các trường hợp bị bỏ sót mà không chỉnh sửa."
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "Bắt đầu bằng bản tái hiện tối thiểu, kiểm tra các giải thích cạnh tranh và so sánh kết quả trước/sau bản sửa được phép. Báo cáo bằng chứng còn thiếu khi lặp lại thêm không mang lại giá trị."
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "Tái hiện và kiểm thử lại trong môi trường tách biệt. Báo cáo lệnh và kết quả."
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "Chạy kiểm tra tương thích với các client cũ và báo cáo kết quả."
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "Xác nhận phạm vi, bằng chứng và điểm chặn phát hành. Báo cáo mức độ sẵn sàng mà không xuất bản."
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "Kiểm tra các bước thiết lập và soạn ghi chú phát hành kèm giới hạn đã biết."
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "Phiên bản này đã sẵn sàng cho người dùng chưa? Liệt kê điểm chặn và khu vực chưa kiểm thử."
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "Kiểm tra các vấn đề đã biết và kết quả hồi quy, sau đó soạn ghi chú phát hành mà không xuất bản."
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "So sánh với đường cơ sở tương ứng và cung cấp thời gian thô cùng giới hạn."
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "Tái hiện độc lập các lỗi đã biết và kiểm tra bằng chứng hồi quy cho phiên bản này."
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "Rà soát thay đổi mà không chỉnh sửa. Xác định lỗi và nguyên nhân kích hoạt chúng."
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "Trưởng nhóm chọn chuyên gia dựa trên rủi ro và kiểm tra độc lập bằng chứng cho phiên bản này. Báo cáo điểm chặn, lỗi đã biết, kiểm tra đã hoàn tất, khoảng trống và ghi chú phát hành. Không tự động xuất bản."
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "Trưởng nhóm có thể tự trả lời hoặc giao việc và tóm tắt. Cộng tác cũng theo dõi bàn giao và kiểm tra độc lập. Các lệnh gọi thêm có thể làm tăng thời gian và lượng token sử dụng."
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "Giới hạn hiện tại. Chưa xác nhận dung lượng mô hình"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "Mô hình này không có tùy chọn tắt suy luận. Mức thấp nhất là {level}."
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "Cửa sổ ngữ cảnh"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Mặc định của dịch vụ"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "Mô hình tự chọn mức suy luận. Thiết lập này không tắt suy luận."
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "Không lưu được mức suy luận. Hãy thử lại."
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "Cao"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "Đang đọc…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "Thấp"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "Tối đa"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "Trung bình"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "Tối thiểu"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "Không có tùy chỉnh đã xác minh"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "Đã tắt suy luận"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "Bật"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "Không đọc được cài đặt mô hình"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "Kiểm tra lại khả năng của mô hình"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "Đã xác thực bằng mẫu tokenizer của mô hình này mà không sinh nội dung. Chưa đo chất lượng suy luận."
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "Mức suy luận"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "Chưa có thông tin"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "Chưa xác nhận các mức có thể điều chỉnh. Đang dùng mặc định của dịch vụ."
@@ -10437,7 +11337,7 @@
     "defaultMessage": "Dùng mặc định của mô hình"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "Rất cao"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "Chỉnh sửa tệp"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "Đã sửa tệp"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "Tìm tệp"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "Đang chuẩn bị tham số{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "Đang tạo {target} Đã nhận {count} dòng — chưa lưu"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "Đang tạo nội dung tệp{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "Sử dụng bàn phím"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "Đọc tệp"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "Đã đọc tệp"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "Hiển thị kết quả"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "Đang thực hiện: {action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "Chụp màn hình"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "Tìm kiếm"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "Tìm nội dung trong tệp"
   },
   "toolAction.shell": {
     "defaultMessage": "Chạy lệnh"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "Đã chạy lệnh"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "Đang tìm trên web"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "Ghi tệp"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "Đã ghi tệp"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "Đang ghi tệp{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "Thêm kỹ năng"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "Khả năng nâng cao và tương thích"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "Tính khả dụng"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "Kỹ năng tích hợp"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "Công cụ thực hiện các thao tác như điều khiển máy tính và Git cục bộ."
@@ -11019,40 +11922,43 @@
     "defaultMessage": "Hướng dẫn mô hình quan sát, nhập dữ liệu và xác minh kết quả. Sử dụng các công cụ điều khiển máy tính."
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "Điều khiển máy tính có thể quan sát cửa sổ, kiểm tra điều khiển, chụp ảnh màn hình và thực hiện thao tác chuột và bàn phím có giới hạn. Các hành động rủi ro cao vẫn cần phê duyệt riêng."
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "Bộ lọc công cụ đã định cấu hình"
   },
   "toolbox.description": {
     "defaultMessage": "Quản lý các kỹ năng đã cài đặt và máy chủ MCP bên ngoài đã kết nối."
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "Trạng thái chấp nhận"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "Cách dùng ví dụ"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "Công cụ đi kèm"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "Chưa định cấu hình bộ lọc công cụ. Đọc danh mục bên dưới để xem các công cụ khả dụng."
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "Chưa được xác minh cho bản cài đặt này. Việc bật một khả năng không chứng minh các hành động của nó sẽ thành công. Quyền và yêu cầu kết nối được kiểm tra trong mỗi lần gọi."
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "Tắt {name}"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "Phát hiện công cụ thất bại"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "Bật {name}"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "Đã bật · chưa xác minh"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Tìm kiếm trên web bằng Exa."
   },
   "toolbox.externalHelp": {
     "defaultMessage": "Kết nối đến dịch vụ bên ngoài như kho mã, vấn đề và yêu cầu hợp nhất trên GitHub."
@@ -11061,19 +11967,22 @@
     "defaultMessage": "Kết nối GitHub để quản lý kho mã từ xa, vấn đề, yêu cầu hợp nhất và CI."
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "Các cuộc hội thoại tiếp theo tải công cụ đã bật trước lượt kế tiếp. Công cụ đã tắt không thể được gọi."
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "Triển khai"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "Đọc danh mục công cụ"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "Kỹ năng đã cài đặt"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "Khám phá thành công. Điều này xác minh danh mục công cụ, không phải việc thực thi thành công các công cụ này."
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "Đang tải công cụ…"
   },
   "toolbox.localGit": {
     "defaultMessage": "Git cục bộ"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "Hướng dẫn mà mô hình tải để sử dụng công cụ. Kỹ năng không tự bật các công cụ bên dưới."
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "Chưa có gì được cấu hình trong mục này."
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "Không có công cụ phù hợp"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Tài liệu Office"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "Bắt buộc"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} là bắt buộc"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "Thử lại"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "Tìm kiếm công cụ"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "Tất cả"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "Công cụ mini của tôi"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "Khả năng tích hợp sẵn"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "MCP bên ngoài"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "Kỹ năng"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "Các mục hộp công cụ"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "Thêm vào cuộc hội thoại này"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "Kiểm tra kết nối"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "Công cụ cho cuộc hội thoại này"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "Hãy bật công cụ này trước"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "Tải thất bại. Nếu một lượt đang chạy, hãy dừng nó trước rồi thử lại."
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "Đang tải vào cuộc hội thoại này…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "Chưa được tải trong cuộc hội thoại này"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "Quay lại cuộc hội thoại"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "Cuộc hội thoại hiện tại"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "Đã thêm vào cuộc hội thoại này · chưa kiểm tra kết nối"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "Không có trạng thái cuộc hội thoại; làm mới để thử lại"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "Đã cài đặt"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "Đã cấu hình và bật"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "Đã tắt"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "Thất bại"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "Cần quyền"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "Sẵn sàng"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "Cần thiết lập"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "Đang khởi động…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "Đang dừng…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "Cuộc hội thoại hiện tại đã được đồng bộ."
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "Đang kết nối trong nền…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "Tùy chọn tùy chỉnh"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "Các cuộc hội thoại mới tuân theo khả năng hộp công cụ đã bật. Các cuộc hội thoại tùy chỉnh hiện có giữ nguyên lựa chọn của chúng."
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "Kết nối thất bại"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "Tuân theo hộp công cụ"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "Đã lưu · thay đổi áp dụng trước lượt kế tiếp. Tác vụ hiện tại tiếp tục."
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "Đã kết nối"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "Lựa chọn do tác tử xác định"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "Thử lại kết nối"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Tìm kiếm trên web và trích xuất nội dung trang bằng Tavily."
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "Hộp công cụ"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{Số lần sử dụng thành công: #} other{Số lần sử dụng thành công: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "Kiểm tra tương tác trình duyệt, bố cục di động và khả năng truy cập."
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "Kho mã nguồn"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "Tìm định nghĩa và tham chiếu mã để đánh giá tác động thay đổi."
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "Kiểm tra kích thước phương tiện, biên trong suốt và thời lượng hoạt ảnh."
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "Tra cứu tài liệu API cho phiên bản phụ thuộc của dự án."
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "Quản lý thay đổi cục bộ, commit và nhánh. Kết nối GitHub để dùng pull request, issue và Actions."
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Hướng dẫn ngoại tuyến để xây dựng và đánh giá giao diện web."
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "Tái hiện lỗi và truy vết nguyên nhân trước khi sửa."
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "Chạy kiểm tra và xem xét kết quả trước khi báo hoàn tất."
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "Thêm công cụ tại đây, rồi quay lại cuộc trò chuyện cũ. Không cần tạo cuộc trò chuyện mới."
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "Kho mã nguồn"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "Phát triển và gỡ lỗi"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "Kỹ năng chung"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "Hình ảnh, video và thú cưng"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "Git cục bộ được tích hợp sẵn. Đăng nhập để quản lý kho GitHub."
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Phát triển web và nghiệm thu"
   },
   "typography.default": {
     "defaultMessage": "Mặc định của CodeBuddy"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "Menu ứng dụng"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "Cần bạn phê duyệt: {action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "Đang dừng…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "Đang kiểm tra kết quả"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "Đang xử lý kết quả của tác nhân phụ"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "{count} trợ lý đang làm việc"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "Đang kết nối với dịch vụ mô hình"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "Đang chờ mô hình phản hồi"
   },
   "workStatus.minutes": {
     "defaultMessage": "· {minutes} phút {seconds} giây ở trạng thái này"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "Đang chuẩn bị yêu cầu"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "Đang chờ bạn trả lời"
   },
   "workStatus.request": {
     "defaultMessage": "Lần gọi mô hình {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· {minutes, plural, =0 {} other {# phút }}{seconds} giây cho lần gọi này"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "Đang nhận phản hồi từ mô hình"
   },
   "workStatus.responseWait": {
     "defaultMessage": "Đang chờ dịch vụ mô hình"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "Đang soạn câu trả lời"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "Đang suy luận"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "Đang kiểm tra kết quả công cụ"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "Dịch vụ mô hình chưa trả về nội dung. Bạn có thể tiếp tục chờ hoặc dừng yêu cầu này."
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "Chấp nhận tác vụ"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "Chưa xác nhận chấp nhận"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "Đã chấp nhận"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "Giao đánh giá"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "Đã phân công, "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "Đã phân công, thực thi thất bại"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "Đã phân công, thực thi đã dừng"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "Đang chờ chấp nhận"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "Bị chặn"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "Hủy tác vụ"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "Đóng"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "Thu gọn"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "Lệnh"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "Đã cấu hình: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "Phạm vi đã khai báo"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " · Thành viên khác"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "Đã chặn lô trùng lặp"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "Bằng chứng"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "Mở rộng"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "Thất bại"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "Tệp"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "Đánh giá cuối cùng"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "Xác minh cuối cùng"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "Đang hoàn tất"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "Mục tiêu hoàn tất"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "Bàn giao"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "Rảnh"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "Đang thực hiện"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "Đánh giá độc lập"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "Bị gián đoạn"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "Ngoại lệ gần nhất"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " · Mã thoát gần nhất "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "Năm lệnh gần nhất trong cùng thư mục. Không rõ các thay đổi ngoài các lần ghi đã ghi nhận."
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "Trưởng nhóm"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "Trưởng nhóm đã nhận thông báo kết thúc lượt"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "Đang tải…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "Tác nhân chính"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "Thành viên thất bại"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "Thành viên"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "Đã nhắn trưởng nhóm"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "Tin nhắn"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "Không có bản ghi chấp nhận"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "Chưa có tin nhắn"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "Chưa có nhiệm vụ"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "Đã đạt giới hạn đầu ra"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "Tạm dừng"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "Đang chuẩn bị nhóm"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "Tiến độ"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "Đọc tệp"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "Cần kiểm tra lại"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "Lệnh lặp lại"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "Đánh giá đã kết thúc"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "Đang đánh giá"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "Token phiên"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "Nguồn cần kiểm tra lại"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "Đã bắt đầu: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "Đang khởi động"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "Không có trạng thái"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "Bản gửi đã thay đổi"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "Nhiệm vụ"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "Hoạt động nhóm"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "Cộng tác nhóm"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "Nhóm gồm trưởng nhóm"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "Tiến độ nhóm"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "Lượt nhóm đã dừng"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "Trưởng nhóm chưa giao nhiệm vụ."
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "Lượt đã kết thúc"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "Lượt đã dừng"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "Chưa phân công"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "Cập nhật mục tiêu"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "Đang chờ thống kê sử dụng"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "Cần xác minh"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "Xác minh tác vụ"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "Đang chờ "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "Đang làm việc"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " · Đã ghi nhận thao tác ghi"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "Tất cả các lượt"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "Tổng số đếm các chỉnh sửa tệp được ghi lại. Các chỉnh sửa từ lệnh, công cụ bên ngoài và tác tử con có thể không được tính."
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "Chưa có thay đổi tệp nào được ghi lại."
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "Thay đổi này không còn trong hồ sơ cuộc hội thoại."
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "Chỉnh sửa {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "Thao tác này không trả về diff lịch sử nào."
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "Một số chỉnh sửa được ghi lại không có diff lịch sử. Tổng số dòng chưa đầy đủ."
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "Thay đổi"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{files} tệp trong {turns} lượt"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "Diff dài này đã được rút gọn."
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "Lượt {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "Các bản ghi trước"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "Đã ghi nhận một thay đổi tệp, nhưng diff lịch sử của nó không khả dụng."
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "Hủy"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "Thư mục gốc có thể ghi"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "Tất cả tác vụ tạo"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "Đã hoàn tất; kết quả đã lưu được giữ nguyên."
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "Hủy tạo"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "Chưa xác nhận hủy. Dịch vụ có thể vẫn đang tạo; hãy tiếp tục kiểm tra tác vụ này thay vì gửi tác vụ khác."
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "Đã hủy"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "Đang hủy…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "Hoàn tất"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "Đang xác nhận gửi"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "Không thể xác nhận hủy. Hãy giữ tác vụ này và kiểm tra lại trạng thái."
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "Tiến độ nút hiện tại"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "Giai đoạn hiện tại"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "Đang giải mã âm thanh"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "Đang giải mã khung hình"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "Đang tải xuống đầu ra"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "Đã trôi qua"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "Đang mã hóa video"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "Thất bại"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "Đang tạo"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "Đã hủy tạo. Dịch vụ này không thể tiếp tục từ khung hình trung gian; tạo lại sẽ bắt đầu một tác vụ mới."
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "Xem trước kết quả tạo"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "Hình ảnh"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "Đang tải mô hình"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "Đang tải bản xem trước…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "Đang tải ảnh tham chiếu"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "Đang tải bộ mã hóa văn bản"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "Không có tiến độ mới trong"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "Vui lòng chờ"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "Đang chuẩn bị"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "Đang chuẩn bị tạo"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "Đang chuẩn bị prompt và điều kiện"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "Không có tệp xem trước"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "Vị trí hàng đợi"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "Trong hàng đợi"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "Đang kết nối lại để cập nhật tiến độ; tác vụ không được gửi lại."
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "Đang lấy mẫu"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "Đang lưu đầu ra"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "Không có trạng thái"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "Trạng thái tác vụ chưa được xác nhận. Đang chờ cập nhật…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "Máy chủ vẫn ghi nhận tác vụ này đang chạy. Có thể do tính toán chậm hoặc bị treo; chỉ kết nối không thể phân biệt được. Hãy kiểm tra nhật ký máy chủ và mức sử dụng tài nguyên trước khi thử lại."
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "Bảng này tiếp tục kiểm tra các tác vụ đã gửi. Hãy tiếp tục tại đây để lấy lại cùng kết quả."
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "Video"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "Đang chờ tạo"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "Đang chờ trạng thái tác vụ…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "Mở rộng"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "Mở rộng video"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "Mở bên ngoài"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "Mở trong bảng bên"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "Lưu thành"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "Thêm vào cuộc trò chuyện"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Địa chỉ web"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "Quay lại"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "Quay lại thư mục"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} là tệp nhị phân hoặc dùng mã hóa văn bản không được hỗ trợ. Không thể xem trước hoặc chỉnh sửa văn bản; tệp không thay đổi."
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "Trình duyệt"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "{action} thất bại"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "Điều khiển trình duyệt"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Duyệt trang web"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "Chọn ứng dụng…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "Đổi trình soạn mã mặc định…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "Xóa màn hình terminal"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "Đóng"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "Đóng các thẻ khác"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "Thu gọn bảng điều khiển"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "Đóng các thẻ bên phải"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "Đóng terminal này và dừng các lệnh đang chạy?"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "Mở trong trình soạn mã"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "Sao chép nội dung tệp"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "Sao chép liên kết"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "Bỏ các chỉnh sửa chưa lưu của tệp này?"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "Tài liệu này mở trong ứng dụng liên kết."
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "Một số phông chữ không khả dụng. Bố cục xem trước có thể khác bản gốc."
@@ -11595,145 +12927,148 @@
     "defaultMessage": "Tải xuống bản sao"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "Chỉnh sửa"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "Trình chỉnh sửa tệp"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "Thư mục này trống."
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "Nhập địa chỉ ở trên để duyệt trang web."
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "Đã thoát"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows đã từ chối truy cập tệp này. Kiểm tra quyền hoặc chọn bản sao có thể đọc được."
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "Tệp này đã bị di chuyển hoặc xóa. Kiểm tra vị trí và mở lại liên kết."
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "Thao tác này bị giới hạn trong không gian làm việc hiện tại. Tệp từ không gian làm việc khác có thể được mở dưới dạng tham chiếu chỉ đọc."
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "Tệp này vượt quá giới hạn kích thước xem trước. Mở bản sao nhỏ hơn hoặc dùng ứng dụng gốc."
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "Cây tệp không gian làm việc"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "Không thể xem trước định dạng này. Dùng Mở trong ứng dụng hoặc lưu bản sao được hỗ trợ."
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "Tệp trong không gian làm việc"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "Duyệt tệp trong không gian làm việc của phiên này"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "Tệp"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "Tiến tới"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "Tạo"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git và xem xét"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "Kiểm tra thay đổi và xem xét không gian làm việc này"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "Mở địa chỉ"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "Không thể hoàn tất thao tác liên kết. Hãy thử lại."
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "Đang tải"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "Duyệt tệp cục bộ mà không thay đổi không gian làm việc của cuộc trò chuyện này."
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "Mở rộng hoặc khôi phục bảng điều khiển"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "Không thể tải phương tiện. Tải lại bản xem trước hoặc kiểm tra tệp cục bộ và định dạng."
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "Tab mới"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "Chọn không gian làm việc và mở cuộc trò chuyện để dùng tệp và terminal."
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "Mở bảng không gian làm việc"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "Mở bằng trình duyệt mặc định"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "Mở trong ứng dụng mặc định"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "Mở tệp"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "Mở thư mục"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "Mở hình ảnh trong thẻ mới"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "Mở tệp hoặc thư mục"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "Mở trong thẻ mới"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "Mở bằng"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "Không gian làm việc"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "Phát video"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "Xem trước"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "Xem trong bảng bên phải"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "Tham chiếu chỉ đọc; không gian làm việc và quyền truy cập tệp không thay đổi."
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "Làm mới"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "Tệp không gian làm việc được tham chiếu"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "Tải lại tệp từ đĩa"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "Thay đổi kích thước bảng không gian làm việc"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "Khởi động lại CodeBuddy để tải tính năng mở tệp này."
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "Hiển thị trong thư mục"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "Đang chạy"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "Lưu tệp ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "Lưu thành…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "Lưu liên kết thành…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "Tìm tên tệp"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "Kết quả bị giới hạn. Hãy tinh chỉnh tên tệp; thư mục phụ thuộc/build không được tìm kiếm."
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "Chọn một tệp để xem trước"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "Mở thư mục hiện tại trong trình quản lý tệp"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "Bắt đầu"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "Dừng tải"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "Terminal mới"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "Chạy lệnh trong không gian làm việc của phiên này"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Ctrl+C để ngắt"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "Công cụ không gian làm việc"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "Thay đổi chưa lưu"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "Ngắt dòng"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "Tất cả tác nhân phụ"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "Chưa có bản ghi cuộc hội thoại nào."
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "Chỉ đọc"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "Làm mới cuộc hội thoại"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "Đọc thất bại. Các bản ghi hội thoại đã tải trước đó được giữ lại bên dưới."
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{Bản ghi lượt vẫn đang mở} completed{Lượt đã kết thúc} failed{Lượt thất bại} interrupted{Lượt bị ngắt} limited{Đã đạt giới hạn đầu ra} blocked{Lượt bị chặn} other{Trạng thái chưa khả dụng}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "Cuộc hội thoại của tác nhân phụ"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "Một số bản ghi dài đã được rút gọn."
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "Không có tác nhân phụ nào trong thư mục này."
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "Đã kết thúc · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "Tác nhân bên ngoài"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "Đang tải tác nhân phụ…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "Không có tác nhân phụ đang chạy"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "Làm mới tác nhân phụ"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "Đang chạy · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "Không thể làm mới thư mục. Các mục đã tải trước đó được hiển thị bên dưới."
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "Tác nhân phụ"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "Cuộc hội thoại không khả dụng"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "Chưa rõ trạng thái · {count}"

@@ -118,6 +118,7 @@ function workStatusIcon(source: WorkStatusSource, toolName?: string): React.Reac
       return <Layers3 className={neutralIcon} aria-hidden="true" />;
     case 'toolResult':
       return <FileSearch className={neutralIcon} aria-hidden="true" />;
+    case 'step':
     case 'check':
       return <ListChecks className={neutralIcon} aria-hidden="true" />;
     case 'stage':
@@ -215,7 +216,7 @@ const LoadingGoose = ({
         >
           {icon}
         </span>
-        <span className="min-w-0 truncate" title={displayMessage}>
+        <span className="min-w-0 truncate text-text-secondary" title={displayMessage}>
           {showElapsed &&
           !compacting &&
           (chatState === ChatState.Thinking || chatState === ChatState.Streaming) ? (

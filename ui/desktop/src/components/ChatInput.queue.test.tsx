@@ -999,7 +999,7 @@ describe('ChatInput queue delivery', () => {
       { wrapper: IntlTestWrapper }
     );
     fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'unsent draft' } });
-    expect(screen.getByRole('button', { name: '添加附件或功能' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Add attachments or features' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Approval mode' })).toBeVisible();
     expect(screen.getByRole('button', { name: /^Send$/ })).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Stop$/ })).toBeNull();
@@ -1354,7 +1354,7 @@ describe('follow-up mode routing', () => {
     fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'A new correction' } });
     fireEvent.keyDown(screen.getByTestId('chat-input'), { key: 'Enter' });
     await waitFor(() => expect(screen.getByTestId('chat-input')).toHaveValue(''));
-    expect(screen.queryByText('正在保存待发送消息…')).toBeNull();
+    expect(screen.queryByText('Saving queued message…')).toBeNull();
     const sent = vi.mocked(inputQueueRequest).mock.calls.find(([, command]) => command.action === 'enqueue')![1];
     const item = (sent.items as Array<{ id: string }>)[0];
     expect(bubble).toHaveBeenCalledWith('queue-test', expect.objectContaining({ id: item.id,

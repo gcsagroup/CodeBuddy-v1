@@ -190,6 +190,37 @@ export function formatToolActionSummary(
     .join(' ');
 }
 
+// Display only. A script match cannot distinguish languages using the same alphabet.
+// In automatic mode keep the model's own wording, regardless of the UI language.
+const captionScripts: Record<string, RegExp> = {
+  zh: /\p{Script=Han}/u,
+  ja: /[\p{Script=Hiragana}\p{Script=Katakana}]/u,
+  ko: /\p{Script=Hangul}/u,
+  hi: /\p{Script=Devanagari}/u,
+  ru: /\p{Script=Cyrillic}/u,
+};
+
+export function fitsProgressLanguage(text: string, locale?: string) {
+  if (!locale) return true;
+  // Ignore Latin file and path tokens without swallowing adjacent CJK verbs.
+  const words = text.replace(/(?:[\w.:-]*[\\/])+[\w.-]+|[\w-]+\.[a-zA-Z][\w.-]*/g, ' ');
+  const script = captionScripts[locale.split('-')[0]];
+  if (script) return script.test(words);
+  return !/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Devanagari}\p{Script=Cyrillic}]/u.test(words)
+    || /\p{Script=Latin}{4,}/u.test(words);
+}
+
+export function formatProgressAction(
+  intl: IntlShape,
+  call: { name: string; arguments: Record<string, unknown> },
+  state: 'running' | 'completed',
+  locale?: string
+) {
+  const args = call.arguments;
+  const omitTitle = typeof args.description === 'string' && !fitsProgressLanguage(args.description, locale);
+  return formatToolAction(intl, call.name, omitTitle ? { ...args, description: undefined } : args, state, 'headline');
+}
+
 export function formatToolAction(
   intl: IntlShape,
   fullName: string,
@@ -312,6 +343,13 @@ export function formatToolAction(
     case 'pwsh':
     case 'bash':
       action = 'shell';
+      if (presentation === 'headline' && state && !args.__inputPreview &&
+          typeof args.description === 'string' && args.description.length <= 120 &&
+          !/[\r\n]/.test(args.description) && args.description.trim() &&
+          args.description.trim() !== String(args.command).trim()) {
+        // A command's purpose stays the same across the receipt boundary.
+        return args.description.trim();
+      }
       if (presentation === 'detail' && typeof args.command === 'string')
         target = args.command.split(/\r?\n/)[0];
       break;

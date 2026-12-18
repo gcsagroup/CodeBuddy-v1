@@ -115,6 +115,10 @@ const MAX_IMAGES_PER_MESSAGE = 8;
 const MANUAL_COMPACT_TRIGGER = '/compact';
 
 const i18n = defineMessages({
+  addAction: { id: 'chatInput.addAction', defaultMessage: 'Add attachments or features' },
+  savingQueued: { id: 'chatInput.savingQueued', defaultMessage: 'Saving queued message…' },
+  retryDelivery: { id: 'chatInput.retryDelivery', defaultMessage: 'Check status and retry if needed' },
+  mainSaveFailed: { id: 'chatInput.mainSaveFailed', defaultMessage: 'Could not save the main chat message. Refresh the queue to check its status.' },
   referenceLimit: {
     id: 'chatInput.referenceLimit',
     defaultMessage:
@@ -677,9 +681,9 @@ function ChatInputContent({
         id: input.messageId ?? crypto.randomUUID(), content: input.msg, images: input.images,
         timestamp: Date.now(), desktopGeneration: getDesktopOwnership().generation ?? '',
       }] });
-      if (!accepted) throw new Error('无法保存主对话消息，请刷新队列确认');
+      if (!accepted) throw new Error(intl.formatMessage(i18n.mainSaveFailed));
     });
-  }, [sessionId, sessionLoaded, chatState, mutateQueue, textAreaRef]);
+  }, [sessionId, sessionLoaded, chatState, mutateQueue, textAreaRef, intl]);
 
   // Handle recipe prompt updates
   useEffect(() => {
@@ -1854,7 +1858,7 @@ function ChatInputContent({
           {followUpPreference.error && <Button variant="outline" size="sm" onClick={followUpPreference.reload}>{intl.formatMessage(followUpMessages.retry)}</Button>}
         </div>
       )}
-      {serverQueue.savingInput && !serverQueue.savingSteering && !serverQueue.error && <div role="status" className="px-3 py-1 text-sm text-text-secondary">正在保存待发送消息…</div>}
+      {serverQueue.savingInput && !serverQueue.savingSteering && !serverQueue.error && <div role="status" className="px-3 py-1 text-sm text-text-secondary">{intl.formatMessage(i18n.savingQueued)}</div>}
       {failedGuideId && (!canRequeueRejected || draftOccupied) && (
         <Button type="button" variant="ghost" size="sm" className="self-start text-text-secondary"
           onClick={() => void (canRequeueRejected ? serverQueue.requeueRejected(true) : serverQueue.retry())}>
@@ -1875,7 +1879,7 @@ function ChatInputContent({
           ? <Button variant="outline" size="sm" onClick={() => { void serverQueue.requeueRejected(true); }}>
               {intl.formatMessage(followUpMessages.holdForEdit)}
             </Button>
-          : <Button variant="outline" size="sm" onClick={() => { void serverQueue.retry(); }}>刷新 / 重试确认</Button>}
+          : <Button variant="outline" size="sm" onClick={() => { void serverQueue.retry(); }}>{intl.formatMessage(i18n.retryDelivery)}</Button>}
         {serverQueue.canRequeueRejected && <Button variant="outline" size="sm" onClick={() => { void serverQueue.requeueRejected(); }}>
           {intl.formatMessage(followUpMessages.requeue)}
         </Button>}
@@ -2148,7 +2152,7 @@ function ChatInputContent({
         <div className="composer-options flex min-w-0 max-w-full items-center gap-1">
           <button
             type="button"
-            aria-label="添加附件或功能"
+            aria-label={intl.formatMessage(i18n.addAction)}
             className="flex size-8 shrink-0 items-center justify-center rounded-full text-text-primary hover:bg-background-secondary focus-visible:outline focus-visible:outline-2"
             onClick={() => {
               textAreaRef.current?.focus();

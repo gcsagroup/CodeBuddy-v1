@@ -1,3 +1,4 @@
+import { chatTitle } from '../../i18n/chatTitle';
 import { acpChatSessionController } from '../../acp/chatSessionController';
 import { setSidebarProjectVisible } from '../../utils/sidebarProjects';
 import { ProjectEditor, projectEditorMessages } from './ProjectEditor';
@@ -162,7 +163,7 @@ export const SessionRow = React.memo(function SessionRow({
   );
   // Older versions embedded the role avatar in the generated title itself.
   const role = session.agentProfile;
-  const displayName = role && session.name === role.avatar + ' ' + role.name ? role.name : session.name;
+  const displayName = role && session.name === role.avatar + ' ' + role.name ? role.name : chatTitle(intl, session.name, session.userSetName);
   const isStreaming = streamState === 'streaming';
   const hasError = streamState === 'error';
   const archiveLabel = intl.formatMessage({

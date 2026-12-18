@@ -1,5 +1,6 @@
+import { chatTitle } from '../i18n/chatTitle';
 import { AppEvents } from '../constants/events';
-import { useWorkStatus } from './codepro/useWorkStatus';
+import { useProgressIntl, useWorkStatus } from './codepro/useWorkStatus';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
@@ -20,7 +21,7 @@ import { useRouteDraftDelivery } from '../hooks/useRouteDraftDelivery';
 import { SessionPermissionSummary } from './SessionPermissionSummary';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
 import { RunningSubagents } from '../workspace-panel/WorkspaceSubagents';
-import { currentWorkStage } from './codepro/currentWorkStage';
+import { currentWorkContext, latestReturnedAction } from './codepro/currentWorkStage';
 import { ScrollArea, ScrollAreaHandle } from './ui/scroll-area';
 import { useFileDrop } from '../hooks/useFileDrop';
 import { ChatState } from '../types/chatState';
@@ -43,7 +44,7 @@ import {
   type UserInput,
 } from '../types/message';
 import { presentedToolCall } from './codepro/CodeProToolContent';
-import { formatToolAction } from './toolActionPresentation';
+import { fitsProgressLanguage, formatProgressAction } from './toolActionPresentation';
 import { substituteParameters } from '../utils/parameterSubstitution';
 import { useAutoSubmit } from '../hooks/useAutoSubmit';
 import { CodeBuddyMark } from './CodeBuddyMark';
@@ -216,7 +217,7 @@ export default function BaseChat({
     sessionId,
     onStreamFinish,
   });
-  const sessionTitle = session?.name || 'CodeBuddy';
+  const sessionTitle = session?.name ? chatTitle(intl, session.name, session.user_set_name) : 'CodeBuddy';
   const readonlyHistory = session?.extension_data.readonlyHistory === true;
   const stoppedRequest = useMemo(
     () => chatState === ChatState.Idle && !readonlyHistory ? stoppedRequestToContinue(messages) : undefined,
@@ -270,6 +271,8 @@ export default function BaseChat({
     location.pathname.startsWith('/codepro') ||
     session?.session_type === 'code_pro' ||
     session?.session_type === 'sub_agent';
+  const replyLocale = promptActivity?.replyLocale;
+  const progressIntl = useProgressIntl(replyLocale);
   const currentTool = useMemo(() => {
     if (chatState === ChatState.WaitingForUserInput || chatState === ChatState.Compacting)
       return undefined;
@@ -281,24 +284,40 @@ export default function BaseChat({
       ? {
           id: request.id,
           name: call.name,
-          title: formatToolAction(intl, call.name, call.arguments, 'running', 'headline'),
+          title: formatProgressAction(progressIntl, call, 'running', replyLocale),
           awaitingResult: call.arguments.__inputPreview !== true,
         }
       : undefined;
-  }, [messages, activeToolCallIds, chatState, intl]);
+  }, [messages, activeToolCallIds, chatState, progressIntl, replyLocale]);
   const currentAction = currentTool?.title;
-  const currentStage = useMemo(
-    () =>
-      promptActivity ? currentWorkStage(messages, promptActivity.sourceUserMessageId) : undefined,
-    [messages, promptActivity]
+  const sourceUserMessageId = promptActivity?.sourceUserMessageId;
+  const workContext = useMemo(
+    () => {
+      const context = sourceUserMessageId ? currentWorkContext(messages, sourceUserMessageId) : undefined;
+      return context && fitsProgressLanguage(context.title, replyLocale) ? context : undefined;
+    },
+    [messages, sourceUserMessageId, replyLocale]
   );
+  const receipt = useMemo(() => {
+    if (!sourceUserMessageId || workContext || currentTool) return;
+    const last = latestReturnedAction(messages, sourceUserMessageId, true);
+    if (!last || last.arguments.__inputPreview) return;
+    if (!['read', 'write', 'edit', 'pwsh', 'bash', 'shell'].includes(last.name)) return;
+    return formatProgressAction(progressIntl, last, 'completed', replyLocale);
+  }, [sourceUserMessageId, workContext, currentTool, messages, progressIntl, replyLocale]);
+  const currentStage = workContext?.planned ? undefined : workContext?.title;
   // Translate the existing host-owned progress notice, never infer completion
   // from model prose. The host clears this notice after the check returns.
   const checkingResults = isCheckingExecutionResults(progressMessage);
   const workStatus = useWorkStatus({
     chatState,
     activity: promptActivity,
+    compact: true,
+    progressIntl,
+    toolName: currentTool?.name,
+    receipt: currentStage ? progressIntl.formatMessage(i18n.lastStage, { stage: currentStage }) : receipt,
     stage: currentStage,
+    step: workContext?.planned ? workContext.title : undefined,
     action: currentAction,
     actionId: currentTool?.id,
     checking: checkingResults,
@@ -968,17 +987,10 @@ export default function BaseChat({
                     hint={workStatus.hint}
                     announcement={workStatus.announcement}
                     assistantName="CodePro"
-                    workStatusSource={workStatus.source}
-                    activeToolName={workStatus.source === 'toolInput' ? workStatus.preview.name : currentTool?.name}
+                    workStatusSource={workStatus.displaySource}
+                    activeToolName={workStatus.displayTool}
                   />
-                  {!currentAction &&
-                    !checkingResults &&
-                    currentStage &&
-                    (chatState === ChatState.Thinking || chatState === ChatState.Streaming) && (
-                      <p className="pb-2 text-xs text-text-secondary truncate" title={currentStage}>
-                        {intl.formatMessage(i18n.lastStage, { stage: currentStage })}
-                      </p>
-                    )}
+
                 </div>
               )}
               {!readonlyHistory && !loadingHistory && !showHistoryLoading &&

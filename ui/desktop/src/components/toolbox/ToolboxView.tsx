@@ -41,7 +41,6 @@ import { localizeToolboxItem } from './toolboxLocalization';
 import { capabilityExample } from './capabilityExamples';
 import { groupRepositoryTools } from './toolboxModel';
 import RepositoryConnections from '../settings/auth/RepositoryConnections';
-import { selectNativeText } from '../../utils/nativeLocalization';
 
 const EMPTY_MODEL: ToolboxModel = { capabilities: [], methods: [], apps: [], external: [] };
 type VisibleToolboxSection = Extract<
@@ -350,7 +349,7 @@ function BuiltInToolDetails({ item, onClose }: { item?: ToolboxItem; onClose: ()
     item.reference?.value === 'qwen_computer' && name.startsWith('mcp__qwen_computer__')
       ? name.slice('mcp__qwen_'.length)
       : name;
-  const example = capabilityExample(item.reference?.value ?? item.name, intl.locale);
+  const example = capabilityExample(item.reference?.value ?? item.name, intl);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto">
@@ -556,16 +555,12 @@ export default function ToolboxView() {
       : model[selectedSection].length > 0;
   const builtInSkills = items.filter((item) => item.repositoryMembers || isBuiltInSkill(item));
   const installedSkills = items.filter((item) => item.kind === 'skill' && !isBuiltInSkill(item));
-  const joinHeading = (scope: string, noun: string) =>
-    /^(zh|ja|ko)(-|$)/i.test(intl.locale) ? `${scope}${noun}` : `${scope} ${noun}`;
-  const builtInSkillsHeading = joinHeading(
-    intl.formatMessage(i18n.builtIn),
-    intl.formatMessage(i18n.methods)
-  );
-  const installedSkillsHeading = joinHeading(
-    intl.formatMessage(i18n.installed),
-    intl.formatMessage(i18n.methods)
-  );
+  const builtInSkillsHeading = intl.formatMessage({
+    id: 'toolbox.builtInSkills', defaultMessage: 'Built-in skills',
+  });
+  const installedSkillsHeading = intl.formatMessage({
+    id: 'toolbox.installedSkills', defaultMessage: 'Installed skills',
+  });
 
   const openItem = (item: ToolboxItem) => {
     if (item.repositoryMembers) {
@@ -674,17 +669,17 @@ export default function ToolboxView() {
     );
     const groups = [
       {
-        title: selectNativeText(intl.locale, 'Development and debugging', '开发与排错', '開發與除錯'),
+        title: intl.formatMessage({ id: 'toolboxView.developmentAndDebugging', defaultMessage: 'Development and debugging' }),
         icon: Code2,
         names: ['systematic-debugging', 'verification-before-completion', 'code-navigation', 'versioned-docs'],
       },
       {
-        title: selectNativeText(intl.locale, 'Web development and acceptance', '网页开发与验收', '網頁開發與驗收'),
+        title: intl.formatMessage({ id: 'toolboxView.webDevelopmentAndAcceptance', defaultMessage: 'Web development and acceptance' }),
         icon: Globe,
         names: ['modern-web-guidance', 'web-acceptance'],
       },
       {
-        title: selectNativeText(intl.locale, 'Images, video and pets', '图片、视频与宠物', '圖片、影片與寵物'),
+        title: intl.formatMessage({ id: 'toolboxView.imagesVideoAndPets', defaultMessage: 'Images, video and pets' }),
         icon: Film,
         names: ['comfyui', 'media-quality'],
       },
@@ -698,7 +693,7 @@ export default function ToolboxView() {
       <>
         {renderGrid(basicTools)}
         {basicSkills.length > 0 && (
-          <ToolboxGroup title={selectNativeText(intl.locale, 'General skills', '通用技能', '通用技能')}
+          <ToolboxGroup title={intl.formatMessage({ id: 'toolboxView.generalSkills', defaultMessage: 'General skills' })}
             count={basicSkills.length} icon={<BookOpenCheck className="size-4" aria-hidden="true" />}
             searching={Boolean(query.trim())} defaultOpen>
             {renderGrid(basicSkills)}
@@ -739,10 +734,7 @@ export default function ToolboxView() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-medium text-text-primary">{intl.formatMessage({ id: 'toolbox.session.context', defaultMessage: 'Tools for this conversation' })}</p>
-                  <p className="mt-1 text-xs leading-5 text-text-secondary">{selectNativeText(intl.locale,
-                    'Add tools here, then return to the same conversation. No new chat needed.',
-                    '添加工具后可返回原对话使用，无需新建对话。',
-                    '新增工具後可返回原對話使用，無需建立新對話。')}</p>
+                  <p className="mt-1 text-xs leading-5 text-text-secondary">{intl.formatMessage({ id: 'toolboxView.addToolsHereThenReturnToThe', defaultMessage: 'Add tools here, then return to the same conversation. No new chat needed.' })}</p>
                 </div>
               </div>
               <Button asChild variant="outline" size="sm" className="shrink-0 gap-2 bg-background-primary">
@@ -928,15 +920,10 @@ export default function ToolboxView() {
               <DialogContent className="max-h-[85vh] overflow-y-auto">
                 <DialogHeader>
                   <DialogTitle>
-                    {selectNativeText(intl.locale, 'Code repositories', '代码仓库', '程式碼儲存庫')}
+                    {intl.formatMessage({ id: 'toolboxView.codeRepositories', defaultMessage: 'Code repositories' })}
                   </DialogTitle>
                   <DialogDescription>
-                    {selectNativeText(
-                      intl.locale,
-                      'Local Git is built in. Sign in to manage GitHub repositories.',
-                      '已内置本地 Git，登录后可管理 GitHub 仓库。',
-                      '已內建本機 Git，登入後可管理 GitHub 儲存庫。'
-                    )}
+                    {intl.formatMessage({ id: 'toolboxView.localGitIsBuiltInSignIn', defaultMessage: 'Local Git is built in. Sign in to manage GitHub repositories.' })}
                   </DialogDescription>
                 </DialogHeader>
                 <RepositoryConnections />

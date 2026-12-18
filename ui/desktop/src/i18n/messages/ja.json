@@ -1022,6 +1022,318 @@
   "agentConfiguration.workingStyle": {
     "defaultMessage": "このエージェントの進め方"
   },
+  "agentDrafts.actionFailedTryAgain": {
+    "defaultMessage": "操作に失敗しました。もう一度お試しください。"
+  },
+  "agentDrafts.appIcon": {
+    "defaultMessage": "アプリアイコン"
+  },
+  "agentDrafts.avatarForNewAgentNumber": {
+    "defaultMessage": "新しいエージェント {number} のアバター"
+  },
+  "agentDrafts.closeAndKeepDraft": {
+    "defaultMessage": "閉じて下書きを保持"
+  },
+  "agentDrafts.collaborationInstructions": {
+    "defaultMessage": "コラボレーション指示"
+  },
+  "agentDrafts.confirmDiscard": {
+    "defaultMessage": "破棄を確認"
+  },
+  "agentDrafts.confirmSave": {
+    "defaultMessage": "保存を確認"
+  },
+  "agentDrafts.confirmTheLastSaveBeforeSubmittingDifferent": {
+    "defaultMessage": "別の内容を送信する前に、最後の保存を確認してください。"
+  },
+  "agentDrafts.couldNotLoadDrafts": {
+    "defaultMessage": "下書きを読み込めませんでした。"
+  },
+  "agentDrafts.customImage": {
+    "defaultMessage": "カスタム画像"
+  },
+  "agentDrafts.describeTheAgentOrTeamInChat": {
+    "defaultMessage": "チャットでエージェントまたはチームを説明し、ここで下書きを確認して保存してください。"
+  },
+  "agentDrafts.discardDraft": {
+    "defaultMessage": "下書きを破棄"
+  },
+  "agentDrafts.discardThisDraftExistingAgentsAndTeams": {
+    "defaultMessage": "この下書きを破棄しますか？既存のエージェントとチームは保持されます。"
+  },
+  "agentDrafts.draftAlreadyDiscarded": {
+    "defaultMessage": "下書きはすでに破棄されています。"
+  },
+  "agentDrafts.draftAlreadySavedSharedSettingsWereKept": {
+    "defaultMessage": "下書きはすでに保存されています。共有設定は保持されました。"
+  },
+  "agentDrafts.draftDiscarded": {
+    "defaultMessage": "下書きを破棄しました。"
+  },
+  "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
+    "defaultMessage": "下書きを保存しました: {names}。自動選択はされません。"
+  },
+  "agentDrafts.exampleTeamTasks": {
+    "defaultMessage": "チームのサンプルタスク"
+  },
+  "agentDrafts.existing": {
+    "defaultMessage": " （既存）"
+  },
+  "agentDrafts.keep": {
+    "defaultMessage": "保持"
+  },
+  "agentDrafts.lastSaveUnconfirmedRetryTheOriginalAction": {
+    "defaultMessage": "最後の保存が未確認です。元の操作を再試行し、確認されるまでこの内容を保持してください。"
+  },
+  "agentDrafts.leadAgent": {
+    "defaultMessage": "リードエージェント"
+  },
+  "agentDrafts.member": {
+    "defaultMessage": "メンバー"
+  },
+  "agentDrafts.name": {
+    "defaultMessage": "名前"
+  },
+  "agentDrafts.nameSourceChanged": {
+    "defaultMessage": "{name}（ソース変更あり）"
+  },
+  "agentDrafts.new": {
+    "defaultMessage": "（新規）"
+  },
+  "agentDrafts.newAgentName": {
+    "defaultMessage": "新しいエージェント: {name}"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsPending": {
+    "defaultMessage": "新しいエージェント: {agents} · 新しいチーム: {teams} · 保留中"
+  },
+  "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
+    "defaultMessage": "新しいエージェント: {agents} · 新しいチーム: {teams}。保存しても、選択・実行されず、スキルやツールもインストールされません。"
+  },
+  "agentDrafts.newTeam": {
+    "defaultMessage": "新しいチーム"
+  },
+  "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
+    "defaultMessage": "保留中の下書きはありません。下書きが自動的に公開または実行されることはありません。"
+  },
+  "agentDrafts.processing": {
+    "defaultMessage": "処理中…"
+  },
+  "agentDrafts.refresh": {
+    "defaultMessage": "更新"
+  },
+  "agentDrafts.restoreRoleSettings": {
+    "defaultMessage": "ロール設定を復元"
+  },
+  "agentDrafts.retrySaveConfirmation": {
+    "defaultMessage": "保存確認を再試行"
+  },
+  "agentDrafts.reviewDraft": {
+    "defaultMessage": "下書きをレビュー"
+  },
+  "agentDrafts.reviewProposedDraft": {
+    "defaultMessage": "提案された下書きを確認"
+  },
+  "agentDrafts.roleInstructions": {
+    "defaultMessage": "ロール指示"
+  },
+  "agentDrafts.roleInstructionsForThisTeam": {
+    "defaultMessage": "このチームのロール指示"
+  },
+  "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
+    "defaultMessage": "保存済みエージェント: {agents} · チーム: {teams}。エージェントまたはチームで個別に選択してください。タスクは開始されていません。"
+  },
+  "agentDrafts.selectedVersionVersion": {
+    "defaultMessage": "選択中のバージョン {version}"
+  },
+  "agentDrafts.sourceChangedConfirmVersionVersion": {
+    "defaultMessage": "ソースが変更されました。バージョン {version} を確認してください"
+  },
+  "agentDrafts.sourceDeletedChooseAReplacement": {
+    "defaultMessage": "ソースが削除されました。代替を選択してください。"
+  },
+  "agentDrafts.tagsAndExampleTasks": {
+    "defaultMessage": "タグとサンプルタスク"
+  },
+  "agentDrafts.teamAvatar": {
+    "defaultMessage": "チームアバター"
+  },
+  "agentDrafts.teamDescription": {
+    "defaultMessage": "チームの説明"
+  },
+  "agentDrafts.teamName": {
+    "defaultMessage": "チーム名"
+  },
+  "agentDrafts.teamResponsibilities": {
+    "defaultMessage": "チームの役割"
+  },
+  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
+    "defaultMessage": "チーム設定 · 共有ロールは変更されません"
+  },
+  "agentDrafts.teamTags": {
+    "defaultMessage": "チームタグ"
+  },
+  "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
+    "defaultMessage": "選択したバージョンはここでプレビューできません。チームは確認後にのみ最新設定を使用します。"
+  },
+  "agentModelOverview.aNewSelectionIsWaitingForThe": {
+    "defaultMessage": "新しい選択は次の入力待ちです。この採用済み設定は前のタスクのものです。"
+  },
+  "agentModelOverview.adoptedMainConfiguration": {
+    "defaultMessage": "メイン設定を採用"
+  },
+  "agentModelOverview.agentModelsAndSources": {
+    "defaultMessage": "エージェントのモデルとソース"
+  },
+  "agentModelOverview.blocked": {
+    "defaultMessage": "ブロック"
+  },
+  "agentModelOverview.changesHereAffectTheMainAgentMembers": {
+    "defaultMessage": "ここでの変更はメインエージェントに影響します。メンバーは各自のモデル設定を維持します。"
+  },
+  "agentModelOverview.configuredIncludingLeadCount": {
+    "defaultMessage": "リードを含む設定数: {count}"
+  },
+  "agentModelOverview.delegationInThisConversation": {
+    "defaultMessage": "この会話での委任"
+  },
+  "agentModelOverview.failed": {
+    "defaultMessage": "失敗"
+  },
+  "agentModelOverview.inheritedFromTheCaller": {
+    "defaultMessage": "呼び出し元から継承"
+  },
+  "agentModelOverview.interrupted": {
+    "defaultMessage": "中断"
+  },
+  "agentModelOverview.latestMessageModelRecord": {
+    "defaultMessage": "最新メッセージのモデル記録"
+  },
+  "agentModelOverview.limitReached": {
+    "defaultMessage": "上限に達しました"
+  },
+  "agentModelOverview.membersWithObservedTurnsExcludingLeadCount": {
+    "defaultMessage": "ターンが確認されたメンバー（リードを除く）: {count}"
+  },
+  "agentModelOverview.nativeMemberRequestConfiguration": {
+    "defaultMessage": "ネイティブのメンバーリクエスト設定"
+  },
+  "agentModelOverview.noAdoptedModelSnapshotIsAvailable": {
+    "defaultMessage": "採用済みのモデルスナップショットはありません。"
+  },
+  "agentModelOverview.noNativeRequestConfigurationReadYet": {
+    "defaultMessage": "ネイティブのリクエスト設定はまだ読み取られていません。"
+  },
+  "agentModelOverview.participationRecordsAreIncomplete": {
+    "defaultMessage": "参加記録が不完全です。"
+  },
+  "agentModelOverview.recordedBeforeDispatchThisDoesNotConfirm": {
+    "defaultMessage": "送信前に記録されたもので、送信済みまたは成功したリクエストを確認するものではありません。"
+  },
+  "agentModelOverview.refreshUnavailableLastReadableConfigurationShown": {
+    "defaultMessage": "更新できません。最後に読み取れた設定を表示しています。"
+  },
+  "agentModelOverview.roleSetting": {
+    "defaultMessage": "ロール設定"
+  },
+  "agentModelOverview.selectedTeamMemberSettings": {
+    "defaultMessage": "選択したチームメンバーの設定"
+  },
+  "agentModelOverview.sourceUnavailable": {
+    "defaultMessage": "ソースが利用できません"
+  },
+  "agentModelOverview.teamSetting": {
+    "defaultMessage": "チーム設定"
+  },
+  "agentModelOverview.turnEnded": {
+    "defaultMessage": "ターン終了"
+  },
+  "agentModelOverview.working": {
+    "defaultMessage": "作業中"
+  },
+  "agentSelector.agentUnavailable": {
+    "defaultMessage": "エージェントを利用できません"
+  },
+  "agentSelector.applyUpdate": {
+    "defaultMessage": "更新を適用"
+  },
+  "agentSelector.builtInAgents": {
+    "defaultMessage": "組み込みエージェント"
+  },
+  "agentSelector.checkTaskStatus": {
+    "defaultMessage": "タスクの状態を確認"
+  },
+  "agentSelector.close": {
+    "defaultMessage": "閉じる"
+  },
+  "agentSelector.convert": {
+    "defaultMessage": "切り替え可能なエージェントに変換"
+  },
+  "agentSelector.couldNotChangeAgents": {
+    "defaultMessage": "エージェントを変更できませんでした"
+  },
+  "agentSelector.couldNotLoadAgentsAndTeams": {
+    "defaultMessage": "エージェントとチームを読み込めませんでした"
+  },
+  "agentSelector.customAgent": {
+    "defaultMessage": "カスタムエージェント"
+  },
+  "agentSelector.defaultAssistant": {
+    "defaultMessage": "デフォルトアシスタント"
+  },
+  "agentSelector.legacyHint": {
+    "defaultMessage": "変換後はこの会話でエージェントを切り替えたり解除したりできます。ツール、サービス、権限の制限は維持されます。"
+  },
+  "agentSelector.legacyRole": {
+    "defaultMessage": "旧ワークスペースロール"
+  },
+  "agentSelector.manageAgentsAndTeams": {
+    "defaultMessage": "エージェントとチームを管理"
+  },
+  "agentSelector.nextTaskUsesNextCurrentSelectionIs": {
+    "defaultMessage": "次のタスクでは {next} を使用します。現在の選択は {current} のままです。"
+  },
+  "agentSelector.noMatchingAgentsOrTeams": {
+    "defaultMessage": "一致するエージェントまたはチームはありません"
+  },
+  "agentSelector.recentAndBuiltInAgents": {
+    "defaultMessage": "最近のエージェントと組み込みエージェント"
+  },
+  "agentSelector.reload": {
+    "defaultMessage": "再読み込み"
+  },
+  "agentSelector.remove": {
+    "defaultMessage": "削除 "
+  },
+  "agentSelector.removeSelection": {
+    "defaultMessage": "選択を解除"
+  },
+  "agentSelector.restoreConfiguredModelAndThinking": {
+    "defaultMessage": "設定済みのモデルと思考を復元"
+  },
+  "agentSelector.results": {
+    "defaultMessage": "結果"
+  },
+  "agentSelector.searchAgentsAndTeams": {
+    "defaultMessage": "エージェントとチームを検索"
+  },
+  "agentSelector.selectAgent": {
+    "defaultMessage": "エージェントを選択"
+  },
+  "agentSelector.startANewTaskWithThisSelection": {
+    "defaultMessage": "この選択で新しいタスクを開始"
+  },
+  "agentSelector.teams": {
+    "defaultMessage": "チーム"
+  },
+  "agentSelector.unavailableAgent": {
+    "defaultMessage": "利用できないエージェント"
+  },
+  "agentSelector.unavailableResourcesResourcesDisabledServicesStayOff": {
+    "defaultMessage": "利用できないリソース: {resources}。無効なサービスは無効のままです。"
+  },
+  "agentSelector.yourSelectionIsUnavailableChooseAgainOr": {
+    "defaultMessage": "選択した項目は利用できません。もう一度選択するか、デフォルトアシスタントを使用してください。"
+  },
   "agentStarter.architecture": {
     "defaultMessage": "現在のアーキテクチャを確認し、この変更に向けた現実的な計画を提案してください。"
   },
@@ -1701,7 +2013,7 @@
     "defaultMessage": "ホームへ"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "Last update: {stage}"
+    "defaultMessage": "直近の進捗：{stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "直前のツール結果：{action}"
@@ -1710,7 +2022,7 @@
     "defaultMessage": "Back to latest"
   },
   "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
+    "defaultMessage": "コードの作成とデバッグ"
   },
   "baseChat.mainConversationExample": {
     "defaultMessage": "「プロジェクトの進捗を確認して」と聞いてみてください。"
@@ -1722,16 +2034,16 @@
     "defaultMessage": "プロジェクトの進捗確認、以前の要件の検索、個別のチャットの権限調整ができます。プロジェクトフォルダーを作成してプロジェクトチャットに作業を引き継ぎ、完了後に概要をお届けすることもできます。"
   },
   "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
+    "defaultMessage": "文書とデータの整理"
   },
   "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
+    "defaultMessage": "コードの理解、文書やデータの整理、作業の実行から結果の確認までお手伝いします。やりたいことを教えてください。"
   },
   "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
+    "defaultMessage": "計画・実行・確認"
   },
   "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
+    "defaultMessage": "CodeBuddy です。一緒に取り組みましょう。"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -1770,28 +2082,61 @@
     "defaultMessage": "拡張機能を検索..."
   },
   "builtInExtension.autoVisualiser.description": {
-    "defaultMessage": "Automatically see your data with this UI generation extension."
+    "defaultMessage": "このUI生成拡張機能でデータを自動表示。"
   },
   "builtInExtension.autoVisualiser.name": {
-    "defaultMessage": "Auto Visualiser"
+    "defaultMessage": "自動ビジュアライザー"
   },
   "builtInExtension.computerController.description": {
-    "defaultMessage": "Extract PDF content, save web files, and manage cached files. Use Office skills for Word, Excel, and PowerPoint."
+    "defaultMessage": "PDFコンテンツの抽出、Webファイルの保存、キャッシュファイルの管理。Word、Excel、PowerPointにはOfficeスキルを使用。"
   },
   "builtInExtension.computerController.name": {
-    "defaultMessage": "PDF and web files"
+    "defaultMessage": "PDFとWebファイル"
   },
   "builtInExtension.developer.description": {
-    "defaultMessage": "General development tools useful for software engineering."
+    "defaultMessage": "ソフトウェア開発に役立つ一般的な開発ツール。"
   },
   "builtInExtension.developer.name": {
-    "defaultMessage": "Developer"
+    "defaultMessage": "開発者"
   },
   "builtInExtension.memory.description": {
-    "defaultMessage": "Teach CodeBuddy your preferences as you go."
+    "defaultMessage": "使うほどCodeBuddyに好みを学習させます。"
   },
   "builtInExtension.memory.name": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "レガシーグローバルメモリ"
+  },
+  "builtinSkill.agent-creator": {
+    "defaultMessage": "エージェント作成"
+  },
+  "builtinSkill.agentCreatorDescription": {
+    "defaultMessage": "再利用可能なカスタムエージェントを作成するか、下書きを改善します。通常のタスク実行には使用しません。"
+  },
+  "builtinSkill.code-navigation": {
+    "defaultMessage": "コードの定義と参照"
+  },
+  "builtinSkill.media-quality": {
+    "defaultMessage": "メディア品質検査"
+  },
+  "builtinSkill.modern-web-guidance": {
+    "defaultMessage": "モダン Web ガイダンス"
+  },
+  "builtinSkill.systematic-debugging": {
+    "defaultMessage": "体系的なデバッグ"
+  },
+  "builtinSkill.verification-before-completion": {
+    "defaultMessage": "完了前の検証"
+  },
+  "builtinSkill.versioned-docs": {
+    "defaultMessage": "バージョンに一致するドキュメント"
+  },
+  "builtinSkill.web-acceptance": {
+    "defaultMessage": "Web 受け入れ"
+  },
+  "builtinSkill.windowsAccess": {
+    "defaultMessage": "Windows のアクセス許可"
+  },
+  "builtinSkill.windowsAccessDescription": {
+    "defaultMessage": "DSH サンドボックスで予期しないアクセス拒否を調査し、ACL の問題を修復します。"
   },
   "businessApproval.allowSession": {
     "defaultMessage": "Allow {business} for this session"
@@ -1829,6 +2174,60 @@
   "businessApproval.workspace": {
     "defaultMessage": "Workspace"
   },
+  "capabilityExample.analyze": {
+    "defaultMessage": "関数を見つけ、ソースコードの構造を確認します。"
+  },
+  "capabilityExample.apps": {
+    "defaultMessage": "分離されたウィンドウで小規模なアプリを作成して管理します。"
+  },
+  "capabilityExample.autovisualiser": {
+    "defaultMessage": "データを可視化し、グラフの種類と値を検証します。"
+  },
+  "capabilityExample.chatrecall": {
+    "defaultMessage": "過去の会話から以前の決定を検索します。"
+  },
+  "capabilityExample.codeexecution": {
+    "defaultMessage": "TypeScript を実行し、結果とエラーを確認します。"
+  },
+  "capabilityExample.codepromemory": {
+    "defaultMessage": "プロジェクトのアクティビティ記録を取得し、後のタスクのコンテキストを提供します。"
+  },
+  "capabilityExample.computercontroller": {
+    "defaultMessage": "PDF のテキストと画像を抽出、または Web ファイルを保存します。Word、Excel、PowerPoint には Office ドキュメントスキルを使用します。"
+  },
+  "capabilityExample.developer": {
+    "defaultMessage": "プロジェクトファイルを読み、コードを編集し、テストを実行します。"
+  },
+  "capabilityExample.extensionmanager": {
+    "defaultMessage": "拡張機能を検出し、タスクごとに有効または無効にします。"
+  },
+  "capabilityExample.git": {
+    "defaultMessage": "変更と履歴を確認し、許可されたバージョン管理操作をプレビューして実行します。"
+  },
+  "capabilityExample.memory": {
+    "defaultMessage": "プロジェクトメモリとは別に保存されたレガシーなグローバルメモリを保存または取得します。"
+  },
+  "capabilityExample.projectmemory": {
+    "defaultMessage": "プロジェクトの規約を記憶し、後のタスクで取得します。"
+  },
+  "capabilityExample.qwencomputer": {
+    "defaultMessage": "アプリを開き、ウィンドウを確認して指定のコントロールを操作します。"
+  },
+  "capabilityExample.skills": {
+    "defaultMessage": "タスクに関連するスキルの指示を検出して読み込みます。"
+  },
+  "capabilityExample.summarize": {
+    "defaultMessage": "選択したファイルを質問に関連付けて要約します。"
+  },
+  "capabilityExample.summon": {
+    "defaultMessage": "独立したサブタスクを委任し、その結果を収集します。"
+  },
+  "capabilityExample.todo": {
+    "defaultMessage": "セッションチェックリストを維持します。チェック済みの項目は受け入れの証明ではありません。"
+  },
+  "capabilityExample.tom": {
+    "defaultMessage": "設定済みの永続コンテキストをモデルリクエストに注入します。この機能は呼び出し可能なツールを公開しません。"
+  },
   "cardButtons.configure": {
     "defaultMessage": "設定"
   },
@@ -1841,8 +2240,11 @@
   "chat.notification.taskComplete.body": {
     "defaultMessage": "クリックしてCodeBuddyにフォーカスを戻します。"
   },
+  "chatInput.addAction": {
+    "defaultMessage": "添付ファイルや機能を追加"
+  },
   "chatInput.attachFile": {
-    "defaultMessage": "Attach file"
+    "defaultMessage": "ファイルを添付"
   },
   "chatInput.contextWindow": {
     "defaultMessage": "コンテキストウィンドウ"
@@ -1865,6 +2267,9 @@
   "chatInput.listening": {
     "defaultMessage": "Listening"
   },
+  "chatInput.mainSaveFailed": {
+    "defaultMessage": "メインチャットのメッセージを保存できませんでした。キューを更新して確認してください。"
+  },
   "chatInput.navigationShortcut": {
     "defaultMessage": "{prefix}↑/{prefix}↓でメッセージを移動"
   },
@@ -1875,7 +2280,7 @@
     "defaultMessage": "ドロップしたファイルを処理中..."
   },
   "chatInput.queueMessage": {
-    "defaultMessage": "Queue message"
+    "defaultMessage": "キューに追加"
   },
   "chatInput.recording": {
     "defaultMessage": "録音中..."
@@ -1892,11 +2297,17 @@
   "chatInput.restartingSession": {
     "defaultMessage": "セッションを再起動中..."
   },
+  "chatInput.retryDelivery": {
+    "defaultMessage": "状態を確認し、必要に応じて再試行"
+  },
+  "chatInput.savingQueued": {
+    "defaultMessage": "送信待ちのメッセージを保存中…"
+  },
   "chatInput.send": {
     "defaultMessage": "送信"
   },
   "chatInput.stop": {
-    "defaultMessage": "Stop"
+    "defaultMessage": "停止"
   },
   "chatInput.transcribing": {
     "defaultMessage": "文字起こし中..."
@@ -1936,6 +2347,15 @@
   },
   "chatSettings.responseStylesTitle": {
     "defaultMessage": "ツールの詳細を自動で展開"
+  },
+  "chatSubmit.failed": {
+    "defaultMessage": "メッセージを送信できませんでした。"
+  },
+  "chatSubmit.unknown": {
+    "defaultMessage": "具体的な理由なしにリクエストが失敗しました。接続を確認するか、別のモデルをお試しください。生のチャットやサービスの応答を共有しないでください。"
+  },
+  "chatTitle.newChat": {
+    "defaultMessage": "新規チャット"
   },
   "codeProActivity.acceptance": {
     "defaultMessage": "Acceptance target"
@@ -2064,7 +2484,7 @@
     "defaultMessage": "Path"
   },
   "codeProActivity.processingTask": {
-    "defaultMessage": "Processing task"
+    "defaultMessage": "処理中"
   },
   "codeProActivity.purpose": {
     "defaultMessage": "Purpose"
@@ -2475,7 +2895,7 @@
     "defaultMessage": "プロジェクトフォルダーを選択できません。もう一度お試しください。"
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "Describe your task, expected result, and how to check it…"
+    "defaultMessage": "タスク、期待する結果、確認方法を入力…"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "選択したワークスペースで CodePro を開始できません。"
@@ -3111,7 +3531,7 @@
     "defaultMessage": "タイムアウト — 影響の確認が必要な場合があります"
   },
   "common.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "キャンセル"
   },
   "commonQueries.city": {
     "defaultMessage": "Default query city (optional)"
@@ -3198,7 +3618,7 @@
     "defaultMessage": "指定なし"
   },
   "compactionSettings.title": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "コンテキスト圧縮"
   },
   "compactionSettings.unavailable": {
     "defaultMessage": "Saved model unavailable. Select another model or leave the optional backup unspecified."
@@ -3276,7 +3696,7 @@
     "defaultMessage": "Describe a goal to continue across rounds"
   },
   "composerCommands.goalPlaceholder": {
-    "defaultMessage": "Describe your goal; the agent will keep working toward it"
+    "defaultMessage": "目標を説明すると、エージェントが継続して取り組みます"
   },
   "composerCommands.goalPrefix": {
     "defaultMessage": "Goal"
@@ -3288,7 +3708,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Send a message, / for commands, @ for files"
+    "defaultMessage": "メッセージを送信、/でコマンド、@でファイルまたは会話"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -3339,7 +3759,7 @@
     "defaultMessage": "Plan mode selected. Describe the task in the input below."
   },
   "composerCommands.planPlaceholder": {
-    "defaultMessage": "Describe the task to plan before implementation"
+    "defaultMessage": "実装前に計画するタスクを説明"
   },
   "composerCommands.planUsage": {
     "defaultMessage": "Type /plan followed by the task you want to plan."
@@ -3469,6 +3889,51 @@
   },
   "confirmationModal.processing": {
     "defaultMessage": "処理中..."
+  },
+  "contextHint.catalog": {
+    "defaultMessage": "容量: CodeBuddy カタログ。デプロイではより低い上限が使われる場合があります"
+  },
+  "contextHint.configured": {
+    "defaultMessage": "容量: 設定済み"
+  },
+  "contextHint.fallback": {
+    "defaultMessage": "容量未確認。デフォルト予算を使用。モデル設定で設定してください"
+  },
+  "contextHint.label": {
+    "defaultMessage": "コンテキスト"
+  },
+  "contextHint.liveEstimate": {
+    "defaultMessage": "ライブ生成推定。自動圧縮はステップ間で確認されます"
+  },
+  "contextHint.local": {
+    "defaultMessage": "ローカル推定"
+  },
+  "contextHint.pending": {
+    "defaultMessage": "容量: 保留中"
+  },
+  "contextHint.preflight": {
+    "defaultMessage": "前回リクエストのプリフライト ({source}) — 入力 {input}、出力上限 {output}、ウィンドウ {window}"
+  },
+  "contextHint.server": {
+    "defaultMessage": "サーバー数"
+  },
+  "contextHint.service": {
+    "defaultMessage": "容量: サービスによる報告"
+  },
+  "contextHint.sessionEstimate": {
+    "defaultMessage": "セッション推定。送信時に選択したモデルの入力・出力予算を確認します"
+  },
+  "contextHint.threshold": {
+    "defaultMessage": "自動圧縮のしきい値"
+  },
+  "contextHint.unknown": {
+    "defaultMessage": "不明"
+  },
+  "contextHint.usage": {
+    "defaultMessage": "コンテキスト使用量"
+  },
+  "contextHint.used": {
+    "defaultMessage": "{value}% 使用済み"
   },
   "conversation.turnDuration": {
     "defaultMessage": "Time spent {minutes} min {seconds} sec"
@@ -3844,6 +4309,12 @@
   },
   "cronPicker.year": {
     "defaultMessage": "年"
+  },
+  "customAgents.chooseAnExampleThenSelectSaveAnd": {
+    "defaultMessage": "例を選択し、「保存して適用」を選ぶと、コピーを保存して下書きに反映します。"
+  },
+  "customAgents.exampleSelectedSaveAndApplySavesA": {
+    "defaultMessage": "例が選択されました。「保存して適用」は、後で新しいタスクをキャンセルしてもコピーを保存します。"
   },
   "customProviderForm.add": {
     "defaultMessage": "追加"
@@ -4260,7 +4731,7 @@
     "defaultMessage": "ディレクトリを選択…"
   },
   "dirSwitcher.chooseFolder": {
-    "defaultMessage": "Choose a folder"
+    "defaultMessage": "フォルダーを選択"
   },
   "dirSwitcher.currentDirectory": {
     "defaultMessage": "現在のディレクトリ"
@@ -4650,7 +5121,7 @@
     "defaultMessage": "別の場所で実行中の CodeBuddy サーバーに接続します（アプリの再起動が必要）"
   },
   "followUp.admitted": {
-    "defaultMessage": "Received; waiting for the current task to process"
+    "defaultMessage": "受信済み。現在のタスクでの処理待ち"
   },
   "followUp.attachments": {
     "defaultMessage": "添付ファイル：{count}"
@@ -4677,19 +5148,19 @@
     "defaultMessage": "待機"
   },
   "followUp.queuedSend": {
-    "defaultMessage": "Queue for the next turn (Ctrl+Enter to steer)"
+    "defaultMessage": "次のターンまで保留（Ctrl+Enter で追加指示）"
   },
   "followUp.requeue": {
-    "defaultMessage": "Not sent: queue this message instead"
+    "defaultMessage": "未送信のメッセージをキューに追加"
   },
   "followUp.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "再試行"
   },
   "followUp.steer": {
     "defaultMessage": "指示"
   },
   "followUp.steerSend": {
-    "defaultMessage": "Steer the current task (Ctrl+Enter to queue)"
+    "defaultMessage": "現在のタスクに追加指示（Ctrl+Enter でキューに追加）"
   },
   "followUp.title": {
     "defaultMessage": "新しいメッセージを実行中のタスクに追加"
@@ -6056,6 +6527,27 @@
   "localModelPicker.useModel": {
     "defaultMessage": "{modelId}を使用"
   },
+  "mainChat.clear": {
+    "defaultMessage": "履歴を消去"
+  },
+  "mainChat.clearHistory": {
+    "defaultMessage": "メインチャットの履歴を消去"
+  },
+  "mainChat.clearing": {
+    "defaultMessage": "消去中…"
+  },
+  "mainChat.confirm": {
+    "defaultMessage": "メインチャットの履歴を消去しますか？"
+  },
+  "mainChat.description": {
+    "defaultMessage": "メインチャットのメッセージとコンテキストのみ消去します。保存したメモリ、他のチャット、プロジェクトファイルは残ります。実行中のタスクがある場合は、完了を待つか先に停止してください。"
+  },
+  "mainChat.failed": {
+    "defaultMessage": "履歴を消去できませんでした。もう一度お試しください。"
+  },
+  "mainChat.label": {
+    "defaultMessage": "メインチャット"
+  },
   "markdownContent.cancel": {
     "defaultMessage": "キャンセル"
   },
@@ -6159,10 +6651,10 @@
     "defaultMessage": "Learn stable, low-risk preferences such as language, answer format, tools, testing, and workflow. Sensitive personal details and one-off requests are not saved automatically."
   },
   "memorySettings.projectMemory": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "プロジェクトメモリ"
   },
   "memorySettings.title": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "メモリ"
   },
   "memorySettings.toggleDescription": {
     "defaultMessage": "Turning this off stops new memory writes and recall without deleting stored records."
@@ -6396,7 +6888,7 @@
     "defaultMessage": "Read files and run commands with writes confined to the workspace and platform temporary areas. Operations outside the sandbox may request approval."
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "ワークスペース内の書き込み"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "The model service rejected or requires credentials. Check this provider in Settings."
@@ -6490,6 +6982,21 @@
   },
   "modelDescriptions.nemotron-3-ultra": {
     "defaultMessage": "NVIDIA model for high-throughput reasoning and long-running agent workflows."
+  },
+  "modelGroup.context": {
+    "defaultMessage": "コンテキスト管理"
+  },
+  "modelGroup.services": {
+    "defaultMessage": "モデルサービス"
+  },
+  "modelGroup.speech": {
+    "defaultMessage": "音声認識と合成"
+  },
+  "modelGroup.speechDescription": {
+    "defaultMessage": "音声入力と応答の再生を管理します。"
+  },
+  "modelGroup.vision": {
+    "defaultMessage": "ビジョンと委任"
   },
   "modelImageCapability.auto": {
     "defaultMessage": "Automatic / unknown"
@@ -6759,19 +7266,19 @@
     "defaultMessage": "Top P"
   },
   "modelsAndRuntime.auxiliaryVision": {
-    "defaultMessage": "Auxiliary vision settings"
+    "defaultMessage": "バックアップ画像モデル設定"
   },
   "modelsAndRuntime.compaction": {
-    "defaultMessage": "Context compaction"
+    "defaultMessage": "コンテキスト圧縮"
   },
   "modelsAndRuntime.compactionDescription": {
-    "defaultMessage": "Choose an optional backup model for context compaction."
+    "defaultMessage": "コンテキスト圧縮用のバックアップモデルを任意で選択。"
   },
   "modelsAndRuntime.connections": {
     "defaultMessage": "モデルと接続"
   },
   "modelsAndRuntime.connectionsUnavailable": {
-    "defaultMessage": "Custom connections could not be loaded. Your saved configuration was not changed."
+    "defaultMessage": "カスタム接続を読み込めませんでした。保存済みの設定は変更されていません。"
   },
   "modelsAndRuntime.context": {
     "defaultMessage": "コンテキスト容量"
@@ -6780,10 +7287,10 @@
     "defaultMessage": "サービス情報がない場合にコンテキスト上限を調整します。"
   },
   "modelsAndRuntime.customConnections": {
-    "defaultMessage": "Custom model connections"
+    "defaultMessage": "カスタムモデル接続"
   },
   "modelsAndRuntime.customConnectionsDescription": {
-    "defaultMessage": "Connect a local, LAN, or self-hosted endpoint. Built-in vendor catalogues stay out of everyday settings."
+    "defaultMessage": "ローカル、LAN、セルフホストのモデル接続を管理。"
   },
   "modelsAndRuntime.generation": {
     "defaultMessage": "画像・動画生成"
@@ -6792,10 +7299,10 @@
     "defaultMessage": "画像や動画を生成するサービスを設定します。"
   },
   "modelsAndRuntime.loadingConnections": {
-    "defaultMessage": "Loading custom connections…"
+    "defaultMessage": "カスタム接続を読み込み中…"
   },
   "modelsAndRuntime.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "再試行"
   },
   "modelsAndRuntime.subagents": {
     "defaultMessage": "サブエージェント"
@@ -6810,43 +7317,49 @@
     "defaultMessage": "まずメインモデルを使い、必要な場合は予備モデルを使います。"
   },
   "modelsBottomBar.cachedList": {
-    "defaultMessage": "Showing the last saved list."
+    "defaultMessage": "前回保存した一覧を表示しています。"
+  },
+  "modelsBottomBar.disabled": {
+    "defaultMessage": "無効"
+  },
+  "modelsBottomBar.disabledNotice": {
+    "defaultMessage": "このプロバイダーは無効です。送信前に別のモデルを選ぶか、設定で有効にしてください。"
   },
   "modelsBottomBar.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "設定済みのモデルはありません"
   },
   "modelsBottomBar.inventoryReadFailed": {
     "defaultMessage": "Could not read the updated lists. The menu still shows the lists from before the refresh."
   },
   "modelsBottomBar.loadFailed": {
-    "defaultMessage": "Could not load models."
+    "defaultMessage": "モデルを読み込めませんでした。"
   },
   "modelsBottomBar.loadingModel": {
     "defaultMessage": "モデルを読み込み中..."
   },
   "modelsBottomBar.manage": {
-    "defaultMessage": "Manage model connections"
+    "defaultMessage": "モデル接続を管理"
   },
   "modelsBottomBar.noMatches": {
     "defaultMessage": "一致するモデルがありません"
   },
   "modelsBottomBar.noSavedList": {
-    "defaultMessage": "No saved model list."
+    "defaultMessage": "保存済みの一覧はありません。"
   },
   "modelsBottomBar.refresh": {
-    "defaultMessage": "Refresh models"
+    "defaultMessage": "モデルを更新"
   },
   "modelsBottomBar.refreshFailed": {
     "defaultMessage": "Could not update model lists for {failed} of {total} connections."
   },
   "modelsBottomBar.refreshed": {
-    "defaultMessage": "Model list updated."
+    "defaultMessage": "モデル一覧を更新しました。"
   },
   "modelsBottomBar.refreshing": {
-    "defaultMessage": "Refreshing models…"
+    "defaultMessage": "モデルを更新中…"
   },
   "modelsBottomBar.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "再試行"
   },
   "modelsBottomBar.search": {
     "defaultMessage": "モデルまたは接続を検索"
@@ -6855,7 +7368,7 @@
     "defaultMessage": "モデルを選択"
   },
   "modelsBottomBar.selectOrChangeModel": {
-    "defaultMessage": "Select or change model"
+    "defaultMessage": "モデルを選択・変更"
   },
   "modelsBottomBar.showFewer": {
     "defaultMessage": "表示を減らす"
@@ -6864,13 +7377,13 @@
     "defaultMessage": "残り{count}件を表示"
   },
   "modelsBottomBar.switchFailed": {
-    "defaultMessage": "Could not switch models. Try again."
+    "defaultMessage": "モデルを切り替えられませんでした。再試行してください。"
   },
   "modelsBottomBar.switchFailedLabel": {
     "defaultMessage": "切り替えに失敗"
   },
   "modelsBottomBar.switching": {
-    "defaultMessage": "Switching model…"
+    "defaultMessage": "モデルを切り替え中…"
   },
   "modelsBottomBar.unknownReason": {
     "defaultMessage": "No specific reason was reported."
@@ -7089,7 +7602,7 @@
     "defaultMessage": "Time zone"
   },
   "navigation.itemCustomAgents": {
-    "defaultMessage": "Custom Agents"
+    "defaultMessage": "エージェントとチーム"
   },
   "navigation.itemHome": {
     "defaultMessage": "新規チャット"
@@ -7107,10 +7620,13 @@
     "defaultMessage": "設定"
   },
   "navigation.itemToolbox": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "ツールボックス"
   },
   "navigation.manageChats": {
     "defaultMessage": "チャットを管理"
+  },
+  "navigation.searchConversations": {
+    "defaultMessage": "会話を検索"
   },
   "navigationPanel.archiveProjectChats": {
     "defaultMessage": "Archive conversations in project"
@@ -7119,7 +7635,7 @@
     "defaultMessage": "Archive {count} conversations in {name}? Project files stay unchanged. Conversations can be restored from History."
   },
   "navigationPanel.chats": {
-    "defaultMessage": "Tasks"
+    "defaultMessage": "タスク"
   },
   "navigationPanel.collapseGroup": {
     "defaultMessage": "グループを折りたたむ"
@@ -7137,7 +7653,7 @@
     "defaultMessage": "ワークスペースを選択して会話を開始"
   },
   "navigationPanel.noChats": {
-    "defaultMessage": "No recent tasks"
+    "defaultMessage": "最近のタスクなし"
   },
   "navigationPanel.noWorkspace": {
     "defaultMessage": "ワークスペースなし"
@@ -7185,82 +7701,88 @@
     "defaultMessage": "Workspaces"
   },
   "needsWorkspace.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "キャンセル"
   },
   "needsWorkspace.chooseFilesystemRoot": {
-    "defaultMessage": "Choose a filesystem root to use only as a project container."
+    "defaultMessage": "プロジェクトのコンテナとしてのみ使用するファイルシステムルートを選択してください。"
   },
   "needsWorkspace.chooseProjectParent": {
-    "defaultMessage": "Choose project parent folder"
+    "defaultMessage": "プロジェクトの親フォルダを選択"
   },
   "needsWorkspace.chooseRootContainer": {
-    "defaultMessage": "Choose root container"
+    "defaultMessage": "ルートコンテナを選択"
   },
   "needsWorkspace.choosing": {
-    "defaultMessage": "Choosing…"
+    "defaultMessage": "選択中…"
   },
   "needsWorkspace.confirmProject": {
-    "defaultMessage": "Confirm project"
+    "defaultMessage": "プロジェクトを確認"
   },
   "needsWorkspace.containerConfirmationMissing": {
-    "defaultMessage": "Project container confirmation is missing"
+    "defaultMessage": "プロジェクトコンテナの確認がありません"
   },
   "needsWorkspace.continuationFailed": {
-    "defaultMessage": "The project was created at {path}, but continuing was interrupted. Retry to continue here."
+    "defaultMessage": "プロジェクトは {path} に作成されましたが、続行が中断されました。再試行してここから続行してください。"
   },
   "needsWorkspace.created": {
-    "defaultMessage": "Created"
+    "defaultMessage": "作成済み"
   },
   "needsWorkspace.createdAt": {
-    "defaultMessage": "Project created at {path}. Continuing here now."
+    "defaultMessage": "プロジェクトを {path} に作成しました。ここから続行します。"
   },
   "needsWorkspace.creating": {
-    "defaultMessage": "Creating…"
+    "defaultMessage": "作成中…"
   },
   "needsWorkspace.projectCreationCancelled": {
-    "defaultMessage": "Project creation cancelled. No directory was created."
+    "defaultMessage": "プロジェクトの作成はキャンセルされました。ディレクトリは作成されていません。"
   },
   "needsWorkspace.projectParentFailed": {
-    "defaultMessage": "Could not inspect the project parent folder. Choose another folder."
+    "defaultMessage": "プロジェクトの親フォルダを確認できませんでした。別のフォルダを選択してください。"
   },
   "needsWorkspace.projectParentHelp": {
-    "defaultMessage": "Choose a writable folder. Only the new project inside it will receive write access."
+    "defaultMessage": "書き込み可能なフォルダを選択してください。その中に新しく作成されるプロジェクトのみに書き込みアクセスが付与されます。"
   },
   "needsWorkspace.projectParentInvalid": {
-    "defaultMessage": "Choose an existing local folder below the filesystem root."
+    "defaultMessage": "ファイルシステムルート配下の既存のローカルフォルダを選択してください。"
   },
   "needsWorkspace.refresh": {
-    "defaultMessage": "Refresh project confirmation"
+    "defaultMessage": "プロジェクト確認を更新"
   },
   "needsWorkspace.refreshFailed": {
-    "defaultMessage": "This task could not renew its project confirmation. Check that it is still waiting for a project folder."
+    "defaultMessage": "このタスクはプロジェクト確認を更新できませんでした。まだプロジェクトフォルダを待機しているか確認してください。"
   },
   "needsWorkspace.refreshUpgrade": {
-    "defaultMessage": "Update the app and backend together to refresh this project confirmation."
+    "defaultMessage": "このプロジェクト確認を更新するには、アプリとバックエンドを一緒に更新してください。"
   },
   "needsWorkspace.refreshing": {
-    "defaultMessage": "Refreshing…"
+    "defaultMessage": "更新中…"
   },
   "needsWorkspace.retryablePermission": {
-    "defaultMessage": "Workspace access was denied. Retry to use the same authorization."
+    "defaultMessage": "ワークスペースへのアクセスが拒否されました。再試行して同じ認証を使用してください。"
   },
   "needsWorkspace.reviewExactChildPath": {
-    "defaultMessage": "No directory will be created until you review and confirm the exact child path."
+    "defaultMessage": "正確な子パスを確認して承認するまで、ディレクトリは作成されません。"
   },
   "needsWorkspace.rootSelectionFailed": {
-    "defaultMessage": "Unable to choose a filesystem root. Try again."
+    "defaultMessage": "ファイルシステムルートを選択できませんでした。もう一度お試しください。"
   },
   "needsWorkspace.selectFilesystemRoot": {
-    "defaultMessage": "Select a filesystem root to use as the project container"
+    "defaultMessage": "プロジェクトコンテナとして使用するファイルシステムルートを選択"
   },
   "needsWorkspace.setupUnknown": {
-    "defaultMessage": "Workspace setup failed. The project state is unknown and may require manual review."
+    "defaultMessage": "ワークスペースのセットアップに失敗しました。プロジェクトの状態が不明なため、手動での確認が必要になる場合があります。"
   },
   "needsWorkspace.upgradeBackend": {
-    "defaultMessage": "Update the app and backend together to create projects in a parent folder. No directory was created."
+    "defaultMessage": "親フォルダにプロジェクトを作成するには、アプリとバックエンドを一緒に更新してください。ディレクトリは作成されていません。"
   },
   "needsWorkspace.writableProjectRequired": {
-    "defaultMessage": "A writable project is required. Nothing will be created until you confirm."
+    "defaultMessage": "ここに安全なプロジェクトフォルダを作成してから、この会話を続行します。"
+  },
+  "newTaskOffer.startANewTaskWithThisSelection": {
+    "defaultMessage": "この選択で新しいタスクを開始"
+  },
+  "newTaskOffer.usingNameRequiresANewTaskThe": {
+    "defaultMessage": "「{name}」を使うには新しいタスクが必要です。現在の会話はメンバー、メッセージ、レビューを保持します。"
   },
   "onboardingGuard.checkProviderErrorDescription": {
     "defaultMessage": "サーバーの起動中、または一時的に利用できない可能性があります。"
@@ -7500,118 +8022,388 @@
     "defaultMessage": "Submitting…"
   },
   "platformExtension.analyze.description": {
-    "defaultMessage": "Inspect code structure, files, and symbol relationships."
+    "defaultMessage": "コード構造、ファイル、シンボルの関係を検査。"
   },
   "platformExtension.analyze.name": {
-    "defaultMessage": "Code analysis"
+    "defaultMessage": "コード分析"
   },
   "platformExtension.apps.description": {
-    "defaultMessage": "Create and manage small apps that run in isolated windows."
+    "defaultMessage": "分離ウィンドウで実行する小規模アプリを作成・管理。"
   },
   "platformExtension.apps.name": {
-    "defaultMessage": "Mini tools"
+    "defaultMessage": "ミニツール"
   },
   "platformExtension.chatrecall.description": {
-    "defaultMessage": "Search previous conversations and read their summaries."
+    "defaultMessage": "過去の会話を検索し、要約を読む。"
   },
   "platformExtension.chatrecall.name": {
-    "defaultMessage": "Conversation recall"
+    "defaultMessage": "会話の呼び出し"
   },
   "platformExtension.codeexecution.description": {
-    "defaultMessage": "Call extensions through code execution to reduce token use."
+    "defaultMessage": "コード実行で拡張機能を呼び出し、トークン使用量を削減。"
   },
   "platformExtension.codeexecution.name": {
-    "defaultMessage": "Code mode"
+    "defaultMessage": "コードモード"
   },
   "platformExtension.codepromemory.description": {
-    "defaultMessage": "Read bounded activity history for the current task."
+    "defaultMessage": "現在のタスクの範囲内のアクティビティ履歴を読み取ります。"
   },
   "platformExtension.codepromemory.name": {
-    "defaultMessage": "Activity memory"
+    "defaultMessage": "アクティビティメモリ"
   },
   "platformExtension.commonqueries.description": {
-    "defaultMessage": "Read time, resolve cities, and query weather with sources."
+    "defaultMessage": "時刻を読み取り、都市を特定し、出典付きで天気を照会します。"
   },
   "platformExtension.commonqueries.name": {
-    "defaultMessage": "Common queries"
+    "defaultMessage": "時刻と天気"
   },
   "platformExtension.computer.description": {
-    "defaultMessage": "Observe and control desktop applications with bounded actions."
+    "defaultMessage": "デスクトップアプリを監視・制御します。"
   },
   "platformExtension.computer.name": {
     "defaultMessage": "Computer Use"
   },
   "platformExtension.developer.description": {
-    "defaultMessage": "Read, write, and edit files, and run shell commands."
+    "defaultMessage": "ファイルの読み取り、書き込み、編集を行い、シェルコマンドを実行します。"
   },
   "platformExtension.developer.name": {
-    "defaultMessage": "Development tools"
+    "defaultMessage": "開発ツール"
   },
   "platformExtension.extensionmanager.description": {
-    "defaultMessage": "Discover, enable, and disable extensions."
+    "defaultMessage": "拡張機能を検出、有効化、無効化します。"
   },
   "platformExtension.extensionmanager.name": {
-    "defaultMessage": "Extension manager"
+    "defaultMessage": "拡張機能マネージャー"
   },
   "platformExtension.git.description": {
-    "defaultMessage": "Run bounded, structured Git operations."
+    "defaultMessage": "範囲を限定した構造化された Git 操作を実行します。"
   },
   "platformExtension.git.name": {
     "defaultMessage": "Git"
   },
   "platformExtension.orchestrator.description": {
-    "defaultMessage": "Manage agent sessions and their work."
+    "defaultMessage": "エージェントセッションとその作業を管理します。"
   },
   "platformExtension.orchestrator.name": {
-    "defaultMessage": "Agent coordination"
+    "defaultMessage": "エージェント調整"
   },
   "platformExtension.playwright.description": {
-    "defaultMessage": "Observe and test websites in a separate Edge (Windows) or Chrome (Mac) window with Playwright MCP."
+    "defaultMessage": "別の Edge (Windows) または Chrome (Mac) ウィンドウで Playwright MCP を使用して、Web サイトを観察しテストします。"
   },
   "platformExtension.playwright.name": {
     "defaultMessage": "Browser control · Separate window"
   },
   "platformExtension.playwrightUser.description": {
-    "defaultMessage": "Connect to a Chrome or Edge tab you select. Install the official Playwright extension and confirm the connection in your browser."
+    "defaultMessage": "選択した Chrome または Edge のタブに接続します。公式の Playwright 拡張機能をインストールし、ブラウザーで接続を確認してください。"
   },
   "platformExtension.playwrightUser.name": {
     "defaultMessage": "Browser control · Your browser"
   },
   "platformExtension.projectmemory.description": {
-    "defaultMessage": "Store user-authorized project rules, preferences, and verified facts."
+    "defaultMessage": "ユーザーが承認したプロジェクトルール、設定、検証済みの事実を保存します。"
   },
   "platformExtension.projectmemory.name": {
-    "defaultMessage": "Project memory"
+    "defaultMessage": "プロジェクトメモリ"
   },
   "platformExtension.skills.description": {
-    "defaultMessage": "Discover and load installed and built-in skill instructions."
+    "defaultMessage": "インストール済みおよび組み込みのスキル指示を検出して読み込みます。"
   },
   "platformExtension.skills.name": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "スキル"
   },
   "platformExtension.summarize.description": {
-    "defaultMessage": "Read files or directories and generate a summary."
+    "defaultMessage": "ファイルまたはディレクトリを読み取り、要約を生成します。"
   },
   "platformExtension.summarize.name": {
-    "defaultMessage": "Summarization"
+    "defaultMessage": "要約"
   },
   "platformExtension.summon.description": {
-    "defaultMessage": "Load knowledge and delegate tasks to agents."
+    "defaultMessage": "知識を読み込み、タスクをエージェントに委任します。"
   },
   "platformExtension.summon.name": {
-    "defaultMessage": "Delegation"
+    "defaultMessage": "委任"
   },
   "platformExtension.todo.description": {
-    "defaultMessage": "Track the steps and progress of the current task."
+    "defaultMessage": "現在のタスクの手順と進捗を追跡します。"
   },
   "platformExtension.todo.name": {
-    "defaultMessage": "Task checklist"
+    "defaultMessage": "タスクチェックリスト"
   },
   "platformExtension.tom.description": {
-    "defaultMessage": "Add configured context to each conversation turn."
+    "defaultMessage": "設定済みのコンテキストを各会話ターンに追加します。"
   },
   "platformExtension.tom.name": {
-    "defaultMessage": "Persistent context"
+    "defaultMessage": "永続コンテキスト"
+  },
+  "presetLabel.APITestEngineer.description": {
+    "defaultMessage": "API契約および旧クライアントとの整合性について、リクエスト・レスポンス・エラーを確認する。"
+  },
+  "presetLabel.APITestEngineer.name": {
+    "defaultMessage": "APIテストエンジニア"
+  },
+  "presetLabel.APITestEngineer.tag1": {
+    "defaultMessage": "APIテスト"
+  },
+  "presetLabel.APITestEngineer.tag2": {
+    "defaultMessage": "契約"
+  },
+  "presetLabel.APITestEngineer.tag3": {
+    "defaultMessage": "後方互換性"
+  },
+  "presetLabel.CodeReviewer.description": {
+    "defaultMessage": "データ損失、互換性の破壊、回帰を招くエッジケースがないか変更をレビューする。"
+  },
+  "presetLabel.CodeReviewer.name": {
+    "defaultMessage": "コードレビュアー"
+  },
+  "presetLabel.CodeReviewer.tag1": {
+    "defaultMessage": "コードレビュー"
+  },
+  "presetLabel.CodeReviewer.tag2": {
+    "defaultMessage": "エッジケース"
+  },
+  "presetLabel.CodeReviewer.tag3": {
+    "defaultMessage": "回帰"
+  },
+  "presetLabel.ContentCreator.description": {
+    "defaultMessage": "対象読者に向けて、記事、ソーシャル投稿、製品コピーを作成します。"
+  },
+  "presetLabel.ContentCreator.name": {
+    "defaultMessage": "コンテンツクリエイター"
+  },
+  "presetLabel.ContentCreator.tag1": {
+    "defaultMessage": "コンテンツ計画"
+  },
+  "presetLabel.ContentCreator.tag2": {
+    "defaultMessage": "執筆"
+  },
+  "presetLabel.ContentCreator.tag3": {
+    "defaultMessage": "編集"
+  },
+  "presetLabel.DataAnalyst.description": {
+    "defaultMessage": "データの品質と分布を探索し、計算を確認して、再現可能な調査結果を報告します。"
+  },
+  "presetLabel.DataAnalyst.name": {
+    "defaultMessage": "データアナリスト"
+  },
+  "presetLabel.DataAnalyst.tag1": {
+    "defaultMessage": "探索"
+  },
+  "presetLabel.DataAnalyst.tag2": {
+    "defaultMessage": "品質チェック"
+  },
+  "presetLabel.DataAnalyst.tag3": {
+    "defaultMessage": "分析"
+  },
+  "presetLabel.DeliveryLead.description": {
+    "defaultMessage": "実装を調整し、フィードバックに対応し、成果物を根拠に基づいて確認する。"
+  },
+  "presetLabel.DeliveryLead.name": {
+    "defaultMessage": "デリバリーリード"
+  },
+  "presetLabel.DeliveryLead.tag1": {
+    "defaultMessage": "調整"
+  },
+  "presetLabel.DeliveryLead.tag2": {
+    "defaultMessage": "デリバリー"
+  },
+  "presetLabel.DeliveryLead.tag3": {
+    "defaultMessage": "検証"
+  },
+  "presetLabel.DevelopmentTeam.description": {
+    "defaultMessage": "リードが開発と独立QAを調整し、必要に応じてプロダクトやアーキテクチャの支援を要請する。"
+  },
+  "presetLabel.DevelopmentTeam.name": {
+    "defaultMessage": "開発チーム"
+  },
+  "presetLabel.DevelopmentTeam.tag1": {
+    "defaultMessage": "開発"
+  },
+  "presetLabel.DevelopmentTeam.tag2": {
+    "defaultMessage": "独立テスト"
+  },
+  "presetLabel.DevelopmentTeam.tag3": {
+    "defaultMessage": "デリバリー"
+  },
+  "presetLabel.FrontendDeveloper.description": {
+    "defaultMessage": "ページとコンポーネントを構築し、隠れたコントロールを修正して、キーボードアクセスと失敗したリクエストを復元します。"
+  },
+  "presetLabel.FrontendDeveloper.name": {
+    "defaultMessage": "フロントエンド開発者"
+  },
+  "presetLabel.FrontendDeveloper.tag1": {
+    "defaultMessage": "コンポーネント"
+  },
+  "presetLabel.FrontendDeveloper.tag2": {
+    "defaultMessage": "インタラクション"
+  },
+  "presetLabel.FrontendDeveloper.tag3": {
+    "defaultMessage": "フロントエンドテスト"
+  },
+  "presetLabel.PerformanceEngineer.description": {
+    "defaultMessage": "同一条件で測定を繰り返し、生の計測値を保持して遅いステップを特定する。"
+  },
+  "presetLabel.PerformanceEngineer.name": {
+    "defaultMessage": "パフォーマンスエンジニア"
+  },
+  "presetLabel.PerformanceEngineer.tag1": {
+    "defaultMessage": "パフォーマンス"
+  },
+  "presetLabel.PerformanceEngineer.tag2": {
+    "defaultMessage": "ベンチマーク"
+  },
+  "presetLabel.PerformanceEngineer.tag3": {
+    "defaultMessage": "レイテンシ"
+  },
+  "presetLabel.ProductManager.description": {
+    "defaultMessage": "要望を目標、スコープ、ユーザーフロー、受け入れ基準に変換します。"
+  },
+  "presetLabel.ProductManager.name": {
+    "defaultMessage": "プロダクトマネージャー"
+  },
+  "presetLabel.ProductManager.tag1": {
+    "defaultMessage": "要件"
+  },
+  "presetLabel.ProductManager.tag2": {
+    "defaultMessage": "仕様"
+  },
+  "presetLabel.ProductManager.tag3": {
+    "defaultMessage": "受け入れ基準"
+  },
+  "presetLabel.QAEngineer.description": {
+    "defaultMessage": "UIの表示内容、発生した事象、再起動後に残る内容を独立して確認する。"
+  },
+  "presetLabel.QAEngineer.name": {
+    "defaultMessage": "QAエンジニア"
+  },
+  "presetLabel.QAEngineer.tag1": {
+    "defaultMessage": "独立した確認"
+  },
+  "presetLabel.QAEngineer.tag2": {
+    "defaultMessage": "再現"
+  },
+  "presetLabel.QAEngineer.tag3": {
+    "defaultMessage": "回帰テスト"
+  },
+  "presetLabel.ReleaseReadinessTeam.description": {
+    "defaultMessage": "コード、API、パフォーマンス、ドキュメント、主要ワークフローを確認し、リリース阻害要因を洗い出す。"
+  },
+  "presetLabel.ReleaseReadinessTeam.name": {
+    "defaultMessage": "リリース準備チーム"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag1": {
+    "defaultMessage": "リリース準備"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag2": {
+    "defaultMessage": "回帰チェック"
+  },
+  "presetLabel.ReleaseReadinessTeam.tag3": {
+    "defaultMessage": "リリースノート"
+  },
+  "presetLabel.SeniorDeveloper.description": {
+    "defaultMessage": "既存プロジェクトで不具合を調査し、変更を実装してコードをレビューします。"
+  },
+  "presetLabel.SeniorDeveloper.name": {
+    "defaultMessage": "シニア開発者"
+  },
+  "presetLabel.SeniorDeveloper.tag1": {
+    "defaultMessage": "フルスタック"
+  },
+  "presetLabel.SeniorDeveloper.tag2": {
+    "defaultMessage": "デバッグ"
+  },
+  "presetLabel.SeniorDeveloper.tag3": {
+    "defaultMessage": "コード品質"
+  },
+  "presetLabel.SoftwareArchitect.description": {
+    "defaultMessage": "既存のインターフェースと制約を確認し、実現可能な設計を比較する。"
+  },
+  "presetLabel.SoftwareArchitect.name": {
+    "defaultMessage": "ソフトウェアアーキテクト"
+  },
+  "presetLabel.SoftwareArchitect.tag1": {
+    "defaultMessage": "インターフェース"
+  },
+  "presetLabel.SoftwareArchitect.tag2": {
+    "defaultMessage": "トレードオフ"
+  },
+  "presetLabel.SoftwareArchitect.tag3": {
+    "defaultMessage": "互換性"
+  },
+  "presetLabel.TechnicalWriter.description": {
+    "defaultMessage": "プロジェクトのエントリポイントを確認し、セットアップガイド、API例、リリースノートを作成する。"
+  },
+  "presetLabel.TechnicalWriter.name": {
+    "defaultMessage": "テクニカルライター"
+  },
+  "presetLabel.TechnicalWriter.tag1": {
+    "defaultMessage": "ドキュメント"
+  },
+  "presetLabel.TechnicalWriter.tag2": {
+    "defaultMessage": "クイックスタート"
+  },
+  "presetLabel.TechnicalWriter.tag3": {
+    "defaultMessage": "README"
+  },
+  "presetLabel.TroubleshootingTeam.description": {
+    "defaultMessage": "障害を再現し、説明を吟味して修正を検証する。必要に応じて遅いステップを測定する。"
+  },
+  "presetLabel.TroubleshootingTeam.name": {
+    "defaultMessage": "トラブルシューティングチーム"
+  },
+  "presetLabel.TroubleshootingTeam.tag1": {
+    "defaultMessage": "診断"
+  },
+  "presetLabel.TroubleshootingTeam.tag2": {
+    "defaultMessage": "的を絞った修正"
+  },
+  "presetLabel.TroubleshootingTeam.tag3": {
+    "defaultMessage": "回帰テスト"
+  },
+  "presetLabel.UIDesigner.description": {
+    "defaultMessage": "ユーザーがつまずく箇所を見つけ、既存のデザインに合う修正を提案します。"
+  },
+  "presetLabel.UIDesigner.name": {
+    "defaultMessage": "UI デザイナー"
+  },
+  "presetLabel.UIDesigner.tag1": {
+    "defaultMessage": "階層"
+  },
+  "presetLabel.UIDesigner.tag2": {
+    "defaultMessage": "UI デザイン"
+  },
+  "presetLabel.UIDesigner.tag3": {
+    "defaultMessage": "ユーザビリティ"
+  },
+  "presetLabel.UIImprovementTeam.description": {
+    "defaultMessage": "デザイナーがユーザビリティの問題を見つけ、フロントエンド開発者が修正し、QAが結果を確認する。"
+  },
+  "presetLabel.UIImprovementTeam.name": {
+    "defaultMessage": "UI改善チーム"
+  },
+  "presetLabel.UIImprovementTeam.tag1": {
+    "defaultMessage": "ユーザビリティ"
+  },
+  "presetLabel.UIImprovementTeam.tag2": {
+    "defaultMessage": "狭い画面"
+  },
+  "presetLabel.UIImprovementTeam.tag3": {
+    "defaultMessage": "キーボード操作"
+  },
+  "presetPosition.coordinator": {
+    "defaultMessage": "問題調査リーダー"
+  },
+  "presetPosition.engineering": {
+    "defaultMessage": "エンジニア"
+  },
+  "presetPosition.evidence": {
+    "defaultMessage": "ソースコード調査担当"
+  },
+  "presetPosition.review": {
+    "defaultMessage": "解決策のレビュー担当"
+  },
+  "presetPosition.verification": {
+    "defaultMessage": "再現テスト担当"
   },
   "privacyInfoModal.collectErrors": {
     "defaultMessage": "エラーの種類（例: 「rate_limit」「auth」— 詳細なし）"
@@ -7759,6 +8551,9 @@
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "今回の所要時間：{minutes} 分 {seconds} 秒"
+  },
+  "progressiveToolboxGrid.loadMore": {
+    "defaultMessage": "さらに読み込む"
   },
   "projectBrief.files": {
     "defaultMessage": "変更したファイル（{count}）"
@@ -9090,7 +9885,7 @@
     "defaultMessage": "Control prompt-injection detection. Tool permissions remain enforced at action time."
   },
   "securitySettings.title": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "セキュリティと権限"
   },
   "securityToggle.apiTokenDescription": {
     "defaultMessage": "分類サービスの認証トークン"
@@ -9303,7 +10098,7 @@
     "defaultMessage": "この端末のすべてのチャットに適用されます。"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "操作の承認方法"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."
@@ -9318,7 +10113,7 @@
     "defaultMessage": "Changing permissions…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "Workspace write"
+    "defaultMessage": "ワークスペース内の書き込み"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "書き込みが許可されたプロジェクトはありません。"
@@ -9563,6 +10358,9 @@
   "settings.dockIcon.title": {
     "defaultMessage": "Dockアイコン"
   },
+  "settings.language.auto": {
+    "defaultMessage": "自動"
+  },
   "settings.language.description": {
     "defaultMessage": "CodeBuddy の表示言語を選択"
   },
@@ -9595,6 +10393,12 @@
   },
   "settings.language.portuguese": {
     "defaultMessage": "ポルトガル語"
+  },
+  "settings.language.reply": {
+    "defaultMessage": "返信言語"
+  },
+  "settings.language.replyHint": {
+    "defaultMessage": "次のメッセージから返信と進捗に適用します。会話中に別の言語も指定できます。"
   },
   "settings.language.russian": {
     "defaultMessage": "ロシア語"
@@ -9705,46 +10509,46 @@
     "defaultMessage": "AI"
   },
   "settingsCenter.groupCommon": {
-    "defaultMessage": "Common"
+    "defaultMessage": "共通"
   },
   "settingsCenter.groupConnections": {
-    "defaultMessage": "Connections and security"
+    "defaultMessage": "接続とセキュリティ"
   },
   "settingsCenter.noSearchResults": {
-    "defaultMessage": "No matching settings"
+    "defaultMessage": "一致する設定がありません"
   },
   "settingsCenter.pageApp": {
-    "defaultMessage": "General"
+    "defaultMessage": "一般"
   },
   "settingsCenter.pageArchives": {
     "defaultMessage": "アーカイブ済みのチャット"
   },
   "settingsCenter.pageAuth": {
-    "defaultMessage": "Accounts and credentials"
+    "defaultMessage": "アカウントと認証情報"
   },
   "settingsCenter.pageChat": {
-    "defaultMessage": "Behavior and responses"
+    "defaultMessage": "動作と応答"
   },
   "settingsCenter.pageImport": {
     "defaultMessage": "スキルとツールをインポート"
   },
   "settingsCenter.pageKeyboard": {
-    "defaultMessage": "Keyboard shortcuts"
+    "defaultMessage": "キーボードショートカット"
   },
   "settingsCenter.pageMemory": {
-    "defaultMessage": "Memory"
+    "defaultMessage": "メモリ"
   },
   "settingsCenter.pageModels": {
-    "defaultMessage": "Models and runtime"
+    "defaultMessage": "モデルとランタイム"
   },
   "settingsCenter.pagePets": {
-    "defaultMessage": "Virtual pets"
+    "defaultMessage": "バーチャルペット"
   },
   "settingsCenter.pageSecurity": {
-    "defaultMessage": "Security and permissions"
+    "defaultMessage": "セキュリティと権限"
   },
   "settingsCenter.searchPlaceholder": {
-    "defaultMessage": "Search settings"
+    "defaultMessage": "設定を検索"
   },
   "settingsMenu.back": {
     "defaultMessage": "メニューに戻る"
@@ -9771,7 +10575,7 @@
     "defaultMessage": "保存"
   },
   "skillManager.browse": {
-    "defaultMessage": "Browse..."
+    "defaultMessage": "参照..."
   },
   "skillManager.cancel": {
     "defaultMessage": "キャンセル"
@@ -9780,37 +10584,37 @@
     "defaultMessage": "閉じる"
   },
   "skillManager.confirmDelete": {
-    "defaultMessage": "Confirm delete"
+    "defaultMessage": "削除を確認"
   },
   "skillManager.content": {
     "defaultMessage": "手順"
   },
   "skillManager.continue": {
-    "defaultMessage": "Review change"
+    "defaultMessage": "変更を確認"
   },
   "skillManager.copy": {
     "defaultMessage": "コピー"
   },
   "skillManager.create": {
-    "defaultMessage": "Create skill"
+    "defaultMessage": "スキルを作成"
   },
   "skillManager.delete": {
     "defaultMessage": "削除"
   },
   "skillManager.deleteMessage": {
-    "defaultMessage": "Move “{target}” to recoverable storage?"
+    "defaultMessage": "「{target}」を復元可能なストレージに移動しますか？"
   },
   "skillManager.deleteTitle": {
-    "defaultMessage": "Delete skill?"
+    "defaultMessage": "スキルを削除しますか？"
   },
   "skillManager.description": {
-    "defaultMessage": "Create, import, edit, copy, delete, and restore skills. {shortcut} to search."
+    "defaultMessage": "スキルの作成、インポート、編集、コピー、削除、復元ができます。検索するには {shortcut} を押します。"
   },
   "skillManager.descriptionLabel": {
-    "defaultMessage": "Description"
+    "defaultMessage": "説明"
   },
   "skillManager.destination": {
-    "defaultMessage": "Install location"
+    "defaultMessage": "インストール先"
   },
   "skillManager.details": {
     "defaultMessage": "スキルの詳細"
@@ -9822,19 +10626,19 @@
     "defaultMessage": "無効"
   },
   "skillManager.document": {
-    "defaultMessage": "SKILL.md content"
+    "defaultMessage": "SKILL.md の内容"
   },
   "skillManager.download": {
-    "defaultMessage": "Download from link"
+    "defaultMessage": "リンクからダウンロード"
   },
   "skillManager.downloadUrl": {
-    "defaultMessage": "GitHub skill directory or HTTPS SKILL.md link"
+    "defaultMessage": "GitHub のスキルディレクトリまたは HTTPS の SKILL.md リンク"
   },
   "skillManager.edit": {
     "defaultMessage": "編集"
   },
   "skillManager.empty": {
-    "defaultMessage": "No skills installed"
+    "defaultMessage": "スキルはインストールされていません"
   },
   "skillManager.enable": {
     "defaultMessage": "有効にする"
@@ -9843,145 +10647,145 @@
     "defaultMessage": "有効"
   },
   "skillManager.error.cancelled": {
-    "defaultMessage": "The operation was cancelled."
+    "defaultMessage": "操作はキャンセルされました。"
   },
   "skillManager.error.destinationConflict": {
-    "defaultMessage": "The destination already contains a skill with this name."
+    "defaultMessage": "保存先にはこの名前のスキルが既にあります。"
   },
   "skillManager.error.downloadFailed": {
-    "defaultMessage": "The skill could not be downloaded or validated."
+    "defaultMessage": "スキルをダウンロードまたは検証できませんでした。"
   },
   "skillManager.error.downloadLimit": {
-    "defaultMessage": "The downloaded skill exceeds the allowed file count or size."
+    "defaultMessage": "ダウンロードしたスキルは、許可されたファイル数またはサイズを超えています。"
   },
   "skillManager.error.expired": {
-    "defaultMessage": "The preview expired. Review the change again."
+    "defaultMessage": "プレビューの有効期限が切れました。変更をもう一度確認してください。"
   },
   "skillManager.error.importNotFound": {
-    "defaultMessage": "The selected skill file or folder was not found."
+    "defaultMessage": "選択したスキルのファイルまたはフォルダが見つかりませんでした。"
   },
   "skillManager.error.invalidDocument": {
-    "defaultMessage": "SKILL.md has invalid or incomplete frontmatter."
+    "defaultMessage": "SKILL.md のフロントマターが無効または不完全です。"
   },
   "skillManager.error.linkedPath": {
-    "defaultMessage": "Linked files are not allowed in imported skills."
+    "defaultMessage": "インポートしたスキルではリンクされたファイルは許可されていません。"
   },
   "skillManager.error.nameMismatch": {
-    "defaultMessage": "The folder name and skill name must match."
+    "defaultMessage": "フォルダ名とスキル名は一致する必要があります。"
   },
   "skillManager.error.projectNotFound": {
-    "defaultMessage": "The project folder no longer exists."
+    "defaultMessage": "プロジェクトフォルダは存在しなくなりました。"
   },
   "skillManager.error.readOnly": {
-    "defaultMessage": "This skill is read only. Copy it before editing."
+    "defaultMessage": "このスキルは読み取り専用です。編集する前にコピーしてください。"
   },
   "skillManager.error.recoveryNotFound": {
-    "defaultMessage": "The recovery item is no longer available."
+    "defaultMessage": "復元項目は利用できなくなりました。"
   },
   "skillManager.error.sourceNotFound": {
-    "defaultMessage": "The skill no longer exists. Refresh and try again."
+    "defaultMessage": "スキルは存在しなくなりました。更新して再試行してください。"
   },
   "skillManager.error.stale": {
-    "defaultMessage": "The skill changed. Refresh and review it again."
+    "defaultMessage": "スキルが変更されました。更新してもう一度確認してください。"
   },
   "skillManager.error.unsafeDownload": {
-    "defaultMessage": "Use a public HTTPS skill link. Local and private network addresses are blocked."
+    "defaultMessage": "公開 HTTPS のスキルリンクを使用してください。ローカルおよびプライベートネットワークのアドレスはブロックされています。"
   },
   "skillManager.error.unsupportedDownload": {
-    "defaultMessage": "Use a GitHub skill directory or a direct HTTPS SKILL.md link."
+    "defaultMessage": "GitHub のスキルディレクトリまたは直接の HTTPS SKILL.md リンクを使用してください。"
   },
   "skillManager.error.unsupportedImport": {
-    "defaultMessage": "Select a SKILL.md file or a skill folder."
+    "defaultMessage": "SKILL.md ファイルまたはスキルフォルダを選択してください。"
   },
   "skillManager.failed": {
-    "defaultMessage": "Skill operation failed"
+    "defaultMessage": "スキル操作に失敗しました"
   },
   "skillManager.failedWithDetail": {
-    "defaultMessage": "Skill operation failed: {detail}"
+    "defaultMessage": "スキル操作に失敗しました: {detail}"
   },
   "skillManager.importLocal": {
-    "defaultMessage": "Import local skill"
+    "defaultMessage": "ローカルスキルをインポート"
   },
   "skillManager.instructions": {
     "defaultMessage": "指示"
   },
   "skillManager.loading": {
-    "defaultMessage": "Loading skills..."
+    "defaultMessage": "スキルを読み込み中..."
   },
   "skillManager.name": {
-    "defaultMessage": "Skill name"
+    "defaultMessage": "スキル名"
   },
   "skillManager.nameHelp": {
-    "defaultMessage": "Use lowercase letters, numbers, and hyphens."
+    "defaultMessage": "小文字、数字、ハイフンを使用してください。"
   },
   "skillManager.noMatch": {
-    "defaultMessage": "No matching skills found"
+    "defaultMessage": "一致するスキルが見つかりません"
   },
   "skillManager.pending": {
-    "defaultMessage": "Not enabled in CodeBuddy"
+    "defaultMessage": "CodeBuddy で有効になっていません"
   },
   "skillManager.previewFiles": {
-    "defaultMessage": "Files: {files}"
+    "defaultMessage": "ファイル: {files}"
   },
   "skillManager.previewTarget": {
-    "defaultMessage": "Target: {target}"
+    "defaultMessage": "対象: {target}"
   },
   "skillManager.previewTitle": {
-    "defaultMessage": "Review skill change"
+    "defaultMessage": "スキルの変更を確認"
   },
   "skillManager.readOnly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "読み取り専用"
   },
   "skillManager.recovered": {
-    "defaultMessage": "Recently deleted"
+    "defaultMessage": "最近削除した項目"
   },
   "skillManager.restore": {
-    "defaultMessage": "Restore"
+    "defaultMessage": "復元"
   },
   "skillManager.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "もう一度試す"
   },
   "skillManager.save": {
-    "defaultMessage": "Apply change"
+    "defaultMessage": "変更を適用"
   },
   "skillManager.scope.builtin": {
-    "defaultMessage": "Built in"
+    "defaultMessage": "組み込み"
   },
   "skillManager.scope.global": {
-    "defaultMessage": "Global"
+    "defaultMessage": "グローバル"
   },
   "skillManager.scope.plugin": {
-    "defaultMessage": "Plugin"
+    "defaultMessage": "プラグイン"
   },
   "skillManager.scope.project": {
-    "defaultMessage": "Project"
+    "defaultMessage": "プロジェクト"
   },
   "skillManager.search": {
-    "defaultMessage": "Search skills..."
+    "defaultMessage": "スキルを検索..."
   },
   "skillManager.shadowed": {
-    "defaultMessage": "Another source takes precedence: {path}"
+    "defaultMessage": "別のソースが優先されています: {path}"
   },
   "skillManager.shared": {
-    "defaultMessage": "Shared on this computer"
+    "defaultMessage": "このコンピューターで共有"
   },
   "skillManager.sharedHelp": {
-    "defaultMessage": "Discovered from the shared skills folder. Enabling lets CodeBuddy load these instructions. Command execution still follows your current permissions."
+    "defaultMessage": "共有スキルフォルダーから検出されました。有効にすると CodeBuddy がこれらの指示を読み込みます。コマンドの実行は現在の権限に従います。"
   },
   "skillManager.source": {
     "defaultMessage": "ソース"
   },
   "skillManager.sourcePath": {
-    "defaultMessage": "SKILL.md or skill folder"
+    "defaultMessage": "SKILL.md またはスキルフォルダー"
   },
   "skillManager.title": {
-    "defaultMessage": "Skills"
+    "defaultMessage": "スキル"
   },
   "skillManager.trustMessage": {
-    "defaultMessage": "Allow CodeBuddy to use the skill at {target}. This choice is saved for this CodeBuddy profile."
+    "defaultMessage": "CodeBuddy が {target} のスキルを使用することを許可します。この選択はこの CodeBuddy プロファイルに保存されます。"
   },
   "skillManager.trustTitle": {
-    "defaultMessage": "Enable this shared skill?"
+    "defaultMessage": "この共有スキルを有効にしますか？"
   },
   "skillManager.use": {
     "defaultMessage": "スキルを使用"
@@ -10137,7 +10941,7 @@
     "defaultMessage": "Web資料検索"
   },
   "subagentTemplates.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "再試行"
   },
   "suspenseLoader.loading": {
     "defaultMessage": "Loading..."
@@ -10271,6 +11075,102 @@
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "別のプロバイダーを使用"
   },
+  "teamDisplay.design.coordinator": {
+    "defaultMessage": "障害を優先し、ビジュアルスタイルを維持して結果を比較する。"
+  },
+  "teamDisplay.design.example1": {
+    "defaultMessage": "すべてのボタンにアクセスできるよう設定ページを改善する。"
+  },
+  "teamDisplay.design.example2": {
+    "defaultMessage": "このワークフローを確認し、コードを編集せずに改善案を提示する。"
+  },
+  "teamDisplay.design.frontend": {
+    "defaultMessage": "承認された場合、覆われたコントロール、長いラベル、フォーカス、エラー復帰を修正する。"
+  },
+  "teamDisplay.design.qa": {
+    "defaultMessage": "メインフロー、狭い画面、ズーム、キーボード、エラーからの復帰を独立してテストする。"
+  },
+  "teamDisplay.design.summary": {
+    "defaultMessage": "レビューのみの依頼ではファイルを変更しない。狭い画面、ズーム、キーボード操作を含め、同じフローの前後を比較する。承認が必要な手順はリードが対応する。最終回答には比較結果、各手順の実施者、不足事項を含める。"
+  },
+  "teamDisplay.development.architecture": {
+    "defaultMessage": "影響を受けるインターフェース、データ、互換性を確認する。"
+  },
+  "teamDisplay.development.coordinator": {
+    "defaultMessage": "作業を割り当て、フィードバックに対応し、成果物を検証して残作業を報告する。"
+  },
+  "teamDisplay.development.engineering": {
+    "defaultMessage": "実装して確認し、結果を QA に引き渡す。"
+  },
+  "teamDisplay.development.example1": {
+    "defaultMessage": "検索とページネーションを追加する。検索をクリアしたら全リストに戻す。"
+  },
+  "teamDisplay.development.example2": {
+    "defaultMessage": "部分的に実装済みのこの機能の残りを確認し、完成させる。"
+  },
+  "teamDisplay.development.qa": {
+    "defaultMessage": "提出版を独立して再テストする。テストやフィクスチャは許可を得た場合のみ変更する。不具合と不足を報告する。"
+  },
+  "teamDisplay.development.requirements": {
+    "defaultMessage": "スコープ、ユーザーフロー、受け入れ基準を明確にする。"
+  },
+  "teamDisplay.development.summary": {
+    "defaultMessage": "エンジニアが変更を実装する。QA は空結果からの復帰と完全なページネーションを含め、納品版を独立して確認する。リードは根拠を確認し、未解決の課題を報告する。"
+  },
+  "teamDisplay.diagnosis.coordinator": {
+    "defaultMessage": "症状を確認し、根拠を比較検討して修正を調整する。"
+  },
+  "teamDisplay.diagnosis.evidence": {
+    "defaultMessage": "コードとログを編集せずに調査する。事実と仮定を分ける。"
+  },
+  "teamDisplay.diagnosis.example1": {
+    "defaultMessage": "保存が失敗する原因を特定し、修正して同じ手順を繰り返す。"
+  },
+  "teamDisplay.diagnosis.example2": {
+    "defaultMessage": "このページは時々停止する。まず遅いステップを特定する。"
+  },
+  "teamDisplay.diagnosis.performance": {
+    "defaultMessage": "条件の揃ったサンプルを比較し、安定した遅延と変動を区別する。"
+  },
+  "teamDisplay.diagnosis.review": {
+    "defaultMessage": "提案された原因を疑い、見落としがないか編集せずに確認する。"
+  },
+  "teamDisplay.diagnosis.summary": {
+    "defaultMessage": "最小再現から始め、競合する説明を検証し、承認された修正の前後で結果を比較する。これ以上繰り返しても得るものがない場合は、不足している根拠を報告する。"
+  },
+  "teamDisplay.diagnosis.verification": {
+    "defaultMessage": "隔離環境で再現して再テストする。コマンドと結果を報告する。"
+  },
+  "teamDisplay.release.api": {
+    "defaultMessage": "旧クライアントに対する互換性チェックを実行し、結果を報告する。"
+  },
+  "teamDisplay.release.coordinator": {
+    "defaultMessage": "スコープ、根拠、リリースのブロッカーを確認する。公開せずに準備状況を報告する。"
+  },
+  "teamDisplay.release.documentation": {
+    "defaultMessage": "セットアップ手順を確認し、既知の制限事項を含むリリースノートの草案を作成する。"
+  },
+  "teamDisplay.release.example1": {
+    "defaultMessage": "このバージョンはユーザーに提供できる状態か。ブロッカーと未テスト領域を列挙する。"
+  },
+  "teamDisplay.release.example2": {
+    "defaultMessage": "既知の問題とリグレッション結果を確認し、公開せずにリリースノートの草案を作成する。"
+  },
+  "teamDisplay.release.performance": {
+    "defaultMessage": "条件の揃ったベースラインと比較し、生のタイミングと制限事項を提供する。"
+  },
+  "teamDisplay.release.qa": {
+    "defaultMessage": "既知の不具合を独立して再現し、このバージョンのリグレッションの根拠を確認する。"
+  },
+  "teamDisplay.release.review": {
+    "defaultMessage": "変更を編集せずに確認する。不具合とそのトリガーを特定する。"
+  },
+  "teamDisplay.release.summary": {
+    "defaultMessage": "リードはリスクに基づいて専門担当者を選び、このバージョンの根拠を独立して確認する。ブロッカー、既知の不具合、完了した確認、不足事項、リリースノートを報告する。自動公開はしない。"
+  },
+  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
+    "defaultMessage": "リードは単独で回答するか、委任して要約できます。コラボレーションでは引き継ぎと独立したチェックも追跡します。追加の呼び出しにより、時間とトークン使用量が増える可能性があります。"
+  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -10356,13 +11256,13 @@
     "defaultMessage": "Thinking Updating"
   },
   "thinkingEffortPicker.budget": {
-    "defaultMessage": "Current budget; model capacity unconfirmed"
+    "defaultMessage": "現在の上限。モデルの容量は未確認です"
   },
   "thinkingEffortPicker.cannotDisable": {
     "defaultMessage": "このモデルでは思考をオフにできません。最低レベルは {level} です。"
   },
   "thinkingEffortPicker.context": {
-    "defaultMessage": "Context window"
+    "defaultMessage": "コンテキストウィンドウ"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "サービスの既定値"
@@ -10371,25 +11271,25 @@
     "defaultMessage": "モデルが思考レベルを選択します。思考をオフにする設定ではありません。"
   },
   "thinkingEffortPicker.error": {
-    "defaultMessage": "Could not save thinking effort. Try again."
+    "defaultMessage": "推論の強度を保存できませんでした。再試行してください。"
   },
   "thinkingEffortPicker.high": {
-    "defaultMessage": "High"
+    "defaultMessage": "高"
   },
   "thinkingEffortPicker.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "読み取り中…"
   },
   "thinkingEffortPicker.low": {
-    "defaultMessage": "Low"
+    "defaultMessage": "低"
   },
   "thinkingEffortPicker.max": {
-    "defaultMessage": "Maximum"
+    "defaultMessage": "最大"
   },
   "thinkingEffortPicker.medium": {
-    "defaultMessage": "Medium"
+    "defaultMessage": "中"
   },
   "thinkingEffortPicker.minimal": {
-    "defaultMessage": "Minimal"
+    "defaultMessage": "最小"
   },
   "thinkingEffortPicker.noControls": {
     "defaultMessage": "確認済みの設定はありません"
@@ -10401,10 +11301,10 @@
     "defaultMessage": "思考オフ"
   },
   "thinkingEffortPicker.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "オン"
   },
   "thinkingEffortPicker.readFailed": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "モデル設定を読み取れませんでした"
   },
   "thinkingEffortPicker.refresh": {
     "defaultMessage": "モデルの機能を再確認"
@@ -10419,10 +11319,10 @@
     "defaultMessage": "このモデルのトークナイザーテンプレートで生成せずに検証しました。思考の品質は測定していません。"
   },
   "thinkingEffortPicker.title": {
-    "defaultMessage": "Thinking effort"
+    "defaultMessage": "推論の強度"
   },
   "thinkingEffortPicker.unavailable": {
-    "defaultMessage": "Not provided"
+    "defaultMessage": "情報なし"
   },
   "thinkingEffortPicker.unknown": {
     "defaultMessage": "調整可能なレベルは未確認です。サービスの既定値を使用します。"
@@ -10437,7 +11337,7 @@
     "defaultMessage": "モデルの既定値を使用"
   },
   "thinkingEffortPicker.xhigh": {
-    "defaultMessage": "Extra high"
+    "defaultMessage": "非常に高い"
   },
   "toasts.askCodeBuddy": {
     "defaultMessage": "Ask CodeBuddy"
@@ -10500,7 +11400,7 @@
     "defaultMessage": "ファイルを編集"
   },
   "toolAction.editDone": {
-    "defaultMessage": "Edited file"
+    "defaultMessage": "編集したファイル"
   },
   "toolAction.editSummary": {
     "defaultMessage": "{count,plural,one{Edited # file} other{Edited # files}}"
@@ -10509,7 +11409,7 @@
     "defaultMessage": "Read webpage contents"
   },
   "toolAction.findFiles": {
-    "defaultMessage": "Find files"
+    "defaultMessage": "ファイルを検索"
   },
   "toolAction.generateImage": {
     "defaultMessage": "Generate an image"
@@ -10518,13 +11418,13 @@
     "defaultMessage": "Generate a video"
   },
   "toolAction.generating": {
-    "defaultMessage": "Preparing operation parameters{target}"
+    "defaultMessage": "操作のパラメーターを準備中{target}"
   },
   "toolAction.generatingFile": {
     "defaultMessage": "{target} を生成中 {count} 行受信済み — まだ保存されていません"
   },
   "toolAction.generatingFileHeadline": {
-    "defaultMessage": "Generating file contents{target}"
+    "defaultMessage": "ファイルの内容を生成中{target}"
   },
   "toolAction.keyboard": {
     "defaultMessage": "キーボードを使用"
@@ -10569,7 +11469,7 @@
     "defaultMessage": "ファイルを読む"
   },
   "toolAction.readDone": {
-    "defaultMessage": "Read file"
+    "defaultMessage": "確認したファイル"
   },
   "toolAction.readImage": {
     "defaultMessage": "View an image"
@@ -10584,7 +11484,7 @@
     "defaultMessage": "結果を表示"
   },
   "toolAction.running": {
-    "defaultMessage": "{action} in progress"
+    "defaultMessage": "実行中：{action}"
   },
   "toolAction.screenshot": {
     "defaultMessage": "画面を撮影"
@@ -10596,13 +11496,13 @@
     "defaultMessage": "検索"
   },
   "toolAction.searchContents": {
-    "defaultMessage": "Search file contents"
+    "defaultMessage": "ファイル内を検索"
   },
   "toolAction.shell": {
     "defaultMessage": "コマンドを実行"
   },
   "toolAction.shellDone": {
-    "defaultMessage": "Ran command"
+    "defaultMessage": "コマンドを実行しました"
   },
   "toolAction.shellSummary": {
     "defaultMessage": "{count,plural,one{Ran # command} other{Ran # commands}}"
@@ -10638,7 +11538,7 @@
     "defaultMessage": "Searched the web"
   },
   "toolAction.webSearchRunning": {
-    "defaultMessage": "Searching the web"
+    "defaultMessage": "ウェブを検索中"
   },
   "toolAction.window": {
     "defaultMessage": "Read window contents"
@@ -10653,10 +11553,10 @@
     "defaultMessage": "ファイルを書き込む"
   },
   "toolAction.writeDone": {
-    "defaultMessage": "Wrote file"
+    "defaultMessage": "書き込んだファイル"
   },
   "toolAction.writeRunning": {
-    "defaultMessage": "Writing file{target}"
+    "defaultMessage": "ファイルを書き込み中{target}"
   },
   "toolAction.writeSummary": {
     "defaultMessage": "{count,plural,one{Wrote # file} other{Wrote # files}}"
@@ -11004,10 +11904,13 @@
     "defaultMessage": "スキルを追加"
   },
   "toolbox.advancedCapabilities": {
-    "defaultMessage": "Advanced and compatibility capabilities"
+    "defaultMessage": "高度で互換性のある機能"
   },
   "toolbox.availability": {
-    "defaultMessage": "Availability"
+    "defaultMessage": "利用可否"
+  },
+  "toolbox.builtInSkills": {
+    "defaultMessage": "組み込みスキル"
   },
   "toolbox.capabilitiesHelp": {
     "defaultMessage": "デスクトップ操作やローカル Git 操作などを実行するツールです。"
@@ -11019,40 +11922,43 @@
     "defaultMessage": "観察、入力、結果確認の手順をモデルに案内します。コンピューター操作ツールを使用します。"
   },
   "toolbox.computerSafety": {
-    "defaultMessage": "Computer control can observe windows, inspect controls, capture screenshots, and perform bounded mouse and keyboard actions. High-risk actions still require separate approval."
+    "defaultMessage": "コンピューター制御は、ウィンドウの観察、コントロールの検査、スクリーンショットの撮影、および制限されたマウスとキーボード操作を実行できます。高リスクの操作には引き続き個別の承認が必要です。"
   },
   "toolbox.configuredTools": {
-    "defaultMessage": "Configured tool filter"
+    "defaultMessage": "設定済みのツールフィルター"
   },
   "toolbox.description": {
     "defaultMessage": "インストール済みスキルと接続済みの外部 MCP サーバーを管理します。"
   },
   "toolbox.detailAcceptance": {
-    "defaultMessage": "Acceptance status"
+    "defaultMessage": "受け入れステータス"
   },
   "toolbox.detailExample": {
-    "defaultMessage": "Example use"
+    "defaultMessage": "使用例"
   },
   "toolbox.detailTools": {
-    "defaultMessage": "Included tools"
+    "defaultMessage": "含まれるツール"
   },
   "toolbox.detailToolsUnknown": {
-    "defaultMessage": "No tool filter is configured. Read the inventory below to see the available tools."
+    "defaultMessage": "ツールフィルターは設定されていません。下の一覧を読んで利用可能なツールを確認してください。"
   },
   "toolbox.detailUnverified": {
-    "defaultMessage": "Not verified for this installation. Enabling a capability does not prove that its actions succeed. Permissions and connection requirements are checked during each call."
+    "defaultMessage": "このインストールでは検証されていません。機能を有効にしても、その操作が成功することは証明されません。権限と接続要件は各呼び出し時に確認されます。"
   },
   "toolbox.disableTool": {
-    "defaultMessage": "Disable {name}"
+    "defaultMessage": "{name} を無効にする"
   },
   "toolbox.discoveryFailed": {
-    "defaultMessage": "Tool discovery failed"
+    "defaultMessage": "ツールの検出に失敗しました"
   },
   "toolbox.enableTool": {
-    "defaultMessage": "Enable {name}"
+    "defaultMessage": "{name} を有効にする"
   },
   "toolbox.enabledUnverified": {
-    "defaultMessage": "Enabled · not verified"
+    "defaultMessage": "有効 · 未検証"
+  },
+  "toolbox.exaDescription": {
+    "defaultMessage": "Exa でウェブを検索します。"
   },
   "toolbox.externalHelp": {
     "defaultMessage": "GitHub のリポジトリ、Issue、プルリクエストなどの外部サービスへの接続です。"
@@ -11061,19 +11967,22 @@
     "defaultMessage": "GitHub に接続してリモートリポジトリ、Issue、プルリクエスト、CI を管理します。"
   },
   "toolbox.globalDefault": {
-    "defaultMessage": "This switch controls the default availability for new tasks."
+    "defaultMessage": "以降の会話では、次のターンの前に有効なツールが読み込まれます。無効なツールは呼び出せません。"
   },
   "toolbox.implementation": {
-    "defaultMessage": "Implementation"
+    "defaultMessage": "実装"
   },
   "toolbox.inspectTools": {
-    "defaultMessage": "Read tool inventory"
+    "defaultMessage": "ツール一覧を確認"
+  },
+  "toolbox.installedSkills": {
+    "defaultMessage": "インストール済みスキル"
   },
   "toolbox.inventoryOnly": {
-    "defaultMessage": "Discovery succeeded. This verifies the tool inventory, not successful execution of these tools."
+    "defaultMessage": "検出に成功しました。これはツール一覧を検証するもので、これらのツールの実行成功を証明するものではありません。"
   },
   "toolbox.loading": {
-    "defaultMessage": "Loading tools…"
+    "defaultMessage": "ツールを読み込み中…"
   },
   "toolbox.localGit": {
     "defaultMessage": "ローカル Git"
@@ -11085,34 +11994,34 @@
     "defaultMessage": "ツールを使うためにモデルが読み込むガイドです。スキル自体は関連ツールを有効にしません。"
   },
   "toolbox.noItems": {
-    "defaultMessage": "Nothing is configured in this section yet."
+    "defaultMessage": "このセクションにはまだ何も設定されていません。"
   },
   "toolbox.noMatching": {
-    "defaultMessage": "No matching tools"
+    "defaultMessage": "一致するツールがありません"
   },
   "toolbox.officeDocuments": {
     "defaultMessage": "Office ドキュメント"
   },
   "toolbox.required": {
-    "defaultMessage": "Required"
+    "defaultMessage": "必須"
   },
   "toolbox.requiredTool": {
-    "defaultMessage": "{name} is required"
+    "defaultMessage": "{name} は必須です"
   },
   "toolbox.retry": {
-    "defaultMessage": "Try again"
+    "defaultMessage": "もう一度試す"
   },
   "toolbox.search": {
-    "defaultMessage": "Search tools"
+    "defaultMessage": "ツールを検索"
   },
   "toolbox.sectionAll": {
     "defaultMessage": "すべて"
   },
   "toolbox.sectionApps": {
-    "defaultMessage": "My mini tools"
+    "defaultMessage": "マイミニツール"
   },
   "toolbox.sectionCapabilities": {
-    "defaultMessage": "Built-in capabilities"
+    "defaultMessage": "組み込み機能"
   },
   "toolbox.sectionExternal": {
     "defaultMessage": "外部 MCP"
@@ -11121,61 +12030,61 @@
     "defaultMessage": "スキル"
   },
   "toolbox.sections": {
-    "defaultMessage": "Toolbox sections"
+    "defaultMessage": "ツールボックスのセクション"
   },
   "toolbox.session.add": {
-    "defaultMessage": "Add to this conversation"
+    "defaultMessage": "この会話に追加"
   },
   "toolbox.session.check": {
-    "defaultMessage": "Check connection"
+    "defaultMessage": "接続を確認"
   },
   "toolbox.session.context": {
-    "defaultMessage": "Managing tools for the conversation you came from"
+    "defaultMessage": "この会話のツール"
   },
   "toolbox.session.disabled": {
-    "defaultMessage": "Enable this tool first"
+    "defaultMessage": "先にこのツールを有効にしてください"
   },
   "toolbox.session.failed": {
-    "defaultMessage": "Load failed. If a turn is running, stop it first, then retry."
+    "defaultMessage": "読み込みに失敗しました。ターンを実行中の場合は先に停止してから再試行してください。"
   },
   "toolbox.session.loading": {
-    "defaultMessage": "Loading into this conversation…"
+    "defaultMessage": "この会話に読み込み中…"
   },
   "toolbox.session.missing": {
-    "defaultMessage": "Not loaded in this conversation"
+    "defaultMessage": "この会話に読み込まれていません"
   },
   "toolbox.session.return": {
-    "defaultMessage": "Return to conversation"
+    "defaultMessage": "会話に戻る"
   },
   "toolbox.session.scope": {
-    "defaultMessage": "Current conversation"
+    "defaultMessage": "現在の会話"
   },
   "toolbox.session.selected": {
-    "defaultMessage": "Added to this conversation · connection not checked"
+    "defaultMessage": "この会話に追加済み · 接続未確認"
   },
   "toolbox.session.unknown": {
-    "defaultMessage": "Conversation status unavailable; refresh to retry"
+    "defaultMessage": "会話の状態を取得できません。更新して再試行してください"
   },
   "toolbox.sourceInstalled": {
     "defaultMessage": "インストール済み"
   },
   "toolbox.statusConfigured": {
-    "defaultMessage": "Enabled, connection not verified"
+    "defaultMessage": "設定済み・有効"
   },
   "toolbox.statusDisabled": {
-    "defaultMessage": "Disabled"
+    "defaultMessage": "無効"
   },
   "toolbox.statusFailed": {
-    "defaultMessage": "Failed"
+    "defaultMessage": "失敗"
   },
   "toolbox.statusPermission": {
-    "defaultMessage": "Permission needed"
+    "defaultMessage": "権限が必要"
   },
   "toolbox.statusReady": {
-    "defaultMessage": "Ready"
+    "defaultMessage": "準備完了"
   },
   "toolbox.statusSetup": {
-    "defaultMessage": "Setup needed"
+    "defaultMessage": "セットアップが必要"
   },
   "toolbox.statusStarting": {
     "defaultMessage": "起動中…"
@@ -11184,40 +12093,91 @@
     "defaultMessage": "停止中…"
   },
   "toolbox.sync.applied": {
-    "defaultMessage": "Current conversation is synchronized."
+    "defaultMessage": "現在の会話は同期されています。"
   },
   "toolbox.sync.connecting": {
-    "defaultMessage": "Connecting in background…"
+    "defaultMessage": "バックグラウンドで接続中…"
   },
   "toolbox.sync.custom": {
-    "defaultMessage": "Custom selection"
+    "defaultMessage": "カスタム選択"
   },
   "toolbox.sync.defaults": {
-    "defaultMessage": "New conversations follow enabled toolbox capabilities. Existing custom conversations keep their selection."
+    "defaultMessage": "新しい会話では有効なツールボックスの機能に従います。既存のカスタム会話は選択を維持します。"
   },
   "toolbox.sync.failed": {
-    "defaultMessage": "Connection failed"
+    "defaultMessage": "接続に失敗しました"
   },
   "toolbox.sync.follow": {
-    "defaultMessage": "Follow toolbox"
+    "defaultMessage": "ツールボックスに従う"
   },
   "toolbox.sync.pending": {
-    "defaultMessage": "Saved · changes apply before the next turn. The current task continues."
+    "defaultMessage": "保存済み · 変更は次のターン前に適用されます。現在のタスクは継続します。"
   },
   "toolbox.sync.ready": {
-    "defaultMessage": "Connected"
+    "defaultMessage": "接続済み"
   },
   "toolbox.sync.restricted": {
-    "defaultMessage": "Agent-defined selection"
+    "defaultMessage": "エージェント定義の選択"
   },
   "toolbox.sync.retry": {
-    "defaultMessage": "Retry connections"
+    "defaultMessage": "接続を再試行"
+  },
+  "toolbox.tavilyDescription": {
+    "defaultMessage": "Tavily でウェブを検索し、ページの本文を抽出します。"
   },
   "toolbox.title": {
-    "defaultMessage": "Toolbox"
+    "defaultMessage": "ツールボックス"
   },
   "toolbox.usage": {
-    "defaultMessage": "{count,plural,one{Used successfully # time} other{Used successfully # times}}"
+    "defaultMessage": "{count,plural,one{成功した使用数: #} other{成功した使用数: #}}"
+  },
+  "toolboxLocalization.checkBrowserInteractionsMobileLayoutAndAccessibility": {
+    "defaultMessage": "ブラウザ操作、モバイルレイアウト、アクセシビリティを確認。"
+  },
+  "toolboxLocalization.codeRepositories": {
+    "defaultMessage": "コードリポジトリ"
+  },
+  "toolboxLocalization.findCodeDefinitionsAndReferencesToAssess": {
+    "defaultMessage": "変更の影響を評価するため、コード定義と参照を検索。"
+  },
+  "toolboxLocalization.inspectMediaDimensionsTransparentBoundsAndAnimation": {
+    "defaultMessage": "メディアの寸法、透過境界、アニメーションタイミングを確認。"
+  },
+  "toolboxLocalization.lookUpAPIDocumentationForTheProject": {
+    "defaultMessage": "プロジェクトの依存バージョンの API ドキュメントを参照。"
+  },
+  "toolboxLocalization.manageLocalChangesCommitsAndBranchesConnect": {
+    "defaultMessage": "ローカルの変更、コミット、ブランチを管理。GitHub を接続してプルリクエスト、Issues、Actions を利用。"
+  },
+  "toolboxLocalization.offlineGuidesForBuildingAndReviewingWeb": {
+    "defaultMessage": "Web インターフェースの構築とレビュー用オフラインガイド。"
+  },
+  "toolboxLocalization.reproduceAFailureAndTraceItsCause": {
+    "defaultMessage": "修正前に障害を再現し原因を追跡。"
+  },
+  "toolboxLocalization.runChecksAndExamineTheirResultsBefore": {
+    "defaultMessage": "完了報告前にチェックを実行し結果を確認。"
+  },
+  "toolboxView.addToolsHereThenReturnToThe": {
+    "defaultMessage": "ここでツールを追加し、同じ会話に戻ります。新しいチャットは不要です。"
+  },
+  "toolboxView.codeRepositories": {
+    "defaultMessage": "コードリポジトリ"
+  },
+  "toolboxView.developmentAndDebugging": {
+    "defaultMessage": "開発とデバッグ"
+  },
+  "toolboxView.generalSkills": {
+    "defaultMessage": "一般スキル"
+  },
+  "toolboxView.imagesVideoAndPets": {
+    "defaultMessage": "画像、動画、ペット"
+  },
+  "toolboxView.localGitIsBuiltInSignIn": {
+    "defaultMessage": "ローカル Git は組み込み済み。GitHub リポジトリを管理するにはサインイン。"
+  },
+  "toolboxView.webDevelopmentAndAcceptance": {
+    "defaultMessage": "Web 開発と受け入れ"
   },
   "typography.default": {
     "defaultMessage": "CodeBuddy の既定値"
@@ -11331,37 +12291,37 @@
     "defaultMessage": "アプリケーションメニュー"
   },
   "workStatus.approval": {
-    "defaultMessage": "Waiting for your approval: {action}"
+    "defaultMessage": "承認待ち：{action}"
   },
   "workStatus.cancel": {
-    "defaultMessage": "Stopping; waiting for confirmation"
+    "defaultMessage": "停止中…"
   },
   "workStatus.check": {
-    "defaultMessage": "Checking execution results"
+    "defaultMessage": "実行結果を確認中"
   },
   "workStatus.childResult": {
-    "defaultMessage": "Waiting for the main agent to process subagent results"
+    "defaultMessage": "サブエージェントの結果を処理中"
   },
   "workStatus.children": {
-    "defaultMessage": "Waiting for {count, plural, one {# subagent} other {# subagents}} to return results"
+    "defaultMessage": "{count} 件のサブエージェントが作業中"
   },
   "workStatus.connecting": {
-    "defaultMessage": "Connecting to the model service"
+    "defaultMessage": "モデルに接続中"
   },
   "workStatus.elapsed": {
     "defaultMessage": "{seconds}s"
   },
   "workStatus.first": {
-    "defaultMessage": "Waiting for model response"
+    "defaultMessage": "モデルの応答待ち"
   },
   "workStatus.minutes": {
     "defaultMessage": "· この状態で {minutes}分{seconds}秒"
   },
   "workStatus.preparing": {
-    "defaultMessage": "Preparing the model request"
+    "defaultMessage": "リクエストを準備中"
   },
   "workStatus.question": {
-    "defaultMessage": "Waiting for your answer or approval"
+    "defaultMessage": "回答待ち"
   },
   "workStatus.request": {
     "defaultMessage": "モデル呼び出し {number} · {status}"
@@ -11370,61 +12330,289 @@
     "defaultMessage": "· この呼び出しで {minutes, plural, =0 {} other {#分}}{seconds}秒"
   },
   "workStatus.responseRead": {
-    "defaultMessage": "Connection established; receiving model output"
+    "defaultMessage": "モデルの応答を受信中"
   },
   "workStatus.responseWait": {
     "defaultMessage": "モデルサービスの応答待ち"
   },
   "workStatus.text": {
-    "defaultMessage": "Receiving the response"
+    "defaultMessage": "返信を作成中"
   },
   "workStatus.thought": {
-    "defaultMessage": "Receiving model activity"
+    "defaultMessage": "推論中"
   },
   "workStatus.toolResult": {
-    "defaultMessage": "Waiting for the main agent to process tool results"
+    "defaultMessage": "ツールの結果を確認中"
   },
   "workStatus.waitingHint": {
     "defaultMessage": "モデルサービスからまだ内容が返されていません。このまま待つか、今回のリクエストを停止できます。"
   },
+  "workgroupStatus.acceptTask": {
+    "defaultMessage": "タスクを承認"
+  },
+  "workgroupStatus.acceptanceUnconfirmed": {
+    "defaultMessage": "承認未確認"
+  },
+  "workgroupStatus.accepted": {
+    "defaultMessage": "承認済み"
+  },
+  "workgroupStatus.assignReview": {
+    "defaultMessage": "レビューを割り当て"
+  },
+  "workgroupStatus.assigned": {
+    "defaultMessage": "割り当て済み、 "
+  },
+  "workgroupStatus.assignedExecutionFailed": {
+    "defaultMessage": "割り当て済み、実行失敗"
+  },
+  "workgroupStatus.assignedExecutionStopped": {
+    "defaultMessage": "割り当て済み、実行停止"
+  },
+  "workgroupStatus.awaitingAcceptance": {
+    "defaultMessage": "承認待ち"
+  },
+  "workgroupStatus.blocked": {
+    "defaultMessage": "ブロック中"
+  },
+  "workgroupStatus.cancelTask": {
+    "defaultMessage": "タスクをキャンセル"
+  },
+  "workgroupStatus.close": {
+    "defaultMessage": "閉じる"
+  },
+  "workgroupStatus.collapse": {
+    "defaultMessage": "折りたたむ"
+  },
+  "workgroupStatus.command": {
+    "defaultMessage": "コマンド"
+  },
+  "workgroupStatus.configuredCount": {
+    "defaultMessage": "設定済み: {count}"
+  },
+  "workgroupStatus.declaredScope": {
+    "defaultMessage": "宣言されたスコープ"
+  },
+  "workgroupStatus.differentMember": {
+    "defaultMessage": " ・別メンバー"
+  },
+  "workgroupStatus.duplicateBatchBlocked": {
+    "defaultMessage": "重複バッチをブロック"
+  },
+  "workgroupStatus.evidence": {
+    "defaultMessage": "エビデンス"
+  },
+  "workgroupStatus.expand": {
+    "defaultMessage": "展開"
+  },
+  "workgroupStatus.failed": {
+    "defaultMessage": "失敗"
+  },
+  "workgroupStatus.files": {
+    "defaultMessage": "ファイル"
+  },
+  "workgroupStatus.finalReview": {
+    "defaultMessage": "最終レビュー"
+  },
+  "workgroupStatus.finalVerification": {
+    "defaultMessage": "最終検証"
+  },
+  "workgroupStatus.finishing": {
+    "defaultMessage": "完了処理中"
+  },
+  "workgroupStatus.goalComplete": {
+    "defaultMessage": "目標完了"
+  },
+  "workgroupStatus.handoff": {
+    "defaultMessage": "引き継ぎ"
+  },
+  "workgroupStatus.idle": {
+    "defaultMessage": "待機中"
+  },
+  "workgroupStatus.inProgress": {
+    "defaultMessage": "進行中"
+  },
+  "workgroupStatus.independentReview": {
+    "defaultMessage": "独立レビュー"
+  },
+  "workgroupStatus.interrupted": {
+    "defaultMessage": "中断"
+  },
+  "workgroupStatus.lastException": {
+    "defaultMessage": "最後の例外"
+  },
+  "workgroupStatus.lastExit": {
+    "defaultMessage": " ・最終終了コード "
+  },
+  "workgroupStatus.latestFiveInTheSameDirectoryChanges": {
+    "defaultMessage": "同一ディレクトリ内の最新5件。記録された書き込み以外の変更は不明です。"
+  },
+  "workgroupStatus.lead": {
+    "defaultMessage": "リード"
+  },
+  "workgroupStatus.leadReceivedATurnEndNotice": {
+    "defaultMessage": "リードがターン終了通知を受信"
+  },
+  "workgroupStatus.loading": {
+    "defaultMessage": "読み込み中…"
+  },
+  "workgroupStatus.mainAgent": {
+    "defaultMessage": "メインエージェント"
+  },
+  "workgroupStatus.memberFailed": {
+    "defaultMessage": "メンバー失敗"
+  },
+  "workgroupStatus.members": {
+    "defaultMessage": "メンバー"
+  },
+  "workgroupStatus.messagedTheLead": {
+    "defaultMessage": "リードにメッセージ送信"
+  },
+  "workgroupStatus.messages": {
+    "defaultMessage": "メッセージ"
+  },
+  "workgroupStatus.noAcceptanceRecord": {
+    "defaultMessage": "承認記録なし"
+  },
+  "workgroupStatus.noMessagesYet": {
+    "defaultMessage": "メッセージはまだありません"
+  },
+  "workgroupStatus.noTasksYet": {
+    "defaultMessage": "タスクはまだありません"
+  },
+  "workgroupStatus.outputLimitReached": {
+    "defaultMessage": "出力上限に達しました"
+  },
+  "workgroupStatus.paused": {
+    "defaultMessage": "一時停止中"
+  },
+  "workgroupStatus.preparingTheTeam": {
+    "defaultMessage": "チームを準備中"
+  },
+  "workgroupStatus.progress": {
+    "defaultMessage": "進捗"
+  },
+  "workgroupStatus.readFile": {
+    "defaultMessage": "ファイルを読み込む"
+  },
+  "workgroupStatus.recheckNeeded": {
+    "defaultMessage": "再確認が必要"
+  },
+  "workgroupStatus.repeatedCommands": {
+    "defaultMessage": "繰り返しコマンド"
+  },
+  "workgroupStatus.reviewEnded": {
+    "defaultMessage": "レビュー終了"
+  },
+  "workgroupStatus.reviewing": {
+    "defaultMessage": "レビュー中"
+  },
+  "workgroupStatus.sessionTokens": {
+    "defaultMessage": "セッショントークン"
+  },
+  "workgroupStatus.sourceNeedsRecheck": {
+    "defaultMessage": "ソースの再確認が必要"
+  },
+  "workgroupStatus.startedCount": {
+    "defaultMessage": "開始済み: {count}"
+  },
+  "workgroupStatus.starting": {
+    "defaultMessage": "開始中"
+  },
+  "workgroupStatus.statusUnavailable": {
+    "defaultMessage": "ステータスを取得できません"
+  },
+  "workgroupStatus.submissionChanged": {
+    "defaultMessage": "提出物が変更されました"
+  },
+  "workgroupStatus.tasks": {
+    "defaultMessage": "タスク"
+  },
+  "workgroupStatus.teamActivity": {
+    "defaultMessage": "チームのアクティビティ"
+  },
+  "workgroupStatus.teamCollaboration": {
+    "defaultMessage": "チームコラボレーション"
+  },
+  "workgroupStatus.teamInclLead": {
+    "defaultMessage": "チーム（リード含む）"
+  },
+  "workgroupStatus.teamProgress": {
+    "defaultMessage": "チームの進捗"
+  },
+  "workgroupStatus.teamTurnStopped": {
+    "defaultMessage": "チームターン停止"
+  },
+  "workgroupStatus.theLeadHasNotAssignedTasksYet": {
+    "defaultMessage": "リードはまだタスクを割り当てていません。"
+  },
+  "workgroupStatus.turnEnded": {
+    "defaultMessage": "ターン終了"
+  },
+  "workgroupStatus.turnStopped": {
+    "defaultMessage": "ターン停止"
+  },
+  "workgroupStatus.unassigned": {
+    "defaultMessage": "未割り当て"
+  },
+  "workgroupStatus.updateGoal": {
+    "defaultMessage": "目標を更新"
+  },
+  "workgroupStatus.usagePending": {
+    "defaultMessage": "使用量未確定"
+  },
+  "workgroupStatus.verificationNeeded": {
+    "defaultMessage": "検証が必要"
+  },
+  "workgroupStatus.verifyTask": {
+    "defaultMessage": "タスクを検証"
+  },
+  "workgroupStatus.waitingFor": {
+    "defaultMessage": "待機対象 "
+  },
+  "workgroupStatus.working": {
+    "defaultMessage": "作業中"
+  },
+  "workgroupStatus.writeRecorded": {
+    "defaultMessage": " ・書き込み記録済み"
+  },
   "workspaceChanges.all": {
-    "defaultMessage": "All turns"
+    "defaultMessage": "すべてのターン"
   },
   "workspaceChanges.coverage": {
-    "defaultMessage": "Totals count recorded file edits. Command, external tool and child-agent edits may not be included."
+    "defaultMessage": "合計には記録されたファイル編集が含まれます。コマンド、外部ツール、子エージェントによる編集は含まれない場合があります。"
   },
   "workspaceChanges.empty": {
-    "defaultMessage": "No recorded file changes yet."
+    "defaultMessage": "記録されたファイル変更はまだありません。"
   },
   "workspaceChanges.missing": {
-    "defaultMessage": "This change is no longer present in the conversation records."
+    "defaultMessage": "この変更は会話記録に存在しなくなりました。"
   },
   "workspaceChanges.operation": {
-    "defaultMessage": "Edit {number}"
+    "defaultMessage": "編集 {number}"
   },
   "workspaceChanges.operationUnavailable": {
-    "defaultMessage": "No historical diff was returned for this operation."
+    "defaultMessage": "この操作の履歴差分は返されませんでした。"
   },
   "workspaceChanges.partial": {
-    "defaultMessage": "Some recorded edits have no historical diff. Line totals are partial."
+    "defaultMessage": "一部の記録された編集には履歴差分がありません。行の合計は一部です。"
   },
   "workspaceChanges.title": {
-    "defaultMessage": "Changes"
+    "defaultMessage": "変更"
   },
   "workspaceChanges.total": {
-    "defaultMessage": "{files} files across {turns} turns"
+    "defaultMessage": "{turns} ターンにわたる {files} ファイル"
   },
   "workspaceChanges.truncated": {
-    "defaultMessage": "This long diff has been shortened."
+    "defaultMessage": "この長い差分は短縮されました。"
   },
   "workspaceChanges.turn": {
-    "defaultMessage": "Turn {number}"
+    "defaultMessage": "ターン {number}"
   },
   "workspaceChanges.unassigned": {
-    "defaultMessage": "Earlier records"
+    "defaultMessage": "以前の記録"
   },
   "workspaceChanges.unavailable": {
-    "defaultMessage": "A file modification was recorded, but its historical diff is unavailable."
+    "defaultMessage": "ファイル変更が記録されましたが、その履歴差分は利用できません。"
   },
   "workspaceConfirmation.cancel": {
     "defaultMessage": "キャンセル"
@@ -11513,23 +12701,167 @@
   "workspaceConfirmation.writableRootLabel": {
     "defaultMessage": "書き込み可能なルート"
   },
+  "workspaceGeneration.allGenerationJobs": {
+    "defaultMessage": "すべての生成ジョブ"
+  },
+  "workspaceGeneration.alreadyCompletedTheSavedResultIsKept": {
+    "defaultMessage": "すでに完了しています。保存済みの結果は保持されます。"
+  },
+  "workspaceGeneration.cancelGeneration": {
+    "defaultMessage": "生成をキャンセル"
+  },
+  "workspaceGeneration.cancellationIsNotConfirmedTheServiceMay": {
+    "defaultMessage": "キャンセルは確認できません。サービスはまだ生成中の可能性があります。別のタスクを送信せず、このタスクの確認を続けてください。"
+  },
+  "workspaceGeneration.cancelled": {
+    "defaultMessage": "キャンセル済み"
+  },
+  "workspaceGeneration.cancelling": {
+    "defaultMessage": "キャンセル中…"
+  },
+  "workspaceGeneration.completed": {
+    "defaultMessage": "完了"
+  },
+  "workspaceGeneration.confirmingSubmission": {
+    "defaultMessage": "送信を確認中"
+  },
+  "workspaceGeneration.couldNotConfirmCancellationKeepThisTask": {
+    "defaultMessage": "キャンセルを確認できませんでした。このタスクを保持し、ステータスを再確認してください。"
+  },
+  "workspaceGeneration.currentNodeProgress": {
+    "defaultMessage": "現在のノードの進捗"
+  },
+  "workspaceGeneration.currentStage": {
+    "defaultMessage": "現在のステージ"
+  },
+  "workspaceGeneration.decodingAudio": {
+    "defaultMessage": "音声をデコード中"
+  },
+  "workspaceGeneration.decodingFrames": {
+    "defaultMessage": "フレームをデコード中"
+  },
+  "workspaceGeneration.downloadingOutput": {
+    "defaultMessage": "出力をダウンロード中"
+  },
+  "workspaceGeneration.elapsed": {
+    "defaultMessage": "経過時間"
+  },
+  "workspaceGeneration.encodingVideo": {
+    "defaultMessage": "動画をエンコード中"
+  },
+  "workspaceGeneration.failed": {
+    "defaultMessage": "失敗"
+  },
+  "workspaceGeneration.generating": {
+    "defaultMessage": "生成中"
+  },
+  "workspaceGeneration.generationCancelledThisServiceCannotResumeFrom": {
+    "defaultMessage": "生成はキャンセルされました。このサービスは途中のフレームから再開できないため、再度生成すると新しいジョブが開始されます。"
+  },
+  "workspaceGeneration.generationPreview": {
+    "defaultMessage": "生成プレビュー"
+  },
+  "workspaceGeneration.image": {
+    "defaultMessage": "画像"
+  },
+  "workspaceGeneration.loadingModel": {
+    "defaultMessage": "モデルを読み込み中"
+  },
+  "workspaceGeneration.loadingPreview": {
+    "defaultMessage": "プレビューを読み込み中…"
+  },
+  "workspaceGeneration.loadingReferenceImages": {
+    "defaultMessage": "参照画像を読み込み中"
+  },
+  "workspaceGeneration.loadingTextEncoder": {
+    "defaultMessage": "テキストエンコーダーを読み込み中"
+  },
+  "workspaceGeneration.noNewProgressFor": {
+    "defaultMessage": "新たな進捗なし"
+  },
+  "workspaceGeneration.pleaseWait": {
+    "defaultMessage": "お待ちください"
+  },
+  "workspaceGeneration.preparing": {
+    "defaultMessage": "準備中"
+  },
+  "workspaceGeneration.preparingGeneration": {
+    "defaultMessage": "生成を準備中"
+  },
+  "workspaceGeneration.preparingPromptAndConditioning": {
+    "defaultMessage": "プロンプトと条件付けを準備中"
+  },
+  "workspaceGeneration.previewFileUnavailable": {
+    "defaultMessage": "プレビューファイルを利用できません"
+  },
+  "workspaceGeneration.queuePosition": {
+    "defaultMessage": "キュー位置"
+  },
+  "workspaceGeneration.queued": {
+    "defaultMessage": "キュー待ち"
+  },
+  "workspaceGeneration.reconnectingToProgressUpdatesTheJobIs": {
+    "defaultMessage": "進捗更新に再接続中です。ジョブは再送信されません。"
+  },
+  "workspaceGeneration.sampling": {
+    "defaultMessage": "サンプリング中"
+  },
+  "workspaceGeneration.savingOutput": {
+    "defaultMessage": "出力を保存中"
+  },
+  "workspaceGeneration.statusUnavailable": {
+    "defaultMessage": "ステータスを取得できません"
+  },
+  "workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn": {
+    "defaultMessage": "タスクのステータスは未確認です。更新を待機中…"
+  },
+  "workspaceGeneration.theServerStillListsThisJobAs": {
+    "defaultMessage": "サーバーはこのジョブをまだ実行中として扱っています。計算が遅いか停止している可能性があり、接続状態だけでは区別できません。再試行する前にサーバーログとリソース使用量を確認してください。"
+  },
+  "workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue": {
+    "defaultMessage": "このパネルは送信済みジョブを引き続き確認します。同じ結果を取得するには、ここで続行してください。"
+  },
+  "workspaceGeneration.video": {
+    "defaultMessage": "動画"
+  },
+  "workspaceGeneration.waitingForGeneration": {
+    "defaultMessage": "生成を待機中"
+  },
+  "workspaceGeneration.waitingForJobStatus": {
+    "defaultMessage": "ジョブステータスを待機中…"
+  },
+  "workspaceMedia.expand": {
+    "defaultMessage": "展開"
+  },
+  "workspaceMedia.expandVideo": {
+    "defaultMessage": "動画を拡大"
+  },
+  "workspaceMedia.openExternally": {
+    "defaultMessage": "外部で開く"
+  },
+  "workspaceMedia.openInSidePanel": {
+    "defaultMessage": "サイドパネルで開く"
+  },
+  "workspaceMedia.saveAs": {
+    "defaultMessage": "名前を付けて保存"
+  },
   "workspacePanel.addToChat": {
     "defaultMessage": "チャットに追加"
   },
   "workspacePanel.address": {
-    "defaultMessage": "Web address"
+    "defaultMessage": "Web アドレス"
   },
   "workspacePanel.back": {
-    "defaultMessage": "Back"
+    "defaultMessage": "戻る"
   },
   "workspacePanel.backToFolder": {
-    "defaultMessage": "Back to folder"
+    "defaultMessage": "フォルダーに戻る"
   },
   "workspacePanel.binaryFile": {
-    "defaultMessage": "{name} is a binary file or uses an unsupported text encoding. Text preview and editing are unavailable; the file is unchanged."
+    "defaultMessage": "{name} はバイナリファイルか、サポートされていないテキストエンコーディングを使用しています。テキストのプレビューと編集は利用できません。ファイルは変更されていません。"
   },
   "workspacePanel.browser": {
-    "defaultMessage": "Browser"
+    "defaultMessage": "ブラウザー"
   },
   "workspacePanel.browserActionFailed": {
     "defaultMessage": "{action} に失敗しました"
@@ -11538,34 +12870,34 @@
     "defaultMessage": "ブラウザー操作"
   },
   "workspacePanel.browserHint": {
-    "defaultMessage": "Browse web pages"
+    "defaultMessage": "Web ページを閲覧"
   },
   "workspacePanel.chooseApplication": {
-    "defaultMessage": "Choose application…"
+    "defaultMessage": "アプリケーションを選択…"
   },
   "workspacePanel.chooseCodeEditor": {
-    "defaultMessage": "Change default code editor…"
+    "defaultMessage": "デフォルトのコードエディターを変更…"
   },
   "workspacePanel.clearTerminal": {
-    "defaultMessage": "Clear terminal display"
+    "defaultMessage": "ターミナル表示をクリア"
   },
   "workspacePanel.close": {
-    "defaultMessage": "Close"
+    "defaultMessage": "閉じる"
   },
   "workspacePanel.closeOtherTabs": {
     "defaultMessage": "他のタブを閉じる"
   },
   "workspacePanel.closePanel": {
-    "defaultMessage": "Collapse panel"
+    "defaultMessage": "パネルを折りたたむ"
   },
   "workspacePanel.closeRightTabs": {
     "defaultMessage": "右側のタブを閉じる"
   },
   "workspacePanel.closeTerminal": {
-    "defaultMessage": "Close this terminal and stop its running commands?"
+    "defaultMessage": "このターミナルを閉じて、実行中のコマンドを停止しますか？"
   },
   "workspacePanel.codeEditor": {
-    "defaultMessage": "Open in code editor"
+    "defaultMessage": "コードエディターで開く"
   },
   "workspacePanel.copyFileContent": {
     "defaultMessage": "ファイルの内容をコピー"
@@ -11580,10 +12912,10 @@
     "defaultMessage": "リンクをコピー"
   },
   "workspacePanel.discard": {
-    "defaultMessage": "Discard unsaved edits to this file?"
+    "defaultMessage": "このファイルへの未保存の編集を破棄しますか？"
   },
   "workspacePanel.documentInfo": {
-    "defaultMessage": "This document opens in its associated application."
+    "defaultMessage": "このドキュメントは関連付けられたアプリケーションで開きます。"
   },
   "workspacePanel.documentMissingFonts": {
     "defaultMessage": "一部のフォントが利用できないため、プレビューのレイアウトが原本と異なる場合があります。"
@@ -11595,145 +12927,148 @@
     "defaultMessage": "コピーをダウンロード"
   },
   "workspacePanel.edit": {
-    "defaultMessage": "Edit"
+    "defaultMessage": "編集"
   },
   "workspacePanel.editor": {
-    "defaultMessage": "File editor"
+    "defaultMessage": "ファイルエディター"
   },
   "workspacePanel.emptyFolder": {
-    "defaultMessage": "This folder is empty."
+    "defaultMessage": "このフォルダーは空です。"
   },
   "workspacePanel.enterAddress": {
-    "defaultMessage": "Enter an address above to browse a web page."
+    "defaultMessage": "上にアドレスを入力して Web ページを閲覧します。"
   },
   "workspacePanel.exited": {
-    "defaultMessage": "Exited"
+    "defaultMessage": "終了しました"
   },
   "workspacePanel.fileDenied": {
-    "defaultMessage": "Windows denied access to this file. Check its permissions or choose a readable copy."
+    "defaultMessage": "Windows がこのファイルへのアクセスを拒否しました。権限を確認するか、読み取り可能なコピーを選択してください。"
   },
   "workspacePanel.fileMissing": {
-    "defaultMessage": "This file was moved or deleted. Check its location and open the link again."
+    "defaultMessage": "このファイルは移動または削除されました。場所を確認して、リンクを再度開いてください。"
   },
   "workspacePanel.fileOutside": {
-    "defaultMessage": "This action is limited to the current workspace. Files from another workspace can be opened as read-only references."
+    "defaultMessage": "この操作は現在のワークスペースに限定されています。別のワークスペースのファイルは読み取り専用の参照として開けます。"
   },
   "workspacePanel.fileTooLarge": {
-    "defaultMessage": "This file exceeds the preview size limit. Open a smaller copy or use its original application."
+    "defaultMessage": "このファイルはプレビューのサイズ上限を超えています。小さいコピーを開くか、元のアプリケーションを使用してください。"
   },
   "workspacePanel.fileTree": {
-    "defaultMessage": "Workspace file tree"
+    "defaultMessage": "ワークスペースのファイルツリー"
   },
   "workspacePanel.fileUnsupported": {
-    "defaultMessage": "This format cannot be previewed. Use Open in application or save a supported copy."
+    "defaultMessage": "この形式はプレビューできません。[アプリケーションで開く] を使用するか、対応形式のコピーを保存してください。"
   },
   "workspacePanel.files": {
-    "defaultMessage": "Workspace files"
+    "defaultMessage": "ワークスペースのファイル"
   },
   "workspacePanel.filesHint": {
-    "defaultMessage": "Browse files in this session workspace"
+    "defaultMessage": "このセッションのワークスペースのファイルを参照"
   },
   "workspacePanel.filesTab": {
-    "defaultMessage": "Files"
+    "defaultMessage": "ファイル"
   },
   "workspacePanel.forward": {
-    "defaultMessage": "Forward"
+    "defaultMessage": "進む"
+  },
+  "workspacePanel.generation": {
+    "defaultMessage": "生成"
   },
   "workspacePanel.git": {
-    "defaultMessage": "Git and review"
+    "defaultMessage": "Git とレビュー"
   },
   "workspacePanel.gitHint": {
-    "defaultMessage": "Inspect changes and review this workspace"
+    "defaultMessage": "変更を確認してこのワークスペースをレビュー"
   },
   "workspacePanel.go": {
-    "defaultMessage": "Open address"
+    "defaultMessage": "アドレスを開く"
   },
   "workspacePanel.linkFailed": {
     "defaultMessage": "リンクの操作を完了できませんでした。再試行してください。"
   },
   "workspacePanel.loading": {
-    "defaultMessage": "Loading"
+    "defaultMessage": "読み込み中"
   },
   "workspacePanel.localFilesHint": {
-    "defaultMessage": "Browse local files without changing this conversation’s workspace."
+    "defaultMessage": "この会話のワークスペースを変更せずにローカルファイルを参照します。"
   },
   "workspacePanel.maximize": {
-    "defaultMessage": "Expand or restore panel"
+    "defaultMessage": "パネルを展開または復元"
   },
   "workspacePanel.mediaFailed": {
-    "defaultMessage": "Media could not be loaded. Reload the preview or check the local file and format."
+    "defaultMessage": "メディアを読み込めませんでした。プレビューを再読み込みするか、ローカルファイルと形式を確認してください。"
   },
   "workspacePanel.newTab": {
-    "defaultMessage": "New tab"
+    "defaultMessage": "新しいタブ"
   },
   "workspacePanel.noWorkspace": {
-    "defaultMessage": "Select a workspace and open a conversation to use files and terminals."
+    "defaultMessage": "ファイルとターミナルを使用するには、ワークスペースを選択して会話を開いてください。"
   },
   "workspacePanel.open": {
-    "defaultMessage": "Open workspace panel"
+    "defaultMessage": "ワークスペースパネルを開く"
   },
   "workspacePanel.openBrowser": {
     "defaultMessage": "既定のブラウザーで開く"
   },
   "workspacePanel.openDocument": {
-    "defaultMessage": "Open in default application"
+    "defaultMessage": "既定のアプリで開く"
   },
   "workspacePanel.openFile": {
     "defaultMessage": "ファイルを開く"
   },
   "workspacePanel.openFolder": {
-    "defaultMessage": "Open folder"
+    "defaultMessage": "フォルダーを開く"
   },
   "workspacePanel.openImageTab": {
     "defaultMessage": "新しいタブで画像を開く"
   },
   "workspacePanel.openLocal": {
-    "defaultMessage": "Open file or folder"
+    "defaultMessage": "ファイルまたはフォルダーを開く"
   },
   "workspacePanel.openWebTab": {
     "defaultMessage": "新しいタブで開く"
   },
   "workspacePanel.openWith": {
-    "defaultMessage": "Open with"
+    "defaultMessage": "アプリを選択して開く"
   },
   "workspacePanel.panel": {
-    "defaultMessage": "Workspace"
+    "defaultMessage": "ワークスペース"
   },
   "workspacePanel.playVideo": {
     "defaultMessage": "動画を再生"
   },
   "workspacePanel.preview": {
-    "defaultMessage": "Preview"
+    "defaultMessage": "プレビュー"
   },
   "workspacePanel.previewMedia": {
-    "defaultMessage": "View in right panel"
+    "defaultMessage": "右パネルで表示"
   },
   "workspacePanel.readOnlyReference": {
     "defaultMessage": "読み取り専用の参照です。ワークスペースとファイルの権限は変更されません。"
   },
   "workspacePanel.refresh": {
-    "defaultMessage": "Refresh"
+    "defaultMessage": "更新"
   },
   "workspacePanel.relatedFiles": {
-    "defaultMessage": "Referenced workspace files"
+    "defaultMessage": "参照されているワークスペースのファイル"
   },
   "workspacePanel.reload": {
-    "defaultMessage": "Reload file from disk"
+    "defaultMessage": "ディスクからファイルを再読み込み"
   },
   "workspacePanel.resize": {
-    "defaultMessage": "Resize workspace panel"
+    "defaultMessage": "ワークスペースパネルのサイズを変更"
   },
   "workspacePanel.restartDesktop": {
-    "defaultMessage": "Restart CodeBuddy to load this file-opening feature."
+    "defaultMessage": "このファイルを開く機能を読み込むには CodeBuddy を再起動してください。"
   },
   "workspacePanel.revealFile": {
     "defaultMessage": "フォルダー内に表示"
   },
   "workspacePanel.running": {
-    "defaultMessage": "Running"
+    "defaultMessage": "実行中"
   },
   "workspacePanel.save": {
-    "defaultMessage": "Save file ({shortcut})"
+    "defaultMessage": "ファイルを保存 ({shortcut})"
   },
   "workspacePanel.saveAs": {
     "defaultMessage": "名前を付けて保存…"
@@ -11742,94 +13077,94 @@
     "defaultMessage": "リンク先を名前を付けて保存…"
   },
   "workspacePanel.search": {
-    "defaultMessage": "Search filenames"
+    "defaultMessage": "ファイル名を検索"
   },
   "workspacePanel.searchLimit": {
-    "defaultMessage": "Results limited. Refine the filename; dependency/build folders are not searched."
+    "defaultMessage": "結果は制限されています。ファイル名を絞り込んでください。依存関係/ビルドのフォルダーは検索されません。"
   },
   "workspacePanel.selectFile": {
-    "defaultMessage": "Select a file to preview"
+    "defaultMessage": "プレビューするファイルを選択"
   },
   "workspacePanel.showCurrentFolder": {
-    "defaultMessage": "Open current folder in file manager"
+    "defaultMessage": "現在のフォルダーをファイルマネージャーで開く"
   },
   "workspacePanel.start": {
-    "defaultMessage": "Start"
+    "defaultMessage": "開始"
   },
   "workspacePanel.stop": {
-    "defaultMessage": "Stop loading"
+    "defaultMessage": "読み込みを停止"
   },
   "workspacePanel.terminal": {
-    "defaultMessage": "New terminal"
+    "defaultMessage": "新しいターミナル"
   },
   "workspacePanel.terminalHint": {
-    "defaultMessage": "Run commands in this session workspace"
+    "defaultMessage": "このセッションのワークスペースでコマンドを実行"
   },
   "workspacePanel.terminalKeys": {
-    "defaultMessage": "Ctrl+C interrupt"
+    "defaultMessage": "Ctrl+C で中断"
   },
   "workspacePanel.toolsTitle": {
-    "defaultMessage": "Workspace tools"
+    "defaultMessage": "ワークスペースツール"
   },
   "workspacePanel.unsaved": {
-    "defaultMessage": "Unsaved changes"
+    "defaultMessage": "未保存の変更"
   },
   "workspacePanel.wrap": {
-    "defaultMessage": "Wrap lines"
+    "defaultMessage": "行を折り返す"
   },
   "workspaceSubagent.all": {
-    "defaultMessage": "All subagents"
+    "defaultMessage": "すべてのサブエージェント"
   },
   "workspaceSubagent.empty": {
-    "defaultMessage": "No conversation records yet."
+    "defaultMessage": "会話記録はまだありません。"
   },
   "workspaceSubagent.readonly": {
-    "defaultMessage": "Read only"
+    "defaultMessage": "読み取り専用"
   },
   "workspaceSubagent.refresh": {
-    "defaultMessage": "Refresh conversation"
+    "defaultMessage": "会話を更新"
   },
   "workspaceSubagent.stale": {
-    "defaultMessage": "Reading failed. Previously loaded conversation records are retained below."
+    "defaultMessage": "読み込みに失敗しました。以前に読み込んだ会話記録は以下に保持されています。"
   },
   "workspaceSubagent.status": {
-    "defaultMessage": "{state,select,running{Turn record still open} completed{Turn ended} failed{Turn failed} interrupted{Turn interrupted} other{Status not yet available}}"
+    "defaultMessage": "{state,select,running{ターン記録はまだ開いています} completed{ターン終了} failed{ターン失敗} interrupted{ターン中断} limited{出力上限に達しました} blocked{ターンがブロックされました} other{ステータスはまだ利用できません}}"
   },
   "workspaceSubagent.title": {
-    "defaultMessage": "Subagent conversation"
+    "defaultMessage": "サブエージェントの会話"
   },
   "workspaceSubagent.truncated": {
-    "defaultMessage": "Some long records are shortened."
+    "defaultMessage": "一部の長い記録は短縮されています。"
   },
   "workspaceSubagents.empty": {
-    "defaultMessage": "No subagents in this directory."
+    "defaultMessage": "このディレクトリにはサブエージェントがありません。"
   },
   "workspaceSubagents.ended": {
     "defaultMessage": "終了 · {count}"
   },
   "workspaceSubagents.external": {
-    "defaultMessage": "External agent"
+    "defaultMessage": "外部エージェント"
   },
   "workspaceSubagents.loading": {
-    "defaultMessage": "Loading subagents…"
+    "defaultMessage": "サブエージェントを読み込み中…"
   },
   "workspaceSubagents.noRunning": {
     "defaultMessage": "実行中のサブエージェントはありません"
   },
   "workspaceSubagents.refresh": {
-    "defaultMessage": "Refresh subagents"
+    "defaultMessage": "サブエージェントを更新"
   },
   "workspaceSubagents.running": {
     "defaultMessage": "実行中 · {count}"
   },
   "workspaceSubagents.stale": {
-    "defaultMessage": "The directory could not be refreshed. Previously loaded entries are shown below."
+    "defaultMessage": "ディレクトリを更新できませんでした。以前に読み込んだ項目は以下に表示されています。"
   },
   "workspaceSubagents.title": {
-    "defaultMessage": "Subagents"
+    "defaultMessage": "サブエージェント"
   },
   "workspaceSubagents.unknown": {
-    "defaultMessage": "Conversation unavailable"
+    "defaultMessage": "会話を利用できません"
   },
   "workspaceSubagents.unknownState": {
     "defaultMessage": "状態不明 · {count}"

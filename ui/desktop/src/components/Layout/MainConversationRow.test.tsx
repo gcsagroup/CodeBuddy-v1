@@ -11,7 +11,7 @@ it('shows running, unread completion and read states without changing the naviga
   const onOpen = vi.fn();
   const view = render(<MainConversationRow onOpen={onOpen} taskState="working" />, { wrapper: IntlTestWrapper });
   expect(screen.getByRole('img', { name: 'Streaming' })).toBeVisible();
-  expect(screen.getByRole('button', { name: '主对话' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: 'Main chat' })).toBeEnabled();
   view.rerender(<MainConversationRow onOpen={onOpen} taskState="completed" />);
   expect(screen.getByRole('img', { name: 'Has new activity' })).toBeVisible();
   expect(screen.queryByRole('img', { name: 'Streaming' })).toBeNull();
@@ -23,14 +23,14 @@ it('shows running, unread completion and read states without changing the naviga
 it('requires confirmation, preserves memory wording and refreshes only after clear succeeds', async () => {
   const open = vi.fn();
   render(<MainConversationRow onOpen={open} />, { wrapper: IntlTestWrapper });
-  fireEvent.click(screen.getByRole('button', { name: '清空主对话历史' }));
-  expect(screen.getByRole('dialog')).toHaveTextContent('保留已保存的记忆');
-  expect(screen.getByRole('dialog')).toHaveTextContent('其他对话及项目文件');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear main chat history' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('Saved memories');
+  expect(screen.getByRole('dialog')).toHaveTextContent('other chats and project files will be kept');
   expect(clearMainConversation).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
   expect(clearMainConversation).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: '清空主对话历史' }));
-  fireEvent.click(screen.getByRole('button', { name: '清空历史' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear main chat history' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
   await waitFor(() => expect(open).toHaveBeenCalledWith('main'));
   expect(clearMainConversation).toHaveBeenCalledOnce();
   expect(acpChatSessionController.restoreSession).toHaveBeenCalledWith('main');
@@ -39,9 +39,13 @@ it('keeps the confirmation open when an active conversation rejects clearing', a
   vi.mocked(clearMainConversation).mockRejectedValueOnce(new Error('任务正在执行'));
   const open = vi.fn();
   render(<MainConversationRow onOpen={open} />, { wrapper: IntlTestWrapper });
-  fireEvent.click(screen.getByRole('button', { name: '清空主对话历史' }));
-  fireEvent.click(screen.getByRole('button', { name: '清空历史' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('任务正在执行');
+  fireEvent.click(screen.getByRole('button', { name: 'Clear main chat history' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear history' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not clear history');
+  fireEvent.click(screen.getByText('Could not clear history. Try again.'));
+  expect(screen.getByText('任务正在执行')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  expect(screen.queryByRole('alert')).toBeNull();
   expect(open).not.toHaveBeenCalled();
   expect(acpChatSessionController.restoreSession).not.toHaveBeenCalled();
 });

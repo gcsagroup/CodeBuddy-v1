@@ -995,8 +995,8 @@ describe('ToolboxView', () => {
     });
 
     renderView('/toolbox?section=methods');
-    expect(await screen.findByRole('heading', { name: 'Built in Skills' })).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Installed Skills' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Built-in skills' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Installed skills' })).toBeVisible();
     expect(screen.getByText('quality-guide')).toBeVisible();
     expect(screen.getByText('review')).toBeVisible();
   });

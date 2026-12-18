@@ -23,7 +23,7 @@ const messages = defineMessages({
   },
   commonqueriesName: {
     id: 'platformExtension.commonqueries.name',
-    defaultMessage: 'Common queries',
+    defaultMessage: 'Time and weather',
   },
   commonqueriesDescription: {
     id: 'platformExtension.commonqueries.description',
@@ -174,7 +174,7 @@ export function localizePlatformExtension(
     extension.type !== 'platform' &&
     !(
       extension.type === 'builtin' &&
-      ['qwen_computer', 'playwright', 'playwright_user'].includes(extension.name)
+      ['commonqueries', 'qwen_computer', 'playwright', 'playwright_user'].includes(extension.name)
     )
   )
     return undefined;

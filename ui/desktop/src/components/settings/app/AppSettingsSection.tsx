@@ -73,6 +73,9 @@ const i18n = defineMessages({
     id: 'settings.theme.description',
     defaultMessage: 'Customize the look and feel of CodeBuddy',
   },
+  replyLanguage: { id: 'settings.language.reply', defaultMessage: 'Reply language' },
+  replyAuto: { id: 'settings.language.auto', defaultMessage: 'Automatic' },
+  replyHint: { id: 'settings.language.replyHint', defaultMessage: 'Applies to replies and progress from the next message. You can request a different language in chat.' },
   languageTitle: { id: 'settings.language.title', defaultMessage: 'Language' },
   languageDesc: {
     id: 'settings.language.description',
@@ -192,6 +195,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   const [isDockSwitchDisabled, setIsDockSwitchDisabled] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
   const [showPricing, setShowPricing] = useState(true);
+  const [replyLanguage, setReplyLanguage] = useState<LanguageSetting>(defaultSettings.replyLanguage);
   const [language, setLanguage] = useState<LanguageSetting>(defaultSettings.language);
   const updateSectionRef = useRef<HTMLDivElement>(null);
   const shouldShowUpdates = UPDATES_ENABLED;
@@ -201,6 +205,8 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   }, []);
 
   useEffect(() => {
+    window.electron.getSetting('replyLanguage')
+      .then((value) => setReplyLanguage(value ?? defaultSettings.replyLanguage));
     window.electron.getSetting('showPricing').then(setShowPricing);
     window.electron
       .getSetting('language')
@@ -300,25 +306,59 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     window.dispatchEvent(new CustomEvent('showPricingChanged'));
   };
 
-  const handleLanguageChange = async (value: string) => {
+  const handleLanguageChange = async (value: string, reply: boolean) => {
+    const previous = reply ? replyLanguage : language;
+    const update = reply ? setReplyLanguage : setLanguage;
     const nextLanguage = LANGUAGE_OPTIONS.find((option) => option.value === value)?.value;
-    if (!nextLanguage || nextLanguage === language) {
+    if (!nextLanguage || nextLanguage === previous) {
       return;
     }
 
-    setLanguage(nextLanguage);
+    update(nextLanguage);
     try {
-      await window.electron.setSetting('language', nextLanguage);
-      window.electron.reloadApp();
+      await window.electron.setSetting(reply ? 'replyLanguage' : 'language', nextLanguage);
+      if (!reply) window.electron.reloadApp();
     } catch (error) {
       console.error('Failed to update language setting:', error);
-      setLanguage(language);
+      update(previous);
     }
   };
 
   const intl = useIntl();
-  const selectedLanguage =
-    LANGUAGE_OPTIONS.find((option) => option.value === language) ?? LANGUAGE_OPTIONS[0];
+  const languageRow = (reply: boolean) => {
+    const value = reply ? replyLanguage : language;
+    const title = reply ? i18n.replyLanguage : i18n.languageTitle;
+    const optionLabel = (option: (typeof LANGUAGE_OPTIONS)[number]) =>
+      reply && option.value === 'system' ? i18n.replyAuto : i18n[option.message];
+    const selectedLanguage = LANGUAGE_OPTIONS.find((option) => option.value === value) ?? LANGUAGE_OPTIONS[0];
+    return (
+        <Card className="rounded-lg">
+          <CardHeader className="pb-0">
+            <CardTitle>{intl.formatMessage(title)}</CardTitle>
+            <CardDescription>{intl.formatMessage(reply ? i18n.replyHint : i18n.languageDesc)}</CardDescription>
+          </CardHeader>
+          <CardContent className="px-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger aria-label={intl.formatMessage(title)} className="flex max-w-full items-center justify-between gap-2 cbd-field settings-picker">
+                <span className="truncate">
+                  {intl.formatMessage(optionLabel(selectedLanguage))}
+                </span>
+                <ChevronDown className="h-4 w-4 shrink-0" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
+                <DropdownMenuRadioGroup value={value} onValueChange={(next) => handleLanguageChange(next, reply)}>
+                  {LANGUAGE_OPTIONS.map((option) => (
+                    <DropdownMenuRadioItem key={option.value} value={option.value}>
+                      {intl.formatMessage(optionLabel(option))}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </CardContent>
+        </Card>
+    );
+  };
 
   return (
     <div className="@container general-settings">
@@ -333,31 +373,8 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
           </CardContent>
         </Card>
 
-        <Card className="rounded-lg">
-          <CardHeader className="pb-0">
-            <CardTitle>{intl.formatMessage(i18n.languageTitle)}</CardTitle>
-            <CardDescription>{intl.formatMessage(i18n.languageDesc)}</CardDescription>
-          </CardHeader>
-          <CardContent className="px-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger aria-label={intl.formatMessage(i18n.languageTitle)} className="flex max-w-full items-center justify-between gap-2 cbd-field settings-picker">
-                <span className="truncate">
-                  {intl.formatMessage(i18n[selectedLanguage.message])}
-                </span>
-                <ChevronDown className="h-4 w-4 shrink-0" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
-                <DropdownMenuRadioGroup value={language} onValueChange={handleLanguageChange}>
-                  {LANGUAGE_OPTIONS.map((option) => (
-                    <DropdownMenuRadioItem key={option.value} value={option.value}>
-                      {intl.formatMessage(i18n[option.message])}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </CardContent>
-        </Card>
+        {languageRow(false)}
+        {languageRow(true)}
       </div>
       <TypographySettings />
       <Card className="rounded-lg">

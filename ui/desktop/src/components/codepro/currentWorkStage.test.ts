@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Message } from '../../types/message';
-import { currentWorkStage, latestReturnedAction } from './currentWorkStage';
+import { currentWorkContext, currentWorkStage, latestReturnedAction } from './currentWorkStage';
 
 describe('current work stage', () => {
   it('uses a confirmed public stage, retains it across steer, and never reuses it on a new prompt', () => {
@@ -59,41 +59,63 @@ describe('current work stage', () => {
     ).toBeUndefined();
   });
 
+  const request = (id: string, name: string, args: Record<string, unknown>): Message => ({
+    id: `request-${id}`,
+    role: 'assistant',
+    created: 1,
+    metadata: { userVisible: true, agentVisible: true },
+    content: [
+      {
+        type: 'toolRequest',
+        id,
+        toolCall: {
+          status: 'success',
+          value: { name, arguments: args },
+        },
+      },
+    ],
+  });
+  const response = (id: string, structuredContent?: Record<string, unknown>): Message => ({
+    id: `response-${id}`,
+    role: 'user',
+    created: 2,
+    metadata: { userVisible: true, agentVisible: true },
+    content: [
+      {
+        type: 'toolResponse',
+        id,
+        toolResult: {
+          status: 'success',
+          value: { isError: false, structuredContent },
+        },
+      },
+    ],
+  });
+  const origin = { ...request('origin', 'read', {}), id: 'origin', role: 'user' as const,
+    content: [{ type: 'text' as const, text: 'Review the workspace' }] };
+  it('shows only confirmed current steps and clears stale steps on redirection or a later command', () => {
+    const todos = [
+      { content: 'Read sales data', status: 'completed' },
+      { content: 'Compare refunds', status: 'in_progress' },
+      { content: 'Write report', status: 'pending' },
+    ];
+    const plan = [origin, request('plan', 'todo_write', { todos })];
+    expect(currentWorkContext(plan, origin.id)).toBeUndefined();
+    plan.push(response('plan'));
+    expect(currentWorkContext(plan, origin.id)?.title).toBe('Compare refunds');
+    expect(currentWorkStage(plan, origin.id)).toBeUndefined();
+    const update = request('next', 'todo_write', { todos: [] });
+    expect(currentWorkContext([...plan, update], origin.id)?.title).toBe('Compare refunds');
+    expect(currentWorkContext([...plan, update, response('next')], origin.id)).toBeUndefined();
+    const steer = { ...origin, id: 'steer', metadata: { ...origin.metadata, steer: true } };
+    expect(currentWorkContext([...plan, steer], origin.id)).toBeUndefined();
+    const run = [...plan, request('cmd', 'pwsh', {}), response('cmd')];
+    expect(currentWorkContext(run, origin.id)).toBeUndefined();
+    expect(latestReturnedAction(run, origin.id, true)?.name).toBe('pwsh');
+    expect(latestReturnedAction([...run, steer], origin.id, true)).toBeUndefined();
+  });
+
   it('keeps the published context across tools until the next confirmed stage', () => {
-    const request = (id: string, name: string, args: Record<string, unknown>): Message => ({
-      id: `request-${id}`,
-      role: 'assistant',
-      created: 1,
-      metadata: { userVisible: true, agentVisible: true },
-      content: [
-        {
-          type: 'toolRequest',
-          id,
-          toolCall: {
-            status: 'success',
-            value: { name, arguments: args },
-          },
-        },
-      ],
-    });
-    const response = (id: string, structuredContent?: Record<string, unknown>): Message => ({
-      id: `response-${id}`,
-      role: 'user',
-      created: 2,
-      metadata: { userVisible: true, agentVisible: true },
-      content: [
-        {
-          type: 'toolResponse',
-          id,
-          toolResult: {
-            status: 'success',
-            value: { isError: false, structuredContent },
-          },
-        },
-      ],
-    });
-    const origin = { ...request('origin', 'read', {}), id: 'origin', role: 'user' as const,
-      content: [{ type: 'text' as const, text: 'Review the workspace' }] };
     const calls = [origin, request('a', 'read', {}), request('b', 'write', {}), response('b'), response('a')];
     expect(latestReturnedAction(calls, 'origin')?.name).toBe('read');
     expect(latestReturnedAction([...calls, { ...origin, id: 'new' }], 'origin')).toBeUndefined();

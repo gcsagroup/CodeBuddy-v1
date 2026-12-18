@@ -1,10 +1,29 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 import { ChatState } from '../../types/chatState';
-import { useWorkStatus, selectRunAdvice } from './useWorkStatus';
+import { useProgressIntl, useWorkStatus, selectRunAdvice } from './useWorkStatus';
 
 afterEach(() => vi.useRealTimers());
+
+it('keeps concurrent progress languages separate and resets automatic mode to the UI', async () => {
+  const { result, rerender } = renderHook(
+    ({ fixed }: { fixed?: string }) => {
+      const useCaptionForTest = (locale?: string) => useWorkStatus({
+        compact: true,
+        checking: false,
+        progressIntl: useProgressIntl(locale),
+        chatState: ChatState.Streaming,
+        activity: { promptAttemptId: locale ?? 'auto', sourceUserMessageId: 'user', startedAt: 0 },
+      }).message;
+      return [useCaptionForTest(fixed), useCaptionForTest('zh-CN')];
+    },
+    { initialProps: { fixed: 'ja' } as { fixed?: string }, wrapper: IntlTestWrapper }
+  );
+  await waitFor(() => expect(result.current).toEqual(['処理中', '正在处理任务']));
+  rerender({});
+  expect(result.current).toEqual(['Processing task', '正在处理任务']);
+});
 
 describe('evidence-based run advice', () => {
   const input = { chatState: ChatState.Thinking, checking: false, activity: {
@@ -36,6 +55,36 @@ describe('evidence-based run advice', () => {
 });
 
 describe('specific live execution feedback', () => {
+  it('keeps the composer steady across short actions but never delays approval or leaks a step', () => {
+    vi.useFakeTimers();
+    type Props = { attempt: string; action?: string; waiting?: boolean };
+    const initialProps: Props = { attempt: 'one' };
+    const { result, rerender, unmount } = renderHook(
+      ({ attempt, action, waiting }: Props) =>
+        useWorkStatus({
+          compact: true,
+          checking: false,
+          chatState: waiting ? ChatState.WaitingForUserInput : ChatState.Streaming,
+          activity: { promptAttemptId: attempt, sourceUserMessageId: attempt, startedAt: Date.now() },
+          step: attempt === 'one' ? 'Compare city totals' : undefined,
+          action,
+        }),
+      { initialProps, wrapper: IntlTestWrapper }
+    );
+    act(() => vi.advanceTimersByTime(500));
+    expect(result.current.message).toBe('Compare city totals');
+    rerender({ attempt: 'one', action: 'Read file A' });
+    act(() => vi.advanceTimersByTime(100));
+    rerender({ attempt: 'one', action: 'Read file B' });
+    act(() => vi.advanceTimersByTime(100));
+    expect(result.current.message).toBe('Compare city totals');
+    rerender({ attempt: 'one', waiting: true });
+    expect(result.current.displaySource).toBe('question');
+    rerender({ attempt: 'two' });
+    expect(result.current.message).not.toContain('Compare city totals');
+    unmount();
+  });
+
   it('stops hidden status ticks and resumes with the full elapsed time', () => {
     vi.useFakeTimers();
     vi.setSystemTime(100_000);

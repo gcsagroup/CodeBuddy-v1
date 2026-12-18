@@ -1,3 +1,4 @@
+import nativeMenu from './i18n/nativeMenu.json';
 import type { IpcMainInvokeEvent } from 'electron';
 import { registerDesktopControl } from './desktopControlMain';
 import { registerWindowMenu } from './windowMenu';
@@ -325,6 +326,13 @@ const MENU_TRANSLATIONS_ZH_TW: Record<string, string> = {
   Services: '服務',
 };
 
+function refreshDockMenu() {
+  if (process.platform !== 'darwin') return;
+  app.dock?.setMenu(Menu.buildFromTemplate([
+    { label: menuT('New Window'), click: () => { createNewWindow(app); } },
+  ]));
+}
+
 function detectMenuLocale(): string {
   return getConfiguredGooseLocale() ?? 'en';
 }
@@ -340,7 +348,8 @@ function menuT(label: string): string {
   if (isSimplifiedChinese) {
     return MENU_TRANSLATIONS_ZH_CN[label] ?? label;
   }
-  return label;
+  const translations: Record<string, Record<string, string>> = nativeMenu;
+  return translations[lower.split('-')[0]]?.[label] ?? label;
 }
 
 function nativeT(english: string, simplifiedChinese: string, traditionalChinese: string): string {
@@ -352,17 +361,20 @@ function nativeT(english: string, simplifiedChinese: string, traditionalChinese:
  * Electron's default application menu comes with English labels that are not otherwise
  * configurable, so we post-process them here before calling `Menu.setApplicationMenu`.
  */
+const originalMenuLabels = new WeakMap<MenuItem, string>();
 function translateMenuLabels(items: MenuItem[]): void {
   for (const item of items) {
     if (item.label) {
-      const translated = menuT(item.label);
+      const original = originalMenuLabels.get(item) ?? item.label;
+      originalMenuLabels.set(item, original);
+      const translated = menuT(original);
       if (translated !== item.label) {
         // MenuItem.label is a writable property on the main-process side, even though
         // the TS type sometimes claims otherwise. Cast through unknown for safety.
         (item as unknown as { label: string }).label = translated;
       }
     }
-    if (item.submenu && item.submenu.items) {
+    if (originalMenuLabels.get(item) !== 'Recent Directories' && item.submenu?.items) {
       translateMenuLabels(item.submenu.items);
     }
   }
@@ -2363,6 +2375,7 @@ const validSettingKeys: Set<string> = new Set([
   'useSystemTheme',
   'accentColor',
   'language',
+  'replyLanguage',
   'responseStyle',
   'followUpMode',
   'showPricing',
@@ -2393,7 +2406,7 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
     return;
   }
 
-  if (key === 'language' && !isValidLanguageSetting(value)) {
+  if ((key === 'language' || key === 'replyLanguage') && !isValidLanguageSetting(value)) {
     console.error(`Invalid language setting rejected: ${String(value)}`);
     return;
   }
@@ -2421,6 +2434,12 @@ ipcMain.handle('set-setting', (_event, key: SettingKey, value: unknown) => {
   if (key === 'language') {
     appConfig.GOOSE_LOCALE = getConfiguredGooseLocale();
     refreshTrayMenu?.();
+    refreshDockMenu();
+    const menu = Menu.getApplicationMenu();
+    if (menu) {
+      translateMenuLabels(menu.items);
+      Menu.setApplicationMenu(menu);
+    }
   }
 
   // Re-register shortcuts if keyboard shortcuts changed
@@ -3016,17 +3035,7 @@ async function appMain() {
     );
   }
 
-  if (process.platform === 'darwin') {
-    const dockMenu = Menu.buildFromTemplate([
-      {
-        label: menuT('New Window'),
-        click: () => {
-          createNewWindow(app);
-        },
-      },
-    ]);
-    app.dock?.setMenu(dockMenu);
-  }
+  refreshDockMenu();
 
   let menu = Menu.getApplicationMenu();
 
@@ -3048,7 +3057,7 @@ async function appMain() {
       appMenu.submenu.insert(
         1,
         new MenuItem({
-          label: menuT('Settings'),
+          label: 'Settings',
           accelerator: shortcuts.settings,
           click() {
             const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3066,7 +3075,7 @@ async function appMain() {
 
     const findSubmenu = Menu.buildFromTemplate([
       {
-        label: menuT('Find…'),
+        label: 'Find…',
         accelerator: shortcuts.find || undefined,
         click() {
           const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3074,7 +3083,7 @@ async function appMain() {
         },
       },
       {
-        label: menuT('Find Next'),
+        label: 'Find Next',
         accelerator: shortcuts.findNext || undefined,
         click() {
           const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3082,7 +3091,7 @@ async function appMain() {
         },
       },
       {
-        label: menuT('Find Previous'),
+        label: 'Find Previous',
         accelerator: shortcuts.findPrevious || undefined,
         click() {
           const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3090,7 +3099,7 @@ async function appMain() {
         },
       },
       {
-        label: menuT('Use Selection for Find'),
+        label: 'Use Selection for Find',
         accelerator: process.platform === 'darwin' ? 'Command+E' : undefined,
         click() {
           const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3103,7 +3112,7 @@ async function appMain() {
     editMenu.submenu.insert(
       selectAllIndex + 1,
       new MenuItem({
-        label: menuT('Find'),
+        label: 'Find',
         submenu: findSubmenu,
       })
     );
@@ -3119,7 +3128,7 @@ async function appMain() {
       fileMenu.submenu.insert(
         menuIndex++,
         new MenuItem({
-          label: menuT('New Chat'),
+          label: 'New Chat',
           accelerator: shortcuts.newChat,
           click() {
             const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3133,7 +3142,7 @@ async function appMain() {
       fileMenu.submenu.insert(
         menuIndex++,
         new MenuItem({
-          label: menuT('New Chat Window'),
+          label: 'New Chat Window',
           accelerator: shortcuts.newChatWindow,
           click() {
             ipcMain.emit('create-chat-window');
@@ -3146,7 +3155,7 @@ async function appMain() {
       fileMenu.submenu.insert(
         menuIndex++,
         new MenuItem({
-          label: menuT('Open Directory...'),
+          label: 'Open Directory...',
           accelerator: shortcuts.openDirectory,
           click: () => openDirectoryDialog(),
         })
@@ -3171,7 +3180,7 @@ async function appMain() {
     const recentFilesSubmenu = buildRecentFilesMenu();
     {
       const recentItem = new MenuItem({
-        label: menuT('Recent Directories'),
+        label: 'Recent Directories',
         submenu: recentFilesSubmenu,
         enabled: recentFilesSubmenu.length > 0,
       });
@@ -3184,16 +3193,18 @@ async function appMain() {
         // Electron binds submenu references at construction time. Rebuild only
         // this branch, preserving the other menu items and their click handlers.
         const updatedRecent = new MenuItem({
-          label: recentItem.label,
+          label: menuT('Recent Directories'),
           submenu: items,
           enabled: items.length > 0,
         });
         const updatedFile = new MenuItem({
-          label: fileMenu.label,
+          label: menuT('File'),
           submenu: Menu.buildFromTemplate(
             fileMenu.submenu!.items.map((item) => item === recentItem ? updatedRecent : item)
           ),
         });
+        originalMenuLabels.set(updatedFile, 'File');
+        originalMenuLabels.set(updatedRecent, 'Recent Directories');
         Menu.setApplicationMenu(Menu.buildFromTemplate(
           menu!.items.map((item) => item === fileMenu ? updatedFile : item)
         ));
@@ -3205,7 +3216,7 @@ async function appMain() {
     if (shortcuts.focusWindow) {
       fileMenu.submenu.append(
         new MenuItem({
-          label: menuT(`Focus ${distro.productName} Window`),
+          label: `Focus ${distro.productName} Window`,
           accelerator: shortcuts.focusWindow,
           click() {
             focusWindow();
@@ -3217,7 +3228,7 @@ async function appMain() {
     if (shortcuts.quickLauncher) {
       fileMenu.submenu.append(
         new MenuItem({
-          label: menuT('Quick Launcher'),
+          label: 'Quick Launcher',
           accelerator: shortcuts.quickLauncher,
           click() {
             createLauncher();
@@ -3232,7 +3243,7 @@ async function appMain() {
 
     if (!windowMenu) {
       windowMenu = new MenuItem({
-        label: menuT('Window'),
+        label: 'Window',
         submenu: Menu.buildFromTemplate([]),
       });
 
@@ -3248,7 +3259,7 @@ async function appMain() {
       if (shortcuts.alwaysOnTop) {
         windowMenu.submenu.append(
           new MenuItem({
-            label: menuT('Always on Top'),
+            label: 'Always on Top',
             type: 'checkbox',
             accelerator: shortcuts.alwaysOnTop,
             click(menuItem) {
@@ -3277,7 +3288,7 @@ async function appMain() {
       viewMenu.submenu.append(new MenuItem({ type: 'separator' }));
       viewMenu.submenu.append(
         new MenuItem({
-          label: menuT('Toggle Navigation'),
+          label: 'Toggle Navigation',
           accelerator: shortcuts.toggleNavigation,
           click() {
             const focusedWindow = BrowserWindow.getFocusedWindow();
@@ -3297,7 +3308,7 @@ async function appMain() {
     // If Help menu doesn't exist, create it and add it to the menu
     if (!helpMenu) {
       helpMenu = new MenuItem({
-        label: menuT('Help'),
+        label: 'Help',
         submenu: Menu.buildFromTemplate([]), // Start with an empty submenu
       });
       // Find a reasonable place to insert the Help menu, usually near the end
@@ -3309,7 +3320,7 @@ async function appMain() {
     if (helpMenu.submenu) {
       helpMenu.submenu.append(
         new MenuItem({
-          label: menuT('CodeBuddy Documentation'),
+          label: 'CodeBuddy Documentation',
           click() {
             void shell.openExternal('https://github.com/erjinyi-bool/CodeBuddy#readme');
           },
@@ -3317,7 +3328,7 @@ async function appMain() {
       );
       helpMenu.submenu.append(
         new MenuItem({
-          label: menuT('Report a CodeBuddy Issue'),
+          label: 'Report a CodeBuddy Issue',
           click() {
             void shell.openExternal('https://github.com/erjinyi-bool/CodeBuddy/issues');
           },
@@ -3331,7 +3342,7 @@ async function appMain() {
 
       // Create the About Goose menu item with a submenu
       const aboutGooseMenuItem = new MenuItem({
-        label: menuT(`About ${distro.productName}`),
+        label: `About ${distro.productName}`,
         submenu: Menu.buildFromTemplate([]), // Start with an empty submenu for About
       });
 

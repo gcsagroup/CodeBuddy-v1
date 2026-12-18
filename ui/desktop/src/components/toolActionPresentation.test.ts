@@ -1,9 +1,24 @@
 import { createIntl } from 'react-intl';
 import { describe, expect, it } from 'vitest';
-import { formatToolAction, webSearchDetails } from './toolActionPresentation';
+import { formatProgressAction, formatToolAction, webSearchDetails } from './toolActionPresentation';
 import type { ToolResponseMessageContent } from '../types/message';
 
 const intl = createIntl({ locale: 'en', messages: {} });
+
+it('falls back to a localized action only for mismatched fixed-language headlines', () => {
+  const shell = { name: 'pwsh', arguments: { description: '核对业务汇总', command: 'check' } };
+  expect(formatProgressAction(intl, shell, 'running', 'en')).toBe(
+    formatToolAction(intl, 'pwsh', {}, 'running', 'headline')
+  );
+  for (const description of ['正在检查 README.md', '正在检查README.md', '正在检查src/docs/README.md']) {
+    const mixed = { name: 'pwsh', arguments: { description } };
+    expect(formatProgressAction(intl, mixed, 'running', 'en')).not.toContain('正在检查');
+    expect(formatProgressAction(intl, mixed, 'running', 'zh-CN')).toBe(description);
+  }
+  expect(formatProgressAction(intl, shell, 'running')).toBe('核对业务汇总');
+  expect(formatProgressAction(intl, shell, 'completed', 'zh-CN')).toBe('核对业务汇总');
+  expect(formatProgressAction(intl, { name: 'write', arguments: { path: '周报.md' } }, 'completed', 'en')).toContain('周报.md');
+});
 
 describe('native automation task actions', () => {
   it.each([

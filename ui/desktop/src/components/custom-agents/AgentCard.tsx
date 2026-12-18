@@ -45,19 +45,19 @@ export function AgentCard({
             role="heading"
             aria-level={3}
             title={profile.name}
-            className="min-w-0 truncate text-base font-semibold leading-6"
+            className="min-w-0 line-clamp-2 [overflow-wrap:anywhere] text-base font-semibold leading-6"
           >
             {profile.name}
           </span>
         </span>
-        <span className="agent-person-description line-clamp-2 w-full break-words text-sm text-text-secondary">
+        <span className="agent-person-description line-clamp-3 w-full break-words text-sm text-text-secondary">
           {description}
         </span>
       </button>
       <div className="agent-team-card-footer">
-        <span className="flex min-w-0 flex-1 gap-1.5" title={tags.join(' · ')}>
+        <span className="flex min-w-0 flex-1 flex-wrap gap-1.5" title={tags.join(' · ')}>
           {visibleTags.slice(0, 2).map((tag) => (
-            <span key={tag} className="agent-person-tag truncate" data-active={tag === activeTag}>
+            <span key={tag} className="agent-person-tag max-w-full whitespace-normal [overflow-wrap:anywhere]" data-active={tag === activeTag}>
               {tag}
             </span>
           ))}

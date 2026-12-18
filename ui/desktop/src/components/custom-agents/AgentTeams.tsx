@@ -113,7 +113,7 @@ export function AgentTeams({
 }) {
   const t = useTeamText();
   const agentText = useAgentText();
-  const { locale } = useIntl();
+  const intl = useIntl();
   const [workgroupChoices, setWorkgroupChoices] = useState<Record<string, boolean>>({});
   const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ?? (sessionId
     ? target?.configuration?.kind === 'team' && target.configuration.team.id === team.id &&
@@ -584,7 +584,7 @@ export function AgentTeams({
           .includes(query.trim().toLocaleLowerCase())
     );
   const sourceTeam = [...teams, ...presets].find((team) => team.id === view?.id);
-  const viewed = sourceTeam && presentTeam(sourceTeam, locale);
+  const viewed = sourceTeam && presentTeam(sourceTeam, intl);
   const detailOpen = active && !editing && Boolean(viewed);
   const startNewTask = active && nextTaskChoice && (
     <NewTaskOffer
@@ -598,7 +598,7 @@ export function AgentTeams({
   );
   const visibleTeams = matching([
     ...(sourceFilter === 'preset' ? [] : teams),
-    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, locale))),
+    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, intl))),
   ]);
   return (
     <section

@@ -11,7 +11,6 @@ import {
   Settings,
 } from 'lucide-react';
 import { DropdownChevron } from '../../../ui/DropdownChevron';
-import { selectNativeText } from '../../../../utils/nativeLocalization';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useModelAndProvider } from '../../../ModelAndProviderContext';
 import { ModelThinkingMenu } from '../../../ThinkingEffortPicker';
@@ -32,6 +31,8 @@ import { useAgentModelScope } from '../../../custom-agents/useAgentModelScope';
 import { AgentModelOverview } from '../../../custom-agents/AgentModelOverview';
 
 const i18n = defineMessages({
+  disabled: { id: 'modelsBottomBar.disabled', defaultMessage: 'Disabled' },
+  disabledNotice: { id: 'modelsBottomBar.disabledNotice', defaultMessage: 'This provider is disabled. Choose another model or enable it in settings before sending.' },
   choose: { id: 'modelsBottomBar.selectOrChangeModel', defaultMessage: 'Select or change model' },
   loading: { id: 'modelsBottomBar.loadingModel', defaultMessage: 'Loading model...' },
   select: { id: 'modelsBottomBar.selectModel', defaultMessage: 'Select Model' },
@@ -224,10 +225,7 @@ export default function ModelsBottomBar({
     };
   }, [open, retry]);
   const currentDisabled = currentProvider !== null && disabledProviders.includes(currentProvider);
-  const disabledNotice = selectNativeText(intl.locale,
-    'This provider is disabled. Choose another model or enable it in settings before sending.',
-    '当前厂商已停用，请切换模型或在设置中重新启用后再发送。',
-    '目前廠商已停用，請切換模型或在設定中重新啟用後再傳送。');
+  const disabledNotice = intl.formatMessage(i18n.disabledNotice);
   const refreshModels = async () => {
     if (refreshInFlight.current || loading || switching || !providers.length) return;
     refreshInFlight.current = true;
@@ -371,7 +369,7 @@ export default function ModelsBottomBar({
                     <span className="min-w-0 max-w-44 truncate @max-[20rem]/composer:hidden" title={modelLabel}>
                       {modelLabel}
                     </span>
-                    {currentDisabled && <span title={disabledNotice} className="text-text-danger">{selectNativeText(intl.locale, 'Disabled', '已停用', '已停用')}</span>}
+                    {currentDisabled && <span title={disabledNotice} className="text-text-danger">{intl.formatMessage(i18n.disabled)}</span>}
                   </>
                 }
               />

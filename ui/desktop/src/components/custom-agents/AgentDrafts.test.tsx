@@ -1,3 +1,4 @@
+import es from '../../i18n/messages/es.json';
 import type { ReactElement } from 'react';
 import { IntlProvider } from 'react-intl';
 import zh from '../../i18n/messages/zh-CN.json';
@@ -120,4 +121,19 @@ it('a recovered applied receipt refreshes the public library and never resaves t
   await waitFor(() => expect(f.props.onSaved).toHaveBeenCalledOnce());
   expect(screen.getByRole('status')).toHaveTextContent('真正保存的名称');
   expect(request.mock.calls.some(([method]) => method.endsWith('/apply-draft'))).toBe(false);
+});
+
+it('localizes draft actions while preserving the author’s agent name and instructions', async () => {
+  const { props, draft } = fixture();
+  draft.profiles[0].name = 'Build Kit · QA';
+  const spanish = Object.fromEntries(Object.entries(es).map(([id, m]) => [id, m.defaultMessage]));
+  baseRender(
+    <IntlProvider locale="es" messages={spanish}>
+      <AgentDrafts {...props} />
+    </IntlProvider>
+  );
+  await screen.findByText('Build Kit · QA');
+  fireEvent.click(screen.getByRole('button', { name: 'Revisar borrador' }));
+  expect(await screen.findByDisplayValue('Build Kit · QA')).toBeVisible();
+  expect(screen.getByDisplayValue('只读核对')).toBeVisible();
 });

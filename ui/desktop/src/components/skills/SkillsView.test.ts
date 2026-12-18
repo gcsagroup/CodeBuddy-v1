@@ -10,6 +10,14 @@ const zhIntl = createIntl({
 });
 
 describe('skill localization', () => {
+  it('localizes only the bundled copy when a user skill has the same identifier', () => {
+    const skill = { name: 'code-navigation', description: 'Custom instructions' };
+    expect(localizeSkillEntry({ ...skill, type: 'builtinSkill' } as SourceEntry, zhIntl).name)
+      .toBe('代码定义与引用');
+    expect(localizeSkillEntry({ ...skill, type: 'skill', path: '/user/skills/code-navigation' } as SourceEntry, zhIntl))
+      .toEqual(skill);
+  });
+
   it('keeps the user-facing error localized while retaining diagnostic detail', () => {
     expect(getSkillsLoadError({}, zhIntl)).toBe('技能操作失败');
     expect(getSkillsLoadError(new Error('backend unavailable'), zhIntl)).toBe(

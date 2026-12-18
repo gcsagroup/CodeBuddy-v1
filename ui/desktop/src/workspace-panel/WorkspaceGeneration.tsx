@@ -1,3 +1,4 @@
+import { useIntl, defineMessages } from '../i18n';
 import { createContext, use, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getAcpControlClient } from '../acp/acpConnection';
 import { currentLocale } from '../i18n';
@@ -141,29 +142,29 @@ function useMediaJobsObserver(sessionId: string) {
     [owner, sessionId, jobs, disconnected]
   );
 }
-const stages: Record<string, [string, string, string]> = {
-  prepare: ['Preparing generation', '准备生成', '準備生成'],
-  reference: ['Loading reference images', '加载参考图片', '載入參考圖片'],
-  encode: ['Preparing prompt and conditioning', '准备提示词和画面条件', '準備提示詞與畫面條件'],
-  model: ['Loading model', '加载模型', '載入模型'],
-  clip: ['Loading text encoder', '加载文本编码器', '載入文字編碼器'],
-  sample: ['Sampling', '采样生成', '取樣生成'],
-  decode: ['Decoding frames', '解码画面', '解碼畫面'],
-  audio: ['Decoding audio', '解码音频', '解碼音訊'],
-  video: ['Encoding video', '合成视频', '合成影片'],
-  download: ['Downloading output', '下载生成结果', '下載生成結果'],
-  save: ['Saving output', '保存生成结果', '儲存生成結果'],
-};
-const statuses: Record<string, [string, string, string]> = {
-  preparing: ['Preparing', '准备中', '準備中'],
-  queued: ['Queued', '排队中', '排隊中'],
-  running: ['Generating', '生成中', '生成中'],
-  completed: ['Completed', '已完成', '已完成'],
-  failed: ['Failed', '生成失败', '生成失敗'],
-  cancelled: ['Cancelled', '已取消', '已取消'],
-  unavailable: ['Status unavailable', '暂未取得任务状态', '暫未取得任務狀態'],
-  submission_unknown: ['Confirming submission', '正在确认提交结果', '正在確認提交結果'],
-};
+const stages: Record<string, { id: string; defaultMessage: string }> = defineMessages({
+  prepare: { id: 'workspaceGeneration.preparingGeneration', defaultMessage: 'Preparing generation' },
+  reference: { id: 'workspaceGeneration.loadingReferenceImages', defaultMessage: 'Loading reference images' },
+  encode: { id: 'workspaceGeneration.preparingPromptAndConditioning', defaultMessage: 'Preparing prompt and conditioning' },
+  model: { id: 'workspaceGeneration.loadingModel', defaultMessage: 'Loading model' },
+  clip: { id: 'workspaceGeneration.loadingTextEncoder', defaultMessage: 'Loading text encoder' },
+  sample: { id: 'workspaceGeneration.sampling', defaultMessage: 'Sampling' },
+  decode: { id: 'workspaceGeneration.decodingFrames', defaultMessage: 'Decoding frames' },
+  audio: { id: 'workspaceGeneration.decodingAudio', defaultMessage: 'Decoding audio' },
+  video: { id: 'workspaceGeneration.encodingVideo', defaultMessage: 'Encoding video' },
+  download: { id: 'workspaceGeneration.downloadingOutput', defaultMessage: 'Downloading output' },
+  save: { id: 'workspaceGeneration.savingOutput', defaultMessage: 'Saving output' },
+});
+const statuses: Record<string, { id: string; defaultMessage: string }> = defineMessages({
+  preparing: { id: 'workspaceGeneration.preparing', defaultMessage: 'Preparing' },
+  queued: { id: 'workspaceGeneration.queued', defaultMessage: 'Queued' },
+  running: { id: 'workspaceGeneration.generating', defaultMessage: 'Generating' },
+  completed: { id: 'workspaceGeneration.completed', defaultMessage: 'Completed' },
+  failed: { id: 'workspaceGeneration.failed', defaultMessage: 'Failed' },
+  cancelled: { id: 'workspaceGeneration.cancelled', defaultMessage: 'Cancelled' },
+  unavailable: { id: 'workspaceGeneration.statusUnavailable', defaultMessage: 'Status unavailable' },
+  submission_unknown: { id: 'workspaceGeneration.confirmingSubmission', defaultMessage: 'Confirming submission' },
+});
 function elapsedText(milliseconds: number) {
   if (!Number.isFinite(milliseconds)) return '—';
   const seconds = Math.max(0, Math.floor(milliseconds / 1000));
@@ -184,14 +185,15 @@ function MediaJobPreview({
   scope: PanelScope;
   disconnected: boolean;
 }) {
+  const intl = useIntl();
   const [media, setMedia] = useState<PanelMedia>();
   const [error, setError] = useState(false);
   const [now, setNow] = useState(Date.now);
   const [cancelling, setCancelling] = useState(false);
   const [cancelNotice, setCancelNotice] = useState('');
   const terminal = ['completed', 'failed', 'cancelled'].includes(job.status);
-  const cancelledNotice = mediaText('Generation cancelled. This service cannot resume from an intermediate frame; generating again starts a new job.', '生成已取消。当前服务不支持从中间进度恢复；再次生成会创建新任务。', '生成已取消。目前服務不支援從中間進度恢復；再次生成會建立新任務。');
-  const completedNotice = mediaText('Already completed; the saved result is kept.', '任务已经完成，已保留结果。', '任務已經完成，已保留結果。');
+  const cancelledNotice = intl.formatMessage({ id: 'workspaceGeneration.generationCancelledThisServiceCannotResumeFrom', defaultMessage: 'Generation cancelled. This service cannot resume from an intermediate frame; generating again starts a new job.' });
+  const completedNotice = intl.formatMessage({ id: 'workspaceGeneration.alreadyCompletedTheSavedResultIsKept', defaultMessage: 'Already completed; the saved result is kept.' });
   // A later server receipt supersedes the immediate cancellation response.
   const currentCancelNotice = job.status === 'cancelled' ? cancelledNotice
     : job.status === 'completed' ? (cancelNotice ? completedNotice : '')
@@ -247,12 +249,12 @@ function MediaJobPreview({
         <strong>
           {job.display_name ??
             (job.kind === 'video'
-              ? mediaText('Video', '视频', '影片')
-              : mediaText('Image', '图片', '圖片'))}
+              ? intl.formatMessage({ id: 'workspaceGeneration.video', defaultMessage: 'Video' })
+              : intl.formatMessage({ id: 'workspaceGeneration.image', defaultMessage: 'Image' }))}
         </strong>
         <span role="status">
           {job.status === 'completed' ? '✓ ' : ''}
-          {status ? mediaText(...status) : job.status}
+          {status ? intl.formatMessage(status) : job.status}
         </span>
       </div>
       {job.workflow && <p className="mb-2 text-xs text-text-secondary">{job.workflow.label}</p>}
@@ -269,20 +271,20 @@ function MediaJobPreview({
                 ? completedNotice
                 : receipt.cancellation_confirmed
                   ? cancelledNotice
-                  : mediaText('Cancellation is not confirmed. The service may still be generating; continue checking this task instead of submitting another one.', '尚未确认服务端停止，任务可能仍在生成。请继续查看此任务，不要重复提交。', '尚未確認服務端停止，任務可能仍在生成。請繼續查看此任務，不要重複提交。'));
+                  : intl.formatMessage({ id: 'workspaceGeneration.cancellationIsNotConfirmedTheServiceMay', defaultMessage: 'Cancellation is not confirmed. The service may still be generating; continue checking this task instead of submitting another one.' }));
             } catch {
-              setCancelNotice(mediaText('Could not confirm cancellation. Keep this task and check its status again.', '未能确认取消，请保留此任务并稍后查看状态。', '未能確認取消，請保留此任務並稍後查看狀態。'));
+              setCancelNotice(intl.formatMessage({ id: 'workspaceGeneration.couldNotConfirmCancellationKeepThisTask', defaultMessage: 'Could not confirm cancellation. Keep this task and check its status again.' }));
             } finally { setCancelling(false); }
-          }}>{cancelling ? mediaText('Cancelling…', '正在取消…', '正在取消…') : mediaText('Cancel generation', '取消生成', '取消生成')}</button>
-          <span>{mediaText('This panel keeps checking submitted jobs. Continue here to retrieve the same result.', '此面板持续跟踪已提交任务，继续查看即可取回原任务结果。', '此面板持續追蹤已提交任務，繼續查看即可取回原任務結果。')}</span>
+          }}>{cancelling ? intl.formatMessage({ id: 'workspaceGeneration.cancelling', defaultMessage: 'Cancelling…' }) : intl.formatMessage({ id: 'workspaceGeneration.cancelGeneration', defaultMessage: 'Cancel generation' })}</button>
+          <span>{intl.formatMessage({ id: 'workspaceGeneration.thisPanelKeepsCheckingSubmittedJobsContinue', defaultMessage: 'This panel keeps checking submitted jobs. Continue here to retrieve the same result.' })}</span>
         </div>
       )}
       {currentCancelNotice && <p role="status" className="mb-3 text-sm text-text-secondary">{currentCancelNotice}</p>}
       {active && (
         <p className="mb-3 text-xs text-text-secondary">
-          {mediaText('Elapsed', '已等待', '已等待')} {elapsedText(now - Date.parse(job.created_at))}
+          {intl.formatMessage({ id: 'workspaceGeneration.elapsed', defaultMessage: 'Elapsed' })} {elapsedText(now - Date.parse(job.created_at))}
           {typeof job.queue_position === 'number' &&
-            ` · ${mediaText('Queue position', '队列位置', '佇列位置')} ${job.queue_position}`}
+            ` · ${intl.formatMessage({ id: 'workspaceGeneration.queuePosition', defaultMessage: 'Queue position' })} ${job.queue_position}`}
         </p>
       )}
       {job.status === 'completed' ? (
@@ -295,19 +297,19 @@ function MediaJobPreview({
         ) : (
           <p>
             {error
-              ? mediaText('Preview file unavailable', '预览文件暂不可用', '預覽檔案暫不可用')
-              : mediaText('Loading preview…', '加载预览…', '載入預覽…')}
+              ? intl.formatMessage({ id: 'workspaceGeneration.previewFileUnavailable', defaultMessage: 'Preview file unavailable' })
+              : intl.formatMessage({ id: 'workspaceGeneration.loadingPreview', defaultMessage: 'Loading preview…' })}
           </p>
         )
       ) : (
         <>
           {active && (
             <>
-              {stage && <p className="mb-3 text-sm text-text-secondary">{mediaText(...stage)}</p>}
+              {stage && <p className="mb-3 text-sm text-text-secondary">{intl.formatMessage(stage)}</p>}
               <div
                 className="generation-wait bg-background-secondary"
                 data-testid="generation-wait"
-                aria-label={mediaText('Waiting for generation', '等待生成结果', '等待生成結果')}
+                aria-label={intl.formatMessage({ id: 'workspaceGeneration.waitingForGeneration', defaultMessage: 'Waiting for generation' })}
               >
                 <div className="generation-wait-dots" aria-hidden="true" />
                 <div className="generation-wait-sweep" aria-hidden="true" />
@@ -317,20 +319,20 @@ function MediaJobPreview({
                   aria-label={
                     progress === undefined
                       ? undefined
-                      : mediaText('Current node progress', '当前阶段进度', '目前階段進度')
+                      : intl.formatMessage({ id: 'workspaceGeneration.currentNodeProgress', defaultMessage: 'Current node progress' })
                   }
                   aria-valuemin={progress === undefined ? undefined : 0}
                   aria-valuemax={progress === undefined ? undefined : 100}
                   aria-valuenow={progress}
                 >
                   {progress === undefined
-                    ? mediaText('Please wait', '请稍候', '請稍候')
+                    ? intl.formatMessage({ id: 'workspaceGeneration.pleaseWait', defaultMessage: 'Please wait' })
                     : `${progress}%`}
                 </span>
               </div>
               {progress !== undefined && (
                 <p className="mt-2 text-xs text-text-secondary">
-                  {mediaText('Current stage', '当前阶段', '目前階段')} · {live.step} / {live.total}
+                  {intl.formatMessage({ id: 'workspaceGeneration.currentStage', defaultMessage: 'Current stage' })} · {live.step} / {live.total}
                 </p>
               )}
               {quiet && (
@@ -339,15 +341,11 @@ function MediaJobPreview({
                   data-testid="generation-quiet"
                 >
                   <p className="font-medium text-text-primary">
-                    {mediaText('No new progress for', '进度未更新', '進度未更新')}{' '}
+                    {intl.formatMessage({ id: 'workspaceGeneration.noNewProgressFor', defaultMessage: 'No new progress for' })}{' '}
                     {elapsedText(progressAge)}
                   </p>
                   <p className="mt-1">
-                    {mediaText(
-                      'The server still lists this job as running. This may be slow computation or a stall; the connection alone cannot distinguish them. Check server logs and resource usage before retrying.',
-                      '服务端仍列为运行中。可能是计算缓慢，也可能停滞，仅凭连接正常尚不能区分。重试前请检查服务端日志与资源占用。',
-                      '伺服器仍列為執行中。可能是計算緩慢，也可能停滯，僅憑連線正常尚不能區分。重試前請檢查伺服器日誌與資源用量。'
-                    )}
+                    {intl.formatMessage({ id: 'workspaceGeneration.theServerStillListsThisJobAs', defaultMessage: 'The server still lists this job as running. This may be slow computation or a stall; the connection alone cannot distinguish them. Check server logs and resource usage before retrying.' })}
                   </p>
                 </div>
               )}
@@ -356,11 +354,7 @@ function MediaJobPreview({
           {(!live.connected || job.observation_error) &&
             !['failed', 'cancelled'].includes(job.status) && (
               <p className="mt-2 text-xs text-text-secondary">
-                {mediaText(
-                  'Reconnecting to progress updates; the job is not resubmitted.',
-                  '正在恢复进度连接，任务不会重复提交。',
-                  '正在恢復進度連線，任務不會重複提交。'
-                )}
+                {intl.formatMessage({ id: 'workspaceGeneration.reconnectingToProgressUpdatesTheJobIs', defaultMessage: 'Reconnecting to progress updates; the job is not resubmitted.' })}
               </p>
             )}
         </>
@@ -389,28 +383,25 @@ export function WorkspaceGeneration({
   selectedJobId?: string;
   onShowAll?: () => void;
 }) {
+  const intl = useIntl();
   const visibleJobs = selectedJobId ? jobs.filter(job => job.job_id === selectedJobId) : jobs;
   return (
     <section
       className="min-h-0 flex-1 space-y-4 overflow-auto p-4"
-      aria-label={mediaText('Generation preview', '生成预览', '生成預覽')}
+      aria-label={intl.formatMessage({ id: 'workspaceGeneration.generationPreview', defaultMessage: 'Generation preview' })}
     >
       {disconnected && (
         <p role="status">
-          {mediaText(
-            'Task status is unconfirmed. Waiting for an update…',
-            '任务状态待确认，正在等待更新…',
-            '任務狀態待確認，正在等待更新…'
-          )}
+          {intl.formatMessage({ id: 'workspaceGeneration.taskStatusIsUnconfirmedWaitingForAn', defaultMessage: 'Task status is unconfirmed. Waiting for an update…' })}
         </p>
       )}
       {selectedJobId && (
         <button type="button" className="text-sm underline" onClick={onShowAll}>
-          {mediaText('All generation jobs', '查看全部生成任务', '查看全部生成任務')}
+          {intl.formatMessage({ id: 'workspaceGeneration.allGenerationJobs', defaultMessage: 'All generation jobs' })}
         </button>
       )}
       {selectedJobId && !visibleJobs.length && !disconnected && (
-        <p role="status">{mediaText('Waiting for job status…', '等待读取任务状态…', '等候讀取任務狀態…')}</p>
+        <p role="status">{intl.formatMessage({ id: 'workspaceGeneration.waitingForJobStatus', defaultMessage: 'Waiting for job status…' })}</p>
       )}
       {visibleJobs.map((job) => (
         <MediaJobPreview key={job.job_id} scope={scope} job={job} disconnected={disconnected} />

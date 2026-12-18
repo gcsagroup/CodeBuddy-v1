@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { defineMessages, useIntl } from '../../i18n';
+import { createIntl, type IntlShape } from 'react-intl';
+import { defineMessages, loadMessages, useIntl } from '../../i18n';
 import type { PromptActivity } from '../../acp/chatSessionStore';
 import { ChatState } from '../../types/chatState';
 import { formatToolInputPreview } from '../ToolInputPreview';
 
 const labels = defineMessages({
+  processing: { id: 'codeProActivity.processingTask', defaultMessage: 'Processing task' },
   first: { id: 'workStatus.first', defaultMessage: 'Waiting for an activity update' },
   request: { id: 'workStatus.request', defaultMessage: 'Model call {number} · {status}' },
   preparing: { id: 'workStatus.preparing', defaultMessage: 'Getting ready' },
@@ -54,6 +56,11 @@ interface WorkStatusInput {
   chatState: ChatState;
   activity?: PromptActivity;
   stage?: string;
+  step?: string;
+  compact?: boolean;
+  progressIntl?: IntlShape;
+  receipt?: string;
+  toolName?: string;
   action?: string;
   actionId?: string;
   toolPending?: boolean;
@@ -112,6 +119,8 @@ export function selectWorkStatus(input: WorkStatusInput, now: number) {
     : 0;
   const recent = activity?.receivedAt !== undefined && silence < 3;
   const execution = activity?.execution;
+  if (input.step && !action && !execution?.toolInput && !execution?.detail && !(execution?.modelRequestPhase === 'waiting' && silence >= 20))
+    return { source: 'step' as const, title: input.step, silence };
   if (execution?.toolInput && !action)
     return { source: 'toolInput' as const, preview: execution.toolInput, silence };
   if (execution?.detail && !action)
@@ -149,8 +158,56 @@ export function selectWorkStatus(input: WorkStatusInput, now: number) {
   } as const;
 }
 
+// Sample only the composer caption. Approval, cancellation and long waits bypass
+// this filter, and no previous turn's caption survives a change of attempt.
+function useCaption(
+  scope: string | undefined,
+  message: string | undefined,
+  source: ReturnType<typeof selectWorkStatus>['source'],
+  now: number,
+  toolName?: string
+) {
+  const [shown, setShown] = useState<{
+    scope: string; message: string; source: typeof source; toolName?: string; since: number; expired?: boolean;
+  }>();
+  // Expiring a receipt is also a visible transition. Apply the same minimum dwell.
+  if (shown?.scope === scope && shown?.source === 'toolResult' && !shown.expired &&
+      now - shown.since >= 15_000) {
+    setShown({ ...shown, since: now, expired: true });
+  }
+  useEffect(() => {
+    if (!scope || !message) {
+      setShown(undefined);
+      return;
+    }
+    if (shown?.scope === scope && shown.message === message && shown.source === source) return;
+    const remaining = shown?.scope === scope ? 3500 - (Date.now() - shown.since) : 0;
+    const timer = window.setTimeout(() => {
+      setShown({ scope, message, source, toolName, since: Date.now() });
+    }, Math.max(source === 'children' ? 2500 : 500, remaining));
+    return () => window.clearTimeout(timer);
+  }, [scope, message, source, toolName, shown]);
+  return scope && shown?.scope === scope && !shown.expired ? shown : undefined;
+}
+
+// Load the selected catalog only for the active turn, without changing app chrome.
+export function useProgressIntl(locale?: string) {
+  const ui = useIntl();
+  const [catalog, setCatalog] = useState<IntlShape>();
+  useEffect(() => {
+    if (!locale || locale === ui.locale || catalog?.locale === locale) return;
+    let current = true;
+    void loadMessages(locale).then(messages => {
+      if (current) setCatalog(createIntl({ locale, messages }));
+    });
+    return () => { current = false; };
+  }, [locale, ui.locale, catalog]);
+  return catalog && catalog.locale === locale ? catalog : ui;
+}
+
 export function useWorkStatus(input: WorkStatusInput) {
-  const intl = useIntl();
+  const ui = useIntl();
+  const intl = input.progressIntl ?? ui;
   const [now, setNow] = useState(Date.now);
   const active = input.chatState === ChatState.Streaming || input.chatState === ChatState.Thinking;
   useEffect(() => {
@@ -199,22 +256,38 @@ export function useWorkStatus(input: WorkStatusInput) {
       ? formatToolInputPreview(intl, selection.preview)
       : 'title' in selection && selection.title
         ? selection.title
-        : source === 'chat_state' || source === 'stage' || source === 'tool'
+        : source === 'chat_state' || source === 'stage' || source === 'step' || source === 'tool'
           ? undefined
           : intl.formatMessage(labels[source], {
               count: 'childCount' in selection ? selection.childCount : 0,
               action: 'action' in selection ? selection.action : '',
             });
   const elapsed =
-    elapsedSeconds !== undefined && elapsedSeconds >= 1
+    !input.compact && elapsedSeconds !== undefined && elapsedSeconds >= 1
       ? measuredStart !== undefined
         ? intl.formatMessage(labels.requestElapsed, { minutes: Math.floor(elapsedSeconds / 60), seconds: elapsedSeconds % 60 })
         : elapsedSeconds >= 90
         ? intl.formatMessage(labels.minutes, { minutes: Math.floor(elapsedSeconds / 60), seconds: elapsedSeconds % 60 })
         : intl.formatMessage(labels.elapsed, { seconds: elapsedSeconds })
       : undefined;
+  const waiting = source === 'responseWait' && selection.silence >= 20;
+  const sample = input.compact && active && !waiting && !input.cancelling && !input.checking;
+  const fallback = intl.formatMessage(labels.processing);
+  const toolName = source === 'toolInput' ? selection.preview.name : input.toolName;
+  const transient = ['first', 'preparing', 'connecting', 'responseWait', 'responseRead',
+    'thought', 'toolResult', 'childResult'].includes(source);
+  const caption = useCaption(
+    sample && input.activity ? `${intl.locale}:${input.activity.promptAttemptId}` : undefined,
+    transient ? input.receipt ?? fallback : title,
+    transient ? (input.receipt ? 'toolResult' : 'first') : source,
+    now,
+    transient ? undefined : toolName
+  );
+  const message = sample && input.activity ? caption?.message ?? fallback : title;
   return {
     ...selection,
+    displaySource: sample && input.activity ? caption?.source ?? 'first' : source,
+    displayTool: sample && input.activity ? caption?.toolName : toolName,
     advice: selectRunAdvice(input, Math.max(now, Date.now())),
     elapsedSeconds,
     hint:
@@ -224,7 +297,7 @@ export function useWorkStatus(input: WorkStatusInput) {
       (selection.silence ?? 0) >= 20
         ? intl.formatMessage(labels.waitingHint)
         : undefined,
-    announcement: title,
-    message: elapsed && title ? `${title} ${elapsed}` : title,
+    announcement: message,
+    message: elapsed && message ? `${message} ${elapsed}` : message,
   };
 }

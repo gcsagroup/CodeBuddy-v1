@@ -2,7 +2,6 @@ import { useEffect, useId, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Users, ListChecks, MessageSquare, X, ChevronDown } from 'lucide-react';
 import { useIntl } from 'react-intl';
-import { selectNativeText } from '../../utils/nativeLocalization';
 import { teamRequest, type AgentTeam } from './agentApi';
 
 interface WorkgroupState {
@@ -54,21 +53,20 @@ interface WorkgroupState {
   messages: { id: string; time?: number; from: string; to: string; text: string }[];
 }
 export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?: AgentTeam }) {
-  const { locale } = useIntl();
-  const t = (en: string, cn: string, tw: string) => selectNativeText(locale, en, cn, tw);
+  const intl = useIntl();
   const statuses: Record<string, string> = {
-    idle: t('Idle', '空闲', '閒置'),
-    inactive: t('Turn ended', '已结束本轮', '本輪結束'),
-    busy: t('Working', '执行中', '執行中'),
-    running: t('Working', '执行中', '執行中'),
-    provisioning: t('Starting', '启动中', '啟動中'),
-    failed: t('Failed', '执行失败', '執行失敗'),
-    aborted: t('Turn stopped', '本轮已停止', '本輪已停止'),
-    interrupted: t('Interrupted', '已中断', '已中斷'),
-    blocked: t('Blocked', '受阻', '受阻'),
-    limited: t('Output limit reached', '达到输出限制', '已達輸出限制'),
-    pending: t('Unassigned', '待领取', '待領取'),
-    in_progress: t('In progress', '进行中', '進行中'),
+    idle: intl.formatMessage({ id: 'workgroupStatus.idle', defaultMessage: 'Idle' }),
+    inactive: intl.formatMessage({ id: 'workgroupStatus.turnEnded', defaultMessage: 'Turn ended' }),
+    busy: intl.formatMessage({ id: 'workgroupStatus.working', defaultMessage: 'Working' }),
+    running: intl.formatMessage({ id: 'workgroupStatus.working', defaultMessage: 'Working' }),
+    provisioning: intl.formatMessage({ id: 'workgroupStatus.starting', defaultMessage: 'Starting' }),
+    failed: intl.formatMessage({ id: 'workgroupStatus.failed', defaultMessage: 'Failed' }),
+    aborted: intl.formatMessage({ id: 'workgroupStatus.turnStopped', defaultMessage: 'Turn stopped' }),
+    interrupted: intl.formatMessage({ id: 'workgroupStatus.interrupted', defaultMessage: 'Interrupted' }),
+    blocked: intl.formatMessage({ id: 'workgroupStatus.blocked', defaultMessage: 'Blocked' }),
+    limited: intl.formatMessage({ id: 'workgroupStatus.outputLimitReached', defaultMessage: 'Output limit reached' }),
+    pending: intl.formatMessage({ id: 'workgroupStatus.unassigned', defaultMessage: 'Unassigned' }),
+    in_progress: intl.formatMessage({ id: 'workgroupStatus.inProgress', defaultMessage: 'In progress' }),
   };
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<WorkgroupState | null>(null);
@@ -76,7 +74,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<'tasks' | 'messages'>('tasks');
   const panelId = useId();
-  const unavailableMessage = t('Status unavailable', '无法读取协作状态', '無法讀取協作狀態');
+  const unavailableMessage = intl.formatMessage({ id: 'workgroupStatus.statusUnavailable', defaultMessage: 'Status unavailable' });
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -125,7 +123,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
       (member?.name === 'lead'
         ? (team?.main?.overrides?.name ??
           team?.main?.profile?.name ??
-          t('Lead', '主 Agent', '主 Agent'))
+          intl.formatMessage({ id: 'workgroupStatus.mainAgent', defaultMessage: 'Main agent' }))
         : member?.name) ??
       id
     );
@@ -153,23 +151,23 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
   );
   function stageLabel() {
     if (!activeMembers.length && lead && memberStatus(lead) === 'aborted')
-      return t('Team turn stopped', '团队本轮已停止', '團隊本輪已停止');
+      return intl.formatMessage({ id: 'workgroupStatus.teamTurnStopped', defaultMessage: 'Team turn stopped' });
     if (members.some(member => memberStatus(member) === 'failed'))
-      return t('Member failed', '成员执行失败', '成員執行失敗');
-    if (state?.goalPhase === 'paused') return t('Paused', '目标已暂停', '目標已暫停');
+      return intl.formatMessage({ id: 'workgroupStatus.memberFailed', defaultMessage: 'Member failed' });
+    if (state?.goalPhase === 'paused') return intl.formatMessage({ id: 'workgroupStatus.paused', defaultMessage: 'Paused' });
     if (state?.goalPhase === 'complete') {
       if (state.finalReviewCurrent === false || tasks.some(task => !settled(task)))
-        return t('Verification needed', '仍需核对验收', '仍需核對驗收');
-      if (!activeMembers.length) return t('Goal complete', '目标已完成', '目標已完成');
+        return intl.formatMessage({ id: 'workgroupStatus.verificationNeeded', defaultMessage: 'Verification needed' });
+      if (!activeMembers.length) return intl.formatMessage({ id: 'workgroupStatus.goalComplete', defaultMessage: 'Goal complete' });
     }
     if (allAccepted && state?.goalPhase === 'active') {
       return state.finalReviewCurrent
-        ? t('Finishing', '正在收尾', '正在收尾')
-        : t('Final verification', '最终核对中', '最終核對中');
+        ? intl.formatMessage({ id: 'workgroupStatus.finishing', defaultMessage: 'Finishing' })
+        : intl.formatMessage({ id: 'workgroupStatus.finalVerification', defaultMessage: 'Final verification' });
     }
     return activeMembers.length
       ? activeMembers.map(member => name(member.id)).join(' · ') + ' ' + statuses.running
-      : t('Team activity', '协作记录', '協作記錄');
+      : intl.formatMessage({ id: 'workgroupStatus.teamActivity', defaultMessage: 'Team activity' });
   }
   const stage = stageLabel();
   const taskStatus = (task: WorkgroupState['tasks'][number]) => {
@@ -177,40 +175,40 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
       const owner = memberById(task.ownerName);
       const status = owner && memberStatus(owner);
       if (status === 'aborted')
-        return t('Assigned, execution stopped', '已分派，执行已停止', '已分派，執行已停止');
+        return intl.formatMessage({ id: 'workgroupStatus.assignedExecutionStopped', defaultMessage: 'Assigned, execution stopped' });
       if (status === 'failed')
-        return t('Assigned, execution failed', '已分派，执行失败', '已分派，執行失敗');
+        return intl.formatMessage({ id: 'workgroupStatus.assignedExecutionFailed', defaultMessage: 'Assigned, execution failed' });
       if (status && ['interrupted', 'blocked', 'limited'].includes(status))
-        return t('Assigned, ', '已分派，', '已分派，') + statuses[status];
+        return intl.formatMessage({ id: 'workgroupStatus.assigned', defaultMessage: 'Assigned, ' }) + statuses[status];
     }
     if (task.reviewActivity)
       return settled(task)
-        ? t('Review ended', '审查活动已结束', '審查活動已結束')
+        ? intl.formatMessage({ id: 'workgroupStatus.reviewEnded', defaultMessage: 'Review ended' })
         : task.status === 'completed'
-          ? t('Source needs recheck', '源任务验收已失效，需要复验', '來源任務驗收已失效，需要複驗')
-          : t('Reviewing', '审查活动进行中', '審查活動進行中');
+          ? intl.formatMessage({ id: 'workgroupStatus.sourceNeedsRecheck', defaultMessage: 'Source needs recheck' })
+          : intl.formatMessage({ id: 'workgroupStatus.reviewing', defaultMessage: 'Reviewing' });
     if (task.acceptanceCurrent === false)
-      return t('Recheck needed', '验收已失效，需要复验', '驗收已失效，需要複驗');
+      return intl.formatMessage({ id: 'workgroupStatus.recheckNeeded', defaultMessage: 'Recheck needed' });
     if (task.acceptance) return settled(task)
-      ? t('Accepted', '已验收', '已驗收')
-      : t('Acceptance unconfirmed', '验收有效性未确认', '驗收有效性未確認');
+      ? intl.formatMessage({ id: 'workgroupStatus.accepted', defaultMessage: 'Accepted' })
+      : intl.formatMessage({ id: 'workgroupStatus.acceptanceUnconfirmed', defaultMessage: 'Acceptance unconfirmed' });
     if (task.submissionCurrent === false)
-      return t('Submission changed', '提交内容已变化', '提交內容已變更');
-    if (task.submission) return t('Awaiting acceptance', '已提交，待验收', '已提交，待驗收');
+      return intl.formatMessage({ id: 'workgroupStatus.submissionChanged', defaultMessage: 'Submission changed' });
+    if (task.submission) return intl.formatMessage({ id: 'workgroupStatus.awaitingAcceptance', defaultMessage: 'Awaiting acceptance' });
     return task.status === 'completed'
-      ? t('No acceptance record', '缺少验收记录', '缺少驗收記錄')
+      ? intl.formatMessage({ id: 'workgroupStatus.noAcceptanceRecord', defaultMessage: 'No acceptance record' })
       : (statuses[task.status] ?? task.status);
   };
   const toolLabels: Record<string, string> = {
-    pwsh: t('Command', '执行命令', '執行命令'),
-    bash: t('Command', '执行命令', '執行命令'),
-    read: t('Read file', '读取文件', '讀取檔案'),
-    team_task_cancel: t('Cancel task', '撤销任务', '撤銷任務'),
-    team_task_verify: t('Verify task', '任务复核', '任務複核'),
-    team_task_review: t('Assign review', '分派复核', '分派複核'),
-    team_task_accept: t('Accept task', '任务验收', '任務驗收'),
-    team_goal_verify: t('Final review', '最终核对', '最終核對'),
-    update_goal: t('Update goal', '更新目标', '更新目標'),
+    pwsh: intl.formatMessage({ id: 'workgroupStatus.command', defaultMessage: 'Command' }),
+    bash: intl.formatMessage({ id: 'workgroupStatus.command', defaultMessage: 'Command' }),
+    read: intl.formatMessage({ id: 'workgroupStatus.readFile', defaultMessage: 'Read file' }),
+    team_task_cancel: intl.formatMessage({ id: 'workgroupStatus.cancelTask', defaultMessage: 'Cancel task' }),
+    team_task_verify: intl.formatMessage({ id: 'workgroupStatus.verifyTask', defaultMessage: 'Verify task' }),
+    team_task_review: intl.formatMessage({ id: 'workgroupStatus.assignReview', defaultMessage: 'Assign review' }),
+    team_task_accept: intl.formatMessage({ id: 'workgroupStatus.acceptTask', defaultMessage: 'Accept task' }),
+    team_goal_verify: intl.formatMessage({ id: 'workgroupStatus.finalReview', defaultMessage: 'Final review' }),
+    update_goal: intl.formatMessage({ id: 'workgroupStatus.updateGoal', defaultMessage: 'Update goal' }),
   };
   const taskTitle = (task: WorkgroupState['tasks'][number]) => {
     // Translate only the built-in title. Keep custom review titles intact.
@@ -220,7 +218,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
       ({ taskId }) => state?.tasks.find((item) => item.id === taskId)?.subject
     );
     return sources.every(Boolean)
-      ? t('Independent review', '独立复核', '獨立複核') + ' · ' + sources.join(' / ')
+      ? intl.formatMessage({ id: 'workgroupStatus.independentReview', defaultMessage: 'Independent review' }) + ' · ' + sources.join(' / ')
       : task.subject;
   };
   const taskRows = [...deliveries, ...tasks.filter((task) => task.reviewActivity)];
@@ -232,22 +230,22 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
           className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary"
         >
           <Users size={15} aria-hidden />
-          {t('Progress', '协作进度', '協作進度')}
+          {intl.formatMessage({ id: 'workgroupStatus.progress', defaultMessage: 'Progress' })}
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content side="top" align="end" sideOffset={8} collisionPadding={12} asChild>
           <section
-            aria-label={t('Team progress', '团队协作进度', '團隊協作進度')}
+            aria-label={intl.formatMessage({ id: 'workgroupStatus.teamProgress', defaultMessage: 'Team progress' })}
             className="codepro-team-progress z-[calc(var(--toastify-z-index,9999)+1)] flex h-[min(34rem,70vh,var(--radix-popover-content-available-height))] w-[min(29rem,calc(100vw-24px))] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-border bg-background-primary text-sm text-text-primary shadow-xl"
           >
             <header className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 bg-background-primary px-4 pt-3">
               <h2 className="truncate font-semibold">
-                {team?.name || t('Team collaboration', '团队协作', '團隊協作')}
+                {team?.name || intl.formatMessage({ id: 'workgroupStatus.teamCollaboration', defaultMessage: 'Team collaboration' })}
               </h2>
               <button
                 type="button"
-                aria-label={t('Close', '关闭', '關閉')}
+                aria-label={intl.formatMessage({ id: 'workgroupStatus.close', defaultMessage: 'Close' })}
                 className="rounded-lg p-1.5 text-text-secondary hover:bg-background-secondary"
                 onClick={() => setOpen(false)}
               >
@@ -262,8 +260,8 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
             {!state && !error && (
               <p role="status" className="px-4 py-8 text-center text-text-secondary">
                 {loaded
-                  ? t('Preparing the team', '正在准备团队', '正在準備團隊')
-                  : t('Loading…', '正在读取执行记录…', '正在讀取執行記錄…')}
+                  ? intl.formatMessage({ id: 'workgroupStatus.preparingTheTeam', defaultMessage: 'Preparing the team' })
+                  : intl.formatMessage({ id: 'workgroupStatus.loading', defaultMessage: 'Loading…' })}
               </p>
             )}
             {state && (
@@ -275,12 +273,12 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                     </span>
                     <span className="shrink-0 tabular-nums">
                       {deliveries.length
-                        ? t('Accepted', '已验收', '已驗收') +
+                        ? intl.formatMessage({ id: 'workgroupStatus.accepted', defaultMessage: 'Accepted' }) +
                           ' ' +
                           accepted +
                           ' / ' +
                           deliveries.length
-                        : t('No tasks yet', '尚未派发任务', '尚未派發任務')}
+                        : intl.formatMessage({ id: 'workgroupStatus.noTasksYet', defaultMessage: 'No tasks yet' })}
                     </span>
                   </div>
                   <div
@@ -297,19 +295,19 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                   {latest && (
                     <div className="mb-2 flex items-center justify-between gap-2 text-xs text-text-secondary">
                       <span className="truncate">
-                        {t('Last exception', '最近异常', '最近異常')} · {name(latest.member.id)} ·{' '}
+                        {intl.formatMessage({ id: 'workgroupStatus.lastException', defaultMessage: 'Last exception' })} · {name(latest.member.id)} ·{' '}
                         {new Date(latest.time).toLocaleTimeString()}
                       </span>
                       <span className="truncate" title={latest.tool ?? latest.code}>
                         {latest.code === 'TOOL_CALL_REPETITION'
-                          ? t('Duplicate batch blocked', '已拦截重复调用', '已攔截重複呼叫')
+                          ? intl.formatMessage({ id: 'workgroupStatus.duplicateBatchBlocked', defaultMessage: 'Duplicate batch blocked' })
                           : (toolLabels[latest.tool ?? ''] ?? latest.tool ?? latest.code)}
                       </span>
                     </div>
                   )}
                   <div
                     role="tablist"
-                    aria-label={t('Team activity', '协作内容', '協作內容')}
+                    aria-label={intl.formatMessage({ id: 'workgroupStatus.teamActivity', defaultMessage: 'Team activity' })}
                     className="flex gap-1 rounded-lg bg-background-secondary p-1"
                     onKeyDown={(event) => {
                       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -331,12 +329,12 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                       [
                         {
                           key: 'tasks',
-                          label: t('Tasks', '分工与任务', '分工與任務'),
+                          label: intl.formatMessage({ id: 'workgroupStatus.tasks', defaultMessage: 'Tasks' }),
                           icon: ListChecks,
                         },
                         {
                           key: 'messages',
-                          label: t('Messages', '成员消息', '成員訊息'),
+                          label: intl.formatMessage({ id: 'workgroupStatus.messages', defaultMessage: 'Messages' }),
                           icon: MessageSquare,
                         },
                       ] as const
@@ -373,11 +371,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                     <>
                       {!tasks.length && (
                         <p className="py-4 text-center text-text-secondary">
-                          {t(
-                            'The lead has not assigned tasks yet.',
-                            '主 Agent 尚未派发任务。',
-                            '主 Agent 尚未派發任務。'
-                          )}
+                          {intl.formatMessage({ id: 'workgroupStatus.theLeadHasNotAssignedTasksYet', defaultMessage: 'The lead has not assigned tasks yet.' })}
                         </p>
                       )}
                       <ul className="divide-y divide-border">
@@ -419,7 +413,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                 {task.handoff && (
                                   <details className="mt-1 text-xs text-text-secondary">
                                     <summary className="cursor-pointer">
-                                      {t('Handoff', '任务交接', '任務交接')} ·{' '}
+                                      {intl.formatMessage({ id: 'workgroupStatus.handoff', defaultMessage: 'Handoff' })} ·{' '}
                                       {task.handoff.previousOwner ? name(task.handoff.previousOwner) : statuses.pending}
                                       {' → '}{name(task.handoff.target)}
                                       {task.handoff.revision != null && ` · r${task.handoff.revision}`}
@@ -430,11 +424,11 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                 {files.length > 0 && (
                                   <details className="mt-1 text-xs text-text-secondary">
                                     <summary className="cursor-pointer">
-                                      {t('Files', '交付文件', '交付檔案')} · {files.length}
+                                      {intl.formatMessage({ id: 'workgroupStatus.files', defaultMessage: 'Files' })} · {files.length}
                                     </summary>
                                     {!!task.writeScopes?.length && (
                                       <p>
-                                        {t('Declared scope', '申报范围', '申報範圍')} ·{' '}
+                                        {intl.formatMessage({ id: 'workgroupStatus.declaredScope', defaultMessage: 'Declared scope' })} ·{' '}
                                         {task.writeScopes.join(' · ')}
                                       </p>
                                     )}
@@ -443,7 +437,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                     ))}
                                     {task.acceptance?.checks?.map((check) => (
                                       <p key={check.sessionId + check.callId}>
-                                        {t('Evidence', '验收回执', '驗收回執')} ·{' '}
+                                        {intl.formatMessage({ id: 'workgroupStatus.evidence', defaultMessage: 'Evidence' })} ·{' '}
                                         {name(check.sessionId)} · {check.callId}
                                       </p>
                                     ))}
@@ -451,7 +445,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                 )}
                                 {!!waiting.length && (
                                   <p className="text-xs text-text-secondary">
-                                    {t('Waiting for ', '等待 ', '等待 ')}
+                                    {intl.formatMessage({ id: 'workgroupStatus.waitingFor', defaultMessage: 'Waiting for ' })}
                                     {waiting.map((item) => item?.subject).join(' · ')}
                                   </p>
                                 )}
@@ -463,16 +457,12 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                       <h3 className="mt-2 border-t border-border py-2 text-xs text-text-secondary">
                         {team && (
                           <>
-                            {t('Configured ', '团队共 ', '團隊共 ')}
-                            {team.members.length + 1}
-                            {t(' people', ' 人', ' 人')} ·{' '}
+                            {intl.formatMessage({ id: 'workgroupStatus.configuredCount', defaultMessage: 'Configured: {count}' }, { count: team.members.length + 1 })} ·{' '}
                           </>
                         )}
-                        {t('Started ', '已启动 ', '已啟動 ')}
-                        {members.length}
-                        {t('', ' 人', ' 人')}
+                        {intl.formatMessage({ id: 'workgroupStatus.startedCount', defaultMessage: 'Started: {count}' }, { count: members.length })}
                       </h3>
-                      <ul aria-label={t('Members', '团队成员', '團隊成員')} className="space-y-1.5">
+                      <ul aria-label={intl.formatMessage({ id: 'workgroupStatus.members', defaultMessage: 'Members' })} className="space-y-1.5">
                         {members.map((member) => (
                           <li
                             key={member.id}
@@ -491,10 +481,10 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                               {statuses[memberStatus(member)] ?? member.status}
                             </span>
                             {member !== lead && (member.leadReceivedMessage || sentMessages.has(member.id)) && (
-                              <span>{t('Messaged the lead', '已向负责人发消息', '已向負責人傳訊息')}</span>
+                              <span>{intl.formatMessage({ id: 'workgroupStatus.messagedTheLead', defaultMessage: 'Messaged the lead' })}</span>
                             )}
                             {member !== lead && member.leadReceivedEndNotice && (
-                              <span>{t('Lead received a turn-end notice', '负责人收到过回合结束通知', '負責人收到過回合結束通知')}</span>
+                              <span>{intl.formatMessage({ id: 'workgroupStatus.leadReceivedATurnEndNotice', defaultMessage: 'Lead received a turn-end notice' })}</span>
                             )}
                           </li>
                         ))}
@@ -502,25 +492,21 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                       {state.activity && state.activity.repeatCount > 0 && (
                         <details className="mt-3 rounded-lg bg-background-secondary px-3 py-2 text-xs text-text-secondary">
                           <summary className="cursor-pointer">
-                            {t('Repeated commands', '相同命令再次执行', '相同命令再次執行')} ·{' '}
+                            {intl.formatMessage({ id: 'workgroupStatus.repeatedCommands', defaultMessage: 'Repeated commands' })} ·{' '}
                             {state.activity.repeatCount}
                           </summary>
                           <p className="my-2">
-                            {t(
-                              'Latest five in the same directory. Changes outside recorded writes are unknown.',
-                              '同一目录下最近五次。仅显示已记录的变化，其他变化未知。',
-                              '同一目錄下最近五次。僅顯示已記錄的變化，其他變化未知。'
-                            )}
+                            {intl.formatMessage({ id: 'workgroupStatus.latestFiveInTheSameDirectoryChanges', defaultMessage: 'Latest five in the same directory. Changes outside recorded writes are unknown.' })}
                           </p>
                           {state.activity.recent.map((run, index) => (
                             <p key={index} className="mt-1">
                               {new Date(run.time).toLocaleTimeString()} · {name(run.memberId)}
                               {run.memberChanged &&
-                                t(' · Different member', ' · 换人执行', ' · 換人執行')}
+                                intl.formatMessage({ id: 'workgroupStatus.differentMember', defaultMessage: ' · Different member' })}
                               {run.writeObserved &&
-                                t(' · Write recorded', ' · 期间有写入', ' · 期間有寫入')}
+                                intl.formatMessage({ id: 'workgroupStatus.writeRecorded', defaultMessage: ' · Write recorded' })}
                               {run.previousExit != null &&
-                                t(' · Last exit ', ' · 上次退出码 ', ' · 上次結束碼 ') +
+                                intl.formatMessage({ id: 'workgroupStatus.lastExit', defaultMessage: ' · Last exit ' }) +
                                   run.previousExit}
                             </p>
                           ))}
@@ -531,7 +517,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                     <>
                       {!state.messages.length && (
                         <p className="py-8 text-center text-text-secondary">
-                          {t('No messages yet', '暂无已送达的成员消息。', '暫無已送達的成員訊息。')}
+                          {intl.formatMessage({ id: 'workgroupStatus.noMessagesYet', defaultMessage: 'No messages yet' })}
                         </p>
                       )}
                       <ol className="divide-y divide-border">
@@ -558,10 +544,10 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                                 </span>
                                 <span className="mt-1 inline-flex items-center gap-1 text-xs text-text-secondary">
                                   <span className="group-open:hidden">
-                                    {t('Expand', '展开原文', '展開原文')}
+                                    {intl.formatMessage({ id: 'workgroupStatus.expand', defaultMessage: 'Expand' })}
                                   </span>
                                   <span className="hidden group-open:inline">
-                                    {t('Collapse', '收起原文', '收起原文')}
+                                    {intl.formatMessage({ id: 'workgroupStatus.collapse', defaultMessage: 'Collapse' })}
                                   </span>
                                   <ChevronDown
                                     size={12}
@@ -583,14 +569,14 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                 <footer className="shrink-0 border-t border-border px-4 py-2.5 text-xs tabular-nums text-text-secondary">
                   {lead?.usage ? (
                     <>
-                      {t('Session tokens', '会话 Token', '對話 Token')} ·{' '}
-                      {t('Lead', '负责人', '負責人')} {lead.usage.missing > 0 && '≥'}
+                      {intl.formatMessage({ id: 'workgroupStatus.sessionTokens', defaultMessage: 'Session tokens' })} ·{' '}
+                      {intl.formatMessage({ id: 'workgroupStatus.lead', defaultMessage: 'Lead' })} {lead.usage.missing > 0 && '≥'}
                       {lead.usage.tokens.toLocaleString()} ·{' '}
-                      {t('Team incl. lead', '全队含负责人', '全隊含負責人')} {incomplete && '≥'}
+                      {intl.formatMessage({ id: 'workgroupStatus.teamInclLead', defaultMessage: 'Team incl. lead' })} {incomplete && '≥'}
                       {total.toLocaleString()}
                     </>
                   ) : (
-                    t('Usage pending', '等待用量回执', '等待用量回執')
+                    intl.formatMessage({ id: 'workgroupStatus.usagePending', defaultMessage: 'Usage pending' })
                   )}
                 </footer>
               </>

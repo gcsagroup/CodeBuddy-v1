@@ -33,6 +33,7 @@ import {
 
 // Reception observations only. They do not describe the model's internal work.
 export interface PromptActivity {
+  replyLocale?: string;
   promptAttemptId: string;
   sourceUserMessageId: string;
   startedAt: number;
@@ -160,6 +161,7 @@ export interface AcpChatSessionActions {
     promptAttemptId: string,
     sourceUserMessageId: string
   ): AcpChatSessionSnapshot;
+  setPromptReplyLocale(sessionId: string, attemptId: string, locale: string): void;
   startPromptCancellation(
     sessionId: string,
     promptAttemptId: string
@@ -526,6 +528,13 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     entry.progressMessage = undefined;
     entry.compactionLifecycle = undefined;
     return notify(sessionId, entry);
+  };
+
+  const setPromptReplyLocale: AcpChatSessionActions['setPromptReplyLocale'] = (sessionId, attemptId, replyLocale) => {
+    const entry = sessionsById.get(sessionId);
+    if (!entry?.promptActivity || entry.activePromptAttemptId !== attemptId) return;
+    entry.promptActivity = { ...entry.promptActivity, replyLocale };
+    notify(sessionId, entry);
   };
 
   const startPromptCancellation: AcpChatSessionActions['startPromptCancellation'] = (
@@ -1023,6 +1032,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     startPromptRequest,
     finishPromptRequest,
     startPromptAttempt,
+    setPromptReplyLocale,
     startPromptCancellation,
     clearPromptCancellation,
     restorePromptCancellation,
@@ -1132,6 +1142,7 @@ function actionsFromStore(store: AcpChatSessionStoreInternal): AcpChatSessionAct
     startPromptRequest: store.startPromptRequest,
     finishPromptRequest: store.finishPromptRequest,
     startPromptAttempt: store.startPromptAttempt,
+    setPromptReplyLocale: store.setPromptReplyLocale,
     startPromptCancellation: store.startPromptCancellation,
     clearPromptCancellation: store.clearPromptCancellation,
     restorePromptCancellation: store.restorePromptCancellation,

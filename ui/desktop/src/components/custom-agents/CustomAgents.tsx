@@ -61,7 +61,6 @@ import { useAgentText } from './agentMessages';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AcpTransportError } from '../../acp/createWebSocketStream';
 import { useIntl } from '../../i18n';
-import { selectNativeText } from '../../utils/nativeLocalization';
 import { agentStarterKeys, agentStarterMessages } from './agentPresetPresentation';
 import { presentPreset, presetExamples } from './presetDisplay';
 
@@ -133,7 +132,7 @@ export function CustomAgents() {
   const [sourceCatalog, setCatalog] = useState<Catalog>();
   const catalog = sourceCatalog && {
     ...sourceCatalog,
-    presets: sourceCatalog.presets?.map(preset => presentPreset(preset, intl.locale)),
+    presets: sourceCatalog.presets?.map(preset => presentPreset(preset, intl)),
   };
   const [draft, setDraft] = useState<Profile | undefined>(() =>
     (location.state as ViewOptions | null)?.section === 'create' ? blank() : undefined
@@ -1063,14 +1062,8 @@ export function CustomAgents() {
                                 {needsSave && (
                                   <p id="agent-example-hint" role="status" className="text-sm text-text-secondary">
                                     {pendingExample
-                                      ? selectNativeText(intl.locale,
-                                          'Example selected. “Save and apply” saves a copy even if you later cancel the new task.',
-                                          '已选示例。点击「保存并应用」会保存副本，即使之后取消新任务，副本也会保留。',
-                                          '已選取範例。點選「儲存並套用」會儲存副本，即使之後取消新任務，副本也會保留。')
-                                      : selectNativeText(intl.locale,
-                                          'Choose an example, then select “Save and apply” to save a copy and fill the draft.',
-                                          '选择示例后，点击「保存并应用」才会保存副本并填入草稿。',
-                                          '選取範例後，點選「儲存並套用」才會儲存副本並填入草稿。')}
+                                      ? intl.formatMessage({ id: 'customAgents.exampleSelectedSaveAndApplySavesA', defaultMessage: 'Example selected. “Save and apply” saves a copy even if you later cancel the new task.' })
+                                      : intl.formatMessage({ id: 'customAgents.chooseAnExampleThenSelectSaveAnd', defaultMessage: 'Choose an example, then select “Save and apply” to save a copy and fill the draft.' })}
                                   </p>
                                 )}
                                 <ul className="agent-detail-starters">

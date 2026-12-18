@@ -230,7 +230,7 @@ export function PermissionPicker({
             ) : (
               <ModeIcon className="size-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span className="min-w-0 max-w-28 truncate @max-[32rem]/composer:hidden">
+            <span className="min-w-0 max-w-28 @min-[38rem]/composer:max-w-52 truncate @max-[32rem]/composer:hidden">
               {intl.formatMessage(saving ? i18n.pending : mode ? labels[mode] : i18n.unknown)}
             </span>
             <DropdownChevron

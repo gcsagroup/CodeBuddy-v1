@@ -361,7 +361,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
             data-navigation-overlay={!isNavExpanded && chatHidden}
           >
             {/* Full-width panes need a separate row for the navigation toggle. */}
-            <div className="shell-work-canvas relative flex-1 min-h-0">
+            <div className="shell-work-canvas relative flex-1 min-h-0" data-chat-split={!!chatInset}>
               <div
                 style={{
                   // Without a split pane, fill the canvas even before ResizeObserver catches up.

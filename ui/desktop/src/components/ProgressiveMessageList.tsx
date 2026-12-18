@@ -37,7 +37,9 @@ import { AgentDraftCard, AgentDraftCards, agentDraftReceipt } from './custom-age
 import { UserRound, UsersRound } from 'lucide-react';
 import { MainConversationAuthor } from './MainConversationAuthor';
 import { defineMessages, useIntl } from '../i18n';
+import MessageCopyLink from './MessageCopyLink';
 import GooseMessage, {
+  ReplyActions,
   codeProTerminalPresentation,
   hasMissingFinalReply,
   hasUnverifiedAcceptance,
@@ -1517,8 +1519,21 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           receiptOnly
         ) {
           return (
-            <div key={message.id} role="status" className="mt-2 text-sm text-text-secondary">
-              {intl.formatMessage(i18n.stopped)}
+            <div key={message.id} className="mt-2 flex flex-wrap items-center gap-3 text-sm text-text-secondary">
+              <span role="status">{intl.formatMessage(i18n.stopped)}</span>
+              {!isStreamingMessage && !presentationPending && !footer?.hidden && footer?.messageIndex === index && (
+                <ReplyActions
+                  sessionId={chat.sessionId}
+                  message={message}
+                  messages={sourceMessages}
+                  showBranchAction={!readOnly}
+                  displayedUsage={footer.usage}
+                  compactTools={compactTools}
+                  turnTotal
+                >
+                  <MessageCopyLink text={intl.formatMessage(i18n.stopped)} iconOnly />
+                </ReplyActions>
+              )}
             </div>
           );
         }

@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Kirim pesan, / untuk perintah, @ untuk file atau percakapan"
+    "defaultMessage": "Bekerja bersama CodeBuddy"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Sesi tanpa judul"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Diperbarui"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Baru saja"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Percakapan terbaru: {count} · Berjalan: {active}"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "Berlaku untuk semua percakapan di perangkat ini."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Bagaimana tindakan disetujui?"
+    "defaultMessage": "Izin untuk semua obrolan"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

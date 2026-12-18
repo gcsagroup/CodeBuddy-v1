@@ -3696,7 +3696,7 @@
     "defaultMessage": "正在連接所選工具…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "傳送訊息，/ 查看功能，@ 檔案或對話"
+    "defaultMessage": "和 CodeBuddy 一起工作"
   },
   "composerCommands.model": {
     "defaultMessage": "模型"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "未命名工作階段"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "最近更新"
+  "navigationPanel.justNow": {
+    "defaultMessage": "剛剛"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "{count} 個最近對話 · {active} 個執行中"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "對本機所有對話生效。個別工具的授權規則仍然適用。"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "工具批准與權限"
+    "defaultMessage": "所有對話的操作權限"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "專案父目錄：{path}。父目錄未授予專案寫入權限。"

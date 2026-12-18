@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Envoyez un message, / pour les commandes, @ pour les fichiers ou conversations"
+    "defaultMessage": "Travaillez avec CodeBuddy"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Session sans titre"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Mis à jour"
+  "navigationPanel.justNow": {
+    "defaultMessage": "À l’instant"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Conversations récentes : {count} · En cours : {active}"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "S’applique à toutes les conversations sur cet appareil."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Comment approuver les actions ?"
+    "defaultMessage": "Autorisations pour toutes les discussions"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "메시지를 보내세요. 명령은 /, 파일 또는 대화는 @"
+    "defaultMessage": "CodeBuddy와 함께 작업하기"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "제목 없는 세션"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "업데이트됨"
+  "navigationPanel.justNow": {
+    "defaultMessage": "방금"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "최근 대화 {count}개 · 실행 중 {active}개"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "이 기기의 모든 대화에 적용됩니다."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "작업 승인 방식"
+    "defaultMessage": "모든 채팅의 권한"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

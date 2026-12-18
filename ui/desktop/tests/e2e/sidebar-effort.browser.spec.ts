@@ -199,7 +199,7 @@ test('empty workspaces disappear and the selected main chat uses the same full-r
   } finally { await page.close(); }
 });
 
-test('long sidebar names move immediately and expose a complete metadata card', async () => {
+test('long sidebar names move immediately and show a compact workspace and relative time', async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
   await page.exposeFunction('fixtureRequest', () => ({}));
   const title = '修复七项体验问题并验收 Windows 和 Mac 安装包，保留完整历史与验证证据 (12)';
@@ -218,9 +218,11 @@ test('long sidebar names move immediately and expose a complete metadata card', 
     expect(await text.evaluate(el => new window.DOMMatrix(window.getComputedStyle(el).transform).m41)).toBeLessThan(-0.1);
     expect(await text.evaluate(el => window.getComputedStyle(el).animationDelay)).toBe('0s');
     await expect(page.getByRole('tooltip')).toContainText(title);
-    await expect(page.getByRole('tooltip')).toContainText('D:/Alpha');
-    await expect(page.getByRole('tooltip')).toContainText('2026');
-    await expect(page.getByRole('tooltip')).toContainText('最近更新');
+    const tooltip = page.locator('[data-slot="tooltip-content"]');
+    await expect(tooltip.getByText('Alpha', { exact: true }).filter({ visible: true })).toBeVisible();
+    await expect(tooltip.locator('time:not([role="tooltip"] *)')).toHaveAttribute('datetime', /^2026-11-06/);
+    await expect(tooltip.locator('time:not([role="tooltip"] *)')).toHaveText(/\S/);
+    await expect(tooltip).not.toContainText('D:/');
     expect((await button.boundingBox())!.width).toBeLessThan(initialWidth);
     await expect(row.getByRole('button', { name: '置顶会话', exact: true })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('sidebar-hover-card.png') });

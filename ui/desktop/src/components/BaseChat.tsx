@@ -65,7 +65,8 @@ import './chat-history.css';
 import './conversation-presentation.css';
 import { finishSessionLoadTiming, traceSessionLoad } from '../acp/sessionLoadTiming';
 
-const conversationColumn = 'mx-auto w-full max-w-[52rem]';
+const conversationFrame = 'mx-auto w-full max-w-[47rem] chat-reading-frame';
+const conversationColumn = cn(conversationFrame, 'px-6');
 const isUserMessage = (message: Message) => message.role === 'user';
 
 const i18n = defineMessages({
@@ -856,7 +857,7 @@ export default function BaseChat({
             data-drop-zone="true"
             data-conversation-scroll=""
             data-more-below={!atLatest}
-            paddingX={6}
+            paddingX={conversationLayout ? 0 : 6}
             paddingY={0}
           >
             {session?.global_conversation && chatState === ChatState.Idle && !showHistoryLoading &&
@@ -1005,7 +1006,7 @@ export default function BaseChat({
             )}
         </div>
 
-        <div className={conversationLayout ? 'mx-auto w-full max-w-[55rem] px-2' : undefined}>
+        <div className={conversationLayout ? cn(conversationFrame, 'px-2') : undefined}>
           {acpRecovering && (
             <div role="status" className="mx-4 mb-2 text-sm text-text-secondary">
               {intl.formatMessage(i18n.reconnecting)}

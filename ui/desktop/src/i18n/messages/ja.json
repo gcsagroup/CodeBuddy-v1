@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "メッセージを送信、/でコマンド、@でファイルまたは会話"
+    "defaultMessage": "CodeBuddy と一緒に作業する"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "無題のセッション"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "更新日時"
+  "navigationPanel.justNow": {
+    "defaultMessage": "たった今"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "最近の会話 {count} 件 · 実行中 {active} 件"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "この端末のすべてのチャットに適用されます。"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "操作の承認方法"
+    "defaultMessage": "すべてのチャットの権限"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

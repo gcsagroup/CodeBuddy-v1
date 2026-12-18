@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "संदेश भेजें, कमांड के लिए /, फ़ाइलों या बातचीत के लिए @ दबाएँ"
+    "defaultMessage": "CodeBuddy के साथ काम करें"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "शीर्षकहीन सत्र"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "अपडेट किया गया"
+  "navigationPanel.justNow": {
+    "defaultMessage": "अभी"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "हाल की बातचीत: {count} · जारी: {active}"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "इस डिवाइस की सभी चैट पर लागू होता है।"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "कार्रवाइयों की मंज़ूरी कैसे दें?"
+    "defaultMessage": "सभी चैट की अनुमतियाँ"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

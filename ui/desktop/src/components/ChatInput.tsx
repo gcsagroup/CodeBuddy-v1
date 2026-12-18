@@ -2155,7 +2155,7 @@ function ChatInputContent({
               overflowY: 'auto',
               scrollbarWidth: 'none',
             }}
-            className="w-full min-w-0 flex-1 outline-none border-none focus:ring-0 bg-transparent px-2 pt-3 pb-1.5 text-sm resize-none text-text-primary placeholder:text-text-secondary [&::-webkit-scrollbar]:hidden"
+            className="w-full min-w-0 flex-1 outline-none border-none focus:ring-0 bg-transparent px-2 pt-2 pb-2.5 text-sm resize-none text-text-primary placeholder:text-text-secondary [&::-webkit-scrollbar]:hidden"
           />
 
         </div>

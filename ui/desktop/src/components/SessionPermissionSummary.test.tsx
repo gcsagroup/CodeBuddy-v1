@@ -37,7 +37,7 @@ describe('SessionPermissionSummary', () => {
     await waitFor(() => expect(folderRpc).toHaveBeenCalledTimes(1));
     fireEvent(window, new Event('codebuddy-project-folders-changed'));
     await waitFor(() => expect(folderRpc).toHaveBeenCalledTimes(2));
-    fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     await act(async () => fresh({ folders: protectedNow ? [{ access: 'reference' }] : [] }));
     expect(screen.getByRole('radio', { name: /Full access/ })).toHaveProperty('disabled', protectedNow);
     await act(async () => old({ folders: protectedNow ? [] : [{ access: 'reference' }] }));
@@ -46,7 +46,7 @@ describe('SessionPermissionSummary', () => {
   it('keeps known protection during a pending or failed refresh', async () => {
     folderRpc.mockResolvedValueOnce({ folders: [{ access: 'reference' }] });
     render(<PermissionPicker workingDirectory="/project" mode="workspace-write" onModeChange={vi.fn()} />, { wrapper: IntlTestWrapper });
-    fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     await waitFor(() => expect(screen.getByRole('radio', { name: /Full access/ })).toBeDisabled());
     let fail!: (reason: Error) => void;
     folderRpc.mockImplementationOnce(() => new Promise((_resolve, reject) => { fail = reject; }));
@@ -60,7 +60,7 @@ describe('SessionPermissionSummary', () => {
     folderRpc.mockResolvedValueOnce({ folders: [{ path: '/reference', access: 'reference' }] });
     const select = vi.fn();
     render(<PermissionPicker workingDirectory="/project" mode="danger-full-access" onModeChange={select} />, { wrapper: IntlTestWrapper });
-    fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     expect(await screen.findByText(/Full access is unavailable to protect/)).toBeVisible();
     expect(screen.getByRole('radio', { name: /Full access/ })).toBeDisabled();
     expect(screen.getByRole('radio', { name: /Workspace write/ })).toBeChecked();
@@ -70,7 +70,7 @@ describe('SessionPermissionSummary', () => {
     const select = vi.fn();
     vi.mocked(acpSetSessionMode).mockClear();
     render(<PermissionPicker draft onModeChange={select} inline />, { wrapper: IntlTestWrapper });
-    fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     const option = screen.getByRole('radio', { name: /Workspace write/ });
     expect(option).toBeEnabled();
     fireEvent.click(option);
@@ -85,7 +85,7 @@ describe('SessionPermissionSummary', () => {
         wrapper: IntlTestWrapper,
       }
     );
-    fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     expect(
       screen.getByText(
         'Applies to all chats on this device. Actions already in progress keep their permissions.'
@@ -104,34 +104,19 @@ describe('SessionPermissionSummary', () => {
     expect(screen.getByText('Workspace permissions have not been synchronized.')).toBeVisible();
   });
 
-  it.each<[string, string | null]>([
-    [
-      'writable_project',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    [
-      'root_container',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    [
-      'project_container',
-      'Working directory: /project. This does not grant permission for every action.',
-    ],
-    ['unbound', 'Working directory: /project. This does not grant permission for every action.'],
-  ])('shows the relevant scope for %s', (workspaceBinding, expected) => {
-    render(
-      <SessionPermissionSummary
-        session={session({ goose_mode: 'workspace-write', extension_data: { workspaceBinding } })}
-      />,
-      { wrapper: IntlTestWrapper }
-    );
-    fireEvent.click(screen.getByText('Workspace write'));
-    if (expected === null) {
-      expect(screen.queryByText(/^Bound project:/)).not.toBeInTheDocument();
-    } else {
-      expect(screen.getByText(expected)).toBeVisible();
+  it.each(['writable_project', 'root_container', 'project_container', 'unbound'])(
+    'omits the working directory for %s',
+    (workspaceBinding) => {
+      render(
+        <SessionPermissionSummary
+          session={session({ goose_mode: 'workspace-write', extension_data: { workspaceBinding } })}
+        />,
+        { wrapper: IntlTestWrapper }
+      );
+      fireEvent.click(screen.getByText('Workspace write'));
+      expect(screen.queryByText(/\/project/)).not.toBeInTheDocument();
     }
-  });
+  );
 
   it('makes autonomous full access explicit in the session summary', () => {
     render(<SessionPermissionSummary session={session({ goose_mode: 'danger-full-access' })} />, {
@@ -154,19 +139,15 @@ describe('SessionPermissionSummary', () => {
       { wrapper: IntlTestWrapper }
     );
     fireEvent.click(screen.getByText('Read only'));
-    expect(
-      screen.getByText(
-        'Working directory: /project. This does not grant permission for every action.'
-      )
-    ).toBeVisible();
+    expect(screen.queryByText(/Working directory:/)).not.toBeInTheDocument();
     rerender(
       <SessionPermissionSummary session={session({ id: 'two', goose_mode: 'workspace-write' })} />
     );
     expect(
-      screen.getByRole('button', { name: 'How should actions be approved?' })
+      screen.getByRole('button', { name: 'Permissions for all chats' })
     ).toHaveTextContent('Workspace write');
     expect(
-      screen.getByRole('button', { name: 'How should actions be approved?' })
+      screen.getByRole('button', { name: 'Permissions for all chats' })
     ).not.toHaveTextContent('Manual');
   });
 });
@@ -181,7 +162,7 @@ it('does not claim that full access still has a file sandbox', () => {
     />,
     { wrapper: IntlTestWrapper }
   );
-  fireEvent.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
   expect(
     screen.getAllByText(
       /file and command sandbox is off.*Installing an MCP extension requires confirmation each time/

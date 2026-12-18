@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Gửi tin nhắn, / cho lệnh, @ cho tệp hoặc hội thoại"
+    "defaultMessage": "Làm việc cùng CodeBuddy"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Phiên chưa đặt tên"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Đã cập nhật"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Vừa xong"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Cuộc trò chuyện gần đây: {count} · Đang chạy: {active}"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "Áp dụng cho mọi cuộc trò chuyện trên thiết bị này."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Cách phê duyệt thao tác"
+    "defaultMessage": "Quyền cho mọi cuộc trò chuyện"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

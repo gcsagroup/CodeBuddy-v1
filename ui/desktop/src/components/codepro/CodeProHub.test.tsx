@@ -187,7 +187,7 @@ describe('CodeProHub', () => {
     const user = userEvent.setup();
     render(<CodeProHub />, { wrapper: IntlTestWrapper });
     await screen.findByText('Workspace write');
-    await user.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    await user.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     await user.click(screen.getByRole('radio', { name: /Read only/ }));
     await user.click(screen.getByRole('button', { name: 'Submit development goal' }));
     await waitFor(() =>

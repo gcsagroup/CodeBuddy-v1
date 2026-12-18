@@ -3696,7 +3696,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Mesaj gönderin; komutlar için /, dosyalar veya konuşmalar için @"
+    "defaultMessage": "CodeBuddy ile çalışın"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"
@@ -7676,8 +7676,8 @@
   "navigationPanel.untitledSession": {
     "defaultMessage": "Başlıksız oturum"
   },
-  "navigationPanel.updatedAt": {
-    "defaultMessage": "Güncellendi"
+  "navigationPanel.justNow": {
+    "defaultMessage": "Az önce"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "Son sohbetler: {count} · Devam eden: {active}"
@@ -10065,7 +10065,7 @@
     "defaultMessage": "Bu cihazdaki tüm sohbetler için geçerlidir."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "İşlemler nasıl onaylansın?"
+    "defaultMessage": "Tüm sohbetler için izinler"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

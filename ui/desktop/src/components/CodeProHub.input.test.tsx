@@ -386,7 +386,7 @@ describe('CodeProHub real composer setup', () => {
   it('lets the user choose permissions before the first send and uses the confirmed permission for its first send', async () => {
     const user = userEvent.setup();
     render(<CodeProHub />, { wrapper: IntlTestWrapper });
-    await user.click(screen.getByRole('button', { name: 'How should actions be approved?' }));
+    await user.click(screen.getByRole('button', { name: 'Permissions for all chats' }));
     await user.click(screen.getByRole('radio', { name: /Full access/ }));
     const input = screen.getByTestId('chat-input');
     await user.type(input, '帮我开一个计时员');

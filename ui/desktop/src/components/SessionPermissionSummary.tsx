@@ -18,7 +18,7 @@ const i18n = defineMessages({
   },
   title: {
     id: 'sessionPermissions.pickerTitle',
-    defaultMessage: 'How should actions be approved?',
+    defaultMessage: 'Permissions for all chats',
   },
   pending: { id: 'sessionPermissions.saving', defaultMessage: 'Changing permissions…' },
   busy: {
@@ -206,15 +206,6 @@ export function PermissionPicker({
       onSavingChange?.(false);
     }
   };
-  const path = workingDirectory;
-  const scope = !mode
-    ? i18n.unknownScope
-    : mode === 'danger-full-access'
-      ? i18n.fullAccess
-      : path
-        ? i18n.directory
-        : i18n.unknownScope;
-
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <div className={inline ? 'min-w-0 shrink' : 'mx-4 mb-2'}>
@@ -255,9 +246,12 @@ export function PermissionPicker({
           className="z-[100] w-[min(18rem,calc(100vw-2rem))] max-h-[var(--radix-popover-content-available-height)] overflow-y-auto rounded-xl border border-border-primary bg-background-primary p-1.5 text-text-primary shadow-md"
         >
           <fieldset disabled={saving || (!draft && !mode)} aria-busy={saving}>
-            <legend className="px-2 pb-1.5 pt-1 text-[9.6px] text-text-secondary">
+            <legend className="px-2 pt-1 pb-1.5 text-xs font-medium">
               {intl.formatMessage(i18n.title)}
             </legend>
+            <p className="sr-only">
+              {intl.formatMessage(busy ? i18n.busy : i18n.onlySession)}
+            </p>
             {(['read-only', 'workspace-write', 'danger-full-access'] as const).map((key) => {
               const option = all_goose_modes.find((mode) => mode.key === key)!;
               const Icon = icons[key];
@@ -300,12 +294,9 @@ export function PermissionPicker({
             })}
           </fieldset>
           {referenceProtected && <p className="px-2 py-2 text-xs text-text-secondary">{intl.formatMessage(i18n.referenceProtected)}</p>}
-          <p className="px-2 pt-1.5 text-[9.6px] leading-[15px] text-text-secondary">
-            {intl.formatMessage(busy ? i18n.busy : i18n.onlySession)}
-          </p>
-          {scope && (
-            <p className="px-2 pt-1 text-[9.6px] leading-[15px] break-words text-text-secondary">
-              {intl.formatMessage(scope, { path })}
+          {!mode && (
+            <p className="px-2 pt-1 text-xs text-text-secondary">
+              {intl.formatMessage(i18n.unknownScope)}
             </p>
           )}
           {error && (

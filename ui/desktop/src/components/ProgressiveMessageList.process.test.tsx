@@ -138,19 +138,25 @@ describe('processes between public replies', () => {
       },
     }]);
     const earlier = { ...user, id: 'earlier', created: 0 };
+    const read = assistant('read', [request('one')]);
+    read.metadata.usage = { inputTokens: 30, outputTokens: 7, totalTokens: 37 };
     const messages = [earlier, end(earlier, 'earlier-stop', 30_000), user,
-      assistant('read', [request('one')]), end(user, 'local-stop', 62_000)];
+      read, end(user, 'local-stop', 62_000)];
     const view = render(<ProgressiveMessageList messages={messages} cancelling
       chat={{ sessionId: 'between-replies' }} isUserMessage={m => m.role === 'user'} />,
       { wrapper: IntlTestWrapper });
     expect(screen.getByText('Stopping…')).toBeVisible();
     expect(screen.queryByText('Time spent 1 min 1 sec')).not.toBeInTheDocument();
     expect(screen.getByText('Time spent 0 min 30 sec')).toBeVisible();
+    expect(screen.queryByText('Output 7')).not.toBeInTheDocument();
 
     view.rerender(<ProgressiveMessageList messages={messages} cancelling={false}
       chat={{ sessionId: 'between-replies' }} isUserMessage={m => m.role === 'user'} />);
     expect(screen.queryByText('Stopping…')).not.toBeInTheDocument();
     expect(screen.getByText('Time spent 1 min 1 sec')).toBeVisible();
+    const actions = screen.getByText('Output 7').closest('.codepro-message-actions')!;
+    expect(actions).toHaveTextContent('Input 30');
+    expect(within(actions as HTMLElement).getByRole('button', { name: 'Branch after this turn' })).toBeVisible();
   });
   it.each(['before', 'after'] as const)('keeps stopping on the executing turn with a queued input anchored %s its receipt', (anchor) => {
     const terminal = assistant('local-stop', [{

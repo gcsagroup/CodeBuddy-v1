@@ -71,7 +71,16 @@
     </script>
   </head>
   <body>
-    <div id="root"><div class="startup-loader first-paint" role="status"><div class="startup-loader__content"><div class="startup-loader__mark conversation-loading-brand"><img src="./src/images/mark@2x.png" alt="" /></div></div></div></div>
+    <div id="root">
+      <div class="startup-loader first-paint" role="status" aria-label="CodeBuddy">
+        <div class="startup-loader__content">
+          <svg class="startup-loader__mark" viewBox="0 0 40 40" aria-hidden="true">
+            <g opacity=".18"><path /><path /></g>
+            <g class="startup-loader__ink"><path pathLength="1" /><path pathLength="1" /></g>
+          </svg>
+        </div>
+      </div>
+    </div>
     <script type="module" src="./src/renderer.tsx"></script>
   </body>
 </html>

@@ -132,7 +132,7 @@ type ElectronAPI = {
   platform: string;
   arch: string;
   requestNetworkAccess: () => Promise<boolean>;
-  startupModelConfigured: () => Promise<boolean>;
+  startupModelConfigured: () => Promise<boolean | null>;
   reactReady: () => void;
   getConfig: () => Record<string, unknown>;
   hideWindow: () => void;

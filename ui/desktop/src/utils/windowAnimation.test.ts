@@ -1,7 +1,21 @@
 import { EventEmitter } from 'node:events';
 import type { BrowserWindow } from 'electron';
 import { describe, expect, it, vi } from 'vitest';
-import { maintainVisibleWindowFrames } from './windowAnimation';
+import { configureWindowRendering, maintainVisibleWindowFrames } from './windowAnimation';
+
+describe('desktop rendering before Electron is ready', () => {
+  it.each([
+    ['win32', 'WDAGUtilityAccount', 1],
+    ['win32', 'wdagutilityaccount', 1],
+    ['win32', 'desktop-user', 0],
+    ['win32', undefined, 0],
+    ['darwin', 'WDAGUtilityAccount', 0],
+  ] as const)('configures hardware acceleration for %s / %s', (platform, username, calls) => {
+    const app = { disableHardwareAcceleration: vi.fn() };
+    configureWindowRendering(app, platform, username);
+    expect(app.disableHardwareAcceleration).toHaveBeenCalledTimes(calls);
+  });
+});
 
 describe('visible window frame scheduling', () => {
   it('keeps a visible unfocused window animating, and throttles only while hidden or minimized', () => {

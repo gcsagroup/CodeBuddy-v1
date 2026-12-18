@@ -107,6 +107,21 @@ test('desktop categories, removed input settings, and model cards', async () => 
       await entry.click();
       const detail = page.locator(`[data-detail="${key}"]`);
       await expect(detail).toBeVisible();
+      if (key === 'connections') {
+        const beam = /url\(.+\) \d+ \d+, text$/;
+        await expect(search).toHaveCSS('cursor', beam);
+        await detail.getByText('添加提供商', { exact: true }).click();
+        const address = page.locator('#api-url');
+        for (const field of [page.locator('#display-name'), address, page.locator('#api-key')]) {
+          await expect(field).toHaveCSS('cursor', beam);
+        }
+        await expect(page.getByRole('button', { name: '获取模型列表' })).not.toHaveCSS('cursor', beam);
+        await page.emulateMedia({ forcedColors: 'active' });
+        await expect(address).toHaveCSS('cursor', 'text');
+        await page.emulateMedia({ forcedColors: 'none' });
+        await page.keyboard.press('Escape');
+        await expect(address).toBeHidden();
+      }
       if (key === 'vision')
         await expect(detail.getByText('CUA-S1-Qwen3.5-4B', { exact: true })).toBeVisible();
       if (key === 'generation')

@@ -250,7 +250,7 @@ it.each([
   ).not.toBeInTheDocument();
 });
 
-it('moves the actual footer from A through model output to B and resets its action clock', () => {
+it('moves the compact footer from A through model output to B without showing elapsed time', () => {
   vi.useFakeTimers();
   fixture.readonly = false;
   fixture.state = 'streaming';
@@ -277,7 +277,7 @@ it('moves the actual footer from A through model output to B and resets its acti
   const view = show();
   act(() => vi.advanceTimersByTime(30_000));
   expect(screen.getByTestId('loading-indicator')).toHaveTextContent('海报 A');
-  expect(screen.getByTestId('loading-indicator')).toHaveTextContent('30s');
+  expect(screen.getByTestId('loading-indicator')).not.toHaveTextContent('30s');
   fixture.activeToolCallIds = [];
   view.rerender(
     <MemoryRouter>
@@ -488,7 +488,8 @@ function show({ startAgent = true } = {}) {
   );
 }
 
-it('keeps input preparation in the footer without appending a transient history row', async () => {
+it('keeps input preparation in the footer without appending a transient history row', () => {
+  vi.useFakeTimers();
   fixture.readonly = false;
   fixture.state = 'streaming';
   fixture.activity = {
@@ -502,7 +503,9 @@ it('keeps input preparation in the footer without appending a transient history 
     },
   };
   const view = show();
-  await waitFor(() => expect(screen.queryByTestId('conversation-loading')).toBeNull());
+  expect(screen.queryByTestId('conversation-loading')).toBeNull();
+  expect(screen.getByTestId('loading-indicator')).toHaveTextContent('Processing task');
+  act(() => vi.advanceTimersByTime(500));
   expect(screen.getAllByText('Generating file contents')).toHaveLength(1);
   expect(screen.getByTestId('loading-indicator')).toHaveTextContent('Generating file contents');
   expect(view.container.querySelector('.codepro-chat-history [role="status"]')).toBeNull();
@@ -658,6 +661,10 @@ it('waits for the committed list but never waits for background animation frames
     const view = show();
     expect(screen.getByTestId('conversation-loading')).toBeVisible();
     expect(screen.getAllByTestId('conversation-loading')).toHaveLength(1);
+    const loading = screen.getByTestId('conversation-loading');
+    expect(loading.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(loading).toHaveAttribute('data-refreshing', 'false');
+    expect(loading.querySelector('img, .history-skeleton')).toBeNull();
     expect(screen.getByTestId('conversation-loading').closest('[aria-hidden="true"]')).toBeNull();
     expect(
       screen.getByTestId('conversation-loading').querySelector('[role="status"]')
@@ -680,6 +687,33 @@ it('waits for the committed list but never waits for background animation frames
   } finally {
     vi.useRealTimers();
   }
+});
+
+it('keeps committed messages during a history refresh only for the same chat', () => {
+  fixture.readonly = false;
+  const tree = (id: string) => (
+    <MemoryRouter>
+      <BaseChat sessionId={id} isActiveSession suppressEmptyState setChat={vi.fn()} />
+    </MemoryRouter>
+  );
+  const view = render(tree('imported'), { wrapper: IntlTestWrapper });
+  fixture.loading = true;
+  view.rerender(tree('imported'));
+  expect(screen.getByTestId('history-order')).toHaveTextContent('saved');
+  expect(screen.getByTestId('conversation-loading')).toHaveAttribute('data-refreshing', 'true');
+  expect(screen.getByTestId('history-order').closest('.codepro-chat-history')).toHaveAttribute('inert');
+  fixture.loading = false;
+  fixture.history = [{
+    id: 'updated', role: 'assistant', created: 1, content: [{ type: 'text', text: 'fresh' }],
+    metadata: { userVisible: true, agentVisible: true },
+  }];
+  view.rerender(tree('imported'));
+  expect(screen.getByTestId('history-order')).toHaveTextContent('updated');
+  expect(screen.queryByTestId('conversation-loading')).toBeNull();
+  fixture.loading = true;
+  view.rerender(tree('other'));
+  expect(screen.queryByTestId('history-order')).toBeNull();
+  expect(screen.getByTestId('conversation-loading')).toHaveAttribute('data-refreshing', 'false');
 });
 
 it('ignores a previous chat rendering callback when switching to an uncached chat', () => {

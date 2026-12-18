@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "Back to latest"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "Escribir y depurar código"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Prueba a preguntarme: «¿Puedes revisar el progreso de mi proyecto?»"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "Puedo revisar el progreso de un proyecto, buscar un requisito anterior o ajustar los permisos de un solo chat. También puedo crear una carpeta de proyecto, delegar el trabajo a un chat del proyecto y traerte un resumen al terminar."
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "Organizar documentos y datos"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "Puedo ayudarte a entender código, organizar documentos y datos, y comprobar los resultados. Cuéntame qué quieres hacer."
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "Planificar, ejecutar y verificar"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "Soy CodeBuddy. Trabajemos juntos."
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "Edit in place with a complete activity trail"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "Analizar datos"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro capabilities"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "Creando chat"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "Analiza esta tabla y explica los cambios más importantes."
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "No se puede elegir una carpeta de proyecto. Inténtalo de nuevo."
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "Resume este documento y enumera las acciones de seguimiento."
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "Describe la tarea, el resultado esperado y cómo verificarlo…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "No se puede iniciar CodePro en el espacio de trabajo seleccionado."
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "Crear un plan"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "Multi-model collaboration"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "Organizar documentos"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "Divide esta tarea en pasos y define cómo verificar cada uno."
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "Reproducir una animación de CodeBuddy"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "Reintentar configuración del espacio de trabajo"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "Revisar código"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "Revisa los últimos cambios, señala posibles problemas y sugiere soluciones."
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "No se puede iniciar CodePro con el contenedor raíz."
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "Automatic task breakdown"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "¿Qué te gustaría hacer hoy?"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "No se pudo verificar de forma segura el espacio de trabajo seleccionado. Elige una carpeta de proyecto local compatible e inténtalo de nuevo."
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "No se pudo conectar con el servidor de CodeBuddy"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "Add your model provider in settings, then choose a model in the chat."
-  },
   "onboardingGuard.configureModel": {
     "defaultMessage": "Open model settings"
   },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "Connect a model to get started"
-  },
   "onboardingGuard.retry": {
     "defaultMessage": "Reintentar"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "El inicio está tardando más de lo habitual"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "Todo está listo para que empieces a usar CodeBuddy."
@@ -8487,7 +8499,7 @@
     "defaultMessage": "Última comprobación: {time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "El acceso a la red no está permitido. Usa Buscar actualizaciones para permitirlo."
+    "defaultMessage": "La búsqueda automática de actualizaciones está en pausa hasta que se active el acceso a la red."
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "Próxima comprobación automática: {time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "Logotipo de {providerName}"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "Connect a model"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "Ajustes de configuración del proveedor"

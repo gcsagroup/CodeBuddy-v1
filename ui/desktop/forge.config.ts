@@ -139,6 +139,26 @@ if (macSigning.notarize) {
 module.exports = {
   packagerConfig: cfg,
   hooks: {
+    packageAfterExtract: async (_config, buildPath, _electronVersion, platform) => {
+      if (platform !== 'win32') return;
+      // Only trim the extracted Electron copy. Keep regional variants of every
+      // translated language and the Chromium fallback, including en-US.
+      const languages = new Set(['en']);
+      for (const file of fs.readdirSync(resolve(__dirname, 'src/i18n/messages'))) {
+        if (file.endsWith('.json')) languages.add(file.split(/[-.]/)[0]);
+      }
+      const locales = resolve(buildPath, 'locales');
+      const entries = fs.readdirSync(locales, { withFileTypes: true });
+      if (!entries.some(entry => entry.isFile() && entry.name === 'en-US.pak')) {
+        throw new Error('Missing Electron fallback locale en-US.pak');
+      }
+      for (const entry of entries) {
+        const locale = /^([a-z]{2,3})(?:-[A-Za-z0-9]+)?\.pak$/.exec(entry.name);
+        if (entry.isFile() && locale && !languages.has(locale[1])) {
+          fs.unlinkSync(resolve(locales, entry.name));
+        }
+      }
+    },
     packageAfterCopy: async (_config, buildPath, _electronVersion, platform, arch) => {
       // Vite omits node_modules on both desktop platforms, including native PTY.
       if (platform === 'darwin' || platform === 'win32') stagePty(buildPath, undefined, platform, arch);

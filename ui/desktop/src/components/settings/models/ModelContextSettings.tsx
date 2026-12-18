@@ -96,7 +96,8 @@ export default function ModelContextSettings({ providers }: { providers: Provide
     );
 
   const { context, output } = profiles ?? {};
-  const format = (n: number) => n.toLocaleString(locale) + ' tokens';
+  const tokenUnit = t('tokens', '词元', '詞元');
+  const format = (n: number) => n.toLocaleString(locale) + ' ' + tokenUnit;
   const source = (key: string) => {
     if (key === 'service') return t('Service', '服务端', '服務端');
     if (key === 'catalog') return t('Catalog', '模型目录', '模型目錄');
@@ -214,7 +215,7 @@ export default function ModelContextSettings({ providers }: { providers: Provide
                 <span className="text-xl leading-8 font-semibold tracking-tight text-text-primary tabular-nums">
                   {current.toLocaleString(locale)}
                 </span>
-                <span className="text-sm text-control-muted">tokens</span>
+                <span className="text-sm text-control-muted">{tokenUnit}</span>
               </>
             )}
           </span>
@@ -254,8 +255,8 @@ export default function ModelContextSettings({ providers }: { providers: Provide
                   max={isContext ? 10000000 : (output?.capacityTokens ?? undefined)}
                   aria-label={
                     isContext
-                      ? t('Context capacity tokens', '上下文容量 tokens', '上下文容量 tokens')
-                      : t('Output budget tokens', '单次输出额度 tokens', '單次輸出額度 tokens')
+                      ? t('Context capacity tokens', '上下文容量（词元）', '上下文容量（詞元）')
+                      : t('Output budget tokens', '单次输出额度（词元）', '單次輸出額度（詞元）')
                   }
                   aria-describedby={panel + '-hint'}
                   className="basis-full [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"

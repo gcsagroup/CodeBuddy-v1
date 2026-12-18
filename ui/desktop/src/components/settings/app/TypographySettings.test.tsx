@@ -90,12 +90,18 @@ it('loads saved sizes, applies changes from the host, resets and respects the li
     fireEvent.blur(code);
     await screen.findByDisplayValue('16');
     expect(setSetting).toHaveBeenCalledTimes(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Interface text size' }));
+    await waitFor(() => expect(text).toHaveValue('15'));
+    expect(code).toHaveValue('16');
+    expect(zoom).toHaveValue('120');
   } finally {
     window.electron = original;
   }
 });
 
 it('restores safe defaults for invalid saved values and preserves valid fields', () => {
+  expect(readTypography({})).toMatchObject({ textSize: 15, codeFontSize: 12, windowZoom: 100 });
+  expect(readTypography({ textSize: 14 }).textSize).toBe(14);
   expect(readTypography({ windowZoom: 0, uiFont: 'bad', codeFontSize: 20 })).toEqual({
     ...defaultTypography,
     codeFontSize: 20,

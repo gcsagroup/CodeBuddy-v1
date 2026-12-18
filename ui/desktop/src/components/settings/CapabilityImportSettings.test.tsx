@@ -97,8 +97,8 @@ it('only scans on request, separates unsupported items, and imports a selected s
 });
 it('retains failed selections for retry and sends explicit source directory settings', async () => {
   render(<CapabilityImportSettings />);
-  fireEvent.change(screen.getByLabelText('Codex Home'), { target: { value: 'D:/codex' } });
-  fireEvent.change(screen.getByLabelText('Claude Code Home'), { target: { value: 'D:/claude' } });
+  fireEvent.change(screen.getByLabelText(t('Codex Home', 'Codex 配置目录', 'Codex 設定目錄')), { target: { value: 'D:/codex' } });
+  fireEvent.change(screen.getByLabelText(t('Claude Code Home', 'Claude Code 配置目录', 'Claude Code 設定目錄')), { target: { value: 'D:/claude' } });
   request.mockResolvedValueOnce(scan);
   fireEvent.click(screen.getByText(t('Scan this computer', '扫描这台电脑', '掃描這台電腦')));
   await screen.findByText('my-skill');

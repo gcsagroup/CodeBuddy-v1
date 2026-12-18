@@ -343,7 +343,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
             </summary>
             <div className="mt-3 grid gap-3">
               <label>
-                Codex Home
+                {t('Codex Home', 'Codex 配置目录', 'Codex 設定目錄')}
                 <input
                   className={field}
                   value={codexHome}
@@ -352,7 +352,7 @@ export default function CapabilityImportSettings({ footer }: { footer?: HTMLDivE
                 />
               </label>
               <label>
-                Claude Code Home
+                {t('Claude Code Home', 'Claude Code 配置目录', 'Claude Code 設定目錄')}
                 <input
                   className={field}
                   value={claudeHome}

@@ -141,7 +141,7 @@ export default function CommonQuerySettings() {
                 <Popover.Content
                   sideOffset={6}
                   collisionPadding={12}
-                  aria-label="Open-Meteo"
+                  aria-label={intl.formatMessage(messages.title) + ' · Open-Meteo'}
                   className="z-50 w-80 max-w-[calc(100vw-24px)] space-y-2 rounded-xl border border-border-primary bg-background-primary p-4 text-xs leading-relaxed text-text-secondary shadow-default"
                 >
                   <p>{intl.formatMessage(messages.privacy)}</p>

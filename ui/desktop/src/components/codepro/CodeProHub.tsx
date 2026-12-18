@@ -6,8 +6,9 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useRouteDraftDelivery } from '../../hooks/useRouteDraftDelivery';
 import ChatInput from '../ChatInput';
-import { CodeBuddyMark } from '../CodeBuddyMark';
-import './welcome-orbit.css';
+import { ChartNoAxesCombined, CodeXml, FileText, ListChecks } from 'lucide-react';
+import { TaskLogo } from './TaskLogo';
+import './task-home.css';
 import { DirSwitcher } from '../bottom_menu/DirSwitcher';
 import { useConfig } from '../ConfigContext';
 import { AppEvents } from '../../constants/events';
@@ -76,11 +77,16 @@ interface PendingCodeProStart {
 
 const i18n = defineMessages({
   creatingChat: { id: 'codeProHub.creatingChat', defaultMessage: 'Creating chat' },
-  title: { id: 'baseChat.mainWelcome', defaultMessage: "I'm CodeBuddy. Let's work together." },
-  introduction: { id: 'baseChat.mainIntroduction', defaultMessage: 'I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done.' },
-  code: { id: 'baseChat.mainCode', defaultMessage: 'Write and debug code' },
-  data: { id: 'baseChat.mainData', defaultMessage: 'Organize documents and data' },
-  tasks: { id: 'baseChat.mainTasks', defaultMessage: 'Plan, execute and check' },
+  welcomeTitle: { id: 'codeProHub.welcomeTitle', defaultMessage: 'What would you like to do today?' },
+  playAnimation: { id: 'codeProHub.playAnimation', defaultMessage: 'Play a CodeBuddy animation' },
+  reviewCode: { id: 'codeProHub.reviewCode', defaultMessage: 'Review code' },
+  organizeDocs: { id: 'codeProHub.organizeDocs', defaultMessage: 'Organize documents' },
+  makePlan: { id: 'codeProHub.makePlan', defaultMessage: 'Make a plan' },
+  analyzeData: { id: 'codeProHub.analyzeData', defaultMessage: 'Analyze data' },
+  reviewExample: { id: 'codeProHub.reviewExample', defaultMessage: 'Review the latest changes, flag potential issues and suggest fixes.' },
+  docsExample: { id: 'codeProHub.docsExample', defaultMessage: 'Summarize this document and list the follow-up actions.' },
+  planExample: { id: 'codeProHub.planExample', defaultMessage: 'Break this task into steps and define how to verify each one.' },
+  dataExample: { id: 'codeProHub.dataExample', defaultMessage: 'Analyze this table and explain the largest changes.' },
   capabilities: { id: 'codeProHub.capabilities', defaultMessage: 'CodePro capabilities' },
   taskBreakdown: { id: 'codeProHub.taskBreakdown', defaultMessage: 'Automatic task breakdown' },
   modelCollaboration: {
@@ -140,6 +146,13 @@ const setupMessages: Record<CodeProSetupMessageKey, MessageDescriptor> = {
   workspacePermissionDenied: i18n.workspacePermissionDenied,
 };
 
+const examples = [
+  [CodeXml, i18n.reviewCode, i18n.reviewExample],
+  [FileText, i18n.organizeDocs, i18n.docsExample],
+  [ListChecks, i18n.makePlan, i18n.planExample],
+  [ChartNoAxesCombined, i18n.analyzeData, i18n.dataExample],
+] as const;
+
 export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
   const intl = useIntl();
   const navigate = useNavigate();
@@ -182,6 +195,8 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   }, [location.key]);
   const [pendingStart, setPendingStart] = useState<PendingCodeProStart | null>(null);
   const [retryIntent, setRetryIntent] = useState<CodeProLaunchIntent | null>(null);
+  const [composerBusy, setComposerBusy] = useState(true);
+  const insertExample = useRef<((text: string) => void) | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const launchConsumedRef = useRef(false);
   const inspectingRef = useRef(false);
@@ -389,11 +404,13 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
 
   return (
     <main
-      className="flex h-full min-h-0 flex-col overflow-y-auto px-4 py-4 sm:px-6 sm:pb-6"
-      aria-label={showPendingMessage ? intl.formatMessage(i18n.title) : undefined}
+      className="task-home flex h-full min-h-0 flex-col overflow-y-auto px-4 py-4 sm:px-6 sm:pb-6"
+      aria-label={showPendingMessage ? intl.formatMessage(i18n.welcomeTitle) : undefined}
       aria-labelledby={showPendingMessage ? undefined : "codepro-title"}
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
+      <div className={showPendingMessage
+        ? 'mx-auto flex w-full max-w-3xl flex-1 flex-col'
+        : 'm-auto flex w-full max-w-[710px] shrink-0 flex-col'}>
         {showPendingMessage && pendingMessage && (
           <div className="flex-1">
             <UserMessage message={pendingMessage} readOnly />
@@ -402,52 +419,17 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
             </p>
           </div>
         )}
-        <div hidden={showPendingMessage} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center py-8 hidden:hidden">
-          <div className="welcome-heading">
-            <div className="welcome-orbit" aria-hidden="true">
-              <span className="welcome-orbit-glow" />
-              <svg className="welcome-orbit-rings" viewBox="0 0 80 80" fill="none">
-                <g className="welcome-orbit-track">
-                  <ellipse cx="40" cy="40" rx="34" ry="22" stroke="#8cb4ff" strokeOpacity=".6" strokeWidth=".7" />
-                  <circle cx="74" cy="40" r="2.6" fill="#9ccaff" />
-                </g>
-                <g className="welcome-orbit-track welcome-orbit-track-secondary">
-                  <ellipse cx="40" cy="40" rx="23" ry="35" stroke="#bea2ff" strokeOpacity=".5" strokeWidth=".7" />
-                  <circle cx="40" cy="5" r="2" fill="#b9a0ff" />
-                </g>
-              </svg>
-              <CodeBuddyMark className="welcome-orbit-mark" />
-            </div>
-            <h1 id="codepro-title" className="text-2xl font-semibold tracking-tight text-text-primary sm:text-3xl">
-              {intl.formatMessage(i18n.title)}
+        {!showPendingMessage && (
+          <div className="task-home-heading">
+            <TaskLogo
+              busy={composerBusy || inputBlocked || Boolean(setupError || routeDraftDelivery)}
+              label={intl.formatMessage(i18n.playAnimation)}
+            />
+            <h1 id="codepro-title" className="font-semibold tracking-tight text-text-primary">
+              {intl.formatMessage(i18n.welcomeTitle)}
             </h1>
           </div>
-          <p className="welcome-copy mt-3 max-w-xl text-base leading-7 text-text-secondary">
-            {intl.formatMessage(i18n.introduction)}
-          </p>
-          <ul className="welcome-copy mt-7 flex flex-wrap gap-2 text-sm text-text-secondary">
-            {[i18n.code, i18n.data, i18n.tasks].map(message => (
-              <li key={message.id} className="rounded-full border border-border-primary/70 bg-background-secondary/60 px-3 py-1.5">
-                {intl.formatMessage(message)}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-
-        <fieldset
-          disabled={inputBlocked}
-          className="mx-2 -mb-2 flex min-w-0 items-center rounded-t-2xl border border-b-0 border-border-primary/60 bg-background-secondary px-2 pt-1 pb-3"
-        >
-          <DirSwitcher
-            allowClear
-            className=""
-            sessionId={undefined}
-            workingDir={workingDir || rootContainer || ''}
-            onWorkingDirChange={handleWorkingDirChange}
-          />
-        </fieldset>
-
+        )}
         <fieldset
           disabled={inputBlocked}
           aria-busy={isInspecting || isCreating}
@@ -463,6 +445,15 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
             event.stopPropagation();
           }}
         >
+          <div className="task-home-workspace">
+            <DirSwitcher
+              allowClear
+              className=""
+              sessionId={undefined}
+              workingDir={workingDir || rootContainer || ''}
+              onWorkingDirChange={handleWorkingDirChange}
+            />
+          </div>
           <ChatInput
             creationStatus={showPendingMessage ? intl.formatMessage(i18n.creatingChat) : undefined}
             submissionDisabled={inputBlocked}
@@ -500,8 +491,25 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
             hideWorkingDirSwitcher
             workingDir={workingDir || rootContainer || ''}
             inputRef={inputRef}
+            insertExampleRef={insertExample}
+            onComposerBusyChange={setComposerBusy}
           />
         </fieldset>
+        {!showPendingMessage && (
+          <div className="task-examples">
+            {examples.map(([Icon, label, example]) => (
+              <button
+                key={label.id}
+                type="button"
+                disabled={inputBlocked || Boolean(routeDraftDelivery)}
+                onClick={() => insertExample.current?.(intl.formatMessage(example))}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {intl.formatMessage(label)}
+              </button>
+            ))}
+          </div>
+        )}
         {setupError && (
           <div className="px-4 pb-3 text-sm text-text-primary">
             <p role="alert">{intl.formatMessage(setupMessages[setupError])}</p>

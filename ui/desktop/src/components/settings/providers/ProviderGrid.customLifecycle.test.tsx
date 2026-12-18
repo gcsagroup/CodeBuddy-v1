@@ -221,9 +221,6 @@ describe('ProviderGrid custom provider lifecycle', () => {
     await user.type(screen.getByTestId('provider-search-input'), 'not-a-match');
     await user.click(screen.getByTestId('add-custom-provider-card'));
     const name = screen.getByRole('textbox', { name: 'Display Name' });
-    expect(name).toHaveValue('Loop API');
-    await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
-    await user.click(screen.getByRole('option', { name: 'OpenAI-compatible API' }));
     expect(name).toHaveValue('Custom connection 3');
     await user.click(screen.getByRole('combobox', { name: 'Provider Type' }));
     await user.click(screen.getByRole('option', { name: 'Local Ollama' }));

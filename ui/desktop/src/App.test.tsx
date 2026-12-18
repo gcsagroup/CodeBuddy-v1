@@ -284,7 +284,7 @@ describe('App Component - Brand New State', () => {
     vi.clearAllMocks();
   });
 
-  it('mounts the window before model readiness and opens setup for an unconfigured first launch', async () => {
+  it('lets the saved connection guard handle startup when no global default is set', async () => {
     mockLocationSearch = '?startupHome=1';
     let resolve!: (configured: boolean) => void;
     mockElectron.startupModelConfigured.mockReturnValue(new Promise<boolean>(done => { resolve = done; }));
@@ -292,7 +292,7 @@ describe('App Component - Brand New State', () => {
     await waitFor(() => expect(mockElectron.reactReady).toHaveBeenCalled());
     expect(mockNavigate).not.toHaveBeenCalled();
     resolve(false);
-    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/codepro/configure-providers', { replace: true }));
+    await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/codepro', { replace: true }));
   });
 
   it('does not replace a later navigation when startup resolves', async () => {
@@ -305,7 +305,7 @@ describe('App Component - Brand New State', () => {
     view.rerender(<AppInner />);
     resolve(false);
     await Promise.resolve();
-    expect(mockNavigate).not.toHaveBeenCalledWith('/codepro/configure-providers', expect.anything());
+    expect(mockNavigate).not.toHaveBeenCalledWith('/codepro', { replace: true });
   });
 
   it('should stay on the canonical CodePro entry when app is brand new', async () => {

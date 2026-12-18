@@ -12,6 +12,7 @@ import LoadingGoose, {
 } from './LoadingGoose';
 import ProgressiveMessageList from './ProgressiveMessageList';
 import ConversationLoading from './ConversationLoading';
+import { revealHistoryTurns } from './revealHistoryTurns';
 import { ConversationTimeline } from './ConversationTimeline';
 import ElicitationDock, { partitionElicitationMessages } from './ElicitationDock';
 import { elicitationContent } from '../acp/adapter/elicitations';
@@ -563,6 +564,18 @@ export default function BaseChat({
     />
   ), [session, sessionId, permissionOpenRequest, permissionBusy, onPermissionSaving]);
   const hasHistory = messages.length > 0;
+  // Keep the last committed rows only while this exact conversation refreshes.
+  // Partial replay events stay in ACP and never replace a readable transcript.
+  const displayed = useRef<{
+    sessionId: string;
+    directory: string | undefined;
+    rows: typeof presentedHistory;
+  } | null>(null);
+  const pendingRead = useRef<{ sessionId: string; started: number } | null>(null);
+  const previous = displayed.current;
+  const sameHistory = isActiveSession && !workspaceReconfirmation && !sessionLoadError &&
+    session?.id === sessionId && previous?.sessionId === sessionId &&
+    previous.directory === session.working_dir ? previous : null;
   // A callback from a previous activation must never reveal the current chat.
   const historyCommit = useMemo(() => ({
     sessionId,
@@ -599,17 +612,46 @@ export default function BaseChat({
     const positionAtTail = () => {
       if (!scrollRef.current) return;
       historyCommit.positionAtTail = undefined;
-      scrollRef.current.scrollToBottom();
+      if (!sameHistory || scrollRef.current.isFollowing) scrollRef.current.scrollToBottom();
       setReadyHistory(historyCommit);
     };
     historyCommit.positionAtTail = positionAtTail;
     if (historyCommit.rendered) positionAtTail();
     return () => { historyCommit.positionAtTail = undefined; };
-  }, [hasHistory, historyCommit, readyHistory]);
+  }, [hasHistory, historyCommit, readyHistory, sameHistory]);
 
   const showHistoryLoading =
     loadingHistory ||
     (!workspaceReconfirmation && hasHistory && readyHistory !== historyCommit);
+
+  const refreshing = showHistoryLoading && !!sameHistory;
+  const rows = loadingHistory && sameHistory ? sameHistory.rows : presentedHistory;
+
+  useLayoutEffect(() => {
+    if (!isActiveSession || workspaceReconfirmation || sessionLoadError) {
+      displayed.current = null;
+      pendingRead.current = null;
+    } else if (!showHistoryLoading) {
+      displayed.current = hasHistory
+        ? { sessionId, directory: session?.working_dir, rows: presentedHistory }
+        : null;
+    } else if (loadingHistory && !sameHistory) {
+      displayed.current = null;
+      if (pendingRead.current?.sessionId !== sessionId)
+        pendingRead.current = { sessionId, started: performance.now() };
+    }
+  }, [isActiveSession, workspaceReconfirmation, sessionLoadError, showHistoryLoading, hasHistory,
+    sessionId, session?.working_dir, presentedHistory, loadingHistory, sameHistory]);
+
+  useLayoutEffect(() => {
+    if (showHistoryLoading || !isActiveSession) return;
+    const pending = pendingRead.current;
+    pendingRead.current = null;
+    const viewport = scrollRef.current?.viewportRef.current;
+    if (pending?.sessionId === sessionId && viewport && !disableAnimation && !workspaceReconfirmation)
+      return revealHistoryTurns(viewport, performance.now() - pending.started);
+    return undefined;
+  }, [showHistoryLoading, isActiveSession, sessionId, disableAnimation, workspaceReconfirmation]);
 
   useLayoutEffect(() => {
     if (isActiveSession && sessionLoaded && !showHistoryLoading)
@@ -839,13 +881,15 @@ export default function BaseChat({
               </div>
             )}
 
-            {messages.length > 0 || recipe ? (
+            {messages.length > 0 || recipe || (refreshing && rows.length > 0) ? (
               <>
                 <div
                   className={cn(
                     'codepro-chat-history',
                     conversationLayout && conversationColumn
                   )}
+                  inert={refreshing || undefined}
+                  aria-busy={refreshing || undefined}
                 >
                   <SearchView
                     active={isActiveSession}
@@ -861,7 +905,7 @@ export default function BaseChat({
                       mainConversation={session?.global_conversation}
                       currentModel={sessionModel}
                       searchActive={searchActive}
-                      messages={presentedHistory}
+                      messages={rows}
                       maxVisibleMessages={12}
                       navigationTarget={navigationTarget?.sessionId === sessionId ? navigationTarget : undefined}
                       onNavigationReady={revealTurn}
@@ -910,7 +954,7 @@ export default function BaseChat({
           <ConversationTimeline active={isActiveSession && !showHistoryLoading}
             key={sessionId} messages={presentedHistory} scrollRef={scrollRef} onNavigate={navigateToTurn}
           />
-          {showHistoryLoading && <ConversationLoading />}
+          {showHistoryLoading && <ConversationLoading key={sessionId} refreshing={refreshing} />}
 
           {!atLatest && !showHistoryLoading && (
             <button

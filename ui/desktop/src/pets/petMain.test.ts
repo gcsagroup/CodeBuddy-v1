@@ -7,6 +7,7 @@ vi.mock('../utils/logger', () => ({ default: { error: vi.fn(), info: vi.fn() } }
 const host = vi.hoisted(() => ({
   root: '',
   invalid: new Set<string>(),
+  spriteLoad: undefined as Promise<void> | undefined,
   handlers: new Map<string, (...args: unknown[]) => Promise<unknown>>(),
   signals: new Map<string, (...args: unknown[]) => void>(),
   cursor: { x: 1800, y: 900 },
@@ -87,6 +88,7 @@ vi.mock('electron', () => ({
 }));
 vi.mock('./petLibrary', () => ({
   loadPetAsset: async (directory: string, builtin: boolean) => {
+    await host.spriteLoad;
     const id = directory.split(/[\\/]/).pop()!;
     if (host.invalid.has(id)) throw new Error('Damaged PNG');
     return {
@@ -159,6 +161,8 @@ describe('bundled pet registry and saved selection', () => {
   });
 
   it('serves the first renderer request before startup opens pet windows', async () => {
+    let finishSprites!: () => void;
+    host.spriteLoad = new Promise<void>(resolve => { finishSprites = resolve; });
     let release!: () => void;
     const mainReady = new Promise<void>(resolve => { release = resolve; });
     let opened!: () => void;
@@ -168,13 +172,15 @@ describe('bundled pet registry and saved selection', () => {
       builtinDirectory: path.join(host.root, 'bundled'), openChat: vi.fn(),
       beforeWindowStart: async () => { opened(); await mainReady; },
     });
-    await opening;
     try {
-      expect((await request({ action: 'get' })).pets).toHaveLength(3);
+      await opening;
+      const first = request({ action: 'get' });
+      finishSprites();
+      expect((await first).pets).toHaveLength(3);
       await expect(host.handlers.get('desktop-pet')!({ sender: {} }, { action: 'get' }))
         .rejects.toThrow('Unknown pet client');
       expect(host.createWindow).not.toHaveBeenCalled();
-    } finally { release(); await registration; }
+    } finally { host.spriteLoad = undefined; finishSprites(); release(); await registration; }
     expect(host.sender.send).toHaveBeenCalledWith('pet-changed', await request({ action: 'get' }));
   });
 

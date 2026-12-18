@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "Back to latest"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "Write and debug code"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Try asking me, “Can you check my project’s progress?”"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "I can check how a project is going, find an earlier requirement, or adjust permissions for a single chat. I can also create a project folder, hand the work to a project chat, and bring you a brief when it’s done."
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "Organize documents and data"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "I can help you understand code, work with documents and data, and carry a task through to checked results. Tell me what you want to get done."
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "Plan, execute and check"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "I'm CodeBuddy. Let's work together."
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "Edit in place with a complete activity trail"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "Analyze data"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro capabilities"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "Creating chat"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "Analyze this table and explain the largest changes."
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "Unable to choose a project folder. Try again."
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "Summarize this document and list the follow-up actions."
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "Describe your task, / for commands, @ for files or conversations…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "Unable to start CodePro in the selected workspace."
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "Make a plan"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "Multi-model collaboration"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "Organize documents"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "Break this task into steps and define how to verify each one."
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "Play a CodeBuddy animation"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "Retry workspace setup"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "Review code"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "Review the latest changes, flag potential issues and suggest fixes."
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "Unable to start CodePro with the root container."
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "Automatic task breakdown"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "What would you like to do today?"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "The selected workspace could not be safely verified. Choose a supported local project folder and try again."
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "Unable to connect to CodeBuddy server"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "Add your model provider in settings, then choose a model in the chat."
-  },
   "onboardingGuard.configureModel": {
     "defaultMessage": "Open model settings"
   },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "Connect a model to get started"
-  },
   "onboardingGuard.retry": {
     "defaultMessage": "Retry"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "Startup is taking longer than usual"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "You're all set to start using CodeBuddy."
@@ -8487,7 +8499,7 @@
     "defaultMessage": "Last check: {time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "Network access is not allowed. Use Check for updates to allow access."
+    "defaultMessage": "Automatic update checks are paused until network access is enabled."
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "Next automatic check: {time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} logo"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "Connect a model"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "Get a Loop API key or connect another compatible model service."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "Provider Configuration Settings"

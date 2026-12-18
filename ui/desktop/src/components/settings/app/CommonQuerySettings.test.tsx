@@ -90,7 +90,9 @@ describe('common query settings', () => {
     await waitFor(() => expect(info).toBeEnabled());
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(info);
-    expect(await screen.findByRole('dialog')).toHaveTextContent('Open-Meteo');
+    const notice = await screen.findByRole('dialog');
+    expect(notice).toHaveAccessibleName(info.getAttribute('aria-label')!);
+    expect(notice).toHaveTextContent('Open-Meteo');
     expect(screen.getByRole('switch')).toBeChecked();
     expect(mocks.upsert).not.toHaveBeenCalled();
   });

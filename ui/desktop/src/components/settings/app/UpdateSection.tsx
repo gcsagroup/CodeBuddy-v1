@@ -20,7 +20,7 @@ const messages = defineMessages({
   automatic: { id: 'productUpdate.automatic', defaultMessage: 'Automatically check for updates' },
   waiting: { id: 'productUpdate.waiting', defaultMessage: 'Waiting for the automatic update check.' },
   disabled: { id: 'productUpdate.disabled', defaultMessage: 'Automatic checks are off. You can still check manually.' },
-  networkBlocked: { id: 'productUpdate.networkBlocked', defaultMessage: 'Network access is not allowed. Use Check for updates to allow access.' },
+  networkBlocked: { id: 'productUpdate.networkBlocked', defaultMessage: 'Automatic update checks are paused until network access is enabled.' },
   lastChecked: { id: 'productUpdate.lastChecked', defaultMessage: 'Last check: {time}' },
   nextCheck: { id: 'productUpdate.nextCheck', defaultMessage: 'Next automatic check: {time}' },
   check: { id: 'productUpdate.check', defaultMessage: 'Check for updates' },

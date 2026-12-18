@@ -239,10 +239,10 @@ describe('CodeProHub', () => {
   it('renders product copy in the current language', () => {
     render(<CodeProHub />, { wrapper: IntlTestWrapper });
 
-    expect(screen.getByRole('heading', { name: "I'm CodeBuddy. Let's work together." })).toBeVisible();
-    expect(screen.getByText('Write and debug code')).toBeVisible();
-    expect(screen.getByText('Organize documents and data')).toBeVisible();
-    expect(screen.getByText('Plan, execute and check')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'What would you like to do today?' })).toBeVisible();
+    for (const name of ['Review code', 'Organize documents', 'Make a plan', 'Analyze data']) {
+      expect(screen.getByRole('button', { name })).toBeVisible();
+    }
     expect(screen.queryByText('Automatic task breakdown')).not.toBeInTheDocument();
     expect(screen.queryByText('Multi-model collaboration')).not.toBeInTheDocument();
     expect(screen.queryByText('Edit in place with a complete activity trail')).not.toBeInTheDocument();
@@ -279,7 +279,7 @@ describe('CodeProHub', () => {
     expect(screen.getByTestId('draft-message')).toBeEmptyDOMElement();
     expect(screen.getByTestId('draft-image-count')).toHaveTextContent('0');
     expect(screen.getByText('Creating chat')).toBeVisible();
-    expect(screen.getByText("I'm CodeBuddy. Let's work together.")).not.toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'What would you like to do today?' })).not.toBeInTheDocument();
     expect(submit).toBeVisible();
     expect(submit).toBeDisabled();
     route.key = 'returned-to-new-task';

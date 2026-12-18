@@ -7,7 +7,7 @@ export interface Typography {
 
 export const defaultTypography: Typography = {
   windowZoom: 100,
-  textSize: 14,
+  textSize: 15,
   codeFontSize: 12,
   uiFont: 'default',
 };

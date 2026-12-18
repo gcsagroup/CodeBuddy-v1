@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
+import { createHash } from 'node:crypto';
 import { PassThrough } from 'node:stream';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -39,7 +40,10 @@ describe('packaged Harness service', () => {
       send: vi.fn(() => void Promise.resolve().then(() => child.emit('exit', 0))),
       kill: vi.fn(),
     });
+    let signalSpawn!: () => void;
+    const spawned = new Promise<void>(resolve => { signalSpawn = resolve; });
     mock.spawn.mockImplementation(() => {
+      signalSpawn();
       if (automaticReady) void Promise.resolve().then(() =>
         child.emit('message', {
           type: 'ready',
@@ -53,6 +57,7 @@ describe('packaged Harness service', () => {
     return {
       root,
       stage,
+      spawned,
       child,
       options: {
         resourcesPath: root,
@@ -63,10 +68,29 @@ describe('packaged Harness service', () => {
       },
     };
   }
+  it.skipIf(process.platform !== 'win32')('uses the verified installed host without copying the runtime or falling back on corruption', async () => {
+    const f = fixture();
+    const name = 'node/codebuddy-runtime.exe';
+    const image = path.join(f.stage, name);
+    fs.writeFileSync(image, 'bundled application runtime');
+    const sha256 = createHash('sha256').update(fs.readFileSync(image)).digest('hex');
+    fs.writeFileSync(path.join(f.stage, 'manifest.json'), JSON.stringify({
+      engine: 'deepseek-harness', schemaVersion: 1, files: [{ path: name, sha256 }],
+    }));
+    const service = await startHarnessService(f.options);
+    expect(mock.spawn.mock.calls[0][0]).toBe(image);
+    expect(mock.spawn.mock.calls[0][2].env.CODEBUDDY_NODE).toBe(image);
+    expect(fs.existsSync(path.join(f.options.home, 'cache', 'application-node'))).toBe(false);
+    await service.close();
+    fs.writeFileSync(image, 'altered');
+    await expect(startHarnessService(f.options)).rejects.toThrow('integrity check failed');
+    expect(mock.spawn).toHaveBeenCalledTimes(1);
+  });
   it('waits through a progressing cold start and requires the listener receipt', async () => {
     const f = fixture(false);
     vi.useFakeTimers();
     const starting = startHarnessService(f.options);
+    await f.spawned;
     let resolved = false;
     void starting.then(() => { resolved = true; });
     for (const phase of ['loading-runtime', 'opening-profile', 'binding-listener']) {
@@ -83,6 +107,7 @@ describe('packaged Harness service', () => {
     const f = fixture(false);
     vi.useFakeTimers();
     const failed = expect(startHarnessService(f.options)).rejects.toThrow('during loading-runtime');
+    await f.spawned;
     f.child.emit('message', { type: 'starting', phase: 'loading-runtime', pid: 123 });
     await vi.advanceTimersByTimeAsync(22000);
     f.child.emit('message', { type: 'starting', phase: 'loading-runtime', pid: 123 });

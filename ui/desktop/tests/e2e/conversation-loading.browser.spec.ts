@@ -19,52 +19,60 @@ test.afterAll(async () => {
   if (cache && dirname(resolve(cache)) === resolve(tmpdir()) && basename(cache).startsWith('codebuddy-loading-'))
     await rm(cache, { recursive: true, force: true });
 });
-for (const dark of [false, true]) test(`loading stays readable and centered (${dark ? 'dark' : 'light'})`, async () => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+for (const mode of ['slow', 'fast', 'refresh', 'reduce']) test(`history transition: ${mode}`, async () => {
+  const page = await browser.newPage({ reducedMotion: mode === 'reduce' ? 'reduce' : 'no-preference' });
   try {
-    await page.goto(server.resolvedUrls!.local[0] + `tests/browser-fixtures/conversation-loading.html${dark ? '?dark' : ''}`);
-    const status = page.getByRole('status');
-    for (const width of [360, 1100]) {
-      await page.setViewportSize({ width, height: 800 });
-      await expect(status).toHaveText('正在加载对话…');
-      await expect(status).toBeVisible();
-      const bounds = (await status.boundingBox())!;
-      const area = (await page.getByTestId('conversation-area').boundingBox())!;
-      expect(Math.abs(bounds.x + bounds.width / 2 - (area.x + area.width / 2))).toBeLessThan(2);
-      expect(Math.abs(bounds.y + bounds.height / 2 - (area.y + area.height / 2))).toBeLessThan(2);
-      await expect(status).toHaveCSS('font-size', '14px');
-      await expect(status).toHaveCSS('opacity', '1');
-      const brand = status.locator('.conversation-loading-brand');
-      await expect(brand.locator('img')).toBeVisible();
-      expect((await brand.boundingBox())!.width).toBe(44);
-      expect((await brand.locator('img').boundingBox())!.width).toBe(28);
-      expect(await brand.evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('none');
+    const dark = mode === 'refresh' || mode === 'reduce';
+    await page.goto(server.resolvedUrls!.local[0] +
+      `tests/browser-fixtures/conversation-loading.html?${mode}${dark ? '&dark' : ''}`);
+    const status = page.getByTestId('conversation-loading');
+    await expect(page.getByRole('status')).toHaveText('正在加载对话…');
+    await expect(status.locator('img, .history-skeleton')).toHaveCount(0);
+    const turns = page.locator('[data-chat-turn-id]');
+    await expect(turns).toHaveCount(mode === 'refresh' ? 3 : 0);
+    for (const [width, height] of [[360, 270], [1280, 800], [2240, 1280]]) {
+      await page.setViewportSize({ width, height });
+      expect(await status.boundingBox()).toEqual(await page.getByTestId('conversation-area').boundingBox());
+      const edge = await status.evaluate(el => {
+        const style = getComputedStyle(el, '::before');
+        return [style.top, style.height, style.animationName];
+      });
+      expect(edge).toEqual(['0px', '2px', mode === 'reduce' ? 'none' : 'history-edge']);
     }
-    await page.screenshot({ path: test.info().outputPath('loading.png') });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    const brand = status.locator('.conversation-loading-brand');
-    expect(await brand.evaluate(element => getComputedStyle(element, '::before').animationName)).toBe('conversation-loading-orbit');
-    const firstTransform = await brand.evaluate(element => getComputedStyle(element, '::before').transform);
-    await expect.poll(() => brand.evaluate(element => getComputedStyle(element, '::before').transform))
-      .not.toBe(firstTransform);
-    await page.getByRole('button', { name: '切换加载状态' }).click();
+    const delays = await page.getByRole('button').evaluate(async button => {
+      (button as HTMLButtonElement).click();
+      await new Promise(requestAnimationFrame);
+      return Array.from(document.querySelectorAll('[data-chat-turn-id]'),
+        t => t.getAnimations().map(a => a.effect?.getTiming().delay)).flat();
+    });
+    if (mode === 'slow') {
+      expect(delays).toHaveLength(3);
+      expect(delays[0]).toBeLessThan(delays[1]!);
+      expect(delays[1]).toBeLessThan(delays[2]!);
+    } else expect(delays).toEqual([]);
+    await expect(turns).toHaveCount(3);
     await expect(status).toHaveCount(0);
-    await expect(page.getByText('历史内容已显示')).toBeVisible();
-    await page.getByRole('button', { name: '切换加载状态' }).click();
-    await expect(status).toBeVisible();
   } finally { await page.close(); }
 });
 
 for (const dark of [false, true]) test(`startup uses a compact consistent brand (${dark ? 'dark' : 'light'})`, async () => {
-  const page = await browser.newPage({reducedMotion: 'reduce'});
+  const page = await browser.newPage({ reducedMotion: 'reduce', deviceScaleFactor: dark ? 1.25 : 2 });
   try {
     await page.goto(server.resolvedUrls!.local[0] + `tests/browser-fixtures/conversation-loading.html?startup${dark ? '&dark' : ''}`);
-    for (const width of [360, 1100]) {
-      await page.setViewportSize({width, height: 800});
-      const brand = page.locator('.conversation-loading-brand');
-      expect((await brand.boundingBox())!.width).toBe(56);
-      expect((await brand.locator('img').boundingBox())!.width).toBe(36);
-      await expect(page.getByRole('heading')).toHaveCSS('font-size','14px');
+    let previousSize = 0;
+    for (const [width, height] of [[360, 640], [1280, 800], [1920, 1080]]) {
+      await page.setViewportSize({width, height});
+      const brand = page.locator('.startup-loader__mark');
+      // Edge may publish viewport dimensions before the container query reruns.
+      await expect.poll(async () => (await brand.boundingBox())!.width).toBeGreaterThan(previousSize);
+      const size = (await brand.boundingBox())!.width;
+      expect(size).toBeGreaterThanOrEqual(60);
+      expect(size).toBeLessThanOrEqual(92);
+      previousSize = size;
+      expect(await brand.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+      expect(await brand.locator('path').first().evaluate(el => (el as SVGPathElement).getTotalLength())).toBeGreaterThan(0);
+      await expect(page.getByText('CodeBuddy', { exact: true })).toHaveCount(0);
+      await page.screenshot({ path: test.info().outputPath('startup-' + width + '.png') });
       const box = (await brand.boundingBox())!;
       expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
       const content = (await page.getByRole('status').boundingBox())!;
@@ -75,15 +83,32 @@ for (const dark of [false, true]) test(`startup uses a compact consistent brand 
   } finally { await page.close(); }
 });
 
+test('slow startup keeps the settings action accessible at high zoom', async () => {
+  const page = await browser.newPage({ viewport: { width: 427, height: 240 }, deviceScaleFactor: 3 });
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/conversation-loading.html?root-startup&slow');
+    const button = page.getByRole('button', { name: '打开模型设置' });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await page.screenshot({ path: test.info().outputPath('startup-slow.png') });
+    await button.click();
+    await expect(page.getByRole('main')).toHaveText('模型设置');
+  } finally { await page.close(); }
+});
+
 test('the initial HTML loading mark matches the compact startup screen', async () => {
   const page = await browser.newPage({viewport:{width:1100,height:800}});
   try {
     await page.route('**/src/renderer.tsx', route => route.abort());
     await page.goto(server.resolvedUrls!.local[0] + '#/codepro');
-    const brand = page.locator('.first-paint .conversation-loading-brand');
+    const brand = page.locator('.first-paint .startup-loader__mark');
     await expect(brand).toBeVisible();
-    expect((await brand.boundingBox())!.width).toBe(56);
-    expect((await brand.locator('img').boundingBox())!.width).toBe(36);
+    const size = (await brand.boundingBox())!.width;
+    expect(size).toBeGreaterThan(60);
+    expect(size).toBeLessThanOrEqual(92);
+    await expect(page.locator('.first-paint')).toHaveText('');
+    const ink = brand.locator('.startup-loader__ink path').first();
+    const offset = await ink.evaluate(el => getComputedStyle(el).strokeDashoffset);
+    await expect.poll(() => ink.evaluate(el => getComputedStyle(el).strokeDashoffset)).not.toBe(offset);
     await page.screenshot({path:test.info().outputPath('initial-paint-compact.png')});
   } finally {await page.close();}
 });
@@ -103,14 +128,21 @@ test('startup stays vertically centered when React takes over the initial HTML',
     const firstPaint = page.locator('.first-paint .startup-loader__content');
     await expect(firstPaint).toBeVisible();
     const initial = (await firstPaint.boundingBox())!;
+    const initialSize = (await firstPaint.locator('.startup-loader__mark').boundingBox())!.width;
     expect(Math.abs(initial.y + initial.height / 2 - 400)).toBeLessThan(2);
     startRenderer();
     const status = page.locator('.startup-loader__content[role="status"]');
     await expect(status).toBeVisible();
     await expect(page.locator('.first-paint')).toHaveCount(0);
-    for (const viewport of [{ width: 1100, height: 800 }, { width: 360, height: 640 }]) {
+    expect((await status.locator('.startup-loader__mark').boundingBox())!.width).toBeCloseTo(initialSize, 1);
+    for (const viewport of [{ width: 1100, height: 800 }, { width: 360, height: 640 },
+      { width: 427, height: 240 }, { width: 2560, height: 1440 }]) {
       await page.setViewportSize(viewport);
+      await expect.poll(async () => (await status.locator('.startup-loader__mark').boundingBox())!.width)
+        .toBeCloseTo(viewport.width <= 427 ? 60 : viewport.width === 2560 ? 92 : initialSize, 1);
       const box = (await status.boundingBox())!;
+      expect(box.width).toBeLessThanOrEqual(viewport.width);
+      expect(box.height).toBeLessThanOrEqual(viewport.height);
       await page.screenshot({ path: test.info().outputPath(`startup-react-${viewport.width}.png`) });
       expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
       expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(2);

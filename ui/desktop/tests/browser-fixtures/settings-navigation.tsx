@@ -4,6 +4,7 @@ import { IntlProvider } from 'react-intl';
 import { defaultKeyboardShortcuts, defaultSettings } from '../../src/utils/settings';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import '../../src/styles/main.css';
+import '../../src/styles/desktop-shell.css';
 
 applyThemeTokens(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
@@ -62,6 +63,7 @@ Promise.all([
       <IntlProvider locale="zh-CN" messages={messages}>
         <ThemeProvider>
           <ModelAndProviderProvider>
+            <div className="desktop-shell" data-platform={window.electron.platform} />
             <SettingsView
               onClose={() => {}}
               setView={() => {}}

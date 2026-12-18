@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "Back to latest"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "Tulis dan perbaiki kode"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Coba tanyakan, “Bisakah kamu memeriksa perkembangan proyek saya?”"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "Saya dapat memeriksa perkembangan proyek, mencari persyaratan terdahulu, atau menyesuaikan izin untuk satu percakapan. Saya juga dapat membuat folder proyek, menyerahkan pekerjaan ke percakapan proyek, lalu memberikan ringkasan setelah selesai."
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "Atur dokumen dan data"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "Saya bisa membantu memahami kode, mengatur dokumen dan data, serta menyelesaikan tugas dan memeriksa hasilnya. Apa yang ingin Anda lakukan?"
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "Rencanakan, jalankan, dan periksa"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "Saya CodeBuddy. Mari bekerja bersama!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "Edit in place with a complete activity trail"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "Analisis data"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro capabilities"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "Membuat percakapan"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "Analisis tabel ini dan jelaskan perubahan terbesar."
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "Folder proyek tidak dapat dipilih. Coba lagi."
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "Ringkas dokumen ini dan buat daftar tindakan lanjutan."
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "Jelaskan tugas, hasil yang diharapkan, dan cara memeriksanya…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "CodePro tidak dapat dimulai di ruang kerja yang dipilih."
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "Buat rencana"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "Multi-model collaboration"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "Atur dokumen"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "Bagi tugas ini menjadi beberapa langkah dan tentukan cara memverifikasi setiap langkah."
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "Putar animasi CodeBuddy"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "Coba lagi penyiapan ruang kerja"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "Tinjau kode"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "Tinjau perubahan terbaru, identifikasi potensi masalah, dan sarankan perbaikan."
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "CodePro tidak dapat dimulai dengan kontainer root."
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "Automatic task breakdown"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "Apa yang ingin Anda lakukan hari ini?"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "Ruang kerja yang dipilih tidak dapat diverifikasi dengan aman. Pilih folder proyek lokal yang didukung lalu coba lagi."
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "Tidak dapat terhubung ke server CodeBuddy"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "Add your model provider in settings, then choose a model in the chat."
-  },
   "onboardingGuard.configureModel": {
     "defaultMessage": "Open model settings"
   },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "Connect a model to get started"
-  },
   "onboardingGuard.retry": {
     "defaultMessage": "Coba Lagi"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "Proses mulai lebih lama dari biasanya"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "Anda siap untuk mulai menggunakan CodeBuddy."
@@ -8487,7 +8499,7 @@
     "defaultMessage": "Pemeriksaan terakhir: {time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "Akses jaringan tidak diizinkan. Gunakan Periksa pembaruan untuk mengizinkan akses."
+    "defaultMessage": "Pemeriksaan pembaruan otomatis dijeda hingga akses jaringan diaktifkan."
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "Pemeriksaan otomatis berikutnya: {time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "Logo {providerName}"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "Connect a model"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "Pengaturan Konfigurasi Penyedia"

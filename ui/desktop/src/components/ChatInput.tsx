@@ -233,6 +233,8 @@ interface ChatInputProps {
   submissionDisabled?: boolean;
   onOpenPermissions?: () => void;
   modelToolbarSlot?: React.ReactNode;
+  insertExampleRef?: React.Ref<(text: string) => void>;
+  onComposerBusyChange?: (busy: boolean) => void;
   placeholder?: string;
   sessionId: string | null;
   handleSubmit: (input: UserInput, lifecycle?: MessageSubmissionLifecycle) => Promise<void> | void;
@@ -332,6 +334,8 @@ function ChatInputContent({
   submissionDisabled = false,
   onOpenPermissions,
   modelToolbarSlot,
+  insertExampleRef,
+  onComposerBusyChange,
   placeholder,
   sessionId,
   handleSubmit,
@@ -832,7 +836,7 @@ function ChatInputContent({
     setValue(value);
   }, []);
 
-  const minTextareaHeight = 38;
+  const minTextareaHeight = insertExampleRef && !creationStatus ? 72 : 38;
 
   const handleChange = (evt: React.ChangeEvent<HTMLTextAreaElement>) => {
     const val = compactText.prefix + evt.target.value;
@@ -1725,6 +1729,22 @@ function ChatInputContent({
   const { failedGuideId, canRequeueRejected, takeRejectedGuide } = serverQueue;
   const draftOccupied = Boolean(draftText || pastedImages.length || allDroppedFiles.length ||
     isComposing || isRecording || isTranscribing || composerMode);
+  const exampleBlocked = Boolean(isComposing || isRecording || isTranscribing || creationStatus ||
+    submissionDisabled || isCurrentDraftSubmitted || isFilePickerOpen || attachmentPreview || mentionPopover.isOpen);
+  const composerBusy = draftOccupied || exampleBlocked;
+  useEffect(() => onComposerBusyChange?.(composerBusy), [composerBusy, onComposerBusyChange]);
+
+  React.useImperativeHandle(insertExampleRef, () => (text: string) => {
+    if (exampleBlocked) return;
+    inputRevisionRef.current += 1;
+    setHistoryIndex(-1);
+    setHasUserTyped(true);
+    setDisplayValue(previous =>
+      previous === text || previous.endsWith('\n' + text) ? previous : [previous, text].filter(Boolean).join('\n')
+    );
+    textAreaRef.current?.focus();
+  }, [exampleBlocked, textAreaRef]);
+
   useEffect(() => {
     // Only a definite rejection returns to the composer. Never overwrite a
     // newer draft or resend a guide against a different run.

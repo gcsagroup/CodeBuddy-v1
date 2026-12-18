@@ -33,11 +33,11 @@ const connection: ProviderDetails = {
     setup_steps: [],
   },
 };
-function guard(requireModel = true) {
+function guard(requireModel = true, readStartup?: () => Promise<boolean | null>) {
   return (
     <StrictMode>
       <IntlTestWrapper>
-        <OnboardingGuard onConfigure={configure} requireModel={requireModel}>
+        <OnboardingGuard readStartup={readStartup} onConfigure={configure} requireModel={requireModel}>
           <div>chat</div>
         </OnboardingGuard>
       </IntlTestWrapper>
@@ -51,9 +51,29 @@ describe('manual model onboarding', () => {
     vi.mocked(list).mockResolvedValue([]);
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
 
-  it('keeps a fresh installation empty and opens settings only at the user request', async () => {
+  it.each([true, false])('selects the home screen before ACP is ready (saved=%s)', async saved => {
+    const readStartup = vi.fn().mockResolvedValue(saved);
+    render(guard(true, readStartup));
+    await screen.findByText(saved ? 'chat' : 'Connect a model to get started');
+    expect(readStartup).toHaveBeenCalledOnce();
+    expect(list).not.toHaveBeenCalled();
+    expect(discover).not.toHaveBeenCalled();
+    expect(screen.queryByText('Loading...')).toBeNull();
+  });
+
+  it('falls back to live inventory without a startup snapshot', async () => {
+    vi.mocked(list).mockResolvedValue([connection]);
+    render(guard(true, async () => null));
+    expect(await screen.findByText('chat')).toBeVisible();
+    expect(list).toHaveBeenCalledOnce();
+  });
+
+  it('shows the key field on a fresh install without making provider requests', async () => {
     render(guard());
     expect(await screen.findByText('Connect a model to get started')).toBeInTheDocument();
     expect(screen.queryByText('chat')).not.toBeInTheDocument();
@@ -63,15 +83,21 @@ describe('manual model onboarding', () => {
     expect(discover).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
     expect(configure).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Open model settings' }));
-    expect(configure).toHaveBeenCalledOnce();
+    expect(screen.getByPlaceholderText('Paste your Loop API key')).toHaveValue('');
   });
 
-  it('keeps the provider status and settings visible until the real check resolves', async () => {
+  it('shows only the mark until a slow start needs a recovery link', async () => {
+    vi.useFakeTimers();
     let finish!: (providers: ProviderDetails[]) => void;
     vi.mocked(list).mockReturnValue(new Promise(resolve => { finish = resolve; }));
     render(guard());
-    expect(screen.getByRole('heading', { name: 'Loading providers...' })).toBeVisible();
+    expect(screen.getByRole('status').querySelector('.startup-loader__mark')).toBeVisible();
+    expect(screen.queryByText('CodeBuddy')).toBeNull();
+    expect(screen.queryByText('Loading providers...')).toBeNull();
+    act(() => vi.advanceTimersByTime(7999));
+    expect(screen.queryByRole('button')).toBeNull();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByText('Startup is taking longer than usual')).toBeVisible();
     expect(screen.queryByText('chat')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Open model settings' }));
     expect(configure).toHaveBeenCalledOnce();
@@ -86,11 +112,18 @@ describe('manual model onboarding', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it('does not treat a connection missing required credentials as configured', async () => {
-    vi.mocked(list).mockResolvedValue([{ ...connection, is_configured: false }]);
+  it.each([
+    ['disabled', { ...connection, enabled: false, is_configured: false }],
+    ['credential repair', { ...connection, is_configured: false }],
+    ['empty model cache', { ...connection, metadata: { ...connection.metadata, known_models: [] } }],
+  ] as const)('does not onboard an existing profile with %s', async (_, saved) => {
+    vi.mocked(list).mockResolvedValue([saved as ProviderDetails]);
     render(guard());
-    expect(await screen.findByText('Connect a model to get started')).toBeInTheDocument();
-    expect(screen.queryByText('chat')).not.toBeInTheDocument();
+    expect(await screen.findByText('chat')).toBeVisible();
+    expect(screen.queryByPlaceholderText('Paste your Loop API key')).toBeNull();
+    expect(discover).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('retries an inventory failure without creating a default connection', async () => {
@@ -110,8 +143,10 @@ describe('manual model onboarding', () => {
         finish = resolve;
       })
     );
+    vi.useFakeTimers();
     const view = render(guard());
     expect(screen.getByRole('status')).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(8000));
     fireEvent.click(screen.getByRole('button', { name: 'Open model settings' }));
     expect(configure).toHaveBeenCalledOnce();
     expect(list).toHaveBeenCalledTimes(1);

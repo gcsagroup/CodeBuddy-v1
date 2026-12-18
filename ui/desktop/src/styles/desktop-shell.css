@@ -77,6 +77,29 @@
   border-color: color-mix(in srgb, var(--shell-accent) 50%, var(--shell-border));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--shell-accent) 8%, transparent);
 }
+/* macOS renders its native I-beam at the display scale. */
+.desktop-shell[data-platform='darwin'] .shell-composer-card #dynamic-textarea:enabled {
+  cursor: text;
+}
+/* The Windows I-beam can be white even on white fields. Settings and provider
+   dialogs render in body portals outside .desktop-shell. */
+@media (forced-colors: none) {
+  :root:has(.desktop-shell[data-platform='win32']) {
+    --field-cursor: url('../images/chat-text-cursor.svg') 12 12, text;
+  }
+  :root.dark:has(.desktop-shell[data-platform='win32']) {
+    --field-cursor: url('../images/chat-text-cursor-dark.svg') 12 12, text;
+  }
+  :root:has(.desktop-shell[data-platform='win32'])
+    :where(
+      textarea,
+      input:not([type]),
+      input:is([type='text'], [type='search'], [type='password'], [type='url'],
+        [type='email'], [type='tel'], [type='number'])
+    ):enabled:not(:where([readonly], .cbd-select-control:not(.cbd-select-editing) *)) {
+    cursor: var(--field-cursor);
+  }
+}
 .desktop-shell .workspace-panel {
   background: var(--color-background-primary);
 }

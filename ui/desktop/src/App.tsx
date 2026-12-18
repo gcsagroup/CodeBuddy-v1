@@ -1,5 +1,5 @@
 import { getMainConversation, deliverMainConversationMessage } from './pets/mainConversation';
-import { lazy, Suspense, useEffect, useState, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState, useRef } from 'react';
 import { WindowMenuBar } from './components/Layout/WindowMenuBar';
 import { RuntimeUpdateNotice } from './components/RuntimeUpdateNotice';
 import './styles/desktop-shell.css';
@@ -46,7 +46,7 @@ import { ChatProvider, DEFAULT_CHAT_TITLE } from './contexts/ChatContext';
 import 'react-toastify/dist/ReactToastify.css';
 import './components/extension-toast.css';
 import { useConfig } from './components/ConfigContext';
-import { ModelAndProviderProvider } from './components/ModelAndProviderContext';
+import { ModelAndProviderProvider, useModelAndProvider } from './components/ModelAndProviderContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { FeaturesProvider } from './contexts/FeaturesContext';
 
@@ -426,6 +426,7 @@ const ConfigureProvidersRoute = () => {
 };
 
 export function AppInner() {
+  const { refreshCurrentModelAndProvider } = useModelAndProvider();
   useEffect(() => {
     if (!window.requestIdleCallback) return;
     const idle = window.requestIdleCallback(() => {
@@ -443,14 +444,21 @@ export function AppInner() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const startupHome = location.pathname === '/codepro' &&
+    new URLSearchParams(location.search).get('startupHome') === '1';
+  const startup = useRef<Promise<boolean | null> | null>(null);
+  const readStartup = useCallback(() => {
+    startup.current ??= window.electron.startupModelConfigured().catch(() => null);
+    return startup.current;
+  }, []);
   useEffect(() => {
-    if (location.pathname !== '/codepro' || new URLSearchParams(location.search).get('startupHome') !== '1') return;
+    if (!startupHome) return;
     let active = true;
-    void window.electron.startupModelConfigured().then(configured => {
-      if (active) navigate(configured ? '/codepro' : '/codepro/configure-providers', { replace: true });
-    }).catch(error => console.error('Failed to determine startup route', error));
+    void readStartup().then(() => {
+      if (active) navigate('/codepro', { replace: true });
+    });
     return () => { active = false; };
-  }, [location.pathname, location.search, navigate]);
+  }, [startupHome, readStartup, navigate]);
   const setView = useNavigation();
   const isSettingsRoute =
     location.pathname === '/settings' || location.pathname === '/codepro/settings';
@@ -892,7 +900,9 @@ export function AppInner() {
                 path="/"
                 element={
                   <OnboardingGuard
+                    readStartup={startupHome ? readStartup : undefined}
                     requireModel={!isSettingsRoute && !isCustomAgentsRoute}
+                    onConnected={() => void refreshCurrentModelAndProvider()}
                     onConfigure={() =>
                       navigate(
                         withWorkspaceMode('/settings', getWorkspaceModeFromPath(location.pathname)),

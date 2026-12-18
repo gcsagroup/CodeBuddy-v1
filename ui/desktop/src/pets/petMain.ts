@@ -175,37 +175,39 @@ export async function registerDesktopPet(options: {
       preferences = { ...preferences, selectedId: '', visible: false };
     }
   };
-  // Recover accepted packages even if a later source edit is corrupt or incomplete.
-  const accepted = path.join(root, 'accepted');
-  for (const entry of await fsp.readdir(accepted, { withFileTypes: true }).catch(() => [])) {
-    if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
-    try {
-      const cached = JSON.parse(
-        await fsp.readFile(path.join(accepted, entry.name, 'current.json'), 'utf8')
-      );
-      if (!/^[a-f0-9]{64}\.png$/.test(cached.image)) continue;
-      const bytes = await fsp.readFile(path.join(accepted, entry.name, cached.image));
-      const { validatePetManifest } = await import('./petPolicy');
-      const { validatePetPixels } = await import('./petLibrary');
-      const manifest = validatePetManifest({ ...cached, image: 'sprites.png' });
-      if (
-        manifest.id !== entry.name ||
-        builtinPetIds.some((id) => id === manifest.id) ||
-        manifest.id === 'buddy'
-      )
-        continue;
-      validatePetPixels(decodePng(bytes));
-      pets.set(manifest.id, {
-        ...manifest,
-        builtin: false,
-        hash: cached.hash,
-        imageUrl: `data:image/png;base64,${bytes.toString('base64')}`,
-      });
-    } catch {
-      /* Ignore damaged cache and retain bundled fallback. */
+  async function loadInitialPets() {
+    // Recover accepted packages even if a later source edit is corrupt or incomplete.
+    const accepted = path.join(root, 'accepted');
+    for (const entry of await fsp.readdir(accepted, { withFileTypes: true }).catch(() => [])) {
+      if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
+      try {
+        const cached = JSON.parse(
+          await fsp.readFile(path.join(accepted, entry.name, 'current.json'), 'utf8')
+        );
+        if (!/^[a-f0-9]{64}\.png$/.test(cached.image)) continue;
+        const bytes = await fsp.readFile(path.join(accepted, entry.name, cached.image));
+        const { validatePetManifest } = await import('./petPolicy');
+        const { validatePetPixels } = await import('./petLibrary');
+        const manifest = validatePetManifest({ ...cached, image: 'sprites.png' });
+        if (
+          manifest.id !== entry.name ||
+          builtinPetIds.some((id) => id === manifest.id) ||
+          manifest.id === 'buddy'
+        )
+          continue;
+        validatePetPixels(decodePng(bytes));
+        pets.set(manifest.id, {
+          ...manifest,
+          builtin: false,
+          hash: cached.hash,
+          imageUrl: `data:image/png;base64,${bytes.toString('base64')}`,
+        });
+      } catch {
+        /* Ignore damaged cache and retain bundled fallback. */
+      }
     }
+    await refresh();
   }
-  await refresh();
   const restoreOverlayOrder = () => {
     if (process.platform === 'win32' && petWindow?.isVisible()) {
       // Windows mouse-pass-through style changes can lower a transparent overlay.
@@ -317,7 +319,10 @@ export async function registerDesktopPet(options: {
         });
       }, 100);
   }
-  let queue = Promise.resolve();
+  // Window creation does not need decoded sprites. Pet IPC still observes a
+  // complete registry, including recovered assets, even on the first request.
+  const initialPets = loadInitialPets();
+  let queue = initialPets;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   const watcher = fs.watch(creationDirectory, { recursive: true }, () => {
     clearTimeout(refreshTimer);
@@ -658,7 +663,7 @@ export async function registerDesktopPet(options: {
   });
   // Main renderers invoke this IPC on mount; register it before opening them.
   // Pet windows still wait for the main window's backend binding.
-  await options.beforeWindowStart?.();
+  await Promise.all([options.beforeWindowStart?.(), initialPets]);
   syncWindow();
   // Publish after the main windows have subscribed.
   broadcast();

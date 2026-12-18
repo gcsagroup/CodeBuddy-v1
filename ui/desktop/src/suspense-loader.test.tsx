@@ -16,8 +16,9 @@ describe('startup loading screen', () => {
       </IntlProvider>
     );
     expect(screen.getByRole('status')).toHaveTextContent(loading);
-    expect(screen.getByRole('heading', { name: loading })).toBeVisible();
-    expect(screen.getByRole('status').querySelector('.conversation-loading-brand')).toBeInTheDocument();
+    expect(screen.queryByText('CodeBuddy')).toBeNull();
+    expect(screen.getByText(loading)).toHaveClass('sr-only');
+    expect(screen.getByRole('status').querySelector('.startup-loader__mark')).toBeVisible();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
   });
 

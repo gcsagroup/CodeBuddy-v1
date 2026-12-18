@@ -1,4 +1,3 @@
-import { loopApi } from '../../../../../../../../../runtime/default-model.json';
 import { SearchableSelect, SHORT_LIST_LIMIT } from '../../../../../ui/SearchableSelect';
 import React, { useEffect, useRef, useState } from 'react';
 import { Input } from '../../../../../ui/input';
@@ -314,13 +313,6 @@ type CompactProviderPreset = {
 
 const COMPACT_PROVIDER_PRESETS: CompactProviderPreset[] = [
   {
-    id: 'loop_api',
-    label: 'Loop API',
-    engine: 'openai_compatible',
-    displayName: 'Loop API',
-    apiUrl: loopApi.apiUrl,
-  },
-  {
     id: 'custom_openai',
     label: 'OpenAI-compatible API',
     engine: 'openai_compatible',
@@ -432,7 +424,7 @@ export default function CustomProviderForm({
     compactSetup ? DEFAULT_COMPACT_PROVIDER_PRESET.engine : 'openai_compatible'
   );
   const [displayName, setDisplayName] = useState(
-    () => initialData?.display_name ?? suggestName(compactSetup ? DEFAULT_COMPACT_PROVIDER_PRESET.displayName : defaultName)
+    () => initialData?.display_name ?? suggestName(defaultName)
   );
   const [nameEdited, setNameEdited] = useState(false);
   const [apiUrl, setApiUrl] = useState(compactSetup ? DEFAULT_COMPACT_PROVIDER_PRESET.apiUrl : '');
@@ -440,7 +432,6 @@ export default function CustomProviderForm({
   const [autoAppendApiVersion, setAutoAppendApiVersion] = useState(false);
   const [apiKey, setApiKey] = useState('');
   const [models, setModels] = useState('');
-  const loopSelected = compactSetup && compactPresetId === 'loop_api' && apiUrl === loopApi.apiUrl;
   const keepExistingAuth = initialData ? (initialData.requires_auth ?? true) : false;
   const [supportsStreaming, setSupportsStreaming] = useState(true);
   const [headers, setHeaders] = useState<{ key: string; value: string }[]>([]);
@@ -1042,7 +1033,6 @@ export default function CustomProviderForm({
           </label>
           <Input
             id="api-url"
-            readOnly={loopSelected && !initialData}
             value={apiUrl}
             onChange={(e) => {
               setApiUrl(e.target.value);
@@ -1069,7 +1059,7 @@ export default function CustomProviderForm({
         >
           {intl.formatMessage(i18n.apiKey)}
           <span className="font-normal text-text-secondary">
-            {keepExistingAuth || loopSelected
+            {keepExistingAuth
               ? null
               : selectNativeText(intl.locale, '(optional)', '（可选）', '（選填）')}
             {selectedTemplate?.envVar && ` (${selectedTemplate.envVar})`}
@@ -1089,22 +1079,6 @@ export default function CustomProviderForm({
         />
       </div>
 
-      {loopSelected && (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-text-secondary">
-          <button
-            type="button"
-            className="inline-flex items-center gap-1 font-medium text-action hover:underline"
-            onClick={() => void window.electron.openExternal(loopApi.keysUrl)}
-          >
-            {selectNativeText(intl.locale, 'Get a Loop API key', '获取 Loop API 密钥', '取得 Loop API 金鑰')}
-            <ExternalLink className="size-3.5" aria-hidden />
-          </button>
-          {selectNativeText(intl.locale,
-            'Sign in, create a key, then paste it here to load models. Usage may incur charges.',
-            '登录后创建密钥，粘贴到上方即可加载模型。使用模型可能产生费用。',
-            '登入後建立金鑰，貼到上方即可載入模型。使用模型可能產生費用。')}
-        </div>
-      )}
       {compactSetup && isEditable && (
         <div className="space-y-3 rounded-md border border-border-primary p-3">
           <p className="text-xs text-textSubtle">{intl.formatMessage(i18n.connectionTestHint)}</p>
@@ -1112,7 +1086,7 @@ export default function CustomProviderForm({
             type="button"
             variant="outline"
             onClick={() => void handleDiscoverModels()}
-            disabled={discoveryStatus === 'loading' || !apiUrl.trim() || (loopSelected && !keepExistingAuth && !apiKey.trim())}
+            disabled={discoveryStatus === 'loading' || !apiUrl.trim()}
           >
             {intl.formatMessage(
               discoveryStatus === 'loading' ? i18n.testingConnection : i18n.testConnection

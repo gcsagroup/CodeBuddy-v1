@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "Back to latest"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "Viết và gỡ lỗi mã"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "Hãy thử hỏi tôi: “Bạn có thể kiểm tra tiến độ dự án của tôi không?”"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "Tôi có thể kiểm tra tiến độ dự án, tìm yêu cầu trước đây hoặc điều chỉnh quyền cho một cuộc trò chuyện. Tôi cũng có thể tạo thư mục dự án, giao việc cho cuộc trò chuyện dự án và gửi bản tóm tắt khi hoàn tất."
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "Sắp xếp tài liệu và dữ liệu"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "Mình có thể giúp bạn hiểu mã, sắp xếp tài liệu và dữ liệu, thực hiện công việc rồi kiểm tra kết quả. Bạn muốn làm gì?"
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "Lập kế hoạch, thực hiện và kiểm tra"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "Mình là CodeBuddy. Cùng bắt đầu nhé!"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "Edit in place with a complete activity trail"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "Phân tích dữ liệu"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro capabilities"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "Đang tạo cuộc trò chuyện"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "Phân tích bảng này và giải thích những thay đổi lớn nhất."
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "Không thể chọn thư mục dự án. Hãy thử lại."
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "Tóm tắt tài liệu này và liệt kê các việc cần làm tiếp theo."
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "Mô tả công việc, kết quả mong muốn và cách kiểm tra…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "Không thể khởi động CodePro trong không gian làm việc đã chọn."
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "Lập kế hoạch"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "Multi-model collaboration"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "Sắp xếp tài liệu"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "Chia nhiệm vụ này thành từng bước và xác định cách kiểm tra từng bước."
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "Phát hoạt ảnh CodeBuddy"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "Thử lại thiết lập không gian làm việc"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "Rà soát mã"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "Rà soát các thay đổi gần đây, chỉ ra các vấn đề tiềm ẩn và đề xuất cách khắc phục."
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "Không thể khởi động CodePro với vùng chứa gốc."
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "Automatic task breakdown"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "Hôm nay bạn muốn làm gì?"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "Không thể xác minh an toàn không gian làm việc đã chọn. Hãy chọn thư mục dự án cục bộ được hỗ trợ rồi thử lại."
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "Không thể kết nối với máy chủ CodeBuddy"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "Add your model provider in settings, then choose a model in the chat."
-  },
   "onboardingGuard.configureModel": {
     "defaultMessage": "Open model settings"
   },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "Connect a model to get started"
-  },
   "onboardingGuard.retry": {
     "defaultMessage": "Thử lại"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "Khởi động lâu hơn bình thường"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "Bạn đã sẵn sàng bắt đầu sử dụng CodeBuddy."
@@ -8487,7 +8499,7 @@
     "defaultMessage": "Lần kiểm tra gần nhất: {time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "Chưa cho phép truy cập mạng. Dùng Kiểm tra bản cập nhật để cho phép truy cập."
+    "defaultMessage": "Tạm dừng tự động kiểm tra bản cập nhật cho đến khi quyền truy cập mạng được bật."
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "Lần kiểm tra tự động tiếp theo: {time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "Logo {providerName}"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "Connect a model"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "Cài đặt cấu hình nhà cung cấp"

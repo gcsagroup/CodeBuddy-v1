@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "Back to latest"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "コードの作成とデバッグ"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "「プロジェクトの進捗を確認して」と聞いてみてください。"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "プロジェクトの進捗確認、以前の要件の検索、個別のチャットの権限調整ができます。プロジェクトフォルダーを作成してプロジェクトチャットに作業を引き継ぎ、完了後に概要をお届けすることもできます。"
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "文書とデータの整理"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "コードの理解、文書やデータの整理、作業の実行から結果の確認までお手伝いします。やりたいことを教えてください。"
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "計画・実行・確認"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "CodeBuddy です。一緒に取り組みましょう。"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "Imported history is read-only. Start a new task to continue working."
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "Edit in place with a complete activity trail"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "データ分析"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro capabilities"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "チャットを作成中"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "この表を分析し、特に大きな変化が見られる項目とその理由を説明してください。"
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "プロジェクトフォルダーを選択できません。もう一度お試しください。"
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "この文書を要約し、今後対応が必要な項目を一覧にしてください。"
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "タスク、期待する結果、確認方法を入力…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "選択したワークスペースで CodePro を開始できません。"
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "計画作成"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "Multi-model collaboration"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "ドキュメント整理"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "このタスクを手順に分け、それぞれの確認方法を定めてください。"
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "CodeBuddy のアニメーションを再生"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "ワークスペース設定を再試行"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "コードレビュー"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "最近の変更を確認し、潜在的な問題を指摘して修正案を提示してください。"
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "ルートコンテナーで CodePro を開始できません。"
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "Automatic task breakdown"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "今日は何をしますか？"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "選択したワークスペースを安全に検証できませんでした。対応するローカルプロジェクトフォルダーを選択して再試行してください。"
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "CodeBuddyサーバーに接続できません"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "Add your model provider in settings, then choose a model in the chat."
-  },
   "onboardingGuard.configureModel": {
     "defaultMessage": "Open model settings"
   },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "Connect a model to get started"
-  },
   "onboardingGuard.retry": {
     "defaultMessage": "再試行"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "起動に通常より時間がかかっています"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "CodeBuddyを使い始める準備ができました。"
@@ -8487,7 +8499,7 @@
     "defaultMessage": "最終確認: {time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "ネットワークへのアクセスが許可されていません。「更新を確認」からアクセスを許可してください。"
+    "defaultMessage": "ネットワークアクセスが有効になるまで、更新の自動確認を一時停止しています。"
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "次回の自動確認: {time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName}のロゴ"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "Connect a model"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "Enter an Ollama or OpenAI-compatible address to connect a local or self-hosted model."
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "プロバイダー設定"

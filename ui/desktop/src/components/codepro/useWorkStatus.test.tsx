@@ -85,6 +85,21 @@ describe('specific live execution feedback', () => {
     unmount();
   });
 
+  it('resets the action clock when the compact footer moves to a new tool call', () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook(
+      ({ actionId }) => useWorkStatus({
+        chatState: ChatState.Streaming, checking: false, compact: true,
+        action: 'Generate image', actionId,
+      }),
+      { initialProps: { actionId: 'A' }, wrapper: IntlTestWrapper }
+    );
+    act(() => vi.advanceTimersByTime(30_000));
+    expect(result.current.elapsedSeconds).toBe(30);
+    rerender({ actionId: 'B' });
+    expect(result.current.elapsedSeconds).toBe(0);
+  });
+
   it('stops hidden status ticks and resumes with the full elapsed time', () => {
     vi.useFakeTimers();
     vi.setSystemTime(100_000);

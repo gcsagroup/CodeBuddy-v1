@@ -1,7 +1,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createRotatingLog } from '../../../runtime/rotating-log.cjs';
 import { applicationNode } from '../../../runtime/application-node.cjs';
 
@@ -11,19 +11,32 @@ export async function startHarnessService(options: {
   home: string;
   workspace: string;
   onUnexpectedExit: () => void;
+  onProfileReady?: (hasConnections: boolean) => void;
 }) {
   // Merged Windows app-container directories can resolve differently from files.
   // Anchor the trusted package root to the actual manifest, not its directory.
   // Native tool identity checks still reject links or changes below that root.
   const manifestFile = fs.realpathSync.native(path.join(options.resourcesPath, 'harness-distribution', 'manifest.json'));
   const root = path.dirname(manifestFile);
-  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  const manifest = JSON.parse(await fs.promises.readFile(manifestFile, 'utf8'));
   if (manifest.engine !== 'deepseek-harness' || manifest.schemaVersion !== 1) {
     throw new Error('The packaged CodeBuddy runtime manifest is invalid');
   }
-  const node = path.join(root, 'node', process.platform === 'win32' ? 'node.exe' : 'node');
-  if (!fs.statSync(node).isFile()) throw new Error('The bundled Node runtime is missing');
-  const executable = applicationNode(node, path.join(options.home, 'cache', 'application-node'));
+  // Windows installers already give the service its own executable name.
+  // Verify that image once without blocking the first window or copying Node.
+  const image = process.platform === 'win32' && manifest.files?.find(
+    (item: { path: string }) => item.path === 'node/codebuddy-runtime.exe'
+  );
+  const node = path.join(root, 'node', process.platform !== 'win32' ? 'node' : image ? 'codebuddy-runtime.exe' : 'node.exe');
+  let executable = node;
+  if (image) {
+    const hash = createHash('sha256');
+    for await (const bytes of fs.createReadStream(node, { highWaterMark: 1024 * 1024 })) hash.update(bytes);
+    if (hash.digest('hex') !== image.sha256) throw new Error('Bundled application runtime integrity check failed');
+  } else {
+    if (!fs.statSync(node).isFile()) throw new Error('The bundled Node runtime is missing');
+    executable = applicationNode(node, path.join(options.home, 'cache', 'application-node'));
+  }
   fs.mkdirSync(options.workspace, { recursive: true });
   const logs = path.join(options.home, 'logs', 'harness');
   fs.mkdirSync(logs, { recursive: true });
@@ -87,6 +100,12 @@ export async function startHarnessService(options: {
       const receive = (message: unknown) => {
         if (!message || typeof message !== 'object' || Array.isArray(message)) return;
         const data = message as { type?: string; phase?: string; engine?: string; url?: string; pid?: number };
+        if (data.type === 'profile-ready' && data.pid === child.pid &&
+            'hasConnections' in data && typeof data.hasConnections === 'boolean') {
+          options.onProfileReady?.(data.hasConnections);
+          output.write(`[Harness profile ready] +${Date.now() - startupAt} ms\n`);
+          return;
+        }
         if (data.type === 'starting' && data.pid === child.pid && next < milestones.length && data.phase === milestones[next]) {
           phase = milestones[next++];
           output.write(`[Harness service starting] ${phase} +${Date.now() - startupAt} ms\n`);

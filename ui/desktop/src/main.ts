@@ -4,7 +4,7 @@ import { registerDesktopControl } from './desktopControlMain';
 import { registerWindowMenu } from './windowMenu';
 import { revealChatOnActivate } from './utils/revealChatOnActivate';
 import { registerMainWindowRecovery, restoreMainWindowState } from './mainWindowRecovery';
-import { maintainVisibleWindowFrames } from './utils/windowAnimation';
+import { configureWindowRendering, maintainVisibleWindowFrames } from './utils/windowAnimation';
 import { TaskWakelock } from './taskWakelock';
 import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './pets/petMain';
 import { registerTrayLifecycle } from './utils/trayLifecycle';
@@ -105,6 +105,7 @@ import {
   maintainElectronCache,
 } from './storage/electronProfile';
 
+const renderingMode = configureWindowRendering(app, process.platform, process.env.USERNAME);
 const harnessPreview = process.env.CODEBUDDY_HARNESS_PREVIEW === '1';
 const harnessPackaged = app.isPackaged;
 const identity = desktopIdentity(distro.productName, process.platform, harnessPackaged);
@@ -136,6 +137,9 @@ if (harnessPackaged) {
 }
 let packagedHarnessService: Awaited<ReturnType<typeof startHarnessService>> | undefined;
 let packagedHomePending = harnessPackaged;
+let startupWindowId: number | undefined;
+let reportStartupProfile: (configured: boolean | null) => void;
+const startupProfile = new Promise<boolean | null>(resolve => { reportStartupProfile = resolve; });
 let previewInitialRoute =
   harnessPreview &&
   ['/configure-providers', '/codepro/configure-providers'].includes(
@@ -186,6 +190,7 @@ if (!started) {
 const localProfilePartition = profilePartition('local');
 
 log.info('Desktop startup preflight', {
+  renderingMode,
   squirrelStartup: started,
   backend: 'deepseek-harness',
   applicationName: app.getName(),
@@ -406,12 +411,19 @@ function isValidLanguageSetting(value: unknown): value is Settings['language'] {
   return typeof value === 'string' && validLanguageSettings.has(value as Settings['language']);
 }
 
+function readStoredSettings(): Partial<Settings> {
+  const stored: unknown = JSON.parse(fsSync.readFileSync(SETTINGS_FILE, 'utf8'));
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) {
+    throw new Error('Invalid settings file');
+  }
+  return stored;
+}
+
 function getSettings(): Settings {
   if (fsSync.existsSync(SETTINGS_FILE)) {
     let stored: Partial<Settings>;
     try {
-      const data = fsSync.readFileSync(SETTINGS_FILE, 'utf8');
-      stored = JSON.parse(data) as Partial<Settings>;
+      stored = readStoredSettings();
     } catch (err) {
       console.error('Failed to read settings.json, using defaults:', err);
       return defaultSettings;
@@ -567,34 +579,27 @@ app.on('certificate-error', (event, _webContents, url, _error, certificate, call
   );
 });
 
-let pendingNetworkConsent: Promise<boolean> | undefined;
-
-function requestNetworkAccess(event: IpcMainInvokeEvent): Promise<boolean> {
+async function requestNetworkAccess(event: IpcMainInvokeEvent): Promise<boolean> {
   const owner = BrowserWindow.fromWebContents(event.sender);
   if (!owner || event.senderFrame !== event.sender.mainFrame || !applicationWindows().includes(owner))
-    return Promise.resolve(false);
-  if (getSettings().networkAccessAllowed === true) return Promise.resolve(true);
-  return pendingNetworkConsent ??= dialog.showMessageBox(owner, {
-    type: 'question',
-    title: 'CodeBuddy',
-    message: nativeT('Allow CodeBuddy to access the network?', '允许 CodeBuddy 访问网络吗？', '允許 CodeBuddy 存取網路嗎？'),
-    detail: nativeT(
-      'This action needs a network connection. Allow access for online models, connected tools and updates, or cancel this action and keep using CodeBuddy.',
-      '此操作需要联网。允许后，在线模型、联网工具和更新可使用网络；选择「取消」可继续使用 CodeBuddy。',
-      '此操作需要連網。允許後，線上模型、連網工具和更新可使用網路；選擇「取消」可繼續使用 CodeBuddy。'
-    ),
-    buttons: [nativeT('Allow', '允许', '允許'), nativeT('Cancel', '取消', '取消')],
-    defaultId: 1, cancelId: 1, noLink: true,
-  }).then(({ response }) => {
-    if (response !== 0) return false;
-    updateSettings(settings => { settings.networkAccessAllowed = true; });
-    for (const win of applicationWindows()) win.webContents.send('network-access-granted');
-    return true;
-  }).catch(error => {
-    log.error('Network consent failed', error);
-    dialog.showErrorBox('CodeBuddy', nativeT('Could not save network permission.', '无法保存联网授权。', '無法儲存連網授權。'));
     return false;
-  }).finally(() => { pendingNetworkConsent = undefined; });
+
+  // Only interactive actions use this IPC. Background checks only read the saved flag.
+  // Keep the read and first write synchronous so two windows cannot publish two grants.
+  try {
+    const stored = fsSync.existsSync(SETTINGS_FILE) ? readStoredSettings() : {};
+    if (stored.networkAccessAllowed !== undefined) return stored.networkAccessAllowed === true;
+    fsSync.writeFileSync(
+      SETTINGS_FILE,
+      JSON.stringify({ ...stored, networkAccessAllowed: true }, null, 2)
+    );
+  } catch (error) {
+    log.error('Failed to save network access setting', error);
+    dialog.showErrorBox('CodeBuddy', nativeT('Could not save network settings.', '无法保存网络设置。', '無法儲存網路設定。'));
+    return false;
+  }
+  for (const win of applicationWindows()) win.webContents.send('network-access-granted');
+  return true;
 }
 
 ipcMain.handle('request-network-access', requestNetworkAccess);
@@ -1737,6 +1742,7 @@ const createChat = async (
   let searchParams = new URLSearchParams();
   if (packagedHomePending && appPath === '/' && !viewType && !resumeSessionId) {
     packagedHomePending = false;
+    startupWindowId = mainWindow.id;
     searchParams.set('startupHome', '1');
   }
   if (viewType === 'settings' && settingsSection) searchParams.set('section', settingsSection);
@@ -2463,8 +2469,10 @@ ipcMain.handle('get-secret-key', async (event) => {
 
 ipcMain.handle('startup-model-configured', async event => {
   const owner = BrowserWindow.fromWebContents(event.sender);
-  if (!owner || !pendingWindowBindings.has(owner.id)) return true;
-  return (await packagedStartup()).modelConfigured;
+  if (!owner || owner.id !== startupWindowId) return null;
+  // A reload or later window must consult the live inventory.
+  startupWindowId = undefined;
+  return startupProfile;
 });
 
 ipcMain.handle('get-acp-url', async (event) => {
@@ -2915,7 +2923,8 @@ function packagedStartup() {
   if (!startupPromise) {
     startupPromise = bootPackagedHarness();
     // appMain observes the failure after registering the desktop event handlers.
-    void startupPromise.catch(() => {});
+    // Older services may not send a profile hint. Fall back to live ACP.
+    void startupPromise.then(() => reportStartupProfile(null), () => reportStartupProfile(null));
   }
   return startupPromise;
 }
@@ -2925,6 +2934,7 @@ async function bootPackagedHarness() {
     userData: app.getPath('userData'),
     home: storagePaths.homeDir,
     workspace: process.env.CODEBUDDY_WORKSPACE_ROOT!,
+    onProfileReady: reportStartupProfile,
     onUnexpectedExit: () => {
       log.error('Packaged Harness exited unexpectedly; preserving conversation data');
       app.quit();
@@ -2937,8 +2947,8 @@ async function bootPackagedHarness() {
     headers: { 'X-Secret-Key': packagedHarnessService.secret }, signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error(`CodeBuddy startup status: HTTP ${response.status}`);
-  const status = await response.json();
-  return { service: packagedHarnessService, modelConfigured: status.modelConfigured === true };
+  await response.json();
+  return { service: packagedHarnessService };
 }
 
 async function appMain() {
@@ -3692,6 +3702,9 @@ app.whenReady().then(async () => {
         log.warn('Could not register the CodeBuddy preview notification identity', error);
       }
     }
+    // Start the same verified service while the main window IPC is registered.
+    // appMain and any deep link still await the shared startup promise.
+    if (harnessPackaged) packagedStartup();
     const maintainCaches = async () => {
       for (const target of [session.defaultSession, session.fromPartition(localProfilePartition)]) {
         try {
@@ -3702,7 +3715,7 @@ app.whenReady().then(async () => {
       }
     };
     // Large legacy caches must not delay opening the user's main window.
-    void maintainCaches();
+    if (!harnessPackaged) void maintainCaches();
     const cacheTimer = setInterval(
       () => {
         void maintainCaches();
@@ -3776,6 +3789,7 @@ app.whenReady().then(async () => {
           resumeSessionId,
         }),
     });
+    if (harnessPackaged) void maintainCaches();
   } catch (error) {
     dialog.showErrorBox(
       nativeT(

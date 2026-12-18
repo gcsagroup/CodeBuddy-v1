@@ -2021,9 +2021,6 @@
   "baseChat.latest": {
     "defaultMessage": "回到最新"
   },
-  "baseChat.mainCode": {
-    "defaultMessage": "撰寫程式與除錯"
-  },
   "baseChat.mainConversationExample": {
     "defaultMessage": "你可以直接問我：「幫我查一下專案進度。」"
   },
@@ -2032,18 +2029,6 @@
   },
   "baseChat.mainConversationHelp": {
     "defaultMessage": "我可以幫你查專案進度、找回之前提過的需求，也可以單獨調整某個對話的權限。要做新專案時，我可以建好資料夾，把任務交給專案對話，等它做完再回來向你報告。"
-  },
-  "baseChat.mainData": {
-    "defaultMessage": "整理文件與資料"
-  },
-  "baseChat.mainIntroduction": {
-    "defaultMessage": "我可以幫你理解程式碼、處理文件與資料，逐步完成複雜任務並檢查結果。告訴我你想完成什麼，我們一起開始。"
-  },
-  "baseChat.mainTasks": {
-    "defaultMessage": "規劃、執行與驗證"
-  },
-  "baseChat.mainWelcome": {
-    "defaultMessage": "我是 CodeBuddy，一起把事情做好。"
   },
   "baseChat.readonlyHistory": {
     "defaultMessage": "匯入的歷史僅供檢視。如需繼續工作，請建立新任務。"
@@ -2879,6 +2864,9 @@
   "codeProHub.activityTrail": {
     "defaultMessage": "原位编辑並保留完整活動記錄"
   },
+  "codeProHub.analyzeData": {
+    "defaultMessage": "分析資料"
+  },
   "codeProHub.capabilities": {
     "defaultMessage": "CodePro 能力"
   },
@@ -2891,8 +2879,14 @@
   "codeProHub.creatingChat": {
     "defaultMessage": "正在建立聊天"
   },
+  "codeProHub.dataExample": {
+    "defaultMessage": "分析這份表格，找出變化最大的指標並解釋可能的原因。"
+  },
   "codeProHub.directoryChooserFailed": {
     "defaultMessage": "無法選擇專案資料夾，請再試一次。"
+  },
+  "codeProHub.docsExample": {
+    "defaultMessage": "摘要這份文件並列出需要跟進的事項。"
   },
   "codeProHub.goalPlaceholder": {
     "defaultMessage": "描述任務，/ 查看功能，@ 檔案或對話…"
@@ -2900,17 +2894,38 @@
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "無法在所選工作區中啟動 CodePro。"
   },
+  "codeProHub.makePlan": {
+    "defaultMessage": "擬定計畫"
+  },
   "codeProHub.modelCollaboration": {
     "defaultMessage": "多模型協作"
   },
+  "codeProHub.organizeDocs": {
+    "defaultMessage": "整理文件"
+  },
+  "codeProHub.planExample": {
+    "defaultMessage": "將這項任務拆解為可執行的步驟，列出每一步的驗收標準。"
+  },
+  "codeProHub.playAnimation": {
+    "defaultMessage": "播放 CodeBuddy 動畫"
+  },
   "codeProHub.retryWorkspaceSetup": {
     "defaultMessage": "重試工作區設定"
+  },
+  "codeProHub.reviewCode": {
+    "defaultMessage": "審查程式碼"
+  },
+  "codeProHub.reviewExample": {
+    "defaultMessage": "檢查最近的變更，找出潛在問題並提出修改建議。"
   },
   "codeProHub.rootContainerStartFailed": {
     "defaultMessage": "無法使用根容器啟動 CodePro。"
   },
   "codeProHub.taskBreakdown": {
     "defaultMessage": "自動拆分任務"
+  },
+  "codeProHub.welcomeTitle": {
+    "defaultMessage": "今天想做點什麼？"
   },
   "codeProHub.workspaceIdentityUnavailable": {
     "defaultMessage": "無法安全驗證所選工作區。請選擇受支援的本機專案資料夾後再試一次。"
@@ -7790,17 +7805,14 @@
   "onboardingGuard.checkProviderErrorTitle": {
     "defaultMessage": "無法連線到 CodeBuddy 伺服器"
   },
-  "onboardingGuard.configureDescription": {
-    "defaultMessage": "請先在設定中新增模型連線，再到對話欄選擇模型。"
-  },
   "onboardingGuard.configureModel": {
-    "defaultMessage": "進入設定"
-  },
-  "onboardingGuard.configureTitle": {
-    "defaultMessage": "連接模型後開始使用"
+    "defaultMessage": "開啟模型設定"
   },
   "onboardingGuard.retry": {
     "defaultMessage": "重試"
+  },
+  "onboardingGuard.slowStart": {
+    "defaultMessage": "啟動時間比平常長"
   },
   "onboardingSuccess.allSet": {
     "defaultMessage": "一切就緒，您可以開始使用 CodeBuddy 了。"
@@ -8487,7 +8499,7 @@
     "defaultMessage": "上次檢查：{time}"
   },
   "productUpdate.networkBlocked": {
-    "defaultMessage": "尚未允許連網，請點選「檢查更新」授權連網。"
+    "defaultMessage": "尚未啟用連網，已暫停自動檢查更新。"
   },
   "productUpdate.nextCheck": {
     "defaultMessage": "下次自動檢查：{time}"
@@ -8923,12 +8935,6 @@
   },
   "providerLogo.alt": {
     "defaultMessage": "{providerName} 標誌"
-  },
-  "providerSelector.connectModel": {
-    "defaultMessage": "連接模型"
-  },
-  "providerSelector.connectModelDescription": {
-    "defaultMessage": "取得 Loop API 金鑰，也可以連接其他相容的模型服務。"
   },
   "providerSettings.configurationSettings": {
     "defaultMessage": "提供者組態設定"

@@ -3,17 +3,10 @@ import { acpListProviderDetails } from '../../acp/providers';
 import { CodeBuddyMark } from '../CodeBuddyMark';
 import { Button } from '../ui/button';
 import { defineMessages, useIntl } from '../../i18n';
+import ProviderSelector from './ProviderSelector';
 import SuspenseLoader from '../../suspense-loader';
 
 const i18n = defineMessages({
-  configureTitle: {
-    id: 'onboardingGuard.configureTitle',
-    defaultMessage: 'Connect a model to get started',
-  },
-  configureDescription: {
-    id: 'onboardingGuard.configureDescription',
-    defaultMessage: 'Add your model provider in settings, then choose a model in the chat.',
-  },
   checkProviderErrorTitle: {
     id: 'onboardingGuard.checkProviderErrorTitle',
     defaultMessage: 'Unable to connect to CodeBuddy server',
@@ -30,24 +23,29 @@ const i18n = defineMessages({
     id: 'onboardingGuard.configureModel',
     defaultMessage: 'Open model settings',
   },
-  loadingProviders: {
-    id: 'providerSettings.loadingProviders',
-    defaultMessage: 'Loading providers...',
+  slowStart: {
+    id: 'onboardingGuard.slowStart',
+    defaultMessage: 'Startup is taking longer than usual',
   },
 });
 
 interface OnboardingGuardProps {
   children: React.ReactNode;
   onConfigure: () => void;
+  onConnected?: () => void;
   requireModel?: boolean;
+  readStartup?: () => Promise<boolean | null>;
 }
 
 export default function OnboardingGuard({
   children,
   onConfigure,
+  onConnected,
   requireModel = true,
+  readStartup,
 }: OnboardingGuardProps) {
   const intl = useIntl();
+  const initialProfile = useRef(readStartup);
   const pending = useRef<Promise<boolean> | null>(null);
   const [checkState, setCheckState] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
@@ -56,20 +54,29 @@ export default function OnboardingGuard({
   useEffect(() => {
     // This is first-use onboarding, not a settings invalidation gate. Once the
     // chat is mounted, connection errors belong to its model/send controls.
-    if (!requireModel || admitted) return;
+    if (!requireModel || admitted) {
+      initialProfile.current = undefined;
+      pending.current = null;
+      return;
+    }
     let cancelled = false;
     setCheckState('loading');
-    // The runtime owns configured connections. Opening the app only reads them;
-    // model selection belongs to the chat, so defaults need not be set yet.
-    pending.current ??= acpListProviderDetails()
-      .then((providers) =>
-        providers.some(
-          (provider) => provider.is_configured && provider.metadata.known_models.length > 0
-        )
-      )
-      .finally(() => {
-        pending.current = null;
+    // A saved connection is not a fresh install, even when disabled, offline,
+    // or awaiting credential repair. Only the runtime decides whether it can run.
+    if (!pending.current) {
+      const readProfile = initialProfile.current;
+      initialProfile.current = undefined;
+      const check = async () => {
+        const saved = readProfile ? await readProfile() : null;
+        if (typeof saved === 'boolean') return saved;
+        const providers = await acpListProviderDetails();
+        return providers.some(provider => provider.provider_type === 'Custom' || provider.is_configured);
+      };
+      const request = check().finally(() => {
+        if (pending.current === request) pending.current = null;
       });
+      pending.current = request;
+    }
     pending.current.then(
       (configured) => {
         if (!cancelled) setCheckState(configured ? 'ready' : 'empty');
@@ -91,12 +98,29 @@ export default function OnboardingGuard({
   }
 
   if (checking) {
-    return <SuspenseLoader label={intl.formatMessage(i18n.loadingProviders)} action={
-      <Button variant="outline" onClick={onConfigure}>{intl.formatMessage(i18n.configureModel)}</Button>
-    } />;
+    return (
+      <SuspenseLoader action={
+        <>
+          <span>{intl.formatMessage(i18n.slowStart)}</span>
+          <button type="button" onClick={onConfigure}>
+            {intl.formatMessage(i18n.configureModel)} <span aria-hidden="true">›</span>
+          </button>
+        </>
+      } />
+    );
   }
 
-  const failed = checkState === 'error';
+  if (checkState === 'empty') {
+    return (
+      <ProviderSelector
+        onConfigured={() => {
+          setCheckState('ready');
+          onConnected?.();
+        }}
+      />
+    );
+  }
+
   return (
     <div className="h-full w-full bg-background-default flex flex-col items-center justify-center">
       <div className="text-center max-w-md">
@@ -104,20 +128,16 @@ export default function OnboardingGuard({
           <CodeBuddyMark className="size-8 mx-auto" />
         </div>
         <h1 className="text-xl font-light mb-3">
-          {intl.formatMessage(failed ? i18n.checkProviderErrorTitle : i18n.configureTitle)}
+          {intl.formatMessage(i18n.checkProviderErrorTitle)}
         </h1>
         <p className="text-text-muted mb-6">
-          {intl.formatMessage(
-            failed ? i18n.checkProviderErrorDescription : i18n.configureDescription
-          )}
+          {intl.formatMessage(i18n.checkProviderErrorDescription)}
         </p>
         <div className="flex justify-center gap-3">
           <Button onClick={onConfigure}>{intl.formatMessage(i18n.configureModel)}</Button>
-          {failed && (
-            <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>
-              {intl.formatMessage(i18n.retry)}
-            </Button>
-          )}
+          <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>
+            {intl.formatMessage(i18n.retry)}
+          </Button>
         </div>
       </div>
     </div>

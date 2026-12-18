@@ -1,14 +1,17 @@
 .startup-loader {
+  /* Size the mark against its own panel, including split views and zoom. */
+  container-type: size;
   display: grid;
-  place-items: center;
+  place-items: safe center;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   height: 100%;
   min-height: min(16rem, 100%);
-  padding: 1.5rem;
+  padding: clamp(8px, 3vmin, 24px);
   box-sizing: border-box;
   overflow: auto;
   color: var(--color-text-primary, #26282d);
-  background: var(--color-background-primary, #fafafa);
+  background: var(--color-background-primary, #fff);
   font-family: var(--font-sans, system-ui), sans-serif;
 }
 /* Before App mounts, #root has no height. Keep its fallback in the viewport;
@@ -16,40 +19,57 @@
 .first-paint, #root > .startup-loader { position: fixed; inset: 0; }
 .no-first-paint .first-paint { display: none; }
 .dark .first-paint { color: #eee; background: #191a1c; }
-.startup-loader__content { display: grid; justify-items: center; gap: .75rem; max-width: 24rem; text-align: center; }
-.startup-loader__mark { display: grid; justify-items: center; }
-.startup-loader__mark img { width: var(--loading-mark-size, 36px); height: auto; display: block; }
-.conversation-loading-brand {
-  --loading-brand-size: 56px;
-  --loading-mark-size: 36px;
-  --loading-radius: 18px;
-  position: relative;
+.startup-loader__content {
   display: grid;
-  width: var(--loading-brand-size);
-  height: var(--loading-brand-size);
-  flex: none;
-  place-items: center;
+  justify-items: center;
+  gap: clamp(5px, 1.3cqmin, 12px);
+  text-align: center;
+  max-width: 100%;
 }
-.conversation-loading-brand::before {
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid transparent;
-  border-top-color: #475569;
-  border-right-color: #94a3b8;
-  border-radius: var(--loading-radius);
-  content: '';
-  animation: conversation-loading-orbit 1.8s linear infinite;
+/* Share the outline between first paint and React without waiting for an image. */
+.startup-loader__mark {
+  width: min(80cqmin, clamp(60px, 10cqmin, 92px));
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.conversation-loading-brand--compact {
-  --loading-brand-size: 44px;
-  --loading-mark-size: 28px;
-  --loading-radius: 14px;
+.startup-loader__mark path {
+  d: path("M17.55 28.7 9.6 23.25V18L17.15 13.15 22.25 16.55V19.1");
 }
-.conversation-loading-brand > div { width: var(--loading-mark-size); height: var(--loading-mark-size); }
-.conversation-loading-brand img { width: var(--loading-mark-size); height: auto; box-shadow: 0 4px 12px rgb(15 23 42 / 0.08); }
-@keyframes conversation-loading-orbit { to { transform: rotate(360deg); } }
-.startup-loader__title { margin: 0; font-size: .875rem; line-height: 1.5; font-weight: 400; text-wrap: balance; }
-.startup-loader__content button { min-height: 2.5rem; padding-inline: 1.2rem; font-size: 1rem; }
+.startup-loader__mark path + path {
+  transform-origin: 50% 50%;
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .startup-loader__ink path {
+    stroke-dasharray: 1 1;
+    animation: startup-trace 2.4s cubic-bezier(.45, 0, .25, 1) -.45s infinite;
+  }
+}
+@keyframes startup-trace {
+  0% { stroke-dashoffset: 1; }
+  42%, 62% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -1; }
+}
+.startup-loader__help {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-top: 12px;
+  color: var(--color-text-secondary, #637083);
+  font-size: .875rem;
+}
+.startup-loader__help button {
+  min-height: 32px;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.startup-loader__help button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .activity-dots {
   display: inline-flex; align-items: center; justify-content: center;
   gap: .18em; min-height: 1em; color: inherit;
@@ -59,5 +79,5 @@
 .activity-dots i:nth-child(3) { animation-delay: .26s; }
 @keyframes activity-wave { 0%, 65%, 100% { opacity: .42; transform: translateY(0); } 32% { opacity: 1; transform: translateY(-.16em); } }
 @media (prefers-reduced-motion: reduce) {
-  .activity-dots i, .conversation-loading-brand::before { animation: none; }
+  .activity-dots i { animation: none; }
 }

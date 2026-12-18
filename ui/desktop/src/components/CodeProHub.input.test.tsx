@@ -1,6 +1,7 @@
 import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocalMessageStorage } from '../utils/localMessageStorage';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { startCodeProSession } from '../codepro/startCodeProSession';
 import { CodeProHub, type CodeProLaunchIntent } from './codepro/CodeProHub';
@@ -92,6 +93,34 @@ describe('CodeProHub real composer setup', () => {
     });
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('protects an example appended to a recalled message from subsequent history navigation', () => {
+    const history = vi.spyOn(LocalMessageStorage, 'getRecentMessages').mockReturnValue(['Earlier task']);
+    try {
+      render(<CodeProHub />, { wrapper: IntlTestWrapper });
+      const input = screen.getByTestId('chat-input');
+      fireEvent.keyDown(input, { key: 'ArrowUp', ctrlKey: true });
+      expect(input).toHaveValue('Earlier task');
+      fireEvent.click(screen.getByRole('button', { name: 'Make a plan' }));
+      fireEvent.keyDown(input, { key: 'ArrowDown', ctrlKey: true });
+      expect(input).toHaveValue('Earlier task\nBreak this task into steps and define how to verify each one.');
+      expect(startCodeProSession).not.toHaveBeenCalled();
+    } finally {
+      history.mockRestore();
+    }
+  });
+
+  it('appends examples to the existing draft without submitting or duplicating a double click', async () => {
+    updateNewTaskDraft('codepro', { text: 'Preserve me' });
+    render(<CodeProHub />, { wrapper: IntlTestWrapper });
+    const input = screen.getByTestId('chat-input');
+    await userEvent.dblClick(screen.getByRole('button', { name: 'Review code' }));
+    const text = 'Preserve me\nReview the latest changes, flag potential issues and suggest fixes.';
+    expect(input).toHaveValue(text);
+    expect(input).toHaveFocus();
+    await waitFor(() => expect(readNewTaskDraft('codepro').text).toBe(text));
+    expect(startCodeProSession).not.toHaveBeenCalled();
+  });
 
   it('restores an unsent prompt and selected project after leaving the new-task page', async () => {
     const prompt = '  中文 draft 🙂\n保留换行和空格  ';

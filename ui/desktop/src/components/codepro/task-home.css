@@ -1,0 +1,99 @@
+.task-home {
+  container-type: inline-size;
+  background: radial-gradient(
+    ellipse 58% 46% at 50% 37%,
+    color-mix(in srgb, var(--shell-accent) 3%, transparent),
+    transparent
+  );
+}
+.task-home-heading {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  margin-bottom: 16px;
+}
+.task-home-heading h1 {
+  font-size: clamp(22px, 4.5cqi, 30px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.desktop-shell .task-home .shell-composer-card {
+  border-radius: 20px;
+  box-shadow: 0 5px 20px rgb(43 55 116 / 5%);
+}
+.desktop-shell .task-home .shell-composer-card:focus-within {
+  border-color: color-mix(in srgb, var(--shell-accent) 44%, var(--shell-border));
+  box-shadow: 0 4px 22px color-mix(in srgb, var(--shell-accent) 8%, transparent);
+}
+.task-home-workspace {
+  display: flex;
+  margin: 0 6px 6px;
+}
+.task-home-workspace .truncate {
+  max-width: min(65cqi, 24rem);
+}
+.task-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-block: 22px 4px;
+}
+.task-examples button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  font-size: 13px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-primary);
+  color: var(--color-text-primary);
+  background: var(--color-background-primary);
+  cursor: pointer;
+}
+.task-examples button svg {
+  color: var(--shell-accent);
+  flex: none;
+}
+.task-examples button:nth-child(2) svg {
+  color: #0cb3a1;
+}
+.task-examples button:nth-child(3) svg {
+  color: #a177ec;
+}
+.task-examples button:nth-child(4) svg {
+  color: #ef9438;
+}
+.task-examples button:enabled:hover {
+  background: var(--color-background-secondary);
+  border-color: color-mix(in srgb, var(--shell-accent) 37%, var(--color-border-primary));
+}
+.task-examples button:focus-visible {
+  outline: 2px solid var(--shell-accent);
+  outline-offset: 3px;
+}
+.task-examples button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@container (width < 530px) {
+  .task-examples {
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .task-examples button {
+    padding: 6px 10px;
+  }
+}
+@media (max-height: 580px) {
+  .task-home-heading {
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .task-examples {
+    margin-top: 12px;
+  }
+}

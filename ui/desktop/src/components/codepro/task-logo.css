@@ -1,0 +1,292 @@
+.task-logo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.task-logo:disabled {
+  cursor: default;
+}
+.task-logo:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 4px;
+}
+.task-logo .welcome-orbit {
+  width: 90px;
+  height: 90px;
+  pointer-events: none;
+}
+.task-logo .welcome-orbit-rings {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.task-logo .welcome-orbit-track {
+  animation-duration: 8s;
+  animation-play-state: paused;
+}
+.task-logo .welcome-orbit-track-secondary {
+  animation-duration: 11s;
+}
+.task-logo[data-active='true'] .welcome-orbit-track {
+  animation-play-state: running;
+}
+.task-logo-tile {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: #171717;
+  overflow: hidden;
+  contain: paint;
+  box-shadow: 0 2px 5px #39356821;
+}
+.task-logo-mark {
+  position: absolute;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  inset: -8%;
+}
+/* Leave the hit target fixed. The tracks and scenes keep their own transforms. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .task-logo[data-active='true'] .welcome-orbit {
+    transition: transform 200ms ease-out;
+  }
+  .task-logo[data-active='true']:hover .welcome-orbit {
+    transform: translateY(-3px) scale(1.09);
+    transition: transform 420ms cubic-bezier(0.2, 1.8, 0.35, 1);
+  }
+  .task-logo[data-active='true']:hover .task-logo-mark {
+    animation: task-hello 480ms ease-in-out;
+  }
+  .task-logo[data-active='true']:hover:active .welcome-orbit {
+    transform: scale(0.97);
+    transition: transform 90ms ease-out;
+  }
+}
+@keyframes task-hello {
+  30% {
+    transform: rotate(-10deg);
+  }
+  65% {
+    transform: rotate(4deg);
+  }
+}
+.task-logo-scene,
+.task-logo-scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.task-logo-scene {
+  background: #171717;
+  animation: task-scene var(--duration) ease-in-out both;
+}
+.task-logo[data-motion='trace'] {
+  --duration: 2.4s;
+}
+.task-logo[data-motion='code'] {
+  --duration: 2.6s;
+}
+.task-logo[data-motion='wink'] {
+  --duration: 2.1s;
+}
+.task-logo[data-motion='sleep'] {
+  --duration: 2.95s;
+}
+@keyframes task-scene {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  11%,
+  83% {
+    opacity: 1;
+  }
+}
+.logo-trace path {
+  stroke-dasharray: 1;
+  animation: task-ink 1.16s cubic-bezier(0.25, 0.5, 0.35, 1) 0.2s both;
+}
+.logo-trace path + path {
+  animation-delay: 0.52s;
+}
+@keyframes task-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.logo-code [class^='line-'] {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: task-type 0.33s steps(4) 0.47s backwards;
+}
+.logo-code .line-two {
+  animation-delay: 0.91s;
+  animation-duration: 0.19s;
+}
+.logo-code .line-three {
+  animation-delay: 1.17s;
+  animation-duration: 0.24s;
+}
+.logo-code .line-four {
+  animation-delay: 1.51s;
+}
+@keyframes task-type {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.logo-code .cursor {
+  animation: task-caret var(--duration) linear both;
+}
+@keyframes task-caret {
+  0%,
+  18% {
+    transform: translate(16px, 13px);
+  }
+  31%,
+  34% {
+    transform: translate(33px, 13px);
+  }
+  35% {
+    transform: translate(13px, 21px);
+  }
+  43% {
+    transform: translate(22px, 21px);
+  }
+  54%,
+  57% {
+    transform: translate(34px, 21px);
+  }
+  58% {
+    transform: translate(13px, 28px);
+  }
+  71%,
+  100% {
+    transform: translate(26px, 28px);
+  }
+  72%,
+  79% {
+    opacity: 1;
+  }
+  73%,
+  78% {
+    opacity: 0;
+  }
+}
+.task-logo[data-motion='wink'] .task-logo-tile {
+  animation: task-nod var(--duration) ease-in-out;
+}
+@keyframes task-nod {
+  26% {
+    transform: translateY(-2px) rotate(-4deg);
+  }
+  56%,
+  67% {
+    transform: translateY(-2px) rotate(9deg);
+  }
+}
+.task-logo .closed-eye {
+  animation: task-wink var(--duration) both;
+}
+@keyframes task-wink {
+  0%,
+  48%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  54%,
+  66% {
+    opacity: 1;
+  }
+}
+.task-logo .open-eye {
+  animation: task-eye var(--duration) both;
+}
+@keyframes task-eye {
+  0%,
+  48%,
+  72%,
+  100% {
+    opacity: 1;
+  }
+  54%,
+  66% {
+    opacity: 0;
+  }
+}
+.task-logo[data-motion='sleep'] .task-logo-tile {
+  animation: task-nap var(--duration) ease-in-out;
+}
+@keyframes task-nap {
+  27%,
+  65% {
+    transform: translateY(4px) rotate(12deg);
+  }
+  46% {
+    transform: translateY(2px) rotate(10deg);
+  }
+  78% {
+    transform: translateY(-4px) rotate(-5deg);
+  }
+}
+.task-logo-zzz {
+  position: absolute;
+  left: 100%;
+  top: 25%;
+  color: #918bdd;
+  font: 600 13px/1 system-ui;
+}
+.task-logo-zzz i {
+  position: absolute;
+  opacity: 0;
+  animation: task-z 1.35s ease-out 0.28s;
+}
+.task-logo-zzz i:nth-child(2) {
+  animation-delay: 0.62s;
+  left: 8px;
+  top: -6px;
+}
+.task-logo-zzz i:nth-child(3) {
+  animation-delay: 0.96s;
+  left: 16px;
+  top: -12px;
+}
+@keyframes task-z {
+  0% {
+    transform: scale(0.6);
+  }
+  25%,
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(13px, -20px) scale(1.13);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .task-logo * {
+    animation: none !important;
+  }
+  .task-logo-scene,
+  .task-logo-zzz {
+    display: none;
+  }
+}

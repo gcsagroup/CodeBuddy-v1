@@ -1448,12 +1448,11 @@ export function WorkspacePanelContent({
               {intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}
             </button>
           )}
-          <p
-            className="mt-4 max-w-full whitespace-normal [overflow-wrap:anywhere] text-[11px] text-text-secondary"
-            title={scope.root}
-          >
-            {available ? scope.root : intl.formatMessage(m.noWorkspace)}
-          </p>
+          {!available && (
+            <p className="mt-4 text-[11px] text-text-secondary">
+              {intl.formatMessage(m.noWorkspace)}
+            </p>
+          )}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">

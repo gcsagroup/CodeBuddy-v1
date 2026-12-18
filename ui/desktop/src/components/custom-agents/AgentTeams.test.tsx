@@ -198,7 +198,7 @@ it('keeps an unfinished team in its conversation without offering a new task', a
 });
 
 function memberRow(id: string) {
-  return document.querySelectorAll<HTMLDetailsElement>('details.draft-member')[id === 'main' ? 0 : 1];
+  return document.querySelectorAll<globalThis.HTMLDetailsElement>('details.draft-member')[id === 'main' ? 0 : 1];
 }
 function selectPosition(id: string) {
   const row = memberRow(id);

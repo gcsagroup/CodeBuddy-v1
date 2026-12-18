@@ -550,7 +550,7 @@ export function AgentDrafts({
             else closeAndKeep();
           }}
           onInvalid={(event) => {
-            if (!(event.target instanceof Element)) return;
+            if (!(event.target instanceof globalThis.Element)) return;
             let panel = event.target.closest('details');
             while (panel) {
               panel.open = true;

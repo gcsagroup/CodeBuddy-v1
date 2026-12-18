@@ -213,7 +213,7 @@ export function AgentTeams({
       element?.focus();
     });
     return () => cancelAnimationFrame(frame);
-  }, [active, editing, editorId, targetKey]);
+  }, [active, editing, editorId, targetKey, editTarget.kind]);
   const load = useCallback(async () => {
     const current = ++generation.current;
     setBusy(true);

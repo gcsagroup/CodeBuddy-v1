@@ -7,24 +7,24 @@ export function chatImageDrag(source?: WorkspaceFileTarget | string) {
   if (!source || (typeof source === 'string' && !source.startsWith('data:image/'))) return {};
   return {
     draggable: false,
-    onPointerDown(event: ReactPointerEvent<HTMLImageElement>) {
+    onPointerDown(event: ReactPointerEvent<globalThis.HTMLImageElement>) {
       if (event.button !== 0 || event.pointerType === 'touch' || !event.isPrimary) return;
       const { currentTarget: image, clientX, clientY, pointerId } = event;
       const controller = new AbortController();
       const options = { signal: controller.signal, capture: true };
-      let ghost: HTMLImageElement | undefined;
+      let ghost: globalThis.HTMLImageElement | undefined;
       let target: HTMLElement | null = null;
       const clear = () => {
         controller.abort();
         ghost?.remove();
         target?.removeAttribute('data-image-hover');
       };
-      const move = (e: PointerEvent) => {
+      const move = (e: globalThis.PointerEvent) => {
         if (e.pointerId !== pointerId) return;
         if (!image.isConnected) return clear();
         if (!ghost) {
           if (Math.hypot(e.clientX - clientX, e.clientY - clientY) < 5) return;
-          ghost = new Image();
+          ghost = new window.Image();
           ghost.src = image.src;
           ghost.alt = '';
           ghost.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:9999;width:68px;height:52px;object-fit:contain;opacity:.85;border-radius:6px';

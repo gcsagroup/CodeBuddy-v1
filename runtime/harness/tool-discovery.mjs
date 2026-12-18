@@ -115,7 +115,7 @@ async function projectFileExists(root, name) {
   return false;
 }
 
-export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false, isDefaultChat = () => false) {
+export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false, isDefaultChat = () => false, replyLanguage = 'the reply language') {
   // Re-evaluate the adopted role for every assembly, including a switch back
   // to ordinary chat. A discovery request must not grant or execute a tool.
   // The selected workflow supplies its declared controls. Visibility still
@@ -127,6 +127,20 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     if (tool.name === 'mcp__qwen_computer__get_app_state' && tool.parameters?.properties?.window_title) tool = {
       ...tool, description: 'First observation of every new turn, including resume: supply window_title (the exact required caption, or empty when no caption was required), even with a known app selector. ' + tool.description,
     };
+    // Localize the existing display field without changing validation or execution.
+    if (['pwsh', 'bash'].includes(tool.name) && tool.parameters?.properties?.description) {
+      const { properties } = tool.parameters;
+      tool = { ...tool, parameters: { ...tool.parameters, properties: { ...properties,
+        description: { ...properties.description,
+          description: `Short progress title in ${replyLanguage} unless explicitly overridden. Name the task object and immediate purpose, not command syntax or a success claim.` },
+      } } };
+    }
+    if (tool.name === 'todo_write' && tool.parameters?.properties?.todos?.items?.properties?.content) {
+      const parameters = structuredClone(tool.parameters);
+      parameters.properties.todos.items.properties.content.description =
+        `Short task title in ${replyLanguage} unless explicitly overridden.`;
+      tool = { ...tool, parameters };
+    }
     if (['pwsh', 'bash'].includes(tool.name) && tool.parameters?.required?.includes('description')) tool = { ...tool,
       description: 'Required call shape: ' + tool.name + '({"description":"Brief action label","command":"..."}). Run a single focused command, inspect its exit and output before proposing another. Group related checks in one invocation. Never generate a sequence of speculative shell probes. If the sandbox denies a test runner child process, do not repeatedly launch it. When allowed, use the runner’s supported in-process mode and disclose the limitation. For a self-contained node:test file use node <test-file> directly, verify the test count and failures, and report process isolation as unverified. ' + tool.description };
     // Reflect the native edit validator in the advertised schema. Creation is
@@ -466,8 +480,8 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     if (compact && !selected.size && !hasNamedFiles && sections) {
       for (const [index, section] of sections.entries()) {
         if (section.name === 'codebuddy:conversation-language') sections[index] = { ...section, text: deferDelegation ?
-          'Match language and format. No task: briefly chat, no tools, forms or workspace details. If asked to use a tool, you MUST call it before answering. The automatic clock, environment and skill snapshots never count. Report missing capabilities.' :
-          'Match the requested language and detail. Reuse established results; update changed or uncertain facts. When the user specifies an exact answer format, return it alone.' };
+          'Match the requested format. No task: briefly chat, no tools, forms or workspace details. If asked to use a tool, you MUST call it before answering. The automatic clock, environment and skill snapshots never count. Report missing capabilities.' :
+          'Match the requested detail. Reuse established results; update changed or uncertain facts. When the user specifies an exact answer format, return it alone.' };
       }
     }
     const contexts = assembly.contexts?.filter(context => {

@@ -278,7 +278,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:conversation-language', order: 102, interpolate: false,
-    text: "Match the requested language (otherwise the user’s) in replies and updates. Write delegation prompts and follow-up messages in it; children report in the requested language. Preserve original code, names, quotes and tool output.",
+    text: "Write delegation prompts and follow-up messages in the conversation language; children report in it. Preserve original code, names, quotes and tool output.",
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:action-guidance', order: 103, interpolate: false,
@@ -1785,9 +1785,15 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           // Session policy must survive the child's native persona override.
           scoped.systemPrompt.section({ name: 'codebuddy:session-instructions', order: 100, text: settings.systemPrompt, interpolate: false });
         }
-        if (settings.conversationLocale) scoped.systemPrompt.section({
+        const replyLanguage = settings.replyLocale &&
+          new Intl.DisplayNames(['en'], { type: 'language' }).of(settings.replyLocale);
+        scoped.systemPrompt.section({
           name: 'codebuddy:conversation-locale', order: 103, interpolate: false,
-          text: `Default conversation language: ${JSON.stringify(settings.conversationLocale)}. Explicit user requests override this default.`,
+          text: (replyLanguage
+            ? `The user chose ${replyLanguage} (${settings.replyLocale}). Write replies, updates, tasks and child reports in ${replyLanguage} even when the input uses another language.`
+            : 'Use the user’s established language for replies, updates and tasks. Ignore logs, quotes and brief acknowledgments.' +
+              (settings.conversationLocale ? ` If unclear use ${settings.conversationLocale}.` : '')) +
+            ' Explicit language requests override this only for their stated scope.',
         });
         if (settings.tools?.some(tool => tool.currentRequestWorkflow === true)) await installMediaArtifactContext(scoped, ctx, agent);
         for (const tool of settings.tools ?? []) {
@@ -2135,7 +2141,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, toolApplicable,
             Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session), workflowTools,
             () => mainAgentRoles.get(agent)?.configuration()?.kind === 'team',
-            () => !mainAgentRoles.get(agent)?.current());
+            () => !mainAgentRoles.get(agent)?.current(), replyLanguage);
         if (discovery) {
           readOnlyDefinitions.add(discovery);
           // Loading tool schemas is internal plumbing, not a project operation.

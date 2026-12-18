@@ -115,7 +115,7 @@ test('tool argument streaming is reported as preparation, never tool execution o
   const [update] = project({ type: 'model_diagnostic', sessionId: 'parent', phase: 'first_tool_arguments' });
   assert.equal(update.status.data.phase, 'model');
   assert.equal(update.status.data.model_request_phase, 'receiving');
-  assert.equal(update.status.message, '正在生成工具调用参数');
+  assert.equal(update.status.message, '', 'do not override the localized client status');
   assert.equal(project({ type: 'model_diagnostic', sessionId: 'parent', phase: 'end' })[0].status.message, '');
   assert.deepEqual(project({ type: 'model_diagnostic', sessionId: 'child', phase: 'first_tool_arguments' }), []);
 });

@@ -219,8 +219,7 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
       } else if (event.type === 'model_diagnostic') {
         // HTTP headers acknowledge the connection, not a model output token.
         modelRequestPhase = ({ start: 'preparing', request_created: 'connecting', request_sent: 'waiting', response_headers: 'waiting', first_tool_arguments: 'receiving', first_text: 'receiving', first_reasoning: 'receiving' })[event.phase];
-        if (event.phase === 'first_tool_arguments' && !children.size)
-          message = '正在生成工具调用参数';
+        // The client localizes receiving and shows tool_input when a preview is available.
         if (event.phase === 'response_headers' && !(event.status >= 200 && event.status < 300)) modelRequestPhase = undefined;
         if (!modelRequestPhase && !['end', 'response_headers'].includes(event.phase)) return [];
         phase = children.size ? 'children' : 'model';

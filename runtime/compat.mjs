@@ -1140,7 +1140,8 @@ export class Compat {
         },
       },
       initialPermissionPreset: initialPermissionPreset(s, preferences),
-      conversationLocale: this.clientLocales.get(s.id),
+      conversationLocale: this.clientLocales.get(s.id)?.display,
+      replyLocale: this.clientLocales.get(s.id)?.reply,
       ...(s.globalConversation ? { showTool: name => mainLocalToolAvailable(this.active.get(s.id), name) } : {}),
       ...mcpConfiguration,
       resolveMcpConfiguration,
@@ -1255,7 +1256,7 @@ export class Compat {
         ...(s.globalConversation ? managementTools(this, s) : []),
         ...(s.globalConversation && this.driver.memory ? [workspaceMemoryTool(this, s)] : []),
         ...(browserEnabled ? [browserTool({ sessionId: s.id, cwd: s.cwd, requestOwner: this,
-          locale: this.clientLocales.get(s.id) ?? preferences.locale,
+          locale: this.clientLocales.get(s.id)?.display ?? preferences.locale,
           request: (method, params, signal) => {
             const connection = this.active.get(s.id)?.connection;
             if (!connection?.ask) throw Error('Open this conversation in CodeBuddy desktop to control the embedded browser');
@@ -3586,8 +3587,14 @@ export class Compat {
       if (typeof locale === 'string' && locale.length <= 64) {
         let canonical;
         try { [canonical] = Intl.getCanonicalLocales(locale); } catch { /* Ignore invalid presentation hints. */ }
-        if (canonical && this.clientLocales.get(s.id) !== canonical) {
-          this.clientLocales.set(s.id, canonical);
+        const requested = p._meta?.['codebuddy/reply-locale'];
+        let reply;
+        if (typeof requested === 'string' && /^[a-z]{2,3}(-[A-Z]{2})?$/.test(requested)) {
+          try { [reply] = Intl.getCanonicalLocales(requested); } catch { /* Fall back to automatic. */ }
+        }
+        const previous = this.clientLocales.get(s.id);
+        if (canonical && (previous?.display !== canonical || previous?.reply !== reply)) {
+          this.clientLocales.set(s.id, { display: canonical, reply });
           this.initialized.delete(s.id);
         }
       }
@@ -3924,7 +3931,7 @@ export class Compat {
             const handoff = promptEntry.handoffReports?.get(event.id);
             const progress = promptEntry.progressReports?.get(event.id);
             if (progress && !event.isError) {
-              const locale = this.clientLocales.get(s.id) ?? this.store.read(['preferences']).preferences.locale ?? 'zh-CN';
+              const locale = this.clientLocales.get(s.id)?.display ?? this.store.read(['preferences']).preferences.locale ?? 'zh-CN';
               const zh = /^zh/i.test(locale);
               const state = progress.running ? (zh ? '执行中' : 'Running') : (zh ? '当前未运行' : 'Idle');
               const lines = [progress.title + ' · ' + state, progress.directory];
@@ -3941,7 +3948,7 @@ export class Compat {
             }
             if (handoff && !event.isError) {
               const id = 'handoff:' + event.id;
-              const locale = this.clientLocales.get(s.id) ?? this.store.read(['preferences']).preferences.locale ?? 'zh-CN';
+              const locale = this.clientLocales.get(s.id)?.display ?? this.store.read(['preferences']).preferences.locale ?? 'zh-CN';
               // Markdown treats a Windows separator before punctuation as an escape.
               const literal = value => {
                 const fence = '`'.repeat(1 + Math.max(0, ...Array.from(value.matchAll(/`+/g), match => match[0].length)));

@@ -3681,7 +3681,7 @@
     "defaultMessage": "正在连接所选工具…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "发送消息，/ 查看功能，@ 文件或对话"
+    "defaultMessage": "和 CodeBuddy 一起工作"
   },
   "composerCommands.model": {
     "defaultMessage": "模型"

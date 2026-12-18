@@ -3681,7 +3681,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Gửi tin nhắn, / cho lệnh, @ cho tệp hoặc hội thoại"
+    "defaultMessage": "Làm việc cùng CodeBuddy"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"

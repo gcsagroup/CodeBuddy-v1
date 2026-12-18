@@ -3681,7 +3681,7 @@
     "defaultMessage": "Connecting the selected tool…"
   },
   "composerCommands.messagePlaceholder": {
-    "defaultMessage": "Envie uma mensagem, / para comandos, @ para arquivos ou conversas"
+    "defaultMessage": "Trabalhe com o CodeBuddy"
   },
   "composerCommands.model": {
     "defaultMessage": "Model"

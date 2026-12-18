@@ -10068,7 +10068,7 @@
     "defaultMessage": "Применяется ко всем чатам на этом устройстве."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Как подтверждать действия?"
+    "defaultMessage": "Разрешения для всех чатов"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

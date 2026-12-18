@@ -10068,7 +10068,7 @@
     "defaultMessage": "Gilt für alle Chats auf diesem Gerät."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Wie sollen Aktionen genehmigt werden?"
+    "defaultMessage": "Berechtigungen für alle Chats"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

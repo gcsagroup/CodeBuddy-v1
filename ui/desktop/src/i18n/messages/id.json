@@ -10068,7 +10068,7 @@
     "defaultMessage": "Berlaku untuk semua percakapan di perangkat ini."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Bagaimana tindakan disetujui?"
+    "defaultMessage": "Izin untuk semua obrolan"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

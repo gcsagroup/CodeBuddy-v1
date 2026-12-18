@@ -10068,7 +10068,7 @@
     "defaultMessage": "對本機所有對話生效。個別工具的授權規則仍然適用。"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "工具批准與權限"
+    "defaultMessage": "所有對話的操作權限"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "專案父目錄：{path}。父目錄未授予專案寫入權限。"

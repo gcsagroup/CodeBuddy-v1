@@ -10068,7 +10068,7 @@
     "defaultMessage": "Aplica-se a todas as conversas neste dispositivo."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Como aprovar as ações?"
+    "defaultMessage": "Permissões para todas as conversas"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

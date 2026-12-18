@@ -10068,7 +10068,7 @@
     "defaultMessage": "Áp dụng cho mọi cuộc trò chuyện trên thiết bị này."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "Cách phê duyệt thao tác"
+    "defaultMessage": "Quyền cho mọi cuộc trò chuyện"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

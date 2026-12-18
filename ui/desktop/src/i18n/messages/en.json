@@ -10068,7 +10068,7 @@
     "defaultMessage": "Applies to all chats on this device. Individual tool rules still apply."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "How should actions be approved?"
+    "defaultMessage": "Permissions for all chats"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

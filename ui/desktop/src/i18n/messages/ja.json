@@ -10068,7 +10068,7 @@
     "defaultMessage": "この端末のすべてのチャットに適用されます。"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "操作の承認方法"
+    "defaultMessage": "すべてのチャットの権限"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

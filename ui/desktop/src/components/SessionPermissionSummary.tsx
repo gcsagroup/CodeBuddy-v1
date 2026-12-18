@@ -18,7 +18,7 @@ const i18n = defineMessages({
   },
   title: {
     id: 'sessionPermissions.pickerTitle',
-    defaultMessage: 'How should actions be approved?',
+    defaultMessage: 'Permissions for all chats',
   },
   pending: { id: 'sessionPermissions.saving', defaultMessage: 'Changing permissions…' },
   busy: {

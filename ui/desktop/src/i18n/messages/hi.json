@@ -10068,7 +10068,7 @@
     "defaultMessage": "इस डिवाइस की सभी चैट पर लागू होता है।"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "कार्रवाइयों की मंज़ूरी कैसे दें?"
+    "defaultMessage": "सभी चैट की अनुमतियाँ"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

@@ -10068,7 +10068,7 @@
     "defaultMessage": "이 기기의 모든 대화에 적용됩니다."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "작업 승인 방식"
+    "defaultMessage": "모든 채팅의 권한"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

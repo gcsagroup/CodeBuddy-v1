@@ -10068,7 +10068,7 @@
     "defaultMessage": "Se aplica a todos los chats de este dispositivo."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "¿Cómo se aprueban las acciones?"
+    "defaultMessage": "Permisos para todos los chats"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

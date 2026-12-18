@@ -10068,7 +10068,7 @@
     "defaultMessage": "适用于本机所有对话"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "希望 CodeBuddy 如何执行操作？"
+    "defaultMessage": "希望 CodeBuddy 在所有对话中如何操作？"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "项目父目录：{path}。父目录未授予项目写入权限。"

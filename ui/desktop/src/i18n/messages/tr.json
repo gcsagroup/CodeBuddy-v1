@@ -10068,7 +10068,7 @@
     "defaultMessage": "Bu cihazdaki tüm sohbetler için geçerlidir."
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "İşlemler nasıl onaylansın?"
+    "defaultMessage": "Tüm sohbetler için izinler"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "Project parent: {path}. The parent is not authorized for project writes."

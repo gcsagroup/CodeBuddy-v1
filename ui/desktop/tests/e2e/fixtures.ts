@@ -884,7 +884,8 @@ export const test = base.extend<GooseTestFixtures>({
       } catch {
         // Process cleanup still has the launcher-tree fallback below.
       }
-      if (deterministicServer && (testInfo.title.startsWith('Queue controls ') || testInfo.title.startsWith('Message identity ') ||
+      if (deterministicServer && (testInfo.file.endsWith('agent-library.electron.spec.ts') ||
+          testInfo.title.startsWith('Queue controls ') || testInfo.title.startsWith('Message identity ') ||
           testInfo.title.startsWith('Question attention ') || testInfo.title.startsWith('Long turn status ') ||
           testInfo.title.startsWith('Website handoff:'))) {
         await page.evaluate(async (url) => {

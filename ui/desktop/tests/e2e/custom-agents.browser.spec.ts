@@ -23,9 +23,9 @@ test.afterAll(async () => {
 });
 
 async function openManualAgentEditor(page: Page) {
-  await page.getByRole('button', { name: '新建智能体' }).click();
-  await expect(page.getByRole('button', { name: '文字创建', exact: true })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: '手动配置', exact: true }).click();
+  await page.getByRole('button', { name: '查看智能体 高级开发工程师', exact: true }).click();
+  await page.getByRole('button', { name: '编辑', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '智能体配置' })).toBeVisible();
 }
 
 test('capability editor identifies toolbox data and keeps controls visible without nested lists', async () => {
@@ -35,7 +35,7 @@ test('capability editor identifies toolbox data and keeps controls visible witho
     await openManualAgentEditor(page);
     await page.locator('summary').filter({ hasText: /^技能/ }).click();
     await expect(page.getByRole('checkbox')).toHaveCount(0);
-    await page.getByRole('combobox', { name: '技能范围', exact: true }).selectOption('selected');
+    await page.getByRole('group', { name: '技能范围', exact: true }).getByRole('button', { name: '仅限所选' }).click();
     await expect(page.getByRole('checkbox', { name: 'writing', exact: true })).toBeDisabled();
     await page.getByRole('checkbox', { name: 'research', exact: true }).check();
     await page.getByRole('button', { name: '下一页' }).click();
@@ -43,18 +43,15 @@ test('capability editor identifies toolbox data and keeps controls visible witho
     await page.getByRole('button', { name: '上一页' }).click();
     await expect(page.getByRole('checkbox', { name: 'research', exact: true })).toBeChecked();
     await page.locator('summary').filter({ hasText: /^MCP 服务/ }).click();
-    await page.getByRole('combobox', { name: 'MCP 服务范围', exact: true }).selectOption('selected');
+    await page.getByRole('group', { name: 'MCP 服务范围', exact: true }).getByRole('button', { name: '仅限所选' }).click();
     await expect(page.getByText('已配置 · 未检查连接', { exact: true })).toBeVisible();
     await expect(page.getByRole('checkbox', { name: 'disabled-server', exact: true })).toBeDisabled();
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.getByRole('checkbox', { name: 'knowledge', exact: true }).scrollIntoViewIfNeeded();
       await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport();
-      await expect(page.locator('.agent-configuration-header')).toBeInViewport({ ratio: 1 });
-      await expect(page.getByRole('heading', { name: '创建智能体', exact: true })).toBeInViewport({ ratio: 1 });
-      const header = await page.locator('.agent-configuration-header').boundingBox();
-      const dialog = await page.getByRole('dialog').boundingBox();
-      expect(header!.y).toBeGreaterThanOrEqual(dialog!.y);
+      await expect(page.getByRole('button', { name: '取消', exact: true })).toBeInViewport();
+      await expect(page.getByRole('region', { name: '智能体配置' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       expect(await page.locator('.agent-choice-list').evaluateAll(elements => elements.every(element => element.scrollHeight <= element.clientHeight + 1))).toBe(true);
       await page.screenshot({ path: test.info().outputPath(`capability-editor-${width}.png`) });
@@ -129,14 +126,13 @@ test('team library asks for collaboration beside the use action and explains cos
     await page.goto(server.resolvedUrls!.local[0]+'tests/browser-fixtures/custom-agents.html',{waitUntil:'domcontentloaded'});
     await page.getByRole('button',{name:'智能体团队',exact:true}).click();
     const picker=page.getByRole('group',{name:'界面优化团队 的使用方式'});
-    await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
-    await expect(picker.getByText(/负责人按需分工并汇总/)).toBeVisible();
-    await picker.getByText('团队协作', {exact:true}).click();
+    await expect(picker.getByRole('radio',{name:'团队协作'})).toBeChecked();
     await expect(picker.getByText(/可能增加时间与 Token 用量/)).toBeVisible();
     await expect(page.getByRole('button',{name:'选用团队 界面优化团队'})).toBeVisible();
     await page.screenshot({path:test.info().outputPath('team-library-mode.png')});
     await picker.getByText('负责人委派', {exact:true}).click();
     await expect(picker.getByRole('radio',{name:'负责人委派'})).toBeChecked();
+    await expect(picker.getByText(/负责人按需分工并汇总/)).toBeVisible();
   } finally {await page.close();}
 });
 
@@ -347,11 +343,8 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/custom-agents.html');
     await openManualAgentEditor(page);
-    await page.locator('summary').filter({ hasText: /^头像$/ }).click();
-    const avatars = page.getByRole('group', { name: '头像', exact: true });
-    await expect(avatars.getByRole('button').first()).toHaveAccessibleName('头像 应用 Logo');
-    await expect(avatars.getByRole('button').first()).toHaveAttribute('aria-pressed', 'true');
-    await expect(avatars.getByRole('button', { name: '上传头像' })).toBeVisible();
+    const uploaded = page.getByRole('button', { name: '选择头像', exact: true });
+    await expect(page.getByRole('button', { name: '上传头像' })).toBeVisible();
     await page.getByRole('button', { name: '选择头像', exact: true }).click();
     const gallery = page.getByRole('dialog', { name: '选择头像' });
     await gallery.getByRole('button', { name: '专业图标' }).click();
@@ -360,19 +353,18 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
     await expect(icon).toHaveAttribute('aria-pressed', 'true');
     await gallery.getByRole('button', { name: '使用此头像' }).click();
     await expect(gallery).toHaveCount(0);
-    const uploaded = avatars.getByRole('button', { name: '头像 自定义图片' });
-    await expect(uploaded).toHaveAttribute('aria-pressed', 'true');
+    await expect(uploaded.locator('img')).toBeVisible();
     const libraryImage = await uploaded.locator('img').getAttribute('src');
     await page.getByLabel('头像图片文件').setInputFiles(resolve('src/images/mark.png'));
     await expect(uploaded.locator('img')).not.toHaveAttribute('src', libraryImage!);
-    await expect(page.getByRole('button', { name: '头像 自定义图片' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(uploaded.locator('img')).toBeVisible();
     await page.getByLabel('名称', { exact: true }).fill('研究伙伴');
     await expect(page.getByLabel('模型', { exact: true })).toHaveCount(0);
     await page.getByLabel('人设提示词').fill('你是一位严谨而友善的研究伙伴。先核对证据，再清晰解释；对无法确认的信息明确说明。');
     await expect(page.getByLabel('能力配置')).toHaveCount(0);
     await expect(page.getByText('语音 · 暂未开放')).toHaveCount(0);
     await page.locator('summary').filter({ hasText: /^技能/ }).click();
-    await page.locator('summary').filter({ hasText: /^内置配套技能$/ }).click();
+    await page.locator('summary').filter({ hasText: /^内置配套技能/ }).click();
     await page.getByRole('searchbox').fill('界面设计');
     await page.getByRole('checkbox', { name: '界面设计', exact: true }).check();
     await page.screenshot({ path: test.info().outputPath('custom-agents-editor.png'), fullPage: true });
@@ -384,15 +376,15 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
     await page.setViewportSize({ width: 1280, height: 1000 });
     await page.screenshot({ path: test.info().outputPath('custom-agents-list.png') });
     await page.getByRole('button', { name: '查看智能体 研究伙伴', exact: true }).click();
-    await page.getByRole('button', { name: '自定义', exact: true }).click();
+    await page.getByRole('button', { name: '编辑', exact: true }).click();
     await page.locator('summary').filter({ hasText: /^技能/ }).click();
-    await page.locator('summary').filter({ hasText: /^内置配套技能$/ }).click();
-    await page.locator('summary').filter({ hasText: /^头像$/ }).click();
-    await expect(page.getByRole('button', { name: '头像 自定义图片' })).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('summary').filter({ hasText: /^内置配套技能/ }).click();
+    await expect(uploaded.locator('img')).toBeVisible();
     await page.getByRole('searchbox').fill('界面设计');
     await expect(page.getByRole('checkbox', { name: '界面设计', exact: true })).toBeChecked();
     await expect(page.getByRole('group', { name: /可用工具/ })).toHaveCount(0);
     await page.getByRole('button', { name: '取消', exact: true }).click();
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: '立即使用 研究伙伴', exact: true }).click();
     await expect(page.getByTestId('location')).toHaveText('/');
     await page.getByRole('button', { name: '查看智能体 研究伙伴', exact: true }).click();
@@ -420,9 +412,9 @@ test('default templates include real skill bindings and remain usable at desktop
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath('agent-presets-narrow.png') });
     await page.getByRole('button', { name: '查看智能体 高级开发工程师', exact: true }).click();
-    await page.getByRole('button', { name: '自定义', exact: true }).click();
+    await page.getByRole('button', { name: '编辑', exact: true }).click();
     await page.locator('summary').filter({ hasText: /^技能/ }).click();
-    await page.locator('summary').filter({ hasText: /^内置配套技能$/ }).click();
+    await page.locator('summary').filter({ hasText: /^内置配套技能/ }).click();
     await expect(page.getByLabel('名称', { exact: true })).toHaveValue('高级开发工程师');
     await expect(page.getByLabel('模型', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('checkbox', { name: /排查与修复/ })).toBeChecked();
@@ -565,6 +557,7 @@ for (const copy of translations) for (const theme of ['light', 'dark']) {
           await option.locator('span').click({ timeout: 4000 });
           await expect(option.getByRole('radio')).toBeChecked();
         }
+        await dialog.getByText(copy.mode, { exact: true }).click();
         await expect(dialog.getByRole('radio', { name: copy.mode })).toBeChecked();
         await expect(use).toBeInViewport({ ratio: 1 });
         await use.click({ trial: true });

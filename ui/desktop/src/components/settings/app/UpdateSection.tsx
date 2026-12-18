@@ -2,16 +2,9 @@ import { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { Switch } from '../../ui/switch';
 import '../../ui/disclosure.css';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuTrigger,
-} from '../../ui/dropdown-menu';
 import { Button } from '../../ui/button';
 import { defineMessages, useIntl } from '../../../i18n';
-import type { UpdateChannel, UpdateState } from '../../../update/types';
+import type { UpdateState } from '../../../update/types';
 import { subscribeProductUpdates } from '../../../update/subscribe';
 
 const messages = defineMessages({
@@ -27,9 +20,6 @@ const messages = defineMessages({
   download: { id: 'productUpdate.download', defaultMessage: 'Download update' },
   install: { id: 'productUpdate.install', defaultMessage: 'Restart and update' },
   cancel: { id: 'productUpdate.cancel', defaultMessage: 'Cancel download' },
-  channel: { id: 'productUpdate.channel', defaultMessage: 'Update channel' },
-  stable: { id: 'productUpdate.stable', defaultMessage: 'Stable releases' },
-  preview: { id: 'productUpdate.preview', defaultMessage: 'Preview releases' },
   version: { id: 'productUpdate.version', defaultMessage: 'Current version: {version}' },
   idle: {
     id: 'productUpdate.idle',
@@ -51,7 +41,7 @@ const messages = defineMessages({
   },
   current: {
     id: 'productUpdate.current',
-    defaultMessage: 'No newer compatible release is available in this channel.',
+    defaultMessage: 'No newer compatible release is available.',
   },
   failed: {
     id: 'productUpdate.failed',
@@ -90,9 +80,9 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
       setLocalError(intl.formatMessage(messages.failed));
     }
   };
-  const check = async (channel = state.channel) => {
+  const check = async () => {
     if (!await window.electron.requestNetworkAccess()) return;
-    void run(() => window.electron.checkForUpdates(channel));
+    void run(() => window.electron.checkForUpdates());
   };
   const message =
     state.phase === 'error'
@@ -135,25 +125,6 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
           }}
         />
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-primary py-3">
-        <span>{intl.formatMessage(messages.channel)}</span>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            aria-label={intl.formatMessage(messages.channel)}
-            disabled={busy}
-            className="cbd-field settings-picker ml-auto flex max-w-full items-center justify-between gap-3"
-          >
-            <span className="truncate">{intl.formatMessage(messages[state.channel])}</span>
-            <ChevronDown className="size-4 shrink-0" aria-hidden />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="settings-picker-menu general-picker-menu">
-            <DropdownMenuRadioGroup value={state.channel} onValueChange={(value) => check(value as UpdateChannel)}>
-              <DropdownMenuRadioItem value="stable">{intl.formatMessage(messages.stable)}</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="preview">{intl.formatMessage(messages.preview)}</DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
     </>
   );
   const summaryClass = 'flex cursor-pointer list-none items-center justify-between gap-2 rounded-sm py-3 text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:outline-action [&::-webkit-details-marker]:hidden';
@@ -177,7 +148,7 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
           )}
         </div>
         <div className="ml-auto flex flex-wrap justify-end gap-2">
-          <Button variant="outline" size="sm" disabled={busy} onClick={() => check()}>
+          <Button variant="outline" size="sm" disabled={busy} onClick={check}>
             {intl.formatMessage(messages.check)}
           </Button>
           {(state.phase === 'available' || (state.phase === 'error' && state.version)) && (

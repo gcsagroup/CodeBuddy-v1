@@ -4,13 +4,13 @@ const hooks = vi.hoisted(() => ({
   dialog: vi.fn(), stop: vi.fn(), reserve: vi.fn(), release: vi.fn(),
   prepare: vi.fn(), commit: vi.fn(), cancel: vi.fn(), stage: vi.fn(), macInstall: vi.fn(),
   quit: vi.fn(), relaunch: vi.fn(), background: vi.fn(), on: vi.fn(),
-  preflight: vi.fn(),
+  preflight: vi.fn(), handle: vi.fn(), check: vi.fn(), channel: vi.fn(),
 }));
 vi.mock('electron', () => ({
   app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: hooks.on, removeListener: vi.fn(), quit: hooks.quit, relaunch: hooks.relaunch },
   powerMonitor: { on: vi.fn(), removeListener: vi.fn() },
   autoUpdater: { on: vi.fn() }, BrowserWindow: { getAllWindows: () => [] },
-  dialog: { showMessageBox: hooks.dialog }, ipcMain: { handle: vi.fn() },
+  dialog: { showMessageBox: hooks.dialog }, ipcMain: { handle: hooks.handle },
 }));
 vi.mock('node:fs/promises', () => {
   const methods = { mkdir: async () => {}, writeFile: async () => {} };
@@ -21,11 +21,15 @@ vi.mock('./githubRelease', () => ({ GitHubReleaseSource: class {} }));
 vi.mock('./preflight', () => ({ checkInstallEnvironment: hooks.preflight }));
 vi.mock('./controller', () => ({ UpdateController: class {
   state = {};
+  check = hooks.check;
   restore = vi.fn().mockResolvedValue(undefined);
   setCheckSchedule = vi.fn();
   checkInBackground = hooks.background;
   cancel = vi.fn();
-  constructor(options: { install: (candidate: unknown) => Promise<void | false> }) { hooks.install = () => options.install({ artifact: {} }); }
+  constructor(options: { channel: string; install: (candidate: unknown) => Promise<void | false> }) {
+    hooks.channel(options.channel);
+    hooks.install = () => options.install({ artifact: {} });
+  }
 } }));
 vi.mock('./nativeInstall', () => ({
   previousInstallError: () => undefined,
@@ -42,7 +46,7 @@ beforeEach(() => {
   hooks.reserve.mockReturnValue(hooks.release);
   hooks.prepare.mockResolvedValue({ commit: hooks.commit, cancel: hooks.cancel });
   vi.useFakeTimers();
-  registerProductUpdates({ requestNetworkAccess: async () => true, preferredChannel: () => 'preview', rememberChannel: vi.fn(),
+  registerProductUpdates({ requestNetworkAccess: async () => true,
     backgroundChecksAllowed: () => true, taskActivity: async () => 'busy',
     closeForUpdate: hooks.stop, hasTerminals: () => true, reserveTerminals: hooks.reserve });
 });
@@ -55,6 +59,12 @@ it('rejects an unsuitable installation before confirmation, task shutdown or ter
   expect(hooks.reserve).not.toHaveBeenCalled();
   expect(hooks.prepare).not.toHaveBeenCalled();
   expect(hooks.stage).not.toHaveBeenCalled();
+});
+it('uses stable for startup and ignores a legacy preview channel from the renderer', async () => {
+  expect(hooks.channel).toHaveBeenCalledWith('stable');
+  const check = hooks.handle.mock.calls.find(([event]) => event === 'check-for-updates')![1];
+  await check({}, 'preview');
+  expect(hooks.check).toHaveBeenCalledWith('stable');
 });
 it('defers scheduled checks until after startup, repeats and stops on quit', async () => {
   await vi.advanceTimersByTimeAsync(14999);

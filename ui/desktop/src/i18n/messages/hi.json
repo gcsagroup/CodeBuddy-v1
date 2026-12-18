@@ -8456,9 +8456,6 @@
   "productUpdate.cancel": {
     "defaultMessage": "Cancel download"
   },
-  "productUpdate.channel": {
-    "defaultMessage": "Update channel"
-  },
   "productUpdate.check": {
     "defaultMessage": "Check for updates"
   },
@@ -8466,7 +8463,7 @@
     "defaultMessage": "Checking for updates…"
   },
   "productUpdate.current": {
-    "defaultMessage": "No newer compatible release is available in this channel."
+    "defaultMessage": "इस डिवाइस के लिए कोई अपडेट उपलब्ध नहीं है।"
   },
   "productUpdate.details": {
     "defaultMessage": "अपडेट देखें"
@@ -8516,9 +8513,6 @@
   "productUpdate.preferences": {
     "defaultMessage": "अपडेट प्राथमिकताएँ और निदान"
   },
-  "productUpdate.preview": {
-    "defaultMessage": "Preview releases"
-  },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
@@ -8527,9 +8521,6 @@
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "रीस्टार्ट के लिए तैयार"
-  },
-  "productUpdate.stable": {
-    "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

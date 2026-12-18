@@ -7,7 +7,6 @@ import { GitHubReleaseSource } from './githubRelease';
 import { UpdateController } from './controller';
 import { MacUpdateInstaller, prepareWindowsInstall, previousInstallError } from './nativeInstall';
 import { selectNativeText } from '../utils/nativeLocalization';
-import type { UpdateChannel } from './types';
 import log from '../utils/logger';
 import { checkInstallEnvironment } from './preflight';
 
@@ -15,8 +14,6 @@ export function registerProductUpdates(options: {
   requestNetworkAccess: (event: IpcMainInvokeEvent) => Promise<boolean>;
   backgroundChecksAllowed: () => boolean;
   backgroundCheckBlock?: () => 'disabled' | 'network-blocked' | undefined;
-  preferredChannel: () => UpdateChannel;
-  rememberChannel: (channel: UpdateChannel) => void;
   taskActivity: () => Promise<'idle' | 'busy' | 'unknown'>;
   closeForUpdate: () => Promise<void>;
   hasTerminals: () => boolean;
@@ -42,9 +39,11 @@ export function registerProductUpdates(options: {
         )
       )
       .catch(() => undefined);
+  // Ignore legacy preview preferences and IPC arguments, including during download recovery.
+  const channel = 'stable';
   const controller = new UpdateController({
     version: app.getVersion(),
-    channel: options.preferredChannel(),
+    channel,
     platform: process.platform,
     arch: process.arch,
     directory,
@@ -137,11 +136,10 @@ export function registerProductUpdates(options: {
   app.on('browser-window-focus', recover);
   powerMonitor.on('resume', recover);
   ipcMain.handle('recover-update-check', recover);
-  ipcMain.handle('check-for-updates', async (event, channel: UpdateChannel = controller.state.channel) => {
+  ipcMain.handle('check-for-updates', async event => {
     await recovery;
     if (!await options.requestNetworkAccess(event)) return controller.state;
     await controller.check(channel);
-    if (channel === controller.state.channel) options.rememberChannel(channel);
     return controller.state;
   });
   ipcMain.handle('download-update', async event => {

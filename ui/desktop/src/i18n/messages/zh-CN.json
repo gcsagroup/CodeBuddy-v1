@@ -8456,9 +8456,6 @@
   "productUpdate.cancel": {
     "defaultMessage": "取消下载"
   },
-  "productUpdate.channel": {
-    "defaultMessage": "更新频道"
-  },
   "productUpdate.check": {
     "defaultMessage": "检查更新"
   },
@@ -8466,7 +8463,7 @@
     "defaultMessage": "正在检查更新…"
   },
   "productUpdate.current": {
-    "defaultMessage": "当前频道没有适用于此设备的更新版本。"
+    "defaultMessage": "此设备暂无可用更新。"
   },
   "productUpdate.details": {
     "defaultMessage": "查看更新"
@@ -8516,9 +8513,6 @@
   "productUpdate.preferences": {
     "defaultMessage": "更新偏好与诊断"
   },
-  "productUpdate.preview": {
-    "defaultMessage": "测试版"
-  },
   "productUpdate.ready": {
     "defaultMessage": "更新已下载，可继续工作或选择重启更新。重启会停止当前任务，已保存的聊天、配置和文件会保留。"
   },
@@ -8527,9 +8521,6 @@
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "待重启"
-  },
-  "productUpdate.stable": {
-    "defaultMessage": "正式版"
   },
   "productUpdate.version": {
     "defaultMessage": "当前版本：{version}"

@@ -8456,9 +8456,6 @@
   "productUpdate.cancel": {
     "defaultMessage": "取消下載"
   },
-  "productUpdate.channel": {
-    "defaultMessage": "更新頻道"
-  },
   "productUpdate.check": {
     "defaultMessage": "檢查更新"
   },
@@ -8466,7 +8463,7 @@
     "defaultMessage": "正在檢查更新…"
   },
   "productUpdate.current": {
-    "defaultMessage": "目前頻道沒有適用於此裝置的更新版本。"
+    "defaultMessage": "此裝置目前沒有可用的更新。"
   },
   "productUpdate.details": {
     "defaultMessage": "查看更新"
@@ -8516,9 +8513,6 @@
   "productUpdate.preferences": {
     "defaultMessage": "更新偏好與診斷"
   },
-  "productUpdate.preview": {
-    "defaultMessage": "測試版"
-  },
   "productUpdate.ready": {
     "defaultMessage": "更新已下載，可繼續工作或選擇重新啟動更新。重新啟動會停止目前工作，已儲存的聊天、設定與檔案會保留。"
   },
@@ -8527,9 +8521,6 @@
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "待重新啟動"
-  },
-  "productUpdate.stable": {
-    "defaultMessage": "正式版"
   },
   "productUpdate.version": {
     "defaultMessage": "目前版本：{version}"

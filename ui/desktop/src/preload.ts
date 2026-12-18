@@ -214,9 +214,7 @@ type ElectronAPI = {
   openExternal: (url: string) => Promise<void>;
   // Update-related functions
   getVersion: () => string;
-  checkForUpdates: (
-    channel?: import('./update/types').UpdateChannel
-  ) => Promise<import('./update/types').UpdateState>;
+  checkForUpdates: () => Promise<import('./update/types').UpdateState>;
   downloadUpdate: () => Promise<import('./update/types').UpdateState>;
   installUpdate: () => Promise<import('./update/types').UpdateState>;
   cancelUpdate: () => Promise<void>;
@@ -403,9 +401,7 @@ const electronAPI: ElectronAPI = {
   getVersion: (): string => {
     return config.GOOSE_VERSION || ipcRenderer.sendSync('get-app-version') || '';
   },
-  checkForUpdates: (channel) => {
-    return ipcRenderer.invoke('check-for-updates', channel);
-  },
+  checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
   downloadUpdate: () => {
     return ipcRenderer.invoke('download-update');
   },

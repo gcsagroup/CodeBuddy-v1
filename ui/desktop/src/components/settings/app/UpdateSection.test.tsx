@@ -76,11 +76,11 @@ it('shows the requested switch state while saving, blocks duplicate writes and r
 
 it('checks, downloads only on click and keeps a deferred update ready without an error', async () => {
   const view = render(<UpdateSection />);
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Update channel' })).toHaveTextContent('Preview releases')
-  );
+  await waitFor(() => expect(window.electron.getUpdateState).toHaveBeenCalled());
+  expect(screen.queryByText('Update channel')).toBeNull();
+  expect(screen.queryByText('Preview releases')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
-  await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith('preview'));
+  await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith());
   fireEvent.click(await screen.findByRole('button', { name: 'Download update' }));
   expect(window.electron.downloadUpdate).toHaveBeenCalledOnce();
   fireEvent.click(await screen.findByRole('button', { name: 'Restart and update' }));
@@ -90,11 +90,9 @@ it('checks, downloads only on click and keeps a deferred update ready without an
   view.unmount();
   expect(unsubscribe).toHaveBeenCalledOnce();
 });
-it('allows selecting stable explicitly and renders a recovered download state', async () => {
+it('renders notes and a recovered download without a channel picker', async () => {
   render(<UpdateSection />);
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Update channel' }), { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitemradio', { name: 'Stable releases' }));
-  await waitFor(() => expect(window.electron.checkForUpdates).toHaveBeenCalledWith('stable'));
+  fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }));
   await waitFor(() => expect(screen.getByText('Fixes')).toBeInTheDocument());
   const { act } = await import('@testing-library/react');
   act(() => callback({ event: 'state', data: { ...idle, phase: 'downloading', percent: 45 } }));

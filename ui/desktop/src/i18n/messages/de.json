@@ -8456,9 +8456,6 @@
   "productUpdate.cancel": {
     "defaultMessage": "Cancel download"
   },
-  "productUpdate.channel": {
-    "defaultMessage": "Update channel"
-  },
   "productUpdate.check": {
     "defaultMessage": "Check for updates"
   },
@@ -8466,7 +8463,7 @@
     "defaultMessage": "Checking for updates…"
   },
   "productUpdate.current": {
-    "defaultMessage": "No newer compatible release is available in this channel."
+    "defaultMessage": "Für dieses Gerät ist kein Update verfügbar."
   },
   "productUpdate.details": {
     "defaultMessage": "Update anzeigen"
@@ -8516,9 +8513,6 @@
   "productUpdate.preferences": {
     "defaultMessage": "Update-Einstellungen und Diagnose"
   },
-  "productUpdate.preview": {
-    "defaultMessage": "Preview releases"
-  },
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
@@ -8527,9 +8521,6 @@
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "Neustart bereit"
-  },
-  "productUpdate.stable": {
-    "defaultMessage": "Stable releases"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

@@ -17,6 +17,9 @@ test('downloaded update explains interruption, stays ready after Later and shows
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/update-confirmation.html');
     await expect(page.getByRole('status')).toContainText('重启会停止当前任务');
+    await expect(page.getByRole('switch', { name: '自动检查更新' })).toBeVisible();
+    await expect(page.getByText('更新频道', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('测试版', { exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '重启并更新', exact: true }).click();
     await expect(page.getByRole('button', { name: '重启并更新', exact: true })).toBeEnabled();
     await expect(page.getByRole('alert')).toHaveCount(0);

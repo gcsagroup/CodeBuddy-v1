@@ -2975,11 +2975,6 @@ async function appMain() {
       const settings = getSettings();
       return settings.networkAccessAllowed === true && settings.automaticUpdateChecks !== false;
     },
-    preferredChannel: () => getSettings().productUpdateChannel === 'preview' ? 'preview' : 'stable',
-    rememberChannel: channel => {
-      if (getSettings().productUpdateChannel !== channel)
-        updateSettings(settings => { settings.productUpdateChannel = channel; });
-    },
     taskActivity: runtimeTaskActivity,
     hasTerminals: hasWorkspaceTerminals,
     reserveTerminals: reserveWorkspaceUpdate,

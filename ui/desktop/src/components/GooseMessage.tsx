@@ -375,6 +375,32 @@ function hasPriorAnswerText(terminal: TurnTerminalRecord, messages: Message[]): 
 // transcript array alone does not invalidate a tool's rendered details.
 const ToolRecord = memo(ToolCallWithResponse);
 
+export function ReplyActions({
+  sessionId, message, messages, showBranchAction, displayedUsage, compactTools, turnTotal, children,
+}: Pick<GooseMessageProps, 'sessionId' | 'message' | 'messages' | 'showBranchAction' | 'compactTools'> & {
+  displayedUsage?: MessageUsage | null;
+  turnTotal: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div className="codepro-message-actions ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1">
+      {children}
+      {showBranchAction && (
+        <ConversationBranchButton
+          sessionId={sessionId}
+          message={message}
+          messages={messages}
+        />
+      )}
+      {displayedUsage && (
+        <div className="ms-4">
+          <MessageUsageStats usage={displayedUsage} compact={compactTools} turnTotal={turnTotal} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function GooseMessage({
   activePlanRequestId,
   compactTools = false,
@@ -828,27 +854,25 @@ export default function GooseMessage({
               <div className="shrink-0 text-xs font-mono text-text-secondary">{timestamp}</div>
             )}
             {!isTurnRunning && !isStreaming && (
-              <div className="codepro-message-actions ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+              <ReplyActions
+                sessionId={sessionId}
+                message={message}
+                messages={messages}
+                showBranchAction={showBranchAction}
+                displayedUsage={displayedUsage}
+                compactTools={compactTools}
+                turnTotal={!!usageOverride}
+              >
                 {(showTextMessageActions || (plainTerminal && showMessageActions)) && (
                   <MessageCopyLink
                     text={displayText}
                     speakable={SPEECH_ENABLED}
                     contentRef={textBlockCount > 1 ? plainTextCopyRef : contentRef}
                     onRetry={retryMessage}
-                    alwaysVisible
+                    iconOnly
                   />
                 )}
-                {showBranchAction && (
-                  <ConversationBranchButton
-                    sessionId={sessionId}
-                    message={message}
-                    messages={messages}
-                  />
-                )}
-                {displayedUsage && (
-                  <MessageUsageStats usage={displayedUsage} compact={compactTools} turnTotal={!!usageOverride} />
-                )}
-              </div>
+              </ReplyActions>
             )}
           </div>
         )}

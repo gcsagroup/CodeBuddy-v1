@@ -1,7 +1,8 @@
 /* global ClipboardItem */
 
 import React, { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { MessageActionButton } from './MessageActionButton';
+import { Check, RotateCcw } from 'lucide-react';
 import { Copy } from './icons';
 import { defineMessages, useIntl } from '../i18n';
 import { cn } from '../utils';
@@ -28,6 +29,7 @@ interface MessageCopyLinkProps {
   onRetry?: () => void;
   alwaysVisible?: boolean;
   speakable?: boolean;
+  iconOnly?: boolean;
 }
 
 export default function MessageCopyLink({
@@ -36,6 +38,7 @@ export default function MessageCopyLink({
   onRetry,
   alwaysVisible = false,
   speakable = false,
+  iconOnly = false,
 }: MessageCopyLinkProps) {
   const intl = useIntl();
   const [copied, setCopied] = useState(false);
@@ -81,6 +84,26 @@ export default function MessageCopyLink({
 
   const actionClass =
     'flex shrink-0 items-center gap-1 whitespace-nowrap text-xs leading-4 text-text-secondary hover:cursor-pointer hover:text-text-primary';
+
+  if (iconOnly) {
+    return (
+      <div className="flex items-center gap-1">
+        {speakable && text.trim() && <MessageSpeechButton text={text} className={actionClass} />}
+        <MessageActionButton
+          label={copyLabel}
+          hint={copied ? intl.formatMessage(i18n.copied) : copyLabel}
+          onClick={handleCopy}
+        >
+          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+        </MessageActionButton>
+        {onRetry && (
+          <MessageActionButton label={retryLabel} onClick={onRetry}>
+            <RotateCcw className="size-3.5" />
+          </MessageActionButton>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div

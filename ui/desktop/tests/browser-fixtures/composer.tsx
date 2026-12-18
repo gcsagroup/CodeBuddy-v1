@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { IntlProvider } from 'react-intl';
 import { toast, ToastContainer } from 'react-toastify';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
+import { chatImageDrag } from '../../src/workspace-panel/chatImageDrag';
 import { fixtureModel, fixtureProvider } from './composer-model-context';
 import '../../src/styles/main.css';
 import '../../src/styles/desktop-shell.css';
@@ -18,6 +19,7 @@ Object.assign(window, {
     platform: 'win32', logInfo: () => {},
     on: () => () => {},
     getSetting: async () => undefined,
+    getPathForFile: (file: File) => 'C:/isolated-composer-fixture/' + file.name,
     requestNetworkAccess: async () => true,
     openPastedText: async (text: string) => { Object.assign(window, { openedPastedText: text }); return { opened: true }; },
     listRecentDirs: async () => new URLSearchParams(location.search).has('hub') ? ['D:/Another'] : [],
@@ -120,10 +122,6 @@ Promise.all([
                     contextCapacitySource="service"
                     hideWorkingDirSwitcher
                     setView={() => {}}
-                    onSteerQueuedMessage={async (input) => {
-                      setSubmitted(input.msg);
-                      return true;
-                    }}
                     onStop={() => setBusy(false)}
                     onContinue={!busy && new URLSearchParams(location.search).has('stopped') ? () => setBusy(true) : undefined}
                     handleSubmit={(input, lifecycle) => {
@@ -144,7 +142,9 @@ Promise.all([
                   />
                 </div>
               </main>
-              <aside style={{ width: right }} className="shrink-0 bg-background-secondary" />
+              <aside style={{ width: right }} className="shrink-0 bg-background-secondary">
+                {location.search === '?drag' && <img src={pixel} alt="工作区预览" width={64} height={64} {...chatImageDrag(pixel)} />}
+              </aside>
             </div>
           </div>
         </MemoryRouter>

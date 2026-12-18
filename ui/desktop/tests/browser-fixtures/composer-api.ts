@@ -58,6 +58,8 @@ const client = {
     sessionExtensionsList_unstable: async () => ({ extensions: [] }),
   },
   extMethod: async (method: string, input: Record<string, unknown>) => {
+    if (method === '_codebuddy/session/input-queue' && 'fixtureQueue' in window)
+      return (window as Window & { fixtureQueue(input: Record<string, unknown>): Promise<unknown> }).fixtureQueue(input);
     if (method === '_codebuddy/session/input-queue' && input.action === 'get')
       return { version: 1, revision: 0, paused: false, activeRunId: null, items: [], selection: null };
     if (method === '_goose/unstable/model-settings/read') {

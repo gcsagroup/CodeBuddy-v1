@@ -32,8 +32,8 @@ test('a draft workspace can be cleared without losing typed text', async () => {
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html?hub');
     const input = page.getByTestId('chat-input');
-    await expect(page.getByRole('heading', { name: '我是 CodeBuddy，一起把事情做好。' })).toBeVisible();
-    await expect(page.getByText('写代码与排错')).toBeVisible();
+    await expect(page.getByRole('heading', { name: '今天想做点什么？' })).toBeVisible();
+    await expect(page.getByText('审查代码')).toBeVisible();
     await expect(page.getByTestId('composer-stats')).toHaveCount(0);
     await input.fill('保留这条草稿');
     const chip = page.getByRole('button', { name: 'D:/Chosen' });
@@ -87,7 +87,7 @@ test('new chat immediately shows the pending message and restores the draft if s
     await expect(input).toHaveValue('');
     await expect(input).toHaveAttribute('placeholder', '正在创建聊天');
     await expect(page.getByRole('button', { name: '正在创建聊天', exact: true }).locator('.animate-spin')).toBeVisible();
-    await expect(page.getByRole('heading', { name: '我是 CodeBuddy，一起把事情做好。' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: '今天想做点什么？' })).toHaveCount(0);
     const shimmer = page.locator('.chat-creation-shimmer');
     await expect(shimmer).toHaveCSS('animation-name', 'chat-creation-shimmer');
     const position = await shimmer.evaluate(element => getComputedStyle(element).backgroundPosition);
@@ -366,6 +366,49 @@ test('attachments grow above a full-width editor and hover previews never change
     await textBlock.hover();
     await expect(page.getByRole('tooltip')).toBeVisible();
     await page.screenshot({ path: resolve('../../.local/attachment-hover-final.png') });
+  } finally { await page.close(); }
+});
+
+test('dragging a preview into the draft can be cancelled, then retried without duplicate attachments', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html?drag');
+    const input = page.getByTestId('chat-input');
+    await input.fill('保留已有文字');
+    const preview = page.getByRole('img', { name: '工作区预览' });
+    const images = page.getByTestId('composer-attachments').locator('[data-attachment-kind="image"]');
+    await preview.hover();
+    await page.mouse.down();
+    await input.hover();
+    await expect(page.locator('[data-image-hover]')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await expect(page.locator('[data-image-hover]')).toHaveCount(0);
+    await expect(images).toHaveCount(0);
+    await preview.dragTo(input);
+    await expect(images).toHaveCount(1);
+    await expect(input).toHaveValue('保留已有文字');
+    await expect(page.locator('[data-submissions]')).toHaveAttribute('data-submissions', '0');
+  } finally { await page.close(); }
+});
+
+test('dropping a PNG on the editor appends one image and preserves the unsent draft', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html');
+    const input = page.getByTestId('chat-input');
+    await input.fill('保留这条草稿');
+    const files = await page.evaluateHandle(async () => {
+      const canvas = document.createElement('canvas');
+      const blob = await new Promise<Blob>(resolve => canvas.toBlob(value => resolve(value!)));
+      const data = new DataTransfer();
+      data.items.add(new File([blob], 'test.png', { type: 'image/png' }));
+      return data;
+    });
+    await input.dispatchEvent('drop', { dataTransfer: files });
+    await expect(page.getByTestId('composer-attachments').locator('[data-attachment-kind="image"]')).toHaveCount(1);
+    await expect(input).toHaveValue('保留这条草稿');
+    await expect(page.locator('[data-submissions]')).toHaveAttribute('data-submissions', '0');
   } finally { await page.close(); }
 });
 
@@ -750,7 +793,7 @@ for (const mode of ['workgroup', 'delegation']) test(`selected team keeps Send a
     const send = page.getByRole('button', { name: '发送', exact: true });
     const chip = page.getByLabel('自定义智能体', { exact: true });
     await expect(chip).toContainText('界面优化团队');
-    await expect(chip).toContainText(mode === 'workgroup' ? '团队协作' : '负责人委派');
+    await expect(chip).toHaveAttribute('title', mode === 'workgroup' ? '界面优化团队 · 团队协作' : '界面优化团队 · 负责人委派');
     await input.fill('在侧栏展开时发送');
     for (const left of [0, 240, 270, 304, 360, 240]) {
       await page.getByLabel('左侧宽度').fill(String(left));
@@ -871,47 +914,71 @@ test('continuous resizing keeps each toolbar group aligned and its open menu on 
   } finally { await page.close(); }
 });
 
-test('queued rows support steering, editing, sorting, removing and folding without stopping delivery', async () => {
+test('queue controls edit, reorder, prioritize and remove without stopping delivery', async () => {
   const page = await browser.newPage({ viewport: { width: 1320, height: 760 } });
+  // Exercise the same queue owner as the desktop. Only the model and storage are isolated.
+  const { InputQueue } = await import('../../../../runtime/input-queue.mjs');
+  const session = { id: 'composer-layout' };
+  const turn = Promise.withResolvers<void>();
+  const owner = { run: { runId: 'turn' }, done: turn.promise };
+  let busyTurn = true;
+  const received = new Map<string, string>();
+  const queue = new InputQueue({
+    readSession: () => structuredClone(session),
+    updateSession: async (_id: string, change: (value: typeof session) => void) => change(session),
+  }, {
+    active: () => busyTurn ? owner : undefined,
+    closing: () => false,
+    inputIds: async () => [...received.keys()],
+    steer: async (_id: string, item: { id: string; content: string }) => {
+      received.set(item.id, item.content);
+    },
+    dispatch: async (_id: string, items: { id: string; content: string }[]) => {
+      for (const item of items) received.set(item.id, item.content);
+      return { stopReason: 'end_turn' };
+    },
+  });
   try {
+    await page.exposeFunction('fixtureQueue', (command: Record<string, unknown>) =>
+      queue.request(session.id, command, {}));
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html');
     const busy = page.getByRole('button', { name: '切换运行状态' });
     await busy.click();
     const input = page.getByTestId('chat-input');
-    const panel = page.getByTestId('message-queue');
+    const panel = page.getByTestId(/^(message-queue|saved-message-drafts)$/);
     for (const msg of ['核对目录结构', '补充验收条件', '先运行组件测试', '删除临时备注']) {
       await input.fill(msg);
-      await input.press('Enter');
+      // The default follow-up mode steers the current turn. Queue these messages explicitly.
+      await input.press('Control+Enter');
+      await expect(input).toHaveValue('');
     }
     const rows = panel.locator('[data-queue-row]');
     await expect(rows).toHaveCount(4);
-    const row = (text: string) => rows.filter({ has: page.getByRole('button', { name: text, exact: true }) });
-    await row('补充验收条件').getByRole('button', { name: '更多消息操作' }).click();
-    await expect(page.getByRole('menuitem')).toHaveCount(2);
-    const bounds = (await page.getByTestId('composer-container').boundingBox())!;
-    const menu = (await page.getByRole('menu').boundingBox())!;
-    const top = Math.max(0, Math.min(bounds.y, menu.y) - 8);
-    await page.screenshot({
-      path: test.info().outputPath('queue-menu.png'),
-      animations: 'disabled',
-      clip: { x: bounds.x - 4, y: top, width: bounds.width + 8, height: bounds.y + bounds.height - top },
-    });
-    await page.getByRole('menuitem', { name: '编辑消息' }).click();
+    const row = (text: string) => rows.filter({ hasText: text });
+    await row('补充验收条件').getByRole('button', { name: '编辑消息' }).click();
     await expect(panel.getByRole('textbox')).toBeFocused();
     await panel.getByRole('textbox').fill('补充 Windows 验收条件');
     await panel.getByRole('button', { name: '保存', exact: true }).click();
-    await row('先运行组件测试').dragTo(row('核对目录结构'));
-    await expect(rows.first()).toContainText('先运行组件测试');
-    await row('补充 Windows 验收条件').getByRole('button', { name: '引导' }).click();
-    await expect(page.getByRole('status').filter({ hasText: '补充 Windows 验收条件' })).toBeVisible();
+    await panel.getByRole('button', { name: '继续发送' }).click();
+    await expect(page.getByTestId('message-queue')).toBeVisible();
     await row('删除临时备注').getByRole('button', { name: '将此消息从队列中移除' }).click();
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toHaveText(/核对目录结构/);
+    await row('先运行组件测试').locator('[data-queue-drag-handle]').dragTo(row('核对目录结构'));
+    await expect(rows.first()).toContainText('先运行组件测试');
+    await row('补充 Windows 验收条件').getByRole('button', { name: '优先发送' }).click();
+    await expect.poll(() => [...received.values()]).toEqual(['补充 Windows 验收条件']);
     await expect(rows).toHaveCount(2);
-    await rows.first().getByRole('button', { name: '更多消息操作' }).click();
-    await page.getByRole('menuitem', { name: '收起队列' }).click();
-    await expect(rows).toHaveCount(0);
-    await expect(panel.getByRole('button', { name: '展开队列' })).toBeVisible();
+    await expect(rows.last()).toContainText('核对目录结构');
+    await panel.screenshot({ path: test.info().outputPath('queue-controls.png') });
     await busy.click();
+    busyTurn = false;
+    turn.resolve();
     await expect(panel).toHaveCount(0);
-    await expect(page.getByRole('status').filter({ hasText: '核对目录结构' })).toBeVisible();
-  } finally { await page.close(); }
+    await expect.poll(() => [...received.values()]).toEqual(['补充 Windows 验收条件', '先运行组件测试', '核对目录结构']);
+  } finally {
+    busyTurn = false;
+    turn.resolve();
+    await page.close();
+  }
 });

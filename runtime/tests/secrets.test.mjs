@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { protectSecret, revealSecret, useDesktopCredentialReader } from '../secrets.mjs';
+import { protectSecret, revealSecret, useDesktopCredentialReader, warmDesktopCredentialReader } from '../secrets.mjs';
 
 test('desktop DPAPI reader isolates responses, survives invalid envelopes and closes with the service',
   { skip: process.platform !== 'win32' }, async () => {
@@ -11,6 +11,8 @@ test('desktop DPAPI reader isolates responses, survives invalid envelopes and cl
     const second = await protectSecret('fixture-B ' + 'z'.repeat(30000));
     const release = useDesktopCredentialReader();
     try {
+      warmDesktopCredentialReader();
+      warmDesktopCredentialReader();
       const corrupt = Buffer.from(first.ciphertext, 'base64');
       corrupt[corrupt.length - 1] ^= 1;
       const results = await Promise.allSettled([

@@ -34,17 +34,76 @@ test('saved title recovery does not gate readiness and shutdown still drains its
   assert.equal((await openStore(directory)).readSession('old').title, '新对话', 'Shutdown cancels pending title changes');
 });
 
+test('first screen follows saved connections before native schedules are ready', async t => {
+  for (const saved of [false, true]) {
+    const dataDir = await mkdtemp(path.join(tmpdir(), 'codebuddy-startup-profile-'));
+    t.after(() => rm(dataDir, { recursive: true, force: true }));
+    if (saved) {
+      const store = await openStore(dataDir);
+      await store.update(state => {
+        state.providers.push({ id: 'offline', displayName: 'Local', enabled: false, models: [] });
+      });
+    }
+    const events = [];
+    const app = await createCompatServer({
+      dataDir, secret: 'isolated-profile-startup',
+      onProfileReady: value => events.push(value),
+      driver: { async startNativeSchedules() { events.push('schedules'); }, async close() {} },
+    });
+    try {
+      assert.deepEqual(events, [saved, 'schedules']);
+    } finally {
+      await app.close();
+    }
+  }
+});
+
 test('a damaged profile fails startup and releases its lease after runtime loading', async t => {
   const dataDir = await mkdtemp(path.join(tmpdir(), 'codebuddy-startup-invalid-'));
   t.after(() => rm(dataDir, { recursive: true, force: true }));
   await writeFile(path.join(dataDir, 'state.json'), 'truncated');
   let runtimeLoaded = false;
-  await assert.rejects(createCompatServer({ dataDir, secret: 'isolated-startup-test', onRuntimeLoaded() {
+  await assert.rejects(createCompatServer({ dataDir, secret: 'isolated-startup-test',
+    onProfileReady() { assert.fail('A damaged profile must never be reported as empty'); },
+    onRuntimeLoaded() {
     runtimeLoaded = true;
   } }), SyntaxError);
   assert.equal(runtimeLoaded, true);
   const lease = await acquireProfileLock(dataDir);
   lease.close();
+});
+
+test('desktop migration initializes missing settings in one durable write and preserves custom data', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'codebuddy-desktop-migration-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { default: defaultModel } = await import('./fixtures/legacy-models.json', { with: { type: 'json' } });
+  const source = (await openStore(dir, { defaultModel })).read();
+  const custom = { ...source.providers[0], id: 'custom_local_test' };
+  source.providers.push(custom);
+  source.defaults = { providerId: custom.id, modelId: custom.models[0] };
+  source.extensions.push({ configKey: 'developer', enabled: false });
+  source.sessions.push({ id: 'archive', updates: [{ text: 'x'.repeat(1100000) }] });
+  await writeFile(path.join(dir, 'state.json'), JSON.stringify(source));
+  let writes = 0;
+  const boot = async () => {
+    const store = await openStore(dir, {
+      desktopBoot: true, prepareExtensions: RuntimeSettings.ensureBuiltinExtensions,
+      replaceFile: async (from, to) => { await rename(from, to); writes++; },
+    });
+    await new RuntimeSettings(store).initialize();
+    await new CodeProRuns(store).initialize();
+    await new CodeProReviews(store, {}).initialize();
+    return store;
+  };
+  await boot();
+  assert.equal(writes, 1);
+  const restored = (await boot()).read();
+  assert.equal(writes, 1);
+  assert.deepEqual(restored.providers, [custom]);
+  assert.deepEqual(restored.defaults, source.defaults);
+  assert.deepEqual(restored.sessions, source.sessions);
+  assert.deepEqual(restored.extensions.filter(x => x.configKey === 'developer'), source.extensions);
+  assert.ok(restored.extensions.some(x => x.configKey === 'git'));
 });
 
 test('restarting a healthy profile does not rewrite history; interrupted reviews still recover once', async t => {

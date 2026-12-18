@@ -7,6 +7,50 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
 
+test('desktop cold open keeps large legacy transcripts intact through migration, updates and failed writes', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'cbd-inline-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'state.json');
+  const { default: defaultModel } = await import('./fixtures/legacy-models.json', { with: { type: 'json' } });
+  const original = (await openStore(dir, { defaultModel })).read();
+  const saved = { ...original.providers[0], id: 'custom_user_model' };
+  original.providers.push(saved);
+  const updates = [{ text: '中文🙂'.repeat(170000) }, { text: JSON.stringify({ sessions: ['}{', '],', '"'] }) }];
+  original.sessions.push({ id: 'one', title: '一', updates }, { id: 'two', updates: [{ text: 'ok' }] });
+  await writeFile(file, JSON.stringify(original));
+  const blocked = async () => { throw new Error('fixture replace rejected'); };
+  await assert.rejects(openStore(dir, { desktopBoot: true, replaceFile: blocked }), /fixture replace rejected/);
+  assert.deepEqual(JSON.parse(await readFile(file)), original);
+  const store = await openStore(dir, { desktopBoot: true });
+  assert.deepEqual(store.read(['providers']).providers, [saved]);
+  assert.deepEqual(store.read(['sessions'], { sessionFields: ['id'] }).sessions, [{ id: 'one' }, { id: 'two' }]);
+  await store.updateSession('two', s => { s.title = 'changed'; }, { omitUpdates: true });
+  const first = store.readSession('one');
+  first.updates[0].text = 'not persisted';
+  assert.deepEqual(store.readSession('one').updates, updates);
+  await store.updateSession('one', s => { s.title = 'new'; }, { omitUpdates: true });
+  const next = await openStore(dir);
+  assert.deepEqual(next.readSession('one'), { id: 'one', title: 'new', updates });
+  assert.equal(next.readSession('two').title, 'changed');
+  assert.deepEqual(next.read(['providers']).providers, [saved]);
+  const raw = await readFile(file, 'utf8');
+  await writeFile(file, raw.replace('"text":"ok"', '"text":oops'));
+  await assert.rejects(openStore(dir, { desktopBoot: true }), SyntaxError);
+});
+
+test('nested session arrays do not replace top-level sessions on large profile writes', async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'cbd-nested-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const state = { version: 1, other: { sessions: [{ id: 'nested' }] },
+    sessions: [{ id: 'real', updates: [{ data: 'x'.repeat(1100000) }] }] };
+  const file = path.join(dir, 'state.json');
+  await writeFile(file, JSON.stringify(state));
+  const store = await openStore(dir, { desktopBoot: true });
+  await store.updateSession('real', s => { s.title = 'preserved'; });
+  state.sessions[0].title = 'preserved';
+  assert.deepEqual(JSON.parse(await readFile(file)), state);
+});
+
 test('opt-in history split preserves legacy data, atomic publication, recovery and rollback', async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cbd-history-'));
   t.after(() => rm(dir, { recursive: true, force: true }));

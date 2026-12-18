@@ -12,6 +12,7 @@ const service = await createCompatServer({
   dataDir: path.join(process.env.CODEBUDDY_HOME, 'backend'),
   secret: process.env.CODEBUDDY_SERVER__SECRET_KEY,
   onRuntimeLoaded: () => startup('opening-profile'),
+  onProfileReady: hasConnections => process.send?.({ type: 'profile-ready', pid: process.pid, hasConnections }),
 });
 startup('binding-listener');
 let closing;

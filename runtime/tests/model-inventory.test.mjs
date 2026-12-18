@@ -9,6 +9,24 @@ import { driverProvider, discover, inventory } from '../providers.mjs';
 import { Compat } from '../compat.mjs';
 import { permissionDriver } from './fixtures/permission-driver.mjs';
 
+test('startup admits the default before slower providers and shares refresh with a second caller', async t => {
+  const { store, owner } = await fixture(t);
+  await store.update(s => {
+    const base = s.providers[0];
+    s.providers = ['a', 'b', 'c', 'p'].map(id => ({ ...base, id }));
+    s.defaults = { providerId: 'p', modelId: 'keep' };
+  });
+  const seen = [], gate = Promise.withResolvers();
+  t.mock.method(owner, 'refresh', async id => { seen.push(id); await gate.promise; });
+  const initial = owner.start();
+  try {
+    assert.equal(initial, owner.start());
+    assert.deepEqual(seen, ['p', 'a', 'b']);
+  } finally { gate.resolve(); await initial; }
+  assert.deepEqual(seen, ['p', 'a', 'b', 'c']);
+  assert.deepEqual(store.read(['providers']).providers.map(p => p.id), ['a', 'b', 'c', 'p']);
+});
+
 test('connection switch persists, preserves selections and prevents disabled network calls', async t => {
   const { dir, store, owner } = await fixture(t);
   const host = new Compat(store, { close: async () => {}, permissions: permissionDriver() });

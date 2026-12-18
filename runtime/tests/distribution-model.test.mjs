@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
 import defaultModel from './fixtures/legacy-models.json' with { type: 'json' };
-import { providerStatus, driverProvider } from '../providers.mjs';
+import { providerStatus, driverProvider, modelConnectionIdentity } from '../providers.mjs';
 import { createCompatServer } from '../server.mjs';
 import { RuntimeSettings } from '../settings.mjs';
 import { VisionRouting } from '../vision-routing.mjs';
@@ -221,7 +221,7 @@ test('desktop server startup persists the preset without calling the model', asy
   } finally { await server.close(); }
 });
 
-test('upgrade retires only pristine presets, leaving customized connections and history intact', async t => {
+test('upgrade retires factory presets, leaving customized connections and history intact', async t => {
   const dir = await fixture(t);
   const old = await openStore(dir, { defaultModel });
   await old.update(s => { s.sessions.push({ id: 'keep', modelId: defaultModel.modelId }); });
@@ -232,4 +232,71 @@ test('upgrade retires only pristine presets, leaving customized connections and 
   assert.equal(next.sessions[0].id, 'keep');
   await old.update(s => { s.providers[0].apiUrl = 'https://user.example'; s.providers[1].secret = { kind: 'test' }; });
   assert.deepEqual((await openStore(dir)).read(), old.read());
+});
+
+test('upgrade removes refreshed LAN presets once, keeping same-host user connections and history', async t => {
+  const dir = await fixture(t);
+  const old = await openStore(dir, { defaultModel });
+  const { providers: [lan, qwen] } = old.read();
+  delete lan.contextWindows;
+  Object.assign(lan, { engine: 'openai_compatible', autoAppendApiVersion: true, enabled: true,
+    models: [defaultModel.modelId, 'server-discovered'], thinkingEfforts: { [defaultModel.modelId]: 'low' } });
+  lan.inventoryState = { connection: modelConnectionIdentity(lan), changes: [], checkedAt: Date.now(),
+    capabilities: Object.fromEntries(lan.models.map(name => [name, {}])) };
+  const user = { ...lan, id: 'custom_9af53584-3284-4176-94d7-b132ccddbb74' };
+  const route = { providerId: user.id, modelId: user.models[0], role: 'main' };
+  await old.update(s => {
+    s.providers = [lan, user, qwen];
+    s.sessions.push({ id: 'keep', providerId: lan.id, modelId: lan.models[0] });
+    s.modelRouting.routes = [route, { role: 'coder', providerId: qwen.id, modelId: qwen.models[0] }];
+    s.modelCapabilities.overrides.push({ providerId: user.id, modelId: user.models[0], imageInput: 'force_supported' });
+  });
+  const next = (await openStore(dir)).read();
+  assert.deepEqual(next.providers, [user]);
+  assert.deepEqual(next.defaults, { providerId: null, modelId: null });
+  assert.deepEqual(next.modelRouting.routes, [route]);
+  assert.equal(next.modelRouting.visionRoute.enabled, false);
+  assert.deepEqual(next.modelCapabilities.overrides, old.read().modelCapabilities.overrides.slice(1));
+  assert.deepEqual(next.sessions, old.read().sessions);
+  assert.deepEqual(JSON.parse(await readFile(path.join(dir, 'state.json'), 'utf8')), next);
+  const again = await openStore(dir, { replaceFile: async () => assert.fail('redundant migration') });
+  assert.deepEqual(again.read(), next);
+});
+
+test('earlier Gemma and Qwen factory lists are retired without changing a user default', async t => {
+  for (const vision of [false, true]) {
+    const dir = await fixture(t);
+    const legacy = structuredClone(defaultModel);
+    legacy.baseUrl = 'http://192.168.9.101:8001';
+    if (!vision) {
+      delete legacy.visionModelId;
+      legacy.additionalProviders[0].models.shift();
+    }
+    const old = await openStore(dir, { defaultModel: legacy });
+    const user = { id: 'custom_user', models: ['mine'] };
+    await old.update(s => {
+      s.providers.push(user);
+      s.defaults = { providerId: user.id, modelId: 'mine' };
+    });
+    const next = (await openStore(dir)).read();
+    assert.deepEqual(next.providers, [user]);
+    assert.deepEqual(next.defaults, old.read().defaults);
+  }
+});
+
+test('upgrade preserves manual additions, renamed connections, credentials and ambiguous records', async t => {
+  for (const edit of [
+    p => p.models.push('manually-added'),
+    p => { p.manualVerification = { connection: modelConnectionIdentity(p), ids: [p.models[0]] }; },
+    p => { p.displayName = 'My connection'; },
+    p => { p.headersProtected = { kind: 'test' }; },
+    p => { p.apiUrl += '/v1'; },
+    p => { p.models = ['mine']; p.inventoryState = { connection: 'stale', capabilities: { mine: {} } }; },
+    (p, s) => s.providers.push({ ...p, displayName: 'ambiguous' }),
+  ]) {
+    const dir = await fixture(t);
+    const old = await openStore(dir, { defaultModel });
+    await old.update(s => { s.providers.pop(); edit(s.providers[0], s); });
+    assert.deepEqual((await openStore(dir)).read(), old.read());
+  }
 });

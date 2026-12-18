@@ -65,6 +65,7 @@ export function publicFailure(error, observation = {}) {
       if (!code && (nativeCodes.has(value.data?.code) || localMessages.has(value.data?.code))) code = value.data.code;
       if (!providerCode && providerCodes.has(value.code)) providerCode = value.code;
       if (transportCodes.has(value.code)) transport.add(value.code);
+      if (transportCodes.has(value.data?.networkCode)) transport.add(value.data.networkCode);
       if (!providerCode && providerCodes.has(value.data?.code)) providerCode = value.data.code;
       // The SDK's LlmError retains provider facts on its immutable failure record.
       const nativeStatus = value.failure?.code === value.code ? value.failure?.status : undefined;

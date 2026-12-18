@@ -95,6 +95,14 @@ test('compact first request offers the selected pending desktop connection witho
   const baseUrl = `http://127.0.0.1:${server.address().port}`;
   const options = { mainAgentRole: { baseline: () => null, input: () => null }, backgroundMcp: true };
   const create = mcpServers => driver.createSession({ cwd: root, provider: { id: 'fixture', baseUrl, contextWindow: 65536 }, model: 'fixture', options: { ...options, mcpServers } });
+  const background = await create([{ serverName: 'exa', transport: 'streamable-http', url: `${baseUrl}/mcp`, backgroundStart: true }]);
+  await driver.prompt(background.sessionId, '你好');
+  const first = requests.at(-1);
+  assert.match(JSON.stringify(first.messages), /Pending MCP: exa/);
+  assert.doesNotMatch(JSON.stringify(first), /Wait via servers|Wait for pending MCP/i);
+  const discovery = first.tools.find(t => t.function.name === 'search_mcp_tools').function;
+  assert.match(discovery.parameters.properties.servers.description, /only if needed/i);
+  assert.ok(!first.tools.some(t => t.function.name.startsWith('mcp__')));
   const pending = await create([{ serverName: 'qwen_computer', transport: 'streamable-http', url: `${baseUrl}/mcp`, backgroundStart: true }]);
   await driver.prompt(pending.sessionId, '请检查目标窗口。');
   assert.match(JSON.stringify(requests.at(-1).messages), /Pending MCP: qwen_computer/);

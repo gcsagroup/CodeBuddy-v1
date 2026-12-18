@@ -64,6 +64,10 @@ export function observeModelTransport(ctx, publish, onStreamingOutput) {
       if (scope && !request.path?.split('?')[0].endsWith('/tokenize')) {
         scope.requests += 1;
         const timing = { request: scope.requests, createdMs: Math.round(performance.now() - scope.started) };
+        // Keep HTTP body size separate from the provider's token counters.
+        // Unknown lengths stay absent. Do not inspect bodies or headers.
+        if (Number.isSafeInteger(request.contentLength) && request.contentLength >= 0)
+          timing.requestBodyBytes = request.contentLength;
         requests.set(request, { scope, timing });
         scope.timings.push(timing);
         scope.report?.('request_created');

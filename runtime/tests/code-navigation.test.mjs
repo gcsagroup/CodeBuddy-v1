@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { developmentTools, assertCodeNavigationRuntime } from '../development-tools.mjs';
 
 const assets = fileURLToPath(new URL('../assets/', import.meta.url));
@@ -181,13 +182,50 @@ test('a linked project configuration is rejected without modifying the external 
   });
 
 
+test('offline navigation publishes one verified cache outside the project and rejects modified files',
+  { skip: process.platform !== 'win32' || !prepared, timeout: 30000 }, async t => {
+    const root = await realpath(await mkdtemp(path.join(tmpdir(), 'offline-navigation-')));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    const python = path.join(assets, '../py/dependencies/python/python.exe');
+    const run = promisify(execFile);
+    const source = path.join(root, 'source'), dest = path.join(root, 'runtime/assets');
+    const zip = path.join(dest, 'navigation.zip');
+    for (const file of ['serena/serena/cli.py', 'serena/mcp/__init__.py', 'pyright/dist/pyright-langserver.js']) {
+      await mkdir(path.dirname(path.join(source, file)), { recursive: true });
+      await writeFile(path.join(source, file), 'original');
+    }
+    await mkdir(dest, { recursive: true });
+    await run(python, ['-I', '-B', path.join(assets, '../../scripts/bundle-navigation.py'), source, zip]);
+    const sha256 = createHash('sha256').update(await readFile(zip)).digest('hex');
+    await writeFile(path.join(root, 'manifest.json'), JSON.stringify({ files: [{ path: 'runtime/assets/navigation.zip', sha256 }] }));
+    const open = (workspace = source) => run(python, ['-I', '-B', '-c',
+      'import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); from code_navigation_payload import navigation_payload; print(navigation_payload(Path(sys.argv[2]),Path(sys.argv[3])))',
+      assets, dest, workspace], { env: { ...process.env, CODEBUDDY_HOME: root, PYTHONUTF8: '1' }, windowsHide: true });
+    await assert.rejects(open(root), /outside the workspace/);
+    const [a,b] = await Promise.all([open(), open()]);
+    assert.equal(a.stdout, b.stdout);
+    const cache = path.join(root, 'cache/CodeBuddy-navigation', sha256.slice(0, 24));
+    const file = path.join(cache, 'serena/serena/cli.py');
+    assert.equal(await readFile(file, 'utf8'), 'original');
+    const before = (await fsPromises.stat(file)).mtimeMs;
+    await open();
+    assert.equal((await fsPromises.stat(file)).mtimeMs, before);
+    await writeFile(path.join(cache, 'serena/unexpected.pth'), 'ignored');
+    await assert.rejects(open(), /Invalid navigation cache/);
+    await rm(path.join(cache, 'serena/unexpected.pth'));
+    await writeFile(file, 'modified');
+    await assert.rejects(open(), /Invalid navigation cache/);
+    await writeFile(zip, 'corrupted');
+    await assert.rejects(open(), /archive integrity check failed/);
+  });
+
 test('missing and incomplete navigation payloads fail before spawning a language server', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'navigation-payload-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await assert.rejects(assertCodeNavigationRuntime(root), error =>
     error.code === 'CODE_NAVIGATION_UNAVAILABLE' && /Serena.*Pyright/.test(error.message));
   for (const file of ['py/dependencies/python/' + (process.platform === 'win32' ? 'python.exe' : 'bin/python3'),
-    'assets/code-navigation.py', 'assets/code_navigation_runtime.py', 'assets/serena/serena/cli.py', 'assets/serena/mcp/__init__.py']) {
+    'assets/code-navigation.py', 'assets/code_navigation_runtime.py', 'assets/code_navigation_payload.py', 'assets/serena/serena/cli.py', 'assets/serena/mcp/__init__.py']) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), 'fixture');
   }

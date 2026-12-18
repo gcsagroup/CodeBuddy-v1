@@ -31,7 +31,11 @@ export class ModelInventory {
   }
   async startup() {
     if (!desktopNetworkAllowed() || this.closed) return;
-    const providers = this.store.read(['providers']).providers.filter(p => providerStatus(p).isConfigured);
+    const state = this.store.read(['providers', 'defaults']);
+    const providers = state.providers.filter(p => providerStatus(p).isConfigured);
+    // Cold Send uses the saved default even when it was configured last.
+    const selected = providers.findIndex(p => p.id === state.defaults?.providerId);
+    if (selected > 0) providers.unshift(...providers.splice(selected, 1));
     let next = 0;
     await Promise.all(Array.from({ length: Math.min(3, providers.length) }, async () => {
       while (next < providers.length && !this.closed) {

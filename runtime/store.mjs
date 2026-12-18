@@ -6,6 +6,7 @@ import path from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
+import { readFileSync } from "node:fs";
 
 function* writeChunks(chunks) {
   const limit = 1024 * 1024;
@@ -27,19 +28,47 @@ function* writeChunks(chunks) {
   if (size) yield Buffer.concat(pending, size);
 }
 
-// Match the entire unedited 1.43.25 records, including empty credentials.
-// Custom connections (even to these hosts) and conversation snapshots are user data.
-function retireFactoryProviders(state) {
-  const common = { basePath: null, requiresAuth: false, supportsStreaming: true, preservesThinking: true,
-    catalogProviderId: null, secret: null, headersProtected: null };
-  const chat = 'gemma-4-26B-A4B-it-uncensored-FP8-W8A16';
-  const original = [
-    { ...common, id: 'custom_codebuddy_lan', engine: 'openai', displayName: 'CodeBuddy LAN',
-      apiUrl: 'http://192.168.50.231:8001', models: [chat, 'CUA-S1-Qwen3.5-4B'], contextWindows: { [chat]: 65536 } },
-    { ...common, id: 'custom_codebuddy_qwen_lan', engine: 'openai_compatible', displayName: 'CodeBuddy LAN · Qwen',
-      apiUrl: 'http://192.168.9.120:8001', models: ['qwen3.8-flash-next-uncensored', 'Qwen3.8-27B-FP4', 'Qwen3.8-27B-CyberSecurity'] },
-  ];
-  const retired = new Set(original.filter(p => state.providers?.some(v => isDeepStrictEqual(v, p))).map(p => p.id));
+// Only distribution builds assigned these IDs. User-created connections get
+// independent IDs even when the name, server and models are identical.
+const gemma = 'gemma-4-26B-A4B-it-uncensored-FP8-W8A16';
+const qwen = ['Qwen3.8-27B-FP4', 'Qwen3.8-27B-CyberSecurity'];
+const factoryLan = [
+  { id: 'custom_codebuddy_lan', displayName: 'CodeBuddy LAN',
+    urls: ['http://192.168.9.101:8001', 'http://192.168.50.231:8001'],
+    lists: [[gemma], [gemma, 'CUA-S1-Qwen3.5-4B']], contextWindows: { [gemma]: 65536 } },
+  { id: 'custom_codebuddy_qwen_lan', displayName: 'CodeBuddy LAN · Qwen',
+    urls: ['http://192.168.9.120:8001'],
+    lists: [qwen, ['qwen3.8-flash-next-uncensored', ...qwen]] },
+];
+
+async function matchesFactoryLan(provider, preset) {
+  const { id, apiUrl, engine, models, inventoryState, contextWindows, thinkingEfforts,
+    autoAppendApiVersion = true, enabled = true, ...connection } = provider;
+  if (id !== preset.id || !preset.urls.includes(apiUrl) || !Array.isArray(models) ||
+      !['openai', 'openai_compatible'].includes(engine) || autoAppendApiVersion !== true ||
+      typeof enabled !== 'boolean' || (contextWindows && !isDeepStrictEqual(contextWindows, preset.contextWindows)))
+    return false;
+  // Keep credentials, manually verified models and unknown customizations.
+  if (!isDeepStrictEqual(connection, { displayName: preset.displayName, basePath: null,
+    requiresAuth: false, supportsStreaming: true, preservesThinking: true,
+    catalogProviderId: null, secret: null, headersProtected: null })) return false;
+  if (preset.lists.some(list => isDeepStrictEqual(models, list))) return true;
+
+  // ModelInventory replaces the list on discovery. Only accept the complete
+  // inventory for this connection, never an extra model entered by the user.
+  if (!inventoryState?.capabilities || !inventoryState.connection) return false;
+  const { modelConnectionIdentity } = await import('./providers.mjs');
+  return inventoryState.connection === modelConnectionIdentity(provider) &&
+    Object.keys(inventoryState.capabilities).length === models.length &&
+    models.every(model => Object.hasOwn(inventoryState.capabilities, model));
+}
+
+async function retireFactoryProviders(state) {
+  const retired = new Set();
+  for (const preset of factoryLan) {
+    const matches = state.providers.filter(p => p.id === preset.id);
+    if (matches.length === 1 && await matchesFactoryLan(matches[0], preset)) retired.add(preset.id);
+  }
   if (!retired.size) return;
   state.providers = state.providers.filter(p => !retired.has(p.id));
   if (retired.has(state.defaults?.providerId)) state.defaults = { providerId: null, modelId: null };
@@ -99,13 +128,83 @@ async function stageHistory(directory, updates, known) {
   return { parts, bytes: bytes.length, checksum: digest(bytes) };
 }
 
-export async function openStore(dataDir, { replaceFile = rename, defaultModel, onTiming, replaceDeletionFile, splitHistory } = {}) {
+// Find the end of one compact session object, skipping strings (including
+// escaped quotes). JSON.parse still validates every byte before publication.
+function sessionEnd(bytes, start) {
+  let depth = 0;
+  for (let i = start; i < bytes.length; i++) {
+    if (bytes[i] === 34) {
+      for (;;) {
+        i = bytes.indexOf(34, i + 1);
+        if (i < 0) return -1;
+        let escape = i;
+        while (bytes[escape - 1] === 92) escape--;
+        if ((i - escape) % 2 === 0) break;
+      }
+    } else if (bytes[i] === 123) depth++;
+    else if (bytes[i] === 125 && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+function deferredUpdates(bytes) {
+  return function readUpdates() {
+    const updates = JSON.parse(bytes.toString('utf8')).updates;
+    Object.defineProperty(this, 'updates', { value: updates, enumerable: true, writable: true, configurable: true });
+    return updates;
+  };
+}
+
+// Index the existing inline format in memory. Do not convert files or create
+// an independent index which can get out of sync after a crash or downgrade.
+function indexedSnapshot(bytes, serializedSessions) {
+  const field = '"sessions":[';
+  const key = bytes.indexOf(field);
+  if (key < 0) return;
+  const start = key + field.length;
+  let offset = start;
+  const ranges = [];
+  for (;;) {
+    if (bytes[offset] !== 123) return;
+    const end = sessionEnd(bytes, offset);
+    if (end < 0) return;
+    ranges.push([offset, end]);
+    if (bytes[end] === 93) { offset = end; break; }
+    if (bytes[end] !== 44) return;
+    offset = end + 1;
+  }
+  // A nested property, escaped field name or duplicate key must never
+  // substitute a different array for the root sessions field.
+  const marker = randomUUID();
+  const state = JSON.parse(bytes.toString('utf8', 0, start - 1) + JSON.stringify(marker) +
+    bytes.toString('utf8', offset + 1));
+  if (state.version !== 1 || state.sessions !== marker) return;
+  state.sessions = ranges.map(([from, to]) => {
+    // Separate buffers let deleted sessions be collected independently.
+    const raw = Buffer.from(bytes.subarray(from, to));
+    const session = JSON.parse(raw.toString('utf8'));
+    if (raw.length >= 256 * 1024 && Array.isArray(session.updates)) {
+      // Keep only metadata and the validated bytes until a transcript is read.
+      Object.defineProperty(session, 'updates', { enumerable: true, configurable: true, get: deferredUpdates(raw) });
+    }
+    serializedSessions.set(session, raw);
+    return session;
+  });
+  return state;
+}
+
+export async function openStore(dataDir, { replaceFile = rename, defaultModel, onTiming, replaceDeletionFile, splitHistory, desktopBoot = false, prepareExtensions } = {}) {
   await mkdir(dataDir, { recursive: true });
   const file = path.join(dataDir, "state.json");
   let state;
+  let serializedSessions = new Map();
   try {
-    // Decode once rather than flattening a large chain of UTF-8 chunks in JSON.parse.
-    state = JSON.parse((await readFile(file)).toString('utf8'));
+    // Only the private pre-listener Node process reads synchronously. This
+    // avoids interleaving hundreds of file callbacks with SDK module linking.
+    const bytes = desktopBoot ? readFileSync(file) : await readFile(file);
+    if (!splitHistory && bytes.length >= historyChunkSize)
+      state = indexedSnapshot(bytes, serializedSessions);
+    state ??= JSON.parse(bytes.toString('utf8'));
     if (![1, 2].includes(state.version)) throw Error("Unsupported preview data version");
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
@@ -190,7 +289,6 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     }
     state.version = 1;
   }
-  if (!defaultModel) retireFactoryProviders(state);
   const deletions = await openSessionDeletionJournal(dataDir, { replaceFile: replaceDeletionFile });
   const liveState = () => {
     if (!deletions.size) return state;
@@ -199,8 +297,6 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
   };
   let tail = Promise.resolve();
   let serializedRoots = new Map();
-  // Keys are committed session objects; writers and readers receive copies.
-  let serializedSessions = new Map();
   const sessionVersions = new WeakMap();
   let nextSessionVersion = 0;
   const report = (measurement) => {
@@ -401,6 +497,28 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     tail = result.catch(() => {});
     return result;
   };
+  // Only a desktop service boot requests settings initialization. A plain
+  // store open (including session editing) must preserve unrelated roots.
+  const retire = !defaultModel && state.providers?.some(p => factoryLan.some(preset => preset.id === p.id));
+  const initialize = prepareExtensions && state.sessions?.length > 0 && (retire || state.codeproRuns == null || state.reviews == null);
+  if (retire || initialize) {
+    const roots = retire ? ['providers', 'defaults', 'modelRouting', 'modelCapabilities'] : [];
+    // Materialize missing collections in the same durable write. Existing
+    // ledgers stay with their owners for replay and interruption recovery.
+    if (initialize) {
+      roots.push('extensions');
+      if (state.codeproRuns == null) roots.push('codeproRuns');
+      if (state.reviews == null) roots.push('reviews');
+    }
+    await update(async draft => {
+      if (retire) await retireFactoryProviders(draft);
+      if (initialize) {
+        if (Object.hasOwn(draft, 'codeproRuns')) draft.codeproRuns = [];
+        if (Object.hasOwn(draft, 'reviews')) draft.reviews = { snapshots: {}, records: {} };
+        await prepareExtensions(draft.extensions);
+      }
+    }, roots, { skipUnchanged: true });
+  }
   return {
     directory: path.resolve(dataDir),
     // Ephemeral cache token: changes only when a new committed object is published.

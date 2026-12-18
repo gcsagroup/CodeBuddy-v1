@@ -9,10 +9,14 @@ import { inspectImage } from './harness/skills/media-quality/inspect-image.mjs';
 // These are the same bundled entry points used by distribution preparation.
 // A source checkout may have no generated payload; report that before spawning.
 export async function assertCodeNavigationRuntime(runtime) {
+  const bundled = process.platform === 'win32' &&
+    (await stat(path.join(runtime, 'assets/navigation.zip'))
+      .catch(error => { if (!['ENOENT', 'ENOTDIR'].includes(error.code)) throw error; }))?.isFile();
   const required = [
     path.join('py/dependencies/python', process.platform === 'win32' ? 'python.exe' : 'bin/python3'),
-    'assets/code-navigation.py', 'assets/code_navigation_runtime.py', 'assets/serena/serena/cli.py', 'assets/serena/mcp/__init__.py',
-    'assets/pyright/dist/pyright-langserver.js',
+    'assets/code-navigation.py', 'assets/code_navigation_runtime.py', 'assets/code_navigation_payload.py',
+    ...(bundled ? ['../manifest.json'] :
+      ['assets/serena/serena/cli.py', 'assets/serena/mcp/__init__.py', 'assets/pyright/dist/pyright-langserver.js']),
   ];
   const missing = (await Promise.all(required.map(async file => {
     try { return (await stat(path.join(runtime, file))).isFile() ? null : file; }

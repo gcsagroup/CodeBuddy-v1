@@ -9,10 +9,13 @@ import { catalogModels, catalogThinkingProfile, catalogProviderForEndpoint, cata
 
 const RESPONSE_LIMIT = 2 * 1024 * 1024;
 const REQUEST_TIMEOUT_MS = 30_000;
+const LOCAL_OLLAMA_PROBE_TIMEOUT_MS = 90_000;
 const PROBE_OUTPUT_TOKENS = 128;
 // Advisory model metadata is shared across sessions, never fetched per turn.
 // The connection fingerprint invalidates it when endpoint or credentials change.
 const modelListings = new Map();
+const inventoryRefreshes = new Map();
+const SEND_METADATA_TIMEOUT_MS = 2000;
 const metadataTtlMs = 5 * 60_000;
 function listingKey(provider) {
   return createHash('sha256').update(JSON.stringify([endpoints(provider).discovery.href,
@@ -493,10 +496,30 @@ async function resolveContext(provider, model, authPending, retryAfterRefresh = 
   const catalogProviderId = providerCatalog(provider);
   const key = listingKey(provider);
   let cached = cachedModels(provider);
+  const refresh = inventoryRefreshes.get(key);
+  if (!cached && refresh) {
+    // Startup and concurrent session preparations share one discovery budget.
+    // Foreground credentials are still mandatory and awaited by driverProvider.
+    const remaining = refresh.deadline - performance.now();
+    if (remaining <= 0) return;
+    let timer;
+    try {
+      const expired = new Promise(resolve => {
+        timer = setTimeout(() => resolve(true), Math.ceil(remaining));
+      });
+      if (await Promise.race([refresh.listing.then(() => false), expired])) return;
+    } catch (error) {
+      // A silent background lookup cannot prompt for a locked keychain.
+      if (error?.code !== 'KEYCHAIN_ACCESS_UNAVAILABLE') return;
+    } finally {
+      clearTimeout(timer);
+    }
+    cached = cachedModels(provider);
+  }
   if (!cached) {
     cached = { expires: Date.now() + metadataTtlMs };
     modelListings.set(key, cached);
-    cached.pending = discover(provider, provider, { timeoutMs: 2000, authPending }).catch(error => {
+    cached.pending = discover(provider, provider, { timeoutMs: SEND_METADATA_TIMEOUT_MS, authPending }).catch(error => {
       // An unapproved background lookup says nothing about service support.
       // Let the next explicit request resolve metadata with its own credentials.
       if (modelListings.get(key) !== cached) return;
@@ -674,7 +697,15 @@ export function verifiedModels(provider) {
 }
 
 export async function availableModels(provider, options) {
-  const listed = await discover(provider, provider, options);
+  const key = options?.refreshMetadata ? listingKey(provider) : undefined;
+  const listing = discover(provider, provider, options);
+  if (key) inventoryRefreshes.set(key, { listing, deadline: performance.now() + SEND_METADATA_TIMEOUT_MS });
+  let listed;
+  try {
+    listed = await listing;
+  } finally {
+    if (key && inventoryRefreshes.get(key)?.listing === listing) inventoryRefreshes.delete(key);
+  }
   const pinned = verifiedModels(provider).filter(id => !cachedModels(provider)?.nonChatModels?.includes(id));
   return [...new Set([...pinned, ...listed])];
 }
@@ -708,7 +739,7 @@ async function validateSelection(provider, stored, legacyThinking, manual) {
       "One or more selected models are not available from this connection.",
     );
   }
-  const { completion } = endpoints(provider);
+  const { completion, engine } = endpoints(provider);
   auth.requestHeaders.set("Content-Type", "application/json");
   const responses = completion.pathname.endsWith("/responses");
   // Resolve the same capabilities and preference as chat. Listing a model says
@@ -731,10 +762,16 @@ async function validateSelection(provider, stored, legacyThinking, manual) {
     reasoning[selected.provider.compat.thinkingTokenBudgetField] = 256;
   const tool = { name: 'connection_check', description: 'Connection check only; no action is performed.',
     parameters: { type: 'object', properties: {}, required: [], additionalProperties: false } };
+  const localOllama = engine === 'ollama_compatible' &&
+    ['localhost', '127.0.0.1', '[::1]'].includes(completion.hostname);
+  // Keep the real tool schema, but ask for text: a tool call is not a completed probe.
+  const prompt = localOllama
+    ? 'This is a connectivity check. Respond with just the two letters OK. Do not call any tools.'
+    : 'Reply OK.';
   const payload = responses
     ? {
         model: provider.models[0],
-        input: "Reply OK.",
+        input: prompt,
         max_output_tokens: budget,
         tools: [{ type: 'function', ...tool }],
         ...reasoning,
@@ -742,7 +779,7 @@ async function validateSelection(provider, stored, legacyThinking, manual) {
       }
     : {
         model: provider.models[0],
-        messages: [{ role: "user", content: "Reply OK." }],
+        messages: [{ role: "user", content: prompt }],
         ...(completion.origin === 'https://api.openai.com'
           ? { max_completion_tokens: budget }
           : { max_tokens: budget }),
@@ -750,10 +787,12 @@ async function validateSelection(provider, stored, legacyThinking, manual) {
         ...reasoning,
         stream: false,
       };
+  // Loading a local model and generating the first reply can exceed the network timeout.
   const body = await requestJson(completion, {
     headers: auth.requestHeaders,
     method: "POST",
     payload,
+    timeoutMs: localOllama ? LOCAL_OLLAMA_PROBE_TIMEOUT_MS : REQUEST_TIMEOUT_MS,
   });
   const choice = Array.isArray(body.choices) ? body.choices[0] : undefined;
   const truncated = responses

@@ -10,7 +10,8 @@ import { createSourceStatus } from './source-status.mjs';
 import { clientDisconnectedError } from './session-connection.mjs';
 import { publicRpcError } from './error-presentation.mjs';
 import { createSpeechPlaybackServer } from './speech-playback.mjs';
-import { useDesktopCredentialReader } from './secrets.mjs';
+import { useDesktopCredentialReader, warmDesktopCredentialReader } from './secrets.mjs';
+import { desktopNetworkAllowed } from './desktop-network-consent.mjs';
 
 const previewSource = process.env.CODEBUDDY_HARNESS_PREVIEW === '1'
   ? createSourceStatus(path.dirname(fileURLToPath(import.meta.url))).catch(() => undefined)
@@ -22,7 +23,7 @@ const equal = (a, b) => {
     right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
 };
-export async function createCompatServer({ dataDir, secret, driver, defaultModel, onRuntimeLoaded }) {
+export async function createCompatServer({ dataDir, secret, driver, defaultModel, onRuntimeLoaded, onProfileReady }) {
   const startupStarted = performance.now();
   const traceStartup = phase => console.info('[Runtime startup timing]', JSON.stringify({
     phase, elapsedMs: Math.round(performance.now() - startupStarted), at_ms: Date.now(),
@@ -38,11 +39,42 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
     // Native scheduling requires the Host even for a new profile. Overlap
     // module linking with profile I/O, but construct the Host only after the
     // profile and source checks. Injected drivers need no native bootstrap.
+    const desktopBoot = !!onProfileReady && !driver && process.platform === 'win32';
+    const opening = openStore(profileLock.directory, {
+      defaultModel,
+      desktopBoot,
+      prepareExtensions: desktopBoot ? async extensions => {
+        const { RuntimeSettings } = await import('./settings.mjs');
+        await RuntimeSettings.ensureBuiltinExtensions(extensions);
+      } : undefined,
+      onTiming: timing => console.info(`[Store ${timing.operation ?? 'commit'} timing]`, JSON.stringify(timing)),
+    }).then(store => {
+      // The store has retired obsolete factory presets. A saved connection
+      // still belongs to the user even if disabled or missing a default.
+      if (onProfileReady) {
+        const { providers } = store.read(['providers']);
+        if (Array.isArray(providers)) {
+          onProfileReady(providers.length > 0);
+          if (!driver && desktopNetworkAllowed() &&
+              providers.some(p => p.enabled !== false && (p.secret || p.headersProtected)))
+            warmDesktopCredentialReader();
+        }
+      }
+      return store;
+    });
+    // Windows SDK linking monopolizes the event loop during a cold start.
+    // Give small profiles a chance to unblock the first screen first. Large
+    // profiles still overlap linking and errors still go through allSettled.
+    if (desktopBoot) {
+      let timer;
+      try {
+        await Promise.race([opening.catch(() => {}), new Promise(resolve => {
+          timer = setTimeout(resolve, 80);
+        })]);
+      } finally { clearTimeout(timer); }
+    }
     const [profile, runtime, conversation, harness] = await Promise.allSettled([
-      openStore(profileLock.directory, {
-        defaultModel,
-        onTiming: timing => console.info(`[Store ${timing.operation ?? 'commit'} timing]`, JSON.stringify(timing)),
-      }),
+      opening,
       import("./compat.mjs").then(module => {
         onRuntimeLoaded?.();
         return module;
@@ -170,6 +202,9 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
       ...(sourceStatus ? await sourceStatus() : {}),
       activeTurns: compat.active.size,
     });
+    // The inventory owner shares this work with warmStartup and the first
+    // prompt. Do not queue it behind native scheduling and MCP startup.
+    if (warmup && onProfileReady && process.platform === 'win32') void compat.modelInventory.start();
     await compat.initialize();
     traceStartup('compat-ready');
     appProxy = await createMcpAppProxy({ secret });

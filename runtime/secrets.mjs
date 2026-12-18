@@ -60,6 +60,8 @@ function startReader() {
       else idle = setTimeout(stop, 60000);
     }
   });
+  // A prestarted worker that never receives a read must also expire.
+  idle = setTimeout(stop, 60000);
   return { child, release() { if (!pending.length) stop(); }, read(ciphertext) {
     clearTimeout(idle);
     return new Promise((resolve, reject) => {
@@ -67,6 +69,13 @@ function startReader() {
       child.stdin.write(ciphertext + '\n');
     });
   } };
+}
+
+// Only prepare the process. No credentials are requested or retained here.
+export function warmDesktopCredentialReader() {
+  if (process.platform !== 'win32' || !desktopReaders || helper) return;
+  try { helper = startReader(); }
+  catch { /* A real read can retry and report startup failure. */ }
 }
 
 export function useDesktopCredentialReader() {

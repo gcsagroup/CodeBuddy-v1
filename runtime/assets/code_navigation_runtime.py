@@ -40,7 +40,7 @@ def _package(directory, name, version, boundary):
         raise NavigationUnavailable(f"Prepared {name} must have version {version}")
 
 
-def _settings_for_languages(languages, state, node, assets):
+def _settings_for_languages(languages, state, node, assets, payload_root=None):
     from solidlsp.ls_config import LanguageServerId
     from solidlsp.settings import SolidLSPSettings
     from solidlsp.language_servers.pyright_server import PYRIGHT_VERSION
@@ -72,9 +72,10 @@ def _settings_for_languages(languages, state, node, assets):
             raise NavigationUnavailable("Language-service cache is outside the host state directory") from error
 
         if language == LanguageServerId.PYTHON:
-            payload = assets / "pyright"
-            _package(payload, "pyright", PYRIGHT_VERSION, assets)
-            command = _file(payload / "dist" / "pyright-langserver.js", assets)
+            boundary = payload_root or assets
+            payload = boundary / "pyright"
+            _package(payload, "pyright", PYRIGHT_VERSION, boundary)
+            command = _file(payload / "dist" / "pyright-langserver.js", boundary)
             settings[language.get_key()] = {"ls_base_cmd": [str(node), str(command)], "ls_args": ["--stdio"]}
         else:
             versions = (DEFAULT_TYPESCRIPT_VERSION, DEFAULT_TYPESCRIPT_LANGUAGE_SERVER_VERSION)
@@ -149,7 +150,7 @@ def _project_config(workspace, config):
     return project
 
 
-def prepare_config(config, workspace, state, node_executable, assets, project_data):
+def prepare_config(config, workspace, state, node_executable, assets, project_data, payload_root=None):
     from serena.config.serena_config import RegisteredProject
 
     workspace, state, assets = Path(workspace).resolve(strict=True), Path(state).resolve(), Path(assets).resolve(strict=True)
@@ -170,7 +171,7 @@ def prepare_config(config, workspace, state, node_executable, assets, project_da
             (workspace / folder).resolve(strict=True).relative_to(workspace)
         except (OSError, ValueError) as error:
             raise NavigationUnavailable("Language-service workspace folders must stay inside the current workspace") from error
-    config.ls_specific_settings = _settings_for_languages(project.language_servers, state, node, assets)
+    config.ls_specific_settings = _settings_for_languages(project.language_servers, state, node, assets, payload_root)
     project_data = Path(project_data).resolve()
     if project_data.is_relative_to(workspace):
         raise NavigationUnavailable("Private navigation data must be outside the current workspace")
@@ -183,24 +184,25 @@ def prepare_config(config, workspace, state, node_executable, assets, project_da
     return config
 
 
-def create_server(workspace, state, node_executable, assets, project_data):
+def create_server(workspace, state, node_executable, assets, project_data, payload_root=None):
     from serena import __version__
     from serena.mcp import SerenaMCPFactory
     from serena.config.serena_config import ModeSelectionDefinitionWithAddedModes, SerenaConfig
 
-    factory_file = _file(inspect.getfile(SerenaMCPFactory), Path(__file__).resolve().parent / "serena")
+    serena_root = (payload_root or Path(__file__).resolve().parent) / "serena"
+    factory_file = _file(inspect.getfile(SerenaMCPFactory), serena_root)
     if (__version__ != "1.7.1.dev0"
             or hashlib.sha256(factory_file.read_bytes()).hexdigest() != "7b5aab7dcf91503be850ce580aa101d3713fccfe8bdfe32f8aa53ab33f130daa"
             or tuple(inspect.signature(SerenaMCPFactory._create_serena_agent).parameters)
             != ("self", "serena_config", "modes", "project_activation_error")):
         raise NavigationUnavailable("The protected Serena bootstrap contract requires a new version review")
-    config_file = _file(inspect.getfile(SerenaConfig), Path(__file__).resolve().parent / "serena")
+    config_file = _file(inspect.getfile(SerenaConfig), serena_root)
     if hashlib.sha256(config_file.read_bytes()).hexdigest() != "0149cbafedb537f769a00a8e1ee69f70cb7976657e419ffd1df9a736d16289e3":
         raise NavigationUnavailable("The protected Serena project configuration requires a new version review")
 
     # Check before the upstream factory's error/GUI handler. Its own config
     # reload must never replace this snapshot when the Agent is constructed.
-    prepared_config = prepare_config(SerenaConfig(), workspace, state, node_executable, assets, project_data)
+    prepared_config = prepare_config(SerenaConfig(), workspace, state, node_executable, assets, project_data, payload_root)
 
     class PreparedNavigationFactory(SerenaMCPFactory):
         def _create_serena_agent(self, serena_config, modes=None, project_activation_error=None):

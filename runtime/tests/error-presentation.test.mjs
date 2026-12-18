@@ -4,6 +4,17 @@ import { publicFailure, publicRpcError } from '../error-presentation.mjs';
 import { contextUpdates, publicErrorUpdate, recoveredCompactionUpdates } from '../context-updates.mjs';
 
 const privateText = 'PRIVATE_BODY_KEY_COOKIE_PATH';
+
+test('provider validation preserves known transport codes without exposing upstream text', () => {
+  for (const networkCode of ['ETIMEDOUT', 'ECONNREFUSED', privateText]) {
+    const error = { code: -32602, message: privateText, data: {
+      code: 'custom_provider_endpoint_unreachable', networkCode, message: privateText,
+    } };
+    const rpc = publicRpcError(error, '_goose/unstable/providers/custom/create');
+    assert.deepEqual(rpc.data.diagnostic.transportCodes, networkCode === privateText ? undefined : [networkCode]);
+    assert.equal(JSON.stringify(rpc).includes(privateText), false);
+  }
+});
 const unsafe = () => ({ message: privateText, body: privateText, headers: { authorization: privateText },
   url: `https://private.invalid/?token=${privateText}`, stack: `C:\\Users\\${privateText}\\work` });
 

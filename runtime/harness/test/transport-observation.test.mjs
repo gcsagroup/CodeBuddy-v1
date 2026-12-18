@@ -40,7 +40,7 @@ test('transport timings separate response wait from reasoning and text without c
   const dispose = observeModelTransport({ on(_name, callback) { handler = callback; return () => {}; } }, e => events.push(e));
   t.after(dispose);
   const next = async function* () {
-    const response = await fetch(`http://127.0.0.1:${server.address().port}/secret-path`, { method: 'POST', body: 'private request', headers: { Authorization: 'secret-token' } });
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/secret-path`, { method: 'POST', body: 'private \u8bf7\u6c42', headers: { Authorization: 'secret-token' } });
     await response.text();
     yield { type: 'reasoning-delta', text: 'private reasoning' };
     await delay(130);
@@ -69,6 +69,7 @@ test('transport timings separate response wait from reasoning and text without c
   assert.equal(end.reasoningEffort, 'low');
   assert.deepEqual(end.usage, { inputTokens: 3000, outputTokens: 8192, totalTokens: 13692, reasoningTokens: 8000, cacheReadTokens: 2000, cacheWriteTokens: 500 });
   const timing = end.timings[0];
+  assert.equal(timing.requestBodyBytes, Buffer.byteLength('private \u8bf7\u6c42'));
   assert.ok(timing.headersMs - timing.bodySentMs >= 100, JSON.stringify(timing));
   assert.ok(timing.sendHeadersMs >= timing.createdMs);
   assert.equal(timing.status, 200);

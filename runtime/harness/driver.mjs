@@ -146,7 +146,8 @@ function stalledProbe(session) {
 /** Boot the official Harness Host and expose the existing CodeBuddy transport seam. */
 export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instructionsHome, sharedSkillDir, managedWorkspaceRoot, projectFolders } = {}) {
   if (!dataDir) throw new TypeError('Harness dataDir is required for old/new data isolation');
-  await ensureGitEnvironment();
+  // Host initialization and ordinary chat do not launch Git. Only the
+  // execution paths below need a resolved PATH, even on a cold desktop.
   // The public entry establishes the alpha2 contracts before loading this driver.
   const { delegationDepthOf, foldSubagentDescriptor } = await import('@deepseek-ai/dsh-subagent');
   const root = resolve(dataDir);
@@ -964,6 +965,12 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (active.observationFailure) return { kind: 'deny', reason: active.observationFailure.message };
     try {
       await abortable(active.events, exec.signal);
+      // Refresh a stale Windows PATH only when a native shell needs it. Git
+      // tools also check their own environment before executing the binary.
+      if (process.platform === 'win32' && nativeShells.has(ctx.tools.get(exec.name, exec.agent))) {
+        await abortable(active.gitEnvironment ??= ensureGitEnvironment(), exec.signal);
+        if (active.cancelRequested || exec.signal.aborted) return { kind: 'cancel' };
+      }
       // A delegated stdio connection starts in its own scope. The parent's
       // catalog can be ready before the child's first model-issued call.
       // Resolve that target before looking up its live permission binding.
@@ -2300,7 +2307,6 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       const cancel = () => { try { driver.cancel(sessionId); } catch { /* Admission may not have opened a turn yet. */ } };
       signal?.addEventListener('abort', cancel, { once: true });
       try {
-        await ensureGitEnvironment();
         const skillAgent = await resolveAgent(sessionId);
         await ctx.get('codebuddySkillCatalog').inventory(ctx.workingDirectory.get(skillAgent.session));
         if (resumeGoal) {

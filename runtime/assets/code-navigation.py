@@ -7,9 +7,13 @@ import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
-site.addsitedir(str(root / "serena"))
-from mcp import ClientSession, StdioServerParameters
-from mcp.client.stdio import stdio_client
+
+def activate_payload(workspace):
+    sys.path.insert(0, str(root))
+    from code_navigation_payload import navigation_payload
+    payload = navigation_payload(root, Path(workspace))
+    site.addsitedir(str(payload / "serena"))
+    return payload
 
 async def main():
     request = json.load(sys.stdin)
@@ -18,6 +22,9 @@ async def main():
     if operation not in names:
         raise ValueError("Unsupported read-only query")
     workspace = str(Path(request["workspace"]).resolve(strict=True))
+    activate_payload(workspace)
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
     arguments = request.get("arguments", {})
     relative = arguments.get("relative_path")
     if relative:
@@ -75,7 +82,7 @@ def serve():
         join_navigation_job(args.job)
     workspace = str(Path(args.workspace).resolve(strict=True))
     state = Path(args.state).resolve()
-    site.addsitedir(str(root))
+    payload = activate_payload(workspace)
     from code_navigation_runtime import create_server
     # Never inherit project caches or the old global registered-project list.
     # Serena's ordinary loaders can deserialize pickle and migrate project YAML.
@@ -84,7 +91,7 @@ def serve():
         if Path(private_home).resolve().is_relative_to(Path(workspace)):
             raise ValueError("Private navigation data must be outside the current workspace")
         os.environ["SERENA_HOME"] = private_home
-        create_server(workspace, state, args.node, root, Path(private_home) / "project").run(transport="stdio")
+        create_server(workspace, state, args.node, root, Path(private_home) / "project", payload).run(transport="stdio")
 
 
 if __name__ == "__main__":

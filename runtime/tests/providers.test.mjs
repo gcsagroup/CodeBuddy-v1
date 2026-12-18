@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from "node:test";
 import {
+  availableModels,
   discover,
   driverProvider,
   inventory,
@@ -49,6 +50,40 @@ async function endpoint(t, handler) {
   t.after(() => new Promise((resolve) => server.close(resolve)));
   return { url: `http://127.0.0.1:${server.address().port}`, requests };
 }
+
+test('first send joins startup inventory without repeating list and schema probes', async t => {
+  const api = await endpoint(t);
+  const p = { id: 'concurrent', engine: 'openai_compatible', apiUrl: api.url, requiresAuth: false };
+  const refresh = () => availableModels(p, { refreshMetadata: true, allowEmpty: true, timeoutMs: 10000 });
+  const [models, route] = await Promise.all([refresh(), driverProvider({ ...p }, 'fixture-model')]);
+  assert.deepEqual(models, ['fixture-model', 'other-model']);
+  assert.equal(route.id, p.id);
+  assert.equal(api.requests.filter(r => r.url.endsWith('/models')).length, 1);
+  assert.equal(api.requests.filter(r => r.url.endsWith('/openapi.json')).length, 1);
+  await refresh();
+  assert.equal(api.requests.filter(r => r.url.endsWith('/models')).length, 2);
+});
+
+test('a pending inventory cannot block a different connection or outlive the send metadata budget', async t => {
+  const waiting = Promise.withResolvers();
+  const api = await endpoint(t, async (req, res) => {
+    if (req.headers['x-tenant'] === 'one') await waiting.promise;
+    res.end(JSON.stringify({ data: [{ id: 'fixture-model', supports_reasoning: false }] }));
+  });
+  const p = { id: 'slow', engine: 'openai_compatible', apiUrl: api.url, requiresAuth: false, headers: { 'x-tenant': 'one' } };
+  const refresh = availableModels(p, { refreshMetadata: true, allowEmpty: true, timeoutMs: 10000 });
+  try {
+    const other = await driverProvider({ ...p, headers: { 'x-tenant': 'two' } }, 'fixture-model');
+    assert.equal(other.reasoningEfforts, false);
+    // Send after a slow background list has exhausted its two seconds.
+    const elapsed = performance.now() + 2100;
+    t.mock.method(performance, 'now', () => elapsed);
+    const send = await Promise.race([driverProvider(p, 'fixture-model'), new Promise(resolve => setImmediate(resolve))]);
+    assert.ok(send, 'a pending inventory must not give each Send a fresh two seconds');
+    assert.equal(send.id, p.id);
+    assert.equal(api.requests.filter(r => r.url.endsWith('/models')).length, 2);
+  } finally { waiting.resolve(); await refresh; }
+});
 
 test('desktop metadata and discovery stay local until this profile grants access', async t => {
   const directory = await mkdtemp(path.join(tmpdir(), 'network-consent-'));
@@ -783,7 +818,10 @@ test('forbidden access is distinguished from rejected credentials during discove
 test("Ollama UI engine discovers tags and uses the compatible completion endpoint", async (t) => {
   const api = await endpoint(t);
   const store = memoryStore();
+  const deadlines = t.mock.method(AbortSignal, 'timeout');
   await saveProvider(store, input(api.url, { engine: "ollama_compatible" }));
+  assert.equal(deadlines.mock.calls[0].arguments[0], 30_000, 'discovery stays bounded');
+  assert.equal(deadlines.mock.calls.at(-1).arguments[0], 90_000, 'allow local model loading on the generation probe');
   assert.deepEqual(
     api.requests.map((req) => req.url),
     ["/api/tags", "/api/show", "/v1/chat/completions"],

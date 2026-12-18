@@ -16,7 +16,7 @@ export function renderSkillIndex(entries, presentation, update = false) {
       '<system-reminder>',
       ...(update ? ['Updated skill index. Reload previously loaded skills before use.'] : []),
       `Skills (${entries.length}, possibly partial): [${names.join(',')}].`,
-      'Search descriptions via search_mcp_tools({kind:"skills",query:"keywords"}) or browse with offset. Load named or relevant skills with skill({name:"exact-name"}) before acting unless already supplied as <skill_content>.',
+      'Search via search_mcp_tools({kind:"skills",query:"keywords",offset:0}). Before acting load matching or named skills via skill({name:"exact-name"}) unless given <skill_content>.',
       '</system-reminder>',
     ].join('\n');
   }

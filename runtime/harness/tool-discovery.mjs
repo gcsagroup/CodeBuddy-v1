@@ -291,10 +291,10 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     compactSkillNames: () => compact && isDefaultChat() && !isTeamLead(),
     description: 'Use visible tools directly. Send one discovery request at a time, then inspect its result. Keywords or servers return candidate summaries, not loaded tools; choose suitable candidates with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
     parameters: { type: 'object', properties: compact ? {
-      kind: { type: 'string', enum: ['tools', 'skills'], description: 'Default tools; skills searches current skill summaries.' },
+      kind: { type: 'string', enum: ['tools', 'skills'], default: 'tools' },
       query: { type: 'string' },
       names: { type: 'array', items: { type: 'string' }, maxItems: 5 },
-      servers: { type: 'array', items: { type: 'string' }, maxItems: 5, description: 'Wait for these MCP servers.' },
+      servers: { type: 'array', items: { type: 'string' }, maxItems: 5, description: 'Wait only for needed MCP names.' },
       offset: { type: 'integer', minimum: 0 },
     } : {
       kind: { type: 'string', enum: ['tools', 'skills'], description: 'Default tools; skills searches current skill summaries.' },
@@ -380,7 +380,8 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
           if ([...pendingIndex, server].join(', ').length > 320) break;
           pendingIndex.push(server);
         }
-        const hints = pending.length ? ['Pending MCP: ' + pendingIndex.join(', ') + (brief ? '. Wait via servers.' : '. Search returns all pending names; wait with servers when needed.')] : [];
+        // A background connection is status, not a request to block this turn.
+        const hints = pending.length ? ['Pending MCP: ' + pendingIndex.join(', ') + (brief ? '.' : '. Search returns all pending names; wait with servers when needed.')] : [];
         if (unavailable) hints.push(unavailable);
         // Only identifiers belong in the resident index. Full descriptions stay
         // in paginated discovery results so installing tools cannot grow the prompt.
@@ -480,7 +481,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     if (compact && !selected.size && !hasNamedFiles && sections) {
       for (const [index, section] of sections.entries()) {
         if (section.name === 'codebuddy:conversation-language') sections[index] = { ...section, text: deferDelegation ?
-          'Match the requested format. No task: briefly chat, no tools, forms or workspace details. If asked to use a tool, you MUST call it before answering. The automatic clock, environment and skill snapshots never count. Report missing capabilities.' :
+          'For an exact answer format, return it alone. Answer standalone chat directly. Use requested tools first or report unavailability. Snapshots do not count.' :
           'Match the requested detail. Reuse established results; update changed or uncertain facts. When the user specifies an exact answer format, return it alone.' };
       }
     }
@@ -491,14 +492,14 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     });
     return { ...assembly, ...(contexts ? { contexts } : {}), ...(sections ? { sections } : {}), tools: tools.map(tool => {
       if (deferDelegation && tool.name === 'read_agent_catalog') return project({ ...tool,
-        description: 'Read available settings before creating or editing a custom agent or team.' });
+        description: 'Read settings before creating or editing agents or teams.' });
       // Once schemas are visible the normal guidance directs the model to
       // call them. Repeating the initial search hint can cause lookup loops.
       if (deferDelegation && !selected.size && tool.name === 'search_mcp_tools') {
         const hint = delegationAvailable ? ' Delegate independent work via subagent' +
           (assembly.tools.some(t => t.name === 'list_agent_library' && applicable(t.name)) ? ' and list_agent_library' : '') + '.' : '';
         return project({ ...tool, description: (hasNamedFiles ? 'Workspace files: ' + JSON.stringify(namedFiles) + '. ' : '') +
-          'Use visible tools directly. For a requested tool not listed, search English keywords, load names:[exact_name] or query:"@code" for files. Wait for pending MCP via servers. Discovery grants no permission.' + hint });
+          'Search English keywords. Load names:[exact_name] or query:"@code" for files. No permission granted.' + hint });
       }
       if (hasNamedFiles && !selected.size && tool.name === 'search_mcp_tools')
         return project({ ...tool, description: 'Files found in the workspace: ' + JSON.stringify(namedFiles) + '. Search missing tools; load by exact name.' });

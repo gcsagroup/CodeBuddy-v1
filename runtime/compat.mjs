@@ -9,7 +9,7 @@ import { SessionDeletionCleanup } from './session-deletion-cleanup.mjs';
 import { createSessionConnection } from './session-connection.mjs';
 import { MAIN_CONVERSATION, ensureMainConversation, workspaceMemoryTool } from './main-conversation.mjs';
 import { MANAGED_APPROVAL, MANAGED_CHAT, managementTools, inspectMainWorkspace, managedTurnBrief } from './main-management.mjs';
-import { nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from './session-titles.mjs';
+import { firstTurnTitles, restoreMissingTitles } from './session-titles.mjs';
 import { agentProfileRequest, workspaceAgent, agentAllowsTool, bindAgentInput, agentInputProfile, agentBaselineProfile, sessionAgentSelection, sessionAgentConfiguration, agentInputConfiguration, agentBaselineConfiguration, setSessionAgentMainOverride, agentProfileChoice, createAgentSelection, createAgentConfigurationSelection, validateAgentInference } from './agent-profiles.mjs';
 import { agentConfigurationProfile, agentConfigurationMembers, withAgentMainRequest, agentConfigurationPreferenceKey, roleAgentConfiguration, overrideAgentConfiguration, withAgentCatalog } from './agent-configurations.mjs';
 import { captureAgentCatalog } from './agent-catalog.mjs';
@@ -969,8 +969,9 @@ export class Compat {
     const state = this.store.read(['agentProfiles', 'providers']);
     const summary = value => ({ name: value.name, description: typeof value.description === 'string' ? value.description.slice(0, 512) : '' });
     return {
-      agents: [...DEFAULT_AGENT_PRESETS.map(item => item.profile), ...(state.agentProfiles ?? [])]
-        .map(profile => ({ id: profile.id, revision: profile.revision, name: profile.name })),
+      agents: [...DEFAULT_AGENT_PRESETS, ...(state.agentProfiles ?? []).map(profile => ({ profile, description: profile.description }))]
+        .map(({ profile, description, tags }) => ({ id: profile.id, revision: profile.revision, name: profile.name,
+          description: description ?? '', tags: tags ?? profile.tags ?? [], skills: profile.skills })),
       skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(summary)],
       tools: [...new Set([...(native ?? []).map(tool => tool.name), ...AGENT_DRAFT_TOOL_NAMES, ...GIT_TOOL_NAMES, 'code_navigation', 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory'])]
         .filter(name => name !== 'skill').map(name => summary({ name, description: native?.find(tool => tool.name === name)?.description })),
@@ -3544,9 +3545,10 @@ export class Compat {
         ...(queueBatch ? { queuedWhileBusy: true } : {}), ...(presentation ? { presentation } : {}) } },
     }));
     let promptError;
-    let titleProposal;
     const titleLifetime = new AbortController();
     const titleSignal = AbortSignal.any([controller.signal, titleLifetime.signal]);
+    const titles = firstTurnTitles(this, s, users, updates, titleSignal, title =>
+      connection.notify('session/update', { sessionId: s.id, update: { sessionUpdate: 'session_info_update', title } }));
     let failedBeforeStop = false;
     const nativeFailureCodes = new Set();
     let terminalHttpFailure;
@@ -3580,6 +3582,7 @@ export class Compat {
       // The frozen renderer needs this acknowledgement before remote services
       // become ready, so sending a message is visible immediately.
       replay.users = users;
+      await titles.preview();
       for (const update of users)
         connection.notify("session/update", { sessionId: s.id, update });
       controller.signal.throwIfAborted();
@@ -3723,9 +3726,7 @@ export class Compat {
         },
         onEvent: async (event) => {
           promptEntry.nativeAttached.resolve();
-          if (!titleProposal && !event.internalControl && event.type === 'tool_result' && event.sessionId === s.id) {
-            titleProposal = proposeFirstTurnTitle(this, s, users, updates, titleSignal, true);
-          }
+          if (!event.internalControl && event.type === 'tool_result' && event.sessionId === s.id) titles.onTool();
           // One prompt can span several native turns while children settle.
           // A later cleanup turn cannot erase its already observed failure.
           if (event.type === 'harness_event' && event.sessionId === s.id &&
@@ -4177,7 +4178,7 @@ export class Compat {
             saved.messageCount += 1 + (updates.length ? 1 : 0);
             saved.updatedAt = new Date().toISOString();
           });
-        if (!promptError && result?.stopReason === 'end_turn') await nameFirstTurn(this, s, users, updates, controller.signal, titleProposal);
+        if (!promptError && result?.stopReason === 'end_turn') await titles.finish();
         const saved = this.session(s.id, { fields: ['title', 'updatedAt'] });
         connection.notify("session/update", {
           sessionId: s.id,

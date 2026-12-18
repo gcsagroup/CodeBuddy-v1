@@ -18,7 +18,6 @@ const i18n = defineMessages({
     id: 'messageUsageStats.tokensPerSecondUnit',
     defaultMessage: 'tok/s',
   },
-  turn: { id: 'messageUsageStats.turn', defaultMessage: 'Turn total' },
   turnDetail: { id: 'messageUsageStats.turnDetail', defaultMessage: 'Totals across reported calls in this turn. History is counted again when resent. Output can include tool arguments and reasoning.' },
   tokenUnit: {
     id: 'messageUsageStats.tokenUnit',
@@ -148,7 +147,6 @@ export default function MessageUsageStats({
         >
           {compact ? (
             <>
-              {turnTotal && <span>{intl.formatMessage(i18n.turn)}</span>}
               <Zap className="h-3 w-3" aria-hidden="true" />
               {hasValue(inputTokens) && (
                 <span>

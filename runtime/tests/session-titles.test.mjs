@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from '../session-titles.mjs';
+import { firstTurnTitles, nameFirstTurn, proposeFirstTurnTitle, restoreMissingTitles } from '../session-titles.mjs';
 
 const original = { id: 'chat', title: '新对话', messageCount: 0 };
 const users = [{ sessionUpdate: 'user_message_chunk', content: { type: 'text', text: '帮我生成一张关于小猫的图片' } }];
@@ -38,7 +38,7 @@ test('manual rename, cancellation and native fork during naming win the race', a
   }
 });
 
-test('overlap naming with tool activity once and publish only at settlement', async () => {
+test('a proposal alone never writes the product title', async () => {
   const { saved, host, calls } = fixture();
   const proposed = proposeFirstTurnTitle(host, original, users, [], signal, true);
   await proposed;
@@ -47,6 +47,34 @@ test('overlap naming with tool activity once and publish only at settlement', as
   assert.equal(saved.title, '小猫图片');
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], { user: users[0].content.text, assistant: '', topicOnly: true });
+});
+
+test('first-turn fallback is live, with one nonblocking proposal and no late overwrite', async () => {
+  for (const action of ['complete', 'rename', 'cancel', 'fork', 'error']) {
+    const { saved, host } = fixture();
+    const controller = new AbortController();
+    const seen = [];
+    const deferred = Promise.withResolvers();
+    let calls = 0;
+    host.driver.generateTitle = () => { calls++; return deferred.promise; };
+    const titles = firstTurnTitles(host, original, users, [], controller.signal, t => seen.push(t));
+    host.driver.previewTitle = () => '临时标题';
+    await titles.preview();
+    assert.deepEqual(seen, ['临时标题']);
+    assert.equal(saved.title, '临时标题');
+    titles.onTool();
+    titles.onTool();
+    if (action === 'rename') Object.assign(saved, { userSetName: true, title: '我的标题' });
+    if (action === 'cancel') controller.abort();
+    if (action === 'fork') saved.nativeSessionId = 'fork';
+    if (action === 'error') deferred.reject(new Error('unavailable'));
+    else deferred.resolve('正式标题');
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(seen, action === 'complete' ? ['临时标题', '正式标题'] : ['临时标题']);
+    await titles.finish();
+    assert.equal(saved.title, action === 'rename' ? '我的标题' : seen.at(-1));
+    assert.equal(calls, 1);
+  }
 });
 
 test('early title failures cannot interrupt a tool turn or overwrite its placeholder', async () => {

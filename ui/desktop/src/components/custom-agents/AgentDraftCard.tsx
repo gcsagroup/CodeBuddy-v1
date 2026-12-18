@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AgentProfilePreview } from './AgentProfilePreview';
-import { Bot } from 'lucide-react';
+import { useIntl } from '../../i18n';
+import { Bot, UserRound, UsersRound } from 'lucide-react';
+import { AgentAvatar } from './AgentAvatar';
 import { useNavigation } from '../../hooks/useNavigation';
 import type {
   Message,
@@ -19,6 +21,7 @@ import {
   type DraftQuery,
 } from './agentDraftReview';
 import { AppEvents } from '../../constants/events';
+import { useTeamText } from './teamMessages';
 import { useAgentText } from './agentMessages';
 import { AgentDraftRecoveryError } from './agentDraftRecoveryStorage';
 import { AcpTransportError } from '../../acp/createWebSocketStream';
@@ -97,6 +100,8 @@ export function AgentDraftCard({
   receipt: AgentDraftReceipt;
   readOnly?: boolean;
 }) {
+  const intl = useIntl();
+  const teamText = useTeamText();
   const text = useAgentText(),
     setView = useNavigation();
   const [busy, setBusy] = useState(false),
@@ -156,8 +161,13 @@ export function AgentDraftCard({
           ? current.draft.profiles[0]
           : undefined
       : undefined;
+  const draftTeam = !unavailable ? current?.draft.teams[0] : undefined;
+  const savedTeam = status === 'applied' && draftTeam
+    ? current?.result?.teams.find(team => team.id === draftTeam.id)
+    : undefined;
+  const teamAvatar = savedTeam?.avatar || draftTeam?.avatar;
   const name =
-    (status === 'applied' ? current?.result?.profiles[0]?.name : undefined) ??
+    (status === 'applied' ? current?.result?.teams[0]?.name ?? current?.result?.profiles[0]?.name : undefined) ??
     current?.draft.teams[0]?.name ??
     current?.draft.profiles[0]?.name ??
     receipt.name;
@@ -219,12 +229,53 @@ export function AgentDraftCard({
         <AgentProfilePreview profile={preview} />
       ) : (
         <div className="flex items-center gap-2">
-          <Bot size={18} />
-          <span className="min-w-0 flex-1 truncate text-sm font-medium">{name}</span>
+          {teamAvatar ? (
+            <AgentAvatar identity={draftTeam?.id} avatar={teamAvatar} className="size-8 shrink-0 text-2xl" />
+          ) : receipt.teams ? <UsersRound size={18} aria-hidden /> : <Bot size={18} aria-hidden />}
+          <span className={draftTeam ? 'min-w-0 flex-1 truncate text-base font-semibold' : 'min-w-0 flex-1 truncate text-sm font-medium'}>{name}</span>
         </div>
       )}
+      {!unavailable && current?.draft.teams.map(team => (
+        <div key={team.id} className="space-y-2 text-sm [overflow-wrap:anywhere]">
+          {[team.main, ...team.members].map((slot, index) => {
+            const fresh = current.draft.profiles.find(profile => profile.id === slot.role.id);
+            const savedSlot = index === 0 ? savedTeam?.main : savedTeam?.members?.find(item => item.id === slot.id);
+            const profile = savedSlot?.profile ?? fresh;
+            const overrides = savedSlot?.overrides ?? slot.overrides;
+            const label = overrides?.name || profile?.name || current.roleNames?.[slot.role.id];
+            const avatar = overrides?.avatar || profile?.avatar;
+            const duty = savedSlot?.duty ?? slot.duty;
+            return (
+              <div key={slot.id} className="flex items-start gap-2 py-0.5">
+                <div className="flex w-8 shrink-0 justify-center">
+                  {avatar ? (
+                    <AgentAvatar identity={profile?.id ?? slot.role.id} avatar={avatar} className="size-6 text-lg" />
+                  ) : (
+                    <UserRound size={16} aria-hidden className="mt-0.5 text-text-secondary" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-medium">{label ?? slot.id}</span>
+                    <span className="text-xs text-text-secondary">
+                      {index === 0
+                        ? intl.formatMessage({ id: 'agentDrafts.leadAgent', defaultMessage: 'Lead agent' })
+                        : intl.formatMessage({ id: 'agentDrafts.member', defaultMessage: 'Member' })}
+                      {status === 'pending' && fresh && intl.formatMessage({ id: 'agentDrafts.new', defaultMessage: ' (new)' })}
+                    </span>
+                  </div>
+                  {duty && <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">{duty}</p>}
+                </div>
+              </div>
+            );
+          })}
+          {status === 'pending' && current.draft.profiles.length > 0 && <p className="text-xs text-text-secondary">
+            {intl.formatMessage({ id: 'teamCreation.added', defaultMessage: 'New agents added to your library on save: {count}' }, { count: current.draft.profiles.length })}
+          </p>}
+        </div>
+      ))}
       <p role="status" className="text-xs text-text-secondary">
-        {text(
+        {!unavailable && status === 'applied' && current?.draft.teams.length ? teamText('saved') : text(
           unavailable
             ? 'draftStatusUnavailable'
             : checking && !current
@@ -241,7 +292,7 @@ export function AgentDraftCard({
           {error}
         </p>
       )}
-      <div className="flex gap-2">
+      {(status !== 'discarded' || unavailable) && <div className="flex gap-2">
         <button
           type="button"
           disabled={readOnly || busy}
@@ -275,7 +326,7 @@ export function AgentDraftCard({
             {text('saveDraft')}
           </button>
         )}
-      </div>
+      </div>}
     </section>
   );
 }

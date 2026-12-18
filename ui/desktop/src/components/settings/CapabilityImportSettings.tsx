@@ -1,22 +1,8 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import {
-  BookOpen,
-  Bug,
-  ChevronDown,
-  FileCheck,
-  FlaskConical,
-  MessagesSquare,
-  Network,
-  Package,
-  Palette,
-  PawPrint,
-  PlugZap,
-  Search,
-  Users,
-  PanelsTopLeft,
-} from 'lucide-react';
+import { ChevronDown, PlugZap, Search } from 'lucide-react';
+import { SkillIcon } from '../ui/SkillIcon';
 import { getAcpControlClient } from '../../acp/acpConnection';
 import '../ui/disclosure.css';
 import { buttonVariants } from '../ui/button';
@@ -62,32 +48,15 @@ function importDetail(detail?: string) {
   return detail?.split('; ').map(part => Object.prototype.hasOwnProperty.call(messages, part) ? messages[part] : part).join(' ');
 }
 
-const skillIcons = new Map([
-  ['architecture-designer', Network],
-  ['code-review-and-quality', FileCheck],
-  ['diagnosing-bugs', Bug],
-  ['frontend-design', Palette],
-  ['grill-me', MessagesSquare],
-  ['grilling', MessagesSquare],
-  ['hatch-pet', PawPrint],
-  ['jtbd-usability-testing', Users],
-  ['source-driven-development', BookOpen],
-  ['test-driven-development', FlaskConical],
-  ['web-design-guidelines', PanelsTopLeft],
-]);
-
 function ImportItemIcon({ item }: { item: Item }) {
-  const Icon = item.kind === 'mcp' ? PlugZap : (skillIcons.get(item.name) ?? Package);
-  const tone =
-    item.kind === 'mcp'
-      ? 'bg-[#f4eff8] text-[#8d6ba9] dark:bg-[#362b43] dark:text-[#c7aadf]'
-      : 'bg-[#edf6f2] text-[#428276] dark:bg-[#213b34] dark:text-[#95cabb]';
+  if (item.kind !== 'mcp') return <SkillIcon name={item.name} />;
+  const tone = 'bg-[#f4eff8] text-[#8d6ba9] dark:bg-[#362b43] dark:text-[#c7aadf]';
   return (
     <span
       aria-hidden
       className={`flex size-9 shrink-0 items-center justify-center rounded-[11px] ${tone}`}
     >
-      <Icon className="size-4" />
+      <PlugZap className="size-4" />
     </span>
   );
 }

@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "採用済みバージョン {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "[分野]が得意な[役割]のエージェントを作成して、[作業]を手伝ってください。私の経歴は[業種と経験]です。"
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "エージェント"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "削除をキャンセル"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "現在の会話で利用できる機能を引き継ぎます。補助スキルは任意で、選ばなくても使用できます。操作権限は変わりません。"
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "スキルと外部サービス"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "チーム固有のツール制限を削除すると、元のエージェントの設定に戻ります。"
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "[プロジェクト]で[成果物]を作るチームを作成し、メンバーの選定と役割分担をお願いします。"
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "役割"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "操作に失敗しました。もう一度お試しください。"
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "アプリアイコン"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "新しいエージェント {number} のアバター"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "閉じて下書きを保持"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "下書きを読み込めませんでした。"
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "カスタム画像"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "チャットでエージェントまたはチームを説明し、ここで下書きを確認して保存してください。"
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "下書きを保存しました: {names}。自動選択はされません。"
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "チームのサンプルタスク"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " （既存）"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "保持"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "メンバー"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "名前"
+  "agentDrafts.memberName": {
+    "defaultMessage": "メンバー名"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "メンバー設定"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name}（ソース変更あり）"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "新しいエージェント: {agents} · 新しいチーム: {teams}。保存しても、選択・実行されず、スキルやツールもインストールされません。"
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "新しいチーム"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "保留中の下書きはありません。下書きが自動的に公開または実行されることはありません。"
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "更新"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "ロール設定を復元"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "保存確認を再試行"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "提案された下書きを確認"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "ロール指示"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "このチームのロール指示"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "保存済みエージェント: {agents} · チーム: {teams}。エージェントまたはチームで個別に選択してください。タスクは開始されていません。"
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "選択中のバージョン {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "ソースが変更されました。バージョン {version} を確認してください"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "ソースが削除されました。代替を選択してください。"
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "タグとサンプルタスク"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "チームアバター"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "チームの役割"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "チーム設定 · 共有ロールは変更されません"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "チームタグ"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "選択したバージョンはここでプレビューできません。チームは確認後にのみ最新設定を使用します。"
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "私のアイデアを、明確な対象範囲、ユーザーフロー、受け入れ基準にまとめてください。"
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "「{topic}」の計画を立て、最初の一歩と達成基準を示してください。"
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "「{topic}」の案を確認し、見落としがちな問題と改善策を教えてください。"
   },
   "agentStarter.test": {
     "defaultMessage": "この機能をテストし、再現可能な不具合と残るリスクを報告してください。"
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "保存する前に、必須の名前と指示を入力してください。"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "エージェントの設定をすべて復元"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "{field}を復元"
@@ -6844,9 +6817,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "合計時間"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "このターンの合計"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "このターンで報告された呼び出しの合計です。履歴を再送すると再度カウントされます。出力にはツールの引数や推論が含まれる場合があります。"
@@ -13171,5 +13141,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} が実行中"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "ローカルの変更を破棄して再読み込み"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "保存時にライブラリに追加される新しいエージェント：{count} 件"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "チームの最新の下書き {id} を読み込んで調整してください："
   }
 }

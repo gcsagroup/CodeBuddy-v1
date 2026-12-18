@@ -133,3 +133,86 @@ test('stale, foreign, cancelled and saved drafts cannot be overwritten', async t
   await assert.rejects(f.call('update_agent_draft', { ...input, expectedRevision: 3 }), /pending|saved|changed/i);
   assert.equal(f.store.read(['agentProfiles']).agentProfiles.length, 1);
 });
+
+const specialist = { name: 'Sound designer', prompt: 'Specify cues and mixing constraints.' };
+const { DEFAULT_AGENT_PRESETS } = await import('../agent-presets.mjs');
+const { id, revision } = DEFAULT_AGENT_PRESETS[0].profile;
+const lead = { id: 'lead', role: { id, revision }, duty: 'Coordinate delivery' };
+const teamInput = () => ({ profiles: [{ key: 'sound', profile: specialist }],
+  team: { name: 'Game studio', main: lead, members: [{ id: 'audio', role: { key: 'sound' }, duty: 'Plan audio' }] } });
+
+test('mixed team stays one draft through manual and AI edits, replay and atomic save', async t => {
+  const f = await fixture(t);
+  const created = await f.call('propose_agent_configuration', teamInput());
+  const id = created.candidateId;
+  const read = () => f.call('read_agent_draft', { id });
+  const original = await read();
+  assert.equal(original.team.main.role.id, lead.role.id);
+  assert.equal(original.profiles[0].name, specialist.name);
+  const { draft } = await agentTeamRequest(f.host, 'draft', { id });
+  draft.teams[0].description = 'Manual edit';
+  const sync = { id, expectedRevision: 1, operationId: randomUUID(), source: created.source,
+    changes: { profiles: draft.profiles, teams: draft.teams } };
+  const synced = await agentTeamRequest(f.host, 'update-draft', sync);
+  assert.deepEqual(await agentTeamRequest(f.host, 'update-draft', sync), synced);
+  const change = { id, expectedRevision: 2, changes: { team: { positions: [
+    { id: 'audio', duty: 'Mix' }, { id: 'art', duty: 'Sketch', newProfile: { name: 'Artist', prompt: 'Draw assets' } },
+  ] } } };
+  const ctx = f.context();
+  const updated = await f.call('update_agent_draft', change, ctx);
+  assert.deepEqual(await f.call('update_agent_draft', change, ctx), updated);
+  assert.equal(updated.newAgents, 2);
+  assert.equal(updated.newTeams, 1);
+  await assert.rejects(f.call('update_agent_draft', change), /changed/);
+  const after = await read();
+  assert.equal(after.team.description, 'Manual edit');
+  assert.equal(after.team.members[0].duty, 'Mix');
+  assert.equal(after.profiles[0].id, original.profiles[0].id);
+  await f.call('update_agent_draft', { id, expectedRevision: 3, changes: { team: { positions: [{ id: 'art', remove: true }] } } });
+  const { draft: latest } = await agentTeamRequest(f.host, 'draft', { id });
+  assert.equal(latest.profiles.length, 1);
+  latest.teams[0].members[0].role = lead.role;
+  const save = { id, source: created.source, operationId: randomUUID(), expectedRevision: 4, profiles: latest.profiles, teams: latest.teams };
+  const result = await agentTeamRequest(f.host, 'apply-draft', save);
+  assert.deepEqual(await agentTeamRequest(f.host, 'apply-draft', save), result);
+  assert.equal(result.profiles.length, 0);
+  const savedCard = await agentTeamRequest(f.host, 'draft', { id, source: created.source });
+  assert.equal(savedCard.draft.profiles.length, 0);
+  assert.equal(savedCard.draft.teams[0].members[0].role.id, lead.role.id);
+  assert.equal(result.teams.length, 1);
+  assert.equal(f.store.read(['agentProfiles']).agentProfiles?.length ?? 0, 0);
+});
+
+test('team proposal and patches reject orphan roles, permission settings, forged and unavailable references', async t => {
+  const f = await fixture(t);
+  const input = teamInput();
+  input.team.main = { ...lead, overrides: { tools: ['write'] } };
+  await assert.rejects(f.call('propose_agent_configuration', input));
+  input.team.main = lead;
+  input.team.members[0].role = lead.role;
+  await assert.rejects(f.call('propose_agent_configuration', input));
+  input.profiles = [];
+  const { candidateId } = await f.call('propose_agent_configuration', input);
+  for (const team of [{ positions: [{ id: 'lead', remove: true }] },
+    { positions: [{ id: 'audio', duty: ' ' }] },
+    { positions: [{ id: 'audio', role: { id: randomUUID(), revision: 1 } }] },
+    { profiles: [{ id: lead.role.id, changes: { name: 'Hijacked' } }] },
+    { positions: [{ id: 'audio', newProfile: { ...specialist, tools: ['write'] } }] }])
+    await assert.rejects(f.call('update_agent_draft', { id: candidateId, expectedRevision: 1, changes: { team } }));
+  assert.equal((await f.call('read_agent_draft', { id: candidateId })).revision, 1);
+});
+
+test('a complete new team publishes only on confirmation and keeps the right role on each slot', async t => {
+  const f = await fixture(t), input = teamInput();
+  input.profiles.push({ key: 'director', profile: { name: 'Audio director', prompt: 'Coordinate recording' } });
+  input.team.main = { ...lead, role: { key: 'director' } };
+  await assert.rejects(f.call('propose_agent_configuration', { ...input, team: { ...input.team, members: [] } }));
+  const receipt = await f.call('propose_agent_configuration', input);
+  const { draft } = await agentTeamRequest(f.host, 'draft', { id: receipt.candidateId });
+  assert.equal(f.store.read(['agentProfiles']).agentProfiles?.length ?? 0, 0);
+  const saved = await agentTeamRequest(f.host, 'apply-draft', { id: draft.id, source: receipt.source,
+    operationId: randomUUID(), expectedRevision: 1, profiles: draft.profiles, teams: draft.teams });
+  assert.equal(saved.profiles.length, 2);
+  assert.equal(saved.teams[0].main.profile.name, 'Audio director');
+  assert.equal(saved.teams[0].members[0].profile.name, specialist.name);
+});

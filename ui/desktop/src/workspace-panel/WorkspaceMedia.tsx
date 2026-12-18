@@ -1,3 +1,4 @@
+import { chatImageDrag } from './chatImageDrag';
 import { useState, useRef, useEffect, type ComponentRef } from 'react';
 import { useIntl } from '../i18n';
 import { panelMessages as m } from './workspacePanelMessages';
@@ -157,6 +158,7 @@ export function WorkspaceMedia({
   ) : (
     <span className="media-view">
       <img
+        {...chatImageDrag(target)}
         src={media.url}
         alt={title}
         loading="lazy"

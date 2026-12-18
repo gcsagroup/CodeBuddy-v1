@@ -32,8 +32,13 @@ function makeListItem(overrides: Partial<SessionListItem> = {}): SessionListItem
 
 describe('shouldShowNewChatTitle', () => {
   it('returns true for an empty session without a user-set name', () => {
-    const session = makeSession({ message_count: 0, user_set_name: false });
+    const session = makeSession({ name: 'New Session', message_count: 0, user_set_name: false });
     expect(shouldShowNewChatTitle(session)).toBe(true);
+  });
+
+  it('keeps the first-turn title when the sidebar refreshes before completion', () => {
+    const session = makeSession({ name: '制作四店销售复盘网页', message_count: 0 });
+    expect(getSessionDisplayName(session)).toBe(session.name);
   });
 
   it('returns false when the session has messages', () => {

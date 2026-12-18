@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versi yang diadopsi {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Buat agen [peran] yang ahli dalam [bidang] untuk membantu saya [tugas]. Latar belakang saya: [industri dan pengalaman]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Agen"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Batalkan penghapusan"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Kemampuan percakapan saat ini tetap digunakan. Tambahkan keterampilan pendukung jika perlu; agen juga berfungsi tanpanya. Izin tidak berubah."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Keterampilan dan layanan eksternal"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Menghapus pembatasan alat khusus tim memulihkan pengaturan agen sumber."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Buat tim untuk [proyek] dengan target [hasil]. Pilih anggota dan bagi tugasnya."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Peran"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "Tindakan gagal. Coba lagi."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Ikon aplikasi"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Avatar untuk agen baru {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Tutup dan pertahankan draf"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Tidak dapat memuat draf."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Gambar kustom"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Jelaskan agen atau tim di obrolan, lalu tinjau dan simpan draf di sini."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Draf disimpan: {names}. Tidak dipilih otomatis."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Contoh tugas tim"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (sudah ada)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Pertahankan"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Anggota"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Nama"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Nama anggota"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Pengaturan anggota"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (sumber berubah)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Agen baru: {agents} · Tim baru: {teams}. Menyimpan tidak memilih atau menjalankannya maupun memasang skill atau alat."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Tim baru"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Tidak ada draf tertunda. Draf tidak pernah diterbitkan atau dijalankan otomatis."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Segarkan"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Pulihkan setelan peran"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Coba konfirmasi penyimpanan lagi"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Tinjau draf yang diusulkan"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Instruksi peran"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Instruksi peran untuk tim ini"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Agen tersimpan: {agents} · Tim: {teams}. Pilih secara terpisah di Agen atau Tim. Tidak ada tugas yang dimulai."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Versi terpilih {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Sumber berubah. Konfirmasi versi {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Sumber dihapus. Pilih pengganti."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Tag dan contoh tugas"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Avatar tim"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Tanggung jawab tim"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Setelan tim · Peran bersama tetap tidak berubah"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Tag tim"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "Versi terpilih tidak dapat dipratinjau di sini. Tim hanya akan menggunakan setelan terbaru setelah Anda mengonfirmasi."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Ubah ide saya menjadi cakupan yang jelas, alur pengguna, dan kriteria penerimaan."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Buat rencana untuk {topic} dengan langkah pertama dan kriteria keberhasilan."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Tinjau pendekatan saya untuk {topic} dan sarankan solusi bagi masalah yang terlewat."
   },
   "agentStarter.test": {
     "defaultMessage": "Uji fitur ini dan laporkan cacat yang dapat direproduksi serta risiko yang masih ada."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Lengkapi nama dan instruksi wajib sebelum menyimpan."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Pulihkan semua pengaturan agen"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Pulihkan {field}"
@@ -6844,9 +6817,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Waktu total"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Total giliran"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Total panggilan yang dilaporkan pada giliran ini. Riwayat dihitung kembali saat dikirim ulang. Keluaran dapat mencakup argumen alat dan penalaran."
@@ -13171,5 +13141,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} sedang bekerja"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Buang perubahan lokal dan muat ulang"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Agen baru yang ditambahkan ke pustaka saat disimpan: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Baca draf tim terbaru {id} dan sesuaikan: "
   }
 }

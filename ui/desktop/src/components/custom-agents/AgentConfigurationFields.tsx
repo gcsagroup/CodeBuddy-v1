@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { SkillIcon } from '../ui/SkillIcon';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
+import { SearchableSelect } from '../ui/SearchableSelect';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RecipeModelSelector } from '../recipes/shared/RecipeModelSelector';
 import type { AgentProfile, AgentCatalog, AgentChoice, AgentEffort } from './agentApi';
 import { acpReadModelThinkingSettings } from '../../acp/providers';
@@ -70,12 +73,14 @@ export function AgentChoices({
   selected,
   onChange,
   compact = false,
+  skillRows = false,
 }: {
   title: string;
   choices: AgentChoice[];
   selected: string[];
   onChange: (values: string[]) => void;
   compact?: boolean;
+  skillRows?: boolean;
 }) {
   const t = useAgentText(),
     intl = useIntl();
@@ -157,60 +162,81 @@ export function AgentChoices({
         {entries.length > 0 && !visible.length && (
           <p className="px-2 py-4 text-sm text-text-primary/80">{t('emptyChoices')}</p>
         )}
-        {displayed.map((c) => (
-          <label
-            key={c.name}
-            className={`agent-choice-item ${selected.includes(c.name) ? 'is-selected' : ''}`}
-          >
-            <input
-              type="checkbox"
-              aria-label={c.title ?? c.name}
-              disabled={c.disabled && !selected.includes(c.name)}
-              className="mt-0.5 size-4 shrink-0 accent-current"
-              checked={selected.includes(c.name)}
-              onChange={(e) =>
-                onChange(
-                  e.target.checked ? [...selected, c.name] : selected.filter((n) => n !== c.name)
-                )
-              }
-            />
-            <span className="min-w-0">
-              <span className="block break-words text-sm">{c.title ?? c.name}</span>
-              {c.description && (
-                <span
-                  className="line-clamp-2 text-xs leading-5 text-text-primary/80"
-                  title={c.description}
-                >
-                  {c.description}
+        {displayed.map((c) => {
+          const hint =
+            skillRows && !c.disabled && choices.some((item) => item.name === c.name)
+              ? c.description
+              : undefined;
+          const row = (
+            <label
+              key={c.name}
+              className={`agent-choice-item ${skillRows ? 'draft-skill' : ''} ${selected.includes(c.name) ? 'is-selected' : ''}`}
+            >
+              <input
+                type="checkbox"
+                aria-label={c.title ?? c.name}
+                aria-description={hint}
+                disabled={c.disabled && !selected.includes(c.name)}
+                className="mt-0.5 size-4 shrink-0 accent-current"
+                checked={selected.includes(c.name)}
+                onChange={(e) =>
+                  onChange(
+                    e.target.checked ? [...selected, c.name] : selected.filter((n) => n !== c.name)
+                  )
+                }
+              />
+              {skillRows && <SkillIcon small name={c.name} />}
+              <span className="agent-choice-copy min-w-0">
+                <span className="block break-words text-sm">{c.title ?? c.name}</span>
+                {c.description && !hint && (
+                  <span
+                    className="line-clamp-2 text-xs leading-5 text-text-primary/80"
+                    title={c.description}
+                  >
+                    {c.description}
+                  </span>
+                )}
+                <span className="agent-choice-meta">
+                  {c.source && (
+                    <span>
+                      {t(
+                        c.source === 'toolbox'
+                          ? 'toolboxSource'
+                          : c.source === 'bundled-role'
+                            ? 'roleSource'
+                            : 'builtinSource'
+                      )}
+                    </span>
+                  )}
+                  {c.availability && c.availability !== 'bundled' && (
+                    <span>
+                      {t(
+                        c.availability === 'configured'
+                          ? 'configuredState'
+                          : c.availability === 'disabled'
+                            ? 'disabledState'
+                            : 'enabledState'
+                      )}
+                    </span>
+                  )}
                 </span>
-              )}
-              <span className="agent-choice-meta">
-                {c.source && (
-                  <span>
-                    {t(
-                      c.source === 'toolbox'
-                        ? 'toolboxSource'
-                        : c.source === 'bundled-role'
-                          ? 'roleSource'
-                          : 'builtinSource'
-                    )}
-                  </span>
-                )}
-                {c.availability && c.availability !== 'bundled' && (
-                  <span>
-                    {t(
-                      c.availability === 'configured'
-                        ? 'configuredState'
-                        : c.availability === 'disabled'
-                          ? 'disabledState'
-                          : 'enabledState'
-                    )}
-                  </span>
-                )}
               </span>
-            </span>
-          </label>
-        ))}
+            </label>
+          );
+          return hint ? (
+            <Tooltip key={c.name} delayDuration={500}>
+              <TooltipTrigger asChild>{row}</TooltipTrigger>
+              <TooltipContent
+                sideOffset={4}
+                className="max-w-sm leading-relaxed [overflow-wrap:anywhere]"
+              >
+                {hint}
+              </TooltipContent>
+            </Tooltip>
+          ) : (
+            row
+          );
+        })}
       </div>
       {visible.length > 6 && (
         <div className="agent-choice-pagination">
@@ -243,12 +269,56 @@ export function AgentChoices({
   );
 }
 
+function ConfigSelect({
+  label,
+  value,
+  onValueChange,
+  menuTarget,
+  children,
+}: {
+  label: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  menuTarget?: HTMLElement;
+  children: ReactNode;
+}) {
+  if (menuTarget)
+    return (
+      <div className="draft-control">
+        <span>{label}</span>
+        <SearchableSelect
+          aria-label={label}
+          className={agentFieldClass}
+          settingsMenu
+          menuPortalTarget={menuTarget}
+          value={value}
+          onValueChange={onValueChange}
+        >
+          {children}
+        </SearchableSelect>
+      </div>
+    );
+  return (
+    <label className="grid min-w-0 grid-cols-1 items-center gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(10rem,15rem)]">
+      <span>{label}</span>
+      <select
+        className={agentFieldClass}
+        value={value}
+        onChange={(event) => onValueChange(event.target.value)}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
 export function AgentConfigurationFields({
   profile,
   catalog,
   onChange,
   member = false,
   teamPosition = false,
+  menuTarget,
   embedded = false,
   publicOnly = false,
 }: {
@@ -257,6 +327,7 @@ export function AgentConfigurationFields({
   onChange: (change: Partial<AgentProfile>) => void;
   member?: boolean;
   teamPosition?: boolean;
+  menuTarget?: HTMLElement;
   embedded?: boolean;
   publicOnly?: boolean;
 }) {
@@ -306,29 +377,52 @@ export function AgentConfigurationFields({
         : []
       : (Object.keys(agentEffortMessages) as AgentEffort[]);
   const selected = inference?.thinkingEffort;
+  const bundledNames = roleSkills
+    .filter((skill) => profile.skills.includes(skill.name))
+    .map((skill) => skill.title ?? skill.name)
+    .join('、');
   const scopeSummary = (key: 'skills' | 'mcpServers') => {
     if (modeFor(key) === 'selected')
       return teamText('selectedItems', { count: profile[key].length });
-    const methods = roleSkills.filter((skill) => profile.skills.includes(skill.name));
-    return key === 'skills' && methods.length
-      ? methods.map((skill) => skill.title ?? skill.name).join('、')
-      : t('automatic');
+    return key === 'skills' && bundledNames
+      ? bundledNames
+      : menuTarget
+        ? inheritLabel
+        : t('automatic');
   };
-  const scopeControl = (key: 'skills' | 'tools' | 'mcpServers') => (
-    <label className="grid min-w-0 grid-cols-1 items-center gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(10rem,15rem)]">
-      <span>{t('scopeLabel', { kind: teamText(key) })}</span>
-      <select
-        className={agentFieldClass}
+  const scopeControl = (key: 'skills' | 'tools' | 'mcpServers') => {
+    const label = t('scopeLabel', { kind: teamText(key) });
+    const select = (value: 'inherit' | 'selected') =>
+      onChange({ capabilityModes: { [key]: value } });
+    if (menuTarget)
+      return (
+        <div className="draft-control">
+          <span>{label}</span>
+          <div className="draft-modes" role="group" aria-label={label}>
+            {(['inherit', 'selected'] as const).map((mode) => (
+              <button
+                type="button"
+                key={mode}
+                aria-pressed={modeFor(key) === mode}
+                onClick={() => select(mode)}
+              >
+                {mode === 'inherit' ? inheritLabel : t('selectedOnly')}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    return (
+      <ConfigSelect
+        label={label}
         value={modeFor(key)}
-        onChange={(e) =>
-          onChange({ capabilityModes: { [key]: e.target.value as 'inherit' | 'selected' } })
-        }
+        onValueChange={(value) => select(value as 'inherit' | 'selected')}
       >
         <option value="inherit">{inheritLabel}</option>
         <option value="selected">{t('selectedOnly')}</option>
-      </select>
-    </label>
-  );
+      </ConfigSelect>
+    );
+  };
   const summary = (label: string, value: string) => (
     <summary className="agent-config-row">
       <span>{label}</span>
@@ -370,32 +464,29 @@ export function AgentConfigurationFields({
                   });
               }}
             />
-            <label className="grid grid-cols-1 items-center gap-2 text-sm sm:grid-cols-[minmax(0,1fr)_minmax(10rem,15rem)]">
-              <span>{t('thinkingLevel')}</span>
-              <select
-                className={agentFieldClass}
-                value={selected ?? 'inherit'}
-                onChange={(e) => {
-                  if (inference || e.target.value !== 'inherit')
-                    onChange({
-                      inference: {
-                        thinkingEffort:
-                          e.target.value === 'inherit' ? null : (e.target.value as AgentEffort),
-                      },
-                    });
-                }}
-              >
-                <option value="inherit">{t('inheritCaller')}</option>
-                {options.map((option) => (
-                  <option key={option} value={option}>
-                    {effortName(option)}
-                  </option>
-                ))}
-                {selected && !options.includes(selected) && (
-                  <option value={selected}>{effortName(selected)}</option>
-                )}
-              </select>
-            </label>
+            <ConfigSelect
+              menuTarget={menuTarget}
+              label={t('thinkingLevel')}
+              value={selected ?? 'inherit'}
+              onValueChange={(value) => {
+                if (inference || value !== 'inherit')
+                  onChange({
+                    inference: {
+                      thinkingEffort: value === 'inherit' ? null : (value as AgentEffort),
+                    },
+                  });
+              }}
+            >
+              <option value="inherit">{t('inheritCaller')}</option>
+              {options.map((option) => (
+                <option key={option} value={option}>
+                  {effortName(option)}
+                </option>
+              ))}
+              {selected && !options.includes(selected) && (
+                <option value={selected}>{effortName(selected)}</option>
+              )}
+            </ConfigSelect>
             {provider && model && thinking?.identity === modelIdentity && thinking.failed && (
               <p role="status" className="text-xs text-text-secondary">
                 {t('thinkingFailed')}
@@ -422,25 +513,35 @@ export function AgentConfigurationFields({
         )}
         <div className="agent-config-body space-y-4">
           {!publicOnly && scopeControl('skills')}
-          {!publicOnly && modeFor('skills') === 'inherit' && (
+          {!menuTarget && !publicOnly && modeFor('skills') === 'inherit' && (
             <p className="agent-scope-hint">{t('inheritSkillsHint')}</p>
           )}
           {publicOnly || modeFor('skills') === 'selected' ? (
             <AgentChoices
               compact
               title={teamText('skills')}
+              skillRows={Boolean(menuTarget)}
               choices={catalog.skills}
               selected={profile.skills}
               onChange={(skills) => onChange({ skills })}
             />
           ) : (
             roleSkills.length > 0 && (
-              <details className="agent-bundled-skills">
-                <summary>{t('roleSource')}</summary>
+              <details
+                className={
+                  menuTarget ? 'agent-bundled-skills codepro-disclosure' : 'agent-bundled-skills'
+                }
+              >
+                {menuTarget ? (
+                  summary(t('roleSource'), bundledNames)
+                ) : (
+                  <summary>{t('roleSource')}</summary>
+                )}
                 <p className="agent-scope-hint">{t('roleSkillsHint')}</p>
                 <AgentChoices
                   compact
                   title={t('supportingSkills')}
+                  skillRows={Boolean(menuTarget)}
                   choices={roleSkills}
                   selected={profile.skills.filter((name) =>
                     roleSkills.some((skill) => skill.name === name)

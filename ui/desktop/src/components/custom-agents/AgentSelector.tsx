@@ -6,6 +6,7 @@ import { positionName, presetName, presentPreset, presentTeam } from './presetDi
 import {
   getNextChatAgent,
   matchingAgentDraft,
+  teamSelectionMode,
   NEXT_CHAT_AGENT_CHANGED,
   setNextChatAgent,
   type NextChatAgent,
@@ -170,9 +171,7 @@ export function AgentSelector({
     if (sessionId && saveOperation.current?.sessionId === sessionId) return;
     const teamChoice = options.find(option => option.key === id)?.team;
     const currentChoice = sessionId ? selection.configuration : getNextChatAgent();
-    const collaboration = !slotId && currentChoice && typeof currentChoice === 'object' &&
-      currentChoice.kind === 'team' && teamChoice?.id === ('team' in currentChoice ? currentChoice.team.id : currentChoice.id)
-      ? currentChoice.collaboration : undefined;
+    const collaboration = teamChoice && !slotId ? teamSelectionMode(teamChoice.id, currentChoice) : undefined;
     const next: NextChatAgent | null = teamChoice
       ? { kind: 'team', id: teamChoice.id, revision: teamChoice.revision, ...(slotId ? { slotId } : {}), ...(collaboration ? { collaboration } : {}) } : id;
     if (!sessionId) {
@@ -324,7 +323,6 @@ export function AgentSelector({
             </button>
           </span>
           <span className="min-w-0 truncate">{selected?.name ?? unavailableLabel}</span>
-          {modeLabel && <span className="max-w-24 shrink-0 truncate text-xs text-text-secondary">· {modeLabel}</span>}
         </div>
       )}
       <DropdownMenu open={open} onOpenChange={setOpen}>

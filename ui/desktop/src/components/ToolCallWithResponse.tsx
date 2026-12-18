@@ -1,3 +1,4 @@
+import { chatImageDrag } from '../workspace-panel/chatImageDrag';
 import { computerToolOutcome } from './computerToolOutcome';
 import { GeneratedMedia } from './GeneratedMedia';
 import { fileChangeReceipt, FileChangeCount } from './codepro/CodeProFileChange';
@@ -1349,6 +1350,7 @@ function ToolResultView({ result, isStartExpanded }: ToolResultViewProps) {
         )}
         {hasImage(result) && (
           <img
+            {...chatImageDrag(`data:${result.mimeType};base64,${result.data}`)}
             src={`data:${result.mimeType};base64,${result.data}`}
             alt={intl.formatMessage(i18n.toolResultAlt)}
             className="max-w-full h-auto rounded-md my-2"

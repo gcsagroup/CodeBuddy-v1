@@ -1,3 +1,4 @@
+import { chatImageDrag } from '../workspace-panel/chatImageDrag';
 import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import {
   memo,
@@ -216,7 +217,7 @@ const MediaTaskOutputs = memo(
                   onClick={() => choose(itemIndex)}
                 >
                   {item.media?.kind === 'image' ? (
-                    <img src={item.media.url} alt="" loading="lazy" draggable={false} />
+                    <img src={item.media.url} alt="" loading="lazy" {...chatImageDrag({ sessionId, filePath: item.path })} />
                   ) : (
                     item.media && <VideoFirstFrame key={item.media.url} src={item.media.url} />
                   )}

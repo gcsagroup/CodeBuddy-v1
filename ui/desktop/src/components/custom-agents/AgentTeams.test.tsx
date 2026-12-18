@@ -91,9 +91,11 @@ beforeEach(() => {
 });
 afterEach(() => setNextChatAgent(null));
 
-it('explicitly opts a new conversation into workgroup collaboration', async () => {
+it('defaults the first option to collaboration and applies it without a mode click', async () => {
   mount(team, null);
-  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '团队协作' }));
+  const modes = within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getAllByRole('radio');
+  expect(modes[0]).toHaveAccessibleName('团队协作');
+  expect(modes[0]).toBeChecked();
   fireEvent.click(await screen.findByRole('button', { name: '选用团队 测试团队' }));
   await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
 });
@@ -126,14 +128,14 @@ it('keeps the unsent team mode and model through search, member preview and re-s
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
-it('does not enable collaboration for another team when the user enables one card', async () => {
+it('keeps other teams in collaboration when one switches to delegation', async () => {
   const other = {...team,id:'other-team',name:'另一个团队'};
   request.mockResolvedValue({teams:[team,other],presets:[]});
   mount(team,null);
-  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '团队协作' }));
-  expect(within(screen.getByRole('group',{name:'另一个团队 的使用方式'})).getByRole('radio',{name:'负责人委派'})).toBeChecked();
-  fireEvent.click(screen.getByRole('button',{name:'选用团队 另一个团队'}));
-  await waitFor(()=>expect(getNextChatAgent()).toEqual({kind:'team',id:other.id,revision:1}));
+  fireEvent.click(within(await screen.findByRole('group', { name: '测试团队 的使用方式' })).getByRole('radio', { name: '负责人委派' }));
+  expect(within(screen.getByRole('group',{name:'另一个团队 的使用方式'})).getByRole('radio',{name:'团队协作'})).toBeChecked();
+  fireEvent.click(screen.getByRole('button',{name:'选用团队 测试团队'}));
+  await waitFor(()=>expect(getNextChatAgent()).toEqual({kind:'team',id:team.id,revision:1}));
 });
 
 it('offers an explicit new task for a completed team boundary without changing the old selection', async () => {
@@ -168,12 +170,12 @@ it('keeps a permitted new task action inside the team dialog and drops an outdat
   fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
   expect(await dialog.findByRole('button', start)).toHaveFocus();
   expect(getNextChatAgent()).toBeNull();
-  fireEvent.click(dialog.getByRole('radio', { name: '团队协作' }));
+  fireEvent.click(dialog.getByRole('radio', { name: '负责人委派' }));
   expect(dialog.queryByRole('button', start)).not.toBeInTheDocument();
   expect(view.props.onSingleUse).not.toHaveBeenCalled();
   fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
   fireEvent.click(await dialog.findByRole('button', start));
-  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' });
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
   expect(view.props.onSingleUse).toHaveBeenCalledOnce();
   expect(view.props.onReturn).not.toHaveBeenCalled();
 });
@@ -195,10 +197,12 @@ it('keeps an unfinished team in its conversation without offering a new task', a
   expect(view.props.onSingleUse).not.toHaveBeenCalled();
 });
 
+function memberRow(id: string) {
+  return document.querySelectorAll<HTMLDetailsElement>('details.draft-member')[id === 'main' ? 0 : 1];
+}
 function selectPosition(id: string) {
-  fireEvent.change(screen.getByRole('combobox', { name: '编辑内容' }), {
-    target: { value: `slot:${id}` },
-  });
+  const row = memberRow(id);
+  if (!row.open) fireEvent.click(row.querySelector('summary')!);
 }
 function openMemberMenu() {
   fireEvent.click(screen.getAllByRole('button', { name: '查看成员 开发角色' })[1]);
@@ -254,7 +258,7 @@ it('reviews a role revision before adopting it and preserves this position’s o
   await openEditor();
   selectPosition('main');
   const main = screen.getByRole('region', { name: '编辑负责人 开发角色' });
-  fireEvent.click(within(main).getByRole('button', { name: '来源与版本' }));
+  expect(within(main).queryByRole('button', { name: '来源与版本' })).toBeNull();
   expect(
     within(main).getByRole('button', { name: '采用版本 2' }).closest('details')
   ).not.toHaveAttribute('open');
@@ -267,7 +271,7 @@ it('reviews a role revision before adopting it and preserves this position’s o
   expect(comparison).toHaveTextContent('本队设置会保留');
   expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(false);
   fireEvent.click(within(comparison).getByRole('button', { name: '采用版本 2' }));
-  expect(within(main).getByText('已采用角色版本 2')).toBeVisible();
+  expect(within(main).queryByText('查看版本 1 → 2 的变更')).toBeNull();
   expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(false);
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
   await waitFor(() =>
@@ -288,7 +292,7 @@ it('keeps browsing read-only and restores focus to the same filtered team after 
   fireEvent.click(viewButton);
   expect(screen.getByRole('heading', { name: '测试团队' })).toHaveFocus();
   fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
-  await waitFor(() => expect(screen.getByRole('heading', { name: '团队信息' })).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole('heading', { name: '编辑团队' })).toHaveFocus());
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
   fireEvent.click(screen.getByRole('button', { name: '返回团队列表' }));
   await waitFor(() => expect(screen.getByRole('button', { name: /^查看团队 / })).toHaveFocus());
@@ -357,17 +361,21 @@ it('shows the effective member settings read-only and edits that same team posit
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: '编辑成员' }));
-  expect(screen.getByRole('combobox', { name: '编辑内容' })).toHaveValue('slot:review');
-  expect(screen.getByRole('textbox', { name: '角色指令' })).toHaveValue('只报告有证据的问题。');
-  fireEvent.change(screen.getByRole('textbox', { name: '角色指令' }), {
+  expect(memberRow('review').open).toBe(true);
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  expect(screen.getByRole('textbox', { name: '成员指令' })).toHaveValue('只报告有证据的问题。');
+  fireEvent.change(screen.getByRole('textbox', { name: '成员指令' }), {
     target: { value: '保留的成员草稿' },
   });
-  fireEvent.click(screen.getByRole('button', { name: '返回团队详情' }));
+  fireEvent.click(screen.getByRole('button', { name: '确定' }));
+  selectPosition('main');
+  fireEvent.click(screen.getByRole('button', { name: '本队审查员' }));
   expect(screen.getByRole('dialog', { name: '本队审查员' })).toBeVisible();
   expect(screen.getByText('当前显示已保存的设置，未保存的草稿已保留。')).toBeVisible();
   expect(screen.getByText('只报告有证据的问题。')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '继续编辑' }));
-  expect(screen.getByRole('textbox', { name: '角色指令' })).toHaveValue('保留的成员草稿');
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  expect(screen.getByRole('textbox', { name: '成员指令' })).toHaveValue('保留的成员草稿');
 });
 
 it('closes the detail portal while its route is inactive and preserves the selected member', async () => {
@@ -386,7 +394,7 @@ it('closes the detail portal while its route is inactive and preserves the selec
   view.rerender(<AgentTeams {...view.props} active />);
   expect(screen.getByRole('dialog', { name: '开发角色' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '编辑成员' }));
-  expect(screen.getByRole('combobox', { name: '编辑内容' })).toHaveValue('slot:review');
+  expect(memberRow('review').open).toBe(true);
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
@@ -428,6 +436,19 @@ it('preserves the deletion revision and reports a conflict inside its confirmati
   await waitFor(() => expect(screen.getByRole('heading', { name: '测试团队' })).toHaveFocus());
 });
 
+it('closes an untouched preset without asking to discard a generated copy', async () => {
+  request.mockResolvedValue({ teams: [], presets: [team] });
+  mount();
+  fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  selectPosition('main');
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  expect(screen.queryByText('放弃未保存的修改？')).toBeNull();
+  expect(screen.getByRole('region', { name: '团队详情 测试团队' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '自定义' })).toBeVisible();
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
+
 it('shows the confirmed saved copy instead of returning to its source preset', async () => {
   request.mockImplementation(async (method, payload) =>
     method.endsWith('/list')
@@ -452,30 +473,32 @@ it('shows the confirmed saved copy instead of returning to its source preset', a
 });
 
 it('selects the team for an example draft without creating or submitting a conversation', async () => {
-  const value = { ...team, examples: ['核对当前项目的边界。'] };
+  const value = { ...team, examples: ['核对当前项目的边界。', '检查构建', '分析依赖'] };
   request.mockResolvedValue({ teams: [value], presets: [] });
   const view = mount(value, null);
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
+  fireEvent.click(screen.getByRole('button', { name: '再看 1 条示例' }));
+  expect(screen.getByText('分析依赖')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '收起示例' }));
+  expect(screen.queryByText('分析依赖')).toBeNull();
+  expect(view.props.onReturn).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '选用团队并填入示例：核对当前项目的边界。' }));
-  await waitFor(() => expect(view.props.onReturn).toHaveBeenCalledWith(value.examples[0]));
-  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
+  await waitFor(() => expect(view.props.onSingleUse).toHaveBeenCalledWith(value.examples[0]));
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' });
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
-it('keeps an example in its detail when selecting the source chat fails', async () => {
-  const value = { ...team, examples: ['只读检查。'] };
-  request.mockImplementation(async (method) =>
-    method.endsWith('/list')
-      ? { teams: [value], presets: [] }
-      : Promise.reject(Error('Source chat changed'))
-  );
+it('opens an example in a fresh chat without changing the source selection', async () => {
+  const value = { ...team, examples: ['核对项目'] };
+  request.mockResolvedValue({ teams: [value], presets: [] });
   const view = mount(value);
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
-  fireEvent.click(screen.getByRole('button', { name: '选用团队并填入示例：只读检查。' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Source chat changed');
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: '负责人委派' }));
+  fireEvent.click(screen.getByText(value.examples[0]));
+  await waitFor(() => expect(view.props.onSingleUse).toHaveBeenCalledWith(value.examples[0]));
   expect(view.props.onReturn).not.toHaveBeenCalled();
-  expect(screen.getByRole('region', { name: '团队详情 测试团队' })).toBeVisible();
-  expect(getNextChatAgent()).toBeNull();
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
 it('does not open a late member copy after leaving its team detail', async () => {
@@ -544,19 +567,16 @@ it('changes only the edited inference field and restores a capability category w
   mount(value);
   await openEditor();
   selectPosition('main');
-  fireEvent.click(screen.getByRole('button', { name: '来源与版本' }));
-  fireEvent.click(screen.getAllByText('模型与思考', { selector: 'summary span' })[0]);
-  await waitFor(() =>
-    expect(screen.getAllByRole('combobox', { name: '思考强度' })[0]).toHaveValue('high')
-  );
-  fireEvent.change(screen.getAllByRole('combobox', { name: '思考强度' })[0], {
-    target: { value: 'low' },
-  });
-  fireEvent.click(screen.getAllByText('技能', { selector: 'summary span' })[0]);
-  fireEvent.change(screen.getAllByRole('combobox', { name: '技能范围' })[0], {
-    target: { value: 'selected' },
-  });
+  expect(screen.queryByRole('button', { name: '来源与版本' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  fireEvent.click(screen.getByText('模型与思考', { selector: 'summary span' }));
+  const effort = await screen.findByRole('combobox', { name: '思考强度' });
+  fireEvent.keyDown(effort, {key:'ArrowDown'});
+  fireEvent.click(await screen.findByRole('option',{name:'低'}));
+  fireEvent.click(screen.getByText('技能', {selector:'summary span'}));
+  fireEvent.click(screen.getAllByText('仅限所选')[0]);
   fireEvent.click(screen.getByRole('button', { name: '恢复技能' }));
+  fireEvent.click(screen.getByRole('button', { name: '确定' }));
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
   await waitFor(() =>
     expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(true)
@@ -667,8 +687,10 @@ it('restores only one capability category when different mode-only overrides coe
   mount(value);
   await openEditor();
   selectPosition('main');
-  fireEvent.click(screen.getByRole('button', { name: '来源与版本' }));
+  expect(screen.queryByRole('button', { name: '来源与版本' })).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
   fireEvent.click(screen.getByRole('button', { name: '恢复技能' }));
+  fireEvent.click(screen.getByRole('button', { name: '确定' }));
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
   await waitFor(() =>
     expect(request.mock.calls.some(([method]) => method.endsWith('/save-batch'))).toBe(true)
@@ -685,16 +707,18 @@ it('keeps independent edits while switching members and saves the whole team wit
   const view = mount();
   await openEditor();
   selectPosition('main');
-  fireEvent.change(screen.getByRole('textbox', { name: '本队名称' }), {
+  fireEvent.change(screen.getByRole('textbox', { name: '成员名称' }), {
     target: { value: '本队负责人' },
   });
   selectPosition('review');
-  expect(screen.getAllByRole('textbox', { name: '角色指令' })).toHaveLength(1);
-  fireEvent.change(screen.getByRole('textbox', { name: '角色指令' }), {
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  expect(screen.getAllByRole('textbox', { name: '成员指令' })).toHaveLength(1);
+  fireEvent.change(screen.getByRole('textbox', { name: '成员指令' }), {
     target: { value: '只读核对证据' },
   });
+  fireEvent.click(screen.getByRole('button', { name: '确定' }));
   selectPosition('main');
-  expect(screen.getByRole('textbox', { name: '本队名称' })).toHaveValue('本队负责人');
+  expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue('本队负责人');
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
   await screen.findByText('团队已保存，可在聊天中选用。');
   const saved = request.mock.calls.find(([method]) => method.endsWith('/save-batch'))![1].teams[0];
@@ -705,16 +729,16 @@ it('keeps independent edits while switching members and saves the whole team wit
   expect(view.props.onReturn).not.toHaveBeenCalled();
 });
 
-it('locates an invalid unmounted member before saving from another editor pane', async () => {
+it('prevents a blank member prompt from reaching the team draft', async () => {
   mount();
   await openEditor();
   selectPosition('main');
-  fireEvent.change(screen.getByRole('textbox', { name: '角色指令' }), { target: { value: '  ' } });
-  selectPosition('review');
-  fireEvent.click(screen.getByRole('button', { name: '保存' }));
-  await waitFor(() => expect(screen.getByRole('textbox', { name: '角色指令' })).toHaveFocus());
-  expect(screen.getByRole('combobox', { name: '编辑内容' })).toHaveValue('slot:main');
-  expect(screen.getByRole('alert')).toHaveTextContent('请补全必填的名称和角色指令');
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  fireEvent.change(screen.getByLabelText('成员指令'), { target: { value: '  ' } });
+  expect(screen.getByRole('button', {name:'确定'})).toBeDisabled();
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button',{name:'取消'}));
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  expect(screen.getByLabelText('成员指令')).toHaveValue(role.prompt);
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
@@ -724,7 +748,8 @@ it('keeps a draft on return and only discards it after explicit confirmation', a
   fireEvent.change(screen.getByRole('textbox', { name: '团队名称' }), {
     target: { value: '未保存团队' },
   });
-  fireEvent.click(screen.getByRole('button', { name: '返回团队详情' }));
+  selectPosition('review');
+  fireEvent.keyDown(screen.getByRole('textbox', { name: '成员名称' }), { key: 'Escape' });
   expect(screen.getByRole('region', { name: '团队详情 测试团队' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '返回团队列表' }));
   expect(screen.queryByText(/本窗口还有一份团队草稿/)).not.toBeInTheDocument();
@@ -736,7 +761,8 @@ it('keeps a draft on return and only discards it after explicit confirmation', a
   expect(screen.getByRole('textbox', { name: '团队名称' })).toHaveValue('未保存团队');
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '放弃修改' }));
-  fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await openEditor();
   expect(screen.getByRole('textbox', { name: '团队名称' })).toHaveValue('测试团队');
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
@@ -748,7 +774,6 @@ it('gives a reused role a distinct team avatar without modifying its source', as
   fireEvent.click(await screen.findByRole('button', { name: '创建团队' }));
   fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
   for (const avatar of ['🤖', '🎨']) {
-    fireEvent.change(screen.getByRole('combobox', { name: '编辑内容' }), { target: { value: 'team' } });
     fireEvent.click(screen.getAllByRole('button', { name: '添加成员' })[0]);
     fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
     expect(screen.getAllByText(avatar).length).toBeGreaterThan(0);
@@ -771,7 +796,8 @@ it('requires choosing a lead and does not create or save a team when the picker 
   fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
   expect(screen.getByRole('textbox', { name: '团队名称' })).toHaveValue('');
   selectPosition('main');
-  expect(screen.getByRole('textbox', { name: '角色指令' })).toHaveValue(role.prompt);
+  fireEvent.click(screen.getByRole('button', { name: '成员设置' }));
+  expect(screen.getByRole('textbox', { name: '成员指令' })).toHaveValue(role.prompt);
 });
 
 it('retains local overrides until replacing a source role is explicitly confirmed', async () => {
@@ -783,22 +809,24 @@ it('retains local overrides until replacing a source role is explicitly confirme
   mount(value, undefined, [role, other]);
   await openEditor();
   selectPosition('main');
-  fireEvent.click(screen.getByRole('button', { name: '来源与版本' }));
+  expect(screen.queryByRole('button', { name: '来源与版本' })).toBeNull();
   const source = screen.getByRole('combobox', { name: '来源智能体' });
-  fireEvent.change(source, { target: { value: other.id } });
-  expect(screen.getByRole('textbox', { name: '本队名称' })).toHaveValue('本队角色');
-  expect(source).toHaveValue(role.id);
+  fireEvent.keyDown(source, {key:'ArrowDown'});
+  fireEvent.click(await screen.findByRole('option',{name:other.name}));
+  expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue('本队角色');
+  expect(screen.getByText(role.name, {selector:'.settings-select__single-value'})).toBeVisible();
   const confirm = screen.getByRole('group', { name: '更换角色' });
   fireEvent.click(within(confirm).getByRole('button', { name: '取消' }));
-  fireEvent.change(source, { target: { value: other.id } });
+  fireEvent.keyDown(source, {key:'ArrowDown'});
+  fireEvent.click(await screen.findByRole('option',{name:other.name}));
   fireEvent.click(
     within(screen.getByRole('group', { name: '更换角色' })).getByRole('button', {
       name: '更换角色',
     })
   );
-  expect(screen.getByRole('textbox', { name: '本队名称' })).toHaveValue(other.name);
+  expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue(other.name);
   selectPosition('review');
-  expect(screen.getByRole('textbox', { name: '本队名称' })).toHaveValue(role.name);
+  expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue(role.name);
 });
 
 it('labels changed content as a new save after a confirmed save failed to select', async () => {

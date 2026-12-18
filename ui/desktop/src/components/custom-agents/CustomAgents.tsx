@@ -4,28 +4,22 @@ import { WorkspacePageTitle } from '../Layout/WorkspacePageTitle';
 import { buttonVariants } from '../ui/button';
 import { AppEvents } from '../../constants/events';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useInitialPermissionPreset } from '../SessionPermissionSummary';
-import { inspectLaunchWorkspace } from '../../codepro/inspectLaunchWorkspace';
-import { startCodeProSession } from '../../codepro/startCodeProSession';
-import { createSession } from '../../sessions';
-import { chooseOrdinaryWorkingDir, getInitialWorkingDir } from '../../utils/workingDir';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Bot,
-  Tags,
   Plus,
   ArrowLeft,
-  MessageSquare,
   Check,
   Loader2,
-  ImagePlus,
   Search,
+  Info,
+  RefreshCw,
   MoreHorizontal,
   ChevronDown,
   ArrowUpRight,
-  Settings2,
 } from 'lucide-react';
-import { Dialog, DialogTrigger, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,14 +40,13 @@ import {
   type AgentSelection,
 } from './agentApi';
 
-import { AgentProfilePreview } from './AgentProfilePreview';
-import { AgentAvatarPicker, agentAvatarMessages } from './AgentAvatarPicker';
+import { ProfileEditorFields, useTopicExamples } from './AgentEditorFields';
 import { AgentAvatar, readAvatar } from './AgentAvatar';
-import { AgentConfigurationFields, mergeAgentProfileChange } from './AgentConfigurationFields';
+import { mergeAgentProfileChange } from './AgentConfigurationFields';
+import { AgentDrafts } from './AgentDrafts';
 import { AgentTeams } from './AgentTeams';
 import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
 import { AgentCard } from './AgentCard';
-import { AgentTagsInput } from './AgentTagsInput';
 import { draftReference } from './agentDraftReview';
 import { useAgentDraftReview } from './useAgentDraftReview';
 import { useTeamText } from './teamMessages';
@@ -76,15 +69,6 @@ interface Catalog {
   mcpServers: Choice[];
   presets?: AgentPreset[];
 }
-const blank = (): Profile => ({
-  name: '',
-  avatar: 'app-logo',
-  prompt: '',
-  skills: [],
-  tools: [],
-  mcpServers: [],
-  capabilities: 'inherit',
-});
 const fieldClass = 'w-full cbd-field';
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
 type SelectionTarget = { sessionId: string; selection: AgentSelection };
@@ -118,87 +102,38 @@ export function CustomAgents() {
   const invalidate = useCallback(() => {
     scope.current++;
   }, []);
-  const avatarInput = useRef<HTMLInputElement>(null);
   const createButton = useRef<HTMLButtonElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const agentViewButtons = useRef(new Map<string, HTMLButtonElement>());
   const lastViewedAgent = useRef<string | undefined>(undefined);
-  const editorForm = useRef<globalThis.HTMLFormElement>(null);
+  const editorForm = useRef<globalThis.HTMLFormElement | null>(null);
+  const [editorPortal, setEditorPortal] = useState<HTMLElement>();
+  const bindEditor = useCallback((node: globalThis.HTMLFormElement | null) => {
+    editorForm.current = node;
+    setEditorPortal(node?.parentElement ?? undefined);
+  }, []);
   const detailsHeading = useRef<globalThis.HTMLHeadingElement>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [tab, setTab] = useState<'agents' | 'teams'>('agents');
   const [avatars, setAvatars] = useState<string[]>([]);
-  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [sourceCatalog, setCatalog] = useState<Catalog>();
   const catalog = sourceCatalog && {
     ...sourceCatalog,
     presets: sourceCatalog.presets?.map(preset => presentPreset(preset, intl)),
   };
-  const [draft, setDraft] = useState<Profile | undefined>(() =>
-    (location.state as ViewOptions | null)?.section === 'create' ? blank() : undefined
-  );
-  const [creationMode, setCreationMode] = useState<'text' | 'manual' | null>(draft ? 'text' : null);
-  const [description, setDescription] = useState('');
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [template, setTemplate] = useState(true);
-  const [role, setRole] = useState('');
-  const [specialty, setSpecialty] = useState('');
-  const textCreation = creationMode === 'text' && !candidateReference;
-  function openCreation() {
-    beginDraft(blank());
-    setCreationMode('text');
-    setNotice(undefined);
-    setError(undefined);
+  const [draft, setDraft] = useState<Profile>();
+  function createInChat(team: boolean) {
+    setNextChatAgent(null);
+    startNewTask(agentText(team ? 'teamTemplate' : 'agentTemplate'));
   }
-  const [initialPermissionPreset] = useInitialPermissionPreset();
-  const launching = useRef(false);
-  const requestText = [
-    template && role.trim() && agentText('templateRole') + ' · ' + role.trim(),
-    template && specialty.trim() && agentText('specialty') + ' · ' + specialty.trim(),
-    description.trim(),
-  ].filter(Boolean).join('\n');
-
-  async function describeInChat() {
-    if (!requestText || launching.current || busy) return;
-    launching.current = true;
-    let dispatched = false;
-    try {
-      await run(async (current) => {
-        if (!(await window.electron.requestNetworkAccess()) || current !== scope.current) return;
-        const workspaceMode = getWorkspaceModeFromPath(location.pathname);
-        const initialMessage = { msg: agentText('createChatPrompt') + requestText, images: [] };
-        // Launch separately so the home composer's text, files and pending role stay intact.
-        const options = { initialPermissionPreset, skipNextChatAgent: true };
-        let session;
-        if (workspaceMode === 'codepro') {
-          const candidates = await inspectLaunchWorkspace();
-          if (current !== scope.current) return;
-          ({ session } = await startCodeProSession({
-            ...options,
-            candidate: candidates.find((item) => item.source === 'selected') ?? candidates[0],
-            workspaceOrigin: 'default',
-            initialMessage,
-            allExtensions: [],
-          }));
-        } else {
-          const directory = await chooseOrdinaryWorkingDir(getInitialWorkingDir());
-          if (!directory || current !== scope.current) return;
-          session = await createSession(directory, { ...options, workspaceMode });
-        }
-        if (current !== scope.current) return;
-        dispatched = true;
-        window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CREATED, { detail: { session } }));
-        window.dispatchEvent(new CustomEvent(AppEvents.ADD_ACTIVE_SESSION, {
-          detail: { sessionId: session.id, initialMessage, workspaceMode },
-        }));
-        navigate(withWorkspaceMode(
-          '/pair?resumeSessionId=' + encodeURIComponent(session.id), workspaceMode
-        ));
-      });
-    } finally {
-      if (!dispatched) launching.current = false;
+  const directCreate = (location.state as ViewOptions | null)?.section === 'create';
+  const redirected = useRef(false);
+  useLayoutEffect(() => {
+    if (directCreate && !redirected.current && !candidateReference) {
+      redirected.current = true;
+      createInChat(false);
     }
-  }
+  });
   const [saveState, setSaveState] = useState<
     { status: 'unknown' } | { status: 'confirmed'; profile: Profile }
   >();
@@ -207,28 +142,24 @@ export function CustomAgents() {
   const [pendingExample, setPendingExample] = useState<string>();
   const saving = useRef(false);
   const draftBaseline = useRef<Profile | undefined>(undefined);
-  const [basicOpen, setBasicOpen] = useState(Boolean(draft && !draft.name));
-  const [instructionsOpen, setInstructionsOpen] = useState(Boolean(draft && !draft.prompt));
+  const [instructionsOpen, setInstructionsOpen] = useState(true);
+  const [discardAgent,setDiscardAgent] = useState(false);
+  const [copiedFromTeam,setCopiedFromTeam] = useState(false);
   const [customizing, setCustomizing] = useState(Boolean(draft));
-  const [fullInstructions, setFullInstructions] = useState(false);
+  const [expandedHeight, setExpandedHeight] = useState<number>();
+  const fullInstructions = expandedHeight !== undefined;
   const [recoveryLibrary, setRecoveryLibrary] = useState(false);
   function beginDraft(profile?: Profile, originId = profile?.id) {
     navigationIntent.current++;
     setError(previous => previous?.nextTask ? undefined : previous);
     setPendingExample(undefined);
-    setAvatarPickerOpen(false);
-    setCreationMode(null);
-    setDescription('');
-    setPreviewOpen(false);
-    setTemplate(true);
-    setRole('');
-    setSpecialty('');
+    setDiscardAgent(false);
+    setCopiedFromTeam(false);
     if (profile) lastViewedAgent.current = originId;
     draftBaseline.current = profile ? structuredClone(profile) : undefined;
-    setBasicOpen(Boolean(profile && (!originId || !profile.name)));
-    setInstructionsOpen(Boolean(profile && !profile.prompt));
+    setInstructionsOpen(true);
     setCustomizing(Boolean(profile && !originId));
-    setFullInstructions(false);
+    setExpandedHeight(undefined);
     setDraft(profile);
     setSaveState(undefined);
     setRecoveryLibrary(false);
@@ -237,15 +168,16 @@ export function CustomAgents() {
   const editorVisible = Boolean(draft && catalog && tab === 'agents' && !recoveryLibrary);
   useLayoutEffect(() => {
     if (editorVisible) {
+      editorForm.current?.closest('.agent-studio')?.scrollTo?.(0, 0);
       if (draft?.name) detailsHeading.current?.focus();
       else
         editorForm.current
-          ?.querySelector<HTMLInputElement>('[name="agent-description"], input[name="agent-name"]')
+          ?.querySelector<HTMLInputElement>('input[name="agent-name"]')
           ?.focus();
     }
     // Focus once when the detail opens, not while the user is typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editorVisible]);
+  }, [editorVisible, customizing]);
   const [target, setTarget] = useState<SelectionTarget | null>(null);
   const acceptSelection = useCallback(
     (selection: AgentSelection) => {
@@ -260,20 +192,14 @@ export function CustomAgents() {
   );
   const usedAvatars = new Set(profiles.map((profile) => profile.avatar));
   const sortedAvatars = [...avatars].sort((a, b) => Number(usedAvatars.has(a)) - Number(usedAvatars.has(b)));
-  const visibleAvatars = sortedAvatars.slice(0, 6);
-  const avatarChoices =
-    draft && !visibleAvatars.includes(draft.avatar)
-      ? [...visibleAvatars, draft.avatar]
-      : visibleAvatars;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{
     message?: string;
-    operation: 'load' | 'action';
+    operation: 'load' | 'action' | 'teamBoundary';
     nextTask?: PendingSelection;
   }>();
   const [notice, setNotice] = useState<'savedHint' | 'savedNotApplied' | 'copyScopeHint'>();
   const [agentQuery, setAgentQuery] = useState('');
-  const [tagFilter, setTagFilter] = useState('');
   const [collapsed, setCollapsed] = useState({ mine: false, presets: false });
   const [filteredCollapsed, setFilteredCollapsed] = useState({ mine: false, presets: false });
   const [deleteId, setDeleteId] = useState<string>();
@@ -282,7 +208,7 @@ export function CustomAgents() {
     navigationIntent.current++;
     setError(previous => previous?.nextTask ? undefined : previous);
     setPendingExample(undefined);
-  }, [tab, customizing, deleteId, agentQuery, tagFilter, collapsed, filteredCollapsed]);
+  }, [tab, customizing, deleteId, agentQuery, collapsed, filteredCollapsed]);
   const targetReady = !sessionId || target?.sessionId === sessionId;
   const legacy = Boolean(sessionId && target?.sessionId === sessionId && target.selection.legacy);
   const load = useCallback(async () => {
@@ -322,7 +248,6 @@ export function CustomAgents() {
     (profile) => {
       beginDraft(profile);
       setCustomizing(true);
-      setBasicOpen(true);
       setTab('agents');
     },
     () => {
@@ -337,10 +262,13 @@ export function CustomAgents() {
     }
     previousCandidateKey.current = candidateKey;
   }, [candidateKey]);
-  const candidateMode = Boolean(candidateReference);
+  const candidateMode = Boolean(candidateReference) && !copiedFromTeam;
+  const savedTeam = candidateReview.review?.draft.status === 'applied'
+    ? candidateReview.review.draft.teams[0] : undefined;
   async function closeEditor() {
     if (busy || candidateReview.busy) return;
     if (candidateMode && !(await candidateReview.cancel())) return;
+    if (copiedFromTeam) setTab('teams');
     beginDraft();
     if (candidateMode) navigate(returnPath, { replace: true });
   }
@@ -377,7 +305,10 @@ export function CustomAgents() {
       await action(current);
     } catch (e) {
       if (current === scope.current && intent === navigationIntent.current)
-        setError({ message: e instanceof Error ? e.message : undefined, operation: 'action' });
+        setError({
+          message: e instanceof Error ? e.message : undefined,
+          operation: teamTaskBoundary(e) ? 'teamBoundary' : 'action',
+        });
     } finally {
       if (current === scope.current) setBusy(false);
     }
@@ -477,6 +408,7 @@ export function CustomAgents() {
           }
         } else {
           lastViewedAgent.current = saved.id;
+          if (copiedFromTeam) setTab('teams');
           beginDraft();
           setNotice('savedHint');
         }
@@ -508,12 +440,7 @@ export function CustomAgents() {
     }
     return agentText('copyName', { name: prefix });
   }
-  const tags = [...new Set([
-    ...profiles.flatMap((profile) => profile.tags ?? []),
-    ...(catalog?.presets ?? []).flatMap((preset) => preset.tags),
-  ])].sort((a, b) => a.localeCompare(b));
-  const activeTag = tags.includes(tagFilter) ? tagFilter : '';
-  const filtering = Boolean(agentQuery.trim() || activeTag);
+  const filtering = Boolean(agentQuery.trim());
   const closed = filtering ? filteredCollapsed : collapsed;
   const setClosed = filtering ? setFilteredCollapsed : setCollapsed;
   const groupHeading = (group: keyof typeof closed, title: string, count: number) => (
@@ -535,7 +462,6 @@ export function CustomAgents() {
     </h2>
   );
   const matches = (profile: Profile, description = profile.prompt, labels = profile.tags ?? []) =>
-    (!activeTag || labels.includes(activeTag)) &&
     `${profile.name} ${profile.description ?? ''} ${description} ${labels.join(' ')}`
       .toLocaleLowerCase()
       .includes(agentQuery.trim().toLocaleLowerCase());
@@ -551,7 +477,39 @@ export function CustomAgents() {
   );
   const pristine = hasOriginal && JSON.stringify(draft) === JSON.stringify(draftBaseline.current);
   const needsSave = !pristine && !confirmedDraft;
+  function discardEdits() {
+    setDiscardAgent(false);
+    if (customizing && hasOriginal && !candidateMode && draftBaseline.current && !saveState) {
+      setDraft(structuredClone(draftBaseline.current));
+      setPendingExample(undefined);
+      setCustomizing(false);
+    } else void closeEditor();
+  }
+  function cancelEdits() {
+    if (saveState?.status === 'unknown') return setRecoveryLibrary(true);
+    if (!saveState && draftBaseline.current &&
+      JSON.stringify(draft) !== JSON.stringify(candidateMode ? candidateReview.review?.draft.profiles[0] ?? draftBaseline.current : draftBaseline.current)) {
+      setDiscardAgent(true);
+    } else discardEdits();
+  }
+  function backFromAgent() {
+    if (busy || candidateReview.busy) return;
+    if (candidateMode) {
+      if (candidateReview.localState !== 'saving' && candidateReview.localState !== 'error')
+        navigate(returnPath, {replace:true});
+      return;
+    }
+    if (customizing && hasOriginal) setCustomizing(false);
+    else cancelEdits();
+  }
   function chooseExample(example: string) {
+    if (pristine && !confirmedDraft) {
+      const original = profiles.find(p => p.id === lastViewedAgent.current) ?? detailPreset?.profile;
+      if (!original?.id) return;
+      if (!matchingAgentDraft('agent', original)) setNextChatAgent(original.id);
+      startNewTask(example);
+      return;
+    }
     if (!needsSave) {
       void saveDraft(true, example);
       return;
@@ -559,26 +517,28 @@ export function CustomAgents() {
     // Browsing examples cannot create a copy. Only the explicit form submission may save edits.
     if (validateDraft()) setPendingExample(previous => previous === example ? undefined : example);
   }
+  const topicExamples = useTopicExamples(draft?.tags ?? []);
   const starters = detailPreset
     ? [
         ...presetExamples(detailPreset.key, intl.locale),
         ...(agentStarterKeys[detailPreset.key] ?? []).map(key => intl.formatMessage(agentStarterMessages[key])),
       ]
-    : [];
+    : topicExamples;
   function validateDraft() {
     const invalid = editorForm.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(
       'input:invalid, textarea:invalid'
     );
     if (!invalid) return true;
     setCustomizing(true);
-    if (invalid.name === 'agent-name') setBasicOpen(true);
-    else setInstructionsOpen(true);
+    if (invalid.name !== 'agent-name') setInstructionsOpen(true);
     requestAnimationFrame(() => {
       invalid.focus();
       invalid.reportValidity();
     });
     return false;
   }
+  const [editingTeam, setEditingTeam] = useState(false);
+  const teamReview = editingTeam || Boolean(catalog && candidateReference && candidateReview.review?.draft.status === 'pending' && candidateReview.review.draft.teams[0]?.main);
   const feedback = (
     <>
       {candidateReview.error && (
@@ -616,15 +576,24 @@ export function CustomAgents() {
           {agentText('draftLoading')}
         </p>
       )}
-      {candidateReview.review && candidateReview.review.draft.status !== 'pending' && (
+      {candidateReview.review && !savedTeam && candidateReview.review.draft.status !== 'pending' && (
         <p role="status">
           {agentText(
             candidateReview.review.draft.status === 'applied' ? 'draftApplied' : 'draftDiscarded'
           )}
         </p>
       )}
-      {candidateReview.review && candidateReview.review.draft.teams.length > 0 && (
-        <p role="status">{agentText('draftTeamReadOnly')}</p>
+      {catalog && candidateReference && candidateReview.review?.draft.status === 'pending' && candidateReview.review.draft.teams.length > 0 && (
+        !candidateReview.review.draft.teams[0].main ? <p role="status">{agentText('draftTeamReadOnly')}</p> :
+        <AgentDrafts key={candidateKey} active catalog={catalog}
+          profiles={[...profiles, ...(catalog.presets ?? []).map(p => p.profile)]}
+          avatars={avatars} initialDraft={candidateReview.review.draft}
+          onSaved={() => void load()} onRefresh={async () => { candidateReview.refresh(); await load(); }} onClose={() => navigate(returnPath, { replace: true })}
+          onAdjust={() => navigate(returnPath, { state: {
+            initialMessage: { msg: intl.formatMessage({ id: 'teamCreation.adjust', defaultMessage: 'Read the latest team draft {id} and adjust it: ' }, { id: candidateReference.id }), images: [] },
+            draftOnly: true, draftTextMode: 'seed-if-empty', noAutoSubmit: true,
+          } })}
+        />
       )}
       {candidateReview.unknown && (
         <p role="status">
@@ -657,6 +626,22 @@ export function CustomAgents() {
         )}
       {error?.nextTask ? (
         <NewTaskOffer selection={error.nextTask} busy={busy} onStart={startNewTask} />
+      ) : error?.operation === 'teamBoundary' ? (
+        <div role="status" className="flex items-center gap-2.5 rounded-lg bg-choice px-3 py-2 text-xs leading-5">
+          <Info size={15} className="shrink-0 text-choice-text" aria-hidden />
+          <span className="min-w-0 flex-1 text-text-primary [overflow-wrap:anywhere]">
+            {error.message || agentText('actionFailed')}
+          </span>
+          <button
+            type="button"
+            className="inline-flex min-h-7 shrink-0 items-center gap-1.5 rounded-md px-2 font-medium text-choice-text transition-colors hover:bg-current/5 active:bg-current/10"
+            onClick={() => void load()}
+            disabled={busy}
+          >
+            <RefreshCw size={13} aria-hidden />
+            {intl.formatMessage({ id: 'agentDrafts.refresh', defaultMessage: 'Refresh' })}
+          </button>
+        </div>
       ) : error && (
         <div role="alert" className="rounded-xl border border-red-400/40 p-4 text-sm">
           {error.message || agentText(error.operation === 'load' ? 'loadFailed' : 'actionFailed')}{' '}
@@ -698,9 +683,308 @@ export function CustomAgents() {
       )}
     </>
   );
+  const editingAgent = editorVisible && (customizing || candidateMode);
+  const agentForm = draft && catalog && editorVisible ? (
+    <>
+      <form
+        ref={bindEditor}
+        onKeyDownCapture={(event) => {
+          if (!editingAgent || event.key !== 'Escape' || event.defaultPrevented ||
+            event.nativeEvent.isComposing || discardAgent ||
+            !event.currentTarget.contains(event.target as Node) ||
+            event.currentTarget.querySelector('[aria-expanded="true"][role="combobox"]')) return;
+          event.stopPropagation();
+          backFromAgent();
+        }}
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (candidateMode) void candidateAction(false);
+          else void saveDraft(!customizing, customizing ? undefined : pendingExample);
+        }}
+        className="agent-configuration-form"
+      >
+        <fieldset disabled={busy || candidateReview.busy} className="contents">
+          <div className="agent-configuration-body space-y-4">
+            <>
+                {customizing || candidateMode ? (
+                  <div className="space-y-5">
+                    <button type="button" className="draft-link"
+                      disabled={busy || (candidateMode && (candidateReview.busy || candidateReview.localState === 'saving' || candidateReview.localState === 'error'))}
+                      onClick={backFromAgent}>
+                      <ArrowLeft size={14} />
+                      {hasOriginal && !candidateMode ? agentText('overview') : candidateMode ? agentText('backChat') : copiedFromTeam ? t('backDetails') : agentText('agents')}
+                    </button>
+                    <h2 ref={detailsHeading} tabIndex={-1} className="text-xl font-semibold outline-none">
+                      {agentText('editorHeading')}
+                    </h2>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap items-start gap-2 border-b border-border-primary pb-4 pr-9">
+                    <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
+                      <AgentAvatar
+                        identity={draft.id ?? detailPreset?.profile.id}
+                        avatar={draft.avatar}
+                        className="size-16 shrink-0 rounded-2xl bg-background-secondary text-4xl"
+                      />
+                      <div className="min-w-0 space-y-2">
+                        <DialogTitle
+                          ref={detailsHeading}
+                          tabIndex={-1}
+                          className="break-words text-xl font-semibold outline-none"
+                        >
+                          {draft.name || agentText('createTitle')}
+                        </DialogTitle>
+                        {Boolean(draft.tags?.length) && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {draft.tags?.map((tag) => (
+                              <span
+                                key={tag}
+                                className="max-w-full truncate rounded-md bg-background-secondary px-2 py-0.5 text-xs text-text-secondary"
+                                title={tag}
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    {draft.id && !candidateMode && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                            aria-label={t('more', { name: draft.name })}
+                          >
+                            <MoreHorizontal className="size-4" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onSelect={() =>
+                              beginDraft({
+                                ...structuredClone(draft),
+                                id: undefined,
+                                revision: undefined,
+                                name: copyName(draft.name),
+                              })
+                            }
+                          >
+                            {agentText('copyAgent')}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onSelect={() => setDeleteId(draft.id)}>
+                            {agentText('deleteNamed', { name: draft.name })}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
+                )}
+                {!customizing && (draft.description || detailPreset) && (
+                  <p className="text-sm leading-6 text-text-secondary">
+                    {draft.description || detailPreset?.description}
+                  </p>
+                )}
+                {feedback}
+                {deleteId === draft.id && draft.id && (
+                  <div
+                    role="alert"
+                    className="space-y-3 rounded-lg border border-border-primary p-3 text-sm"
+                  >
+                    <p>{agentText('deleteHint')}</p>
+                    <div className="flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void run(async (current) => {
+                            const id = draft.id;
+                            await request('delete', { id });
+                            window.dispatchEvent(
+                              new Event(AppEvents.AGENT_PROFILES_CHANGED)
+                            );
+                            if (current !== scope.current) return;
+                            setProfiles((items) => items.filter((p) => p.id !== id));
+                            beginDraft();
+                          })
+                        }
+                      >
+                        {agentText('confirmDelete')}
+                      </button>
+                      <button type="button" onClick={() => setDeleteId(undefined)}>
+                        {agentText('cancelDelete')}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                {!customizing && !candidateMode && (
+                  <div className="space-y-6">
+                    {starters.length > 0 && (
+                      <section className="space-y-3">
+                        <h3 className="text-sm font-semibold">
+                          {detailPreset ? agentText('starterTitle') : t('examples')}
+                        </h3>
+                        {needsSave && (
+                          <p id="agent-example-hint" role="status" className="text-sm text-text-secondary">
+                            {pendingExample
+                              ? intl.formatMessage({ id: 'customAgents.exampleSelectedSaveAndApplySavesA', defaultMessage: 'Example selected. “Save and apply” saves a copy even if you later cancel the new task.' })
+                              : intl.formatMessage({ id: 'customAgents.chooseAnExampleThenSelectSaveAnd', defaultMessage: 'Choose an example, then select “Save and apply” to save a copy and fill the draft.' })}
+                          </p>
+                        )}
+                        <ul className="agent-detail-starters">
+                          {starters.map((example) => (
+                            <li key={example}>
+                              <button
+                                type="button"
+                                disabled={
+                                  busy ||
+                                  (!pristine && (!targetReady || legacy)) ||
+                                  saveState?.status === 'unknown'
+                                }
+                                aria-label={needsSave ? example : agentText('useExample', { example })}
+                                aria-describedby={needsSave ? 'agent-example-hint' : undefined}
+                                aria-pressed={needsSave ? pendingExample === example : undefined}
+                                aria-current={!needsSave && pendingExample === example ? 'true' : undefined}
+                                onClick={() => chooseExample(example)}
+                              >
+                                <span>{example}</span>
+                                {pendingExample === example ? (
+                                  <Check className="size-4 shrink-0" aria-hidden="true" />
+                                ) : (
+                                  !needsSave && <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+                                )}
+                              </button>
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+                    <section className="space-y-3">
+                      <h3 className="text-sm font-semibold">{agentText('workingStyle')}</h3>
+                      <p
+                        className={`agent-detail-instructions ${fullInstructions || draft.prompt.length <= 240 ? '' : 'line-clamp-6'}`}
+                      >
+                        {draft.prompt}
+                      </p>
+                      {draft.prompt.length > 240 && (
+                        <button
+                          type="button"
+                          className="mx-auto flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
+                          aria-expanded={fullInstructions}
+                          onClick={(event) => {
+                            const card = event.currentTarget.closest('[role="dialog"]');
+                            setExpandedHeight(fullInstructions ? undefined : card?.getBoundingClientRect().height);
+                          }}
+                        >
+                          {agentText(
+                            fullInstructions ? 'lessInstructions' : 'moreInstructions'
+                          )}
+                          <ChevronDown
+                            className={`size-3.5 transition-transform duration-200 motion-reduce:transition-none ${fullInstructions ? 'rotate-180' : ''}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      )}
+                    </section>
+                  </div>
+                )}
+                <div
+                  hidden={!customizing && !candidateMode}
+                  className="space-y-5"
+                  aria-disabled={candidateReview.unknown || undefined}
+                >
+                  <fieldset disabled={candidateMode && candidateReview.readOnly} className="contents">
+                    <ProfileEditorFields
+                      profile={draft}
+                      catalog={catalog}
+                      publicOnly={candidateMode}
+                      menuTarget={editorPortal}
+                      instructionsOpen={instructionsOpen}
+                      onToggle={setInstructionsOpen}
+                      locked={busy || (candidateMode && candidateReview.readOnly)}
+                      avatars={sortedAvatars}
+                      suggestions={[...profiles.flatMap(profile=>profile.tags??[]),...(catalog.presets??[]).flatMap(preset=>preset.tags)]}
+                      onAvatar={value=>typeof value==='string'?update('avatar',value):uploadProfileAvatar(value)}
+                      onChange={change=>setDraft(previous=>previous ? mergeAgentProfileChange(previous,change) : previous)}
+                    />
+                  </fieldset>
+                </div>
+            </>
+          </div>
+          <div className={customizing || candidateMode ? "agent-configuration-footer draft-actions" : "agent-configuration-footer"}>
+            {candidateMode &&
+              candidateReview.localState &&
+              candidateReview.localState !== 'error' && (
+                <span role="status" className="mr-auto text-xs text-text-secondary">
+                  {agentText(
+                    candidateReview.localState === 'saving'
+                      ? 'draftPreserving'
+                      : 'draftPreserved'
+                  )}
+                </span>
+              )}
+            {hasOriginal && !candidateMode ? (
+              <button type="button" className={buttonClass} onClick={customizing ? cancelEdits : () => setCustomizing(true)}>
+                {customizing ? t('cancel') : t('editItem')}
+              </button>
+            ) : (
+              <button type="button" className={buttonClass} onClick={cancelEdits}>
+                {candidateReview.unknown ? agentText('backChat') : t('cancel')}
+              </button>
+            )}
+            {candidateMode ? (
+              !candidateReview.terminalUnknown &&
+              (!candidateReview.readOnly || candidateReview.unknown) && (
+                <>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    disabled={candidateReview.unknown}
+                    onClick={() => void candidateAction(true)}
+                  >
+                    {agentText('continueInChat')}
+                  </button>
+                  <button type="submit" className="agent-library-apply">
+                    {agentText(candidateReview.unknown ? 'draftRetry' : 'saveDraft')}
+                  </button>
+                </>
+              )
+            ) : customizing ? (
+              <button
+                type="submit"
+                disabled={pristine || saveState?.status === 'unknown'}
+                className={buttonVariants({size:"sm", className:"border"})}
+              >
+                {agentText('saveOnly')}
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={!targetReady || legacy || saveState?.status === 'unknown'}
+                className="agent-library-apply"
+              >
+                {pristine ? applyLabel : agentText(confirmedDraft ? 'retryApply' : 'saveApply')}
+              </button>
+            )}
+          </div>
+        </fieldset>
+      </form>
+      <ConfirmationModal
+        isOpen={discardAgent}
+        title={t('discardTitle')}
+        message={draft.name || agentText('editorHeading')}
+        confirmLabel={t('discard')}
+        cancelLabel={t('keepEditing')}
+        onCancel={()=>setDiscardAgent(false)}
+        onConfirm={discardEdits}
+      />
+    </>
+  ) : null;
   return (
     <main className="agent-studio h-full overflow-y-auto [scrollbar-gutter:stable] bg-background-primary text-text-primary">
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-8">
+      <div className={teamReview || editingAgent ? "mx-auto max-w-[52rem] px-4 pt-5 sm:px-8" : "mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-8"}>
+        {!teamReview && !editingAgent && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border-primary pb-4">
           <WorkspacePageTitle icon={Bot} description={agentText('description')}>
             {agentText('title')}
@@ -723,20 +1007,9 @@ export function CustomAgents() {
               <ArrowLeft size={16} />
               {agentText(sessionId ? 'backChat' : 'backNewChat')}
             </button>
-            {tab === 'agents' && !draft && !candidateMode && (
-              <button
-                ref={createButton}
-                className="agent-library-apply inline-flex items-center gap-2"
-                disabled={!catalog || busy}
-                onClick={openCreation}
-              >
-                <Plus size={16} />
-                {agentText('createAgent')}
-              </button>
-            )}
           </div>
-        </header>
-        {!draft && !candidateMode && (
+        </header>)}
+        {!editingTeam && !draft && !candidateMode && (
           <div
             className="agent-studio-tabs flex gap-1"
             aria-label={agentText('categories')}
@@ -761,21 +1034,26 @@ export function CustomAgents() {
         )}
         {!editorVisible && feedback}
         {legacy && <p className="text-sm text-text-secondary">{agentText('legacyHint')}</p>}
-        {catalog && !candidateMode && (
-          <div hidden={tab !== 'teams'}>
+        {catalog && (!candidateMode || savedTeam) && (
+          <div hidden={!savedTeam && tab !== 'teams'}>
             <AgentTeams
               key={sessionId ?? 'new-chat'}
-              active={tab === 'teams'}
+              active={!draft && (Boolean(savedTeam) || tab === 'teams')}
+              initialTeamId={savedTeam?.id}
+              onEditingChange={setEditingTeam}
+              onDescribe={() => createInChat(true)}
+              launching={busy}
               catalog={catalog}
               profiles={[...profiles, ...(catalog.presets ?? []).map((p) => p.profile)]}
               avatars={avatars}
               sessionId={sessionId}
               target={target?.sessionId === sessionId ? target.selection : undefined}
               onSelectionConfirmed={acceptSelection}
-              onReturn={returnToComposer}
+              onReturn={savedTeam ? () => navigate(returnPath, {replace:true}) : returnToComposer}
               onSingleUse={startNewTask}
               onCopyRole={(profile) => {
                 beginDraft({ ...profile, id: undefined, revision: undefined });
+                setCopiedFromTeam(true);
                 setTab('agents');
                 setNotice('copyScopeHint');
               }}
@@ -783,30 +1061,18 @@ export function CustomAgents() {
           </div>
         )}
         {tab !== 'agents' ? null : draft && catalog && !recoveryLibrary ? (
+          editingAgent ? (
+            <section className="agent-edit-page draft-review" aria-label={agentText('editorHeading')}>
+              {agentForm}
+            </section>
+          ) : (
           <Dialog
             open
-            onOpenChange={(open) => {
-              if (!open && !busy) {
-                if (candidateMode) {
-                  if (
-                    !candidateReview.busy &&
-                    candidateReview.localState !== 'saving' &&
-                    candidateReview.localState !== 'error'
-                  )
-                    navigate(returnPath, { replace: true });
-                } else if (saveState?.status === 'unknown') setRecoveryLibrary(true);
-                else beginDraft();
-              }
-            }}
+            onOpenChange={open => { if (!open) backFromAgent(); }}
           >
             <DialogContent
-              className={
-                textCreation
-                  ? 'agent-configuration-dialog agent-description-dialog'
-                  : !customizing && !candidateMode
-                    ? 'agent-configuration-dialog agent-overview-dialog'
-                    : 'agent-configuration-dialog'
-              }
+              style={{ height: expandedHeight }}
+              className="agent-configuration-dialog agent-overview-dialog"
               onEscapeKeyDown={(event) => {
                 // Radix captures Escape before react-select can close its own menu.
                 if (
@@ -821,7 +1087,7 @@ export function CustomAgents() {
                 else
                   editorForm.current
                     ?.querySelector<HTMLElement>(
-                      '[name="agent-description"], input[name="agent-name"]'
+                      'input[name="agent-name"]'
                     )
                     ?.focus();
               }}
@@ -829,7 +1095,7 @@ export function CustomAgents() {
                 e.preventDefault();
                 const current = scope.current;
                 requestAnimationFrame(() => {
-                  if (current !== scope.current) return;
+                  if (current !== scope.current || editorForm.current) return;
                   const card =
                     lastViewedAgent.current &&
                     agentViewButtons.current.get(lastViewedAgent.current);
@@ -837,563 +1103,20 @@ export function CustomAgents() {
                 });
               }}
             >
-              {creationMode && (
-                <DialogTitle className="agent-configuration-header">
-                  {agentText('createTitle')}
-                </DialogTitle>
-              )}
               <DialogDescription className="sr-only">
                 {agentText(candidateMode ? 'draftEditorHint' : 'saveHint')}
               </DialogDescription>
-              <form
-                ref={editorForm}
-                noValidate
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (textCreation) void describeInChat();
-                  else if (candidateMode) void candidateAction(false);
-                  else void saveDraft(!customizing, customizing ? undefined : pendingExample);
-                }}
-                className="agent-configuration-form"
-              >
-                <fieldset disabled={busy || candidateReview.busy} className="contents">
-                  <div className="agent-configuration-body space-y-4">
-                    {creationMode && !candidateMode && (
-                      <div
-                        role="group"
-                        aria-label={agentText('createTitle')}
-                        className="inline-flex rounded-xl bg-background-secondary p-1"
-                      >
-                        {(['text', 'manual'] as const).map((mode) => (
-                          <button
-                            key={mode}
-                            type="button"
-                            aria-pressed={mode === creationMode}
-                            disabled={saveState?.status === 'unknown'}
-                            className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-text-secondary hover:text-text-primary aria-pressed:bg-background-primary aria-pressed:text-text-primary aria-pressed:shadow-sm"
-                            onClick={() => setCreationMode(mode)}
-                          >
-                            {mode === 'text' ? (
-                              <MessageSquare size={16} />
-                            ) : (
-                              <Settings2 size={16} />
-                            )}
-                            {agentText(mode === 'text' ? 'createThroughChat' : 'manualSetup')}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {textCreation ? (
-                      <div className="space-y-3">
-                        <button
-                          type="button"
-                          aria-expanded={template}
-                          onClick={() => setTemplate(!template)}
-                          className="-ml-2 flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium hover:bg-background-secondary"
-                        >
-                          {agentText('useForm')}{' '}
-                          <ChevronDown
-                            aria-hidden="true"
-                            className={`size-4 transition-transform motion-reduce:transition-none ${template ? 'rotate-180' : ''}`}
-                          />
-                        </button>
-                        {template && (
-                          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-3">
-                            <label className="space-y-2 text-sm font-medium">
-                              <span>{agentText('templateRole')}</span>
-                              <input
-                                className={fieldClass}
-                                maxLength={80}
-                                value={role}
-                                onChange={(e) => setRole(e.target.value)}
-                                placeholder={agentText('roleExample')}
-                              />
-                            </label>
-                            <label className="space-y-2 text-sm font-medium">
-                              <span>{agentText('specialty')}</span>
-                              <input
-                                className={fieldClass}
-                                maxLength={180}
-                                value={specialty}
-                                onChange={(e) => setSpecialty(e.target.value)}
-                                placeholder={agentText('specialtyExample')}
-                              />
-                            </label>
-                          </div>
-                        )}
-                        <label htmlFor="agent-description" className="block text-sm font-medium">
-                          {agentText('descriptionLabel')}
-                        </label>
-                        <textarea
-                          id="agent-description"
-                          name="agent-description"
-                          rows={5}
-                          value={description}
-                          onChange={(event) => setDescription(event.target.value)}
-                          placeholder={agentText('descriptionExample')}
-                          className="block w-full resize-y rounded-xl border border-border-primary p-3 text-sm leading-6 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-200/50"
-                        />
-                        <p className="text-sm leading-6 text-text-secondary">
-                          {agentText('descriptionHelp')}
-                        </p>
-                        {error && <p role="alert" className="text-sm text-red-600">{agentText('actionFailed')}</p>}
-                      </div>
-                    ) : (
-                      <>
-                        {!creationMode && (
-                          <div className="flex flex-wrap items-start gap-2 border-b border-border-primary pb-4 pr-9">
-                            <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
-                              <AgentAvatar
-                                identity={draft.id ?? detailPreset?.profile.id}
-                                avatar={draft.avatar}
-                                className="size-16 shrink-0 rounded-2xl bg-background-secondary text-4xl"
-                              />
-                              <div className="min-w-0 space-y-2">
-                                <DialogTitle
-                                  ref={detailsHeading}
-                                  tabIndex={-1}
-                                  className="break-words text-xl font-semibold outline-none"
-                                >
-                                  {draft.name || agentText('createTitle')}
-                                </DialogTitle>
-                                {Boolean(draft.tags?.length) && (
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {draft.tags?.map((tag) => (
-                                      <span
-                                        key={tag}
-                                        className="max-w-full truncate rounded-md bg-background-secondary px-2 py-0.5 text-xs text-text-secondary"
-                                        title={tag}
-                                      >
-                                        {tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            {hasOriginal && !candidateMode && (
-                              <button
-                                type="button"
-                                className={buttonClass}
-                                onClick={() => {
-                                  setCustomizing(!customizing);
-                                  if (!customizing) setBasicOpen(true);
-                                }}
-                              >
-                                <Settings2 className="size-4" />
-                                {agentText(customizing ? 'overview' : 'customize')}
-                              </button>
-                            )}
-                            {draft.id && !candidateMode && (
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <button
-                                    type="button"
-                                    className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                                    aria-label={t('more', { name: draft.name })}
-                                  >
-                                    <MoreHorizontal className="size-4" />
-                                  </button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                  <DropdownMenuItem
-                                    onSelect={() =>
-                                      beginDraft({
-                                        ...structuredClone(draft),
-                                        id: undefined,
-                                        revision: undefined,
-                                        name: copyName(draft.name),
-                                      })
-                                    }
-                                  >
-                                    {agentText('copyAgent')}
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem onSelect={() => setDeleteId(draft.id)}>
-                                    {agentText('deleteNamed', { name: draft.name })}
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
-                            )}
-                          </div>
-                        )}
-                        {!customizing && (draft.description || detailPreset) && (
-                          <p className="text-sm leading-6 text-text-secondary">
-                            {draft.description || detailPreset?.description}
-                          </p>
-                        )}
-                        {feedback}
-                        {deleteId === draft.id && draft.id && (
-                          <div
-                            role="alert"
-                            className="space-y-3 rounded-lg border border-border-primary p-3 text-sm"
-                          >
-                            <p>{agentText('deleteHint')}</p>
-                            <div className="flex gap-4">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void run(async (current) => {
-                                    const id = draft.id;
-                                    await request('delete', { id });
-                                    window.dispatchEvent(
-                                      new Event(AppEvents.AGENT_PROFILES_CHANGED)
-                                    );
-                                    if (current !== scope.current) return;
-                                    setProfiles((items) => items.filter((p) => p.id !== id));
-                                    beginDraft();
-                                  })
-                                }
-                              >
-                                {agentText('confirmDelete')}
-                              </button>
-                              <button type="button" onClick={() => setDeleteId(undefined)}>
-                                {agentText('cancelDelete')}
-                              </button>
-                            </div>
-                          </div>
-                        )}
-                        {!customizing && !candidateMode && (
-                          <div className="space-y-6">
-                            {starters.length > 0 && (
-                              <section className="space-y-3">
-                                <h3 className="text-sm font-semibold">
-                                  {agentText('starterTitle')}
-                                </h3>
-                                {needsSave && (
-                                  <p id="agent-example-hint" role="status" className="text-sm text-text-secondary">
-                                    {pendingExample
-                                      ? intl.formatMessage({ id: 'customAgents.exampleSelectedSaveAndApplySavesA', defaultMessage: 'Example selected. “Save and apply” saves a copy even if you later cancel the new task.' })
-                                      : intl.formatMessage({ id: 'customAgents.chooseAnExampleThenSelectSaveAnd', defaultMessage: 'Choose an example, then select “Save and apply” to save a copy and fill the draft.' })}
-                                  </p>
-                                )}
-                                <ul className="agent-detail-starters">
-                                  {starters.map((example) => (
-                                    <li key={example}>
-                                      <button
-                                        type="button"
-                                        disabled={
-                                          busy ||
-                                          !targetReady ||
-                                          legacy ||
-                                          saveState?.status === 'unknown'
-                                        }
-                                        aria-label={needsSave ? example : agentText('useExample', { example })}
-                                        aria-describedby={needsSave ? 'agent-example-hint' : undefined}
-                                        aria-pressed={needsSave ? pendingExample === example : undefined}
-                                        aria-current={!needsSave && pendingExample === example ? 'true' : undefined}
-                                        onClick={() => chooseExample(example)}
-                                      >
-                                        <span>{example}</span>
-                                        {pendingExample === example ? (
-                                          <Check className="size-4 shrink-0" aria-hidden="true" />
-                                        ) : (
-                                          !needsSave && <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
-                                        )}
-                                      </button>
-                                    </li>
-                                  ))}
-                                </ul>
-                              </section>
-                            )}
-                            <section className="space-y-3">
-                              <h3 className="text-sm font-semibold">{agentText('workingStyle')}</h3>
-                              <p
-                                className={`agent-detail-instructions ${fullInstructions || draft.prompt.length <= 240 ? '' : 'line-clamp-6'}`}
-                              >
-                                {draft.prompt}
-                              </p>
-                              {draft.prompt.length > 240 && (
-                                <button
-                                  type="button"
-                                  className="mx-auto flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
-                                  aria-expanded={fullInstructions}
-                                  onClick={() => setFullInstructions(!fullInstructions)}
-                                >
-                                  {agentText(
-                                    fullInstructions ? 'lessInstructions' : 'moreInstructions'
-                                  )}
-                                  <ChevronDown
-                                    className={`size-3.5 transition-transform duration-200 motion-reduce:transition-none ${fullInstructions ? 'rotate-180' : ''}`}
-                                    aria-hidden="true"
-                                  />
-                                </button>
-                              )}
-                            </section>
-                            <p className="text-xs leading-5 text-text-secondary">
-                              {agentText('capabilityHint')}
-                            </p>
-                          </div>
-                        )}
-                        <div
-                          hidden={!customizing && !candidateMode}
-                          className="space-y-5"
-                          aria-disabled={candidateReview.unknown || undefined}
-                        >
-                          <details
-                            open={previewOpen}
-                            onToggle={(e) => setPreviewOpen(e.currentTarget.open)}
-                            className="codepro-disclosure rounded-xl border border-border-primary px-4"
-                          >
-                            <summary className="agent-config-row">
-                              <span>{agentText('profilePreview')}</span>
-                              <ChevronDown className="size-4" aria-hidden="true" />
-                            </summary>
-                            <div className="pb-4">
-                              {previewOpen && <AgentProfilePreview profile={draft} />}
-                            </div>
-                          </details>
-                          <fieldset disabled={candidateReview.readOnly} className="contents">
-                            <div className="agent-config-group">
-                              <details
-                                className="codepro-disclosure"
-                                open={basicOpen}
-                                onToggle={(e) => setBasicOpen(e.currentTarget.open)}
-                              >
-                                <summary className="agent-config-row">
-                                  <span>{agentText('basicInfo')}</span>
-                                  <span className="agent-config-value" />
-                                  <ChevronDown
-                                    className="size-4 shrink-0 text-text-secondary"
-                                    aria-hidden="true"
-                                  />
-                                </summary>
-                                <div className="agent-config-body space-y-4">
-                                  <details className="codepro-disclosure">
-                                    <summary className="flex cursor-pointer items-center gap-3 text-sm">
-                                      <AgentAvatar identity={draft.id} avatar={draft.avatar} className="size-10" />
-                                      {t('avatar')}
-                                      <ChevronDown
-                                        className="ml-auto size-4 text-text-secondary"
-                                        aria-hidden="true"
-                                      />
-                                    </summary>
-                                    <div className="mt-3">
-                                      <p className="mb-2 text-sm font-medium">{t('avatar')}</p>
-                                      <div
-                                        id="custom-agent-avatars"
-                                        className="flex flex-wrap gap-2"
-                                        role="group"
-                                        aria-label={t('avatar')}
-                                      >
-                                        {avatarChoices.map((avatar) => (
-                                          <button
-                                            key={avatar}
-                                            type="button"
-                                            aria-label={agentText('avatarLabel', {
-                                              name:
-                                                avatar === 'app-logo'
-                                                  ? agentText('appLogo')
-                                                  : avatar.startsWith('data:')
-                                                    ? agentText('customImage')
-                                                    : avatar,
-                                            })}
-                                            aria-pressed={draft.avatar === avatar}
-                                            onClick={() => update('avatar', avatar)}
-                                            className={
-                                              'flex size-14 items-center justify-center rounded-xl border text-2xl ' +
-                                              (draft.avatar === avatar
-                                                ? 'border-text-primary bg-background-secondary'
-                                                : 'border-border-primary')
-                                            }
-                                          >
-                                            <AgentAvatar avatar={avatar} />
-                                          </button>
-                                        ))}
-                                        <button
-                                          type="button"
-                                          aria-label={t('uploadAvatar')}
-                                          className="flex h-14 items-center justify-center gap-2 rounded-xl border border-dashed border-border-primary px-3 text-sm text-text-secondary hover:bg-background-secondary"
-                                          onClick={() => avatarInput.current?.click()}
-                                        >
-                                          <ImagePlus size={20} />
-                                          {t('uploadAvatar')}
-                                        </button>
-                                        <input
-                                          ref={avatarInput}
-                                          type="file"
-                                          aria-label={t('avatarFile')}
-                                          className="hidden"
-                                          accept="image/png,image/jpeg,image/webp"
-                                          onChange={(event) => {
-                                            const file = event.target.files?.[0];
-                                            event.target.value = '';
-                                            if (file) uploadProfileAvatar(file);
-                                          }}
-                                        />
-                                      </div>
-                                      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-                                        <Dialog open={avatarPickerOpen} onOpenChange={setAvatarPickerOpen}>
-                                          <DialogTrigger
-                                            type="button"
-                                            className="rounded-lg border border-border-primary px-3 py-2 text-sm hover:bg-background-secondary"
-                                          >
-                                            {intl.formatMessage(agentAvatarMessages.title)}
-                                          </DialogTrigger>
-                                          {avatarPickerOpen && (
-                                            <AgentAvatarPicker
-                                              value={draft.avatar}
-                                              avatars={sortedAvatars}
-                                              onChange={(avatar) => update('avatar', avatar)}
-                                              onUpload={uploadProfileAvatar}
-                                              onClose={() => setAvatarPickerOpen(false)}
-                                            />
-                                          )}
-                                        </Dialog>
-                                        <p className="text-xs text-text-secondary">
-                                          {agentText('avatarHint')}
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </details>
-                                  <label className="block space-y-2 text-sm">
-                                    {agentText('name')}
-                                    <input
-                                      name="agent-name"
-                                      required
-                                      maxLength={80}
-                                      className={fieldClass}
-                                      value={draft.name}
-                                      onChange={(e) => update('name', e.target.value)}
-                                      placeholder={agentText('nameHint')}
-                                    />
-                                  </label>
-                                  <label className="block space-y-2 text-sm">
-                                    <span>{agentText('abilitySummary')}</span>
-                                    <textarea
-                                      className={fieldClass + ' resize-y'}
-                                      rows={2}
-                                      maxLength={180}
-                                      value={draft.description ?? ''}
-                                      onChange={(e) => update('description', e.target.value)}
-                                      placeholder={agentText('abilityHint')}
-                                    />
-                                  </label>
-                                  <AgentTagsInput
-                                    value={draft.tags ?? []}
-                                    disabled={busy}
-                                    suggestions={[
-                                      ...profiles.flatMap((profile) => profile.tags ?? []),
-                                      ...(catalog.presets ?? []).flatMap((preset) => preset.tags),
-                                    ]}
-                                    onChange={(tags) => update('tags', tags)}
-                                  />
-                                </div>
-                              </details>
-                              <details
-                                className="codepro-disclosure"
-                                open={instructionsOpen}
-                                onToggle={(e) => setInstructionsOpen(e.currentTarget.open)}
-                              >
-                                <summary className="agent-config-row">
-                                  <span>{agentText('personaPrompt')}</span>
-                                  <span className="agent-config-value" />
-                                  <ChevronDown
-                                    className="size-4 shrink-0 text-text-secondary"
-                                    aria-hidden="true"
-                                  />
-                                </summary>
-                                <div className="agent-config-body">
-                                  <label className="block space-y-2 text-sm">
-                                    <span className="sr-only">{agentText('personaPrompt')}</span>
-                                    <textarea
-                                      required
-                                      maxLength={32000}
-                                      rows={6}
-                                      className={fieldClass}
-                                      value={draft.prompt}
-                                      onChange={(e) => update('prompt', e.target.value)}
-                                      placeholder={agentText('promptHint')}
-                                    />
-                                  </label>
-                                </div>
-                              </details>
-                              <AgentConfigurationFields
-                                embedded
-                                profile={draft}
-                                catalog={catalog}
-                                publicOnly={candidateMode}
-                                onChange={(change) =>
-                                  setDraft((previous) =>
-                                    previous ? mergeAgentProfileChange(previous, change) : previous
-                                  )
-                                }
-                              />
-                            </div>
-                          </fieldset>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                  <div className="agent-configuration-footer">
-                    {candidateMode &&
-                      candidateReview.localState &&
-                      candidateReview.localState !== 'error' && (
-                        <span role="status" className="mr-auto text-xs text-text-secondary">
-                          {agentText(
-                            candidateReview.localState === 'saving'
-                              ? 'draftPreserving'
-                              : 'draftPreserved'
-                          )}
-                        </span>
-                      )}
-                    <button type="button" className={buttonClass} onClick={closeEditor}>
-                      {candidateReview.unknown ? agentText('backChat') : t('cancel')}
-                    </button>
-                    {textCreation ? (
-                      <button
-                        type="submit"
-                        disabled={!requestText || busy}
-                        className="agent-library-apply inline-flex items-center gap-2"
-                      >
-                        {busy && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
-                        {agentText('generateDraft')}
-                      </button>
-                    ) : candidateMode ? (
-                      !candidateReview.terminalUnknown &&
-                      (!candidateReview.readOnly || candidateReview.unknown) && (
-                        <>
-                          <button
-                            type="button"
-                            className={buttonClass}
-                            disabled={candidateReview.unknown}
-                            onClick={() => void candidateAction(true)}
-                          >
-                            {agentText('continueInChat')}
-                          </button>
-                          <button type="submit" className="agent-library-apply">
-                            {agentText(candidateReview.unknown ? 'draftRetry' : 'saveDraft')}
-                          </button>
-                        </>
-                      )
-                    ) : customizing ? (
-                      <button
-                        type="submit"
-                        disabled={pristine || saveState?.status === 'unknown'}
-                        className="agent-library-apply border"
-                      >
-                        {agentText('saveOnly')}
-                      </button>
-                    ) : (
-                      <button
-                        type="submit"
-                        disabled={!targetReady || legacy || saveState?.status === 'unknown'}
-                        className="agent-library-apply"
-                      >
-                        {pristine ? applyLabel : agentText(confirmedDraft ? 'retryApply' : 'saveApply')}
-                      </button>
-                    )}
-                  </div>
-                </fieldset>
-              </form>
+              {agentForm}
             </DialogContent>
           </Dialog>
+          )
         ) : candidateMode ? null : (
           <>
-            <div className="flex items-stretch gap-2">
-              <label className="relative block min-w-0 flex-1">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="relative min-w-0 flex-[1_1_12rem]">
                 <span className="sr-only">{agentText('searchAgents')}</span>
                 <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-primary/80"
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
                   aria-hidden="true"
                 />
                 <input
@@ -1408,42 +1131,16 @@ export function CustomAgents() {
                   className={`${fieldClass} pl-9`}
                 />
               </label>
-              {tags.length > 0 && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className={`flex max-w-[42%] items-center gap-2 rounded-lg border px-3 text-sm hover:bg-background-secondary ${activeTag ? 'agent-library-apply' : 'border-border-primary'}`}
-                    >
-                      <Tags aria-hidden="true" className="size-4 shrink-0" />
-                      <span className="truncate">{activeTag || agentText('tagsLabel')}</span>
-                      <ChevronDown aria-hidden="true" className="size-4 shrink-0" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="max-h-72 min-w-44 overflow-y-auto">
-                    {activeTag && (
-                      <DropdownMenuItem onSelect={() => {
-                        setTagFilter('');
-                        setFilteredCollapsed({ mine: false, presets: false });
-                      }}>
-                        {agentText('clear')}
-                      </DropdownMenuItem>
-                    )}
-                    {tags.map((tag) => (
-                      <DropdownMenuItem
-                        key={tag}
-                        onSelect={() => {
-                          setTagFilter(tag === activeTag ? '' : tag);
-                          setFilteredCollapsed({ mine: false, presets: false });
-                        }}
-                      >
-                        {tag}
-                        {tag === activeTag && <Check className="ml-auto size-4" aria-hidden="true" />}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
+              <button
+                ref={createButton}
+                type="button"
+                className={buttonVariants({ size: 'sm', className: 'agent-create-button' })}
+                disabled={!catalog || busy}
+                onClick={() => createInChat(false)}
+              >
+                <Plus className="size-4" />
+                {agentText('createTitle')}
+              </button>
             </div>
             {!!visibleProfiles.length && (
               <section aria-labelledby="agent-mine-heading" className="space-y-2">
@@ -1460,7 +1157,6 @@ export function CustomAgents() {
                         }}
                         description={profile.description || profile.prompt.split(/\n\s*\n/)[0]}
                         tags={profile.tags ?? []}
-                        activeTag={activeTag}
                         applyLabel={applyLabel}
                         disabled={busy || !targetReady || legacy}
                         onApply={() => void run((current) => applyProfile(profile, current))}
@@ -1490,7 +1186,6 @@ export function CustomAgents() {
                         }}
                         description={preset.description}
                         tags={preset.tags}
-                        activeTag={activeTag}
                         applyLabel={applyLabel}
                         disabled={busy || !targetReady || legacy}
                         onApply={() => void run((current) => applyProfile(preset.profile, current))}

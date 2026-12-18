@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Phiên bản đã chọn dùng {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Tạo một tác nhân [vai trò] chuyên về [lĩnh vực] để giúp tôi [nhiệm vụ]. Kinh nghiệm của tôi: [ngành và kinh nghiệm]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Tác tử"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Hủy xóa"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Giữ các khả năng của cuộc trò chuyện hiện tại. Có thể thêm kỹ năng hỗ trợ khi cần; tác tử vẫn dùng được nếu không chọn. Quyền thao tác không thay đổi."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Kỹ năng và dịch vụ bên ngoài"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Xóa hạn chế công cụ dành riêng cho nhóm sẽ khôi phục cài đặt của tác nhân nguồn."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Tạo nhóm cho [dự án] để đạt [kết quả]. Hãy chọn thành viên và phân công công việc."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Vai trò"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "Thao tác thất bại. Hãy thử lại."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Biểu tượng ứng dụng"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Ảnh đại diện cho agent mới {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Đóng và giữ bản nháp"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Không thể tải bản nháp."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Ảnh tùy chỉnh"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Mô tả agent hoặc nhóm trong cuộc trò chuyện, sau đó xem xét và lưu bản nháp tại đây."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Đã lưu bản nháp: {names}. Không tự động được chọn."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Tác vụ ví dụ của nhóm"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (hiện có)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Giữ"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Thành viên"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Tên"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Tên thành viên"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Cài đặt thành viên"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (nguồn đã thay đổi)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Agent mới: {agents} · Nhóm mới: {teams}. Lưu không chọn hoặc chạy chúng, cũng không cài kỹ năng hay công cụ."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Nhóm mới"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Không có bản nháp đang chờ. Bản nháp không bao giờ được tự động xuất bản hoặc chạy."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Làm mới"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Khôi phục thiết lập vai trò"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Thử lại xác nhận lưu"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Xem xét bản nháp đề xuất"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Hướng dẫn vai trò"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Hướng dẫn vai trò cho nhóm này"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Agent đã lưu: {agents} · Nhóm: {teams}. Hãy chọn riêng trong Agent hoặc Nhóm. Không có tác vụ nào được bắt đầu."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Phiên bản đã chọn {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Nguồn đã thay đổi. Xác nhận phiên bản {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Nguồn đã bị xóa. Hãy chọn nguồn thay thế."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Thẻ và tác vụ ví dụ"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Ảnh đại diện nhóm"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Trách nhiệm của nhóm"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Thiết lập nhóm · Vai trò dùng chung không thay đổi"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Thẻ nhóm"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "Không thể xem trước phiên bản đã chọn tại đây. Nhóm sẽ chỉ dùng thiết lập mới nhất sau khi bạn xác nhận."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Chuyển ý tưởng của tôi thành phạm vi rõ ràng, luồng người dùng và tiêu chí nghiệm thu."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Lập kế hoạch cho {topic}, nêu bước đầu tiên và tiêu chí thành công."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Xem xét kế hoạch của tôi về {topic} và đề xuất cách xử lý các vấn đề bị bỏ sót."
   },
   "agentStarter.test": {
     "defaultMessage": "Kiểm thử tính năng này và báo cáo các lỗi có thể tái hiện cùng những rủi ro còn lại."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Điền tên và chỉ dẫn bắt buộc trước khi lưu."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Khôi phục mọi cài đặt của tác tử"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Khôi phục {field}"
@@ -6844,9 +6817,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Tổng thời gian"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Tổng trong lượt"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Tổng các lần gọi được ghi nhận trong lượt này. Lịch sử được tính lại khi gửi lại. Đầu ra có thể gồm đối số công cụ và nội dung suy luận."
@@ -13171,5 +13141,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} đang làm việc"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Bỏ thay đổi cục bộ và tải lại"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Số tác nhân mới sẽ thêm vào thư viện khi lưu: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Đọc bản nháp mới nhất của nhóm {id} và điều chỉnh: "
   }
 }

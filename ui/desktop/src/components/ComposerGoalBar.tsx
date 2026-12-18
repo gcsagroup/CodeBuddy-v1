@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pause, Pencil, Play, Target, Trash2 } from 'lucide-react';
+import { Pencil, Play, Target, Trash2 } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
 import { getSessionGoal, type LongTermGoal } from '../acp/goals';
 
@@ -92,7 +92,14 @@ export function ComposerGoalBar({
         disabled={unavailable || (!running && (busy || goal.roundsStarted >= goal.maxGoalRounds))}
         onClick={() => void onCommand(running ? '/goal pause' : '/goal resume')}
       >
-        {running ? <Pause size={14} /> : <Play size={14} />}
+        {running ? (
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+            <rect x="3" y="1.5" width="2" height="11" rx="0.75" />
+            <rect x="9" y="1.5" width="2" height="11" rx="0.75" />
+          </svg>
+        ) : (
+          <Play size={14} />
+        )}
       </button>
       <button
         type="button"

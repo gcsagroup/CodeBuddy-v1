@@ -838,9 +838,9 @@ function ChatInputContent({
 
   const minTextareaHeight = insertExampleRef && !creationStatus ? 72 : 38;
 
-  const handleChange = (evt: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = compactText.prefix + evt.target.value;
-    const cursorPosition = compactText.prefix.length + evt.target.selectionStart;
+  const handleChange = (evt: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    const val = compactText.prefix + evt.currentTarget.value;
+    const cursorPosition = compactText.prefix.length + evt.currentTarget.selectionStart;
 
     setDisplayValue(val);
     updateValue(val);
@@ -1501,9 +1501,10 @@ function ChatInputContent({
       }
 
       if (evt.altKey) {
-        const newValue = displayValue + '\n';
-        setDisplayValue(newValue);
-        setValue(newValue);
+        evt.preventDefault();
+        const input = evt.currentTarget;
+        input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
+        handleChange(evt);
         return;
       }
 
@@ -1841,7 +1842,10 @@ function ChatInputContent({
         disableAnimation ? '' : 'page-transition'
       } z-10`}
       data-drop-zone="true"
-      onDrop={(event) => {
+      data-image-session={sessionId ?? ''}
+      onDropCapture={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.stopPropagation();
         const incoming = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith('image/')).length;
         if (attachmentCountRef.current + incoming > MAX_IMAGES_PER_MESSAGE) {
           event.preventDefault();

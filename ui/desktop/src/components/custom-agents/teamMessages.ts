@@ -429,10 +429,6 @@ export const teamMessages = defineMessages({
     id: 'agentTeams.reviewSource',
     defaultMessage: 'View source settings',
   },
-  restoreAll: {
-    id: 'agentTeams.restoreAll',
-    defaultMessage: 'Restore all agent settings',
-  },
   restoreField: {
     id: 'agentTeams.restoreField',
     defaultMessage: 'Restore {field}',

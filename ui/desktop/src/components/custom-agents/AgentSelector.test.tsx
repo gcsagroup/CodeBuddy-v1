@@ -85,12 +85,12 @@ it('keeps collaboration on a new-task draft when choosing that team again', asyn
 
 it('does not carry a previous team’s mode or model into a different quick selection', async () => {
   const team = { id: 'team-two', revision: 1, name: '另一个团队', avatar: '🤖' };
-  setNextChatAgent({ kind: 'team', id: 'team-one', revision: 1, collaboration: 'workgroup',
+  setNextChatAgent({ kind: 'team', id: 'team-one', revision: 1,
     mainOverride: { thinkingEffort: 'high' } });
   request.mockResolvedValue({ profiles: [], teams: [team] });
   render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
   fireEvent.click(await screen.findByRole('menuitemradio', { name: team.name }));
-  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1 });
+  expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' });
 });
 
 it('keeps the selected team configuration without a duplicate composer mode picker', async () => {
@@ -141,7 +141,8 @@ it('renders a selected team as one non-expanding chip and clears only its new-ch
   render(<AgentSelector sessionId={null} busy={false} />);
   const chip = await screen.findByLabelText('自定义智能体');
   expect(chip).toHaveTextContent(team.name);
-  expect(chip).toHaveTextContent('团队协作');
+  expect(chip).not.toHaveTextContent('团队协作');
+  expect(chip).toHaveAttribute('title', team.name + ' · 团队协作');
   expect(chip).not.toHaveAttribute('aria-haspopup');
   fireEvent.click(chip);
   expect(screen.queryByRole('menu')).not.toBeInTheDocument();

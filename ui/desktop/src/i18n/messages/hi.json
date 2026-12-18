@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "अपनाया गया संस्करण {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "[क्षेत्र] में कुशल [भूमिका] एजेंट बनाओ जो [काम] में मेरी मदद करे। मेरी पृष्ठभूमि [उद्योग और अनुभव] है।"
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "एजेंट"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "हटाना रद्द करें"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "वर्तमान बातचीत की क्षमताएँ बनी रहती हैं। ज़रूरत हो तो सहायक स्किल जोड़ें; एजेंट इनके बिना भी काम करता है। अनुमतियाँ नहीं बदलतीं।"
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "स्किल और बाहरी सेवाएँ"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "टीम के लिए तय टूल प्रतिबंध हटाने पर स्रोत एजेंट की सेटिंग फिर लागू होती है।"
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "[परियोजना] के लिए टीम बनाओ जो [परिणाम] दे। सदस्य चुनो और काम बाँटो।"
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "भूमिका"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "कार्रवाई विफल. फिर से प्रयास करें."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "ऐप आइकन"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "नए एजेंट {number} के लिए अवतार"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "बंद करें और ड्राफ़्ट रखें"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "ड्राफ़्ट लोड नहीं हो सके."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "कस्टम छवि"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "चैट में एजेंट या टीम का वर्णन करें, फिर यहाँ ड्राफ़्ट की समीक्षा करके सहेजें."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "ड्राफ़्ट सहेजा गया: {names}. स्वतः चयनित नहीं."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "उदाहरण टीम कार्य"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (मौजूदा)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "रखें"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "सदस्य"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "नाम"
+  "agentDrafts.memberName": {
+    "defaultMessage": "सदस्य का नाम"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "सदस्य की सेटिंग"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (स्रोत बदला)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "नए एजेंट: {agents} · नई टीमें: {teams}. सहेजने से वे चुने या चलाए नहीं जाते और न ही स्किल या टूल इंस्टॉल होते हैं।"
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "नई टीम"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "कोई लंबित ड्राफ़्ट नहीं. ड्राफ़्ट कभी भी स्वतः प्रकाशित या चलाए नहीं जाते."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "रीफ़्रेश करें"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "भूमिका सेटिंग्स पुनर्स्थापित करें"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "सहेजने की पुष्टि फिर से करें"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "प्रस्तावित ड्राफ़्ट की समीक्षा करें"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "भूमिका निर्देश"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "इस टीम के लिए भूमिका निर्देश"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "सहेजे गए एजेंट: {agents} · टीमें: {teams}. उन्हें एजेंट या टीमें में अलग से चुनें. कोई कार्य शुरू नहीं हुआ."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "चयनित संस्करण {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "स्रोत बदल गया. संस्करण {version} की पुष्टि करें"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "स्रोत हटा दिया गया. विकल्प चुनें."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "टैग और उदाहरण कार्य"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "टीम अवतार"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "टीम की ज़िम्मेदारियाँ"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "टीम सेटिंग्स · साझा भूमिकाएँ अपरिवर्तित रहती हैं"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "टीम टैग"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "चयनित संस्करण का यहाँ पूर्वावलोकन नहीं किया जा सकता. पुष्टि करने के बाद ही टीम नवीनतम सेटिंग्स का उपयोग करेगी."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "मेरे विचार को स्पष्ट कार्य-दायरे, उपयोगकर्ता प्रवाह और स्वीकृति मानदंडों में बदलें।"
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "{topic} के लिए योजना बनाओ और पहला कदम व सफलता के मानदंड बताओ।"
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "{topic} के लिए मेरी योजना की समीक्षा करो और छूटी हुई समस्याओं के समाधान सुझाओ।"
   },
   "agentStarter.test": {
     "defaultMessage": "इस सुविधा का परीक्षण करें और दोहराए जा सकने वाले दोषों तथा शेष जोखिमों की रिपोर्ट दें।"
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "सहेजने से पहले आवश्यक नाम और निर्देश भरें।"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "एजेंट की सभी सेटिंग बहाल करें"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "{field} बहाल करें"
@@ -6844,9 +6817,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "कुल समय"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "इस चरण का कुल"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "इस चरण में दर्ज कॉल का कुल। इतिहास दोबारा भेजने पर फिर गिना जाता है। आउटपुट में टूल के आर्ग्युमेंट और तर्क शामिल हो सकते हैं।"
@@ -13171,5 +13141,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} काम कर रहे हैं"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "स्थानीय बदलाव हटाकर फिर से लोड करें"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "सहेजने पर लाइब्रेरी में जुड़ने वाले नए एजेंट: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "टीम का नवीनतम ड्राफ़्ट {id} पढ़कर बदलाव करें: "
   }
 }

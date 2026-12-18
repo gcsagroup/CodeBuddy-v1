@@ -1,3 +1,4 @@
+import { chatImageDrag } from './chatImageDrag';
 import { PanelResizeHandle } from './PanelResizeHandle';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -1447,12 +1448,11 @@ export function WorkspacePanelContent({
               {intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}
             </button>
           )}
-          <p
-            className="mt-4 max-w-full whitespace-normal [overflow-wrap:anywhere] text-[11px] text-text-secondary"
-            title={scope.root}
-          >
-            {available ? scope.root : intl.formatMessage(m.noWorkspace)}
-          </p>
+          {!available && (
+            <p className="mt-4 text-[11px] text-text-secondary">
+              {intl.formatMessage(m.noWorkspace)}
+            </p>
+          )}
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">
@@ -1641,7 +1641,7 @@ export function WorkspacePanelContent({
                 </div>
               ) : selected.document.image ? (
                 <div className="overflow-auto p-4">
-                  <img src={selected.document.image} alt={selected.title} />
+                  <img {...chatImageDrag(selected.document.image)} src={selected.document.image} alt={selected.title} />
                 </div>
               ) : selected.preview ? (
                 <div className="wb-file-preview">

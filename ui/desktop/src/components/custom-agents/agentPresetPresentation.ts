@@ -58,6 +58,14 @@ export const agentStarterMessages = defineMessages({
     id: 'agentStarter.handoff',
     defaultMessage: 'Review the project progress and organize what remains before delivery.',
   },
+  tagPlan: {
+    id: 'agentStarter.tagPlan',
+    defaultMessage: 'Outline a practical plan for {topic}, including the first step and success criteria.',
+  },
+  tagReview: {
+    id: 'agentStarter.tagReview',
+    defaultMessage: 'Review my approach to {topic} and suggest fixes for overlooked issues.',
+  },
   architecture: {
     id: 'agentStarter.architecture',
     defaultMessage: 'Review the current architecture and propose a practical plan for this change.',

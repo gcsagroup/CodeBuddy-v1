@@ -166,6 +166,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           "teamState",
           "listSessions",
           "rename",
+          "previewTitle",
           "generateTitle",
           "readResource",
           "listResources",

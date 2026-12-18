@@ -87,11 +87,16 @@ beforeEach(() => {
         : {}
   );
 });
-it('saves persona, avatar and capability lists without binding a model', async () => {
+async function openEditableCopy() {
+  const original = { ...profile, name: '原始角色', avatar: 'app-logo', skills: [], tools: [], mcpServers: [], capabilities: 'inherit' };
+  request.mockResolvedValueOnce({ profiles: [original], avatars: ['🤖', '📚'] });
   render(<CustomAgents />);
-  await waitFor(() => expect(screen.getByRole('button', { name: '新建智能体' })).toBeEnabled());
-  fireEvent.click(screen.getByRole('button', { name: '新建智能体' }));
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  await openAgentMenu('原始角色');
+  fireEvent.click(await screen.findByRole('menuitem', { name: '复制智能体' }));
+  await screen.findByLabelText('名称');
+}
+it('saves persona, avatar and capability lists without binding a model', async () => {
+  await openEditableCopy();
   const footer = screen.getByRole('button', { name: '保存' }).parentElement!;
   expect(footer.querySelectorAll('button')).toHaveLength(2);
   expect(screen.getByRole('button', { name: '取消' })).toHaveClass('border');
@@ -101,13 +106,13 @@ it('saves persona, avatar and capability lists without binding a model', async (
   fireEvent.change(screen.getByLabelText('人设提示词'), { target: { value: '简明、严谨。' } });
   expect(screen.queryByLabelText('能力配置')).not.toBeInTheDocument();
   expect(screen.queryByRole('group', { name: /可用工具/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByText('头像', { selector: 'summary' }));
   fireEvent.click(screen.getByRole('button', { name: '选择头像' }));
   const gallery = screen.getByRole('dialog', { name: '选择头像' });
   fireEvent.click(within(gallery).getByRole('button', { name: '专业图标' }));
   expect(within(gallery).getByRole('button', { name: '调试' })).toBeVisible();
-  fireEvent.click(within(gallery).getByRole('button', { name: '取消' }));
-  fireEvent.click(screen.getByRole('button', { name: '头像 📚' }));
+  fireEvent.click(within(gallery).getByRole('button', { name: '全部' }));
+  fireEvent.click(within(gallery).getByText('📚'));
+  fireEvent.click(within(gallery).getByRole('button', { name: '使用此头像' }));
   fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
   fireEvent.click(screen.getByRole('checkbox', { name: 'writing' }));
   const changed = vi.fn();
@@ -171,7 +176,7 @@ it('saves user tags on blur, removes duplicates and searches them without a gene
   expect(await screen.findByRole('heading', { name: profile.name })).toBeVisible();
   expect(screen.queryByText('自定义智能体')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   const tags = screen.getByRole('combobox', { name: '标签' });
   await user.type(tags, '文案校对{Enter}文案校对{Enter}待删除{Enter}');
   await user.click(screen.getByRole('button', { name: '删除标签 待删除' }));
@@ -201,7 +206,7 @@ it('keeps preset tags in a saved copy and lets IME confirm text before committin
   await user.click(
     await screen.findByRole('button', { name: `查看智能体 ${preset.profile.name}` })
   );
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   const tags = screen.getByRole('combobox', { name: '标签' });
   await user.type(tags, '无障碍');
   fireEvent.compositionStart(tags);
@@ -234,7 +239,7 @@ it('selects a common tag alongside saved user tags, then commits a new tag when 
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   const tags = screen.getByRole('combobox', { name: '标签' });
   await user.click(tags);
   await user.click(screen.getByRole('option', { name: '代码审查' }));
@@ -259,7 +264,7 @@ it('saves an explicit empty tag list after removing the last user tag', async ()
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   await user.click(screen.getByRole('button', { name: '删除标签 待移除' }));
   await user.click(screen.getByRole('button', { name: '保存' }));
   await waitFor(() =>
@@ -283,7 +288,7 @@ it('locks user tags while saving and retains the submitted values after the ackn
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   const tags = screen.getByRole('combobox', { name: '标签' });
   await user.type(tags, '事实核验{Enter}');
   await user.click(screen.getByRole('button', { name: '保存' }));
@@ -301,7 +306,7 @@ it('locks user tags while saving and retains the submitted values after the ackn
   expect(screen.queryByRole('button', { name: '删除标签 保存期间不应新增' })).toBeNull();
   await act(async () => finish({ profile: { ...submitted, revision: 2 } }));
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   expect(screen.getByRole('button', { name: '删除标签 接口契约' })).toBeVisible();
   expect(screen.getByRole('button', { name: '删除标签 事实核验' })).toBeVisible();
 });
@@ -318,7 +323,7 @@ it('keeps the user tag limit while allowing removal and replacement without an a
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   const tags = screen.getByRole('combobox', { name: '标签' });
   await user.type(tags, '第十七个{Enter}');
   expect(screen.queryByRole('button', { name: '删除标签 第十七个' })).toBeNull();
@@ -344,7 +349,7 @@ it('applies an unchanged preset with tags without saving a copy', async () => {
   await user.click(
     await screen.findByRole('button', { name: `查看智能体 ${preset.profile.name}` })
   );
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   await user.click(screen.getByRole('button', { name: '概览' }));
   await user.click(screen.getByRole('button', { name: '立即使用' }));
   await waitFor(() => expect(getNextChatAgent()).toBe(preset.profile.id));
@@ -371,13 +376,11 @@ it('folds groups independently and reveals matches without losing the original f
   expect(screen.getByText(profile.name)).toBeVisible();
   fireEvent.change(search, { target: { value: '' } });
   expect(screen.getByText(profile.name)).not.toBeVisible();
-  await user.click(screen.getByRole('button', { name: '标签' }));
-  await user.click(screen.getByRole('menuitem', { name: '文案' }));
-  expect(screen.getAllByText('文案')).toHaveLength(2);
+  expect(screen.queryByRole('button', { name: '标签' })).toBeNull();
+  fireEvent.change(search, { target: { value: '文案' } });
   expect(screen.getByText(profile.name)).toBeVisible();
   expect(screen.queryByText(preset.profile.name)).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: '文案' }));
-  await user.click(screen.getByRole('menuitem', { name: '清空' }));
+  fireEvent.change(search, { target: { value: '' } });
   expect(screen.getByText(profile.name)).not.toBeVisible();
   expect(screen.getByText(preset.profile.name)).toBeVisible();
   expect(defaults).toHaveAttribute('aria-expanded', 'true');
@@ -399,7 +402,7 @@ it('searches both saved agents and preset tags without changing selection, and r
   expect(screen.queryByRole('heading', { name: '写作搭档' })).toBeNull();
   fireEvent.change(search, { target: { value: '写作' } });
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 写作搭档' }));
-  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(screen.getByRole('button', { name: '关闭' }));
   expect(screen.getByRole('searchbox', { name: '搜索智能体' })).toHaveValue('写作');
   expect(screen.getByRole('heading', { name: '写作搭档' })).toBeVisible();
   fireEvent.change(screen.getByRole('searchbox', { name: '搜索智能体' }), {
@@ -415,7 +418,7 @@ it('searches both saved agents and preset tags without changing selection, and r
 });
 
 it.each([null, 'source-chat'])(
-  'returns a team example as an editable draft to its target %s without sending it',
+  'opens an editable team example in a fresh chat from %s without sending it',
   async (sessionId) => {
     route.search = sessionId ? `?sessionId=${sessionId}` : '';
     const team = {
@@ -445,7 +448,7 @@ it.each([null, 'source-chat'])(
     fireEvent.click(screen.getByRole('button', { name: '选用团队并填入示例：核对当前项目。' }));
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledWith(
-        `/codepro/pair${sessionId ? `?resumeSessionId=${sessionId}` : ''}`,
+        '/codepro/pair',
         {
           state: {
             initialMessage: { msg: '核对当前项目。', images: [] },
@@ -460,6 +463,21 @@ it.each([null, 'source-chat'])(
     ).toBe(false);
   }
 );
+it('fills a new draft from a custom agent tag without saving or sending', async () => {
+  request.mockImplementation(async method => method.endsWith('/list')
+    ? { profiles: [{ ...profile, tags: ['文案校对'] }], avatars: ['📚'] }
+    : catalog);
+  render(<CustomAgents />);
+  fireEvent.click(await screen.findByRole('button', { name: '查看智能体 写作搭档' }));
+  const msg = '帮我规划一下「文案校对」，列出第一步和验收标准。';
+  fireEvent.click(screen.getByText(msg));
+  expect(getNextChatAgent()).toBe(profile.id);
+  expect(navigate).toHaveBeenCalledWith('/codepro/pair', {
+    state: { initialMessage: { msg, images: [] }, draftOnly: true, noAutoSubmit: true },
+  });
+  expect(request.mock.calls.every(([method]) => /\/(list|catalog)$/.test(method))).toBe(true);
+});
+
 let finishedTeamSession = 0;
 function renderFinishedTeamLibrary(selectWait?: Promise<void>, failures = 0) {
   route.search = `?sessionId=old-team-${++finishedTeamSession}`;
@@ -490,7 +508,7 @@ function renderFinishedTeamLibrary(selectWait?: Promise<void>, failures = 0) {
   return team;
 }
 
-async function offerExample(kind: string) {
+async function offerExample(kind: string, useExample = true) {
   const team = renderFinishedTeamLibrary();
   if (kind === 'team') {
     fireEvent.click(await screen.findByRole('button', { name: '智能体团队' }));
@@ -500,18 +518,20 @@ async function offerExample(kind: string) {
     fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
   }
   const msg = kind === 'team' ? team.examples[0] : '帮我用项目现有组件实现这个页面。';
-  fireEvent.click(screen.getByText(msg));
-  const confirm = await screen.findByRole('button', { name: '使用所选配置开始新任务' });
-  expect(confirm.closest('[role="dialog"]')).toBeTruthy();
-  expect(screen.getByRole('alert')).toHaveTextContent(kind === 'team' ? team.name : preset.profile.name);
-  expect(navigate).not.toHaveBeenCalled();
-  expect(getNextChatAgent()).toBeNull();
-  return { confirm, msg, team };
+  if (useExample) {
+    fireEvent.click(screen.getByText(msg));
+  } else {
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', {
+      name: kind === 'team' ? '选用团队' : '应用到当前对话',
+    }));
+    await screen.findByRole('button', { name: '使用所选配置开始新任务' });
+  }
+  return { msg, team };
 }
 
-it.each(['team', 'agent'])('carries the %s example only to the explicitly confirmed new task', async (kind) => {
-  const { confirm, msg, team } = await offerExample(kind);
-  fireEvent.click(confirm);
+it.each(['team', 'agent'])('opens the %s example directly without changing the original chat', async (kind) => {
+  const { msg, team } = await offerExample(kind);
+  expect(request.mock.calls.some(([method]) => method.endsWith('/select'))).toBe(false);
   expect(getNextChatAgent()).toEqual(kind === 'team'
     ? { kind, id: team.id, revision: team.revision, collaboration: 'workgroup' }
     : preset.profile.id);
@@ -523,13 +543,13 @@ it.each(['team', 'agent'])('carries the %s example only to the explicitly confir
 });
 
 it.each(['team', 'agent'])('drops the old %s offer when customizing the selection', async (kind) => {
-  await offerExample(kind);
+  await offerExample(kind, false);
   if (kind === 'team') {
     fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
     fireEvent.click(await screen.findByRole('button', { name: '返回团队详情' }));
     expect(await screen.findByRole('button', { name: '编辑团队' })).toBeVisible();
   } else {
-    fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+    fireEvent.click(screen.getByRole('button', { name: '编辑' }));
     fireEvent.change(screen.getByLabelText('名称'), { target: { value: '修改中的角色' } });
     expect(screen.getByRole('button', { name: '保存' })).toBeEnabled();
   }
@@ -559,9 +579,7 @@ it.each([
 });
 
 it('does not offer a model binding in the property form and preserves drafts on failure', async () => {
-  render(<CustomAgents />);
-  fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  await openEditableCopy();
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '后端助手' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), {
     target: { value: '只依据实际执行结果报告。' },
@@ -627,7 +645,7 @@ it('opens a template in the existing editor and preserves the draft when adding 
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
-  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
   expect(screen.getByLabelText('名称')).toHaveValue('前端开发工程师');
   expect(screen.queryByLabelText('模型')).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '我的前端助手' } });
@@ -676,9 +694,7 @@ it('saves without applying and retries a later card application without duplicat
             ? { profile }
             : Promise.reject(Error('Source chat changed'))
   );
-  render(<CustomAgents />);
-  fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  await openEditableCopy();
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '写作搭档' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), { target: { value: '简明、严谨。' } });
   fireEvent.click(screen.getByRole('button', { name: '保存' }));
@@ -769,7 +785,7 @@ it('switches manager language without losing an edited draft or reloading its so
     method === '_codebuddy/teams/list'
       ? { teams: [], presets: [] }
       : method.endsWith('/list')
-        ? { profiles: [], avatars: ['📚'] }
+        ? { profiles: [profile], avatars: ['📚'] }
         : method.endsWith('/catalog')
           ? catalog
           : {}
@@ -779,8 +795,8 @@ it('switches manager language without losing an edited draft or reloading its so
       <CustomAgents />
     </IntlProvider>
   );
-  fireEvent.click(await screen.findByRole('button', { name: 'New agent' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Manual setup' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'View agent 写作搭档' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
   fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), {
     target: { value: 'Draft name' },
   });
@@ -819,7 +835,7 @@ it('searches capability choices with Enter without saving or applying the agent'
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   await user.click(screen.getByText('技能', { selector: 'summary span' }));
   await user.type(screen.getByRole('searchbox', { name: '搜索技能' }), 'writing{Enter}');
   expect(
@@ -887,7 +903,7 @@ it.each([
     );
     render(<CustomAgents />);
     fireEvent.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-    fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+    fireEvent.click(screen.getByRole('button', { name: '编辑' }));
     fireEvent.change(screen.getByRole('textbox', { name: '名称' }), {
       target: { value: '新名称' },
     });
@@ -912,9 +928,7 @@ it('keeps an unknown save acknowledgement across overview and library checks and
         ? catalog
         : Promise.reject(Error('Reply lost'))
   );
-  render(<CustomAgents />);
-  fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
+  await openEditableCopy();
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '未确认草稿' } });
   fireEvent.change(screen.getByLabelText('人设提示词'), {
     target: { value: '保留这些工作要求。' },
@@ -959,7 +973,7 @@ it('returns to the invalid field when applying an edited draft from overview', a
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
   fireEvent.change(screen.getByRole('textbox', { name: '名称' }), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: '概览' }));
   fireEvent.click(screen.getByRole('button', { name: '保存并应用' }));
@@ -972,7 +986,7 @@ it('returns to the invalid field when applying an edited draft from overview', a
 it('stages an example on a modified template until explicit save and applies it only once', async () => {
   renderFinishedTeamLibrary();
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
-  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
   fireEvent.change(screen.getByRole('textbox', { name: '名称' }), { target: { value: '等待保存的副本' } });
   fireEvent.click(screen.getByRole('button', { name: '概览' }));
   const example = '帮我用项目现有组件实现这个页面。';
@@ -1003,7 +1017,7 @@ it('stages an example on a modified template until explicit save and applies it 
 it.each([false, true])('retains the last example on retry without saving twice (reselected: %s)', async (reselect) => {
   renderFinishedTeamLibrary(undefined, reselect ? 2 : 1);
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
-  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
   fireEvent.change(screen.getByRole('textbox', { name: '名称' }), { target: { value: '重试副本' } });
   fireEvent.click(screen.getByRole('button', { name: '概览' }));
   const first = '帮我用项目现有组件实现这个页面。';
@@ -1035,7 +1049,7 @@ it('validates edited template fields before applying a starter request', async (
   );
   render(<CustomAgents />);
   fireEvent.click(await screen.findByRole('button', { name: '查看智能体 前端开发工程师' }));
-  fireEvent.click(screen.getByRole('button', { name: '自定义' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑' }));
   fireEvent.change(screen.getByRole('textbox', { name: '名称' }), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: '概览' }));
   fireEvent.click(screen.getByRole('button', { name: /帮我用项目现有组件/ }));
@@ -1053,7 +1067,7 @@ it('closes the model menu on the first Escape while keeping the edited detail op
   );
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
-  await user.click(screen.getByRole('button', { name: '自定义' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
   await user.clear(screen.getByRole('textbox', { name: '名称' }));
   await user.type(screen.getByRole('textbox', { name: '名称' }), '保留草稿');
   await user.click(screen.getByText('模型与思考', { selector: 'summary span' }));
@@ -1062,9 +1076,12 @@ it('closes the model menu on the first Escape while keeping the edited detail op
   await screen.findByRole('listbox');
   await user.keyboard('{Escape}');
   await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument());
-  expect(screen.getByRole('dialog')).toBeVisible();
-  expect(screen.getByRole('textbox', { name: '名称' })).toHaveValue('保留草稿');
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(within(screen.getByRole('main')).getByRole('textbox', { name: '名称' })).toHaveValue('保留草稿');
   await user.keyboard('{Escape}');
+  expect(await screen.findByRole('heading', {name:'保留草稿'})).toBeVisible();
+  await user.keyboard('{Escape}');
+  await user.click(await screen.findByRole('button', {name:'放弃修改'}));
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   expect(
     request.mock.calls.some(([method]) => method.endsWith('/save') || method.endsWith('/select'))
@@ -1083,74 +1100,34 @@ it('moves focus into the editor once without stealing it during typing', async (
   render(<CustomAgents />);
   await user.click(await screen.findByRole('button', { name: `查看智能体 ${profile.name}` }));
   await waitFor(() => expect(screen.getByRole('heading', { name: profile.name })).toHaveFocus());
-  await user.click(screen.getByRole('button', { name: '自定义' }));
-  await user.click(screen.getByText('人设提示词', { selector: 'summary span' }));
+  await user.click(screen.getByRole('button', { name: '编辑' }));
+  expect(screen.getByText('人设提示词', { selector: 'summary span' }).closest('details')).toHaveAttribute('open');
   const prompt = screen.getByRole('textbox', { name: '人设提示词' });
   await user.click(prompt);
   await user.type(prompt, '新增说明');
   expect(prompt).toHaveFocus();
 });
 
-it('focuses a directly opened create form after its catalog finishes loading', async () => {
-  route.state = { section: 'create' };
-  let finish!: (value: unknown) => void;
-  request.mockImplementation(async (method: string) =>
-    method.endsWith('/catalog')
-      ? new Promise((resolve) => {
-          finish = resolve;
-        })
-      : { profiles: [], avatars: ['📚'] }
-  );
+it.each(['agent', 'team', 'shortcut'])('opens the %s template as an unsent new chat', async kind => {
+  if (kind === 'shortcut') route.state = { section: 'create' };
+  request.mockImplementation(async method => method.endsWith('/teams/list')
+    ? { teams: [], presets: [] }
+    : method.endsWith('/list') ? { profiles: [], avatars: [] } : catalog);
+  setNextChatAgent('old');
   render(<CustomAgents />);
-  await waitFor(() => expect(finish).toBeTypeOf('function'));
-  await act(async () => {
-    finish(catalog);
-  });
-  await waitFor(() => expect(screen.getByRole('textbox', { name: /想让这个/ })).toHaveFocus());
-});
-
-it('keeps both inputs and launches just one separate chat after retrying a failed start', async () => {
-  route.search = '?sessionId=old';
-  request.mockResolvedValueOnce({ profiles: [], avatars: [] })
-    .mockResolvedValueOnce(catalog)
-    .mockResolvedValueOnce({ selection: { revision: 1, profile: null, legacy: false } });
-  window.electron.requestNetworkAccess = vi.fn().mockResolvedValue(true);
-  window.electron.defaultCodeProWorkspacePath = vi.fn().mockResolvedValue('D:/new');
-  window.electron.inspectCodeProWorkspace = vi.fn().mockResolvedValue([{ state: 'missing' }]);
-  startAgentSession.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ session: { id: 'fresh' } });
-  render(<CustomAgents />);
-  fireEvent.click(await screen.findByRole('button', { name: '新建智能体' }));
-  expect(screen.getByRole('button', { name: '生成草稿' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: '填空模板' })).toHaveAttribute('aria-expanded', 'true');
-  fireEvent.change(screen.getByLabelText('擅长领域'),{target:{value:'工程造价'}});
-  fireEvent.change(screen.getByLabelText(/想让这个/), { target: { value: '检查报价' } });
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
-  fireEvent.change(screen.getByLabelText('名称'), { target: { value: '报价助手' } });
-  fireEvent.click(screen.getByRole('button', { name: '文字创建' }));
-  expect(screen.getByLabelText(/想让这个/)).toHaveValue('检查报价');
-  fireEvent.click(screen.getByRole('button', { name: '手动配置' }));
-  expect(screen.getByLabelText('名称')).toHaveValue('报价助手');
-  fireEvent.change(screen.getByLabelText('能力简介'), { target: { value: '找出报价明细中的差异' } });
-  fireEvent.click(screen.getByText('预览'));
-  expect(await screen.findByText('找出报价明细中的差异', {selector:'p'})).toBeVisible();
-  fireEvent.click(screen.getByRole('button', { name: '文字创建' }));
-  const generate = screen.getByRole('button', { name: '生成草稿' });
-  const opened = vi.fn();
-  window.addEventListener(AppEvents.ADD_ACTIVE_SESSION, opened, { once: true });
-  fireEvent.click(generate);
-  await screen.findByRole('alert');
-  expect(navigate).not.toHaveBeenCalled();
-  expect(screen.getByLabelText(/想让这个/)).toHaveValue('检查报价');
-  fireEvent.click(generate);
-  fireEvent.click(generate);
-  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=fresh'));
-  expect(startAgentSession).toHaveBeenCalledTimes(2);
-  expect(startAgentSession).toHaveBeenCalledWith(expect.objectContaining({ skipNextChatAgent: true }));
-  expect(opened.mock.calls[0][0].detail).toEqual({
-    sessionId: 'fresh',
-    workspaceMode: 'codepro',
-    initialMessage: { msg: '帮我创建一个自定义智能体：擅长领域 · 工程造价\n检查报价', images: [] },
-  });
+  if (kind === 'team') fireEvent.click(await screen.findByRole('button', { name: '智能体团队' }));
+  if (kind !== 'shortcut') {
+    fireEvent.click(await screen.findByRole('button', { name: kind === 'team' ? '创建团队' : '创建智能体' }));
+  }
+  await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair', {
+    state: {
+      initialMessage: { msg: expect.stringContaining(kind === 'team' ? '[领域]团队' : '[角色]智能体'), images: [] },
+      draftOnly: true, noAutoSubmit: true,
+    },
+  }));
+  expect(getNextChatAgent()).toBeNull();
+  expect(startAgentSession).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: '手动配置' })).toBeNull();
 });
 
 it('keeps a late selection receipt without navigating away from the team view or reusing its old revision', async () => {
@@ -1201,6 +1178,7 @@ it('keeps a late selection receipt without navigating away from the team view or
       sessionId: 'source-chat',
       id: team.id,
       revision: 1,
+      collaboration: 'workgroup',
       expectedRevision: 4,
     })
   );
@@ -1360,6 +1338,33 @@ function candidateRoute() {
                 : {}
   );
 }
+it('returns from a saved team through its details to the originating conversation', async () => {
+  candidateRoute();
+  route.search = route.search.replace('candidate-1','saved-team-link');
+  const team = {
+    id:'saved-team', revision:1, name:'小说创作组', avatar:'app-logo', description:'协作创作',
+    instructions:'先规划', tags:['角色塑造','叙事节奏'], examples:[],
+    main:{id:'main',profile,duty:'协调',overrides:{}}, members:[],
+  };
+  const base = request.getMockImplementation()!;
+  request.mockImplementation(async (method:string,input) => {
+    if (method.endsWith('/draft')) return {
+      draft:{...candidate,id:'saved-team-link',status:'applied',profiles:[],teams:[team]},
+    };
+    if (method.endsWith('/teams/list')) return {teams:[team],presets:[]};
+    return base(method,input);
+  });
+  render(<CustomAgents />);
+  const dialog = await screen.findByRole('dialog',{name:'小说创作组'});
+  fireEvent.click(within(dialog).getByRole('button',{name:'编辑团队'}));
+  expect(await screen.findByRole('textbox',{name:'团队名称'})).toHaveValue('小说创作组');
+  fireEvent.click(screen.getByRole('button',{name:'返回团队详情'}));
+  const detail = await screen.findByRole('dialog',{name:'小说创作组'});
+  expect(navigate).not.toHaveBeenCalled();
+  fireEvent.click(within(detail).getByRole('button',{name:'返回对话'}));
+  expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=candidate-chat',{replace:true});
+});
+
 it('opens a native candidate in the existing form and saves unchanged without public save or application', async () => {
   candidateRoute();
   render(<CustomAgents />);
@@ -1392,6 +1397,7 @@ it('cancels candidate form edits back to the source chat without saving or disca
   render(<CustomAgents />);
   fireEvent.change(await screen.findByRole('textbox', { name: '名称' }), { target: { value: 'Do not persist this edit' } });
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(screen.getByRole('button', { name: '放弃修改' }));
   await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=candidate-chat', { replace: true }));
   expect(request.mock.calls.some(([method]) => /\/(apply-draft|update-draft|discard-draft|save)$/.test(method))).toBe(false);
 });
@@ -1540,6 +1546,7 @@ it('cancels only local candidate edits and rejects an unrelated Host source', as
     target: { value: '本地未提交名称' },
   });
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(screen.getByRole('button', { name: '放弃修改' }));
   expect(
     request.mock.calls.some(([method]) =>
       /\/(?:discard-draft|update-draft|apply-draft)$/.test(method)

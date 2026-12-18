@@ -35,7 +35,8 @@ export function ConversationBranchButton({ sessionId, message, messages }: {
   };
   return <button type="button" disabled={busy} onClick={() => void branch()}
     aria-label={intl.formatMessage(m.branch)} title={intl.formatMessage(m.branch)}
-    className="rounded-md p-1 text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:ring-1 focus-visible:ring-border-active disabled:opacity-50">
+    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs leading-4 text-text-secondary hover:cursor-pointer hover:text-text-primary focus-visible:ring-1 focus-visible:ring-border-active disabled:opacity-50">
     {busy ? <LoaderCircle className="size-3.5 animate-spin motion-reduce:animate-none" /> : <GitBranch className="size-3.5" />}
+    {intl.formatMessage({ id: 'codeProGit.createBranch', defaultMessage: 'Create branch' })}
   </button>;
 }

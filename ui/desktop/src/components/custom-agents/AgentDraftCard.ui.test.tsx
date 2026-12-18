@@ -41,6 +41,29 @@ const saved = {
   draft: { ...draft, status: 'applied', revision: 3 },
   result: { profiles: [{ ...profile, name: 'Edited and saved name', revision: 1 }], teams: [] },
 };
+it('shows the saved team, member override and adopted role avatars together', async () => {
+  const main = { id: 'lead', role: { id: profile.id }, overrides: {} };
+  const member = { id: 'test', role: { id: 'tester' }, overrides: {} };
+  const team = { id: 'g', name: 'Studio', avatar: '🌱', main, members: [member] };
+  request.mockResolvedValue({
+    draft: { ...saved.draft, teams: [team] },
+    result: {
+      profiles: [profile],
+      teams: [{
+        ...team,
+        avatar: '🚀',
+        main: { ...main, profile, overrides: { avatar: '🎮' } },
+        members: [{ ...member, profile: { id: 'tester', name: 'QA', avatar: '🔍' } }],
+      }],
+    },
+  });
+  show();
+  expect(await screen.findByText('🚀')).toBeVisible();
+  expect(screen.getByText('🎮')).toBeVisible();
+  expect(screen.getByText('🔍')).toBeVisible();
+  expect(screen.queryByText('🌱')).toBeNull();
+});
+
 const show = () =>
   render(
     <IntlProvider locale="en">

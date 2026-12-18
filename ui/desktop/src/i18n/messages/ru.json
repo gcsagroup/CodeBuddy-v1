@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Принятая версия {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Создай агента для роли [роль] со специализацией [область], который поможет мне с [задача]. Мой опыт: [отрасль и стаж]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Агенты"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Отменить удаление"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Сохраняются возможности текущей беседы. Дополнительные навыки необязательны: агент работает и без них. Разрешения не меняются."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Навыки и внешние сервисы"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Удаление ограничения инструментов, заданного для команды, восстанавливает настройку исходного агента."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Создай команду для проекта [проект], чтобы получить [результат]. Подбери участников и распредели задачи."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Роль"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "Действие не выполнено. Повторите попытку."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Значок приложения"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Аватар нового агента {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Закрыть и оставить черновик"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Не удалось загрузить черновики."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Своё изображение"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Опишите агента или команду в чате, затем проверьте и сохраните черновик здесь."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Черновик сохранён: {names}. Не выбран автоматически."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Примеры задач команды"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (существующий)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Оставить"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Участник"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Название"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Имя участника"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Настройки участника"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (источник изменён)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Новые агенты: {agents} · Новые команды: {teams}. Сохранение не выбирает и не запускает их и не устанавливает навыки или инструменты."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Новая команда"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Нет ожидающих черновиков. Черновики никогда не публикуются и не запускаются автоматически."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Обновить"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Восстановить настройки роли"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Повторить подтверждение сохранения"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Проверить предложенный черновик"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Инструкции роли"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Инструкции роли для этой команды"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Сохранённые агенты: {agents} · Команды: {teams}. Выберите их отдельно в разделах «Агенты» или «Команды». Задача не запущена."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Выбрана версия {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Источник изменён. Подтвердите версию {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Источник удалён. Выберите замену."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Теги и примеры задач"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Аватар команды"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Обязанности команды"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Настройки команды · Общие роли не меняются"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Теги команды"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "Выбранную версию нельзя здесь предпросмотреть. Команда будет использовать последние настройки только после вашего подтверждения."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Преобразуй мою идею в чёткий объём работ, пользовательский сценарий и критерии приёмки."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Составь план по теме «{topic}», укажи первый шаг и критерии успеха."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Проверь мой план по теме «{topic}» и предложи решения упущенных проблем."
   },
   "agentStarter.test": {
     "defaultMessage": "Протестируй эту функцию и сообщи о воспроизводимых дефектах и оставшихся рисках."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Перед сохранением заполните обязательные имя и инструкции."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Восстановить все настройки агента"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Восстановить {field}"
@@ -6844,9 +6817,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Общее время"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Итого за ход"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Сумма по зарегистрированным вызовам за этот ход. При повторной отправке история учитывается снова. Вывод может включать аргументы инструментов и рассуждения."
@@ -13171,5 +13141,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} работает"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Отменить локальные изменения и обновить"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Новых агентов в библиотеке после сохранения: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Прочитай последнюю версию черновика команды {id} и измени её: "
   }
 }

@@ -5,22 +5,28 @@ export function isPlaceholderTitle(title) {
 
 const titleFields = ['id', 'title', 'messageCount', 'globalConversation', 'readonlyHistory', 'userSetName', 'nativeSessionId'];
 
-function needsTitle(session) {
+function needsTitle(session, provisional) {
   return session && !session.globalConversation && !session.readonlyHistory &&
-    !session.userSetName && isPlaceholderTitle(session.title);
+    !session.userSetName && (isPlaceholderTitle(session.title) || (provisional && session.title === provisional));
 }
 
-function applyTitle(saved, original, title) {
-  if (needsTitle(saved) && saved.nativeSessionId === original.nativeSessionId &&
+function applyTitle(saved, original, title, provisional) {
+  if (needsTitle(saved, provisional) && saved.nativeSessionId === original.nativeSessionId &&
       typeof title === 'string' && title.trim() && !isPlaceholderTitle(title.trim())) {
+    if (saved.title === title.trim()) return;
     saved.title = title.trim();
+    return saved.title;
   }
+}
+
+function firstRequest(users) {
+  return users.filter(update => !update._meta?.goose?.scheduled && update.content?.type === 'text')
+    .map(update => update.content.text).join('\n').trim().slice(0, 6000);
 }
 
 export function proposeFirstTurnTitle(host, original, users, updates, signal, early = false) {
   if (!needsTitle(original) || original.messageCount > 0 || signal.aborted) return;
-  const user = users.filter(update => !update._meta?.goose?.scheduled && update.content?.type === 'text')
-    .map(update => update.content.text).join('\n').trim().slice(0, 6000);
+  const user = firstRequest(users);
   if (!user) return;
   const assistant = early ? '' : updates.filter(update => update.sessionUpdate === 'agent_message_chunk' && update.content?.type === 'text')
     .map(update => update.content.text).join('').trim().slice(0, 6000);
@@ -35,14 +41,48 @@ export function proposeFirstTurnTitle(host, original, users, updates, signal, ea
   }
 }
 
-export async function nameFirstTurn(host, original, users, updates, signal, proposal) {
+export async function nameFirstTurn(host, original, users, updates, signal, proposal, provisional) {
   try {
     const title = await (proposal ?? proposeFirstTurnTitle(host, original, users, updates, signal));
     if (signal.aborted || !title || isPlaceholderTitle(title)) return;
+    let updated;
     await host.store.updateSession(original.id, saved => {
-      if (!signal.aborted) applyTitle(saved, original, title);
+      if (!signal.aborted) updated = applyTitle(saved, original, title, provisional);
     });
+    return updated;
   } catch { console.error('[session title] Could not project the first-turn title'); }
+}
+
+// Only the provisional title published by this turn may be replaced by its proposal.
+export function firstTurnTitles(host, original, users, updates, signal, notify) {
+  let provisional, pending;
+  const user = needsTitle(original) && original.messageCount === 0 ? firstRequest(users) : '';
+  async function publish(proposal) {
+    const title = await nameFirstTurn(host, original, users, updates, signal, proposal, provisional);
+    if (title && !signal.aborted) {
+      try { notify(title); } catch { console.error('[session title] Could not notify client'); }
+    }
+    return title;
+  }
+  return {
+    async preview() {
+      if (!user || signal.aborted) return;
+      try {
+        const title = await host.driver.previewTitle?.(user);
+        if (title) provisional = await publish(title);
+      } catch { console.error('[session title] Could not preview the first request'); }
+    },
+    onTool() {
+      if (!user || pending) return;
+      const proposal = proposeFirstTurnTitle(host, original, users, updates, signal, true);
+      if (proposal) pending = publish(proposal);
+    },
+    async finish() {
+      if (!user) return;
+      if (pending) await pending;
+      else await nameFirstTurn(host, original, users, updates, signal, undefined, provisional);
+    },
+  };
 }
 
 export async function restoreMissingTitles(host) {

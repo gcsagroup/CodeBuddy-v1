@@ -1,3 +1,4 @@
+import { useTopicExamples } from './AgentEditorFields';
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { ArrowLeft, ArrowUpRight, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
@@ -38,6 +39,7 @@ export function AgentTeamDetails({
   feedback,
   hasDraft,
   onBack,
+  fromChat,
   onUse,
   onUseExample,
   onEdit,
@@ -61,6 +63,7 @@ export function AgentTeamDetails({
   feedback?: ReactNode;
   hasDraft?: boolean;
   onBack: () => void;
+  fromChat: boolean;
   onUse: () => void;
   onEdit: () => void;
   onEditSlot: (slotId: string) => void;
@@ -82,6 +85,9 @@ export function AgentTeamDetails({
   const menuNavigation = useRef(false);
   const memberButtons = useRef(new Map<string, HTMLButtonElement>());
   const lastSlot = useRef<string | undefined>(undefined);
+  const previewCount = 2;
+  const suggestions = useTopicExamples(team.tags,team.name);
+  const examples = team.examples.length ? team.examples : suggestions;
   const [allExamples, setAllExamples] = useState(false);
   useEffect(() => {
     if (!active) return;
@@ -178,7 +184,7 @@ export function AgentTeamDetails({
             onClick={() => (profile ? onViewSlot(undefined) : onBack())}
           >
             <ArrowLeft className="size-3.5" />
-            <span className="min-w-0 truncate">{profile ? team.name : t('backList')}</span>
+            <span className="min-w-0 truncate">{profile ? team.name : fromChat ? agentText('backChat') : t('backList')}</span>
           </button>
           <div className="agent-team-identity">
             <span className="agent-team-avatar agent-team-avatar-large">
@@ -391,16 +397,17 @@ export function AgentTeamDetails({
                   <div className="agent-team-member-grid">{team.members.map(member)}</div>
                 </section>
               )}
-              {!!team.examples.length && (
+              {!!examples.length && (
                 <section className="agent-team-section">
                   <h3>{t('examples')}</h3>
                   <ul className="agent-team-examples">
-                    {(allExamples ? team.examples : team.examples.slice(0, 2)).map(
+                    {(allExamples ? examples : examples.slice(0, previewCount)).map(
                       (example, index) => (
                         <li key={index}>
                           <button
                             type="button"
-                            disabled={!canApply}
+                            disabled={busy}
+                            title={t('useExample', { example })}
                             aria-label={t('useExample', { example })}
                             onClick={() => onUseExample(example)}
                           >
@@ -411,13 +418,15 @@ export function AgentTeamDetails({
                       )
                     )}
                   </ul>
-                  {team.examples.length > 2 && (
+                  {examples.length > previewCount && (
                     <button
                       type="button"
                       className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                      aria-expanded={allExamples}
                       onClick={() => setAllExamples(!allExamples)}
                     >
-                      {t(allExamples ? 'fewerExamples' : 'moreExamples')}
+                      <ChevronRight aria-hidden className={allExamples ? 'rotate-90' : ''} />
+                      {allExamples ? t('fewerExamples') : t('moreExamples', { count: examples.length - previewCount })}
                     </button>
                   )}
                 </section>

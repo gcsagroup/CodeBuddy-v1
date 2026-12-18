@@ -1,9 +1,15 @@
 import { AGENT_DRAFT_SCHEMA, CUSTOM_AGENT_DRAFT_SCHEMA, READ_AGENT_DRAFT_SCHEMA, UPDATE_AGENT_DRAFT_SCHEMA,
-  normalizeCustomAgentProposal, publicAgentDraftProfile, assertDraftFields } from './agent-draft-schema.mjs';
+  teamProposal, normalizeCustomAgentProposal, publicAgentDraftProfile, assertDraftFields } from './agent-draft-schema.mjs';
 import { createAgentDraft, readAgentDraft, updateAgentDraft } from './agent-teams.mjs';
 
 export const AGENT_DRAFT_TOOL_NAMES = ['read_agent_catalog', 'propose_agent_configuration',
   'propose_custom_agent', 'read_agent_draft', 'update_agent_draft'];
+
+function publicTeam(team) {
+  const position = ({ id, role, duty, overrides }) => ({ id, role, duty, name: overrides.name });
+  const { name, description, instructions, tags, examples, main, members } = team;
+  return { name, description, instructions, tags, examples, main: position(main), members: members.map(position) };
+}
 
 function draftReceipt(draft) {
   const profile = draft.profiles[0];
@@ -23,7 +29,7 @@ export function agentDraftTools({ session, store, catalog }) {
   };
   return [{
     name: AGENT_DRAFT_TOOL_NAMES[0], rootOnly: true,
-    description: 'Read existing agents, usable model/skill references and this chat\'s pending drafts. For a requested reusable custom agent, consult agent-creator when available and discover propose_custom_agent. Use read_agent_draft/update_agent_draft for an existing pending draft. Metadata grants no execution or installation permission.',
+    description: 'Read existing agents, usable model/skill references and this chat\'s pending drafts. Consult agent-creator. Discover propose_agent_configuration for a reusable team or propose_custom_agent for one agent. Use read_agent_draft/update_agent_draft for an existing pending draft. Metadata grants no execution or installation permission.',
     annotations: { readOnlyHint: true, destructiveHint: false },
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     async execute(_input, context) {
@@ -31,16 +37,17 @@ export function agentDraftTools({ session, store, catalog }) {
       return { agents: result.agents ?? [], skills: result.skills, models: result.models,
         drafts: (store.read(['agentConfigurationDrafts']).agentConfigurationDrafts ?? [])
           .filter(draft => draft.sessionId === session.id && draft.status === 'pending')
-          .map(draft => ({ id: draft.id, revision: draft.revision, name: draft.teams[0]?.name ?? draft.profiles[0]?.name })),
+          .map(draft => ({ id: draft.id, revision: draft.revision, name: draft.teams[0]?.name ?? draft.profiles[0]?.name, kind: draft.teams.length ? 'team' : 'agent' })),
       };
     },
   }, {
     name: AGENT_DRAFT_TOOL_NAMES[1], rootOnly: true, agentDraftProposal: true,
-    description: 'Compatibility entry for agent/team candidates using local keys and existing id/revision references. For a new custom agent prefer propose_custom_agent. Saves a candidate only; the user reviews its chat card. Never publishes, selects, starts or installs.',
+    description: 'Propose one reusable team after read_agent_catalog. Reference suitable roles by {id,revision}; define missing specialists in profiles with a local key and reference them by {key}. Use profiles:[] when reusing all. Assign one main lead and distinct member duties. For one agent prefer propose_custom_agent. Saves a candidate only; the user reviews its chat card. Never publishes, selects, starts or installs.',
     inputSchema: AGENT_DRAFT_SCHEMA,
     async execute(input, context) {
       admit(context);
-      const draft = await createAgentDraft(store, input, context, catalog);
+      const draft = await createAgentDraft(store, teamProposal(input), context, catalog, undefined,
+        input.team ? input.profiles.map(item => item.profile.avatar ?? 'auto:professional') : undefined);
       return draftReceipt(draft);
     },
   }, {
@@ -61,16 +68,18 @@ export function agentDraftTools({ session, store, catalog }) {
       if (draft.sessionId !== session.id) throw new Error('Candidate belongs to another originating chat');
       return { candidateId: draft.id, revision: draft.revision, status: draft.status,
         source: { sessionId: draft.sessionId, callId: draft.origin.callId },
-        ...(draft.profiles.length === 1 && !draft.teams.length ? { profile: publicAgentDraftProfile(draft.profiles[0]) } : { singleAgent: false }) };
+        ...(draft.profiles.length === 1 && !draft.teams.length ? { profile: publicAgentDraftProfile(draft.profiles[0]) } : { singleAgent: false,
+          profiles: draft.profiles.map(publicAgentDraftProfile),
+          team: publicTeam(draft.teams[0]) }) };
     },
   }, {
     name: 'update_agent_draft', rootOnly: true, agentDraftProposal: true,
-    description: 'Adjust the same pending custom-agent draft when the user requests a change. Read it first, use its id and revision, and supply only changed public fields. Omitted fields are preserved; inference:null clears model preferences. Does not save a public agent or modify running roles.',
+    description: 'For a team send only changes.team with changed metadata, positions or new profile edits. Adjust the same pending draft when the user requests a change. Read it first, use its id and revision, and supply only changed public fields. Omitted fields are preserved; inference:null clears model preferences. Does not save a public agent or modify running roles.',
     inputSchema: UPDATE_AGENT_DRAFT_SCHEMA,
     async execute(input, context) {
       admit(context);
       const receipt = await updateAgentDraft(store, input, context, catalog);
-      return { kind: 'agent_configuration_draft', version: 1, newAgents: 1, newTeams: 0, ...receipt };
+      return { kind: 'agent_configuration_draft', version: 1, newAgents: receipt.newAgents ?? 1, newTeams: receipt.newTeams ?? 0, ...receipt };
     },
   }];
 }

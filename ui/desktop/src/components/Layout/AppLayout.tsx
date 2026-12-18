@@ -274,6 +274,12 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
       isCodeProTaskPanelExpanded &&
       (isChatCollapsed || codeProTaskPanelLayout === 'drawer'));
   const panelWidth = chatHidden ? availableWidth : splitWidth;
+  const chatInset = getCodeProChatInset(
+    showCodeProTaskPanel || showNativeSchedule,
+    isCodeProTaskPanelExpanded || showNativeSchedule,
+    panelWidth,
+    codeProTaskPanelLayout
+  );
   const changeChatCollapsed = (collapsed: boolean) => {
     setPanelMode(collapsed ? 'full' : codeProTaskPanelLayout === 'drawer' ? undefined : 'split');
   };
@@ -358,15 +364,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
             <div className="shell-work-canvas relative flex-1 min-h-0">
               <div
                 style={{
-                  width: chatHidden
-                    ? 0
-                    : availableWidth -
-                      (getCodeProChatInset(
-                        showCodeProTaskPanel || showNativeSchedule,
-                        isCodeProTaskPanelExpanded || showNativeSchedule,
-                        panelWidth,
-                        codeProTaskPanelLayout
-                      ) ?? 0),
+                  // Without a split pane, fill the canvas even before ResizeObserver catches up.
+                  width: chatHidden ? 0 : chatInset ? availableWidth - chatInset : undefined,
                 }}
                 className="h-full min-w-0 overflow-hidden min-h-0"
                 aria-hidden={chatHidden}

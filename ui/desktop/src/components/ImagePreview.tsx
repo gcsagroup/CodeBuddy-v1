@@ -1,3 +1,4 @@
+import { chatImageDrag } from '../workspace-panel/chatImageDrag';
 import { useEffect, useRef, useState, type MouseEventHandler, type ReactNode } from 'react';
 import { defineMessages, useIntl } from '../i18n';
 import { Dialog, DialogContent, DialogTitle } from './ui/dialog';
@@ -171,6 +172,7 @@ export default function ImagePreview({ src }: ImagePreviewProps) {
         onClick={() => setIsExpanded(true)}
       >
         <img
+          {...chatImageDrag(src)}
           src={src}
           alt={intl.formatMessage(i18n.altText)}
           onError={() => setError(true)}

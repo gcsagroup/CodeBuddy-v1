@@ -73,6 +73,7 @@
     border-color 120ms ease,
     box-shadow 120ms ease;
 }
+.desktop-shell .shell-composer-card[data-image-hover],
 .desktop-shell .shell-composer-card:focus-within {
   border-color: color-mix(in srgb, var(--shell-accent) 50%, var(--shell-border));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--shell-accent) 8%, transparent);

@@ -426,6 +426,28 @@ describe('large pasted drafts', () => {
     await waitFor(() => expect(submit).toHaveBeenCalledWith(expect.objectContaining({ msg: 'keep this draft C:/picker-fixture/first.txt C:/picker-fixture/second.pdf' }), expect.anything()));
     window.electron.getPathForFile = originalPathForFile;
   });
+  it('accepts an external image dropped over the editor once without replacing or sending the draft', async () => {
+    const submit = vi.fn();
+    const view = setup(submit);
+    view.changeState(ChatState.Idle);
+    const input = screen.getByTestId('chat-input');
+    const original = window.electron.getPathForFile;
+    const normalize = vi.spyOn(conversion, 'compressImageDataUrl').mockResolvedValue('data:image/png;base64,aGVsbG8=');
+    try {
+      window.electron.getPathForFile = () => 'C:/fixture/photo.png';
+      fireEvent.change(input, { target: { value: 'keep this draft' } });
+      const file = new File(['hello'], 'photo.png', { type: 'image/png' });
+      expect(fireEvent.drop(input, { dataTransfer: { files: [file] } })).toBe(false);
+      await screen.findByAltText('photo.png');
+      expect(normalize).toHaveBeenCalledTimes(1);
+      expect(input).toHaveValue('keep this draft');
+      expect(submit).not.toHaveBeenCalled();
+    } finally {
+      normalize.mockRestore();
+      window.electron.getPathForFile = original;
+    }
+  });
+
   it('rejects an overflowing picker batch without silently retaining a subset or submitting the draft', async () => {
     const submit = vi.fn();
     const view = setup(submit);

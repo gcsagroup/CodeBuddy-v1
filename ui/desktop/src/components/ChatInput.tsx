@@ -1822,7 +1822,10 @@ function ChatInputContent({
         disableAnimation ? '' : 'page-transition'
       } z-10`}
       data-drop-zone="true"
-      onDrop={(event) => {
+      data-image-session={sessionId ?? ''}
+      onDropCapture={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.stopPropagation();
         const incoming = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith('image/')).length;
         if (attachmentCountRef.current + incoming > MAX_IMAGES_PER_MESSAGE) {
           event.preventDefault();

@@ -1,3 +1,4 @@
+import { chatImageDrag } from '../workspace-panel/chatImageDrag';
 import { useSubagentNavigation } from '../workspace-panel/subagentPanel';
 import React, {
   useState,
@@ -523,7 +524,7 @@ const MarkdownContent = memo(function MarkdownContent({
             }
           />
         ) : (
-          <img src={src} alt={alt} />
+          <img {...chatImageDrag(src)} src={src} alt={alt} />
         ),
       code: MarkdownCode,
     }),

@@ -1,3 +1,4 @@
+import { chatImageDrag } from './chatImageDrag';
 import { PanelResizeHandle } from './PanelResizeHandle';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -1641,7 +1642,7 @@ export function WorkspacePanelContent({
                 </div>
               ) : selected.document.image ? (
                 <div className="overflow-auto p-4">
-                  <img src={selected.document.image} alt={selected.title} />
+                  <img {...chatImageDrag(selected.document.image)} src={selected.document.image} alt={selected.title} />
                 </div>
               ) : selected.preview ? (
                 <div className="wb-file-preview">

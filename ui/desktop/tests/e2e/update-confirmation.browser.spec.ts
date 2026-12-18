@@ -32,7 +32,7 @@ test('downloaded update explains interruption, stays ready after Later and shows
     await expect(sidebar.getByRole('button')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '下载更新', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '检查更新' }).click();
-    const badge = sidebar.getByRole('button', { name: /待下载.*1\.43\.18/ });
+    const badge = sidebar.getByRole('button', { name: /下载更新.*1\.43\.18/ });
     await expect(badge).toBeVisible();
     expect(await badge.evaluate(el => window.getComputedStyle(el).boxShadow)).not.toBe('none');
     await page.screenshot({ path: test.info().outputPath('sidebar-download.png') });
@@ -46,8 +46,12 @@ test('downloaded update explains interruption, stays ready after Later and shows
     await expect(sidebar.getByText('50%')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
-    const restart = sidebar.getByRole('button', { name: /待重启/ });
+    const restart = sidebar.getByRole('button', { name: /更新已就绪.*1\.43\.18/ });
+    await expect(sidebar.getByRole('button')).toHaveCount(1);
+    await expect(page.getByText('待重启', { exact: true })).toHaveCount(0);
     await restart.click();
+    await expect(panel.getByRole('status')).toContainText('1.43.18');
+    await expect(panel.getByRole('status')).toContainText('重启会停止当前任务');
     await expect(panel.getByRole('heading')).toBeFocused();
     await expect(page.getByRole('button', { name: '重启并更新', exact: true })).toBeEnabled();
     expect(errors).toEqual([]);

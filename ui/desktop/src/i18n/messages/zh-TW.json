@@ -8487,10 +8487,10 @@
     "defaultMessage": "更新已下載，可繼續工作或選擇重新啟動更新。重新啟動會停止目前工作，已儲存的聊天、設定與檔案會保留。"
   },
   "productUpdate.sidebarDownload": {
-    "defaultMessage": "待下載"
+    "defaultMessage": "下載更新"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "待重新啟動"
+    "defaultMessage": "更新已就緒"
   },
   "productUpdate.version": {
     "defaultMessage": "目前版本：{version}"

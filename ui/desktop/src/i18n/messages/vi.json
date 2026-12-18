@@ -8490,7 +8490,7 @@
     "defaultMessage": "Tải bản cập nhật"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Chờ khởi động lại"
+    "defaultMessage": "Bản cập nhật đã sẵn sàng"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

@@ -8490,7 +8490,7 @@
     "defaultMessage": "Download update"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Ready to restart"
+    "defaultMessage": "Update ready"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

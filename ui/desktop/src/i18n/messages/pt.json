@@ -8490,7 +8490,7 @@
     "defaultMessage": "Baixar atualização"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Reinício pendente"
+    "defaultMessage": "Atualização pronta"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

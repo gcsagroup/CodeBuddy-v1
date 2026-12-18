@@ -8490,7 +8490,7 @@
     "defaultMessage": "Scarica aggiornamento"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Riavvio disponibile"
+    "defaultMessage": "Aggiornamento pronto"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

@@ -8490,7 +8490,7 @@
     "defaultMessage": "업데이트 다운로드"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "재시작 대기"
+    "defaultMessage": "업데이트 준비 완료"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

@@ -48,12 +48,35 @@ it('opens the update panel without starting a download or changing the conversat
   expect(download).not.toHaveBeenCalled();
 });
 
-it('keeps the settings indicator after the toast closes and clears it on withdrawal', () => {
-  const indicator = vi.fn();
-  render(<SidebarUpdateAction openUpdate={vi.fn()} onAvailability={indicator} />);
+it('shows a single update action after download and opens details without restarting', () => {
+  const open = vi.fn();
+  const install = vi.fn();
+  window.electron.installUpdate = install;
+  render(<SidebarUpdateAction openUpdate={open} />);
   act(() => publish(available));
-  act(() => vi.advanceTimersByTime(6500));
-  expect(indicator).toHaveBeenLastCalledWith(true);
-  act(() => publish({ ...available, phase: 'idle', version: undefined }));
-  expect(indicator).toHaveBeenLastCalledWith(false);
+  act(() => publish({ ...available, phase: 'ready' }));
+  expect(screen.queryByRole('status')).toBeNull();
+  act(() => screen.getByRole('button').click());
+  expect(screen.getByRole('button')).toHaveAccessibleName(/Update ready.*1\.0\.1/);
+  expect(open).toHaveBeenCalledOnce();
+  expect(install).not.toHaveBeenCalled();
+  act(() => publish({ ...available, phase: 'idle' }));
+  expect(screen.queryByRole('button')).toBeNull();
+});
+
+it('hides stale notifications and actions without a newer actionable update', () => {
+  render(<SidebarUpdateAction openUpdate={vi.fn()} />);
+  act(() => publish(available));
+  expect(screen.getByRole('status')).toBeVisible();
+  for (const state of [
+    { ...available, phase: 'error' },
+    { ...available, phase: 'ready', version: undefined },
+    { ...available, phase: 'ready', version: '1.0.0' },
+    { ...available, phase: 'ready', version: '0.9.9' },
+    { ...available, version: 'unknown' },
+  ] satisfies UpdateState[]) {
+    act(() => publish(state));
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  }
 });

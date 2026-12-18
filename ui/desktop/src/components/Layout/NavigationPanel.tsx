@@ -105,20 +105,18 @@ export const projectGroupLabelClassName =
   'min-h-7 rounded-[10px] px-2 text-sm font-medium text-text-primary transition-colors hover:bg-background-tertiary';
 
 interface NavRowProps {
-  updateAvailable?: boolean;
   item: NavItem;
   active: boolean;
   onClick: () => void;
 }
 
-const NavRow: React.FC<NavRowProps> = ({ item, active, onClick, updateAvailable }) => {
+const NavRow: React.FC<NavRowProps> = ({ item, active, onClick }) => {
   const intl = useIntl();
   const Icon = item.icon;
   return (
     <button onClick={onClick} className="app-nav-link no-drag w-full" aria-current={active ? 'page' : undefined}>
       <Icon className="size-4 shrink-0" />
       <span className="text-left flex-1 truncate">{getNavItemLabel(item, intl)}</span>
-      {updateAvailable && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-red-500" />}
       {item.getTag && (
         <span className="text-xs font-mono text-text-secondary">{item.getTag()}</span>
       )}
@@ -619,7 +617,6 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
-  const [updateAvailable, setUpdateAvailable] = useState(false);
   const [updateOpen, setUpdateOpen] = useState(false);
   const scheduledSessions = useMemo(
     () => new Set<string>(nativeTasks.records.map((task) => task.sessionId)),
@@ -866,11 +863,11 @@ export const Navigation: React.FC<NavigationProps> = ({
       </div>
 
       <div className="flex items-center gap-1 px-2 py-2">
-        <NavRow item={SETTINGS_NAV_ITEM} updateAvailable={updateAvailable}
+        <NavRow item={SETTINGS_NAV_ITEM}
           active={isActive(SETTINGS_NAV_ITEM.path)}
           onClick={() => handleNavClick(SETTINGS_NAV_ITEM.path)}
         />
-        <SidebarUpdateAction onAvailability={setUpdateAvailable} openUpdate={() => setUpdateOpen(true)} />
+        <SidebarUpdateAction openUpdate={() => setUpdateOpen(true)} />
         <UpdatePanel open={updateOpen} onOpenChange={setUpdateOpen} />
       </div>
     </motion.div>

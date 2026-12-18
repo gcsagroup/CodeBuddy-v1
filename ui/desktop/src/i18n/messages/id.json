@@ -8490,7 +8490,7 @@
     "defaultMessage": "Unduh pembaruan"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Siap dimulai ulang"
+    "defaultMessage": "Pembaruan siap"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

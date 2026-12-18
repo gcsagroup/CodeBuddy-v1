@@ -8490,7 +8490,7 @@
     "defaultMessage": "अपडेट डाउनलोड करें"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "रीस्टार्ट के लिए तैयार"
+    "defaultMessage": "अपडेट तैयार है"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

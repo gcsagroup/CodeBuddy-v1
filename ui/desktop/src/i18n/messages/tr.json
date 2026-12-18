@@ -8490,7 +8490,7 @@
     "defaultMessage": "Güncellemeyi indir"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "Yeniden başlatmaya hazır"
+    "defaultMessage": "Güncelleme hazır"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

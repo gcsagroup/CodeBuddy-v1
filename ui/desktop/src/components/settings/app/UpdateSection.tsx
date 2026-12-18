@@ -135,6 +135,7 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
         <div className="min-w-0 flex-[1_1_14rem] space-y-1">
           <p>{intl.formatMessage(messages.version, { version: state.currentVersion })}</p>
           <p role="status" className="text-xs leading-relaxed text-text-secondary">
+            {state.phase === 'ready' && state.version && <strong>v{state.version} · </strong>}
             {['available', 'downloading', 'ready', 'installing', 'checking'].includes(state.phase) ? message
               : state.checkStatus === 'checking' && state.phase === 'idle' ? intl.formatMessage(messages.checking)
               : state.checkStatus === 'network-blocked' ? intl.formatMessage(messages.networkBlocked)

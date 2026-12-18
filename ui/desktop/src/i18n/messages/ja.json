@@ -8490,7 +8490,7 @@
     "defaultMessage": "更新をダウンロード"
   },
   "productUpdate.sidebarRestart": {
-    "defaultMessage": "再起動待ち"
+    "defaultMessage": "更新の準備完了"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

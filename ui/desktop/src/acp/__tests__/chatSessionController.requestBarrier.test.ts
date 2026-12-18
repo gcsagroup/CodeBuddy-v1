@@ -17,14 +17,19 @@ vi.mock('../permissionRequests', () => ({
 vi.mock('../elicitationRequests', () => ({ cancelAcpElicitationRequestsForSession: vi.fn() }));
 
 const id = 'isolated-request-barrier';
-function pendingPrompt(acknowledged = true) {
+async function pendingPrompt(acknowledged = true) {
   let resolve!: (value: { stopReason: 'end_turn' | 'cancelled' | 'max_tokens' }) => void;
   let reject!: (reason: unknown) => void;
   const promise = new Promise<{ stopReason: 'end_turn' | 'cancelled' | 'max_tokens' }>((yes, no) => {
     resolve = yes;
     reject = no;
   });
-  vi.mocked(acpPromptSession).mockReturnValueOnce(promise);
+  let signalStart!: () => void;
+  const started = new Promise<void>(resolveStart => { signalStart = resolveStart; });
+  vi.mocked(acpPromptSession).mockImplementationOnce(() => {
+    signalStart();
+    return promise;
+  });
   const user = createUserMessage('isolated queued request');
   const onAccepted = vi.fn();
   const onRejectedBeforeAcceptance = vi.fn();
@@ -34,6 +39,7 @@ function pendingPrompt(acknowledged = true) {
     onAccepted,
     onRejectedBeforeAcceptance,
   });
+  await started;
   if (acknowledged)
     acpChatSessionActions.applyAcpSessionNotification({
       sessionId: id,
@@ -58,7 +64,7 @@ describe('session prompt request barrier with the real chat store', () => {
     const task = () => petTaskFromSnapshot(id, acpChatSessionStore.getSnapshot(id)!);
     const completed = new Set<string>();
     for (const stopReason of ['end_turn', 'end_turn', 'cancelled', 'max_tokens'] as const) {
-      const prompt = pendingPrompt(false);
+      const prompt = await pendingPrompt(false);
       expect(task()).toMatchObject({ globalConversation: true, state: 'working' });
       expect(task().terminalId).toBeUndefined();
       const attempt = acpChatSessionStore.getSnapshot(id)!.activePromptAttemptId!;
@@ -74,8 +80,36 @@ describe('session prompt request barrier with the real chat store', () => {
     expect(completed.size).toBe(2);
   });
 
+  it('rejects a draft stopped during language lookup and permits resubmission', async () => {
+    let resolveLanguage!: () => void;
+    vi.mocked(window.electron.getSetting).mockReturnValueOnce(
+      new Promise<'system'>(resolve => { resolveLanguage = () => resolve('system'); })
+    );
+    const rejected = vi.fn();
+    const options = {
+      getCurrentSnapshot: () => acpChatSessionStore.getSnapshot(id),
+      onFinish: vi.fn(),
+      onRejectedBeforeAcceptance: rejected,
+    };
+    const user = createUserMessage('unsent draft');
+    const submitting = acpChatSessionController.submitMessage(id, user, options);
+    acpChatSessionController.stop(id);
+    expect(acpCancelPrompt).not.toHaveBeenCalled();
+    resolveLanguage();
+    await submitting;
+    expect(acpPromptSession).not.toHaveBeenCalled();
+    expect(rejected).toHaveBeenCalledOnce();
+    expect(acpChatSessionStore.getSnapshot(id)).toMatchObject({
+      pendingCancelPromptAttemptId: null, promptRequestId: null, activePromptAttemptId: null,
+      messages: [], chatState: ChatState.Idle,
+    });
+    vi.mocked(acpPromptSession).mockResolvedValueOnce({ stopReason: 'end_turn' });
+    await acpChatSessionController.submitMessage(id, user, options);
+    expect(acpPromptSession).toHaveBeenCalledOnce();
+  });
+
   it('does not accept an admission-time cancellation without a native acknowledgement and allows the next explicit request', async () => {
-    const first = pendingPrompt(false);
+    const first = await pendingPrompt(false);
     acpChatSessionController.stop(id);
     acpChatSessionActions.applyAcpSessionNotification({
       sessionId: id,
@@ -109,7 +143,7 @@ describe('session prompt request barrier with the real chat store', () => {
   });
 
   it.each(['end_turn', 'max_tokens'] as const)('ends display on terminal but retains the original RPC result %s', async (stopReason) => {
-    const first = pendingPrompt();
+    const first = await pendingPrompt();
     expect(first.onAccepted).toHaveBeenCalledOnce();
     acpChatSessionActions.applyAcpGooseSessionNotification({
       sessionId: id,
@@ -163,7 +197,7 @@ describe('session prompt request barrier with the real chat store', () => {
   });
 
   it('does not release occupancy on cancel acknowledgement before the old prompt settles', async () => {
-    const first = pendingPrompt();
+    const first = await pendingPrompt();
     acpChatSessionController.stop(id);
     await Promise.resolve();
     expect(acpCancelPrompt).toHaveBeenCalledWith(id);
@@ -177,7 +211,7 @@ describe('session prompt request barrier with the real chat store', () => {
   });
 
   it('releases only transport occupancy on reconnect without replaying the accepted request', async () => {
-    const first = pendingPrompt();
+    const first = await pendingPrompt();
     vi.mocked(isAcpRecovering).mockReturnValue(true);
     first.reject(new Error('ACP connection closed'));
     await first.submission;
@@ -190,7 +224,7 @@ describe('session prompt request barrier with the real chat store', () => {
   });
 
   it('keeps an unconfirmed cancellation blocked after transport failure until native terminal arrives', async () => {
-    const first = pendingPrompt();
+    const first = await pendingPrompt();
     acpChatSessionController.stop(id);
     first.reject(new Error('transport failed before confirmation'));
     await first.submission;

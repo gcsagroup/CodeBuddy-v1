@@ -133,6 +133,9 @@ function createAcpCreditsExhaustedMessage(error: AcpCreditsExhaustedError): Mess
   };
 }
 
+// Stops during local settings reads have no matching native prompt to cancel.
+const preparingPromptIds = new Set<string>();
+
 function assertNoPendingPromptCancellation(sessionId: string): void {
   const snapshot = acpChatSessionStore.getSnapshot(sessionId);
   if (snapshot?.pendingCancelPromptAttemptId) {
@@ -483,6 +486,7 @@ async function submitMessage(
   });
 
   try {
+    preparingPromptIds.add(promptAttemptId);
     const selected = snapshot?.session;
     if (automaticCheckpointResumeCount === 0 && !turnRetry &&
       selected?.provider_name && selected.model_config?.model_name) {
@@ -490,9 +494,10 @@ async function submitMessage(
       assertNoPendingPromptCancellation(sessionId);
     }
     const replyLanguage = await window.electron.getSetting('replyLanguage').catch(() => undefined);
-    assertNoPendingPromptCancellation(sessionId);
     const fixed = replyLanguage && replyLanguage !== 'system' ? replyLanguage : undefined;
     if (fixed) acpChatSessionActions.setPromptReplyLocale(sessionId, promptAttemptId, fixed);
+    assertNoPendingPromptCancellation(sessionId);
+    preparingPromptIds.delete(promptAttemptId);
     const response = fixed
       ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext, fixed)
       : checkpointContext
@@ -565,6 +570,11 @@ async function submitMessage(
     if (
       acpChatSessionStore.getSnapshot(sessionId)?.pendingCancelPromptAttemptId === promptAttemptId
     ) {
+      if (!accepted && preparingPromptIds.has(promptAttemptId)) {
+        acpChatSessionActions.clearPromptCancellation(sessionId, promptAttemptId);
+        options.onRejectedBeforeAcceptance?.();
+        return;
+      }
       // A rejected transport request does not confirm that native cancellation
       // finished. A matching terminal or the existing reload path reconciles it.
       return;
@@ -628,6 +638,7 @@ async function submitMessage(
       void options.onFinish(submitError);
     }
   } finally {
+    preparingPromptIds.delete(promptAttemptId);
     trace('prompt_finished', { first_output_received: firstOutputLogged, accepted });
     unsubscribe();
     acpChatSessionActions.finishPromptRequest(sessionId, promptAttemptId);
@@ -699,6 +710,7 @@ function stop(sessionId: string): void {
 
   if (hasStoredAcpPrompt) {
     acpChatSessionActions.startPromptCancellation(sessionId, storedPromptAttemptId);
+    if (!storedSnapshot?.activeRunId && preparingPromptIds.has(storedPromptAttemptId)) return;
     acpCancelPrompt(sessionId).catch((error) => {
       console.warn('Failed to cancel ACP prompt:', error);
     });

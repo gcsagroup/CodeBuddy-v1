@@ -48,7 +48,7 @@ export interface AgentDraftUpdateReceipt {
 }
 export interface AgentDraftSaveResult {
   profiles: AgentProfile[];
-  teams: Array<{ id: string; revision: number; name: string }>;
+  teams: Array<Pick<AgentTeam, 'id' | 'revision' | 'name'> & Partial<Pick<AgentTeam, 'avatar' | 'main' | 'members'>>>;
 }
 export type AgentConfiguration = {
   key: string; sourceKey: string; mainOverride?: AgentInference; mainRequest?: AgentInference;

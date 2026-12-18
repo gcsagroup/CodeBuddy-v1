@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Version adoptée {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Crée un agent [rôle] spécialisé en [domaine] pour m’aider avec [tâche]. Mon parcours : [secteur et expérience]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Agents"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Annuler la suppression"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Les capacités de la conversation actuelle sont conservées. Les compétences complémentaires sont facultatives ; l’agent fonctionne aussi sans elles. Les autorisations restent inchangées."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Compétences et services externes"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Supprimer une restriction d’outils propre à l’équipe rétablit le paramètre de l’agent source."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Crée une équipe pour [projet] afin de livrer [résultat]. Choisis les profils et répartis les tâches."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Rôle"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "L’action a échoué. Réessayez."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Icône de l’application"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Avatar du nouvel agent {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Fermer et conserver le brouillon"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Impossible de charger les brouillons."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Image personnalisée"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Décrivez l’agent ou l’équipe dans le chat, puis examinez et enregistrez le brouillon ici."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Brouillon enregistré : {names}. Non sélectionné automatiquement."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Exemples de tâches de l’équipe"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (existant)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Conserver"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Membre"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Nom"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Nom du membre"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Paramètres du membre"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (source modifiée)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Nouveaux agents : {agents} · Nouvelles équipes : {teams}. L’enregistrement ne les sélectionne ni ne les exécute, et n’installe aucune compétence ni aucun outil."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Nouvelle équipe"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Aucun brouillon en attente. Les brouillons ne sont jamais publiés ni exécutés automatiquement."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Actualiser"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Restaurer les paramètres des rôles"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Réessayer la confirmation de l’enregistrement"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Examiner le brouillon proposé"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Instructions de rôle"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Instructions de rôle pour cette équipe"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Agents enregistrés : {agents} · Équipes : {teams}. Sélectionnez-les séparément dans Agents ou Équipes. Aucune tâche n’a été lancée."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Version sélectionnée : {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "La source a changé. Confirmez la version {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Source supprimée. Choisissez un remplacement."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Étiquettes et exemples de tâches"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Avatar de l’équipe"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Responsabilités de l’équipe"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Paramètres de l’équipe · Les rôles partagés restent inchangés"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Étiquettes de l’équipe"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "La version sélectionnée ne peut pas être prévisualisée ici. L’équipe n’utilisera les derniers paramètres qu’après votre confirmation."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Transforme mon idée en un périmètre clair, un parcours utilisateur et des critères d’acceptation."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Propose un plan pour {topic} avec la première étape et les critères de réussite."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Examine mon approche de {topic} et propose des solutions aux problèmes oubliés."
   },
   "agentStarter.test": {
     "defaultMessage": "Teste cette fonctionnalité et signale les défauts reproductibles ainsi que les risques restants."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Renseignez le nom et les instructions obligatoires avant d’enregistrer."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Rétablir tous les paramètres de l’agent"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Rétablir {field}"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Temps total"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Total du tour"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Total des appels signalés pendant ce tour. L’historique est compté à nouveau lors de son renvoi. La sortie peut inclure les arguments des outils et le raisonnement."
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} travaille"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Abandonner les modifications locales et recharger"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Agents ajoutés à votre bibliothèque à l’enregistrement : {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Lis le dernier brouillon de l’équipe {id} et ajuste-le : "
   }
 }

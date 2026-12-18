@@ -29,8 +29,22 @@ export const CUSTOM_AGENT_DRAFT_SCHEMA = object({ profile: object({
     anyOf: [...publicProperties.avatar.anyOf, { enum: avatarOptions }] },
 }, ['name', 'prompt']) }, ['profile']);
 export const READ_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' } }, ['id']);
+const teamFieldsSchema = {
+  name: publicProperties.name, description: { type: 'string', maxLength: 512 },
+  instructions: { type: 'string', maxLength: 16000 }, tags: list, examples: list,
+};
+const slotId = { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' };
+const duty = { type: 'string', maxLength: 4000 };
+const teamChanges = object({
+  ...teamFieldsSchema,
+  positions: { type: 'array', maxItems: 33, description: 'Patch by slot id. For a new slot supply role or newProfile and duty. remove=true deletes a member.',
+    items: object({ id: slotId, duty, role: reference, newProfile: CUSTOM_AGENT_DRAFT_SCHEMA.properties.profile,
+      remove: { type: 'boolean' } }, ['id']) },
+  profiles: { type: 'array', maxItems: 8, description: 'Edit only newly drafted profiles by id.',
+    items: object({ id: { type: 'string' }, changes: object(publicProperties) }, ['id', 'changes']) },
+});
 export const UPDATE_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' },
-  expectedRevision: { type: 'integer', minimum: 1 }, changes: object(publicProperties) }, ['id', 'expectedRevision', 'changes']);
+  expectedRevision: { type: 'integer', minimum: 1 }, changes: object({ ...publicProperties, team: teamChanges }) }, ['id', 'expectedRevision', 'changes']);
 
 export function publicAgentDraftProfile(profile) {
   return Object.fromEntries(['id', 'revision', ...PUBLIC_AGENT_DRAFT_FIELDS]
@@ -55,21 +69,37 @@ export function applyAgentDraftChanges(profile, changes) {
   }
   return { ...validateAgentProfile(next), id: profile.id, revision: profile.revision };
 }
-const profileProperties = { name: { type: 'string', maxLength: 80 }, avatar: { type: 'string' }, prompt: { type: 'string', maxLength: 32000 },
-  skills: list, tools: list, mcpServers: list, mcpTools: list, capabilities: { enum: ['inherit', 'selected'] },
-  capabilityModes: object(Object.fromEntries(['skills', 'tools', 'mcpServers'].map(key => [key, { enum: ['inherit', 'selected'] }]))),
-  delegation: { type: 'boolean' }, inference,
-  tags: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, maxLength: 200 } } };
-const position = object({ id: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' },
-  role: { anyOf: [reference, object({ key: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' } }, ['key'])] },
-  duty: { type: 'string', maxLength: 4000 }, overrides: object(profileProperties) }, ['id', 'role']);
+const position = object({ id: slotId,
+  role: { anyOf: [reference, object({ key: slotId }, ['key'])] },
+  duty, overrides: object({ name: publicProperties.name, tags: publicProperties.tags }) }, ['id', 'role', 'duty']);
 export const AGENT_DRAFT_SCHEMA = object({
-  profiles: { type: 'array', maxItems: 8, items: object({ key: { type: 'string', pattern: '^[a-zA-Z0-9_-]{1,64}$' },
-    profile: object({ ...profileProperties, description: publicProperties.description }, ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers']) }, ['key', 'profile']) },
-  team: object({ name: { type: 'string', maxLength: 80 }, avatar: { type: 'string' }, description: { type: 'string', maxLength: 512 },
-    instructions: { type: 'string', maxLength: 16000 }, tags: list, examples: list,
-    main: position, members: { type: 'array', maxItems: 32, items: position } }, ['name', 'avatar', 'main', 'members']),
+  profiles: { type: 'array', maxItems: 8, items: object({ key: slotId,
+    profile: object({ ...CUSTOM_AGENT_DRAFT_SCHEMA.properties.profile.properties,
+      tools: { type: 'array', maxItems: 0 }, mcpServers: { type: 'array', maxItems: 0 },
+      mcpTools: { type: 'array', maxItems: 0 }, capabilities: { enum: ['inherit'] },
+    }, ['name', 'prompt']) }, ['key', 'profile']) },
+  team: object({ ...teamFieldsSchema, avatar: { type: 'string' },
+    main: position, members: { type: 'array', minItems: 1, maxItems: 32, items: position } }, ['name', 'main', 'members']),
 }, ['profiles']);
+
+// The compatibility tool also accepts the old empty selectors. New model-generated
+// teams use the same safe defaults as single-agent creation.
+export function teamProposal(input) {
+  if (!input?.team || !Array.isArray(input.profiles)) return input;
+  if (!Array.isArray(input.team.members) || !input.team.members.length) throw invalid('A team needs at least one member');
+  for (const slot of [input.team.main, ...input.team.members]) {
+    if (typeof slot?.duty !== 'string' || !slot.duty.trim()) throw invalid('Each team position needs a responsibility');
+    assertDraftFields(slot?.overrides ?? {}, ['name', 'tags'], 'team display overrides');
+  }
+  return { ...input, team: { avatar: 'app-logo', ...input.team },
+    profiles: input.profiles.map(entry => {
+      const profile = { ...entry?.profile };
+      for (const key of ['tools', 'mcpServers', 'mcpTools'])
+        if (Array.isArray(profile[key]) && !profile[key].length) delete profile[key];
+      if (profile.capabilities === 'inherit') delete profile.capabilities;
+      return { ...entry, profile: normalizeCustomAgentProposal({ profile }).proposal.profiles[0].profile };
+    }) };
+}
 
 export function assertDraftFields(value, names, label) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some(key => !names.includes(key)))

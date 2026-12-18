@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Benimsenen sürüm {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "[Alan] konusunda uzman, [görev] için bana yardımcı olacak bir [rol] ajanı oluştur. Geçmişim: [sektör ve deneyim]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Ajanlar"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Silmeyi iptal et"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Geçerli görüşmenin yetenekleri korunur. Gerekiyorsa destekleyici beceriler ekleyin; ajan bunlar olmadan da çalışır. İzinler değişmez."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Beceriler ve harici hizmetler"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Takıma özel bir araç kısıtlamasını kaldırmak, kaynak ajanın ayarını geri yükler."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "[Proje] için [sonuç] üretecek bir ekip oluştur. Üyeleri seç ve görevleri dağıt."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Rol"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "İşlem başarısız. Tekrar deneyin."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Uygulama simgesi"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Yeni ajan {number} için avatar"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Kapat ve taslağı sakla"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Taslaklar yüklenemedi."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Özel görsel"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Ajanı veya ekibi sohbette tanımlayın, ardından taslağı burada inceleyip kaydedin."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Taslak kaydedildi: {names}. Otomatik olarak seçilmedi."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Örnek ekip görevleri"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (mevcut)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Koru"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Üye"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Ad"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Üye adı"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Üye ayarları"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (kaynak değişti)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Yeni ajanlar: {agents} · Yeni ekipler: {teams}. Kaydetmek bunları seçmez veya çalıştırmaz; beceri ya da araç yüklemez."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Yeni ekip"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Bekleyen taslak yok. Taslaklar hiçbir zaman otomatik olarak yayımlanmaz veya çalıştırılmaz."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Yenile"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Rol ayarlarını geri yükle"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Kaydetme onayını yeniden dene"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Önerilen taslağı incele"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Rol talimatları"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Bu ekip için rol talimatları"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Kaydedilen ajanlar: {agents} · Ekipler: {teams}. Bunları Ajanlar veya Ekipler bölümünde ayrı ayrı seçin. Görev başlatılmadı."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Seçilen sürüm {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Kaynak değişti. {version} sürümünü onaylayın"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Kaynak silindi. Yerine bir kaynak seçin."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Etiketler ve örnek görevler"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Ekip avatarı"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Ekip sorumlulukları"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Ekip ayarları · Paylaşılan roller değişmeden kalır"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Ekip etiketleri"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "Seçilen sürüm burada önizlenemiyor. Ekip, en son ayarları yalnızca siz onayladıktan sonra kullanacak."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Fikrimi net bir kapsama, kullanıcı akışına ve kabul ölçütlerine dönüştür."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "{topic} için ilk adımı ve başarı ölçütlerini içeren bir plan hazırla."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "{topic} konusundaki yaklaşımımı incele ve gözden kaçan sorunlara çözümler öner."
   },
   "agentStarter.test": {
     "defaultMessage": "Bu özelliği test et ve yeniden üretilebilir hataları ve kalan riskleri raporla."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Kaydetmeden önce zorunlu ad ve talimatları doldurun."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Tüm ajan ayarlarını geri yükle"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "{field} alanını geri yükle"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Toplam süre"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Tur toplamı"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Bu turda bildirilen çağrıların toplamı. Geçmiş yeniden gönderildiğinde tekrar sayılır. Çıktı araç argümanlarını ve akıl yürütmeyi içerebilir."
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} çalışıyor"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Yerel değişiklikleri at ve yeniden yükle"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Kaydederken kitaplığa eklenecek yeni ajan sayısı: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "En son ekip taslağını ({id}) oku ve düzenle: "
   }
 }

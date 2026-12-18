@@ -969,8 +969,9 @@ export class Compat {
     const state = this.store.read(['agentProfiles', 'providers']);
     const summary = value => ({ name: value.name, description: typeof value.description === 'string' ? value.description.slice(0, 512) : '' });
     return {
-      agents: [...DEFAULT_AGENT_PRESETS.map(item => item.profile), ...(state.agentProfiles ?? [])]
-        .map(profile => ({ id: profile.id, revision: profile.revision, name: profile.name })),
+      agents: [...DEFAULT_AGENT_PRESETS, ...(state.agentProfiles ?? []).map(profile => ({ profile, description: profile.description }))]
+        .map(({ profile, description, tags }) => ({ id: profile.id, revision: profile.revision, name: profile.name,
+          description: description ?? '', tags: tags ?? profile.tags ?? [], skills: profile.skills })),
       skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(summary)],
       tools: [...new Set([...(native ?? []).map(tool => tool.name), ...AGENT_DRAFT_TOOL_NAMES, ...GIT_TOOL_NAMES, 'code_navigation', 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory'])]
         .filter(name => name !== 'skill').map(name => summary({ name, description: native?.find(tool => tool.name === name)?.description })),

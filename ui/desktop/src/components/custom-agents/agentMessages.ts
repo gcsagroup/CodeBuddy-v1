@@ -2,6 +2,14 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl } from '../../i18n';
 
 export const agentMessages = defineMessages({
+  agentTemplate: {
+    id: 'agentConfiguration.agentTemplate',
+    defaultMessage: 'Create a [role] agent specializing in [area]. I need help with [task]. My background: [industry and experience].',
+  },
+  teamTemplate: {
+    id: 'agentConfiguration.teamTemplate',
+    defaultMessage: 'Create a team for [project]. I want it to deliver [outcome]. Please choose the roles and divide the work.',
+  },
   toolboxSource: { id: 'agentConfiguration.toolboxSource', defaultMessage: 'Toolbox' },
   builtinSource: { id: 'agentConfiguration.builtinSource', defaultMessage: 'Built into CodeBuddy' },
   roleSource: { id: 'agentConfiguration.roleSource', defaultMessage: 'Bundled role skill' },
@@ -222,11 +230,6 @@ export const agentMessages = defineMessages({
   promptHint: {
     id: 'agentConfiguration.promptHint',
     defaultMessage: "Describe the agent's role, communication style, expertise and rules.",
-  },
-  capabilityHint: {
-    id: 'agentConfiguration.capabilityHint',
-    defaultMessage:
-      "Keep the current conversation's capabilities. Add supporting skills if needed; the agent also works without them. Permissions stay unchanged.",
   },
   supportingSkills: {
     id: 'agentConfiguration.supportingSkills',

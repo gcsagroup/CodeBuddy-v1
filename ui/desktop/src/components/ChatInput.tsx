@@ -834,9 +834,9 @@ function ChatInputContent({
 
   const minTextareaHeight = 38;
 
-  const handleChange = (evt: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = compactText.prefix + evt.target.value;
-    const cursorPosition = compactText.prefix.length + evt.target.selectionStart;
+  const handleChange = (evt: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    const val = compactText.prefix + evt.currentTarget.value;
+    const cursorPosition = compactText.prefix.length + evt.currentTarget.selectionStart;
 
     setDisplayValue(val);
     updateValue(val);
@@ -1497,9 +1497,10 @@ function ChatInputContent({
       }
 
       if (evt.altKey) {
-        const newValue = displayValue + '\n';
-        setDisplayValue(newValue);
-        setValue(newValue);
+        evt.preventDefault();
+        const input = evt.currentTarget;
+        input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
+        handleChange(evt);
         return;
       }
 

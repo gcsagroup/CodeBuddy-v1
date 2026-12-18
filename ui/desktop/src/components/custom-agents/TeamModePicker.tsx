@@ -22,7 +22,7 @@ export function TeamModePicker({
     <fieldset disabled={disabled} aria-describedby={id + '-hint'} className="agent-mode-picker min-w-0">
       <legend className="sr-only">{t('modeFor', { name })}</legend>
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-background-secondary p-1">
-        {[false, true].map((enabled) => (
+        {[true, false].map((enabled) => (
           <label key={String(enabled)} className="relative min-w-0 cursor-pointer">
             <input
               type="radio"

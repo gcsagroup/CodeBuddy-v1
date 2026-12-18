@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Adopted version {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Create a [role] agent specializing in [area]. I need help with [task]. My background: [industry and experience]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Agents"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Cancel deletion"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Keep the current conversation's capabilities. Add supporting skills if needed; the agent also works without them. Permissions stay unchanged."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Skills and external services"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Removing a team-specific tool restriction restores the source agent setting."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Create a team for [project]. I want it to deliver [outcome]. Please choose the roles and divide the work."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Role"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "Action failed. Try again."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "App icon"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Avatar for new agent {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Close and keep draft"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Could not load drafts."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Custom image"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Describe the agent or team in chat, then review and save the draft here."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Draft saved: {names}. Not automatically selected."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Example team tasks"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": "(existing)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Keep"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Member"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Name"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Member name"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Member settings"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (source changed)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "New agents: {agents} · New teams: {teams}. Saving does not select or run them or install skills or tools."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "New team"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "No pending drafts. Drafts are never published or run automatically."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Refresh"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Restore role settings"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Retry save confirmation"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Review proposed draft"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Role instructions"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Role instructions for this team"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Saved agents: {agents} · Teams: {teams}. Select them separately in Agents or Teams. No task started."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Selected version {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Source changed. Confirm version {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Source deleted. Choose a replacement."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Tags and example tasks"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Team avatar"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Team responsibilities"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Team settings · Shared roles stay unchanged"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Team tags"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "The selected version cannot be previewed here. The team will only use the latest settings after you confirm."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Turn my idea into a clear scope, user flow and acceptance criteria."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Outline a practical plan for {topic}, including the first step and success criteria."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Review my approach to {topic} and suggest fixes for overlooked issues."
   },
   "agentStarter.test": {
     "defaultMessage": "Test this feature and report reproducible defects and remaining risks."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Complete the required name and instructions before saving."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Restore all agent settings"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Restore {field}"
@@ -6830,9 +6803,6 @@
   "messageUsageStats.totalTime": {
     "defaultMessage": "Total time"
   },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Turn total"
-  },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Totals across reported calls in this turn. History is counted again when resent. Output can include tool arguments and reasoning."
   },
@@ -11074,6 +11044,15 @@
   },
   "switchModelModal.useOtherProvider": {
     "defaultMessage": "Use another provider…"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "New agents added to your library on save: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Read the latest team draft {id} and adjust it:"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Discard local edits and reload"
   },
   "teamDisplay.design.coordinator": {
     "defaultMessage": "Prioritize obstacles, preserve the visual style and compare outcomes."

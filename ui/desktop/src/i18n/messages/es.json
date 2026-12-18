@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versión adoptada {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Crea un agente de [rol] especializado en [área] para ayudarme con [tarea]. Mi experiencia es [sector y experiencia]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Agentes"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Cancelar eliminación"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Se mantienen las capacidades de la conversación actual. Puedes añadir habilidades de apoyo; el agente también funciona sin ellas. Los permisos no cambian."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Habilidades y servicios externos"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Eliminar una restricción de herramientas específica del equipo restaura la configuración del agente de origen."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Crea un equipo para [proyecto] que entregue [resultado]. Elige los perfiles y reparte las tareas."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Rol"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "La acción falló. Inténtalo de nuevo."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Icono de la app"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Avatar del nuevo agente {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Cerrar y conservar borrador"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "No se pudieron cargar los borradores."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Imagen personalizada"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Describe el agente o equipo en el chat, luego revisa y guarda el borrador aquí."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Borrador guardado: {names}. No se seleccionó automáticamente."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Tareas de ejemplo del equipo"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (existente)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Conservar"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Miembro"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Nombre"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Nombre del miembro"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Ajustes del miembro"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (fuente cambiada)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Nuevos agentes: {agents} · Nuevos equipos: {teams}. Guardar no los selecciona ni ejecuta, ni instala habilidades ni herramientas."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Nuevo equipo"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "No hay borradores pendientes. Los borradores nunca se publican ni se ejecutan automáticamente."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Actualizar"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Restaurar ajustes del rol"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Reintentar confirmación de guardado"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Revisar borrador propuesto"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Instrucciones de rol"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Instrucciones de rol para este equipo"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Agentes guardados: {agents} · Equipos: {teams}. Selecciónalos por separado en Agentes o Equipos. No se inició ninguna tarea."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Versión seleccionada {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "La fuente cambió. Confirma la versión {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "La fuente se eliminó. Elige un reemplazo."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Etiquetas y tareas de ejemplo"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Avatar del equipo"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Responsabilidades del equipo"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Ajustes del equipo · Los roles compartidos no cambian"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Etiquetas del equipo"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "La versión seleccionada no se puede previsualizar aquí. El equipo solo usará los ajustes más recientes después de que confirmes."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Convierte mi idea en un alcance claro, un flujo de usuario y criterios de aceptación."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Propón un plan para {topic} con el primer paso y los criterios de éxito."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Revisa mi propuesta sobre {topic} y sugiere cómo resolver los problemas que pasé por alto."
   },
   "agentStarter.test": {
     "defaultMessage": "Prueba esta función e informa de los defectos reproducibles y los riesgos pendientes."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Completa el nombre y las instrucciones obligatorias antes de guardar."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Restaurar toda la configuración del agente"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Restaurar {field}"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Tiempo total"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Total del turno"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Total de las llamadas registradas en este turno. El historial vuelve a contarse al reenviarlo. La salida puede incluir argumentos de herramientas y razonamiento."
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} está trabajando"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Descartar cambios locales y volver a cargar"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Agentes nuevos que se añadirán a tu biblioteca al guardar: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Lee la última versión del borrador del equipo {id} y ajústala: "
   }
 }

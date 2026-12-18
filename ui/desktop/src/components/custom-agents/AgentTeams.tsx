@@ -24,8 +24,7 @@ import {
   type TeamSlot,
   type TeamSlotDraft,
 } from './agentApi';
-import { matchingAgentDraft, setNextChatAgent } from '../../utils/nextChatAgent';
-import { useIntl } from '../../i18n';
+import { matchingAgentDraft, setNextChatAgent, teamSelectionMode } from '../../utils/nextChatAgent';
 import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
 import { presentTeam } from './presetDisplay';
 import { AppEvents } from '../../constants/events';
@@ -35,6 +34,7 @@ import { AgentTeamCard } from './AgentTeamCard';
 import { AgentTeamDetails } from './AgentTeamDetails';
 import { AgentTeamEditor, teamEditorTargetKey, type TeamEditorTarget } from './AgentTeamEditor';
 import { AgentRolePicker } from './AgentRolePicker';
+import { useIntl } from '../../i18n';
 import { useTeamText } from './teamMessages';
 import './agentTeams.css';
 
@@ -89,6 +89,10 @@ function confirmedSave(operation: SaveOperation | undefined, draft: AgentTeamDra
 export function AgentTeams({
   active,
   reloadToken = 0,
+  initialTeamId,
+  onEditingChange,
+  onDescribe,
+  launching,
   catalog,
   profiles,
   avatars,
@@ -101,6 +105,10 @@ export function AgentTeams({
 }: {
   active: boolean;
   reloadToken?: number;
+  initialTeamId?: string;
+  onEditingChange?: (editing: boolean) => void;
+  onDescribe?: () => void;
+  launching?: boolean;
   avatars: string[];
   catalog: AgentCatalog;
   profiles: AgentProfile[];
@@ -112,13 +120,11 @@ export function AgentTeams({
   onSelectionConfirmed?: (selection: AgentSelection) => void;
 }) {
   const t = useTeamText();
-  const agentText = useAgentText();
   const intl = useIntl();
+  const agentText = useAgentText();
   const [workgroupChoices, setWorkgroupChoices] = useState<Record<string, boolean>>({});
-  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ?? (sessionId
-    ? target?.configuration?.kind === 'team' && target.configuration.team.id === team.id &&
-      target.configuration.collaboration === 'workgroup'
-    : matchingAgentDraft('team', team)?.collaboration === 'workgroup');
+  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ??
+    (teamSelectionMode(team.id, sessionId ? target?.configuration : matchingAgentDraft('team', team)) === 'workgroup');
   const [nextTaskChoice, setNextTaskChoice] = useState<PendingSelection>();
   const chooseWorkgroup = (team: AgentTeam, enabled: boolean) => {
     setWorkgroupChoices(previous => ({...previous, [team.id]: enabled}));
@@ -146,6 +152,11 @@ export function AgentTeams({
   };
   const [editing, setEditing] = useState(Boolean(editor)),
     editingRef = useRef(editing);
+  const visibleEditor = active && editing && Boolean(editor);
+  useLayoutEffect(() => {
+    onEditingChange?.(visibleEditor);
+    return () => onEditingChange?.(false);
+  }, [visibleEditor, onEditingChange]);
   const showEditor = (value: boolean) => {
     editingRef.current = value;
     setEditing(value);
@@ -164,7 +175,7 @@ export function AgentTeams({
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [deleteTarget, setDeleteTarget] = useState<Pick<AgentTeam, 'id' | 'revision'>>();
-  const [view, setView] = useState<{ id: string; slotId?: string }>();
+  const [view, setView] = useState<{ id: string; slotId?: string } | undefined>(initialTeamId ? { id: initialTeamId } : undefined);
   const viewRef = useRef(view),
     activeRef = useRef(active);
   const choiceIntent = useRef(0);
@@ -196,8 +207,9 @@ export function AgentTeams({
       const element = field
         ? form.current?.querySelector<HTMLElement>(`[data-focus-field="${field}"]`)
         : form.current?.querySelector<HTMLElement>(
-            '.agent-team-editor-content [data-editor-heading]'
+            editTarget.kind === 'slot' ? '.draft-member[open] > summary' : '.agent-team-editor-content [data-editor-heading]'
           );
+      if (!field && form.current?.contains(document.activeElement)) return;
       element?.focus();
     });
     return () => cancelAnimationFrame(frame);
@@ -268,7 +280,7 @@ export function AgentTeams({
       onSingleUse();
       return;
     }
-    if (sessionId) {
+    if (sessionId && example === undefined) {
       if (!target || target.legacy) throw new Error(t('readChat'));
       let selection = target;
       if (selectNeedsRefresh.current) {
@@ -290,11 +302,10 @@ export function AgentTeams({
       } catch (cause) {
         selectNeedsRefresh.current = true;
         if (!teamTaskBoundary(cause)?.canStartNewTask) throw cause;
-        if (stillHere() && intent === choiceIntent.current) setNextTaskChoice({
-          choice: { kind: 'team', id: team.id, revision: team.revision, ...(workgroup ? { collaboration: 'workgroup' } : {}) },
-          name: team.name,
-          example,
-        });
+        if (!stillHere() || intent !== choiceIntent.current) return;
+        const choice = { kind: 'team' as const, id: team.id, revision: team.revision,
+          ...(workgroup ? { collaboration: 'workgroup' as const } : {}) };
+        setNextTaskChoice({ choice, name: team.name });
         return;
       }
       selectNeedsRefresh.current = false;
@@ -307,7 +318,7 @@ export function AgentTeams({
     }
     if (stillHere()) {
       if (example === undefined) onReturn();
-      else onReturn(example);
+      else onSingleUse(example);
     }
   }
   function validateDraft(pending: Editor) {
@@ -397,7 +408,7 @@ export function AgentTeams({
   const canApply = !busy && (!sessionId || Boolean(target && !target.legacy));
   const frozen = Boolean(operation.current && !operation.current.confirmed);
   const dirty = Boolean(
-    editor && (!editor.draft.revision || JSON.stringify(editor.draft) !== editor.initialContent)
+    editor && JSON.stringify(editor.draft) !== editor.initialContent
   );
   function updateMetadata(change: Partial<AgentTeamDraft>) {
     setEditor((value) => (value ? { ...value, draft: { ...value.draft, ...change } } : value));
@@ -434,6 +445,7 @@ export function AgentTeams({
       const next = teamEditor(team, copy);
       if (copy && !presets.some((preset) => preset.id === team.id))
         next.draft.name = t('savedCopy', { name: team.name.slice(0, 72) });
+      next.initialContent = JSON.stringify(next.draft);
       setEditor(next);
       setEditTarget(slotId ? { kind: 'slot', id: slotId } : { kind: 'team' });
       showEditor(true);
@@ -452,25 +464,17 @@ export function AgentTeams({
       ((id && viewButtons.current.get(id)) || searchInput.current)?.focus()
     );
   }
-  function backFromEditor() {
-    if (!editor?.originId) {
-      returnToList();
-      return;
-    }
+  function returnFromEditor() {
+    // Keep the entry page independent of the last expanded member.
+    if (!view || view.id !== editor?.originId) return returnToList(editor?.originId);
     showEditor(false);
-    setView({
-      id: editor.originId,
-      slotId: editTarget.kind === 'slot' ? editTarget.id : undefined,
-    });
+  }
+  function backFromEditor() {
+    if (!dirty && !frozen) setEditor(undefined);
+    returnFromEditor();
   }
   function cancelEditor() {
-    replaceDraft(() => {
-      const origin = editor?.originId;
-      showEditor(false);
-      if (origin)
-        setView({ id: origin, slotId: editTarget.kind === 'slot' ? editTarget.id : undefined });
-      else returnToList();
-    });
+    replaceDraft(returnFromEditor);
   }
   function newMemberOverrides(editor: Editor, source: AgentProfile) {
     const used = new Set([editor.draft.main, ...editor.draft.members].map(
@@ -585,6 +589,9 @@ export function AgentTeams({
     );
   const sourceTeam = [...teams, ...presets].find((team) => team.id === view?.id);
   const viewed = sourceTeam && presentTeam(sourceTeam, intl);
+  const originMember = viewed && view?.slotId && view.id === editor?.originId
+    ? [viewed.main, ...viewed.members].find(slot=>slot.id === view.slotId)
+    : undefined;
   const detailOpen = active && !editing && Boolean(viewed);
   const startNewTask = active && nextTaskChoice && (
     <NewTaskOffer
@@ -663,6 +670,9 @@ export function AgentTeams({
             setEditTarget({ kind: 'team' });
           }}
           onBack={backFromEditor}
+          backLabel={originMember
+            ? originMember.overrides?.name || originMember.profile.name
+            : view && view.id === editor.originId ? t('backDetails') : t('backList')}
           onCancel={cancelEditor}
           onSave={() => void save(false)}
         />
@@ -681,7 +691,16 @@ export function AgentTeams({
               active={active}
               slotId={view?.slotId}
               hasDraft={editor?.originId === viewed.id}
-              onResume={() => showEditor(true)}
+              onResume={() => {
+                const slotId = view?.slotId;
+                if (slotId && editor) {
+                  const exists = [editor.draft.main, ...editor.draft.members].some(
+                    (slot) => slot.id === slotId
+                  );
+                  setEditTarget(exists ? { kind: 'slot', id: slotId } : { kind: 'team' });
+                }
+                showEditor(true);
+              }}
               onViewSlot={(slotId) => setView({ id: viewed.id, slotId })}
               feedback={
                 <>
@@ -704,7 +723,8 @@ export function AgentTeams({
                   {frozen && <p className="mb-4 text-sm text-text-secondary">{t('unknownSave')}</p>}
                 </>
               }
-              onBack={() => returnToList(viewed.id)}
+              onBack={() => initialTeamId ? onReturn() : returnToList(viewed.id)}
+              fromChat={Boolean(initialTeamId)}
               onUse={() => void run((current) => apply(viewed, current))}
               onCopy={() => startEditor(sourceTeam, true)}
               onDelete={() => {
@@ -749,15 +769,15 @@ export function AgentTeams({
             </label>
             <button
               type="button"
-              className={buttonVariants({ size: 'sm' })}
-              disabled={!loaded || busy || !profiles.length}
+              className={buttonVariants({ size: 'sm', className: 'agent-create-button' })}
+              disabled={!loaded || busy || launching || (!onDescribe && !profiles.length)}
               onClick={() => {
                 if (editor && (dirty || frozen)) {
                   showEditor(true);
                   return;
                 }
                 const trigger = document.activeElement;
-                replaceDraft(() => openPicker('lead', trigger));
+                replaceDraft(() => onDescribe ? onDescribe() : openPicker('lead', trigger));
               }}
             >
               {editor && (dirty || frozen) ? (

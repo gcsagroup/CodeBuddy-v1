@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versione adottata {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "Crea un agente [ruolo] esperto in [settore] che mi aiuti con [attività]. La mia esperienza è [esperienza]."
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "Agenti"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "Annulla eliminazione"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "Le capacità della conversazione attuale restano disponibili. Puoi aggiungere abilità di supporto; l’agente funziona anche senza. Le autorizzazioni non cambiano."
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "Competenze e servizi esterni"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Rimuovere una restrizione degli strumenti specifica del team ripristina l’impostazione dell’agente di origine."
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "Crea un team per [progetto] per ottenere [risultato]. Scegli i ruoli e distribuisci le attività."
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Ruolo"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "Azione non riuscita. Riprova."
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "Icona dell’app"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "Avatar per il nuovo agente {number}"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "Chiudi e mantieni bozza"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "Impossibile caricare le bozze."
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "Immagine personalizzata"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "Descrivi l'agente o il team in chat, poi rivedi e salva la bozza qui."
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "Bozza salvata: {names}. Non selezionata automaticamente."
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "Attività di esempio del team"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": " (esistente)"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "Mantieni"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "Membro"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "Nome"
+  "agentDrafts.memberName": {
+    "defaultMessage": "Nome del membro"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "Impostazioni del membro"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name} (origine modificata)"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "Nuovi agenti: {agents} · Nuovi team: {teams}. Il salvataggio non li seleziona né li esegue e non installa skill o strumenti."
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "Nuovo team"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "Nessuna bozza in sospeso. Le bozze non vengono mai pubblicate o eseguite automaticamente."
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "Aggiorna"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "Ripristina impostazioni del ruolo"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "Riprova conferma salvataggio"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "Rivedi bozza proposta"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "Istruzioni del ruolo"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "Istruzioni del ruolo per questo team"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "Agenti salvati: {agents} · Team: {teams}. Selezionali separatamente in Agenti o Team. Nessuna attività avviata."
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "Versione selezionata {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "Origine modificata. Conferma la versione {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "Origine eliminata. Scegli una sostituzione."
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "Tag e attività di esempio"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "Avatar del team"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "Responsabilità del team"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "Impostazioni del team · I ruoli condivisi restano invariati"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "Tag del team"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "La versione selezionata non può essere visualizzata in anteprima qui. Il team utilizzerà le impostazioni più recenti solo dopo la conferma."
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "Trasforma la mia idea in un ambito chiaro, un flusso utente e criteri di accettazione."
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "Proponi un piano per {topic} con il primo passo e i criteri di successo."
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "Verifica il mio approccio a {topic} e suggerisci soluzioni ai problemi trascurati."
   },
   "agentStarter.test": {
     "defaultMessage": "Testa questa funzionalità e segnala i difetti riproducibili e i rischi ancora presenti."
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "Completa il nome e le istruzioni obbligatorie prima di salvare."
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "Ripristina tutte le impostazioni dell’agente"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "Ripristina {field}"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "Tempo totale"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "Totale del turno"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "Totale delle chiamate registrate in questo turno. La cronologia viene conteggiata di nuovo quando viene reinviata. L’output può includere gli argomenti degli strumenti e il ragionamento."
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} sta lavorando"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "Annulla modifiche locali e ricarica"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "Nuovi agenti aggiunti alla libreria al salvataggio: {count}"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "Leggi l’ultima bozza del team {id} e modificala: "
   }
 }

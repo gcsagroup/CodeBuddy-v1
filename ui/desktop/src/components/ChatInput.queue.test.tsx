@@ -530,6 +530,22 @@ describe('workspace images added to the composer', () => {
     expect(submit).not.toHaveBeenCalled();
   });
 
+  it('inserts Alt+Enter at the caret or selection inside a multiline creation template', () => {
+    const submit = vi.fn();
+    const before = '帮我创建一个智能体。\n\n擅长领域：写小说';
+    const after = '主要任务：开发';
+    setup(submit, undefined, false, false, { initialValue: before + after });
+    const input = screen.getByTestId('chat-input') as HTMLTextAreaElement;
+    input.setSelectionRange(before.length, before.length);
+    fireEvent.keyDown(input, { key: 'Enter', altKey: true });
+    expect(input.value).toBe(before + '\n' + after);
+    expect(input.selectionStart).toBe(before.length + 1);
+    input.setSelectionRange(before.length + 1, before.length + 6);
+    fireEvent.keyDown(input, { key: 'Enter', altKey: true });
+    expect(input.value).toBe(before + '\n\n开发');
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it('accepts an early pet picker draft after initialization without queueing or sending', async () => {
     const submit = vi.fn();
     const delivery = deliverMainConversationMessage('queue-test', { msg: 'pet draft', images: [], composerAction: 'add' });

@@ -33,16 +33,36 @@ beforeEach(() => { request.mockReset(); });
 it('human confirmation uses the stable assigned identities, saves only and never selects or runs', async () => {
   const f = fixture(true); f.mount();
   await screen.findByText('候选团队'); fireEvent.click(screen.getByRole('button', { name: '检查草稿' }));
-  fireEvent.change(await screen.findByLabelText('名称'), { target: { value: '人工修正的成员' } });
+  await screen.findByLabelText('团队名称');
+  expect(screen.queryByText('智能体配置')).toBeNull();
+  expect(screen.queryByLabelText('角色指令')).toBeNull();
   fireEvent.change(screen.getByLabelText('团队名称'), { target: { value: '人工修正的团队' } });
+  fireEvent.change(screen.getByLabelText('成员名称'), { target: { value: '本队策划' } });
+  const tags = screen.getByLabelText('标签');
+  fireEvent.change(tags, { target: { value: '横版2D' } });
+  fireEvent.blur(tags);
+  fireEvent.click(screen.getByRole('button', { name: '添加' }));
+  fireEvent.change(screen.getByLabelText('示例任务 1'), { target: { value: '测试跳跃手感' } });
+  const settings = screen.getByRole('button', { name: '成员设置' });
+  expect(screen.queryByLabelText('成员指令')).toBeNull();
+  fireEvent.click(settings);
+  fireEvent.change(screen.getByLabelText('成员指令'), { target: { value: '不要保留' } });
+  fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(settings);
+  expect(screen.getByLabelText('成员指令')).toHaveValue(f.draft.profiles[0].prompt);
+  fireEvent.change(screen.getByLabelText('成员指令'), { target: { value: '只做关卡规划' } });
+  fireEvent.click(screen.getByRole('button', { name: '确定' }));
+  expect(f.props.onSaved).not.toHaveBeenCalled();
+  expect(screen.queryByRole('button', { name: '恢复角色设置' })).toBeNull();
   let received: Record<string, unknown> | undefined;
   request.mockImplementation(async (method, input) => {
-    if (method.endsWith('/apply-draft')) { received = structuredClone(input); return { profiles: [{ ...f.draft.profiles[0], name: '人工修正的成员', revision: 1 }], teams: [{ ...f.draft.teams[0], name: '人工修正的团队', revision: 1 }] }; }
+    if (method.endsWith('/apply-draft')) { received = structuredClone(input); return { profiles: [{ ...f.draft.profiles[0], revision: 1 }], teams: [{ ...f.draft.teams[0], name: '人工修正的团队', revision: 1 }] }; }
     return {};
   });
   fireEvent.click(screen.getByRole('button', { name: '确认保存' }));
   await waitFor(() => expect(f.props.onSaved).toHaveBeenCalledOnce());
-  expect(received).toMatchObject({ id: f.draft.id, expectedRevision: 1, profiles: [{ id: f.draft.profiles[0].id, revision: 0, name: '人工修正的成员' }], teams: [{ id: f.draft.teams[0].id, revision: 0 }] });
+  expect(received).toMatchObject({ teams: [{ tags: ['横版2D'], examples: ['测试跳跃手感'] }] });
+  expect(received).toMatchObject({ id: f.draft.id, expectedRevision: 1, profiles: [f.draft.profiles[0]], teams: [{ id: f.draft.teams[0].id, revision: 0, main: { role: f.draft.teams[0].main.role, overrides: { name: '本队策划', prompt: '只做关卡规划' } } }] });
   expect(request.mock.calls.every(([method]) => !/select|prompt|session\/new/.test(method))).toBe(true);
   expect(screen.getByRole('status')).toHaveTextContent('没有启动任务');
 });
@@ -76,7 +96,7 @@ it('changed source revisions require an explicit adoption, and a known rejection
   fireEvent.click(screen.getByRole('button', { name: '确认保存' })); await screen.findByText('Source changed');
   const first = request.mock.calls.find(([method]) => method.endsWith('/apply-draft'))![1];
   expect(first.teams[0].members[0].role.revision).toBe(1);
-  expect(screen.getByLabelText('名称')).not.toBeDisabled(); fireEvent.click(adopt);
+  expect(screen.getByLabelText('团队名称')).not.toBeDisabled(); fireEvent.click(adopt);
   request.mockImplementation(async (_method, input) => {
     expect(input.teams[0].members[0].role.revision).toBe(2); expect(input.operationId).not.toBe(first.operationId);
     return { profiles: [], teams: [{ ...f.draft.teams[0], revision: 1 }] };
@@ -136,4 +156,24 @@ it('localizes draft actions while preserving the author’s agent name and instr
   fireEvent.click(screen.getByRole('button', { name: 'Revisar borrador' }));
   expect(await screen.findByDisplayValue('Build Kit · QA')).toBeVisible();
   expect(screen.getByDisplayValue('只读核对')).toBeVisible();
+});
+
+it('syncs manual edits to the same team and reconciles a lost update receipt before allowing a save', async () => {
+  const f = fixture(true), onAdjust = vi.fn();
+  const initialDraft = { ...f.draft, sessionId: 'chat', origin: { callId: 'call' } };
+  const first = render(<AgentDrafts {...f.props} initialDraft={initialDraft} onAdjust={onAdjust} />);
+  fireEvent.change(screen.getByLabelText('团队名称'), { target: { value: '声音团队' } });
+  request.mockRejectedValueOnce(new Error('offline'));
+  fireEvent.click(screen.getByRole('button', { name: 'AI调整' }));
+  await screen.findByText('offline');
+  const op = request.mock.calls[0][1];
+  expect(op).toMatchObject({ id: initialDraft.id, expectedRevision: 1, source: { sessionId: 'chat', callId: 'call' },
+    changes: { teams: [{ name: '声音团队' }] } });
+  expect(onAdjust).not.toHaveBeenCalled();
+  first.unmount();
+  request.mockResolvedValueOnce({ updateResult: { candidateId: initialDraft.id, revision: 2 } });
+  render(<AgentDrafts {...f.props} initialDraft={{ ...initialDraft, revision: 2, teams: op.changes.teams }} onAdjust={onAdjust} />);
+  await waitFor(() => expect(screen.getByLabelText('团队名称')).toBeEnabled());
+  expect(request.mock.calls[1][1].operationId).toBe(op.operationId);
+  expect(request).toHaveBeenCalledTimes(2);
 });

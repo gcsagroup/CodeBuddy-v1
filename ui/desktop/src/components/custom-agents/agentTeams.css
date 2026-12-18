@@ -1,59 +1,6 @@
 .agent-team-surface {
   container: agent-team / inline-size;
 }
-.agent-team-editor-layout {
-  display: grid;
-  min-width: 0;
-}
-.agent-team-editor-nav {
-  display: none;
-}
-.agent-team-editor-content {
-  min-width: 0;
-}
-.agent-team-editor-compact {
-  margin-bottom: 1.5rem;
-}
-.agent-team-save-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 2rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--color-border-primary);
-  background: var(--color-background-primary);
-}
-@container agent-team (min-width: 46rem) {
-  .agent-team-editor-layout {
-    grid-template-columns: 12rem minmax(0, 1fr);
-    gap: 2rem;
-  }
-  .agent-team-editor-nav {
-    display: block;
-    align-self: start;
-  }
-  .agent-team-editor-compact {
-    display: none;
-  }
-  .agent-team-editor-content {
-    border-left: 1px solid var(--color-border-primary);
-    padding-left: 2rem;
-  }
-}
-@container agent-team (max-width: 30rem) {
-  .agent-team-save-bar > .agent-team-save-status {
-    flex-basis: 100%;
-  }
-  .agent-team-save-bar > button {
-    flex: 1 1 auto;
-  }
-}
-
 .agent-team-dialog.agent-team-dialog {
   inset: 0;
   margin: auto;
@@ -348,11 +295,10 @@
 .agent-team-facts > dd {
   margin-bottom: 0.5rem;
 }
-.agent-team-examples li {
-  border-bottom: 1px solid var(--color-border-primary);
-}
-.agent-team-examples li:last-child {
-  border-bottom: 0;
+.agent-team-examples {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 .agent-team-examples button {
   display: flex;
@@ -360,11 +306,28 @@
   justify-content: space-between;
   gap: 1rem;
   width: 100%;
-  padding: 0.8rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--color-background-secondary);
   font-size: 0.875rem;
   text-align: left;
   line-height: 1.7;
   overflow-wrap: anywhere;
+}
+.agent-team-examples button:enabled {
+  cursor: pointer;
+}
+.agent-team-examples button:enabled:is(:hover, :focus-visible) {
+  color: var(--color-action);
+  background: color-mix(in srgb, var(--color-action) 8%, var(--color-background-primary));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .agent-team-examples button, .agent-team-examples + button svg {
+    transition: background-color 150ms, color 150ms, transform 150ms;
+  }
+  .agent-team-examples button:enabled:active {
+    transform: scale(0.99);
+  }
 }
 .agent-team-examples button:disabled {
   opacity: 0.5;
@@ -552,6 +515,8 @@
   overflow: clip;
 }
 .agent-configuration-dialog.agent-overview-dialog {
+  width: min(40rem, calc(100vw - 2rem));
+  max-width: 40rem;
   height: fit-content;
   max-height: calc(100dvh - 2rem);
 }
@@ -751,11 +716,22 @@ details[open] > .agent-config-row > svg {
   line-height: 1.8;
   color: var(--color-text-primary);
 }
+.agent-edit-page .agent-configuration-form {
+  overflow: visible;
+}
+.agent-edit-page .agent-configuration-body,
+.agent-edit-page .agent-configuration-footer {
+  flex: none;
+  overflow: visible;
+  padding-inline: 0;
+}
+.agent-edit-page .agent-configuration-body {
+  padding-block: 0;
+  scrollbar-gutter: auto;
+}
 .agent-team-product-editor {
-  padding: 1.5rem;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 1.25rem;
-  background: var(--color-background-primary);
+  max-width: 48rem;
+  margin-inline: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   .agent-team-library-card {
@@ -780,13 +756,14 @@ details[open] > .agent-config-row > svg {
 .agent-studio .agent-team-surface .grid > .agent-roster-card:only-child {
   max-width: 36rem;
 }
-.agent-studio .agent-team-surface label:has(> input[type=search]) + button {
+.agent-studio .agent-create-button {
   background: var(--studio-accent);
   color: var(--color-on-action);
   border-radius: 0.5rem;
   min-height: 2.25rem;
+  min-width: 7.5rem;
 }
-.agent-studio .agent-team-surface label:has(> input[type=search]) + button:hover:not(:disabled) {
+.agent-studio .agent-create-button:hover:not(:disabled) {
   background: var(--color-action-hover);
 }
 .agent-studio-tabs {

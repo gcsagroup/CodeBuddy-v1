@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "已採用版本 {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "幫我建立一個[角色]智慧體。\n\n擅長領域：[專業方向]\n主要任務：[希望它幫我做什麼]\n我的背景：[產業和相關經驗]"
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "智慧體"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "取消刪除"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "沿用目前對話的可用功能。可按需要加入配套技能；不選也能正常使用，操作權限保持不變。"
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "技能與外部服務"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "移除本隊的單項工具設定後，將還原來源智慧體的設定。"
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "幫我建立一個[領域]團隊，挑選成員並安排分工。\n\n專案目標：[想完成什麼]\n交付成果：[希望拿到什麼]"
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "角色"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "操作失敗，請重試。"
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "應用程式圖示"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "新智慧體 {number} 頭像"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "關閉並保留"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "無法載入草稿。"
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "自訂圖片"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "在聊天中描述需要的智慧體或團隊，然後在這裡檢查並儲存草稿。"
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "此草稿已儲存：{names}。尚未自動選用。"
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "團隊範例任務"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": "（現有角色）"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "保留"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "成員"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "名稱"
+  "agentDrafts.memberName": {
+    "defaultMessage": "成員名稱"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "成員設定"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name}（來源已變更）"
@@ -1109,9 +1100,6 @@
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
     "defaultMessage": "將新增 {agents} 個智慧體、{teams} 個團隊。僅儲存設定，不選用、不啟動，也不安裝技能或工具。"
   },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "新團隊"
-  },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "暫無待確認草稿。草稿不會自動發佈或執行。"
   },
@@ -1120,9 +1108,6 @@
   },
   "agentDrafts.refresh": {
     "defaultMessage": "重新整理"
-  },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "還原角色設定"
   },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "重試確認儲存"
@@ -1133,26 +1118,17 @@
   "agentDrafts.reviewProposedDraft": {
     "defaultMessage": "檢查候選草稿"
   },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "角色指令"
-  },
   "agentDrafts.roleInstructionsForThisTeam": {
     "defaultMessage": "團隊角色指令"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "已儲存 {agents} 個智慧體、{teams} 個團隊，可在智慧體或團隊中選用；未啟動任務。"
   },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "已選版本 {version}"
-  },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "來源已變更，確認採用版本 {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "來源已刪除，請替換"
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "標籤與範例任務"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "團隊頭像"
@@ -1165,12 +1141,6 @@
   },
   "agentDrafts.teamResponsibilities": {
     "defaultMessage": "團隊分工"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "團隊設定 · 不修改共用角色"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "團隊標籤"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "無法預覽所選舊版本。確認後團隊才會採用最新設定。"
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "把我的想法整理成清楚的範圍、使用流程和驗收標準。"
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "幫我規劃「{topic}」，列出第一步和驗收標準。"
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "幫我檢查「{topic}」方案，找出容易忽略的問題並提出改善建議。"
   },
   "agentStarter.test": {
     "defaultMessage": "測試這個功能，回報可重現的缺陷和剩餘風險。"
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "請補全必填的名稱和角色指令後再儲存。"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "還原全部角色設定"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "還原{field}"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "總時間"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "本輪累計"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "合計本輪已回報的模型呼叫。每次重送的歷程都會計入輸入；輸出可能包含工具參數和推理。"
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} 正在執行中"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "捨棄本機變更並重新載入"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "儲存時將同時加入我的智慧體：{count} 個"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "讀取團隊草稿 {id} 的最新設定，繼續調整："
   }
 }

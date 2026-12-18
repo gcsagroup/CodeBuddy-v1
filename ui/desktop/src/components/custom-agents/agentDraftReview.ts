@@ -14,6 +14,7 @@ import {
 } from './agentApi';
 
 export type DraftQuery = {
+  roleNames?: Record<string, string>;
   draft: AgentConfigurationDraft;
   result?: AgentDraftSaveResult;
   updateResult?: AgentDraftUpdateReceipt;

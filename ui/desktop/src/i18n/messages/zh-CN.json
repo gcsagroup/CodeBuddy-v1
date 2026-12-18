@@ -488,6 +488,9 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "已采用版本 {version}"
   },
+  "agentConfiguration.agentTemplate": {
+    "defaultMessage": "帮我创建一个[角色]智能体。\n\n擅长领域：[专业方向]\n主要任务：[希望它帮我做什么]\n我的背景：[行业和相关经验]"
+  },
   "agentConfiguration.agents": {
     "defaultMessage": "智能体"
   },
@@ -532,9 +535,6 @@
   },
   "agentConfiguration.cancelDelete": {
     "defaultMessage": "取消删除"
-  },
-  "agentConfiguration.capabilityHint": {
-    "defaultMessage": "已有功能与当前对话保持一致。可按需要添加配套技能；不选也能正常使用，操作权限保持不变。"
   },
   "agentConfiguration.capabilityScope": {
     "defaultMessage": "技能与外部服务"
@@ -956,6 +956,9 @@
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "删除本队的单项工具设置后，将恢复来源智能体的设置。"
   },
+  "agentConfiguration.teamTemplate": {
+    "defaultMessage": "帮我创建一个[领域]团队，帮我选好成员并安排分工。\n\n项目目标：[想完成什么]\n交付成果：[希望拿到什么]"
+  },
   "agentConfiguration.templateRole": {
     "defaultMessage": "角色"
   },
@@ -1025,12 +1028,6 @@
   "agentDrafts.actionFailedTryAgain": {
     "defaultMessage": "操作失败，请重试。"
   },
-  "agentDrafts.appIcon": {
-    "defaultMessage": "应用图标"
-  },
-  "agentDrafts.avatarForNewAgentNumber": {
-    "defaultMessage": "新智能体 {number} 头像"
-  },
   "agentDrafts.closeAndKeepDraft": {
     "defaultMessage": "关闭并保留"
   },
@@ -1048,9 +1045,6 @@
   },
   "agentDrafts.couldNotLoadDrafts": {
     "defaultMessage": "草稿读取失败。"
-  },
-  "agentDrafts.customImage": {
-    "defaultMessage": "自定义图片"
   },
   "agentDrafts.describeTheAgentOrTeamInChat": {
     "defaultMessage": "在聊天中描述需要的智能体或团队，生成候选后到这里检查和保存。"
@@ -1073,12 +1067,6 @@
   "agentDrafts.draftSavedNamesNotAutomaticallySelected": {
     "defaultMessage": "此草稿已保存：{names}。尚未自动选用。"
   },
-  "agentDrafts.exampleTeamTasks": {
-    "defaultMessage": "团队示例任务"
-  },
-  "agentDrafts.existing": {
-    "defaultMessage": "（已有角色）"
-  },
   "agentDrafts.keep": {
     "defaultMessage": "保留"
   },
@@ -1091,8 +1079,11 @@
   "agentDrafts.member": {
     "defaultMessage": "成员"
   },
-  "agentDrafts.name": {
-    "defaultMessage": "名称"
+  "agentDrafts.memberName": {
+    "defaultMessage": "成员名称"
+  },
+  "agentDrafts.memberSettings": {
+    "defaultMessage": "成员设置"
   },
   "agentDrafts.nameSourceChanged": {
     "defaultMessage": "{name}（来源已变化）"
@@ -1107,10 +1098,7 @@
     "defaultMessage": "{agents} 个新智能体 · {teams} 个新团队 · 待确认"
   },
   "agentDrafts.newAgentsAgentsNewTeamsTeamsSaving": {
-    "defaultMessage": "将新增 {agents} 个智能体、{teams} 个团队。确认只保存配置，不选用、不启动，也不安装技能或工具。"
-  },
-  "agentDrafts.newTeam": {
-    "defaultMessage": "新团队"
+    "defaultMessage": "新增 {teams} 个团队、{agents} 个智能体。仅保存配置，不会启动任务或安装扩展。"
   },
   "agentDrafts.noPendingDraftsDraftsAreNeverPublished": {
     "defaultMessage": "暂无待确认草稿。候选不会自动发布或开始执行。"
@@ -1121,9 +1109,6 @@
   "agentDrafts.refresh": {
     "defaultMessage": "刷新"
   },
-  "agentDrafts.restoreRoleSettings": {
-    "defaultMessage": "恢复角色设置"
-  },
   "agentDrafts.retrySaveConfirmation": {
     "defaultMessage": "重试确认保存"
   },
@@ -1131,28 +1116,19 @@
     "defaultMessage": "检查草稿"
   },
   "agentDrafts.reviewProposedDraft": {
-    "defaultMessage": "检查候选草稿"
-  },
-  "agentDrafts.roleInstructions": {
-    "defaultMessage": "角色指令"
+    "defaultMessage": "确认草稿"
   },
   "agentDrafts.roleInstructionsForThisTeam": {
-    "defaultMessage": "本队角色指令"
+    "defaultMessage": "成员指令"
   },
   "agentDrafts.savedAgentsAgentsTeamsTeamsSelectThem": {
     "defaultMessage": "已保存 {agents} 个智能体、{teams} 个团队，可在“智能体”或“团队”中单独选用；没有启动任务。"
-  },
-  "agentDrafts.selectedVersionVersion": {
-    "defaultMessage": "已选版本 {version}"
   },
   "agentDrafts.sourceChangedConfirmVersionVersion": {
     "defaultMessage": "来源已变化，确认采用版本 {version}"
   },
   "agentDrafts.sourceDeletedChooseAReplacement": {
     "defaultMessage": "来源已删除，请替换"
-  },
-  "agentDrafts.tagsAndExampleTasks": {
-    "defaultMessage": "标签与示例任务"
   },
   "agentDrafts.teamAvatar": {
     "defaultMessage": "团队头像"
@@ -1164,13 +1140,7 @@
     "defaultMessage": "团队名称"
   },
   "agentDrafts.teamResponsibilities": {
-    "defaultMessage": "本队分工"
-  },
-  "agentDrafts.teamSettingsSharedRolesStayUnchanged": {
-    "defaultMessage": "本队设置 · 不修改公共角色"
-  },
-  "agentDrafts.teamTags": {
-    "defaultMessage": "团队标签"
+    "defaultMessage": "成员职责"
   },
   "agentDrafts.theSelectedVersionCannotBePreviewedHere": {
     "defaultMessage": "已选旧版本无法在当前目录中预览；未确认前，不会把最新设置当作本队已采用的配置。"
@@ -1378,6 +1348,12 @@
   },
   "agentStarter.requirements": {
     "defaultMessage": "把我的想法整理成清楚的范围、用户流程和验收标准。"
+  },
+  "agentStarter.tagPlan": {
+    "defaultMessage": "帮我规划一下「{topic}」，列出第一步和验收标准。"
+  },
+  "agentStarter.tagReview": {
+    "defaultMessage": "帮我检查「{topic}」方案，找出容易忽略的问题并给出改法。"
   },
   "agentStarter.test": {
     "defaultMessage": "测试这个功能，报告可复现的缺陷和剩余风险。"
@@ -1668,7 +1644,7 @@
     "defaultMessage": "不使用"
   },
   "agentTeams.onlyTeam": {
-    "defaultMessage": "仅用于当前团队"
+    "defaultMessage": "仅适用于当前团队"
   },
   "agentTeams.personal": {
     "defaultMessage": "我的团队"
@@ -1696,9 +1672,6 @@
   },
   "agentTeams.required": {
     "defaultMessage": "请补全必填的名称和角色指令后再保存。"
-  },
-  "agentTeams.restoreAll": {
-    "defaultMessage": "恢复全部角色设置"
   },
   "agentTeams.restoreField": {
     "defaultMessage": "恢复{field}"
@@ -6829,9 +6802,6 @@
   },
   "messageUsageStats.totalTime": {
     "defaultMessage": "总用时"
-  },
-  "messageUsageStats.turn": {
-    "defaultMessage": "本轮累计"
   },
   "messageUsageStats.turnDetail": {
     "defaultMessage": "合计本轮已上报的模型调用。每次重发的历史都会计入输入；输出可能包含工具参数和推理。"
@@ -13174,5 +13144,14 @@
   },
   "workspaceSubagents.workingOne": {
     "defaultMessage": "{name} 正在执行中"
+  },
+  "teamCreation.reload": {
+    "defaultMessage": "放弃本地修改并重新加载"
+  },
+  "teamCreation.added": {
+    "defaultMessage": "保存时将同时添加到我的智能体：{count} 个"
+  },
+  "teamCreation.adjust": {
+    "defaultMessage": "读取团队草稿 {id} 的最新配置，继续调整："
   }
 }

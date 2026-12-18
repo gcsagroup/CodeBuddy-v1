@@ -64,7 +64,7 @@ import './chat-history.css';
 import './conversation-presentation.css';
 import { finishSessionLoadTiming, traceSessionLoad } from '../acp/sessionLoadTiming';
 
-const conversationFrame = 'mx-auto w-full max-w-[55rem] chat-reading-frame';
+const conversationFrame = 'mx-auto w-full max-w-[47rem] chat-reading-frame';
 const conversationColumn = cn(conversationFrame, 'px-6');
 const isUserMessage = (message: Message) => message.role === 'user';
 

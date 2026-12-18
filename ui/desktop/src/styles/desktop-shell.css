@@ -7,7 +7,7 @@
 }
 /* Grow the reading gutters only when chat has the canvas to itself. */
 .shell-work-canvas[data-chat-split='false'] .chat-reading-frame {
-  width: min(100% - 1rem, 75% + 8rem);
+  width: min(100% - 1rem, 70% + 9rem);
 }
 
 .desktop-shell[data-platform='win32'] {

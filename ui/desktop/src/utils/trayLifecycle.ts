@@ -6,6 +6,9 @@ export function registerTrayLifecycle(
   quitApproved: () => boolean, isLastWindow: () => boolean
 ) {
   app.on('window-all-closed', () => {
+    // On macOS quitAndInstall closes the windows before requesting a relaunch.
+    // A competing app.quit() here can terminate the app before that handoff.
+    if (platform === 'darwin' && quitApproved()) return;
     if (!hasTray()) app.quit();
   });
 

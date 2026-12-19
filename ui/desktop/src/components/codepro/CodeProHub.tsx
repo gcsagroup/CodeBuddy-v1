@@ -1,3 +1,5 @@
+import { consumeThinkingDraft, readThinkingDraft, stageThinkingEffort } from '../../acp/providers';
+import { sessionThinkingDraftScope } from '../custom-agents/agentSelectionReceipt';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   createNextChatExtensionDraft,
@@ -208,6 +210,17 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
       const initialMessage =
         intent.initialMessage ??
         (recipePrompt?.trim() ? { msg: recipePrompt, images: [] } : undefined);
+      // Move the home composer's unsent choice into this conversation only.
+      const provider = session.provider_name, model = session.model_config?.model_name;
+      if (initialMessage && provider && model) {
+        const effort = readThinkingDraft(provider, model);
+        if (effort !== undefined) {
+          const role = session.agent_profile;
+          const source = role ? `${role.id}:${role.revision}` : 'default';
+          stageThinkingEffort(provider, model, effort, sessionThinkingDraftScope(session.id, source));
+          consumeThinkingDraft(provider, model, effort);
+        }
+      }
       submissionLifecycleRef.current?.onAccepted();
       clearNewTaskDraft('codepro');
       // A user can return home before the conversation route finishes rendering.

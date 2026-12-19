@@ -29,12 +29,13 @@ describe('ACP providers', () => {
   it('reads one model-scoped snapshot and preserves the wire effort choices', async () => {
     const extMethod = vi.fn().mockResolvedValue({ providerId: 'p', modelId: 'custom',
       contextWindow: 32768, contextSource: 'service',
-      thinking: { options: ['default', 'none', 'low', 'xhigh'], value: 'xhigh', toggle: false, source: 'tokenize', state: 'supported' } });
+      thinking: { options: ['default', 'none', 'low', 'xhigh'], value: 'xhigh', declaredDefault: 'none', toggle: false, source: 'tokenize', state: 'supported' } });
     vi.mocked(getAcpClient).mockResolvedValue({ extMethod } as unknown as Awaited<ReturnType<typeof getAcpClient>>);
     const result = await acpReadModelDisplaySettings('p', 'custom');
     expect(extMethod).toHaveBeenCalledExactlyOnceWith('_goose/unstable/model-settings/read', { providerId: 'p', modelId: 'custom', refresh: false });
     expect(result.thinking.options).toEqual(['default', 'off', 'low', 'xhigh']);
     expect(result.thinking.source).toBe('tokenize');
+    expect(result.thinking.declaredDefault).toBe('off');
     expect(result.contextWindow).toBe(32768);
     await acpReadModelDisplaySettings('p', 'custom', true);
     expect(extMethod).toHaveBeenLastCalledWith('_goose/unstable/model-settings/read', { providerId: 'p', modelId: 'custom', refresh: true });

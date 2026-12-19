@@ -57,7 +57,8 @@ test('connection center, verified thinking and persisted provider switch work to
     await expect(page.getByTestId('composer')).not.toContainText('尚未确认');
     await expect(page.getByTestId('composer')).not.toContainText('极致');
     await page.getByRole('button', { name: '测试模型', exact: true }).click();
-    await expect(page.getByText('尚未确认可调档位，使用服务默认。')).toBeVisible();
+    await expect(page.getByText('模型选择已打开', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-thinking-effort-card]')).toHaveCount(0);
     await expect(page.getByRole('slider')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await page.getByText('切换已确认能力', { exact: true }).click();

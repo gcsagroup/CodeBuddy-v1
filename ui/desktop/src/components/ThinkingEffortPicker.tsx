@@ -25,14 +25,6 @@ import { updateAgentModelDraft } from './custom-agents/agentModelScope';
 const i18n = defineMessages({
   default: { id: 'thinkingEffortPicker.default', defaultMessage: 'Service default' },
   useDefault: { id: 'thinkingEffortPicker.useDefault', defaultMessage: 'Use model default' },
-  defaultNotice: {
-    id: 'thinkingEffortPicker.defaultNotice',
-    defaultMessage: 'The model chooses its thinking level. This does not turn thinking off.',
-  },
-  cannotDisable: {
-    id: 'thinkingEffortPicker.cannotDisable',
-    defaultMessage: 'This model does not offer an off setting. Its lowest level is {level}.',
-  },
   refresh: { id: 'thinkingEffortPicker.refresh', defaultMessage: 'Recheck model capabilities' },
   unknown: {
     id: 'thinkingEffortPicker.unknown',
@@ -114,6 +106,58 @@ function effortIndex(options: ThinkingEffort[], value: ThinkingEffort | null) {
   return value ? Math.max(0, options.indexOf(value)) : 0;
 }
 
+const effortPanelClass = "composer-menu-surface thinking-effort-popover z-[110] w-[min(15.5rem,calc(100vw-1.5rem))] origin-[var(--radix-popover-content-transform-origin)] rounded-2xl border border-border-primary p-3 text-text-primary data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-150 motion-reduce:animate-none";
+
+function EffortHeader({ title, value, saving, modelLabel, onSelectModel, onReset }: {
+  title: string;
+  value: string;
+  onReset?: () => void;
+  saving?: boolean;
+  modelLabel?: string;
+  onSelectModel?: () => void;
+}) {
+  const intl = useIntl();
+  const badge = 'thinking-effort-level rounded-md px-1.5 py-0.5 font-medium';
+  return (
+    <>
+      <div className="flex min-h-5 items-center justify-between gap-2 text-xs">
+        <span className="text-text-secondary">{title}</span>
+        <div className="flex items-center gap-1.5">
+          {saving && (
+            <LoaderCircle
+              className="size-3 animate-spin text-text-secondary motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+          )}
+          {onReset ? (
+            <button type="button" className={badge} onClick={onReset} title={intl.formatMessage(i18n.useDefault)}>
+              {value}
+            </button>
+          ) : (
+            value && <span className={badge}>{value}</span>
+          )}
+        </div>
+      </div>
+      {modelLabel &&
+        (onSelectModel ? (
+          <button
+            type="button"
+            className="mt-1 flex max-w-full items-center gap-0.5 rounded text-xs leading-4 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+            title={modelLabel}
+            onClick={onSelectModel}
+          >
+            <span className="truncate">{modelLabel}</span>
+            <ChevronRight className="size-3 shrink-0" aria-hidden="true" />
+          </button>
+        ) : (
+          <p className="mt-1 truncate text-xs leading-4 text-text-secondary" title={modelLabel}>
+            {modelLabel}
+          </p>
+        ))}
+    </>
+  );
+}
+
 function ThinkingEffortSlider({
   settings,
   onChange,
@@ -123,7 +167,6 @@ function ThinkingEffortSlider({
   onSelectModel,
   triggerContent,
   modelMenuOpen = false,
-  capabilityFooter,
 }: ThinkingEffortPickerProps) {
   const intl = useIntl();
   // Omission is a mode, not an effort below Low or a synonym for Off.
@@ -132,7 +175,8 @@ function ThinkingEffortSlider({
     [settings.options]
   );
   const [open, setOpen] = useState(false);
-  const [rangeValue, setRangeValue] = useState(() => effortIndex(levels, settings.value));
+  const displayed = settings.value === 'default' ? settings.declaredDefault ?? 'default' : settings.value;
+  const [rangeValue, setRangeValue] = useState(() => effortIndex(levels, displayed));
   const [dragging, setDragging] = useState(false);
   const [saving, setSaving] = useState(false);
   const alive = useRef(true);
@@ -140,6 +184,7 @@ function ThinkingEffortSlider({
   const inFlight = useRef(false);
   const queued = useRef<ThinkingEffort | null>(null);
   const confirmed = useRef(settings.value);
+  const confirmedIndex = () => effortIndex(levels, confirmed.current === 'default' ? settings.declaredDefault ?? null : confirmed.current);
   const change = useRef(onChange);
   const openingModelList = useRef(false);
   change.current = onChange;
@@ -152,19 +197,19 @@ function ThinkingEffortSlider({
   }, []);
   useEffect(() => {
     confirmed.current = settings.value;
-    if (!inFlight.current && !draggingNow.current)
-      setRangeValue(effortIndex(levels, settings.value));
-  }, [settings.value, levels]);
+    // Reset can update the parent before its save promise settles.
+    if (!saving && !inFlight.current && !draggingNow.current)
+      setRangeValue(effortIndex(levels, displayed));
+  }, [settings.value, displayed, levels, saving]);
   useEffect(() => {
-    if (!open && !inFlight.current) setRangeValue(effortIndex(levels, confirmed.current));
+    if (!open && !inFlight.current) setRangeValue(confirmedIndex());
   }, [open, levels]);
 
   const label = (effort: ThinkingEffort) =>
     intl.formatMessage(
       settings.toggle && effort !== 'off' && effort !== 'default' ? i18n.on : i18n[effort]
     );
-  const compactLabel = (effort: ThinkingEffort) =>
-    effort === 'off' ? intl.formatMessage(i18n.offStatus) : label(effort);
+
   const commit = (effort: ThinkingEffort) => {
     if (disabled) return;
     queued.current = effort;
@@ -182,7 +227,7 @@ function ThinkingEffortSlider({
             confirmed.current = next;
           } catch {
             if (alive.current && queued.current === null && !draggingNow.current)
-              setRangeValue(effortIndex(levels, confirmed.current));
+              setRangeValue(confirmedIndex());
           }
         }
       } finally {
@@ -193,15 +238,17 @@ function ThinkingEffortSlider({
   };
   if (!settings.options.length || !settings.value) return null;
   const title = intl.formatMessage(i18n.title);
+  const tooltip = settings.value === 'off' ? intl.formatMessage(i18n.offStatus) : title;
   if (settings.options.length === 1)
     return (
-      <span className="shrink-0 px-1 text-xs text-text-secondary" title={title}>
-        {compactLabel(settings.value)}
+      <span className="shrink-0 px-1 text-xs text-text-secondary" title={tooltip}>
+        {label(settings.value)}
       </span>
     );
   const index = Math.min(levels.length - 1, Math.max(0, Math.round(rangeValue)));
   const fraction = Math.min(1, Math.max(0, rangeValue / Math.max(1, levels.length - 1)));
-  const usesDefault = settings.value === 'default';
+  const unknownDefault = displayed === 'default' && !dragging && !saving;
+  const triggerLevel = displayed && displayed !== 'default' ? label(displayed) : undefined;
   // Match the native range's 20px thumb so the visual handle follows the pointer.
   const position = `calc(${fraction * 100}% + ${10 - fraction * 20}px)`;
   const release = (value: string) => {
@@ -228,13 +275,13 @@ function ThinkingEffortSlider({
           type="button"
           disabled={disabled}
           aria-busy={saving || disabled}
-          aria-label={`${title}: ${label(settings.value)}`}
-          title={title}
+          aria-label={triggerLevel ? `${title}: ${triggerLevel}` : title}
+          title={tooltip}
           className="flex h-8 min-w-0 max-w-full cursor-default items-center gap-1 rounded-md px-1.5 text-xs text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary disabled:opacity-60"
         >
           {triggerContent}
           <span className="flex shrink-0 items-center gap-1">
-            <span className="@max-[24rem]/composer:hidden">{compactLabel(settings.value)}</span>
+            {triggerLevel && <span>{triggerLevel}</span>}
             {saving ? (
               <LoaderCircle className="size-3 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
@@ -246,7 +293,7 @@ function ThinkingEffortSlider({
       <Popover.Portal>
         <Popover.Content
           data-thinking-effort-card
-          data-effort={usesDefault ? 'default' : levels[index]}
+          data-effort={unknownDefault ? 'default' : levels[index]}
           style={
             {
               '--effort-lightness': `${60 - fraction * 17}%`,
@@ -255,7 +302,7 @@ function ThinkingEffortSlider({
           }
           updatePositionStrategy="always"
           side="top"
-          align="start"
+          align={triggerContent ? 'end' : 'start'}
           sideOffset={8}
           collisionPadding={12}
           onCloseAutoFocus={(event) => {
@@ -265,62 +312,21 @@ function ThinkingEffortSlider({
             }
           }}
           aria-label={title}
-          className="composer-menu-surface thinking-effort-popover z-[110] w-[min(15.5rem,calc(100vw-1.5rem))] origin-[var(--radix-popover-content-transform-origin)] rounded-2xl border border-border-primary p-3 text-text-primary data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=open]:slide-in-from-bottom-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 duration-150 motion-reduce:animate-none"
+          className={effortPanelClass}
         >
-          <div className="flex items-center justify-between gap-2 text-xs">
-            <span className="text-text-secondary">{title}</span>
-            <div className="flex items-center gap-1.5">
-              {saving && (
-                <LoaderCircle
-                  className="size-3 animate-spin text-text-secondary motion-reduce:animate-none"
-                  aria-hidden="true"
-                />
-              )}
-              <span className="thinking-effort-level rounded-md px-1.5 py-0.5 font-medium">
-                {label(usesDefault ? 'default' : levels[index])}
-              </span>
-            </div>
-          </div>
-          {modelLabel &&
-            (onSelectModel ? (
-              <button
-                type="button"
-                className="mt-1 flex max-w-full items-center gap-0.5 rounded text-xs leading-4 text-text-secondary transition-colors hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-                title={modelLabel}
-                onClick={() => {
-                  openingModelList.current = true;
-                  setOpen(false);
-                  onSelectModel();
-                }}
-              >
-                <span className="truncate">{modelLabel}</span>
-                <ChevronRight className="size-3 shrink-0" aria-hidden="true" />
-              </button>
-            ) : (
-              <p className="mt-1 truncate text-xs leading-4 text-text-secondary" title={modelLabel}>
-                {modelLabel}
-              </p>
-            ))}
-          {settings.source === 'openapi' && (
-            <p className="mt-2 text-xs leading-4 text-text-secondary">
-              {intl.formatMessage(i18n.schemaControls)}
-            </p>
-          )}
-          {settings.source === 'tokenize' && (
-            <p className="mt-2 text-xs leading-4 text-text-secondary">
-              {intl.formatMessage(i18n.templateControls)}
-            </p>
-          )}
-          {usesDefault && (
-            <p className="mt-2 text-xs leading-4 text-text-secondary">
-              {intl.formatMessage(i18n.defaultNotice)}
-            </p>
-          )}
-          {levels.length > 0 && !levels.includes('off') && (
-            <p className="mt-2 text-xs leading-4 text-text-secondary">
-              {intl.formatMessage(i18n.cannotDisable, { level: label(levels[0]) })}
-            </p>
-          )}
+          <EffortHeader
+            title={title}
+            value={unknownDefault ? '' : label(levels[index])}
+            onReset={settings.value !== 'default' && !disabled && !saving && settings.options.includes('default')
+              ? () => commit('default') : undefined}
+            saving={saving}
+            modelLabel={modelLabel}
+            onSelectModel={onSelectModel && (() => {
+              openingModelList.current = true;
+              setOpen(false);
+              onSelectModel();
+            })}
+          />
           {levels.length === 1 ? (
             <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={title}>
               {levels.map((effort) => (
@@ -350,7 +356,7 @@ function ThinkingEffortSlider({
                     key={effort}
                     aria-hidden="true"
                     className="thinking-effort-stop"
-                    data-active={at <= index || undefined}
+                    data-active={(!unknownDefault && at <= index) || undefined}
                     style={{ left: `calc(${part * 100}% + ${10 - part * 20}px)` }}
                   />
                 );
@@ -367,7 +373,7 @@ function ThinkingEffortSlider({
                 step="any"
                 value={rangeValue}
                 aria-label={title}
-                aria-valuetext={label(levels[index])}
+                aria-valuetext={label(unknownDefault ? 'default' : levels[index])}
                 aria-busy={saving}
                 disabled={disabled}
                 className="thinking-effort-input"
@@ -382,7 +388,7 @@ function ThinkingEffortSlider({
                 onPointerCancel={() => {
                   draggingNow.current = false;
                   setDragging(false);
-                  setRangeValue(effortIndex(levels, confirmed.current));
+                  setRangeValue(confirmedIndex());
                 }}
                 onKeyDown={(event) => {
                   const delta = ['ArrowLeft', 'ArrowDown', 'PageDown'].includes(event.key)
@@ -421,22 +427,11 @@ function ThinkingEffortSlider({
               />
             </div>
           )}
-          {!usesDefault && settings.options.includes('default') && (
-            <button
-              type="button"
-              disabled={disabled || saving}
-              onClick={() => commit('default')}
-              className="mt-2 text-xs text-text-secondary underline-offset-2 hover:underline disabled:opacity-60"
-            >
-              {intl.formatMessage(i18n.useDefault)}
-            </button>
-          )}
           {error && (
             <p role="alert" className="pt-2 text-xs text-text-danger">
               {intl.formatMessage(i18n.error)}
             </p>
           )}
-          {capabilityFooter}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -629,9 +624,7 @@ export function ModelThinkingMenu({
 }) {
   const intl = useIntl();
   const identity = JSON.stringify([provider, model, agentScope?.key]);
-  const draftScope = agentScope?.scoped ? agentScope.draftKey : undefined;
-  const [capabilityOpen, setCapabilityOpen] = useState(false);
-  const openingModelList = useRef(false);
+  const draftScope = agentScope?.draftKey;
   const [loaded, setLoaded] = useState<{
     identity: string;
     details: ModelDisplaySettings;
@@ -713,7 +706,7 @@ export function ModelThinkingMenu({
   const details = loaded?.identity === identity ? loaded.details : null;
   const draft =
     deferUntilSubmit && provider && model ? readThinkingDraft(provider, model, draftScope) : undefined;
-  const configuredEffort = agentScope?.scoped ? agentScope.inference?.thinkingEffort : undefined;
+  const configuredEffort = agentScope?.inference?.thinkingEffort;
   const preferred = draft ?? (configuredEffort === 'none' ? 'off' : configuredEffort);
   const settings =
     details?.thinking && preferred && details.thinking.options.includes(preferred)
@@ -722,7 +715,7 @@ export function ModelThinkingMenu({
   const unresolved = settings?.options.length === 0 && details?.contextSource === 'fallback';
   if (!provider || !model) return null;
   const capabilityFooter = (
-    <div className="flex items-center gap-2 pt-2 text-xs text-text-secondary">
+    <div className="flex items-center gap-2 pt-2 text-xs leading-4 text-text-secondary">
       <span className="flex-1" aria-live="polite">
         {readFailed
           ? intl.formatMessage(i18n.readFailed)
@@ -743,45 +736,35 @@ export function ModelThinkingMenu({
           forceRefresh.current = identity;
           setRefreshAttempt((value) => value + 1);
         }}
-        className="rounded p-1 hover:bg-background-secondary disabled:opacity-50"
+        className="shrink-0 rounded p-1 hover:bg-background-secondary disabled:opacity-50"
       >
         <RefreshCw className={`size-3 ${reading ? 'animate-spin' : ''}`} />
       </button>
     </div>
   );
-  if (triggerContent && (!settings?.value || settings.options.length < 2 || unresolved || settings.state === 'unknown' || settings.state === 'unsupported'))
+  // Service default is not a level. Keep a real on/off choice, but skip
+  // the intermediate panel when the provider only offers "on".
+  const canAdjust = settings?.value && !unresolved &&
+    settings.state !== 'unknown' && settings.state !== 'unsupported' &&
+    settings.options.length > 1 &&
+    (settings.options.includes('off') || settings.options.filter(level => level !== 'default').length > 1);
+  if (triggerContent && !canAdjust) {
     return (
-      <Popover.Root open={capabilityOpen} onOpenChange={setCapabilityOpen}>
-        <Popover.Trigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          title={readFailed ? intl.formatMessage(i18n.readFailed) : modelLabel}
-          aria-label={modelLabel}
-          className="flex h-8 min-w-0 max-w-full cursor-default items-center gap-1 rounded-md px-1.5 text-xs text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary disabled:opacity-60"
-        >
-          {triggerContent}
-          <DropdownChevron open={capabilityOpen || modelMenuOpen} className="size-3" />
-        </button>
-        </Popover.Trigger>
-        <Popover.Portal>
-          <Popover.Content side="top" align="start" sideOffset={8} collisionPadding={12}
-            onCloseAutoFocus={(event) => {
-              if (openingModelList.current) {
-                event.preventDefault();
-                openingModelList.current = false;
-              }
-            }}
-            className="composer-menu-surface z-[110] w-[min(18rem,calc(100vw-1.5rem))] rounded-2xl border border-border-primary p-3 shadow-lg">
-            <p className="text-xs text-text-secondary">{intl.formatMessage(i18n.title)}</p>
-            <button type="button" className="mt-2 flex max-w-full items-center gap-1 text-sm" onClick={() => { openingModelList.current = true; setCapabilityOpen(false); onSelectModel?.(); }}>
-              <span className="truncate">{modelLabel ?? model}</span><ChevronRight className="size-3" />
-            </button>
-            {capabilityFooter}
-          </Popover.Content>
-        </Popover.Portal>
-      </Popover.Root>
+      <button
+        type="button"
+        disabled={disabled || !onSelectModel}
+        title={readFailed ? intl.formatMessage(i18n.readFailed) : modelLabel ?? model}
+        aria-label={modelLabel ?? model}
+        aria-haspopup="dialog"
+        aria-expanded={!!modelMenuOpen}
+        onClick={onSelectModel}
+        className="flex h-8 min-w-0 max-w-full cursor-default items-center gap-1 rounded-md px-1.5 text-xs text-text-secondary transition-colors hover:bg-background-secondary hover:text-text-primary disabled:opacity-60"
+      >
+        {triggerContent}
+        <DropdownChevron open={!!modelMenuOpen} className="size-3" />
+      </button>
     );
+  }
   return (
     <>
       {(!settings || unresolved) && showLabel && (

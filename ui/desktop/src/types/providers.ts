@@ -5,6 +5,7 @@ export type ThinkingEffort = 'default' | 'off' | 'minimal' | 'low' | 'medium' | 
 export type ModelThinkingSettings = {
   options: ThinkingEffort[];
   value: ThinkingEffort | null;
+  declaredDefault?: Exclude<ThinkingEffort, 'default'>;
   toggle: boolean;
   source?: 'models' | 'openapi' | 'tokenize';
   state?: 'supported' | 'unsupported' | 'unknown';

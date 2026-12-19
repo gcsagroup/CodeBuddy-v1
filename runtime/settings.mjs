@@ -333,9 +333,12 @@ export class RuntimeSettings {
         const saved = current.thinkingEfforts?.[p.modelId];
         const thinking = modelThinkingOptions(profile, saved, this.store.read(['preferences']).preferences?.gooseThinkingEffort);
         const state = profile.reasoningEfforts === false ? 'unsupported' : thinking.options.length ? 'supported' : 'unknown';
+        // Display hint only. A saved 'default' must still omit controls on the wire.
+        const declared = profile.thinkingDefault === 'off' ? 'none' : profile.thinkingDefault;
         const stalePreference = saved != null && saved !== 'default' && !thinking.options.includes(saved);
         return { providerId: p.providerId, modelId: p.modelId, ...contextProfile(provider, p.modelId),
-          thinking: { ...thinking, options: state === 'unsupported' ? ['none'] : ['default', ...thinking.options],
+          thinking: { ...thinking, ...(thinking.options.includes(declared) ? { declaredDefault: declared } : {}),
+            options: state === 'unsupported' ? ['none'] : ['default', ...thinking.options],
             value: state === 'unsupported' ? 'none' : state === 'supported' ? thinking.value ?? 'default' : 'default', state, stalePreference } };
       }
       case 'providers/config/read': {

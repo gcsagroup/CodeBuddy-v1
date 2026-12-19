@@ -310,7 +310,7 @@ export async function acpReadModelDisplaySettings(
     const client = await getAcpClient();
     const result = await client.extMethod('_goose/unstable/model-settings/read', { providerId, modelId, refresh }) as unknown as {
       providerId: string; modelId: string; contextWindow: number; contextSource: string;
-      thinking: { options: unknown; value: unknown; toggle: boolean; source?: string; state?: ModelThinkingSettings['state']; stalePreference?: boolean };
+      thinking: { options: unknown; declaredDefault?: unknown; value: unknown; toggle: boolean; source?: string; state?: ModelThinkingSettings['state']; stalePreference?: boolean };
     };
     if (result.providerId !== providerId || result.modelId !== modelId) throw new Error('Model settings identity mismatch');
     const data = result.thinking;
@@ -320,12 +320,14 @@ export async function acpReadModelDisplaySettings(
     const options = data.options.map((value) =>
       value === 'none' ? 'off' : value
     ) as ThinkingEffort[];
+    const declared = data.declaredDefault === 'none' ? 'off' : data.declaredDefault;
+    const declaredDefault = options.find((level) => level !== 'default' && level === declared);
     const value = data.value === 'none' ? 'off' : data.value;
     if (value !== null && (!known.includes(data.value as string) ||
       (options.length > 0 && !options.includes(value as ThinkingEffort))))
       throw new Error('Invalid model thinking selection');
     return {
-      thinking: { options, value: value as ThinkingEffort | null, toggle: data.toggle === true,
+      thinking: { options, ...(declaredDefault && declaredDefault !== 'default' ? { declaredDefault } : {}), value: value as ThinkingEffort | null, toggle: data.toggle === true,
         state: data.state, stalePreference: data.stalePreference === true,
         ...(data.source === 'models' || data.source === 'openapi' || data.source === 'tokenize' ? { source: data.source } : {}) },
       contextWindow: Number.isSafeInteger(result.contextWindow) && result.contextWindow > 0 ? result.contextWindow : null,
@@ -371,25 +373,17 @@ export function discardScopedThinkingDrafts(scope: string) {
     if (Array.isArray(parts) && parts[2] === scope) thinkingDrafts.delete(key);
   }
 }
-export async function applyThinkingDraft(provider: string, model: string) {
-  const key = thinkingDraftKey(provider, model);
-  const effort = thinkingDrafts.get(key);
-  if (effort === undefined) return;
-  await acpSaveThinkingEffort(effort, provider, model);
-  // A later edit made during the request belongs to the next prompt.
-  if (thinkingDrafts.get(key) === effort) thinkingDrafts.delete(key);
-}
 export async function applySessionThinkingDraft(sessionId: string, visibleProvider: string, visibleModel: string) {
   if (!thinkingDrafts.size) return;
   const scope = await readAgentModelScope(sessionId);
-  if (!scope.scoped) return applyThinkingDraft(visibleProvider, visibleModel);
+  if (!scope.draftKey) return;
   const provider = scope.inference?.model?.providerId ?? visibleProvider, model = scope.inference?.model?.modelId ?? visibleModel;
   const key = thinkingDraftKey(provider, model, scope.draftKey), effort = thinkingDrafts.get(key);
   if (effort === undefined) return;
   const applied = await acpSetSessionProviderModel(sessionId, provider, model, effort, scope.expected);
   patchAcpSessionProviderModel(sessionId, applied);
   if (thinkingDrafts.get(key) === effort) thinkingDrafts.delete(key);
-  window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+  window.dispatchEvent(new CustomEvent(AppEvents.AGENT_PROFILES_CHANGED, { detail: { sessionId } }));
 }
 
 export type AppliedSessionProviderModel = {

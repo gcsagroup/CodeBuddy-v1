@@ -23,23 +23,29 @@ test('service default keeps the slider available for dragging', async () => {
   try {
     await page.addInitScript(() => Object.assign(window, { thinkingFixture: {
       name: 'deepseek-v4-pro',
-      settings: { options: ['default', 'off', 'high', 'max'], value: 'default', toggle: false },
+      settings: { options: ['default', 'off', 'high', 'max'], value: 'default', declaredDefault: 'high', toggle: false },
     } }));
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/thinking-effort.html?slider');
-    const trigger = page.getByRole('button', { name: '思考强度: 服务默认', exact: true });
+    const trigger = page.getByRole('button', { name: '思考强度: 高', exact: true });
+    await expect(trigger).toContainText('高');
     await trigger.click();
     const slider = page.getByRole('slider');
+    await expect(slider).toHaveAttribute('aria-valuetext', '高');
     await expect(slider).toBeVisible();
     await expect(trigger).toBeVisible();
     const bounds = (await slider.boundingBox())!;
     await page.mouse.move(bounds.x + 10, bounds.y + bounds.height / 2);
     await page.mouse.down();
     await page.mouse.move(bounds.x + bounds.width - 10, bounds.y + bounds.height / 2, { steps: 8 });
+    await expect(page.locator('[data-thinking-effort-card]')).toHaveAttribute('data-effort', 'max');
     await page.mouse.up();
     await expect(page.getByRole('button', { name: '思考强度: 极致', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: '使用模型默认' }).click();
+    await page.getByTitle('重置', { exact: true }).click();
     await expect(trigger).toBeVisible();
-    await expect(slider).toBeVisible();
+    await expect(slider).toHaveAttribute('aria-valuetext', '高');
+    await expect(page.locator('[data-thinking-effort-card]')).toHaveAttribute('data-effort', 'high');
+    await slider.press('ArrowLeft');
+    await expect(slider).toHaveAttribute('aria-valuetext', '关闭');
   } finally { await page.close(); }
 });
 
@@ -92,6 +98,7 @@ test('slider supports pointer, keyboard and model selection with the new layout'
     await page.mouse.up();
     await expect(page.getByRole('button', { name: '思考强度: 低', exact: true })).toBeVisible();
     await card.screenshot({ path: test.info().outputPath('slider-low.png') });
+    const lowPosition = await card.boundingBox();
     await slider.press('End');
     await expect(slider).toHaveAttribute('aria-valuetext', '极致');
     await expect(card).toHaveAttribute('data-effort', 'max');
@@ -100,6 +107,7 @@ test('slider supports pointer, keyboard and model selection with the new layout'
     )).toBeLessThan(lowLightness);
     await expect(fill).toHaveCSS('color', 'rgb(182, 37, 61)');
     await card.screenshot({ path: test.info().outputPath('slider-max.png') });
+    expect(await card.boundingBox()).toEqual(lowPosition);
     await slider.press('ArrowLeft');
     await expect(slider).toHaveAttribute('aria-valuetext', '超高');
     await page.keyboard.press('Escape');

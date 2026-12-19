@@ -476,6 +476,10 @@ English: Native registry leases own individual server connections; session scope
 
 English: Ordinary new conversations follow enabled toolbox configuration. Explicit and ambiguous legacy selections retain their scope until changed by the user. RuntimeSettings owns configuration and retirement markers; session resolution cannot resurrect removed globals from historical definitions. Existing admission revision checks apply changes before the next idle turn. UI separates applied configuration, live connections and historical usage. Bounded startup diagnostics redact credentials; identical startup failures have a 30-second cooldown cleared by configuration changes or explicit retry. The conversation toolbox and skill editor use the owning session cwd. Using a skill returns to that conversation and appends a draft without sending it. Native execution, approvals, skills and independent Rust tools retain their owners.
 
+## 2026-12-19 普通聊天的思考强度
+
+普通聊天发送时由 session/set_config_option 校验并保存本会话的 thinkingEffort，切换连接或模型后清除；不改其他会话及供应商偏好。无覆盖的旧会话继续沿用原偏好，无需迁移。角色和团队的独立设置仍走原选择链路。model-settings 提供模型声明的默认档位供界面展示，default 仍表示请求不指定档位。回退旧版时普通聊天恢复按供应商偏好运行。
+
 ## 2026-11-06 已批准：分组内置顶与发送时应用思考强度
 
 简体：工作区先于任务显示；会话置顶仍使用原本机偏好，在所属分组内排序，不再单列。项目置顶使用独立的本机路径偏好，不改变会话归属或运行状态。文件夹归档先查齐当前项目会话并确认，再逐个调用既有归档服务；部分失败保留尚未归档的记录供重试，不修改项目文件。聊天思考强度先保留为按连接／模型区分的桌面内存草稿，只有显式发送时才通过既有 Provider 配置服务保存，随后提交任务；运行中重复发送被原请求门禁拒绝，自动续跑不消费草稿。模型列表刷新继续由现有 inventory refresh 服务负责，不改变当前选择；失败保留旧列表。无需迁移旧会话。

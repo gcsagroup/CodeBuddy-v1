@@ -60,6 +60,25 @@ async function fixture(t) {
   return { root, store, host, connection, request };
 }
 
+test('ordinary chat effort is isolated, validated and cleared when switching models', async t => {
+  const f = await fixture(t);
+  const create = async () => (await f.host.request('session/new', { cwd: f.root, mcpServers: [] }, f.connection)).sessionId;
+  const a = await create(), b = await create();
+  const choose = (sessionId, modelId, thinkingEffort) => f.host.request('session/set_config_option', {
+    sessionId, configId: 'provider_model', value: JSON.stringify({ providerId: 'fixture', modelId, thinkingEffort }),
+  }, f.connection);
+  const effort = async sessionId => (await f.request('current', { sessionId })).thinkingEffort;
+  await choose(a, 'other', 'high');
+  await choose(b, 'other', 'none');
+  await assert.rejects(choose(b, 'other', 'unknown'), /Invalid agent reasoning effort/);
+  assert.equal(await effort(a), 'high');
+  assert.equal(await effort(b), 'none');
+  assert.equal(f.store.read(['providers']).providers[0].thinkingEfforts?.other, undefined);
+  await choose(a, 'fixed');
+  assert.equal(await effort(a), undefined);
+  assert.equal(await effort(b), 'none');
+});
+
 test('tag edits save through the public API without rewriting an adopted main or old untagged definitions', async t => {
   const f = await fixture(t);
   const { profile: legacy } = await f.request('save', { profile });

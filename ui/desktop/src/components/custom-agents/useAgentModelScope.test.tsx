@@ -12,6 +12,19 @@ const adopted = { ...selected, current: { ...selected.current!, pending: false }
 beforeEach(() => { vi.mocked(readAgentModelScope).mockReset().mockResolvedValue(selected); });
 const admitted = (sessionId = 'chat') => act(() => { window.dispatchEvent(new CustomEvent(AppEvents.AGENT_INPUT_ADMITTED, { detail: { sessionId } })); });
 
+it('keeps the current effort control during refocus and ignores other chats', async () => {
+  const view = renderHook(() => useAgentModelScope('chat'));
+  await waitFor(() => expect(view.result.current.scope).toBe(selected));
+  act(() => { window.dispatchEvent(new CustomEvent(AppEvents.AGENT_PROFILES_CHANGED, { detail: { sessionId: 'other' } })); });
+  expect(readAgentModelScope).toHaveBeenCalledTimes(1);
+  let finish!: (value: AgentModelScope) => void;
+  vi.mocked(readAgentModelScope).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+  act(() => { window.dispatchEvent(new Event('focus')); });
+  expect(view.result.current.scope).toBe(selected);
+  await act(async () => finish(adopted));
+  expect(view.result.current.scope).toBe(adopted);
+});
+
 it('refreshes adoption only for the open model menu without changing selection or model write authority', async () => {
   const view = renderHook(({ open }) => useAgentModelScope('chat', true, open), { initialProps: { open: false } });
   await waitFor(() => expect(view.result.current.scope).toBe(selected));

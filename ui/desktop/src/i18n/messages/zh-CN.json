@@ -11232,7 +11232,7 @@
     "defaultMessage": "上下文窗口"
   },
   "thinkingEffortPicker.default": {
-    "defaultMessage": "服务默认"
+    "defaultMessage": "默认"
   },
   "thinkingEffortPicker.defaultNotice": {
     "defaultMessage": "由模型决定思考强度，这不代表关闭思考。"
@@ -11292,7 +11292,7 @@
     "defaultMessage": "未提供"
   },
   "thinkingEffortPicker.unknown": {
-    "defaultMessage": "尚未确认可调档位，使用服务默认。"
+    "defaultMessage": "暂未识别到可调档位"
   },
   "thinkingEffortPicker.unsupported": {
     "defaultMessage": "此模型不支持调节思考强度。"
@@ -11301,7 +11301,7 @@
     "defaultMessage": "不支持调节"
   },
   "thinkingEffortPicker.useDefault": {
-    "defaultMessage": "使用模型默认值"
+    "defaultMessage": "重置"
   },
   "thinkingEffortPicker.xhigh": {
     "defaultMessage": "超高"

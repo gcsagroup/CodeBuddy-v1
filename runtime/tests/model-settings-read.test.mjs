@@ -59,6 +59,11 @@ test('model snapshot resolves only the selected model, refreshes explicitly and 
     const selected = applyModelThinking(await driverProvider(provider, modelId), modelThinkingPreference(thinkingProfile(provider, modelId), provider.thinkingEfforts[modelId]));
     assert.equal(selected.provider.reasoningEfforts[selected.thinkingEffort], provider.thinkingEfforts[modelId]);
   }
+  provider.thinkingEfforts.B = 'default';
+  const inherited = (await read('B')).thinking;
+  assert.equal(inherited.value, 'default');
+  assert.equal(inherited.declaredDefault, 'medium');
+  assert.equal((await read('A')).thinking.declaredDefault, undefined);
   assert.deepEqual(calls, ['/v1/models']);
   reduced = true;
   const refreshed = await read('A', true);

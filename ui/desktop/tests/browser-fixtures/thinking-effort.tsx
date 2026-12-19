@@ -27,7 +27,7 @@ Promise.all([import('../../src/components/ThinkingEffortPicker'), import('../../
       if (useSlider)
         return (
           <IntlProvider locale="zh-CN" messages={messages}>
-            <main style={{ minHeight: '100vh', padding: '240px 24px 24px' }}>
+            <main style={{ minHeight: '100vh', padding: '240px 24px 24px', display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start' }}>
               <ThinkingEffortPicker
                 presentation="slider"
                 settings={{

@@ -1,12 +1,11 @@
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { mkdir, rename, rm, stat } from 'node:fs/promises';
-import path from 'node:path';
-import { Readable, Transform } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { transfer, UpdateRequestError } from './transfer';
+export { UpdateRequestError } from './transfer';
 import { compareVersions, validateStrict } from 'compare-versions';
 import { z } from 'zod';
-import type { UpdateArtifact, UpdateChannel } from './types';
+import type { DownloadProgress, UpdateArtifact, UpdateChannel } from './types';
 
 export const UPDATE_REPOSITORY = 'gcsagroup/CodeBuddy-v1';
 const API = `https://api.github.com/repos/${UPDATE_REPOSITORY}`;
@@ -60,18 +59,22 @@ export type UpdateCandidate = {
 export async function githubRequest(
   url: string,
   signal: AbortSignal,
-  binary = false
+  binary = false,
+  offset = 0
 ): Promise<Response> {
   const parsed = new URL(url);
   if (parsed.origin !== 'https://api.github.com' || parsed.username || parsed.password || !url.startsWith(API + '/releases')) throw new Error('Invalid update API');
+  const range = offset > 0 ? { Range: `bytes=${offset}-` } : undefined;
   const response = await fetch(url, {
     headers: {
+      ...range,
       Accept: binary ? 'application/octet-stream' : 'application/vnd.github+json',
     },
     redirect: 'manual',
     signal,
   });
   if ([301, 302, 303, 307, 308].includes(response.status) && binary) {
+    await response.body?.cancel();
     const destination = new URL(response.headers.get('location') || '');
     if (
       destination.protocol !== 'https:' ||
@@ -82,14 +85,11 @@ export async function githubRequest(
       )
     )
       throw new Error('Invalid update download destination');
-    return fetch(destination, { signal, redirect: 'error' });
+    return fetch(destination, { signal, redirect: 'error', headers: range });
   }
   return response;
 }
 
-export class UpdateRequestError extends Error {
-  constructor(message: string, readonly retryable: boolean) { super(message); }
-}
 function assertResponse(response: Response) {
   if (response.status === 429 || (response.status === 403 && response.headers.get('x-ratelimit-remaining') === '0'))
     throw new UpdateRequestError('GitHub 请求次数已达上限，请稍后重试。', false);
@@ -200,57 +200,29 @@ export class GitHubReleaseSource {
     candidate: UpdateCandidate,
     directory: string,
     signal: AbortSignal,
-    progress: (percent: number) => void
+    progress: (percent: number, transfer?: DownloadProgress) => void
   ) {
-    const release = releaseSchema.parse(
-      await limitedJson(await this.request(`${API}/releases/${candidate.releaseId}`, signal))
-    );
-    const published = release.assets.find((a) => a.id === candidate.assetId);
-    if (
-      release.draft ||
-      release.tag_name !== candidate.tag ||
-      !published ||
-      published.state !== 'uploaded' ||
-      published.name !== candidate.artifact.name ||
-      (published.digest && published.digest !== 'sha256:' + candidate.artifact.sha256) ||
-      published.size !== candidate.artifact.size
-    )
-      throw new Error('该更新已被撤回或替换，请重新检查更新。');
-    const response = await this.request(
-      `${API}/releases/assets/${candidate.assetId}`,
-      signal,
-      true
-    );
-    assertResponse(response);
-    if (!response.body) throw new Error('更新文件为空。');
-    await mkdir(directory, { recursive: true });
-    const file = path.join(directory, candidate.artifact.name);
-    const temporary = `${file}.partial`;
-    let received = 0;
-    const hash = createHash('sha256');
-    try {
-      const meter = new Transform({
-        transform(chunk: Buffer, _encoding, callback) {
-          received += chunk.length;
-          if (received > candidate.artifact.size) return callback(new Error('更新文件大小不符。'));
-          hash.update(chunk);
-          progress(Math.floor((received / candidate.artifact.size) * 100));
-          callback(null, chunk);
-        },
-      });
-      await pipeline(
-        Readable.fromWeb(response.body as Parameters<typeof Readable.fromWeb>[0]),
-        meter,
-        createWriteStream(temporary, { mode: 0o600 }),
-        { signal }
+    return transfer(directory, candidate.artifact, signal, async current => {
+      const release = releaseSchema.parse(
+        await limitedJson(await this.request(`${API}/releases/${candidate.releaseId}`, current))
       );
-      if (received !== candidate.artifact.size || hash.digest('hex') !== candidate.artifact.sha256)
-        throw new Error('更新文件校验失败，请重新下载。');
-      await rename(temporary, file);
-      return file;
-    } finally {
-      await rm(temporary, { force: true });
-    }
+      const published = release.assets.find((a) => a.id === candidate.assetId);
+      if (
+        release.draft || release.id !== candidate.releaseId || release.tag_name !== candidate.tag ||
+        !published || published.state !== 'uploaded' || published.name !== candidate.artifact.name ||
+        (published.digest && published.digest !== 'sha256:' + candidate.artifact.sha256) ||
+        published.size !== candidate.artifact.size
+      ) throw new Error('该更新已被撤回或替换，请重新检查更新。');
+    }, async (offset, current) => {
+      const response = await this.request(
+        `${API}/releases/assets/${candidate.assetId}`, current, true, offset
+      );
+      if (!response.ok && !(offset && response.status === 416)) {
+        await response.body?.cancel();
+        assertResponse(response);
+      }
+      return response;
+    }, progress);
   }
 }
 

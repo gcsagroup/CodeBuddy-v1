@@ -1,7 +1,8 @@
-import { GitHubReleaseSource, UpdateRequestError, verifyUpdateFile, type UpdateCandidate } from './githubRelease';
+import { GitHubReleaseSource, verifyUpdateFile, type UpdateCandidate } from './githubRelease';
 import type { UpdateChannel, UpdateState } from './types';
 import { restoreDownload, saveDownload } from './cache';
 import path from 'node:path';
+import { partialSize, retryable } from './transfer';
 
 export class UpdateController {
   state: UpdateState;
@@ -19,8 +20,11 @@ export class UpdateController {
       this.candidate = saved.candidate;
       this.file = saved.file;
       this.restored = true;
+      const total = saved.candidate.artifact.size;
+      const received = saved.file ? 0 : await partialSize(this.options.directory, saved.candidate.artifact);
       this.publish({ phase: saved.file ? 'ready' : 'available', version: saved.candidate.version, notes: saved.candidate.notes,
-        percent: saved.file ? 100 : undefined, error: saved.file ? this.options.initialError : '上次下载未完成，可以重新下载。不会自动安装或中断当前任务。' });
+        transfer: received ? { received, total, bytesPerSecond: 0 } : undefined,
+        percent: saved.file ? 100 : undefined, error: saved.file ? this.options.initialError : received ? undefined : '上次下载未完成，可以重新下载。不会自动安装或中断当前任务。' });
     } catch {
       this.publish({ error: '上次下载的更新无法恢复，请重新检查并下载。现有应用和会话不受影响。' });
     }
@@ -64,13 +68,15 @@ export class UpdateController {
       const candidate = await this.options.source.check(this.options.version, this.state.channel,
         this.options.platform, this.options.arch, AbortSignal.any([operation.signal, AbortSignal.timeout(90000)]));
       if (!operation.signal.aborted && allowed()) {
+        const transfer = candidate?.artifact.sha256 === this.candidate?.artifact.sha256
+          ? this.state.transfer : undefined;
         this.candidate = candidate;
-        this.publish({ phase: candidate ? 'available' : 'idle', version: candidate?.version, notes: candidate?.notes,
+        this.publish({ phase: candidate ? 'available' : 'idle', transfer, version: candidate?.version, notes: candidate?.notes,
           checkStatus: 'success', lastCheckedAt: Date.now(), checkError: undefined, error: undefined, checkRetryable: false });
       }
     } catch (error) {
       if (!operation.signal.aborted)
-        this.publish({ checkStatus: 'failed', lastCheckedAt: Date.now(), checkError: this.errorMessage(error), checkRetryable: this.retryable(error) });
+        this.publish({ checkStatus: 'failed', lastCheckedAt: Date.now(), checkError: this.errorMessage(error), checkRetryable: retryable(error) });
     } finally {
       if (this.background === operation) this.background = undefined;
     }
@@ -93,6 +99,7 @@ export class UpdateController {
       version: undefined,
       notes: undefined,
       percent: undefined,
+      transfer: undefined,
       checkStatus: 'checking', checkError: undefined,
     });
     try {
@@ -107,6 +114,8 @@ export class UpdateController {
       this.publish({
         phase: reused ? 'ready' : this.candidate ? 'available' : 'idle',
         percent: reused ? 100 : undefined,
+        transfer: !reused && this.candidate?.artifact.sha256 === previous.candidate?.artifact.sha256
+          ? previous.state.transfer : undefined,
         version: this.candidate?.version,
         notes: this.candidate?.notes,
         checkStatus: 'success', lastCheckedAt: Date.now(), checkError: undefined,
@@ -119,7 +128,7 @@ export class UpdateController {
         this.publish({ ...previous.state, checkStatus: 'failed', checkError: this.errorMessage(error), lastCheckedAt: Date.now() });
         return;
       }
-      this.publish({ checkStatus: 'failed', lastCheckedAt: Date.now(), checkError: this.errorMessage(error), checkRetryable: this.retryable(error) });
+      this.publish({ checkStatus: 'failed', lastCheckedAt: Date.now(), checkError: this.errorMessage(error), checkRetryable: retryable(error) });
       this.failed(error);
     } finally {
       this.operation = undefined;
@@ -138,28 +147,31 @@ export class UpdateController {
     this.background?.abort();
     const operation = new AbortController();
     this.operation = operation;
-    this.publish({ phase: 'downloading', percent: 0, error: undefined });
+    const saved = this.state.transfer;
+    this.publish({ phase: 'downloading', error: undefined,
+      percent: saved ? Math.floor(saved.received * 1000 / saved.total) / 10 : 0 });
     try {
       await this.validateRestoredCandidate(operation.signal);
       await saveDownload(this.options.directory, this.state.channel, this.candidate, 'downloading');
       const file = await this.options.source.download(
         this.candidate,
         this.options.directory,
-        globalThis.AbortSignal.any([
-          operation.signal,
-          globalThis.AbortSignal.timeout(60 * 60 * 1000),
-        ]),
-        (percent) => this.publish({ percent })
+        operation.signal,
+        (percent, transfer) => this.publish({ percent, transfer })
       );
       await verifyUpdateFile(file, this.candidate.artifact);
       operation.signal.throwIfAborted();
       this.file = file;
       await saveDownload(this.options.directory, this.state.channel, this.candidate);
       this.restored = false;
-      this.publish({ phase: 'ready', percent: 100 });
+      this.publish({ phase: 'ready', percent: 100, transfer: undefined });
     } catch (error) {
       this.file = undefined;
-      this.failed(error);
+      const received = await partialSize(this.options.directory, this.candidate.artifact).catch(() => 0);
+      const transfer = received ? { received, total: this.candidate.artifact.size, bytesPerSecond: 0 } : undefined;
+      this.publish(operation.signal.aborted
+        ? { phase: 'available', transfer, error: undefined }
+        : { phase: 'error', transfer, error: this.errorMessage(error) });
     } finally {
       this.operation = undefined;
     }
@@ -206,9 +218,5 @@ export class UpdateController {
   private errorMessage(error: unknown) {
     return error instanceof Error && !['ZodError', 'TypeError'].includes(error.name)
       ? error.message : '更新请求失败，请检查网络和发布文件后重试。';
-  }
-  private retryable(error: unknown) {
-    return error instanceof UpdateRequestError ? error.retryable
-      : error instanceof TypeError || (error instanceof Error && error.name === 'TimeoutError');
   }
 }

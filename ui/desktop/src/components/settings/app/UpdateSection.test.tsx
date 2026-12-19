@@ -112,3 +112,28 @@ it('shows background failure details and timestamps, then clears the error after
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByRole('status')).toHaveTextContent('No newer compatible release');
 });
+
+it('shows byte progress under one percent, replaces stale speed on retry and offers resume', async () => {
+  render(<UpdateSection compact />);
+  await waitFor(() => expect(window.electron.getUpdateState).toHaveBeenCalled());
+  const { act } = await import('@testing-library/react');
+  const transfer = { received: 500000, total: 380000000, bytesPerSecond: 225000 };
+  const data: UpdateState = {
+    ...idle,
+    version: '1.43.26',
+    phase: 'downloading',
+    percent: 0.1,
+    transfer,
+  };
+  act(() => callback({ event: 'state', data }));
+  expect(screen.getByText('500.0 KB / 380.0 MB')).toBeVisible();
+  expect(screen.getByText('225.0 KB/s')).toBeVisible();
+  act(() => callback({ event: 'state', data: { ...data, transfer: { ...transfer, retry: 2 } } }));
+  expect(screen.getByText('Reconnecting… Attempt 2')).toBeVisible();
+  expect(screen.queryByText('225.0 KB/s')).toBeNull();
+  act(() => callback({ event: 'state', data: { ...data, percent: 100, transfer: undefined } }));
+  expect(screen.getByText('Verifying update package…')).toBeVisible();
+  act(() => callback({ event: 'state', data: { ...data, phase: 'available' } }));
+  fireEvent.click(screen.getByRole('button', { name: 'Resume download' }));
+  await waitFor(() => expect(window.electron.downloadUpdate).toHaveBeenCalledOnce());
+});

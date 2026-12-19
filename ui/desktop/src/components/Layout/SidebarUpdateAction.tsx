@@ -46,7 +46,8 @@ export function SidebarUpdateAction({ openUpdate }: { openUpdate: () => void }) 
   }, [notice]);
 
   if (!state || !version) return null;
-  const { phase, percent = 0 } = state;
+  const { phase } = state;
+  const percent = state.transfer?.received && state.percent === 0 ? '<0.1' : state.percent ?? 0;
   const available = phase === 'available';
   if (!available && phase !== 'downloading' && phase !== 'ready') return null;
   const label = phase === 'ready' ? intl.formatMessage(messages.ready)

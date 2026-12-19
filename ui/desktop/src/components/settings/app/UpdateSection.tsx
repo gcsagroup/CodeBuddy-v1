@@ -18,6 +18,9 @@ const messages = defineMessages({
   nextCheck: { id: 'productUpdate.nextCheck', defaultMessage: 'Next automatic check: {time}' },
   check: { id: 'productUpdate.check', defaultMessage: 'Check for updates' },
   download: { id: 'productUpdate.download', defaultMessage: 'Download update' },
+  resume: { id: 'productUpdate.resume', defaultMessage: 'Resume download' },
+  retry: { id: 'productUpdate.retry', defaultMessage: 'Reconnecting… Attempt {attempt}' },
+  verifying: { id: 'productUpdate.verifying', defaultMessage: 'Verifying update package…' },
   install: { id: 'productUpdate.install', defaultMessage: 'Restart and update' },
   cancel: { id: 'productUpdate.cancel', defaultMessage: 'Cancel download' },
   version: { id: 'productUpdate.version', defaultMessage: 'Current version: {version}' },
@@ -48,6 +51,12 @@ const messages = defineMessages({
     defaultMessage: 'Update request failed. Please try again.',
   },
 });
+
+function formatBytes(bytes: number) {
+  if (bytes < 1000) return `${bytes} B`;
+  if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(1)} KB`;
+  return `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
 
 export default function UpdateSection({ compact = false }: { compact?: boolean }) {
   const intl = useIntl();
@@ -92,9 +101,12 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
             ? state.checkStatus === 'success'
               ? messages.current
               : messages.idle
-            : messages[state.phase],
-          { version: state.version, percent: state.percent ?? 0 }
+            : state.phase === 'downloading' && state.percent === 100
+              ? messages.verifying
+              : messages[state.phase],
+          { version: state.version, percent: state.transfer?.received && state.percent === 0 ? '<0.1' : state.percent ?? 0 }
         );
+  const transfer = state.transfer;
   const preferences = (
     <>
       <div className="flex min-h-14 items-center justify-between gap-4 border-t border-border-primary py-3">
@@ -154,7 +166,7 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
           </Button>
           {(state.phase === 'available' || (state.phase === 'error' && state.version)) && (
             <Button size="sm" onClick={() => void run(() => window.electron.downloadUpdate())}>
-              {intl.formatMessage(messages.download)}
+              {intl.formatMessage(transfer?.received ? messages.resume : messages.download)}
             </Button>
           )}
           {state.phase === 'ready' && (
@@ -174,8 +186,18 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
           {state.error || state.checkError || localError}
         </p>
       )}
+      {transfer && (
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums text-text-secondary">
+          <span>{formatBytes(transfer.received)} / {formatBytes(transfer.total)}</span>
+          {transfer.retry ? (
+            <span role="status">{intl.formatMessage(messages.retry, { attempt: transfer.retry })}</span>
+          ) : state.phase === 'downloading' && (
+            <span>{formatBytes(transfer.bytesPerSecond)}/s</span>
+          )}
+        </div>
+      )}
       {state.phase === 'downloading' && (
-        <progress className="w-full accent-action" max={100} value={state.percent ?? 0} />
+        <progress className="w-full accent-action" aria-label={message} max={100} value={state.percent ?? 0} />
       )}
       {state.notes && (
         <details open={!compact} className="codepro-disclosure settings-disclosure border-t border-border-primary text-text-secondary">

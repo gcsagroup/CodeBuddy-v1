@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "Lanjutkan unduhan"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "Menghubungkan kembali… Percobaan {attempt}"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "Unduh pembaruan"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "Pembaruan siap"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "Memverifikasi paket pembaruan…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

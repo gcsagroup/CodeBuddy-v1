@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "डाउनलोड फिर शुरू करें"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "फिर से कनेक्ट किया जा रहा है… प्रयास {attempt}"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "अपडेट डाउनलोड करें"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "अपडेट तैयार है"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "अपडेट पैकेज की पुष्टि की जा रही है…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

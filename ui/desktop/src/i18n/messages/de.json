@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "Download fortsetzen"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "Verbindung wird wiederhergestellt… Versuch {attempt}"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "Update laden"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "Update bereit"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "Updatepaket wird überprüft…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

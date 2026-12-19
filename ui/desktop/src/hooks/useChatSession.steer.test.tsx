@@ -44,7 +44,8 @@ vi.mock('../acp/chatSessionStore', () => ({
 
 const input: UserInput = { msg: 'adjust the implementation', images: [] };
 function setup() {
-  return renderHook(() => useChatSession({ sessionId: 'session-1', onStreamFinish: vi.fn() }), {
+  return renderHook(({ background }: { background: boolean } = { background: false }) => useChatSession({ background, sessionId: 'session-1', onStreamFinish: vi.fn() }), {
+    initialProps: { background: false },
     wrapper: IntlTestWrapper,
   });
 }
@@ -177,11 +178,13 @@ describe('useChatSession steering acceptance', () => {
   it.each([
     ['interrupted', 'paused', true, false, false],
     ['completed', 'completed', true, false, true],
-    ['completed', 'completed', true, true, true],
+    ['completed', 'completed', true, true, false, false],
+    ['completed', 'completed', true, true, true, true],
     ['completed', 'completed', false, false, false],
   ] as const)(
     'shows a completion notification only for terminal evidence: %s',
-    async (status, outcome, enabled, focused, expectedNotification) => {
+    async (status, outcome, enabled, focused, expectedNotification, background = false) => {
+      const focus = vi.spyOn(document, 'hasFocus').mockReturnValue(focused);
       const showNotification = vi.fn();
       Object.assign(window.electron, {
         getSetting: vi.fn().mockResolvedValue(enabled),
@@ -204,12 +207,17 @@ describe('useChatSession steering acceptance', () => {
       vi.mocked(acpChatSessionController.submitMessage).mockImplementation(
         async (_sessionId, _message, options) => {
           options.onAccepted?.();
+          rerender({ background });
           await options.onFinish();
         }
       );
 
-      const { result } = setup();
-      await result.current.handleSubmit({ msg: 'continue from terminal', images: [] });
+      const { result, rerender } = setup();
+      try {
+        await result.current.handleSubmit({ msg: 'continue from terminal', images: [] });
+      } finally {
+        focus.mockRestore();
+      }
 
       expect(showNotification).toHaveBeenCalledTimes(expectedNotification ? 1 : 0);
       if (expectedNotification) expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({

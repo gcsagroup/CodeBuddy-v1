@@ -1,10 +1,46 @@
 import { SandboxPwshExecutor } from '@deepseek-ai/dsh-pwsh-sandbox';
+import { randomUUID } from 'node:crypto';
+import { isBundledPowerShellCore } from '../powershell-runtime.cjs';
 import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox';
 import { shellOutput } from './windows-shell-output.mjs';
 import { projectScriptCall, projectScriptInvocation, resolveProjectScript } from './project-script.mjs';
 import { preparePwshCodec, pwshCodec, windowsPwshCodec } from './windows-pwsh-codec.mjs';
 import { projectSandboxPolicy } from './project-sandbox-policy.mjs';
 import { windowsProcessCleanup } from './windows-process-cleanup.mjs';
+
+// DSH passes argv through both its Job runner and the ACL runner. Reserve
+// room for the outer runner, including Windows quoting of quotes/backslashes.
+function transportLongCommand(spec) {
+  const { argv, env } = spec;
+  // The locked executor ends with pwsh -NoLogo -NoProfile -NonInteractive -Command <body>.
+  if (argv.at(-2) !== '-Command' || !isBundledPowerShellCore(argv.at(-6))) return;
+  const size = argv.reduce((n, arg) => n + 3 + arg.length, 0);
+  if (size < 15000) return; // Even doubling every character fits.
+  const escaped = argv.reduce((n, arg) => n + (arg.match(/["\\]/g)?.length ?? 0), size);
+  if (escaped < 30000) return;
+
+  // The target environment travels over DSH's existing control channel.
+  // Keep stdin for the caller and remove all chunks before user code runs.
+  const body = argv.at(-1) + '\nif (!$?) { exit 1 }';
+  const prefix = 'CODEBUDDY_PWSH_BODY_' + randomUUID().replaceAll('-', '') + '_';
+  // Each chunk fits one Windows environment value even for surrogate pairs.
+  const parts = body.match(/.{1,12000}/gsu).map((chunk, i) => {
+    const name = prefix + i;
+    env[name] = chunk;
+    return '$env:' + name;
+  });
+  const script = '$' + prefix + 'script';
+  const input = '$' + prefix + 'stdin';
+  // Invoke-Expression creates its own $input and can mask the last native
+  // command's failure. Preserve both semantics of pwsh -Command.
+  argv[argv.length - 1] = [
+    `${script}=${parts.join(' + ')}`,
+    ...parts.map(part => part + '=$null'),
+    `if (${script}.Length -ne ${body.length}) { throw 'Incomplete PowerShell command' }`,
+    `${input}=$input`,
+    `Invoke-Expression ('$input=${input};' + ${script})`,
+  ].join('; ');
+}
 
 // Keep command execution in the native executor. The Windows preparation
 // step can now own a probe, so cancellation must join that step's cleanup.
@@ -63,6 +99,8 @@ export default class CodeBuddyPwshExecutor extends SandboxPwshExecutor {
 
   spawnSpec(...args) {
     const spec = super.spawnSpec(...args);
+    if (process.platform === 'win32' && (args[3][pwshCodec] || args[0].sandboxPolicy?.mode === 'danger-full-access'))
+      transportLongCommand(spec);
     // The private console handoff preserves redirected handles. An empty pipe
     // gives the same EOF without carrying a console/CHAR handle across detach.
     if (args[3][pwshCodec] && args[0].stdin === undefined) spec.stdio.stdin = { data: '' };

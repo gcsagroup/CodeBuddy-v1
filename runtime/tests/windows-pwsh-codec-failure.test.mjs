@@ -80,7 +80,32 @@ test('native sandbox unavailability during the version probe remains a structure
   await assert.rejects(execute(), { name: 'SandboxUnavailableError', code: 'SANDBOX_UNAVAILABLE' });
 });
 
-test('default pwsh tool preserves structured sandbox unavailability before dispatch', windows, async t => {
+function useExternalShell(t) {
+  const original = CodeBuddyPwshExecutor.prototype.argv;
+  t.mock.method(CodeBuddyPwshExecutor.prototype, 'argv', function (spec) {
+    const argv = original.call(this, spec);
+    argv[0] = join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+    return argv;
+  });
+}
+
+test('verified bundled pwsh runs one confined payload without a separate version process', windows, async t => {
+  const execute = await driverFixture(t);
+  const confine = t.mock.method(WindowsSandboxProvider.prototype, 'confine');
+  const spawn = t.mock.method(WindowsSubprocessRuntime.prototype, 'spawn');
+  const result = await execute();
+  assert.equal(confine.mock.callCount(), 1);
+  const [argv, policy] = confine.mock.calls[0].arguments;
+  assert.equal(policy.mode, 'read-only');
+  assert.equal(argv[pwshCodec], 'core');
+  assert.match(argv.at(-1), /PowerShell runtime changed after preparation/);
+  assert.equal(spawn.mock.callCount(), 1);
+  assert.match(JSON.stringify(result.content), /USER_PAYLOAD/);
+  assert.ok(!result.isError);
+});
+
+test('external pwsh tool preserves structured sandbox unavailability before dispatch', windows, async t => {
+  useExternalShell(t);
   const execute = await driverFixture(t);
   const original = WindowsSandboxProvider.prototype.confine;
   const confine = t.mock.method(WindowsSandboxProvider.prototype, 'confine', function (argv, ...args) {
@@ -150,6 +175,7 @@ test('cancelling a launched version probe drains its real process range without 
 });
 
 test('a short native tool stop wait cannot abandon a running PowerShell version probe', windows, async t => {
+  useExternalShell(t);
   const execute = await driverFixture(t);
   const stop = new AbortController();
   const original = WindowsSubprocessRuntime.prototype.spawn;

@@ -19,17 +19,27 @@ function validatePowerShellPayload(payload, expected) {
   return path.join(root, 'pwsh.exe');
 }
 
+// Only the application's verified payload has a known codec before launch.
+let verifiedCorePath;
+function isBundledPowerShellCore(executable) {
+  return verifiedCorePath !== undefined && executable === verifiedCorePath;
+}
+
 function powerShellRuntime(runtime = __dirname, platform = process.platform, arch = process.arch) {
+  const bundled = runtime === __dirname && platform === process.platform && arch === process.arch;
+  if (bundled) verifiedCorePath = undefined;
   if (platform !== 'win32') return undefined;
   try {
     const expected = JSON.parse(fs.readFileSync(path.join(runtime, 'assets/powershell-runtime.json'), 'utf8'));
     if (expected.schemaVersion !== 1 || expected.platform !== platform || expected.arch !== arch ||
         !Array.isArray(expected.files) || !expected.files.some(entry => entry.path === 'pwsh.exe'))
       throw Error('PowerShell runtime target mismatch');
-    return validatePowerShellPayload(path.join(runtime, 'assets/powershell'), expected);
+    const executable = validatePowerShellPayload(path.join(runtime, 'assets/powershell'), expected);
+    if (bundled && /^7\.\d+\.\d+$/.test(expected.version)) verifiedCorePath = executable;
+    return executable;
   } catch (cause) {
     throw new Error('The pinned Windows PowerShell runtime is not ready. Prepare it explicitly with node scripts/prepare-powershell-runtime.cjs, or repair the matching application package. ' + cause.message, { cause });
   }
 }
 
-module.exports = { powerShellRuntime, validatePowerShellPayload };
+module.exports = { powerShellRuntime, validatePowerShellPayload, isBundledPowerShellCore };

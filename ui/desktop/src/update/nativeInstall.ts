@@ -90,8 +90,13 @@ export function previousInstallError(directory: string, currentVersion: string) 
       result.status === 'failed' &&
       validateStrict(result.version) &&
       compareVersions(result.version, currentVersion) > 0
-    )
+    ) {
+      if (result.detail === 'mac-stage')
+        return '上次 macOS 未能准备好更新包。请确认使用的是“应用程序”中的正式签名版。若仍失败，请下载官方 DMG 覆盖安装。';
+      if (result.detail === 'mac-restart')
+        return '上次 Mac 更新未能完成重启。请保存所有窗口中的文件并退出 CodeBuddy，再重新打开检查版本。';
       return '上次更新安装未完成，当前仍为旧版本。请重新检查更新；若重复失败，可重新运行安装包，聊天和配置会保留。';
+    }
   } catch {
     /* No previous attempt, or a truncated receipt after system shutdown. */
   }

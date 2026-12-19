@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const test = require('node:test');
 const { distributionTarget, assertOfficeTarget } = require('./stage-harness-distribution.cjs');
-const { verifyHarnessBundle } = require('../ui/desktop/scripts/bundle-macos.cjs');
+const { verifyHarnessBundle, verifyUpdatePermissions } = require('../ui/desktop/scripts/bundle-macos.cjs');
 const { writeMacArtifacts, verifyMacArtifacts, macSigningOptionsForFile, ignoreNonMacCode } = require('./macos-tool-artifacts.cjs');
 const { macArtifactFiles } = require('../runtime/builtin-artifacts.mjs');
 const { replaceMacExecutable, replaceMacArtifact } = require('./prepare-harness-macos-tools.cjs');
@@ -23,6 +23,25 @@ test('repeat preparation replaces read-only SwiftPM licenses with writable regul
   assert.equal(fs.readFileSync(destination, 'utf8'), 'current Apache license');
   assert.equal(fs.statSync(destination).mode & 0o777, 0o644);
   assert.equal(fs.statSync(source).mode & 0o777, 0o444);
+});
+
+test('rejects read-only resources that block ShipIt and leaves source licenses intact', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codebuddy-shipit-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const app = path.join(dir, 'CodeBuddy.app');
+  const source = path.join(dir, 'LICENSE');
+  const file = path.join(app, 'Contents/Resources/runtime/tools/licenses/FluidAudio-Apache-2.0.txt');
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(source, 'Apache-2.0');
+  fs.chmodSync(source, 0o444);
+  fs.copyFileSync(source, file);
+  assert.throws(() => verifyUpdatePermissions(app), /Read-only.*FluidAudio/);
+  fs.chmodSync(file, 0o644);
+  replaceMacArtifact(source, file, 0o644);
+  if (process.platform !== 'win32') fs.symlinkSync(source, path.join(app, 'license-link'));
+  verifyUpdatePermissions(app);
+  assert.equal(fs.statSync(source).mode & 0o200, 0);
+  assert.equal(fs.readFileSync(file, 'utf8'), 'Apache-2.0');
 });
 
 test('replacing executed Mac tools leaves the previous inode untouched', t => {

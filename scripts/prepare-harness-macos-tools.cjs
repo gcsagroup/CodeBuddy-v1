@@ -70,7 +70,9 @@ function buildMacTools(repo, arch, verifiedSource, profile = 'source') {
     ['Apache-2.0', path.join(repo, 'tools/qwen-computer-use/macos/.build/checkouts/FluidAudio/LICENSE'), 'FluidAudio-Apache-2.0.txt'],
   ].map(([license, original, file]) => {
     const destination = path.join(output, 'licenses', file);
-    fs.copyFileSync(original, destination);
+    // Release builds use this directory directly. SwiftPM licenses can be
+    // read-only, which prevents ShipIt from updating their quarantine metadata.
+    replaceMacArtifact(original, destination, 0o644);
     return { license, file: `licenses/${file}`, sha256: sha256(destination) };
   });
   writeMacArtifacts(output, arch, source);

@@ -52,7 +52,8 @@ describe('loadToolbox', () => {
       { id: 'builtin:developer', kind: 'builtin', status: 'configured' },
     ]);
     expect(result.errors).toEqual({});
-    expect(result.warnings).toEqual(['legacy entry skipped', 'usage data needs attention']);
+    expect(result.extensionWarnings).toEqual(['legacy entry skipped']);
+    expect(result.warnings).toEqual(['usage data needs attention']);
     expect(listManagedSkills).toHaveBeenCalledWith('D:\\project');
   });
 

@@ -13,6 +13,7 @@ export interface ToolboxLoadResult {
   model: ToolboxModel;
   errors: ToolboxLoadErrors;
   warnings: string[];
+  extensionWarnings?: string[];
 }
 
 export async function loadToolbox(
@@ -51,9 +52,9 @@ export async function loadToolbox(
       usage: usageResult.status === 'fulfilled' ? usageResult.value.records : [],
     }),
     errors,
+    extensionWarnings: extensionsResult.status === 'fulfilled' ? configuredExtensions.warnings : undefined,
     warnings: [
       ...(skillsResult.status === 'fulfilled' ? skillsResult.value.diagnostics ?? [] : []),
-      ...configuredExtensions.warnings,
       ...(usageResult.status === 'fulfilled' && usageResult.value.warning
         ? [usageResult.value.warning]
         : usageResult.status === 'rejected'

@@ -32,6 +32,7 @@ interface ConfigContextType {
   providersList: ProviderDetails[];
   extensionsList: FixedExtensionEntry[];
   extensionWarnings: string[];
+  setExtensionWarnings: (warnings: string[]) => void;
   upsert: (key: string, value: unknown, is_secret: boolean) => Promise<void>;
   read: (key: string, is_secret: boolean, options?: { throwOnError?: boolean }) => Promise<unknown>;
   remove: (key: string, is_secret: boolean) => Promise<void>;
@@ -269,6 +270,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
       providersList,
       extensionsList,
       extensionWarnings,
+      setExtensionWarnings,
       upsert,
       read,
       remove,

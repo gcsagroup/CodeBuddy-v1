@@ -1,5 +1,6 @@
 import type { ExtensionConfig, ExtensionEntry } from '../types/extensions';
 import type { GooseExtension, GooseExtensionEntry } from '@aaif/goose-sdk';
+import { currentLocale } from '../i18n';
 import { requireNetworkAccess } from '../utils/networkAccess';
 import { getAcpClient } from './acpConnection';
 
@@ -94,7 +95,9 @@ export async function getConfiguredGooseExtensions(): Promise<GooseExtensionEntr
 
 export async function getConfiguredExtensions(background = false): Promise<ConfiguredExtensionsResponse> {
   const client = await getAcpClient();
-  const response = await client.goose.configExtensionsList_unstable(background ? { _meta: { background } } : {});
+  const response = await client.goose.configExtensionsList_unstable({
+    _meta: { background, 'codebuddy/client-locale': currentLocale },
+  });
   return {
     extensions: response.extensions
       .map(gooseExtensionEntryToExtensionEntry)

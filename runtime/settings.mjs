@@ -134,7 +134,7 @@ export class RuntimeSettings {
       enabled: entry.enabled, configKey: entry.configKey,
     })));
   }
-  async extensionSnapshot() {
+  async extensionSnapshot({ includeUnavailable = false } = {}) {
     const revision = this.extensionRevision;
     const state = this.store.read(["extensions", "retiredExtensions"]);
     const registry = state.extensions;
@@ -147,10 +147,11 @@ export class RuntimeSettings {
       extension: await this.decodeExtension(entry),
       enabled: entry.enabled, configKey: entry.configKey,
     })));
-    const unavailable = await unavailableBuiltins(entries);
+    const unavailable = includeUnavailable ? [] : await unavailableBuiltins(entries);
     assertCurrent();
     return {
       configured,
+      unavailableBuiltins,
       entries: entries.filter(entry => !isBuiltinMcp(entry.extension) ||
         !unavailable.some(row => row.configKey === entry.extension.name)),
       assertCurrent,
@@ -216,7 +217,11 @@ export class RuntimeSettings {
       case 'config/extensions/list': {
         const extensions = await this.extensions();
         const missing = await unavailableBuiltins(extensions);
-        const warnings = missing.map(row => row.extension.display_name + ' 暂不可用，其他功能不受影响。');
+        const locale = p?._meta?.['codebuddy/client-locale'] ?? 'zh-CN';
+        const unavailable = /^zh-(TW|HK|MO|Hant)\b/i.test(locale) ? ' 暫時無法使用，其他功能不受影響。'
+          : /^zh\b/i.test(locale) ? ' 暂不可用，其他功能不受影响。'
+          : ' is unavailable. You can still chat.';
+        const warnings = missing.map(row => row.extension.display_name + unavailable);
         return { extensions, warnings };
       }
       case 'config/extensions/add': return this.saveExtension(p);

@@ -2762,7 +2762,7 @@ export class Compat {
         const s = this.session(p.sessionId);
         if (s.agentProfile || s.readonlyHistory || s.archivedAt) throw invalid('This conversation cannot change its extension scope');
         if (!['follow', 'custom'].includes(p.mode)) throw invalid('Unknown extension selection mode');
-        const snapshot = await resolveSessionExtensions(s, this.settings);
+        const snapshot = await resolveSessionExtensions(s, this.settings, { includeUnavailable: true });
         const sealed = p.mode === 'custom' && s.extensions == null
           ? await sealSessionExtensions(snapshot.selected.map(entry => entry.extension), snapshot.mcpServers) : null;
         snapshot.assertCurrent(this.session(s.id));
@@ -2895,7 +2895,7 @@ export class Compat {
         if (s.agentProfile && !s.agentSelection) throw invalid('This workspace uses its agent’s fixed services');
         if (this.active.has(s.id))
           throw invalid("Stop the current turn before changing extensions");
-        const snapshot = await resolveSessionExtensions(s, this.settings);
+        const snapshot = await resolveSessionExtensions(s, this.settings, { includeUnavailable: true });
         let extensions = snapshot.selected.map(
           (e) => e.extension,
         );

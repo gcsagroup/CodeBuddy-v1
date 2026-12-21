@@ -47,11 +47,11 @@ const selectionIdentity = (session) =>
 
 // Scope decrypted definitions to one operation. Permission checks share this
 // resolved view, while the next operation reads the current settings again.
-export async function resolveSessionExtensions(session, settings) {
+export async function resolveSessionExtensions(session, settings, { includeUnavailable = false } = {}) {
   const identity = selectionIdentity(session);
   const [snapshot, servers] = await Promise.all([
     settings.extensionSnapshot
-      ? settings.extensionSnapshot()
+      ? settings.extensionSnapshot({ includeUnavailable: true })
       : settings.extensions().then((entries) => ({
           configured: entries.map((entry) => ({
             configKey: entry.configKey,
@@ -96,10 +96,16 @@ export async function resolveSessionExtensions(session, settings) {
     )
       selected.push({ configKey: name, enabled: true, extension });
   }
+  // Resolve legacy definitions before checking binaries. Never let a saved
+  // same-name server replace an unavailable built-in.
+  const unavailable = includeUnavailable ? [] : await snapshot.unavailableBuiltins?.(selected) ?? [];
+  const missing = new Set(unavailable.map(row => row.configKey));
+  const usable = selected.filter(entry => !missing.has(extensionName(entry.extension)));
   const mcpServers = servers.filter(
-    (server) =>
+    server => !missing.has(server.name) && (
       !configuredExtension(snapshot.configured, server.name) ||
-      selected.some((entry) => extensionName(entry.extension) === server.name),
+      usable.some(entry => extensionName(entry.extension) === server.name)
+    ),
   );
   const assertCurrent = (current) => {
     snapshot.assertCurrent();
@@ -110,8 +116,8 @@ export async function resolveSessionExtensions(session, settings) {
   };
   assertCurrent(session);
   return {
-    selected: session.agentProfile ? selected.filter(entry =>
-      ['developer', 'git', 'projectmemory'].includes(extensionName(entry.extension)) || session.agentProfile.mcpServers.includes(extensionName(entry.extension))) : selected,
+    selected: session.agentProfile ? usable.filter(entry =>
+      ['developer', 'git', 'projectmemory'].includes(extensionName(entry.extension)) || session.agentProfile.mcpServers.includes(extensionName(entry.extension))) : usable,
     mcpServers: session.agentProfile ? [] : mcpServers,
     configured: snapshot.configured,
     assertCurrent,

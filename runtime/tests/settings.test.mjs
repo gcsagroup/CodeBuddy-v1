@@ -1,5 +1,6 @@
 import test from 'node:test';
 import fs from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { resolveSessionExtensions } from '../session-extensions.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
@@ -36,16 +37,22 @@ test('missing Computer Use stays configured but cannot block chat or revive a st
   const { settings, store, dir } = await fixture(t);
   await settings.initialize();
   const name = 'qwen_computer';
-  await settings.request('config/extensions/add', {
-    extension: { type: 'builtin', name, bundled: true }, enabled: true,
-  });
+  const extension = { type: 'builtin', name, bundled: true };
   const stat = fs.lstat;
-  t.mock.method(fs, 'lstat', async (file, ...args) => {
+  const mocked = t.mock.method(fs, 'lstat', async (file, ...args) => {
     if (path.basename(String(file)).startsWith('qwen-computer-use'))
       throw Object.assign(new Error('missing fixture binary'), { code: 'ENOENT' });
     return stat(file, ...args);
   });
+  syncBuiltinESMExports();
+  t.after(() => { mocked.mock.restore(); syncBuiltinESMExports(); });
   const session = { id: 'test', cwd: dir, mcpServers: [{ name, command: 'stale' }] };
+  const historical = await resolveSessionExtensions({ ...session, extensions: [extension] }, settings);
+  const oldConfig = await Compat.prototype.sessionMcpConfiguration.call({ store }, session, historical);
+  assert.deepEqual(oldConfig.mcpServers, []);
+  await settings.request('config/extensions/add', { extension, enabled: true });
+  const preferences = await resolveSessionExtensions(session, settings, { includeUnavailable: true });
+  assert.ok(preferences.selected.some(e => e.configKey === name));
   const snapshot = await resolveSessionExtensions(session, settings);
   assert.ok(snapshot.selected.some(e => e.configKey === 'developer'));
   assert.ok(!snapshot.selected.some(e => e.configKey === name));
@@ -54,6 +61,9 @@ test('missing Computer Use stays configured but cannot block chat or revive a st
   const listed = await settings.request('config/extensions/list', {});
   assert.equal(listed.extensions.find(e => e.configKey === name).enabled, true);
   assert.ok(listed.warnings.some(message => message.includes('Computer Use')));
+  const english = await settings.request('config/extensions/list', { _meta: { 'codebuddy/client-locale': 'en-US' } });
+  assert.ok(english.warnings.some(message => message.includes('Computer Use is unavailable')));
+  assert.ok(!english.warnings.some(message => message.includes(dir) || message.includes('ENOENT')));
   await settings.request('config/extensions/set-enabled', { configKey: name, enabled: false });
   assert.deepEqual((await settings.request('config/extensions/list', {})).warnings, []);
 });

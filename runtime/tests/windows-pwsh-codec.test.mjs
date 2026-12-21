@@ -30,7 +30,8 @@ async function collect(root) {
   const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')));
   const { default: SessionProjections } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-session-projection')));
   const { default: SandboxPolicy } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-sandbox-policy')));
-  const { resolvePwshPath } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-pwsh-local')));
+  // Use the verified runtime selected by the desktop profile, independent of the launcher's PATH.
+  const { powerShellRuntime } = await import('../powershell-runtime.cjs');
   const { default: CodeBuddyPwshExecutor } = await import('../harness/pwsh-executor.mjs');
   const { default: WindowsSandboxProvider } = await import('../harness/windows-sandbox.mjs');
   const { default: WindowsSubprocessRuntime } = await import('../harness/windows-shell-output.mjs');
@@ -43,7 +44,7 @@ async function collect(root) {
   const input = '$seen=@($input); Write-Output ("STDIN_UNITS|" + (([char[]]($seen -join "`n") | ForEach-Object { [int]$_ }) -join ","))';
   const boundary = "try { Set-Content -LiteralPath 'must-not-write.txt' -Value 'unexpected'; Write-Output 'WRITE|ALLOWED' } catch { Write-Output 'WRITE|DENIED' }";
   const rows = {};
-  for (const [family, shell] of [['core', resolvePwshPath()], ['legacy', join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe')]]) {
+  for (const [family, shell] of [['core', powerShellRuntime()], ['legacy', join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe')]]) {
     const context = new Context(), temps = new WindowsSessionTemps();
     context.provide('codebuddyWindowsSessionTemps', temps);
     context.effect(() => async () => { await temps.quiesceProcesses(); await temps.close(true); });

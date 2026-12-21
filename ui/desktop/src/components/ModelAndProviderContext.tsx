@@ -136,7 +136,8 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
           );
           patchAcpSessionProviderModel(sessionId, applied);
           if (draftEffort && draftProvider && draftModel) consumeThinkingDraft(draftProvider, draftModel, draftEffort, agentScope.draftKey);
-          if (agentScope.scoped) window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
+          if (agentScope.scoped || agentScope.current?.thinkingEffort || selectedEffort !== undefined)
+            window.dispatchEvent(new CustomEvent(AppEvents.AGENT_PROFILES_CHANGED, { detail: { sessionId } }));
         }
 
         const shouldUpdateDefaults = !agentScope.scoped && (!sessionId || options?.updateDefaults === true);
@@ -160,10 +161,11 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
               sessionId,
               previousSession.provider_name,
               previousSession.model_config.model_name,
-              undefined,
+              appliedScope?.current?.thinkingEffort === 'none' ? 'off' : appliedScope?.current?.thinkingEffort,
               appliedScope?.expected
             );
             patchAcpSessionProviderModel(sessionId, restored);
+            window.dispatchEvent(new CustomEvent(AppEvents.AGENT_PROFILES_CHANGED, { detail: { sessionId } }));
           } catch {
             console.error('Unable to roll back the session model after the config step failed.');
           }

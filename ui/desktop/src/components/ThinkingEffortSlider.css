@@ -58,6 +58,10 @@
   --effort-label: hsl(var(--effort-hue) var(--effort-saturation) 78%);
 }
 
+.thinking-effort-popover[data-effort='default'] :is(.thinking-effort-fill, .thinking-effort-thumb) {
+  visibility: hidden;
+}
+
 .thinking-effort-track {
   position: relative;
   height: 28px;

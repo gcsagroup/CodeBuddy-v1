@@ -221,7 +221,6 @@ describe('direct model selection', () => {
     const user = userEvent.setup();
     const { changed } = setup();
     await user.click(await screen.findByRole('button', { name: 'model-A' }));
-    await user.click(screen.getAllByRole('button', { name: 'model-A' }).slice(-1)[0]);
     const search = await screen.findByRole('searchbox');
     await waitFor(() => expect(search).toHaveFocus());
     await user.click(await screen.findByRole('button', { name: 'model-B' }));

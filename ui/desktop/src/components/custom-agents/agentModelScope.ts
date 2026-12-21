@@ -19,7 +19,7 @@ export async function readAgentModelScope(sessionId: string | null): Promise<Age
     return { key: JSON.stringify([sessionId, sourceKey, selected.revision]),
       draftKey: JSON.stringify([sessionId, sourceKey]),
       scoped: !selected.legacy && (configuration?.kind === 'team' || configuration?.kind === 'team-member' || selected.profile?.inference !== undefined),
-      inference: selected.profile?.inference, current,
+      inference: selected.profile?.inference ?? (current.thinkingEffort ? { thinkingEffort: current.thinkingEffort } : undefined), current,
       ...(configuration?.kind === 'team' ? { team: configuration.team } : {}),
       expected: { revision: selected.revision, sourceKey } };
   }

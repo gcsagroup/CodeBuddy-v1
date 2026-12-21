@@ -859,9 +859,11 @@ export class Compat {
     await this.store.updateSession(s.id, saved => {
       if (this.active.get(s.id) !== active || saved.cwd !== s.cwd || (saved.nativeSessionId ?? saved.id) !== (s.nativeSessionId ?? s.id))
         throw invalid('The conversation changed while adopting its main model');
+      if (saved.providerId !== selected.providerId || saved.modelId !== selected.modelId) delete saved.thinkingEffort;
       Object.assign(saved, selected);
       if (nextInference === undefined) delete saved.agentInference; else saved.agentInference = nextInference;
     }, { durable: true });
+    if (s.providerId !== selected.providerId || s.modelId !== selected.modelId) delete s.thinkingEffort;
     Object.assign(s, selected);
     if (nextInference === undefined) delete s.agentInference; else s.agentInference = nextInference;
     this.initialized.delete(s.id);
@@ -1759,7 +1761,7 @@ export class Compat {
       ]);
       if (s.type === "code_pro") this.routing.set(s.id, routing);
       const route = this.routing.get(s.id)?.main;
-      const thinkingPreference = s.agentInference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort);
+      const thinkingPreference = s.agentInference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ?? modelThinkingPreference(thinkingProfile(this.provider(routing.main.provider.id), routing.main.model), s.thinkingEffort ?? this.provider(routing.main.provider.id).thinkingEfforts?.[routing.main.model], this.store.read(['preferences']).preferences.gooseThinkingEffort);
       const main = applyModelThinking(routing.main.provider, thinkingPreference);
       const provider = main.provider;
       this.thinking.set(s.id, main.thinkingEffort);
@@ -2598,8 +2600,15 @@ export class Compat {
         if (this.active.has(s.id)) throw invalid('Stop the current turn before changing its model', { code: 'SESSION_BUSY' });
         if (sessionAgentConfiguration(saved).key !== configuration.key) throw invalid('Agent selection changed; refresh before changing its model');
         assertSelection(saved);
-        setSessionAgentMainOverride(saved, { ...configuration.mainOverride, model: { providerId: provider.id, modelId: selection.modelId },
+        const scoped = setSessionAgentMainOverride(saved, { ...configuration.mainOverride, model: { providerId: provider.id, modelId: selection.modelId },
           ...(selection.thinkingEffort === undefined ? {} : { thinkingEffort: selection.thinkingEffort }) });
+        if (saved.providerId !== provider.id || saved.modelId !== selection.modelId)
+          delete saved.thinkingEffort;
+        if (!scoped && selection.thinkingEffort !== undefined) {
+          const { thinkingEffort } = validateAgentInference({ thinkingEffort: selection.thinkingEffort });
+          if (thinkingEffort === null) delete saved.thinkingEffort;
+          else saved.thinkingEffort = thinkingEffort;
+        }
         Object.assign(saved, { providerId: provider.id, modelId: selection.modelId });
       });
       this.initialized.delete(s.id);

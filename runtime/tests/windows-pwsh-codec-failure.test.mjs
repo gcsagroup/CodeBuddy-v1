@@ -39,14 +39,14 @@ async function driverFixture(t) {
   }, { signal, onPermission: () => false });
 }
 
-async function fixture(t) {
+async function fixture(t, pwshPath) {
   const directory = await mkdtempDisposable(join(tmpdir(), 'codebuddy-codec-failure-'));
   const root = directory.path;
   const ctx = new Context();
   t.after(async () => {
     try { await ctx.fiber.dispose(); } finally { await directory.remove(); }
   });
-  const shell = join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+  const shell = pwshPath ?? join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
   const policy = { mode: 'read-only', workspaceRoot: root };
   await ctx.plugin(SessionProjections);
   await ctx.plugin(SandboxPolicy, policy);
@@ -80,7 +80,60 @@ test('native sandbox unavailability during the version probe remains a structure
   await assert.rejects(execute(), { name: 'SandboxUnavailableError', code: 'SANDBOX_UNAVAILABLE' });
 });
 
-test('default pwsh tool preserves structured sandbox unavailability before dispatch', windows, async t => {
+function useExternalShell(t) {
+  const original = CodeBuddyPwshExecutor.prototype.argv;
+  t.mock.method(CodeBuddyPwshExecutor.prototype, 'argv', function (spec) {
+    const argv = original.call(this, spec);
+    argv[0] = join(process.env.SystemRoot, 'System32/WindowsPowerShell/v1.0/powershell.exe');
+    return argv;
+  });
+}
+
+test('verified bundled pwsh runs one confined payload without a separate version process', windows, async t => {
+  const execute = await driverFixture(t);
+  const confine = t.mock.method(WindowsSandboxProvider.prototype, 'confine');
+  const spawn = t.mock.method(WindowsSubprocessRuntime.prototype, 'spawn');
+  const result = await execute();
+  assert.equal(confine.mock.callCount(), 1);
+  const [argv, policy] = confine.mock.calls[0].arguments;
+  assert.equal(policy.mode, 'read-only');
+  assert.equal(argv[pwshCodec], 'core');
+  assert.match(argv.at(-1), /PowerShell runtime changed after preparation/);
+  assert.equal(spawn.mock.callCount(), 1);
+  assert.match(JSON.stringify(result.content), /USER_PAYLOAD/);
+  assert.ok(!result.isError);
+});
+
+test('long Windows commands preserve stdin, confinement, Unicode and the real exit status', windows, async t => {
+  const { powerShellRuntime } = await import('../powershell-runtime.cjs');
+  const { ctx, root } = await fixture(t, powerShellRuntime());
+  const text = '中🚀"$'.repeat(8400);
+  const command = [
+    "$text = @'", text, "'@",
+    'Write-Output "$($text.Length)|$(-join $input)|$($ExecutionContext.SessionState.LanguageMode)"',
+    'if (Get-ChildItem Env:CODEBUDDY_PWSH_BODY_*) { exit 40 }',
+    "Set-Content -LiteralPath 'denied.txt' -Value 'bad' -ErrorAction SilentlyContinue",
+    'exit 42',
+  ].join('\n');
+  const spec = ctx.shell.resolve({ command, stdin: 'STDIN_OK\n', workdir: root });
+  const result = await (await ctx.shell.execute(spec)).result();
+  assert.equal(result.exitCode, 42, result.stderr.text.slice(0, 250));
+  assert.equal(result.stdout.text.trim(), text.length + '|STDIN_OK|ConstrainedLanguage');
+  await assert.rejects(access(join(root, 'denied.txt')), { code: 'ENOENT' });
+});
+
+test('long full-access commands preserve a failing final native command without replay', windows, async t => {
+  const { powerShellRuntime } = await import('../powershell-runtime.cjs');
+  const { ctx, root } = await fixture(t, powerShellRuntime());
+  const command = `# ${'a'.repeat(35000)}\nWrite-Output RUN_ONCE\n$PSNativeCommandUseErrorActionPreference=$false; node -e "process.exit(2)"`;
+  const spec = ctx.shell.resolve({ command, workdir: root, sandboxPolicy: { mode: 'danger-full-access', workspaceRoot: root } });
+  const result = await (await ctx.shell.execute(spec)).result();
+  assert.equal(result.stdout.text.trim(), 'RUN_ONCE');
+  assert.equal(result.exitCode, 1);
+});
+
+test('external pwsh tool preserves structured sandbox unavailability before dispatch', windows, async t => {
+  useExternalShell(t);
   const execute = await driverFixture(t);
   const original = WindowsSandboxProvider.prototype.confine;
   const confine = t.mock.method(WindowsSandboxProvider.prototype, 'confine', function (argv, ...args) {
@@ -150,6 +203,7 @@ test('cancelling a launched version probe drains its real process range without 
 });
 
 test('a short native tool stop wait cannot abandon a running PowerShell version probe', windows, async t => {
+  useExternalShell(t);
   const execute = await driverFixture(t);
   const stop = new AbortController();
   const original = WindowsSubprocessRuntime.prototype.spawn;

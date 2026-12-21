@@ -56,7 +56,7 @@ export type AgentConfiguration = {
   kind: 'team-member'; team: Pick<AgentTeam, 'id' | 'revision' | 'name' | 'avatar'>; slot: TeamSlot;
 });
 export interface AgentSelection { revision: number; profile: AgentProfile | null; legacy: boolean; configuration?: AgentConfiguration }
-export interface AgentCurrent { selection: AgentSelection; effective?: AgentProfile | null; effectiveConfiguration?: AgentConfiguration; pending: boolean; unavailable?: string[] }
+export interface AgentCurrent { thinkingEffort?: AgentEffort; selection: AgentSelection; effective?: AgentProfile | null; effectiveConfiguration?: AgentConfiguration; pending: boolean; unavailable?: string[] }
 export interface AgentPreset { key: string; description: string; tags: string[]; profile: AgentProfile }
 export interface AgentChoice {
   name: string; description?: string; title?: string; roleOnly?: boolean;

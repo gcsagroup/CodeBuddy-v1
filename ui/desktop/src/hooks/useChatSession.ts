@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { currentMessageLocale, defineMessages, useIntl } from '../i18n';
 import { AppEvents } from '../constants/events';
 import { ChatState } from '../types/chatState';
@@ -82,6 +82,9 @@ export function useChatSession({
     unknownFailure
       ? intl.formatMessage({ id: 'chatSubmit.unknown', defaultMessage: 'The request failed without a specific reason. Check the connection or try another model. Do not share raw chat or service responses.' }) + ' [UNKNOWN_FAILURE]'
       : intl.formatMessage({ id: 'chatSubmit.failed', defaultMessage: 'Could not send the message.' }) + ' ' + message, [intl]);
+  // A running submission keeps its original onFinish across chat switches.
+  const inBackground = useRef(background);
+  inBackground.current = background;
   const acpSnapshot = useAcpChatSessionSnapshot(sessionId, background);
   const session = acpSnapshot?.session;
   const chatState = acpSnapshot?.chatState ?? ChatState.LoadingConversation;
@@ -159,7 +162,8 @@ export function useChatSession({
           (latestTerminal.report === undefined || latestTerminal.report.outcome === 'completed'));
       if (!error && terminalConfirmsCompletion) {
         try {
-          if (await window.electron.getSetting('enableNotifications') === true) {
+          if (await window.electron.getSetting('enableNotifications') === true &&
+              (inBackground.current || document.visibilityState !== 'visible' || !document.hasFocus())) {
             let preview = '';
             for (let index = messages.length - 1; index >= 0; index--) {
               const message = messages[index];

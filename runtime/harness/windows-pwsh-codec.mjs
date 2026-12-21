@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { ENCODING_PREAMBLE } from '@deepseek-ai/dsh-pwsh-local';
 import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox';
+import { isBundledPowerShellCore } from '../powershell-runtime.cjs';
 
 export const pwshCodec = Symbol('Windows PowerShell byte-stream family');
 export const windowsPwshCodec = Symbol('Windows ACL carrier codec support');
@@ -49,6 +50,10 @@ export async function preparePwshCodec(executor, spec, policy, signal) {
   };
   let handle;
   try {
+    // The default profile already checked the shipped manifest and file hashes.
+    // Keep the in-process version fence and normal payload confinement in both paths.
+    bounded.throwIfAborted();
+    if (isBundledPowerShellCore(argv[0])) return encodeCommand(argv, 'core');
     const probe = [...argv.slice(0, -1), 'Write-Output $PSVersionTable.PSVersion.Major'];
     const confined = await abortable(executor.ctx.sandbox.confine(probe, { ...policy, mode: 'read-only' }, bounded), bounded);
     // The sandbox owner bounds ACL/worker preparation; the native caller's
@@ -70,16 +75,7 @@ export async function preparePwshCodec(executor, spec, policy, signal) {
       throw Error('The restricted PowerShell version probe did not return a clean numeric version.');
     const major = Number(output.text.trim());
     if (!Number.isSafeInteger(major) || major < 5) throw Error('Unsupported PowerShell runtime version.');
-    const family = major >= 6 ? 'core' : 'legacy';
-    if (!argv.at(-1).startsWith(ENCODING_PREAMBLE)) throw Error('PowerShell encoding prefix no longer matches the locked SDK.');
-    // A configured launcher may select a different engine on a later launch.
-    // Fail in that actual process, without replaying a potentially run command.
-    const expectedVersion = family === 'core' ? '$PSVersionTable.PSVersion.Major -ge 6' : '$PSVersionTable.PSVersion.Major -eq 5';
-    const fence = `if (!(${expectedVersion})) { Write-Error 'PowerShell runtime changed after preparation; requested command was not executed. Retry to re-probe the runtime.'; exit 78 }; `;
-    const encoding = family === 'core' ? '$OutputEncoding=[Text.Encoding]::Default; '
-      : `if ($ExecutionContext.SessionState.LanguageMode -eq 'FullLanguage') { ${ENCODING_PREAMBLE}}; `;
-    argv[argv.length - 1] = fence + encoding + argv.at(-1).slice(ENCODING_PREAMBLE.length);
-    argv[pwshCodec] = family;
+    encodeCommand(argv, major >= 6 ? 'core' : 'legacy');
     checkDeadline();
     return argv;
   } catch (cause) {
@@ -100,4 +96,16 @@ export async function preparePwshCodec(executor, spec, policy, signal) {
     if (cause instanceof SandboxUnavailableError) throw cause;
     throw preparationFailure(policy.mode, cause);
   } finally { clearTimeout(timer); }
+}
+
+function encodeCommand(argv, family) {
+  if (!argv.at(-1).startsWith(ENCODING_PREAMBLE)) throw Error('PowerShell encoding prefix no longer matches the locked SDK.');
+  // Fail in the actual process without replaying a potentially run command.
+  const expectedVersion = family === 'core' ? '$PSVersionTable.PSVersion.Major -ge 6' : '$PSVersionTable.PSVersion.Major -eq 5';
+  const fence = `if (!(${expectedVersion})) { Write-Error 'PowerShell runtime changed after preparation; requested command was not executed.'; exit 78 }; `;
+  const encoding = family === 'core' ? '$OutputEncoding=[Text.Encoding]::Default; '
+    : `if ($ExecutionContext.SessionState.LanguageMode -eq 'FullLanguage') { ${ENCODING_PREAMBLE}}; `;
+  argv[argv.length - 1] = fence + encoding + argv.at(-1).slice(ENCODING_PREAMBLE.length);
+  argv[pwshCodec] = family;
+  return argv;
 }

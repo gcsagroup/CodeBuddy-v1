@@ -13,9 +13,11 @@ export function useAgentModelScope(sessionId: string | null, useNewChatDraft = t
   const reload = useRef<(() => Promise<void>) | undefined>(undefined);
   useEffect(() => {
     let alive = true, version = 0;
-    const refresh = async () => {
+    const refresh = async (retainDisplay = false) => {
       const request = ++version;
-      current.current = undefined; setScope(undefined); setError(undefined);
+      // Refocusing the same window should not unmount an open effort slider.
+      if (!retainDisplay) { current.current = undefined; setScope(undefined); }
+      setError(undefined);
       try {
         const value = !sessionId && !useNewChatDraft ? { key: 'global', scoped: false } : await readAgentModelScope(sessionId);
         if (alive && request === version) {
@@ -31,7 +33,10 @@ export function useAgentModelScope(sessionId: string | null, useNewChatDraft = t
         }
       } catch (cause) { if (alive && request === version) setError(cause instanceof Error ? cause.message : '无法读取智能体模型设置'); }
     };
-    const changed = () => { void refresh(); };
+    const changed = (event: Event) => {
+      const target = (event as CustomEvent<{ sessionId?: string }>).detail?.sessionId;
+      if (!target || target === sessionId) void refresh(event.type === 'focus');
+    };
     reload.current = refresh;
     void refresh();
     window.addEventListener(AppEvents.AGENT_PROFILES_CHANGED, changed);

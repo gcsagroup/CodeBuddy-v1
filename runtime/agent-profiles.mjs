@@ -159,13 +159,14 @@ export function agentBaselineConfiguration(session) {
 export async function currentAgentSelection(host, sessionId) {
   const committedInputs = await host.driver.agentInputIds?.(sessionId, { committedOnly: true }) ?? [];
   // Read one detached configuration snapshot without cloning the transcript.
-  const session = host.session(sessionId, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
+  const session = host.session(sessionId, { fields: ['agentProfile', 'agentSelection', 'agentInputs', 'thinkingEffort'] });
   const selection = sessionAgentSelection(session);
   const effectiveConfiguration = committedInputs.length ? agentInputConfiguration(session, committedInputs.at(-1)) : agentBaselineConfiguration(session);
   let unavailable = [];
   try { unavailable = await host.driver.mainAgentUnavailable?.(sessionId, selection.profile) ?? []; }
   catch { /* Availability hints cannot fail an already committed selection. */ }
   return { selection, effective: agentConfigurationProfile(effectiveConfiguration),
+    ...(session.thinkingEffort ? { thinkingEffort: session.thinkingEffort } : {}),
     ...(session.agentSelection?.version === 2 ? { effectiveConfiguration } : {}),
     pending: agentConfigurationPreferenceKey(effectiveConfiguration) !== agentConfigurationPreferenceKey(sessionAgentConfiguration(session)), unavailable };
 }

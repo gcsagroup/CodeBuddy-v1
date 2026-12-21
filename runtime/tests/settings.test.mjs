@@ -1,4 +1,6 @@
 import test from 'node:test';
+import fs from 'node:fs/promises';
+import { resolveSessionExtensions } from '../session-extensions.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -28,6 +30,32 @@ test('fresh defaults enable the verified time tool on the host and retain an exp
   await settings.initialize();
   assert.equal(store.read().extensions.find(e => e.configKey === 'commonqueries').enabled, false);
   assert.equal(store.read().extensions.filter(e => e.configKey === 'commonqueries').length, 1);
+});
+
+test('missing Computer Use stays configured but cannot block chat or revive a stale server', async t => {
+  const { settings, store, dir } = await fixture(t);
+  await settings.initialize();
+  const name = 'qwen_computer';
+  await settings.request('config/extensions/add', {
+    extension: { type: 'builtin', name, bundled: true }, enabled: true,
+  });
+  const stat = fs.lstat;
+  t.mock.method(fs, 'lstat', async (file, ...args) => {
+    if (path.basename(String(file)).startsWith('qwen-computer-use'))
+      throw Object.assign(new Error('missing fixture binary'), { code: 'ENOENT' });
+    return stat(file, ...args);
+  });
+  const session = { id: 'test', cwd: dir, mcpServers: [{ name, command: 'stale' }] };
+  const snapshot = await resolveSessionExtensions(session, settings);
+  assert.ok(snapshot.selected.some(e => e.configKey === 'developer'));
+  assert.ok(!snapshot.selected.some(e => e.configKey === name));
+  const config = await Compat.prototype.sessionMcpConfiguration.call({ store }, session, snapshot);
+  assert.ok(!config.mcpServers.some(server => server.serverName === name));
+  const listed = await settings.request('config/extensions/list', {});
+  assert.equal(listed.extensions.find(e => e.configKey === name).enabled, true);
+  assert.ok(listed.warnings.some(message => message.includes('Computer Use')));
+  await settings.request('config/extensions/set-enabled', { configKey: name, enabled: false });
+  assert.deepEqual((await settings.request('config/extensions/list', {})).warnings, []);
 });
 
 test('per-model context capacity persists, clears, validates atomically and is not shared across models', async t => {

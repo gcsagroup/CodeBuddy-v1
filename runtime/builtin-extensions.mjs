@@ -97,9 +97,10 @@ async function verifiedEntry(entry, platform = process.platform, arch = process.
 export async function listAvailableBuiltins({
   platform = process.platform,
   arch = process.arch,
+  names,
 } = {}) {
   return Promise.all(
-    Object.entries(builtins).map(async ([name, entry]) => {
+    Object.entries(builtins).filter(([name]) => !names || names.has(name)).map(async ([name, entry]) => {
       let reason;
       try {
         await verifiedEntry(entry, platform, arch);

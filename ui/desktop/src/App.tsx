@@ -613,7 +613,7 @@ export function AppInner() {
     };
   }, []);
 
-  const { addExtension } = useConfig();
+  const { addExtension, extensionWarnings } = useConfig();
 
   useEffect(() => {
     try {
@@ -888,7 +888,7 @@ export function AppInner() {
       <RecipeParamsModalContainer />
       <div data-platform={window.electron?.platform} className="desktop-shell relative w-screen h-screen overflow-hidden bg-background-secondary flex flex-col">
         {location.pathname !== '/launcher' && location.pathname !== '/standalone-app' && <WindowMenuBar />}
-        <RuntimeUpdateNotice enabled={location.pathname !== '/launcher' && location.pathname !== '/standalone-app'}>
+        <RuntimeUpdateNotice extensionWarnings={extensionWarnings} enabled={location.pathname !== '/launcher' && location.pathname !== '/standalone-app'}>
         <div className="relative w-full flex-1 min-h-0">
           <CodeProRouteGuard>
             <Routes location={settingsBackgroundLocation ?? location}>

@@ -231,7 +231,7 @@ export const ConfigProvider: React.FC<ConfigProviderProps> = ({ children }) => {
         extensions = refreshedResponse.extensions;
 
         setExtensionsList(extensions);
-        setExtensionWarnings(extensionsResponse.warnings || []);
+        setExtensionWarnings(refreshedResponse.warnings || []);
         // Fresh installs can reuse the user's existing login. Never replace an
         // existing connection, custom endpoint or explicit disabled preference.
         if (newGitHubConnection && typeof window.electron.githubCliStatus === 'function') {

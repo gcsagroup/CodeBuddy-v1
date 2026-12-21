@@ -199,3 +199,19 @@ test('startup timeout stops a stalled initialization independently of the tool t
   assert.match(result.value.guidance, /ask before substituting/i);
   assert.equal(f.calls.length, 0);
 });
+
+test('ordinary chat continues while Computer Use is stalled and after startup failure', { timeout: 15000 }, async t => {
+  const f = await fixture(t);
+  const { sessionId } = await f.create({
+    mcpServers: [{ ...f.mcp, serverName: 'qwen_computer', startupTimeoutMs: 2000 }],
+  });
+  await f.driver.prompt(sessionId, 'Reply without using tools.');
+  assert.equal(f.requests.length, 1);
+  assert.equal(f.driver.extensionStatus(sessionId)[0].status, 'connecting');
+  for (let i = 0; i < 100 && f.driver.extensionStatus(sessionId)[0].status === 'connecting'; i++)
+    await delay(50);
+  assert.equal(f.driver.extensionStatus(sessionId)[0].status, 'error');
+  await f.driver.prompt(sessionId, 'Continue without using tools.');
+  assert.equal(f.requests.length, 2);
+  assert.equal(f.calls.length, 0);
+});

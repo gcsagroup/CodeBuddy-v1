@@ -425,7 +425,7 @@ function BuiltInToolDetails({ item, onClose }: { item?: ToolboxItem; onClose: ()
 
 export default function ToolboxView() {
   const intl = useIntl();
-  const { extensionsList, setExtensionEnabled } = useConfig();
+  const { extensionsList, setExtensionEnabled, extensionWarnings = [] } = useConfig();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const sessionId = searchParams.get('sessionId');
@@ -474,6 +474,7 @@ export default function ToolboxView() {
     errors: {},
     warnings: [],
   });
+  const inlineWarnings = result.warnings.filter(message => !extensionWarnings.includes(message));
   const [loading, setLoading] = useState(true);
   const refreshVersion = useRef(0);
   const [query, setQuery] = useState(searchParams.get('query') ?? '');
@@ -771,9 +772,9 @@ export default function ToolboxView() {
           </div>
 
           {sessionError && <p role="alert" className="mb-4 text-sm text-text-secondary">{sessionError}</p>}
-          {(Object.values(result.errors).length > 0 || result.warnings.length > 0) && (
+          {(Object.values(result.errors).length > 0 || inlineWarnings.length > 0) && (
             <div className="mb-4 space-y-1 rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3 text-sm">
-              {[...new Set([...Object.values(result.errors), ...result.warnings])].map(
+              {[...new Set([...Object.values(result.errors), ...inlineWarnings])].map(
                 (message) => (
                   <p key={message} className="flex items-center gap-2">
                     <AlertTriangle className="size-4" />

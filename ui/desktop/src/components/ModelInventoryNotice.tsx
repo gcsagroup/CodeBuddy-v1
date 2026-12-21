@@ -22,9 +22,11 @@ export function parseInventoryNotices(value: unknown): InventoryNotice[] {
       (change.fields === undefined || Array.isArray(change.fields) && change.fields.every(field => typeof field === 'string'))));
 }
 
-export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryNotice[]; refresh: () => Promise<void> }) {
+export function ModelInventoryNotice({ notices, refresh, extensionWarnings = [] }: { notices: InventoryNotice[]; extensionWarnings?: string[]; refresh: () => Promise<void> }) {
   const intl = useIntl();
   const speech = useSyncExternalStore(speechPlayback.subscribe, speechPlayback.getSnapshot);
+  const warnings = [...new Set(extensionWarnings)];
+  const count = notices.length + warnings.length + (speech.error ? 1 : 0);
   const [speechPreview, setSpeechPreview] = useState(false);
   useEffect(() => {
     setSpeechPreview(Boolean(speech.error));
@@ -91,8 +93,8 @@ export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryN
     return () => document.removeEventListener('keydown', dismiss);
   }, [collapsed, toast.length]);
   useEffect(() => {
-    if (!notices.length) setCollapsed(true);
-  }, [notices.length]);
+    if (!count) setCollapsed(true);
+  }, [count]);
   useEffect(() => {
     if (collapsed) return;
     const closeOutside = (event: globalThis.PointerEvent) => { if (!root.current?.contains(event.target as Node)) setCollapsed(true); };
@@ -101,7 +103,7 @@ export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryN
     document.addEventListener('keydown', closeEscape);
     return () => { document.removeEventListener('pointerdown', closeOutside); document.removeEventListener('keydown', closeEscape); };
   }, [collapsed]);
-  if (!notices.length && !speech.error) return null;
+  if (!count) return null;
   const removed = notices.some(notice => notice.changes.some(change => change.kind === 'removed'));
   const refreshFailed = notices.some(notice => notice.failed);
   const loading = busy || notices.some(notice => notice.loading);
@@ -165,12 +167,21 @@ export function ModelInventoryNotice({ notices, refresh }: { notices: InventoryN
     return [status && `HTTP ${status}`, network ?? (reason ? intl.formatMessage(reason) : selectNativeText(intl.locale, 'The service did not report a specific cause. Retry this connection.', '服务未提供具体原因，请重试此连接。', '服務未提供具體原因，請重試此連線。'))].filter(Boolean).join(' · ');
   };
   return <div ref={root} className="model-connection-center">
-    <button className="model-connection-trigger" aria-label={speech.error ? selectNativeText(intl.locale, 'Notifications', '通知', '通知') : selectNativeText(intl.locale, 'Model connection notifications', '模型连接通知', '模型連線通知')}
+    <button className="model-connection-trigger" aria-label={speech.error || warnings.length ? selectNativeText(intl.locale, 'Notifications', '通知', '通知') : selectNativeText(intl.locale, 'Model connection notifications', '模型连接通知', '模型連線通知')}
       aria-expanded={!collapsed} onClick={() => { setToast([]); setCollapsed(!collapsed); }}>
       {loading ? <RefreshCw size={17} className="model-inventory-spinning" /> : <Bell size={17} />}
-      <span className="model-connection-count">{notices.length + (speech.error ? 1 : 0)}</span>
+      <span className="model-connection-count">{count}</span>
     </button>
     <div className="model-connection-panels">
+    {!collapsed && warnings.map(message => (
+      <div className="model-inventory-notice" key={message}>
+        <div className="model-inventory-header">
+          <AlertCircle size={18} aria-hidden="true" />
+          <div className="model-inventory-summary"><p>{message}</p></div>
+          <button className="model-inventory-close" aria-label={selectNativeText(intl.locale, 'Close', '关闭', '關閉')} onClick={() => setCollapsed(true)}><X size={16} /></button>
+        </div>
+      </div>
+    ))}
     {speech.error && (!collapsed || speechPreview) && <section className="model-inventory-notice model-connection-toast" aria-label={selectNativeText(intl.locale, 'Speech playback failed', '语音播报失败', '語音播報失敗')}>
       <div className="model-inventory-header">
         <AlertCircle size={18} aria-hidden="true" />

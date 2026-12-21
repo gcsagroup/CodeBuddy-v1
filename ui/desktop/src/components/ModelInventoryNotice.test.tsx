@@ -163,3 +163,17 @@ it('refreshes diagnostics after a rejected retry and scopes feedback to that con
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(2));
   expect(screen.getByText(/Refresh completed/)).toBeInTheDocument();
 });
+
+it('keeps repeated tool warnings in the bell without a toast and removes recovered ones', () => {
+  const props = { notices: [], refresh: async () => {} };
+  const message = 'Computer Use 暂不可用，其他功能不受影响。';
+  const view = render(<ModelInventoryNotice {...props} extensionWarnings={[message, message]} />, { wrapper: IntlTestWrapper });
+  const bell = screen.getByRole('button', { name: 'Notifications' });
+  expect(bell).toHaveTextContent('1');
+  expect(screen.queryByText(message)).toBeNull();
+  fireEvent.click(bell);
+  expect(screen.getByText(message)).toBeVisible();
+  view.rerender(<ModelInventoryNotice {...props} extensionWarnings={[]} />);
+  expect(screen.queryByText(message)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
+});

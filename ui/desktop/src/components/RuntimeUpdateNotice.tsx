@@ -11,7 +11,7 @@ export function RuntimeNotificationSlot({ className }: { className?: string }) {
   return <div ref={setHost} className={className} />;
 }
 
-export function RuntimeUpdateNotice({ children, enabled = true }: { children?: ReactNode; enabled?: boolean }) {
+export function RuntimeUpdateNotice({ children, enabled = true, extensionWarnings }: { children?: ReactNode; enabled?: boolean; extensionWarnings?: string[] }) {
   const intl = useIntl();
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [restartRequired, setRestartRequired] = useState(false);
@@ -50,7 +50,7 @@ export function RuntimeUpdateNotice({ children, enabled = true }: { children?: R
     window.addEventListener('focus', refresh);
     return () => { active = false; window.clearInterval(timer); window.removeEventListener('focus', refresh); };
   }, [enabled]);
-  const notification = enabled ? <ModelInventoryNotice notices={notices} refresh={refreshNotices} /> : null;
+  const notification = enabled ? <ModelInventoryNotice extensionWarnings={extensionWarnings} notices={notices} refresh={refreshNotices} /> : null;
   return <NotificationHost.Provider value={setHost}>{enabled && restartRequired && <div role="status" data-runtime-update className="shrink-0 px-4 py-2 text-sm bg-background-secondary text-text-default border-b border-border-default">
     {intl.formatMessage({ id: 'runtime.sourceChanged', defaultMessage: 'The runtime has been updated. Finish active tasks, then close and restart CodeBuddy to load the changes.' })}
   </div>}{host ? createPortal(notification, host) : <div className="runtime-notification-fallback">{notification}</div>}{children}</NotificationHost.Provider>;

@@ -10,7 +10,15 @@ import { protectSecret, revealSecret, credentialPromptsSuppressed } from './secr
 import { extensionName, extensionConfigKey, extensionSnapshotChanged } from './session-extensions.mjs';
 import { comfyuiUrl } from './comfyui-tool.mjs';
 import { permissionPresets } from './permission-presets.mjs';
-import { listAvailableBuiltins } from './builtin-extensions.mjs';
+import { isBuiltinMcp, listAvailableBuiltins } from './builtin-extensions.mjs';
+
+// Check only enabled bundled MCPs. A missing optional binary must not prevent
+// ordinary prompts, and its registered name still shadows stale session servers.
+async function unavailableBuiltins(entries) {
+  const names = new Set(entries.filter(e => e.enabled && isBuiltinMcp(e.extension)).map(e => e.extension.name));
+  if (!names.size) return [];
+  return (await listAvailableBuiltins({ names })).filter(row => !row.available);
+}
 
 const permissionLevels = new Set(['always_allow', 'ask_before', 'never_allow']);
 const roles = new Set(['main', 'planner', 'coder', 'tester', 'reviewer']);
@@ -139,8 +147,14 @@ export class RuntimeSettings {
       extension: await this.decodeExtension(entry),
       enabled: entry.enabled, configKey: entry.configKey,
     })));
+    const unavailable = await unavailableBuiltins(entries);
     assertCurrent();
-    return { configured, entries, assertCurrent };
+    return {
+      configured,
+      entries: entries.filter(entry => !isBuiltinMcp(entry.extension) ||
+        !unavailable.some(row => row.configKey === entry.extension.name)),
+      assertCurrent,
+    };
   }
   async saveExtension(p, replacing = false, { installingSessionId, signal, requireNew = false } = {}) {
     const extension = structuredClone(p.extension);
@@ -199,7 +213,12 @@ export class RuntimeSettings {
     switch (name) {
       case 'model-capabilities/image-status': return this.checkImageInput(p, false);
       case 'model-capabilities/verify-image': return this.checkImageInput(p, true);
-      case 'config/extensions/list': return { extensions: await this.extensions(), warnings: [] };
+      case 'config/extensions/list': {
+        const extensions = await this.extensions();
+        const missing = await unavailableBuiltins(extensions);
+        const warnings = missing.map(row => row.extension.display_name + ' 暂不可用，其他功能不受影响。');
+        return { extensions, warnings };
+      }
       case 'config/extensions/add': return this.saveExtension(p);
       case 'config/extensions/update': return this.saveExtension(p, true);
       case 'config/extensions/remove':

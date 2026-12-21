@@ -24,6 +24,8 @@ const [{ Navigation }, { NavigationProvider, useNavigationContext }, { ModelThin
   import('../../src/components/ThinkingEffortPicker'), import('../../src/acp/providers'), import('../../src/i18n'),
 ]);
 const messages = await loadMessages('zh-CN');
+const { readAgentModelScope } = await import('../../src/components/custom-agents/agentModelScope');
+const scope = await readAgentModelScope('t-new');
 function Route() { const location = useLocation(); return <output data-testid="route">{JSON.stringify({ path: location.pathname, state: location.state })}</output>; }
 function Fixture() {
   const location = useLocation();
@@ -37,9 +39,9 @@ function Fixture() {
       <button type="button" onClick={() => setIsNavExpanded(true)}>展开导航</button>
     )}
     <Route /><div style={{ marginTop: 200 }}>
-    <ModelThinkingMenu provider="fixture" model="model" deferUntilSubmit presentation="slider"
+    <ModelThinkingMenu provider="fixture" model="model" deferUntilSubmit presentation="slider" agentScope={scope}
       initialSettings={{ thinking: { options: ['low', 'medium', 'high'], value: 'high', toggle: false }, contextWindow: 64000, contextSource: 'catalog' }} />
-    <button onClick={() => void providers.applyThinkingDraft('fixture', 'model')}>发送测试任务</button>
+    <button onClick={() => void providers.applySessionThinkingDraft('t-new', 'fixture', 'model')}>发送测试任务</button>
   </div></div>
 </div>; }
 const listPage = new URLSearchParams(window.location.search).get('listPage');

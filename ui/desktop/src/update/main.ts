@@ -110,12 +110,21 @@ export function registerProductUpdates(options: {
           app.quit();
         } else {
           await options.closeForUpdate();
+          let detail = 'mac-stage';
           try {
             // Squirrel installs staged updates on ordinary application exit too.
             // Hand it bytes only after consent, task settlement and durable saves.
             await mac.stage(candidate, file, globalThis.AbortSignal.timeout(5 * 60 * 1000));
+            detail = 'mac-restart';
             await mac.install();
           } catch (error) {
+            // The runtime has stopped. Keep the failure visible after recovery
+            // without persisting native errors containing local paths or feed URLs.
+            log.warn(`Mac update failed at ${detail} for ${candidate.version}`);
+            await writeFile(
+              path.join(directory, 'last-install-result.json'),
+              JSON.stringify({ status: 'failed', version: candidate.version, detail })
+            ).catch(() => log.warn('Could not save Mac update failure receipt.'));
             app.relaunch();
             app.quit();
             throw error;

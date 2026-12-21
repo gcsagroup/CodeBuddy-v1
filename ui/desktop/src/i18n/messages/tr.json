@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "İndirmeye devam et"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "Yeniden bağlanılıyor… Deneme {attempt}"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "Güncellemeyi indir"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "Güncelleme hazır"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "Güncelleme paketi doğrulanıyor…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

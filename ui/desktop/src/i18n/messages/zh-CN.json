@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "更新已下载，可继续工作或选择重启更新。重启会停止当前任务，已保存的聊天、配置和文件会保留。"
   },
+  "productUpdate.resume": {
+    "defaultMessage": "继续下载"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "正在重连… 第 {attempt} 次重试"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "下载更新"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "更新已就绪"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "正在校验更新包…"
   },
   "productUpdate.version": {
     "defaultMessage": "当前版本：{version}"

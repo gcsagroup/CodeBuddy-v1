@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Update downloaded. Keep working, or restart when ready. Restarting will stop running tasks; saved chats, settings and files will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "Resume download"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "Reconnecting… Attempt {attempt}"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "Download update"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "Update ready"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "Verifying update package…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

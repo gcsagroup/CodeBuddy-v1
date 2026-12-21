@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -120,7 +120,7 @@ describe('public GitHub update release contract', () => {
     expect(await readFile(file)).toEqual(bytes);
     expect(progress).toHaveBeenLastCalledWith(100);
     await expect(
-      source({ bytes: Buffer.from('broken') }).download(selected, root, signal(), progress)
+      source({ bytes: Buffer.alloc(bytes.length) }).download(selected, root, signal(), progress)
     ).rejects.toThrow('校验失败');
     expect(await readdir(root)).toEqual([artifact.name]);
     expect(await readFile(file)).toEqual(bytes);
@@ -177,5 +177,107 @@ describe('public GitHub update release contract', () => {
       githubRequest('https://api.github.com/repos/gcsagroup/CodeBuddy-v1/releases/assets/1', signal(), true)
     ).rejects.toThrow('destination');
     expect(request).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('resumable release downloads', () => {
+  const partial = (root: string) => path.join(root, artifact.sha256 + '.partial');
+  const chunk = (start: number) =>
+    new Response(new Uint8Array(bytes.subarray(start)), {
+      status: 206,
+      headers: { 'Content-Range': `bytes ${start}-${bytes.length - 1}/${bytes.length}` },
+    });
+  async function fixture(reply: (offset: number) => Response) {
+    const selected = (await source().check('1.0.0', 'stable', 'win32', 'x64', signal()))!;
+    const root = await directory();
+    const request = vi.fn(
+      async (url: string, _signal: AbortSignal, _binary?: boolean, offset = 0) =>
+        url.endsWith('/releases/4') ? json(release) : reply(offset)
+    );
+    return { selected, root, request, api: new GitHubReleaseSource(request) };
+  }
+  it('re-reads the release and resumes a truncated body from durable bytes', async () => {
+    const offsets: number[] = [];
+    const { api, root, selected, request } = await fixture((offset) => {
+      offsets.push(offset);
+      return offset ? chunk(offset) : new Response(new Uint8Array(bytes.subarray(0, 7)));
+    });
+    const progress = vi.fn();
+    const file = await api.download(selected, root, signal(), progress);
+    expect(await readFile(file)).toEqual(bytes);
+    expect(offsets).toEqual([0, 7]);
+    expect(request).toHaveBeenCalledTimes(4);
+    expect(progress).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.objectContaining({ retry: 1, received: 7 })
+    );
+  });
+  it.each([200, 416])(
+    'starts fresh on HTTP %i instead of appending a full file',
+    async (status) => {
+      const { api, root, selected } = await fixture((offset) =>
+        offset && status === 416
+          ? new Response(null, { status })
+          : new Response(new Uint8Array(bytes))
+      );
+      await writeFile(partial(root), bytes.subarray(0, 5));
+      expect(await readFile(await api.download(selected, root, signal(), vi.fn()))).toEqual(bytes);
+    }
+  );
+  it('never appends an invalid range or passes it to the installer', async () => {
+    const { api, root, selected } = await fixture(() => chunk(3));
+    await writeFile(partial(root), bytes.subarray(0, 5));
+    await expect(api.download(selected, root, signal(), vi.fn())).rejects.toThrow('范围');
+    expect(await readFile(partial(root))).toEqual(bytes.subarray(0, 5));
+  });
+  it('aborts backoff immediately on cancellation and preserves the partial', async () => {
+    const { api, root, selected, request } = await fixture(
+      () => new Response(null, { status: 503 })
+    );
+    await writeFile(partial(root), bytes.subarray(0, 5));
+    const abort = new AbortController();
+    await expect(
+      api.download(selected, root, abort.signal, (_, p) => {
+        if (p?.retry) abort.abort();
+      })
+    ).rejects.toThrow();
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(await readFile(partial(root))).toEqual(bytes.subarray(0, 5));
+  });
+  it('rejects corrupt cached bytes even when the server returns a valid suffix', async () => {
+    const { api, root, selected } = await fixture(chunk);
+    await writeFile(partial(root), Buffer.alloc(6));
+    await expect(api.download(selected, root, signal(), vi.fn())).rejects.toThrow('校验失败');
+    expect(await readdir(root)).toEqual([]);
+  });
+  it('does not retry a withdrawn release or download even a complete cached partial', async () => {
+    const { root, selected } = await fixture(chunk);
+    await writeFile(partial(root), bytes);
+    const request = vi.fn(async () => new Response(null, { status: 404 }));
+    await expect(
+      new GitHubReleaseSource(request).download(selected, root, signal(), vi.fn())
+    ).rejects.toThrow('撤回');
+    expect(request).toHaveBeenCalledOnce();
+    expect(await readdir(root)).toEqual([artifact.sha256 + '.partial']);
+  });
+  it('passes Range through GitHub redirects without forwarding API credentials', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { location: 'https://release-assets.githubusercontent.com/file' },
+        })
+      )
+      .mockResolvedValueOnce(chunk(5));
+    vi.stubGlobal('fetch', request);
+    await githubRequest(
+      'https://api.github.com/repos/gcsagroup/CodeBuddy-v1/releases/assets/6',
+      signal(),
+      true,
+      5
+    );
+    expect(request.mock.calls[0][1].headers.Range).toBe('bytes=5-');
+    expect(request.mock.calls[1][1].headers).toEqual({ Range: 'bytes=5-' });
   });
 });

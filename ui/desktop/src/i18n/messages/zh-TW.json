@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "更新已下載，可繼續工作或選擇重新啟動更新。重新啟動會停止目前工作，已儲存的聊天、設定與檔案會保留。"
   },
+  "productUpdate.resume": {
+    "defaultMessage": "繼續下載"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "正在重新連線… 第 {attempt} 次重試"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "下載更新"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "更新已就緒"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "正在驗證更新套件…"
   },
   "productUpdate.version": {
     "defaultMessage": "目前版本：{version}"

@@ -162,10 +162,16 @@ test('scoped pins, folder actions and deferred thinking changes work with real b
     await page.getByRole('button', { name: /思考强度/ }).click();
     const slider = page.getByRole('slider'); await slider.focus();
     for (const key of ['Home', 'ArrowRight', 'End', 'Home']) await page.keyboard.press(key);
+    const sessionWrites = () => requests.filter(r => r.method === 'session-config');
+    expect(sessionWrites()).toHaveLength(0);
     expect(requests.filter(r => r.method === 'config-save')).toHaveLength(0);
     await page.keyboard.press('Escape'); await page.getByRole('button', { name: '发送测试任务' }).click();
-    await expect.poll(() => requests.filter(r => r.method === 'config-save').length).toBe(1);
-    expect(requests.at(-1)!.input.fields).toEqual([{ key: 'thinkingEffort:model', value: 'low' }]);
+    await expect.poll(sessionWrites).toHaveLength(1);
+    expect(sessionWrites()[0].input).toMatchObject({ sessionId: 't-new', configId: 'provider_model' });
+    expect(JSON.parse(String(sessionWrites()[0].input.value))).toMatchObject({
+      providerId: 'fixture', modelId: 'model', thinkingEffort: 'low',
+    });
+    expect(requests.filter(r => r.method === 'config-save')).toHaveLength(0);
     await page.screenshot({ path: test.info().outputPath('sidebar-effort.png') });
     expect(errors).toEqual([]);
   } finally { await page.close(); }

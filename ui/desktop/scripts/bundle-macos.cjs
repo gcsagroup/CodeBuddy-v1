@@ -43,6 +43,17 @@ function verifyHarnessBundle(app, arch, expectedManifest, phase) {
   return root;
 }
 
+// Gate the actual signed bundle without following framework symlinks or
+// changing permissions after signing. ShipIt must be able to update metadata.
+function verifyUpdatePermissions(app) {
+  for (const entry of fs.readdirSync(app, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() && !entry.isDirectory()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    if (!(fs.lstatSync(file).mode & 0o200))
+      throw new Error(`Read-only macOS update resource: ${path.relative(app, file)}`);
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: {
     arch: { type: 'string', default: process.arch },
@@ -107,6 +118,7 @@ async function main() {
   // Exercise the installed-layout interpreter and libraries after signing.
   run(path.join(packaged, 'node/node'), [path.join(repo, 'scripts/verify-harness-stage.mjs'), packaged, build], repo, env);
   run('codesign', ['--verify', '--deep', '--strict', output.app], desktop, env);
+  verifyUpdatePermissions(output.app);
   run('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', output.app, output.zip], desktop, env);
   buildDmg({ app: output.app, dmg: output.dmg, build,
     run: (command, args) => run(command, args, desktop, env) });
@@ -124,5 +136,5 @@ async function main() {
   console.log(`macOS ${values.arch}: ${output.dmg}\n${output.zip}\nSource: ${source.revision} (dirty=${source.dirty})`);
 }
 
-module.exports = { main, verifyHarnessBundle };
+module.exports = { main, verifyHarnessBundle, verifyUpdatePermissions };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });

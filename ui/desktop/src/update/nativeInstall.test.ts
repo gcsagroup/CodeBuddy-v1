@@ -83,6 +83,11 @@ it('a failed installer is reported after restart, without exposing command detai
     expect(previousInstallError(root, '1.43.10')).toContain('上次');
     expect(previousInstallError(root, '1.43.10')).not.toContain('private path');
     expect(previousInstallError(root, '1.43.11')).toBeUndefined();
+    for (const [detail, hint] of [['mac-stage', 'DMG'], ['mac-restart', '保存所有窗口']]) {
+      await writeFile(file, JSON.stringify({ status: 'failed', version: '1.43.26', detail }));
+      expect(previousInstallError(root, '1.43.25')).toContain(hint);
+      expect(previousInstallError(root, '1.43.26')).toBeUndefined();
+    }
     await writeFile(file, JSON.stringify({ status: 'installed', version: '1.43.11' }));
     expect(previousInstallError(root, '1.43.10')).toBeUndefined();
   } finally {

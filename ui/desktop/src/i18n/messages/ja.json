@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "ダウンロードを再開"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "再接続中… {attempt} 回目"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "更新をダウンロード"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "更新の準備完了"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "更新パッケージを検証中…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

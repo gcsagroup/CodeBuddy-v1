@@ -25,13 +25,15 @@ const client = {
       !s.archived && s.title.toLocaleLowerCase().includes(query)
     ) };
   },
+  setSessionConfigOption: (input: unknown) => request('session-config', input),
   goose: {
     sessionInfo_unstable: async ({ sessionId }: any) => ({ session: records.find(s => s.id === sessionId) }),
     sessionArchive_unstable: async ({ sessionId }: any) => { await request('archive', { sessionId }); const record: any = records.find(s => s.id === sessionId); record.archived = true; },
     providersConfigSave_unstable: (input: unknown) => request('config-save', input),
   },
   extMethod: async (method: string, input: unknown) =>
-    method === '_goose/unstable/native-schedules/catalog' && new URLSearchParams(location.search).get('listPage') === 'schedule'
+    method === '_codebuddy/agents/current' ? { selection: { revision: 0, profile: null, legacy: false } }
+    : method === '_goose/unstable/native-schedules/catalog' && new URLSearchParams(location.search).get('listPage') === 'schedule'
       ? { records: [{ id: 'schedule-fixture', kind: 'every', everySeconds: 60,
           title: '定期检查项目', prompt: '检查项目进度', sessionId: 'a-new', status: 'active',
           scheduledAt: '2030-01-01T00:00:00Z' }] }

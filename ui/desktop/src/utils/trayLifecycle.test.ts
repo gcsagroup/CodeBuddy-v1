@@ -72,4 +72,20 @@ describe('Windows close to tray', () => {
     expect(f.close().preventDefault).not.toHaveBeenCalled();
     expect(f.window.hide).not.toHaveBeenCalled();
   });
+
+  it('leaves the approved macOS restart to the updater even without a menu bar icon', () => {
+    const f = fixture('darwin');
+    f.setTray(false);
+    f.approve();
+    expect(f.close().preventDefault).not.toHaveBeenCalled();
+    f.app.emit('window-all-closed');
+    expect(f.app.quit).not.toHaveBeenCalled();
+  });
+
+  it('still requests normal quit when the last macOS window closes without a tray', () => {
+    const f = fixture('darwin');
+    f.setTray(false);
+    f.app.emit('window-all-closed');
+    expect(f.app.quit).toHaveBeenCalledOnce();
+  });
 });

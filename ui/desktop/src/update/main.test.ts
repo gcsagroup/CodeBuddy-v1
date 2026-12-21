@@ -4,7 +4,7 @@ const hooks = vi.hoisted(() => ({
   dialog: vi.fn(), stop: vi.fn(), reserve: vi.fn(), release: vi.fn(),
   prepare: vi.fn(), commit: vi.fn(), cancel: vi.fn(), stage: vi.fn(), macInstall: vi.fn(),
   quit: vi.fn(), relaunch: vi.fn(), background: vi.fn(), on: vi.fn(),
-  preflight: vi.fn(), handle: vi.fn(), check: vi.fn(), channel: vi.fn(),
+  preflight: vi.fn(), handle: vi.fn(), check: vi.fn(), channel: vi.fn(), write: vi.fn(),
 }));
 vi.mock('electron', () => ({
   app: { isPackaged: true, getPath: () => 'fixture', getVersion: () => '1.0.0', getLocale: () => 'zh-CN', on: hooks.on, removeListener: vi.fn(), quit: hooks.quit, relaunch: hooks.relaunch },
@@ -13,7 +13,7 @@ vi.mock('electron', () => ({
   dialog: { showMessageBox: hooks.dialog }, ipcMain: { handle: hooks.handle },
 }));
 vi.mock('node:fs/promises', () => {
-  const methods = { mkdir: async () => {}, writeFile: async () => {} };
+  const methods = { mkdir: async () => {}, writeFile: hooks.write };
   return { ...methods, default: methods };
 });
 vi.mock('../utils/logger', () => ({ default: { warn: vi.fn() } }));
@@ -28,7 +28,7 @@ vi.mock('./controller', () => ({ UpdateController: class {
   cancel = vi.fn();
   constructor(options: { channel: string; install: (candidate: unknown) => Promise<void | false> }) {
     hooks.channel(options.channel);
-    hooks.install = () => options.install({ artifact: {} });
+    hooks.install = () => options.install({ version: '1.43.26', artifact: {} });
   }
 } }));
 vi.mock('./nativeInstall', () => ({
@@ -41,6 +41,7 @@ const platform = process.platform;
 beforeEach(() => {
   Object.defineProperty(process, 'platform', { value: 'win32' });
   vi.resetAllMocks();
+  hooks.write.mockResolvedValue(undefined);
   hooks.dialog.mockResolvedValue({ response: 1 });
   hooks.stop.mockResolvedValue(undefined);
   hooks.reserve.mockReturnValue(hooks.release);
@@ -76,6 +77,19 @@ it('defers scheduled checks until after startup, repeats and stops on quit', asy
   hooks.on.mock.calls.find(([event]) => event === 'will-quit')![1]();
   await vi.advanceTimersByTimeAsync(6 * 3600000);
   expect(hooks.background).toHaveBeenCalledTimes(2);
+});
+it.each(['stage', 'macInstall'] as const)('keeps a safe Mac failure receipt before restarting after %s', async step => {
+  Object.defineProperty(process, 'platform', { value: 'darwin' });
+  hooks[step].mockRejectedValueOnce(new Error('private path and URL'));
+  await expect(hooks.install!()).rejects.toThrow('private path');
+  const index = hooks.write.mock.calls.findIndex(([file]) => file.endsWith('last-install-result.json'));
+  expect(index).toBeGreaterThanOrEqual(0);
+  expect(JSON.parse(hooks.write.mock.calls[index][1])).toEqual({
+    status: 'failed', version: '1.43.26', detail: step === 'stage' ? 'mac-stage' : 'mac-restart',
+  });
+  expect(hooks.write.mock.invocationCallOrder[index]).toBeLessThan(hooks.relaunch.mock.invocationCallOrder[0]);
+  expect(hooks.quit).toHaveBeenCalledOnce();
+  expect(hooks.release).toHaveBeenCalledOnce();
 });
 for (const target of ['win32', 'darwin']) {
   it(`${target}: Later leaves tasks/terminals untouched; confirmed update waits for saving`, async () => {

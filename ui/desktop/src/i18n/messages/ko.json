@@ -8486,11 +8486,20 @@
   "productUpdate.ready": {
     "defaultMessage": "Ready to update. Chats, settings and workspaces will be retained."
   },
+  "productUpdate.resume": {
+    "defaultMessage": "다운로드 재개"
+  },
+  "productUpdate.retry": {
+    "defaultMessage": "다시 연결 중… {attempt}번째 시도"
+  },
   "productUpdate.sidebarDownload": {
     "defaultMessage": "업데이트 다운로드"
   },
   "productUpdate.sidebarRestart": {
     "defaultMessage": "업데이트 준비 완료"
+  },
+  "productUpdate.verifying": {
+    "defaultMessage": "업데이트 패키지 확인 중…"
   },
   "productUpdate.version": {
     "defaultMessage": "Current version: {version}"

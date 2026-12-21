@@ -7,6 +7,12 @@ export type UpdatePhase =
   | 'ready'
   | 'installing'
   | 'error';
+export type DownloadProgress = {
+  received: number;
+  total: number;
+  bytesPerSecond: number;
+  retry?: number;
+};
 export type UpdateState = {
   phase: UpdatePhase;
   currentVersion: string;
@@ -14,6 +20,7 @@ export type UpdateState = {
   version?: string;
   notes?: string;
   percent?: number;
+  transfer?: DownloadProgress;
   error?: string;
   checkStatus?: 'waiting' | 'checking' | 'success' | 'failed' | 'disabled' | 'network-blocked';
   lastCheckedAt?: number;

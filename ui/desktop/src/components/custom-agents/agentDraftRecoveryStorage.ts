@@ -21,6 +21,7 @@ const profile = z
     description: z.string().max(180).optional(),
     prompt: z.string(),
     skills: strings,
+    disabledSkills: strings.optional(),
     tools: strings,
     mcpServers: strings,
     mcpTools: strings.optional(),

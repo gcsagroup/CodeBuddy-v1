@@ -145,6 +145,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
   const total = members.reduce((sum, member) => sum + (member.usage?.tokens ?? 0), 0);
   const incomplete = members.some((member) => !member.usage || member.usage.missing > 0);
   const lead = members.find((member) => member.name === 'lead');
+  const hasMemberActivity = members.some(member => member.name !== 'lead') || Boolean(state?.messages.length);
   const sentMessages = new Set(state?.messages.filter(message => message.to === lead?.id).map(message => message.from));
   const activeMembers = members.filter((member) =>
     ['busy', 'running', 'provisioning'].includes(member.status)
@@ -278,20 +279,20 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                           accepted +
                           ' / ' +
                           deliveries.length
-                        : intl.formatMessage({ id: 'workgroupStatus.noTasksYet', defaultMessage: 'No tasks yet' })}
+                        : hasMemberActivity || tasks.length ? null : intl.formatMessage({ id: 'workgroupStatus.noTasksYet', defaultMessage: 'No tasks yet' })}
                     </span>
                   </div>
-                  <div
+                  {deliveries.length > 0 ? <div
                     className="mb-3 mt-2 h-1 overflow-hidden rounded-full bg-background-secondary"
                     aria-hidden
                   >
                     <div
                       className="h-full rounded-full bg-text-primary"
                       style={{
-                        width: (deliveries.length ? (accepted / deliveries.length) * 100 : 0) + '%',
+                        width: (accepted / deliveries.length) * 100 + '%',
                       }}
                     />
-                  </div>
+                  </div> : <div className="mb-3" />}
                   {latest && (
                     <div className="mb-2 flex items-center justify-between gap-2 text-xs text-text-secondary">
                       <span className="truncate">
@@ -369,7 +370,7 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                 >
                   {tab === 'tasks' ? (
                     <>
-                      {!tasks.length && (
+                      {!tasks.length && !hasMemberActivity && (
                         <p className="py-4 text-center text-text-secondary">
                           {intl.formatMessage({ id: 'workgroupStatus.theLeadHasNotAssignedTasksYet', defaultMessage: 'The lead has not assigned tasks yet.' })}
                         </p>

@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { agentFieldClass } from './AgentConfigurationFields';
 import { AgentRoleRevisionReview } from './AgentRoleRevisionReview';
 import { DraftAvatar } from './AgentEditorFields';
-import { SearchableSelect } from '../ui/SearchableSelect';
-import { MemberSettings } from './MemberSettings';
+import { MemberRolePicker, MemberSettings } from './MemberSettings';
 import { useIntl } from '../../i18n';
 import type { AgentCatalog, AgentProfile, TeamSlotDraft } from './agentApi';
 import { useTeamText } from './teamMessages';
@@ -41,7 +39,6 @@ export function AgentTeamSlotEditor({
 }) {
   const t = useTeamText();
   const intl = useIntl();
-  const [replacement, setReplacement] = useState<AgentProfile>();
   const latest = profiles.find((profile) => profile.id === slot.role.id);
   const changed = Object.keys(slot.overrides).length > 0;
   const updateIdentity = (key: 'avatar' | 'name', value: string) => {
@@ -51,7 +48,7 @@ export function AgentTeamSlotEditor({
   };
   return (
     <section
-      className="space-y-3 pb-4"
+      className="draft-member-fields space-y-4 pb-5"
       aria-label={t(main ? 'editLead' : 'editMember', { name: effective.name })}
     >
       {!latest && (
@@ -59,53 +56,42 @@ export function AgentTeamSlotEditor({
           {t('sourceDeleted')}
         </p>
       )}
-      <div className="flex items-end gap-3">
-        <DraftAvatar
-          label={t('avatar')}
-          value={effective.avatar}
-          avatars={avatars}
-          onPick={(value) =>
-            typeof value === 'string' ? updateIdentity('avatar', value) : onUpload(value)
-          }
+      <DraftAvatar
+        identity={effective.id}
+        label={t('avatar')}
+        value={effective.avatar}
+        avatars={avatars}
+        onPick={(value) =>
+          typeof value === 'string' ? updateIdentity('avatar', value) : onUpload(value)
+        }
+      />
+      <div className="draft-source grid min-w-0 flex-1 items-end gap-3 text-sm">
+        <label className="min-w-0 space-y-2">
+          {intl.formatMessage({ id: 'agentDrafts.memberName', defaultMessage: 'Member name' })}
+          {source && effective.name !== source.name && (
+            <span className="ml-2 text-xs font-normal text-text-muted [overflow-wrap:anywhere]">
+              {t('sourceRole')} {source.name}
+            </span>
+          )}
+          <input
+            aria-label={intl.formatMessage({ id: 'agentDrafts.memberName', defaultMessage: 'Member name' })}
+            required
+            maxLength={80}
+            data-editor-heading
+            data-focus-field="name"
+            className={agentFieldClass}
+            value={effective.name}
+            onChange={(event) => updateIdentity('name', event.target.value)}
+          />
+        </label>
+        <MemberRolePicker
+          slot={slot}
+          profiles={profiles}
+          currentName={source.name}
+          disabled={busy}
+          confirmChange={changed}
+          onReplace={onReplace}
         />
-        <div className="draft-source grid min-w-0 flex-1 items-end gap-3 text-sm">
-          <label className="min-w-0">
-            {intl.formatMessage({ id: 'agentDrafts.memberName', defaultMessage: 'Member name' })}
-            <input
-              required
-              maxLength={80}
-              data-editor-heading
-              data-focus-field="name"
-              className={agentFieldClass}
-              value={effective.name}
-              onChange={(event) => updateIdentity('name', event.target.value)}
-            />
-          </label>
-          <div className="min-w-0">
-            <div className="mb-1.5">{t('sourceRole')}</div>
-            <SearchableSelect
-              settingsMenu
-              menuPortalTarget={document.body}
-              disabled={busy}
-              aria-label={t('sourceRole')}
-              value={slot.role.id}
-              onValueChange={(id) => {
-                const next = profiles.find((profile) => profile.id === id);
-                if (!next || next.id === slot.role.id) return;
-                if (changed) {
-                  setReplacement(next);
-                } else onReplace(next);
-              }}
-            >
-              {!latest && <option value={slot.role.id}>{source.name}</option>}
-              {profiles.map((profile) => (
-                <option key={profile.id} value={profile.id}>
-                  {profile.name}
-                </option>
-              ))}
-            </SearchableSelect>
-          </div>
-        </div>
       </div>
       <label className="block space-y-2 text-sm">
         {intl.formatMessage({
@@ -130,59 +116,26 @@ export function AgentTeamSlotEditor({
           disabled={busy}
           onConfirm={(overrides) => onUpdate({ overrides })}
         />
-      </div>
-      {(replacement || (latest && latest.revision !== slot.role.revision)) && (
-        <div className="mt-4 space-y-4">
-          {replacement && (
-            <div
-              className="space-y-3 rounded-lg bg-background-secondary p-3"
-              role="group"
-              aria-label={t('replaceRole')}
-            >
-              <p className="text-sm">{t('replaceRoleHint', { name: replacement.name })}</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className={buttonVariants({ variant: 'outline', size: 'sm' })}
-                  onClick={() => {
-                    onReplace(replacement);
-                    setReplacement(undefined);
-                  }}
-                >
-                  {t('replaceRole')}
-                </button>
-                <button
-                  type="button"
-                  className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                  onClick={() => setReplacement(undefined)}
-                >
-                  {t('cancel')}
-                </button>
-              </div>
-            </div>
-          )}
-          {latest && latest.revision !== slot.role.revision && (
-            <AgentRoleRevisionReview
-              adopted={source}
-              latest={latest}
-              busy={busy}
-              onAdopt={() => onAdopt(latest)}
-            />
-          )}
-        </div>
-      )}
-      {!main && (
-        <div className="space-y-2 border-t border-border-primary pt-5">
+        {!main && (
           <button
             type="button"
-            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+            className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'ms-auto text-text-secondary hover:text-text-danger' })}
+            aria-description={t('removeHint')}
+            title={t('removeHint')}
             onClick={onRemove}
           >
             <Trash2 className="size-4" />
             {t('removeMember')}
           </button>
-          <p className="text-xs leading-5 text-text-secondary">{t('removeHint')}</p>
-        </div>
+        )}
+      </div>
+      {latest && latest.revision !== slot.role.revision && (
+        <AgentRoleRevisionReview
+          adopted={source}
+          latest={latest}
+          busy={busy}
+          onAdopt={() => onAdopt(latest)}
+        />
       )}
     </section>
   );

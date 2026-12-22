@@ -1,9 +1,11 @@
+import { useEditorEscape } from './useEditorEscape';
 import { useIntl } from '../../i18n';
 import type { RefObject } from 'react';
 import { ArrowLeft, ChevronRight, Plus } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { AgentAvatar } from './AgentAvatar';
 import { mergeAgentProfileChange } from './AgentConfigurationFields';
+import { revealOpenSection } from './revealAgentSection';
 import { EditorIdentity, TeamInstructions } from './AgentEditorFields';
 import { AgentTeamSlotEditor } from './AgentTeamSlotEditor';
 import type { AgentCatalog, AgentProfile, AgentTeamDraft, TeamSlotDraft } from './agentApi';
@@ -56,6 +58,7 @@ export function AgentTeamEditor({
   onCancel: () => void;
   onSave: () => void;
 }) {
+  useEditorEscape(formRef, !busy && !frozen, onCancel);
   const t = useTeamText();
   const intl = useIntl();
   const slots = [draft.main, ...draft.members];
@@ -79,19 +82,6 @@ export function AgentTeamEditor({
   return (
     <form
       ref={formRef}
-      onKeyDown={(event) => {
-        if (
-          event.key !== 'Escape' ||
-          busy ||
-          event.defaultPrevented ||
-          event.nativeEvent.isComposing ||
-          !event.currentTarget.contains(event.target as Node) ||
-          event.currentTarget.querySelector('[aria-expanded="true"][role="combobox"]')
-        )
-          return;
-        event.preventDefault();
-        onBack();
-      }}
       noValidate
       className="agent-team-product-editor draft-review"
       onSubmit={(event) => {
@@ -139,7 +129,12 @@ export function AgentTeamEditor({
             const profile = effective(slot);
             const open = activeSlot?.id === slot.id;
             return (
-              <details key={slot.id} className="draft-fold draft-member" open={open}>
+              <details
+                key={slot.id}
+                className="draft-fold draft-member relative"
+                open={open}
+                onToggle={revealOpenSection}
+              >
                 <summary
                   aria-expanded={open}
                   onClick={(event) => {
@@ -147,11 +142,15 @@ export function AgentTeamEditor({
                     onTarget(open ? { kind: 'team' } : { kind: 'slot', id: slot.id });
                   }}
                 >
-                  <AgentAvatar
-                    avatar={profile?.avatar ?? draft.avatar}
-                    identity={profile?.id}
-                    className="size-8 shrink-0 text-xl"
-                  />
+                  {open && activeProfile ? (
+                    <span className="size-8 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <AgentAvatar
+                      avatar={profile?.avatar ?? draft.avatar}
+                      identity={profile?.id}
+                      className="size-8 shrink-0 text-xl"
+                    />
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-baseline gap-x-2">
                       <strong className="font-semibold">

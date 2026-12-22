@@ -1,3 +1,4 @@
+import { useRevealDisclosure, revealSection } from './revealAgentSection';
 import { SkillIcon } from '../ui/SkillIcon';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
 import { SearchableSelect } from '../ui/SearchableSelect';
@@ -67,6 +68,8 @@ export function mergeAgentProfileChange(
   };
 }
 
+const choicesPerPage = 6;
+
 export function AgentChoices({
   title,
   choices,
@@ -74,6 +77,7 @@ export function AgentChoices({
   onChange,
   compact = false,
   skillRows = false,
+  serviceRows = false,
 }: {
   title: string;
   choices: AgentChoice[];
@@ -81,6 +85,7 @@ export function AgentChoices({
   onChange: (values: string[]) => void;
   compact?: boolean;
   skillRows?: boolean;
+  serviceRows?: boolean;
 }) {
   const t = useAgentText(),
     intl = useIntl();
@@ -93,15 +98,21 @@ export function AgentChoices({
       .filter((name) => !choices.some((c) => c.name === name))
       .map((name) => ({ name, description: t('unavailableOption') })),
   ];
-  const checked = new Set(selected);
-  entries.sort((a, b) => Number(checked.has(b.name)) - Number(checked.has(a.name)));
+  // Put saved choices first without moving rows under the pointer during edits.
+  const [checked] = useState(() => new Set(selected));
+  const inactive = (item: AgentChoice) => item.disabled || item.availability === 'disabled';
+  entries.sort((a, b) =>
+    Number(inactive(a)) - Number(inactive(b)) ||
+    Number(checked.has(b.name)) - Number(checked.has(a.name))
+  );
   const visible = entries.filter((entry) =>
     `${entry.title ?? ''} ${entry.name} ${entry.description ?? ''}`
       .toLocaleLowerCase()
       .includes(query.trim().toLocaleLowerCase())
   );
-  const currentPage = Math.min(page, Math.max(0, Math.ceil(visible.length / 6) - 1));
-  const displayed = visible.slice(currentPage * 6, currentPage * 6 + 6);
+  const pageCount = Math.ceil(visible.length / choicesPerPage);
+  const currentPage = Math.min(page, Math.max(0, pageCount - 1));
+  const displayed = visible.slice(currentPage * choicesPerPage, (currentPage + 1) * choicesPerPage);
   return (
     <fieldset
       className={
@@ -113,7 +124,7 @@ export function AgentChoices({
       <legend className={compact ? 'sr-only' : 'px-1 text-sm font-medium'}>
         {title} ({intl.formatNumber(selected.length)})
       </legend>
-      {(!compact || entries.length > 8) && (
+      {(!compact || entries.length > choicesPerPage || query) && (
         <div className="flex flex-wrap items-center gap-3">
           <label className="relative min-w-36 flex-1">
             <span className="sr-only">{t('searchChoices', { title })}</span>
@@ -150,14 +161,17 @@ export function AgentChoices({
             <button
               type="button"
               className="rounded px-1 py-1 hover:bg-background-secondary focus-visible:outline-2 focus-visible:outline-text-primary"
-              onClick={() => onChange([])}
+              onClick={() => {
+                const matches = new Set(visible.map(option => option.name));
+                onChange(selected.filter(name => !matches.has(name)));
+              }}
             >
               {t('clear')}
             </button>
           </div>
         </div>
       )}
-      <div className="agent-choice-list">
+      <div className={serviceRows ? 'agent-choice-list agent-service-list' : 'agent-choice-list'}>
         {!entries.length && <p className="text-sm text-text-secondary">{t('emptyOptions')}</p>}
         {entries.length > 0 && !visible.length && (
           <p className="px-2 py-4 text-sm text-text-primary/80">{t('emptyChoices')}</p>
@@ -167,15 +181,18 @@ export function AgentChoices({
             skillRows && !c.disabled && choices.some((item) => item.name === c.name)
               ? c.description
               : undefined;
+          const status = c.availability === 'configured' ? t('configuredState')
+            : c.availability === 'disabled' ? t('disabledState') : undefined;
           const row = (
             <label
               key={c.name}
-              className={`agent-choice-item ${skillRows ? 'draft-skill' : ''} ${selected.includes(c.name) ? 'is-selected' : ''}`}
+              title={status}
+              className={`agent-choice-item text-left ${skillRows ? 'draft-skill' : ''} ${selected.includes(c.name) ? 'is-selected' : ''}`}
             >
               <input
                 type="checkbox"
                 aria-label={c.title ?? c.name}
-                aria-description={hint}
+                aria-description={[hint, status].filter(Boolean).join(' · ') || undefined}
                 disabled={c.disabled && !selected.includes(c.name)}
                 className="mt-0.5 size-4 shrink-0 accent-current"
                 checked={selected.includes(c.name)}
@@ -197,28 +214,11 @@ export function AgentChoices({
                   </span>
                 )}
                 <span className="agent-choice-meta">
-                  {c.source && (
-                    <span>
-                      {t(
-                        c.source === 'toolbox'
-                          ? 'toolboxSource'
-                          : c.source === 'bundled-role'
-                            ? 'roleSource'
-                            : 'builtinSource'
-                      )}
-                    </span>
-                  )}
-                  {c.availability && c.availability !== 'bundled' && (
-                    <span>
-                      {t(
-                        c.availability === 'configured'
-                          ? 'configuredState'
-                          : c.availability === 'disabled'
-                            ? 'disabledState'
-                            : 'enabledState'
-                      )}
-                    </span>
-                  )}
+                  {c.availability === 'disabled' ? (
+                    <span>{intl.formatMessage({ id: 'toolbox.statusDisabled', defaultMessage: 'Disabled' })}</span>
+                  ) : c.source && c.source !== 'toolbox' ? (
+                    <span>{t(c.source === 'bundled-role' ? 'roleSource' : 'builtinSource')}</span>
+                  ) : null}
                 </span>
               </span>
             </label>
@@ -238,31 +238,25 @@ export function AgentChoices({
           );
         })}
       </div>
-      {visible.length > 6 && (
+      {pageCount > 1 && (
         <div className="agent-choice-pagination">
-          <span>
-            {t('choicesPage', {
-              start: currentPage * 6 + 1,
-              end: Math.min(visible.length, currentPage * 6 + 6),
-              count: visible.length,
-            })}
+          <button
+            type="button"
+            disabled={currentPage === 0}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            {t('previousPage')}
+          </button>
+          <span role="status" className="tabular-nums">
+            {t('choicesPage', { page: currentPage + 1, pages: pageCount })}
           </span>
-          <div>
-            <button
-              type="button"
-              disabled={currentPage === 0}
-              onClick={() => setPage(currentPage - 1)}
-            >
-              {t('previousPage')}
-            </button>
-            <button
-              type="button"
-              disabled={(currentPage + 1) * 6 >= visible.length}
-              onClick={() => setPage(currentPage + 1)}
-            >
-              {t('nextPage')}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={currentPage + 1 >= pageCount}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            {t('nextPage')}
+          </button>
         </div>
       )}
     </fieldset>
@@ -284,7 +278,7 @@ function ConfigSelect({
 }) {
   if (menuTarget)
     return (
-      <div className="draft-control">
+      <div className="draft-control" onFocusCapture={e => revealSection(e.currentTarget)}>
         <span>{label}</span>
         <SearchableSelect
           aria-label={label}
@@ -334,17 +328,19 @@ export function AgentConfigurationFields({
   const t = useAgentText(),
     teamText = useTeamText(),
     intl = useIntl();
+  const revealOpenSection = useRevealDisclosure();
   const modeFor = (key: 'skills' | 'tools' | 'mcpServers') =>
     profile.capabilityModes?.[key] ?? (profile.capabilities === 'inherit' ? 'inherit' : 'selected');
   const inheritLabel = t(member ? 'inheritParent' : 'inheritConversation');
-  const roleSkills = catalog.skills.filter((skill) => skill.roleOnly);
+  const modelLabel = t(member ? 'parentModel' : 'conversationModel');
   const legacyTools = modeFor('tools') === 'selected' || profile.tools.length > 0;
   const hasLegacyScope =
     legacyTools || profile.mcpTools !== undefined || profile.delegation !== undefined;
   const inference = profile.inference;
   const provider = inference?.model?.providerId,
     model = inference?.model?.modelId;
-  const [modelOpen, setModelOpen] = useState(false);
+  const [modelMounted, setModelMounted] = useState(false);
+  const [retryThinking, setRetryThinking] = useState(0);
   const [thinking, setThinking] = useState<{
     identity: string;
     options: AgentEffort[];
@@ -353,7 +349,7 @@ export function AgentConfigurationFields({
   const modelIdentity = JSON.stringify([provider, model]);
   useEffect(() => {
     let active = true;
-    if (modelOpen && provider && model)
+    if (provider && model)
       void acpReadModelThinkingSettings(provider, model)
         .then((settings) => {
           if (active)
@@ -368,35 +364,70 @@ export function AgentConfigurationFields({
     return () => {
       active = false;
     };
-  }, [modelOpen, provider, model, modelIdentity]);
+  }, [provider, model, modelIdentity, retryThinking]);
   const effortName = (value: AgentEffort) => intl.formatMessage(agentEffortMessages[value]);
-  const options: AgentEffort[] =
-    provider && model
-      ? thinking?.identity === modelIdentity
-        ? thinking.options
-        : []
-      : (Object.keys(agentEffortMessages) as AgentEffort[]);
   const selected = inference?.thinkingEffort;
-  const bundledNames = roleSkills
-    .filter((skill) => profile.skills.includes(skill.name))
-    .map((skill) => skill.title ?? skill.name)
-    .join('、');
-  const scopeSummary = (key: 'skills' | 'mcpServers') => {
-    if (modeFor(key) === 'selected')
-      return teamText('selectedItems', { count: profile[key].length });
-    return key === 'skills' && bundledNames
-      ? bundledNames
-      : menuTarget
-        ? inheritLabel
-        : t('automatic');
+  const options = provider && model && thinking?.identity === modelIdentity
+    ? thinking.options.filter(option => option !== 'default')
+    : [];
+  const selectModel = (connection?: string, value?: string) => {
+    if (connection === provider && value === model && (connection || selected == null)) return;
+    if (!connection && !teamPosition) {
+      onChange({ inference: undefined });
+      return;
+    }
+    onChange({
+      inference: {
+        model: connection ? { providerId: connection, modelId: value ?? '' } : null,
+        thinkingEffort: connection ? 'default' : null,
+      },
+    });
   };
-  const scopeControl = (key: 'skills' | 'tools' | 'mcpServers') => {
+  const inheritsSkills = modeFor('skills') === 'inherit';
+  const disabledSkills = profile.disabledSkills ?? [];
+  const selectedSkills = inheritsSkills
+    ? catalog.skills.filter(skill => !skill.disabled && (skill.roleOnly
+        ? profile.skills.includes(skill.name)
+        : !disabledSkills.includes(skill.name))).map(skill => skill.name)
+    : profile.skills;
+  const selectedServers = modeFor('mcpServers') === 'inherit'
+    ? catalog.mcpServers.filter(server => !server.disabled).map(server => server.name)
+    : profile.mcpServers;
+  const selectionCount = (items: string[]) =>
+    items.length ? teamText('selectedItems', { count: items.length }) : teamText('noneSelected');
+
+  function changeSkills(next: string[]) {
+    if (!inheritsSkills) return onChange({ skills: next });
+
+    // Patch only the visible changes. Preserve unknown entries and inherited future skills.
+    const before = new Set(selectedSkills);
+    const after = new Set(next);
+    const bundled = new Set(profile.skills);
+    const excluded = new Set(disabledSkills);
+    const change: Partial<AgentProfile> = {};
+    for (const skill of catalog.skills) {
+      const name = skill.name;
+      if (skill.disabled || before.has(name) === after.has(name)) continue;
+      if (skill.roleOnly) {
+        if (after.has(name)) bundled.add(name);
+        else bundled.delete(name);
+        change.skills = [...bundled];
+      } else {
+        if (after.has(name)) excluded.delete(name);
+        else excluded.add(name);
+        change.disabledSkills = [...excluded];
+      }
+    }
+    if (Object.keys(change).length) onChange(change);
+  }
+  const scopeControl = (key: 'tools') => {
     const label = t('scopeLabel', { kind: teamText(key) });
-    const select = (value: 'inherit' | 'selected') =>
-      onChange({ capabilityModes: { [key]: value } });
+    const select = (value: 'inherit' | 'selected') => {
+      if (value !== modeFor(key)) onChange({ capabilityModes: { [key]: value } });
+    };
     if (menuTarget)
       return (
-        <div className="draft-control">
+        <div className="draft-control" onFocusCapture={e => revealSection(e.currentTarget)}>
           <span>{label}</span>
           <div className="draft-modes" role="group" aria-label={label}>
             {(['inherit', 'selected'] as const).map((mode) => (
@@ -406,7 +437,7 @@ export function AgentConfigurationFields({
                 aria-pressed={modeFor(key) === mode}
                 onClick={() => select(mode)}
               >
-                {mode === 'inherit' ? inheritLabel : t('selectedOnly')}
+                {mode === 'inherit' ? t('inheritScope') : t('selectedOnly')}
               </button>
             ))}
           </div>
@@ -418,13 +449,13 @@ export function AgentConfigurationFields({
         value={modeFor(key)}
         onValueChange={(value) => select(value as 'inherit' | 'selected')}
       >
-        <option value="inherit">{inheritLabel}</option>
+        <option value="inherit">{t('inheritScope')}</option>
         <option value="selected">{t('selectedOnly')}</option>
       </ConfigSelect>
     );
   };
-  const summary = (label: string, value: string) => (
-    <summary className="agent-config-row">
+  const summary = (label: string, value: string, onOpen?: () => void) => (
+    <summary className="agent-config-row" onClick={onOpen && (e => { if (!e.currentTarget.parentElement?.hasAttribute('open')) onOpen(); })}>
       <span>{label}</span>
       <span className="agent-config-value" title={value}>
         {value}
@@ -434,156 +465,111 @@ export function AgentConfigurationFields({
   );
   const fields = (
     <>
-      <details className="codepro-disclosure" onToggle={(e) => setModelOpen(e.currentTarget.open)}>
+      <details className="codepro-disclosure" onToggle={(e) => {
+        if (e.currentTarget.open) setModelMounted(true);
+        revealOpenSection(e);
+      }}>
         {summary(
           t('modelThinking'),
-          model
-            ? `${model}${selected ? ` · ${effortName(selected)}` : ''}`
-            : selected
-              ? effortName(selected)
-              : t('automatic')
+          [model || modelLabel, selected && selected !== 'default' ? effortName(selected) : '']
+            .filter(Boolean).join(' · '),
+          () => {
+            setModelMounted(true);
+            if (thinking?.identity === modelIdentity && thinking.failed) setRetryThinking(n => n + 1);
+          }
         )}
-        {modelOpen && (
+        {modelMounted && (
           <div className="agent-config-body space-y-4">
             <RecipeModelSelector
               appearance="agent"
-              inheritLabel={t('inheritCaller')}
+              inheritLabel={modelLabel}
               selectedProvider={provider}
               selectedModel={model}
               onProviderChange={() => {}}
-              onModelChange={(value) => {
-                if (inference?.model)
-                  onChange({ inference: { model: { ...inference.model, modelId: value ?? '' } } });
-              }}
-              onSelectionChange={(connection, value) => {
-                if (connection || inference)
-                  onChange({
-                    inference: {
-                      model: connection ? { providerId: connection, modelId: value ?? '' } : null,
-                    },
-                  });
-              }}
+              onModelChange={(value) => selectModel(provider, value)}
+              onSelectionChange={selectModel}
             />
-            <ConfigSelect
-              menuTarget={menuTarget}
-              label={t('thinkingLevel')}
-              value={selected ?? 'inherit'}
-              onValueChange={(value) => {
-                if (inference || value !== 'inherit')
-                  onChange({
-                    inference: {
-                      thinkingEffort: value === 'inherit' ? null : (value as AgentEffort),
-                    },
-                  });
-              }}
-            >
-              <option value="inherit">{t('inheritCaller')}</option>
-              {options.map((option) => (
-                <option key={option} value={option}>
-                  {effortName(option)}
-                </option>
-              ))}
-              {selected && !options.includes(selected) && (
-                <option value={selected}>{effortName(selected)}</option>
-              )}
-            </ConfigSelect>
+            {provider && model && thinking?.identity !== modelIdentity && (
+              <div className="draft-control" aria-busy="true">
+                <span>{t('thinkingLevel')}</span>
+                <div className="cbd-field flex min-h-10 items-center text-text-secondary">
+                  {selected && selected !== 'default' ? effortName(selected) : '…'}
+                </div>
+              </div>
+            )}
+            {options.length > 0 && (
+              <ConfigSelect
+                menuTarget={menuTarget}
+                label={t('thinkingLevel')}
+                value={selected ?? (member && selected === null ? 'inherit' : 'default')}
+                onValueChange={(value) =>
+                  onChange({ inference: { thinkingEffort: value as AgentEffort } })
+                }
+              >
+                {member && selected === null && (
+                  <option value="inherit" disabled>{inheritLabel}</option>
+                )}
+                <option value="default">{effortName('default')}</option>
+                {options.map((option) => (
+                  <option key={option} value={option}>{effortName(option)}</option>
+                ))}
+                {selected && selected !== 'default' && !options.includes(selected) && (
+                  <option disabled value={selected}>{effortName(selected)}</option>
+                )}
+              </ConfigSelect>
+            )}
             {provider && model && thinking?.identity === modelIdentity && thinking.failed && (
               <p role="status" className="text-xs text-text-secondary">
                 {t('thinkingFailed')}
               </p>
             )}
-            {!teamPosition && inference && (
+            {!model && selected && (
               <button
                 type="button"
                 className="text-xs text-text-secondary underline underline-offset-4"
-                onClick={() => onChange({ inference: undefined })}
+                onClick={() => selectModel()}
               >
-                {t('inheritConversation')}
+                {modelLabel}
               </button>
             )}
           </div>
         )}
       </details>
-      <details className="codepro-disclosure">
-        {summary(
-          teamText('skills'),
-          publicOnly
-            ? teamText('selectedItems', { count: profile.skills.length })
-            : scopeSummary('skills')
-        )}
+      <details className="codepro-disclosure" onToggle={revealOpenSection}>
+        {summary(teamText('skills'), selectionCount(selectedSkills))}
         <div className="agent-config-body space-y-4">
-          {!publicOnly && scopeControl('skills')}
-          {!menuTarget && !publicOnly && modeFor('skills') === 'inherit' && (
-            <p className="agent-scope-hint">{t('inheritSkillsHint')}</p>
-          )}
-          {publicOnly || modeFor('skills') === 'selected' ? (
-            <AgentChoices
-              compact
-              title={teamText('skills')}
-              skillRows={Boolean(menuTarget)}
-              choices={catalog.skills}
-              selected={profile.skills}
-              onChange={(skills) => onChange({ skills })}
-            />
-          ) : (
-            roleSkills.length > 0 && (
-              <details
-                className={
-                  menuTarget ? 'agent-bundled-skills codepro-disclosure' : 'agent-bundled-skills'
-                }
-              >
-                {menuTarget ? (
-                  summary(t('roleSource'), bundledNames)
-                ) : (
-                  <summary>{t('roleSource')}</summary>
-                )}
-                <p className="agent-scope-hint">{t('roleSkillsHint')}</p>
-                <AgentChoices
-                  compact
-                  title={t('supportingSkills')}
-                  skillRows={Boolean(menuTarget)}
-                  choices={roleSkills}
-                  selected={profile.skills.filter((name) =>
-                    roleSkills.some((skill) => skill.name === name)
-                  )}
-                  onChange={(values) =>
-                    onChange({
-                      skills: [
-                        ...profile.skills.filter(
-                          (name) => !roleSkills.some((skill) => skill.name === name)
-                        ),
-                        ...values,
-                      ],
-                    })
-                  }
-                />
-              </details>
-            )
+          <AgentChoices
+            compact
+            title={teamText('skills')}
+            skillRows={Boolean(menuTarget)}
+            choices={catalog.skills}
+            selected={selectedSkills}
+            onChange={changeSkills}
+          />
+        </div>
+      </details>
+      <details className="codepro-disclosure" onToggle={revealOpenSection}>
+        {summary(teamText('mcpServers'), selectionCount(selectedServers))}
+        <div className="agent-config-body space-y-4">
+          <AgentChoices
+            compact
+            title={teamText('mcpServers')}
+            serviceRows
+            choices={catalog.mcpServers}
+            selected={selectedServers}
+            onChange={(mcpServers) => {
+              if (mcpServers.length === selectedServers.length &&
+                  mcpServers.every(name => selectedServers.includes(name))) return;
+              onChange({ mcpServers, capabilityModes: { mcpServers: 'selected' } });
+            }}
+          />
+          {profile.mcpTools !== undefined && (
+            <p className="text-xs text-text-secondary">{t('mcpExactRetained')}</p>
           )}
         </div>
       </details>
-      {!publicOnly && (
-        <details className="codepro-disclosure">
-          {summary(teamText('mcpServers'), scopeSummary('mcpServers'))}
-          <div className="agent-config-body space-y-4">
-            {scopeControl('mcpServers')}
-            {modeFor('mcpServers') === 'selected' && (
-              <AgentChoices
-                compact
-                title={teamText('mcpServers')}
-                choices={catalog.mcpServers}
-                selected={profile.mcpServers}
-                onChange={(mcpServers) => onChange({ mcpServers })}
-              />
-            )}
-            {profile.mcpTools !== undefined && (
-              <p className="text-xs text-text-secondary">{t('mcpExactRetained')}</p>
-            )}
-          </div>
-        </details>
-      )}
       {!publicOnly && hasLegacyScope && (
-        <details className="codepro-disclosure">
+        <details className="codepro-disclosure" onToggle={revealOpenSection}>
           {summary(t('legacyScope'), t('restrictedAgent'))}
           <div className="agent-config-body space-y-4">
             <p className="text-xs leading-5 text-text-secondary">{t('legacyCapabilities')}</p>

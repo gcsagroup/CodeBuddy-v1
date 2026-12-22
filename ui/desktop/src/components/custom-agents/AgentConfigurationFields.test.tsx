@@ -35,6 +35,8 @@ it('searching capability choices keeps selection and selecting all preserves una
   expect(onChange).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '全选' }));
   expect(onChange).toHaveBeenLastCalledWith(['missing-saved-skill', 'review']);
+  fireEvent.click(screen.getByRole('button', { name: '清空' }));
+  expect(onChange).toHaveBeenLastCalledWith(['missing-saved-skill']);
 });
 
 const profile: AgentProfile = {
@@ -54,12 +56,14 @@ it('candidate editing offers installed skills without internal tool or capabilit
   render(
     <AgentConfigurationFields
       profile={profile}
-      catalog={{ ...catalog, skills: [{ name: 'review', title: '代码审查' }] }}
+      catalog={{ ...catalog, skills: [{ name: 'review', title: '代码审查', roleOnly: true }], mcpServers: [{ name: 'charts' }] }}
       publicOnly
       onChange={onChange}
     />
   );
-  expect(screen.queryByText('MCP 服务', { selector: 'summary span' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByText('MCP 服务', { selector: 'summary span' }));
+  fireEvent.click(screen.getByRole('checkbox', { name: 'charts' }));
+  expect(onChange).toHaveBeenLastCalledWith({ mcpServers: [], capabilityModes: { mcpServers: 'selected' } });
   expect(screen.queryByText('原有范围设置')).not.toBeInTheDocument();
   fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
   expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -122,7 +126,7 @@ it('changes configuration labels with the locale without changing saved values',
   fireEvent.click(screen.getByText('Skills', { selector: 'summary span' }));
   fireEvent.click(screen.getByText('Existing scope settings'));
   expect(screen.getByRole('checkbox', { name: 'Allow task delegation' })).not.toBeChecked();
-  expect(screen.getByRole('combobox', { name: 'Skills scope' })).toHaveValue('inherit');
+  expect(screen.queryByRole('combobox', { name: 'Skills scope' })).toBeNull();
   expect(onChange).not.toHaveBeenCalled();
 });
 
@@ -133,7 +137,7 @@ it('does not cancel Enter used to finish an input method composition', () => {
   expect(fireEvent.keyDown(search, { key: 'Enter', isComposing: false })).toBe(false);
 });
 
-it('edits only supporting methods in inherited mode and preserves managed and unknown skills', () => {
+it('edits bundled and inherited skills in one list and preserves managed and unknown skills', () => {
   const onChange = vi.fn();
   render(
     <AgentConfigurationFields
@@ -146,8 +150,7 @@ it('edits only supporting methods in inherited mode and preserves managed and un
     />
   );
   fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
-  expect(screen.queryByRole('checkbox', { name: 'managed' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByText('内置配套技能', { selector: 'summary' }));
+  expect(screen.getByRole('checkbox', { name: 'managed' })).toBeChecked();
   fireEvent.click(screen.getByRole('checkbox', { name: '专业方法' }));
   expect(onChange).toHaveBeenLastCalledWith({ skills: ['managed', 'unknown'] });
 });
@@ -158,20 +161,23 @@ it('shows real source and configuration status without calling a configured MCP 
     <AgentChoices
       title="MCP"
       choices={[
+        { name: 'disabled-service', source: 'toolbox', availability: 'disabled', disabled: true },
         {
           name: 'enabled-service',
           description: 'Actual configured service',
           source: 'toolbox',
           availability: 'configured',
         },
-        { name: 'disabled-service', source: 'toolbox', availability: 'disabled', disabled: true },
       ]}
       selected={[]}
       onChange={onChange}
     />
   );
-  expect(screen.getByText('已配置 · 未检查连接')).toBeVisible();
+  expect(screen.getByRole('checkbox', {name: 'enabled-service'})).toHaveAccessibleDescription('已配置 · 未检查连接');
+  expect(screen.queryByText('工具箱')).toBeNull();
+  expect(screen.getByText('已停用')).toBeVisible();
   expect(screen.getByRole('checkbox', { name: 'disabled-service' })).toBeDisabled();
+  expect(screen.getAllByRole('checkbox')[1]).toHaveAccessibleName('disabled-service');
   fireEvent.click(screen.getByRole('button', { name: '全选' }));
   expect(onChange).toHaveBeenLastCalledWith(['enabled-service']);
 });
@@ -189,27 +195,31 @@ it('paginates a long live list and searches beyond the current page', () => {
     />
   );
   expect(screen.getAllByRole('checkbox')).toHaveLength(6);
+  expect(screen.getByText('第 1 / 3 页')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '下一页' }));
+  expect(screen.getByText('第 2 / 3 页')).toBeVisible();
   expect(screen.getByRole('checkbox', { name: 'installed-6' })).toBeVisible();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'installed-14' } });
   expect(screen.getByRole('checkbox', { name: 'installed-14' })).toBeChecked();
   expect(screen.getAllByRole('checkbox')).toHaveLength(1);
 });
 
-it('switches service scope without erasing either saved servers or exact MCP tool restrictions', () => {
+it('edits MCP directly without granting disabled services or changing tool restrictions', () => {
   const onChange = vi.fn();
   render(
     <AgentConfigurationFields
       profile={{ ...profile, mcpServers: ['offline'], mcpTools: [] }}
-      catalog={catalog}
+      catalog={{ ...catalog, mcpServers: [{ name: 'first' }, { name: 'second' }, { name: 'offline', disabled: true }] }}
       onChange={onChange}
     />
   );
   fireEvent.click(screen.getByText('MCP 服务', { selector: 'summary span' }));
-  fireEvent.change(screen.getByRole('combobox', { name: 'MCP 服务范围' }), {
-    target: { value: 'selected' },
-  });
-  expect(onChange).toHaveBeenLastCalledWith({ capabilityModes: { mcpServers: 'selected' } });
+  expect(screen.queryByText('仅限所选')).toBeNull();
+  expect(screen.getByRole('checkbox', { name: 'offline' })).toBeDisabled();
+  expect(screen.getByRole('checkbox', { name: 'second' })).toBeChecked();
+  expect(onChange).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('checkbox', { name: 'first' }));
+  expect(onChange).toHaveBeenLastCalledWith({ mcpServers: ['second'], capabilityModes: { mcpServers: 'selected' } });
   fireEvent.click(screen.getByText('原有范围设置', { selector: 'summary span' }));
   expect(screen.getByRole('textbox', { name: 'MCP 工具清单' })).toHaveValue('');
   expect(screen.getByRole('checkbox', { name: '只允许列出的工具' })).toBeChecked();
@@ -223,4 +233,16 @@ it('shows selected skills on the first page without changing the catalog', () =>
   expect(boxes[1]).toBeChecked();
   expect(boxes[2]).not.toBeChecked();
   expect(choices[0].name).toBe('skill-0');
+});
+
+it('lets a role opt out of inherited skills without changing the bundled selection', () => {
+  const onChange = vi.fn();
+  render(<AgentConfigurationFields profile={{ ...profile, skills: ['debug'], disabledSkills: ['old'] }}
+    catalog={{ ...catalog, skills: [{ name: 'debug', roleOnly: true }, { name: 'review' }] }}
+    onChange={onChange} />);
+  expect(screen.getByText('已选 2 项')).toBeVisible();
+  fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
+  expect(screen.getByRole('checkbox', {name: 'debug'})).toBeChecked();
+  fireEvent.click(screen.getByRole('checkbox', {name: 'review'}));
+  expect(onChange).toHaveBeenLastCalledWith({ disabledSkills: ['old', 'review'] });
 });

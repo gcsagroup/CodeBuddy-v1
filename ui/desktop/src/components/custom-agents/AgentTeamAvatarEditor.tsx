@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react';
-import { ImagePlus } from 'lucide-react';
+import { useState } from 'react';
 import { buttonVariants } from '../ui/button';
 import { Dialog, DialogTrigger } from '../ui/dialog';
 import { AgentAvatar } from './AgentAvatar';
@@ -18,7 +17,6 @@ export function AgentTeamAvatarEditor({
   onUpload: (file: File) => void;
 }) {
   const t = useTeamText();
-  const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   return (
     <div className="space-y-2">
@@ -43,26 +41,6 @@ export function AgentTeamAvatarEditor({
             />
           )}
         </Dialog>
-        <button
-          type="button"
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-          onClick={() => input.current?.click()}
-        >
-          <ImagePlus className="size-4" />
-          {t('uploadAvatar')}
-        </button>
-        <input
-          ref={input}
-          type="file"
-          className="hidden"
-          aria-label={t('avatarFile')}
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) onUpload(file);
-          }}
-        />
       </div>
     </div>
   );

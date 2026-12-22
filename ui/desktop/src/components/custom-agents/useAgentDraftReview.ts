@@ -60,6 +60,7 @@ export function useAgentDraftReview(
           setReview(entry);
           setUnknown(draftOperationUnknown(entry));
           if (
+            (entry.draft.status !== 'applied' || draftOperationUnknown(entry)) &&
             (entry.draft.status === 'pending' ||
               draftOperationUnknown(entry) ||
               entry.local ||

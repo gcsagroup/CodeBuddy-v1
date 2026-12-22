@@ -87,7 +87,12 @@
   max-height: max(18rem, 75dvh);
 }
 .draft-source {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: minmax(0, 1fr) min(38%, 12rem);
+}
+.draft-source > label > input.cbd-field { min-height: 2.5rem; }
+.draft-source > :only-child { grid-column: 1 / -1; }
+@media (max-width: 620px) {
+  .draft-source { grid-template-columns: minmax(0, 1fr); }
 }
 .draft-link {
   display: inline-flex;
@@ -231,6 +236,13 @@
   margin: 0;
   font-weight: 400;
 }
+/* Portaled menus sit outside the select root, so match the open control in its editor. */
+:is(.draft-review, .draft-settings):has(> .settings-select__menu-portal [data-select-side='top'])
+  .settings-select-root:has([aria-expanded='true']) .settings-select-chevron,
+body:has(> .settings-select__menu-portal [data-select-side='top'])
+  .draft-settings .settings-select-root:has([aria-expanded='true']) .settings-select-chevron {
+  rotate: -90deg;
+}
 .draft-settings .settings-select-root {
   min-width: 0;
 }
@@ -262,6 +274,9 @@
   min-height: 34px;
   padding: 4px 0;
 }
+.agent-edit-page :is(summary, input, button, textarea) {
+  scroll-margin-block-end: 5rem;
+}
 .draft-settings .agent-choice-list {
   gap: 0;
 }
@@ -271,6 +286,7 @@
   background: transparent;
   border: 0;
 }
+.draft-settings button.agent-choice-item:focus-visible,
 .draft-settings .agent-choice-item:has(:focus-visible) {
   outline: 1px solid var(--color-action);
   outline-offset: -1px;
@@ -283,6 +299,7 @@
   margin: 0;
   accent-color: var(--color-action);
 }
+.draft-settings .agent-service-list .agent-choice-item,
 .draft-settings .draft-skill {
   min-height: 46px;
   padding: 8px;
@@ -297,7 +314,7 @@
 }
 .draft-settings .agent-choice-meta {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 1 / span 2;
   margin: 0;
 }
 .draft-settings .agent-choice-meta > span {
@@ -305,16 +322,37 @@
   padding: 0;
 }
 .draft-settings .agent-choice-item [title] {
-  grid-column: 1/-1;
+  grid-column: 1;
   -webkit-line-clamp: 1;
   color: var(--color-text-secondary);
+}
+.draft-settings .agent-service-list .agent-choice-copy {
+  display: flex;
+  gap: 12px;
+}
+.draft-settings .agent-service-list .agent-choice-copy > :first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.draft-settings .agent-service-list .agent-choice-copy > [title] {
+  flex: 1 1 0;
+  min-width: 0;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.draft-settings .agent-service-list .agent-choice-meta {
+  flex: none;
+  margin-inline-start: auto;
 }
 @container (max-width: 500px) {
   .draft-control,
   .draft-settings .agent-config-body div:has(> label + .settings-select-root) {
     grid-template-columns: minmax(0, 1fr);
   }
-  .draft-settings .agent-choice-item > .agent-choice-copy {
+  .draft-settings .draft-skill > .agent-choice-copy {
     display: block;
   }
 }
@@ -327,6 +365,16 @@
     padding-block: 12px;
     padding-left: 16px;
   }
+}
+.agent-team-product-editor .draft-member { container-type: inline-size; }
+.draft-member-fields > .draft-avatar {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 0;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  background: transparent;
 }
 .draft-member[open]::details-content {
   overflow: visible;
@@ -361,7 +409,7 @@
   .draft-actions button:active:not(:disabled) {
     transform: scale(0.97);
   }
-  .draft-fold::details-content {
+  .draft-fold:not(.draft-member)::details-content {
     interpolate-size: allow-keywords;
     height: 0;
     overflow: clip;
@@ -369,7 +417,7 @@
       height 180ms ease,
       content-visibility 180ms allow-discrete;
   }
-  .draft-fold[open]::details-content {
+  .draft-fold:not(.draft-member)[open]::details-content {
     height: auto;
   }
   .draft-review :is(.draft-link, .draft-avatar):active:not(:disabled) {

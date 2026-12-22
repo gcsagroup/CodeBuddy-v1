@@ -36,7 +36,7 @@ export const agentMessages = defineMessages({
   },
   previousPage: { id: 'agentConfiguration.previousPage', defaultMessage: 'Previous' },
   nextPage: { id: 'agentConfiguration.nextPage', defaultMessage: 'Next' },
-  choicesPage: { id: 'agentConfiguration.choicesPage', defaultMessage: '{start}–{end} of {count}' },
+  choicesPage: { id: 'agentConfiguration.choicesPage', defaultMessage: 'Page {page} of {pages}' },
   editorHeading: { id: 'agentConfiguration.editorHeading', defaultMessage: 'Agent configuration' },
   useForm: { id: 'agentConfiguration.useForm', defaultMessage: 'Use a template' },
   templateRole: { id: 'agentConfiguration.templateRole', defaultMessage: 'Role' },
@@ -245,6 +245,7 @@ export const agentMessages = defineMessages({
     defaultMessage:
       'Saving alone does not change existing conversations. Save and apply returns to the source conversation.',
   },
+  saveAsCopy: { id: 'agentConfiguration.saveAsCopy', defaultMessage: 'Save as copy' },
   saveOnly: { id: 'agentConfiguration.saveOnly', defaultMessage: 'Save' },
   saveApply: { id: 'agentConfiguration.saveApply', defaultMessage: 'Save and apply' },
   searchAgents: { id: 'agentConfiguration.searchAgents', defaultMessage: 'Search agents' },
@@ -301,6 +302,8 @@ export const agentMessages = defineMessages({
     defaultMessage: 'No matches. Your selections are kept.',
   },
   modelThinking: { id: 'agentConfiguration.modelThinking', defaultMessage: 'Model and thinking' },
+  conversationModel: { id: 'agentConfiguration.conversationModel', defaultMessage: 'Use the current chat model' },
+  parentModel: { id: 'agentConfiguration.parentModel', defaultMessage: 'Use the parent agent’s model' },
   inheritCaller: { id: 'agentConfiguration.inheritCaller', defaultMessage: 'Use caller settings' },
   inheritConversation: {
     id: 'agentConfiguration.inheritConversation',
@@ -366,6 +369,12 @@ export const agentMessages = defineMessages({
     defaultMessage:
       'Available capabilities: {inherit}. Base tools are managed by the system. Skills and services can be selected separately; selections do not start services or change approvals.',
   },
+  inheritScope: { id: 'agentConfiguration.inheritScope', defaultMessage: 'Inherit by default' },
+  extraSkills: { id: 'agentConfiguration.extraSkills', defaultMessage: 'Additional built-in skills' },
+  skillsDisabled: { id: 'agentConfiguration.skillsDisabled', defaultMessage: '{count} disabled' },
+  disabledSkills: { id: 'agentConfiguration.disabledSkills', defaultMessage: 'Disable inherited skills' },
+  disableSkill: { id: 'agentConfiguration.disableSkill', defaultMessage: 'Disable' },
+  restoreSkill: { id: 'agentConfiguration.restoreSkill', defaultMessage: 'Restore' },
   scopeLabel: { id: 'agentConfiguration.scopeLabel', defaultMessage: '{kind} scope' },
   selectedOnly: { id: 'agentConfiguration.selectedOnly', defaultMessage: 'Selected only' },
   mcpFurther: {

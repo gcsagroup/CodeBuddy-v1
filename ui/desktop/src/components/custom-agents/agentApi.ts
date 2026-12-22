@@ -5,6 +5,7 @@ export interface AgentProfile {
   prompt: string; skills: string[]; tools: string[]; mcpServers: string[]; capabilities?: 'inherit' | 'selected';
   inference?: AgentInference;
   capabilityModes?: Partial<Record<'skills' | 'tools' | 'mcpServers', 'inherit' | 'selected'>>;
+  disabledSkills?: string[];
   mcpTools?: string[];
   delegation?: boolean;
   description?: string;

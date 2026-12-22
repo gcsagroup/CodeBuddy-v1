@@ -184,9 +184,9 @@ export function cancelDraftReview(ref: AgentDraftReference, entry: DraftReview):
   );
   return closing;
 }
-const publicFields = ['name', 'description', 'avatar', 'prompt', 'skills', 'inference', 'tags'] as const;
+const publicFields = ['name', 'description', 'avatar', 'prompt', 'skills', 'disabledSkills', 'inference', 'tags'] as const;
 export function draftChanges(before: AgentProfile, after: AgentProfile) {
-  return Object.fromEntries(
+  const changes = Object.fromEntries(
     publicFields
       .filter((key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]))
       .map((key) => [
@@ -194,6 +194,12 @@ export function draftChanges(before: AgentProfile, after: AgentProfile) {
         after[key] === undefined ? (key === 'inference' ? null : key === 'description' ? '' : []) : after[key],
       ])
   );
+  if (after.capabilityModes?.mcpServers === 'selected' &&
+      (before.capabilityModes?.mcpServers !== 'selected' ||
+       JSON.stringify(before.mcpServers) !== JSON.stringify(after.mcpServers))) {
+    changes.mcpSelection = after.mcpServers;
+  }
+  return changes;
 }
 export function draftOperationUnknown(entry?: DraftReview) {
   return Boolean(entry?.operation && !entry.operation.result);

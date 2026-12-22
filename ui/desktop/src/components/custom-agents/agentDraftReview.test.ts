@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
 import { mockAgentRecoveryStorage } from '../../test/agentRecoveryStorage';
 import type { AgentDraftReference, AgentProfile } from './agentApi';
-import { draftOperationUnknown, readDraftReview, submitDraftReview } from './agentDraftReview';
+import { draftChanges, draftOperationUnknown, readDraftReview, submitDraftReview } from './agentDraftReview';
 
 const { request } = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('./agentApi', () => ({ teamRequest: request }));
@@ -14,6 +14,13 @@ const profile: AgentProfile = {
   tools: [],
   mcpServers: [],
 };
+
+it('distinguishes clearing inherited MCP services from leaving them unchanged', () => {
+  const selected = { ...profile, capabilityModes: { mcpServers: 'selected' as const } };
+  expect(draftChanges(profile, selected)).toEqual({ mcpSelection: [] });
+  expect(draftChanges(selected, selected)).toEqual({});
+  expect(draftChanges(selected, { ...selected, mcpServers: ['charts'] })).toEqual({ mcpSelection: ['charts'] });
+});
 
 it('explains a confirmed revision conflict without rebasing or discarding the local edit', async () => {
   const ref: AgentDraftReference = { id: 'revision-conflict', source: { sessionId: 'root-conflict', callId: 'create-conflict' } };

@@ -124,6 +124,9 @@ export const teamMessages = defineMessages({
     id: 'agentTeams.useNamed',
     defaultMessage: 'Select team {name}',
   },
+  collapseList: { id: 'agentTeams.collapseList', defaultMessage: 'Collapse' },
+  showAll: { id: 'agentTeams.showAll', defaultMessage: 'Show all' },
+  moreButton: { id: 'agentTeams.moreButton', defaultMessage: 'More' },
   more: {
     id: 'agentTeams.more',
     defaultMessage: 'More actions for {name}',

@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { ChevronRight, MessageSquare, Pencil, Plus, X, ImagePlus } from 'lucide-react';
+import { ChevronRight, MessageSquare, Pencil, Plus, X } from 'lucide-react';
 import { useIntl } from '../../i18n';
-import { buttonVariants } from '../ui/button';
 import { Dialog, DialogTrigger } from '../ui/dialog';
 import { AgentAvatar } from './AgentAvatar';
 import { AgentAvatarPicker, agentAvatarMessages } from './AgentAvatarPicker';
@@ -116,11 +115,13 @@ function TeamExamples({
 }
 
 export function DraftAvatar({
+  identity,
   label,
   value,
   avatars,
   onPick,
 }: {
+  identity?: string;
   label: string;
   value: string;
   avatars: string[];
@@ -131,7 +132,7 @@ export function DraftAvatar({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button type="button" title={label} aria-label={label} className="draft-avatar">
-          <AgentAvatar avatar={value} className="size-8 text-2xl" />
+          <AgentAvatar identity={identity} avatar={value} className="size-8 text-2xl" />
           <Pencil aria-hidden size={15} />
         </button>
       </DialogTrigger>
@@ -173,7 +174,6 @@ export function EditorIdentity({
   const intl = useIntl(),
     t = useTeamText(),
     text = useAgentText();
-  const upload = useRef<HTMLInputElement>(null);
   return (
     <div className="editor-identity space-y-4">
       <div className="flex items-end gap-3">
@@ -202,27 +202,6 @@ export function EditorIdentity({
             onChange={(e) => onName(e.target.value)}
           />
         </label>
-        <button
-          type="button"
-          title={t('uploadAvatar')}
-          aria-label={t('uploadAvatar')}
-          className={buttonVariants({ variant: 'ghost', shape: 'round' })}
-          onClick={() => upload.current?.click()}
-        >
-          <ImagePlus />
-        </button>
-        <input
-          type="file"
-          hidden
-          ref={upload}
-          aria-label={t('avatarFile')}
-          accept="image/png,image/jpeg,image/webp"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = '';
-            if (file) onAvatar(file);
-          }}
-        />
       </div>
       <label className="block text-sm">
         {team

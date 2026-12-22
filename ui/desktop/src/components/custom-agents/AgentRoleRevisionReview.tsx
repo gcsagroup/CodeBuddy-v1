@@ -36,7 +36,8 @@ function configurationRows(
         : effort === null
           ? t('inheritCaller')
           : effortName(effort),
-    skills: `${mode('skills')}\n${list(profile.skills)}`,
+    skills: [mode('skills'), list(profile.skills), profile.disabledSkills?.length
+      ? t('disabledSkills') + ' · ' + list(profile.disabledSkills) : ''].filter(Boolean).join('\n'),
     tools: `${mode('tools')}\n${list(profile.tools)}`,
     mcpServers: `${mode('mcpServers')}\n${list(profile.mcpServers)}`,
     mcpTools: list(profile.mcpTools),

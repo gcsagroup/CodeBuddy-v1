@@ -67,7 +67,7 @@ describe('RecipeModelSelector', () => {
     );
     expect(screen.queryByText(/must-not-render/)).not.toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByRole('textbox', { name: 'Model (Optional)' })).toHaveValue('saved-model')
+      expect(screen.getByRole('textbox', { name: 'Model' })).toHaveValue('saved-model')
     );
     expect(onModelChange).not.toHaveBeenCalled();
     view.rerender(
@@ -80,8 +80,8 @@ describe('RecipeModelSelector', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Back to model list' }));
-    await waitFor(() => expect(screen.getByLabelText('Model (Optional)')).toBeEnabled());
-    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Model (Optional)' }), {
+    await waitFor(() => expect(screen.getByLabelText('Model')).toBeEnabled());
+    fireEvent.keyDown(screen.getByRole('combobox', { name: 'Model' }), {
       key: 'ArrowDown',
     });
     expect(await screen.findByRole('option', { name: 'available-model' })).toBeVisible();
@@ -145,18 +145,42 @@ describe('RecipeModelSelector', () => {
       { wrapper: IntlTestWrapper }
     );
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Model (Optional)' })).toBeEnabled()
+      expect(screen.getByRole('combobox', { name: 'Model' })).toBeEnabled()
     );
-    const search = screen.getByRole('combobox', { name: 'Model (Optional)' });
+    const search = screen.getByRole('combobox', { name: 'Model' });
     await user.type(search, 'west');
     expect(screen.queryByRole('option', { name: /shared.*east/ })).toBeNull();
     await user.click(await screen.findByRole('option', { name: /shared.*west/ }));
     expect(change).toHaveBeenLastCalledWith('west', 'shared');
     await user.click(search);
     await user.click(await screen.findByRole('option', { name: /Enter a model not listed.*east/ }));
-    expect(screen.getByRole('textbox', { name: 'Model (Optional)' })).toHaveValue('shared');
+    expect(screen.getByRole('textbox', { name: 'Model' })).toHaveValue('shared');
     await user.click(screen.getByRole('button', { name: 'Back to model list' }));
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
+  });
+
+  it('lets Enter choose the exact local model during refresh without resetting on a miss', async () => {
+    const provider = providerDetails('configured', true);
+    provider.metadata.known_models = ['example-flash', 'example', 'a', 'b', 'c', 'd']
+      .map(name => ({ name, context_limit: 1024 }));
+    vi.mocked(acpListProviderDetails).mockResolvedValue([provider]);
+    vi.mocked(fetchModelsForProviders).mockReturnValueOnce(new Promise(() => {}));
+    const change = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <RecipeModelSelector appearance="agent" inheritLabel="Use current chat"
+        selectedProvider="configured" selectedModel="example-flash"
+        onProviderChange={vi.fn()} onModelChange={vi.fn()} onSelectionChange={change} />,
+      { wrapper: IntlTestWrapper }
+    );
+    await waitFor(() => expect(fetchModelsForProviders).toHaveBeenCalled());
+    const input = await screen.findByRole('combobox', { name: 'Model' });
+    await user.type(input, 'example');
+    expect(screen.getByRole('option', {name: 'Use current chat'})).toBeVisible();
+    await user.keyboard('{Enter}');
+    expect(change).toHaveBeenCalledWith('configured', 'example');
+    await user.type(input, 'no-such-model{Enter}');
+    expect(change).toHaveBeenCalledTimes(1);
   });
 
   it('keeps agent values on Backspace and resets through the explicit inherited option', async () => {
@@ -184,7 +208,7 @@ describe('RecipeModelSelector', () => {
       />,
       { wrapper: IntlTestWrapper }
     );
-    const input = await screen.findByRole('combobox', { name: 'Model (Optional)' });
+    const input = await screen.findByRole('combobox', { name: 'Model' });
     await waitFor(() => expect(input).toBeEnabled());
     await user.click(input);
     await screen.findByRole('listbox');

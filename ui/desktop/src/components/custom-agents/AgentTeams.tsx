@@ -28,7 +28,6 @@ import { matchingAgentDraft, setNextChatAgent, teamSelectionMode } from '../../u
 import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
 import { presentTeam } from './presetDisplay';
 import { AppEvents } from '../../constants/events';
-import { TeamModePicker } from './TeamModePicker';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AgentTeamCard } from './AgentTeamCard';
 import { AgentTeamDetails } from './AgentTeamDetails';
@@ -122,13 +121,7 @@ export function AgentTeams({
   const t = useTeamText();
   const intl = useIntl();
   const agentText = useAgentText();
-  const [workgroupChoices, setWorkgroupChoices] = useState<Record<string, boolean>>({});
-  const usesWorkgroup = (team: AgentTeam) => workgroupChoices[team.id] ??
-    (teamSelectionMode(team.id, sessionId ? target?.configuration : matchingAgentDraft('team', team)) === 'workgroup');
   const [nextTaskChoice, setNextTaskChoice] = useState<PendingSelection>();
-  const chooseWorkgroup = (team: AgentTeam, enabled: boolean) => {
-    setWorkgroupChoices(previous => ({...previous, [team.id]: enabled}));
-  };
   const generation = useRef(0),
     inFlight = useRef(false),
     form = useRef<globalThis.HTMLFormElement>(null);
@@ -185,7 +178,7 @@ export function AgentTeams({
     // Returning to the same details after editing must not revive an earlier choice.
     choiceIntent.current++;
     setNextTaskChoice(undefined);
-  }, [active, view, editing, picker, deleteTarget, query, sourceFilter, workgroupChoices]);
+  }, [active, view, editing, picker, deleteTarget, query, sourceFilter]);
   useEffect(() => {
     if (!active) {
       setPicker(undefined);
@@ -264,7 +257,9 @@ export function AgentTeams({
     }
   }
   async function apply(team: AgentTeam, current: number, slotId?: string, example?: string) {
-    const workgroup = usesWorkgroup(team);
+    const workgroup = teamSelectionMode(
+      team.id, sessionId ? target?.configuration : matchingAgentDraft('team', team)
+    ) === 'workgroup';
     if (current !== generation.current) return;
     const intent = choiceIntent.current;
     const originView = viewRef.current,
@@ -629,7 +624,7 @@ export function AgentTeams({
         </p>
       )}
       {!detailOpen && !editing && !deleteTarget && startNewTask}
-      {busy && !detailOpen && (
+      {busy && !detailOpen && editing && (
         <p role="status" className="flex items-center gap-2 text-sm text-text-secondary">
           <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
           {t('loading')}
@@ -682,7 +677,7 @@ export function AgentTeams({
             <AgentTeamDetails
               key={viewed.id}
               team={viewed}
-              modePicker={<TeamModePicker compare name={viewed.name} workgroup={usesWorkgroup(viewed)} disabled={busy} onChange={enabled => chooseWorkgroup(viewed, enabled)} />}
+              skills={catalog.skills}
               headingRef={detailHeading}
               profiles={profiles}
               preset={presets.some((team) => team.id === viewed.id)}
@@ -754,10 +749,17 @@ export function AgentTeams({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <label className="relative min-w-0 flex-[1_1_12rem]">
               <span className="sr-only">{t('search')}</span>
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
-                aria-hidden="true"
-              />
+              {busy && loaded && !detailOpen ? (
+                <span role="status" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+                  <Loader2 className="size-4 animate-spin text-text-secondary motion-reduce:animate-none" />
+                  <span className="sr-only">{t('loading')}</span>
+                </span>
+              ) : (
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
+                  aria-hidden="true"
+                />
+              )}
               <input
                 ref={searchInput}
                 type="search"
@@ -804,16 +806,29 @@ export function AgentTeams({
                 onClick={() => setSourceFilter(value)}
               >
                 {t(label)}
-                <span className="ml-1.5 text-xs tabular-nums text-text-secondary">{count}</span>
+                <span
+                  className="ml-1.5 text-xs tabular-nums text-text-secondary"
+                  style={{ visibility: loaded ? 'visible' : 'hidden' }}
+                >
+                  {count}
+                </span>
               </button>
             ))}
           </div>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+          <div className="relative grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+            {busy && !detailOpen && !loaded && (
+              <p
+                role="status"
+                className="agent-team-list-loading pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center gap-2 text-sm text-text-secondary"
+              >
+                <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
+                {t('loading')}
+              </p>
+            )}
             {visibleTeams.map((team) => (
               <AgentTeamCard
                 key={team.id}
                 team={team}
-                modePicker={<TeamModePicker name={team.name} workgroup={usesWorkgroup(team)} disabled={busy} onChange={enabled => chooseWorkgroup(team, enabled)} />}
                 canApply={canApply}
                 viewRef={(button) => {
                   if (button) viewButtons.current.set(team.id, button);

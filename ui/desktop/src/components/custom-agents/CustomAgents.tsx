@@ -1,3 +1,5 @@
+import { useEditorEscape } from './useEditorEscape';
+import { AgentInstructions } from './AgentInstructions';
 /// <reference lib="es2022.intl" />
 
 import { WorkspacePageTitle } from '../Layout/WorkspacePageTitle';
@@ -14,7 +16,7 @@ import {
   Search,
   Info,
   RefreshCw,
-  MoreHorizontal,
+  ChevronUp,
   ChevronDown,
   ArrowUpRight,
 } from 'lucide-react';
@@ -147,7 +149,6 @@ export function CustomAgents() {
   const [copiedFromTeam,setCopiedFromTeam] = useState(false);
   const [customizing, setCustomizing] = useState(Boolean(draft));
   const [expandedHeight, setExpandedHeight] = useState<number>();
-  const fullInstructions = expandedHeight !== undefined;
   const [recoveryLibrary, setRecoveryLibrary] = useState(false);
   function beginDraft(profile?: Profile, originId = profile?.id) {
     navigationIntent.current++;
@@ -169,7 +170,7 @@ export function CustomAgents() {
   useLayoutEffect(() => {
     if (editorVisible) {
       editorForm.current?.closest('.agent-studio')?.scrollTo?.(0, 0);
-      if (draft?.name) detailsHeading.current?.focus();
+      if (draft?.name && !customizing) detailsHeading.current?.focus();
       else
         editorForm.current
           ?.querySelector<HTMLInputElement>('input[name="agent-name"]')
@@ -262,7 +263,19 @@ export function CustomAgents() {
     }
     previousCandidateKey.current = candidateKey;
   }, [candidateKey]);
-  const candidateMode = Boolean(candidateReference) && !copiedFromTeam;
+  const savedEntry = candidateReference && !candidateReview.unknown &&
+    candidateReview.review?.draft.id === candidateReference.id &&
+    candidateReview.review.draft.status === 'applied' ? candidateReview.review : undefined;
+  const savedAgentId = savedEntry && !savedEntry.draft.teams.length && savedEntry.draft.profiles.length === 1
+    ? savedEntry.result?.profiles[0]?.id ?? savedEntry.draft.profiles[0].id : undefined;
+  const savedAgent = savedAgentId ? profiles.find(profile => profile.id === savedAgentId) : undefined;
+  // A chat receipt identifies the agent. Only the library owns its current revision.
+  useEffect(() => {
+    if (!savedAgent || busy || candidateReview.busy || draft) return;
+    beginDraft(structuredClone(savedAgent));
+    setTab('agents');
+  });
+  const candidateMode = Boolean(candidateReference) && !copiedFromTeam && !savedAgentId;
   const savedTeam = candidateReview.review?.draft.status === 'applied'
     ? candidateReview.review.draft.teams[0] : undefined;
   async function closeEditor() {
@@ -270,7 +283,7 @@ export function CustomAgents() {
     if (candidateMode && !(await candidateReview.cancel())) return;
     if (copiedFromTeam) setTab('teams');
     beginDraft();
-    if (candidateMode) navigate(returnPath, { replace: true });
+    if (candidateMode || savedAgentId) navigate(returnPath, { replace: true });
   }
   async function candidateAction(continueChat: boolean, profile = draft) {
     if (!profile || !candidateReference || (!candidateReview.unknown && !validateDraft())) return;
@@ -385,7 +398,16 @@ export function CustomAgents() {
         let saved = confirmedDraft;
         if (!saved) {
           try {
-            saved = await saveProfile(draft, current);
+            // Built-in templates have no writable id. Give an unchanged name
+            // a distinct copy label and keep the returned identity for later edits.
+            let profile = draft;
+            if (detailPreset && !draft.id && draft.name.trim() === draftBaseline.current?.name) {
+              let name = copyName(draft.name);
+              const names = new Set(profiles.map(p => p.name));
+              for (let n = 2; names.has(name); n++) name = copyName(draft.name, ` ${n}`);
+              profile = { ...draft, name };
+            }
+            saved = await saveProfile(profile, current);
           } catch (cause) {
             const rejected =
               cause && typeof cause === 'object' && 'code' in cause && cause.code === -32602;
@@ -409,7 +431,10 @@ export function CustomAgents() {
         } else {
           lastViewedAgent.current = saved.id;
           if (copiedFromTeam) setTab('teams');
-          beginDraft();
+          if ((detailPreset || savedAgentId) && !copiedFromTeam) {
+            setClosed(previous => ({ ...previous, mine: false }));
+            beginDraft(structuredClone(saved));
+          } else beginDraft();
           setNotice('savedHint');
         }
       });
@@ -430,15 +455,15 @@ export function CustomAgents() {
       if (current === scope.current && intent === navigationIntent.current) update('avatar', avatar);
     });
   }
-  function copyName(name: string) {
+  function copyName(name: string, suffix = '') {
     // Leave room for the translated affix without splitting an emoji or combining mark.
-    const budget = 80 - agentText('copyName', { name: '' }).length;
+    const budget = 80 - agentText('copyName', { name: '' }).length - suffix.length;
     let prefix = '';
     for (const { segment } of nameSegments.segment(name)) {
       if (prefix.length + segment.length > budget) break;
       prefix += segment;
     }
-    return agentText('copyName', { name: prefix });
+    return agentText('copyName', { name: prefix }) + suffix;
   }
   const filtering = Boolean(agentQuery.trim());
   const closed = filtering ? filteredCollapsed : collapsed;
@@ -502,12 +527,15 @@ export function CustomAgents() {
     if (customizing && hasOriginal) setCustomizing(false);
     else cancelEdits();
   }
+  function startWithAgent(original: Profile, example?: string) {
+    if (!original.id) return;
+    if (!matchingAgentDraft('agent', original)) setNextChatAgent(original.id);
+    startNewTask(example);
+  }
   function chooseExample(example: string) {
     if (pristine && !confirmedDraft) {
       const original = profiles.find(p => p.id === lastViewedAgent.current) ?? detailPreset?.profile;
-      if (!original?.id) return;
-      if (!matchingAgentDraft('agent', original)) setNextChatAgent(original.id);
-      startNewTask(example);
+      if (original) startWithAgent(original, example);
       return;
     }
     if (!needsSave) {
@@ -576,7 +604,8 @@ export function CustomAgents() {
           {agentText('draftLoading')}
         </p>
       )}
-      {candidateReview.review && !savedTeam && candidateReview.review.draft.status !== 'pending' && (
+      {savedAgentId && !savedAgent && !busy && !candidateReview.busy && <p role="status">{t('missingSource')}</p>}
+      {candidateReview.review && !savedTeam && !savedAgentId && candidateReview.review.draft.status !== 'pending' && (
         <p role="status">
           {agentText(
             candidateReview.review.draft.status === 'applied' ? 'draftApplied' : 'draftDiscarded'
@@ -684,22 +713,17 @@ export function CustomAgents() {
     </>
   );
   const editingAgent = editorVisible && (customizing || candidateMode);
+  useEditorEscape(editorForm, editingAgent && !busy && !candidateReview.busy && !discardAgent,
+    candidateMode ? backFromAgent : cancelEdits);
   const agentForm = draft && catalog && editorVisible ? (
     <>
       <form
         ref={bindEditor}
-        onKeyDownCapture={(event) => {
-          if (!editingAgent || event.key !== 'Escape' || event.defaultPrevented ||
-            event.nativeEvent.isComposing || discardAgent ||
-            !event.currentTarget.contains(event.target as Node) ||
-            event.currentTarget.querySelector('[aria-expanded="true"][role="combobox"]')) return;
-          event.stopPropagation();
-          backFromAgent();
-        }}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
           if (candidateMode) void candidateAction(false);
+          else if (savedAgent && pristine && !customizing) startWithAgent(savedAgent);
           else void saveDraft(!customizing, customizing ? undefined : pendingExample);
         }}
         className="agent-configuration-form"
@@ -750,36 +774,6 @@ export function CustomAgents() {
                         )}
                       </div>
                     </div>
-                    {draft.id && !candidateMode && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <button
-                            type="button"
-                            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                            aria-label={t('more', { name: draft.name })}
-                          >
-                            <MoreHorizontal className="size-4" />
-                          </button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              beginDraft({
-                                ...structuredClone(draft),
-                                id: undefined,
-                                revision: undefined,
-                                name: copyName(draft.name),
-                              })
-                            }
-                          >
-                            {agentText('copyAgent')}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem onSelect={() => setDeleteId(draft.id)}>
-                            {agentText('deleteNamed', { name: draft.name })}
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
                   </div>
                 )}
                 {!customizing && (draft.description || detailPreset) && (
@@ -807,6 +801,7 @@ export function CustomAgents() {
                             if (current !== scope.current) return;
                             setProfiles((items) => items.filter((p) => p.id !== id));
                             beginDraft();
+                            if (savedAgentId) navigate(returnPath, { replace: true });
                           })
                         }
                       >
@@ -860,33 +855,12 @@ export function CustomAgents() {
                         </ul>
                       </section>
                     )}
-                    <section className="space-y-3">
-                      <h3 className="text-sm font-semibold">{agentText('workingStyle')}</h3>
-                      <p
-                        className={`agent-detail-instructions ${fullInstructions || draft.prompt.length <= 240 ? '' : 'line-clamp-6'}`}
-                      >
-                        {draft.prompt}
-                      </p>
-                      {draft.prompt.length > 240 && (
-                        <button
-                          type="button"
-                          className="mx-auto flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
-                          aria-expanded={fullInstructions}
-                          onClick={(event) => {
-                            const card = event.currentTarget.closest('[role="dialog"]');
-                            setExpandedHeight(fullInstructions ? undefined : card?.getBoundingClientRect().height);
-                          }}
-                        >
-                          {agentText(
-                            fullInstructions ? 'lessInstructions' : 'moreInstructions'
-                          )}
-                          <ChevronDown
-                            className={`size-3.5 transition-transform duration-200 motion-reduce:transition-none ${fullInstructions ? 'rotate-180' : ''}`}
-                            aria-hidden="true"
-                          />
-                        </button>
-                      )}
-                    </section>
+                    <AgentInstructions
+                      title={agentText('workingStyle')}
+                      prompt={draft.prompt}
+                      expandedHeight={expandedHeight}
+                      setExpandedHeight={setExpandedHeight}
+                    />
                   </div>
                 )}
                 <div
@@ -913,6 +887,36 @@ export function CustomAgents() {
             </>
           </div>
           <div className={customizing || candidateMode ? "agent-configuration-footer draft-actions" : "agent-configuration-footer"}>
+            {draft.id && !customizing && !candidateMode && (
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'agent-more-trigger' })}
+                    aria-label={t('more', { name: draft.name })}
+                  >
+                    {t('moreButton')} <ChevronUp className="size-3.5" aria-hidden />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start">
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      beginDraft({
+                        ...structuredClone(draft),
+                        id: undefined,
+                        revision: undefined,
+                        name: copyName(draft.name),
+                      })
+                    }
+                  >
+                    {agentText('copyAgent')}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setDeleteId(draft.id)}>
+                    {agentText('deleteNamed', { name: draft.name })}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {candidateMode &&
               candidateReview.localState &&
               candidateReview.localState !== 'error' && (
@@ -924,9 +928,12 @@ export function CustomAgents() {
                   )}
                 </span>
               )}
+            {hasOriginal && !candidateMode && !customizing && needsSave && (
+              <span role="status" className="text-xs text-text-secondary">{t('unsaved')}</span>
+            )}
             {hasOriginal && !candidateMode ? (
               <button type="button" className={buttonClass} onClick={customizing ? cancelEdits : () => setCustomizing(true)}>
-                {customizing ? t('cancel') : t('editItem')}
+                {customizing ? t('cancel') : needsSave ? t('keepEditing') : t('editItem')}
               </button>
             ) : (
               <button type="button" className={buttonClass} onClick={cancelEdits}>
@@ -956,15 +963,15 @@ export function CustomAgents() {
                 disabled={pristine || saveState?.status === 'unknown'}
                 className={buttonVariants({size:"sm", className:"border"})}
               >
-                {agentText('saveOnly')}
+                {agentText(detailPreset && !draft.id ? 'saveAsCopy' : 'saveOnly')}
               </button>
             ) : (
               <button
                 type="submit"
-                disabled={!targetReady || legacy || saveState?.status === 'unknown'}
+                disabled={(!(savedAgent && pristine) && (!targetReady || legacy)) || saveState?.status === 'unknown'}
                 className="agent-library-apply"
               >
-                {pristine ? applyLabel : agentText(confirmedDraft ? 'retryApply' : 'saveApply')}
+                {pristine ? (savedAgent ? agentText('applyNow') : applyLabel) : agentText(confirmedDraft ? 'retryApply' : 'saveApply')}
               </button>
             )}
           </div>
@@ -976,7 +983,10 @@ export function CustomAgents() {
         message={draft.name || agentText('editorHeading')}
         confirmLabel={t('discard')}
         cancelLabel={t('keepEditing')}
-        onCancel={()=>setDiscardAgent(false)}
+        onCancel={() => {
+          setDiscardAgent(false);
+          if (!customizing && hasOriginal && !candidateMode) setCustomizing(true);
+        }}
         onConfirm={discardEdits}
       />
     </>
@@ -1025,7 +1035,10 @@ export function CustomAgents() {
                     ? 'border-b-2 border-text-primary font-medium'
                     : 'text-text-secondary hover:text-text-primary')
                 }
-                onClick={() => setTab(value)}
+                onClick={() => {
+                  if (value !== tab && notice === 'savedHint') setNotice(undefined);
+                  setTab(value);
+                }}
               >
                 {value === 'agents' ? agentText('agents') : t('title')}
               </button>

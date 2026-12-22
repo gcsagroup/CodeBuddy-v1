@@ -104,9 +104,12 @@ export const RecipeModelSelector = ({
     } else setMenuPortalTarget(undefined);
   }, [appearance]);
   const [providerOptions, setProviderOptions] = useState<{ value: string; label: string }[]>([]);
-  const [modelOptions, setModelOptions] = useState<
+  const [inventory, setModelOptions] = useState<
     { options: { value: string; label: string; provider: string }[] }[]
   >([]);
+  // Keep pointer and keyboard targets stable while fresh inventory arrives.
+  const [openInventory, setOpenInventory] = useState<typeof inventory>();
+  const modelOptions = openInventory ?? inventory;
   const providerInput = useId(),
     modelInput = useId();
   const [loadingModels, setLoadingModels] = useState(true);
@@ -136,6 +139,21 @@ export const RecipeModelSelector = ({
           })),
         ]);
 
+        const groupFor = (provider: string, models?: { name: string }[] | null) => ({
+          options: [
+            ...(models ?? []).map(({ name }) => ({ value: name, label: name, provider })),
+            {
+              value: `__custom__:${provider}`,
+              label: intl.formatMessage(i18n.enterModelNotListed),
+              provider,
+            },
+          ],
+        });
+        // Agent choices are controlled by the draft. Populate from the local
+        // inventory immediately, then refresh options without writing a selection.
+        if (appearance === 'agent') {
+          setModelOptions(activeProviders.map(p => groupFor(p.name, p.metadata.known_models)));
+        }
         const results = await fetchModelsForProviders(activeProviders);
         if (!active) return;
         // Keep raw upstream error text out of the UI; it can contain request URLs.
@@ -148,30 +166,7 @@ export const RecipeModelSelector = ({
             }))
         );
 
-        const groupedOptions: {
-          options: { value: string; label: string; provider: string }[];
-        }[] = [];
-
-        results.forEach(({ provider: p, models }) => {
-          const modelList = models || [];
-          const options = modelList.map((m) => ({
-            value: m.name,
-            label: m.name,
-            provider: p.name,
-          }));
-
-          options.push({
-            value: `__custom__:${p.name}`,
-            label: intl.formatMessage(i18n.enterModelNotListed),
-            provider: p.name,
-          });
-
-          if (options.length > 0) {
-            groupedOptions.push({ options });
-          }
-        });
-
-        setModelOptions(groupedOptions);
+        setModelOptions(results.map(({ provider, models }) => groupFor(provider.name, models)));
       } catch {
         if (active) setFetchError(intl.formatMessage(i18n.fetchError));
       } finally {
@@ -181,10 +176,10 @@ export const RecipeModelSelector = ({
     return () => {
       active = false;
     };
-  }, [intl, inheritLabel]);
+  }, [intl, inheritLabel, appearance]);
 
   useEffect(() => {
-    if (!loadingModels && selectedModel && selectedProvider) {
+    if ((appearance !== 'agent' || !onSelectionChange) && !loadingModels && selectedModel && selectedProvider) {
       const allModels = modelOptions.flatMap((group) => group.options);
       const modelExists = allModels.some(
         (opt) => opt.value === selectedModel && opt.provider === selectedProvider
@@ -193,7 +188,7 @@ export const RecipeModelSelector = ({
         setIsCustomModel(true);
       }
     }
-  }, [loadingModels, modelOptions, selectedModel, selectedProvider]);
+  }, [appearance, onSelectionChange, loadingModels, modelOptions, selectedModel, selectedProvider]);
 
   const filteredModelOptions = selectedProvider
     ? modelOptions.filter((group) => group.options[0]?.provider === selectedProvider)
@@ -257,16 +252,20 @@ export const RecipeModelSelector = ({
       {grouped ? (
         <div>
           <label htmlFor={modelInput} className="mb-2 block text-sm font-medium">
-            {intl.formatMessage(i18n.modelLabel)}
+            {intl.formatMessage({ id: 'composerCommands.model', defaultMessage: 'Model' })}
           </label>
           <SearchableSelect
             settingsMenu
             modelGroups
+            pinDefault
             id={modelInput}
             menuPortalTarget={menuPortalTarget}
-            disabled={loadingModels}
             className="w-full cbd-field"
             value={selectedKey}
+            onMenuOpenChange={open => setOpenInventory(
+              open && loadingModels && inventory.some(group => group.options.length > 1)
+                ? inventory : undefined
+            )}
             onValueChange={(key) => {
               if (!key) {
                 onSelectionChange(undefined, undefined);
@@ -281,10 +280,13 @@ export const RecipeModelSelector = ({
             }}
           >
             <option value="">{inheritLabel ?? intl.formatMessage(i18n.useDefaultProvider)}</option>
+            {loadingModels && !modelOptions.some(group => group.options.length > 1) && (
+              <option disabled value="__loading__">{intl.formatMessage(i18n.loadingModels)}</option>
+            )}
             {unlisted && (
               <option disabled value={selectedKey}>
-                {selectedModel || intl.formatMessage(i18n.selectModel)} ·{' '}
-                {connections.get(selectedProvider) ?? selectedProvider}
+                {selectedModel || intl.formatMessage(i18n.selectModel)}
+                {!loadingModels && ` · ${connections.get(selectedProvider) ?? selectedProvider}`}
               </option>
             )}
             {modelOptions.map((group) => {
@@ -344,7 +346,7 @@ export const RecipeModelSelector = ({
           <div>
             <div className="flex justify-between items-center mb-2">
               <label htmlFor={modelInput} className="block text-sm font-medium text-textStandard">
-                {intl.formatMessage(i18n.modelLabel)}
+                {appearance === 'agent' ? intl.formatMessage({ id: 'composerCommands.model', defaultMessage: 'Model' }) : intl.formatMessage(i18n.modelLabel)}
               </label>
               {isCustomModel && (
                 <button

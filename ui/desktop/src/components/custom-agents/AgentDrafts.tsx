@@ -2,8 +2,8 @@ import { useIntl } from '../../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Loader2, ChevronRight, Sparkles, Trash2 } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
-import { MemberSettings } from './MemberSettings';
-import { SearchableSelect } from '../ui/SearchableSelect';
+import { MemberRolePicker, MemberSettings } from './MemberSettings';
+import { revealOpenSection } from './revealAgentSection';
 import { ProfileEditorFields, EditorIdentity, TeamInstructions } from './AgentEditorFields';
 import { useTeamText } from './teamMessages';
 import './agentDrafts.css';
@@ -352,7 +352,15 @@ export function AgentDrafts({
             defaultMessage: 'Source deleted. Choose a replacement.',
           });
     return (
-      <details key={slot.id} open={!initialDraft || !source} className="draft-fold draft-member">
+      <details
+        key={slot.id}
+        open={!initialDraft || !source}
+        className="draft-fold draft-member"
+        onToggle={event => {
+          if (event.currentTarget.firstElementChild === document.activeElement)
+            revealOpenSection(event);
+        }}
+      >
         <summary>
           <AgentAvatar
             avatar={effective?.avatar || latest?.avatar || 'app-logo'}
@@ -373,14 +381,20 @@ export function AgentDrafts({
           <ChevronRight />
         </summary>
         <div className="space-y-3 pb-4">
-          <div className="draft-source grid items-end gap-3 text-sm">
+          <div className="draft-source grid min-w-0 flex-1 items-end gap-3 text-sm">
             {effective && (
               <label className="flex-1 min-w-0">
                 {intl.formatMessage({
                   id: 'agentDrafts.memberName',
                   defaultMessage: 'Member name',
                 })}
+                {source && effective.name !== source.name && (
+                  <span className="ml-2 text-xs font-normal text-text-muted [overflow-wrap:anywhere]">
+                    {t('sourceRole')} {source.name}
+                  </span>
+                )}
                 <input
+                  aria-label={intl.formatMessage({ id: 'agentDrafts.memberName', defaultMessage: 'Member name' })}
                   className={agentFieldClass}
                   required
                   maxLength={80}
@@ -397,34 +411,20 @@ export function AgentDrafts({
                 />
               </label>
             )}
-            <div className="min-w-0 flex-1">
-              <div className="mb-1.5">{t('sourceRole')}</div>
-              <SearchableSelect
-                settingsMenu
-                menuPortalTarget={document.body}
-                disabled={locked}
-                aria-label={t('sourceRole')}
-                value={slot.role.id}
-                onValueChange={(id) => {
-                  const next = sources.find((profile) => profile.id === id);
-                  if (next?.id && next.revision && id !== slot.role.id)
-                    patch({
-                      role: { id: next.id, revision: next.revision },
-                      overrides:
-                        slot.overrides.name !== undefined ? { name: slot.overrides.name } : {},
-                    });
-                }}
-              >
-                <option value={slot.role.id}>{name}</option>
-                {sources
-                  .filter((profile) => profile.id !== slot.role.id)
-                  .map((profile) => (
-                    <option key={profile.id} value={profile.id}>
-                      {profile.name}
-                    </option>
-                  ))}
-              </SearchableSelect>
-            </div>
+            <MemberRolePicker
+              slot={slot}
+              profiles={sources}
+              currentName={name}
+              disabled={locked}
+              confirmChange={Object.keys(slot.overrides).some(key => key !== 'name')}
+              onReplace={(next) => {
+                if (!next.id || !next.revision) return;
+                patch({
+                  role: { id: next.id, revision: next.revision },
+                  overrides: slot.overrides.name !== undefined ? { name: slot.overrides.name } : {},
+                });
+              }}
+            />
           </div>
           {latest && latest.revision !== slot.role.revision && (
             <div className="space-y-2 text-xs text-text-secondary">

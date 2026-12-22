@@ -11,6 +11,21 @@ const render = (ui: ReactElement) => baseRender(ui, { wrapper: ({ children }) =>
 vi.mock('./agentApi', () => ({ teamRequest: request }));
 afterEach(() => { cleanup(); request.mockReset(); });
 
+it('shows member activity without claiming no assignments when there are no task rows', async () => {
+  request.mockResolvedValue({ state: {
+    members: [
+      { id: 'root', name: 'lead', status: 'inactive', lastTurnReason: 'completed' },
+      { id: 'dev', name: 'member-1', displayName: '前端', status: 'inactive', lastTurnReason: 'completed', leadReceivedEndNotice: true },
+    ],
+    tasks: [],
+    messages: [],
+  } });
+  render(<WorkgroupStatus sessionId="direct-work" />);
+  fireEvent.click(screen.getByRole('button', { name: '协作进度' }));
+  await screen.findByText('负责人收到过回合结束通知');
+  expect(screen.queryByText(/尚未派发任务/)).not.toBeInTheDocument();
+});
+
 it.each([
   ['aborted', '本轮已停止', '已分派，执行已停止'],
   ['error', '执行失败', '已分派，执行失败'],
@@ -138,7 +153,8 @@ it('keeps long messages collapsed and names the panel as team collaboration', as
   request.mockResolvedValue({ state: { members: [], tasks: [], messages: [{ id: 'long', from: 'a', to: 'b', text }] } });
   render(<WorkgroupStatus sessionId="long-message" />);
   fireEvent.click(screen.getByRole('button', { name: '协作进度' }));
-  await screen.findByText('主 Agent 尚未派发任务。');
+  await screen.findByRole('tab', { name: /成员消息/ });
+  expect(screen.queryByText(/尚未派发任务/)).not.toBeInTheDocument();
   expect(screen.getByRole('dialog', { name: '团队协作进度' })).toBeInTheDocument();
   expect(screen.queryByText(/群聊/)).not.toBeInTheDocument();
   fireEvent.keyDown(screen.getByRole('tab', { name: '分工与任务' }), { key: 'ArrowRight' });

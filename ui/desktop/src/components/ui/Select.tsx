@@ -4,6 +4,7 @@ import ReactSelect, {
   type ContainerProps,
   type DropdownIndicatorProps,
   type MenuProps,
+  type SelectInstance,
 } from 'react-select';
 import { ChevronRight } from 'lucide-react';
 import { cn } from '../../utils';
@@ -55,14 +56,32 @@ export const settingsSelectComponents = {
 export const Select = ({
   controlClassName,
   appearance = 'default',
+  pinnedOption,
   ...props
 }: React.ComponentProps<typeof ReactSelect> & {
   controlClassName?: string;
   appearance?: 'default' | 'agent';
+  pinnedOption?: unknown;
 }) => {
+  const select = React.useRef<SelectInstance<unknown, boolean>>(null);
+  const [preferTop, setPreferTop] = React.useState(false);
   return (
     <ReactSelect
+      ref={select}
       {...props}
+      onMenuOpen={() => {
+        // A fixed portal measures the viewport, which can extend beyond a dialog.
+        const control = select.current?.controlRef;
+        if (appearance === 'agent' && control && props.menuPortalTarget) {
+          const rect = control.getBoundingClientRect();
+          const dialog = control.closest('[role="dialog"]')?.getBoundingClientRect();
+          const below = (dialog?.bottom ?? window.innerHeight) - rect.bottom;
+          const above = rect.top - (dialog?.top ?? 0);
+          setPreferTop(below < (props.maxMenuHeight ?? 240) + 12 && above > below);
+        }
+        props.onMenuOpen?.();
+      }}
+      menuPlacement={preferTop ? 'top' : props.menuPlacement}
       unstyled
       isSearchable={props.isSearchable !== false}
       closeMenuOnSelect={props.closeMenuOnSelect !== false}
@@ -129,10 +148,18 @@ export const Select = ({
           ...base,
           maxHeight: props.maxMenuHeight ? base.maxHeight : '240px',
           overflowY: 'auto',
+          ...(pinnedOption ? {
+            display: 'flex', flexDirection: 'column' as const,
+            '& > *': { flexShrink: 0 },
+          } : {}),
           pointerEvents: 'auto',
         }),
-        option: (base) => ({
+        option: (base, state) => ({
           ...base,
+          ...(pinnedOption && state.data === pinnedOption ? {
+            position: 'sticky' as const, top: '-0.25rem', zIndex: 1, order: -1,
+            ...(!state.isSelected && !state.isFocused ? { backgroundColor: 'var(--color-background-primary)' } : {}),
+          } : {}),
           pointerEvents: 'auto',
           cursor: 'pointer',
         }),

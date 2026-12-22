@@ -1,6 +1,6 @@
 /* global HTMLImageElement, BlobCallback, CanvasRenderingContext2D */
 import { IntlProvider } from 'react-intl';
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AgentTeamAvatarEditor } from './AgentTeamAvatarEditor';
@@ -110,7 +110,7 @@ it('uploads a prepared PNG File only on confirmation and keeps the existing pers
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-it('keeps app logo, emoji, custom images and the original upload input available', async () => {
+it('keeps app logo, emoji and custom images available in the picker', async () => {
   const { user, onChange, onUpload } = mount();
   await user.click(screen.getByRole('button', { name: 'Change avatar' }));
   const saved = screen.getByRole('group', { name: 'Current and saved avatars' });
@@ -124,9 +124,8 @@ it('keeps app logo, emoji, custom images and the original upload input available
   await user.click(screen.getByRole('button', { name: 'Use this avatar' }));
   expect(onChange).toHaveBeenCalledExactlyOnceWith('🦊');
   expect(candidates).toHaveLength(0);
-  const file = new File(['custom'], 'custom.png', { type: 'image/png' });
-  fireEvent.change(screen.getByLabelText('Avatar image file'), { target: { files: [file] } });
-  expect(onUpload).toHaveBeenCalledExactlyOnceWith(file);
+  expect(screen.queryByLabelText('Avatar image file')).toBeNull();
+  expect(onUpload).not.toHaveBeenCalled();
 });
 
 it('discards a pending candidate on Escape and restores the trigger without late upload', async () => {
@@ -199,4 +198,19 @@ it('does not apply a candidate when canvas readback is refused', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load this avatar');
   expect(screen.getByRole('button', { name: 'Use this avatar' })).toBeDisabled();
   expect(onUpload).not.toHaveBeenCalled();
+});
+
+it('previews a local image inside the picker and applies it only after confirmation', async () => {
+  const { user, onChange } = mount();
+  const png = 'data:image/png;base64,QUJD';
+  vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 12, height: 16, close: vi.fn() }));
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(png);
+  expect(screen.queryByRole('button', { name: 'Upload image' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Change avatar' }));
+  const dialog = screen.getByRole('dialog');
+  await user.upload(within(dialog).getByLabelText('Avatar image file'), new File(['img'], 'a.png', { type: 'image/png' }));
+  await waitFor(() => expect(dialog.querySelector(`img[src="${png}"]`)).toBeTruthy());
+  expect(onChange).not.toHaveBeenCalled();
+  await user.click(screen.getByRole('button', { name: 'Use this avatar' }));
+  expect(onChange).toHaveBeenCalledWith(png);
 });

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Search } from 'lucide-react';
+import { ChevronDown, ImagePlus, Search } from 'lucide-react';
 import { defineMessages, useIntl } from '../../i18n';
 import { buttonVariants } from '../ui/button';
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../ui/dialog';
-import { AgentAvatar } from './AgentAvatar';
+import { AgentAvatar, readAvatar } from './AgentAvatar';
+import { useTeamText } from './teamMessages';
+import { useAgentText } from './agentMessages';
 import {
   agentAvatarCatalog,
   agentAvatarCategories,
@@ -145,10 +147,30 @@ export function AgentAvatarPicker({
           .includes(normalized))
     );
   });
-  const ready = selection.kind === 'saved' || prepared?.selection === selection;
+  const team = useTeamText();
+  const agent = useAgentText();
+  const upload = useRef<HTMLInputElement>(null);
+  const request = useRef(0);
+  const [uploadState, setUploadState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const ready = uploadState === 'idle' && (selection.kind === 'saved' || prepared?.selection === selection);
   const choose = (next: Selection) => {
+    request.current++;
+    setUploadState('idle');
     setLoadFailed(false);
     setSelection(next);
+  };
+  const previewFile = async (file: File) => {
+    const id = ++request.current;
+    setUploadState('loading');
+    try {
+      const value = await readAvatar(file, {
+        invalid: agent('avatarHint'),
+        processing: agent('actionFailed'),
+      });
+      if (id === request.current) choose({ kind: 'saved', value, label: team('uploadAvatar') });
+    } catch {
+      if (id === request.current) setUploadState('error');
+    }
   };
   const avatarGrid = 'grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-0.5';
   const choiceClass = (selected: boolean) =>
@@ -160,20 +182,43 @@ export function AgentAvatarPicker({
         <DialogTitle>{intl.formatMessage(agentAvatarMessages.title)}</DialogTitle>
         <DialogDescription>{intl.formatMessage(agentAvatarMessages.description, { count: agentAvatarCatalog.length })}</DialogDescription>
       </DialogHeader>
-      <label className="relative block shrink-0">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
-          aria-hidden="true"
-        />
+      <div className="flex shrink-0 items-stretch gap-3">
+        <label className="relative block min-w-0 flex-1">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            aria-label={intl.formatMessage(agentAvatarMessages.search)}
+            placeholder={intl.formatMessage(agentAvatarMessages.search)}
+            className="w-full min-w-0 rounded-lg border border-border-primary bg-background-primary py-2 pr-3 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-border-tertiary"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <button
+          type="button"
+          className={buttonVariants({ variant: 'outline', className: 'h-auto shrink-0' })}
+          aria-label={team('uploadAvatar')}
+          onClick={() => upload.current?.click()}
+        >
+          <ImagePlus aria-hidden="true" />
+          <span className="hidden sm:inline">{team('uploadAvatar')}</span>
+        </button>
         <input
-          type="search"
-          aria-label={intl.formatMessage(agentAvatarMessages.search)}
-          placeholder={intl.formatMessage(agentAvatarMessages.search)}
-          className="w-full min-w-0 rounded-lg border border-border-primary bg-background-primary py-2 pr-3 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-border-tertiary"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          ref={upload}
+          type="file"
+          hidden
+          aria-label={team('avatarFile')}
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) void previewFile(file);
+          }}
         />
-      </label>
+      </div>
       <div
         className="flex max-h-24 shrink-0 flex-wrap gap-1.5 overflow-y-auto p-1"
         role="group"
@@ -300,7 +345,11 @@ export function AgentAvatarPicker({
             {intl.formatMessage(agentAvatarMessages.confirm)}
           </button>
         </div>
-        {selection.kind === 'library' && !ready && (
+        {uploadState !== 'idle' ? (
+          <p role={uploadState === 'error' ? 'alert' : 'status'} className="w-full text-xs text-text-secondary">
+            {uploadState === 'error' ? agent('avatarHint') : intl.formatMessage(agentAvatarMessages.loading)}
+          </p>
+        ) : selection.kind === 'library' && !ready && (
           <p role={loadFailed ? 'alert' : 'status'} className="w-full text-xs text-text-secondary">
             {intl.formatMessage(
               loadFailed ? agentAvatarMessages.loadFailed : agentAvatarMessages.loading

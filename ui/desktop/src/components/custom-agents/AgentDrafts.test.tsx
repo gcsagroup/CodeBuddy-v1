@@ -48,6 +48,7 @@ it('human confirmation uses the stable assigned identities, saves only and never
   fireEvent.click(settings);
   fireEvent.change(screen.getByLabelText('成员指令'), { target: { value: '不要保留' } });
   fireEvent.click(screen.getByRole('button', { name: '取消' }));
+  fireEvent.click(screen.getByRole('button', { name: '放弃修改' }));
   fireEvent.click(settings);
   expect(screen.getByLabelText('成员指令')).toHaveValue(f.draft.profiles[0].prompt);
   fireEvent.change(screen.getByLabelText('成员指令'), { target: { value: '只做关卡规划' } });

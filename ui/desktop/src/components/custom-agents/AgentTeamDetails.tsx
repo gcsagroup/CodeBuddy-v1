@@ -1,6 +1,8 @@
+import { useRevealDisclosure } from './revealAgentSection';
+import { AgentInstructions } from './AgentInstructions';
 import { useTopicExamples } from './AgentEditorFields';
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
-import { ArrowLeft, ArrowUpRight, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { useLayoutEffect, useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, ChevronUp } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import {
@@ -12,7 +14,7 @@ import {
 import { defineMessages, useIntl } from '../../i18n';
 import { AgentAvatar } from './AgentAvatar';
 import { mergeAgentProfileChange } from './AgentConfigurationFields';
-import type { AgentProfile, AgentTeam, TeamSlot } from './agentApi';
+import type { AgentChoice, AgentProfile, AgentTeam, TeamSlot } from './agentApi';
 import { useTeamText } from './teamMessages';
 import { useAgentText } from './agentMessages';
 
@@ -28,8 +30,60 @@ const effortMessages = defineMessages({
   max: { id: 'thinkingEffortPicker.max', defaultMessage: 'Maximum' },
 });
 
+function MemberSkills({ label, names, skills }: {
+  label: string;
+  names: string[];
+  skills: AgentChoice[];
+}) {
+  const t = useTeamText();
+  const list = useRef<HTMLUListElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [overflow, setOverflow] = useState(false);
+  useLayoutEffect(() => {
+    const node = list.current;
+    if (!node || expanded) return;
+    const measure = () => {
+      const rows = new Set(Array.from(node.children, item => item.getBoundingClientRect().top));
+      setOverflow(rows.size > 2 ||
+        Array.from(node.children).some(item => item.scrollWidth > item.clientWidth + 1));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [names, skills, expanded]);
+
+  return (
+    <div className="agent-member-skills">
+      <dt>
+        {label} <span className="text-xs text-text-secondary">{names.length}</span>
+        {overflow && (
+          <button type="button" aria-expanded={expanded}
+            className="ml-auto flex items-center gap-1 text-xs text-text-secondary hover:text-text-primary"
+            onClick={() => setExpanded(!expanded)}
+          >
+            {t(expanded ? 'collapseList' : 'showAll')}
+            <ChevronUp aria-hidden className={`size-3.5 motion-safe:transition-transform ${expanded ? '' : 'rotate-180'}`} />
+          </button>
+        )}
+      </dt>
+      <dd>
+        <ul ref={list} className={expanded ? '' : 'is-preview'}>
+          {names.map(name => (
+            <li key={name} title={name}>
+              {skills.find(skill => skill.name === name)?.title?.trim() || name}
+            </li>
+          ))}
+        </ul>
+      </dd>
+    </div>
+  );
+}
+
 export function AgentTeamDetails({
   team,
+  skills,
   profiles,
   preset,
   busy,
@@ -51,9 +105,9 @@ export function AgentTeamDetails({
   onCopy,
   onDelete,
   headingRef,
-  modePicker,
 }: {
   team: AgentTeam;
+  skills: AgentChoice[];
   profiles: AgentProfile[];
   preset: boolean;
   busy: boolean;
@@ -75,7 +129,6 @@ export function AgentTeamDetails({
   onCopy: () => void;
   onDelete: () => void;
   headingRef?: RefObject<globalThis.HTMLHeadingElement | null>;
-  modePicker?: ReactNode;
 }) {
   const t = useTeamText(),
     agentText = useAgentText(),
@@ -85,6 +138,9 @@ export function AgentTeamDetails({
   const menuNavigation = useRef(false);
   const memberButtons = useRef(new Map<string, HTMLButtonElement>());
   const lastSlot = useRef<string | undefined>(undefined);
+  const [expandedHeight, setExpandedHeight] = useState<number>();
+  useEffect(() => setExpandedHeight(undefined), [team.id, slotId, active]);
+  const revealCapabilities = useRevealDisclosure();
   const previewCount = 2;
   const suggestions = useTopicExamples(team.tags,team.name);
   const examples = team.examples.length ? team.examples : suggestions;
@@ -102,21 +158,27 @@ export function AgentTeamDetails({
   const effortName = effort ? intl.formatMessage(effortMessages[effort]) : t('inheritedThinking');
   const scopeMode = (value: AgentProfile, key: 'skills' | 'tools' | 'mcpServers') =>
     value.capabilityModes?.[key] ?? (value.capabilities === 'inherit' ? 'inherit' : 'selected');
-  const scope = (value: AgentProfile, key: 'skills' | 'tools' | 'mcpServers') =>
-    scopeMode(value, key) === 'inherit'
-      ? t('inheritedScope')
-      : value[key].length
-        ? t('selectedItems', { count: value[key].length })
-        : t('noneSelected');
-  const summary = (title: string, value: string, children: ReactNode) => (
-    <details className="agent-team-summary codepro-disclosure">
-      <summary>
-        <span>{title}</span>
-        <span className="agent-team-summary-value">{value}</span>
-        <ChevronRight aria-hidden="true" />
-      </summary>
-      <div className="agent-team-summary-body">{children}</div>
-    </details>
+  const scopes = ['skills', 'tools', 'mcpServers'] as const;
+  const inheritsSkills = profile && scopeMode(profile, 'skills') === 'inherit';
+  const skillRow = (label: string, names?: string[]) =>
+    names?.length ? (
+      <MemberSkills key={label} label={label} names={names} skills={skills} />
+    ) : scopeRow(label, names);
+  const scopeRow = (label: string, items?: string[]) => (
+    <div key={label}>
+      <dt>{label}</dt>
+      <dd>
+        {items === undefined ? t('inheritedScope') : items.length === 0 ? t('noneSelected') : (
+          <ul className="flex flex-wrap gap-1.5">
+            {items.map(item => (
+              <li className="min-w-0 rounded-md bg-background-secondary px-2 py-0.5 text-text-primary" key={item}>
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
+      </dd>
+    </div>
   );
   const allFollowChat = [team.main, ...team.members].every((item) => {
     const { inference } = mergeAgentProfileChange(item.profile, item.overrides);
@@ -164,6 +226,7 @@ export function AgentTeamDetails({
     >
       <DialogContent
         className={'agent-team-dialog' + (profile ? ' agent-team-member-dialog' : '')}
+        style={{ height: profile ? expandedHeight : undefined }}
         overlayClassName="bg-black/30"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -217,62 +280,6 @@ export function AgentTeamDetails({
                   : team.description}
               </DialogDescription>
             </div>
-            {((slot && profile) || !preset) && (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    className={buttonVariants({ variant: 'ghost', size: 'sm', shape: 'round' })}
-                    aria-label={t('more', { name: profile?.name ?? team.name })}
-                  >
-                    <MoreHorizontal className="size-4" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  onCloseAutoFocus={(event) => {
-                    if (menuNavigation.current) {
-                      event.preventDefault();
-                      menuNavigation.current = false;
-                    }
-                  }}
-                >
-                  {!profile && (
-                    <>
-                      <DropdownMenuItem disabled={busy} onSelect={onCopy}>
-                        {t('copy')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem disabled={busy} onSelect={onDelete}>
-                        {t('delete')}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                  {slot && profile && (
-                    <>
-                      <DropdownMenuItem
-                        disabled={!canApply}
-                        onSelect={() => {
-                          menuNavigation.current = true;
-                          onSingleUse(slot.id);
-                        }}
-                      >
-                        {t('singleUse')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        disabled={busy}
-                        onSelect={() => {
-                          menuNavigation.current = true;
-                          onCopyRole(slot.id);
-                        }}
-                      >
-                        {t('saveAgent')}
-                      </DropdownMenuItem>
-                    </>
-                  )}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
           </div>
         </header>
         <section className="agent-team-detail-body" aria-label={t('details', { name: team.name })}>
@@ -298,10 +305,12 @@ export function AgentTeamDetails({
                   <p>{slot.duty}</p>
                 </section>
               )}
-              <section className="agent-team-instructions">
-                <h3>{t('prompt')}</h3>
-                <p>{profile.prompt}</p>
-              </section>
+              <AgentInstructions
+                title={t('prompt')}
+                prompt={profile.prompt}
+                expandedHeight={expandedHeight}
+                setExpandedHeight={setExpandedHeight}
+              />
               <div className="agent-team-settings-group">
                 <dl className="agent-team-config-facts">
                   <div>
@@ -313,78 +322,39 @@ export function AgentTeamDetails({
                     <dd>{effortName}</dd>
                   </div>
                 </dl>
-                {summary(
-                  t('capabilities'),
-                  profile.mcpTools === undefined &&
-                    (['skills', 'tools', 'mcpServers'] as const).every(
-                      (key) => scopeMode(profile, key) === 'inherit'
-                    )
-                    ? t('inheritedScope')
-                    : (['skills', 'tools', 'mcpServers'] as const).every(
-                          (key) => scopeMode(profile, key) === 'selected' && !profile[key].length
-                        )
-                      ? t('noneSelected')
-                      : t('scopeSummary', {
-                          skills: scope(profile, 'skills'),
-                          tools: scope(profile, 'tools'),
-                          mcp:
-                            profile.mcpTools !== undefined
-                              ? profile.mcpTools.length
-                                ? t('selectedItems', { count: profile.mcpTools.length })
-                                : t('noneSelected')
-                              : scope(profile, 'mcpServers'),
-                        }),
-                  <>
-                    <dl className="agent-team-facts">
-                      {(['skills', 'tools', 'mcpServers'] as const).map((key) => (
-                        <div key={key}>
-                          <dt>{t(key)}</dt>
-                          <dd>
-                            {scope(profile, key)}
-                            {scopeMode(profile, key) === 'selected' && profile[key].length > 0 && (
-                              <span className="block break-words">{profile[key].join(', ')}</span>
-                            )}
-                          </dd>
-                        </div>
-                      ))}
-                      {profile.mcpTools !== undefined && (
-                        <div>
-                          <dt>{t('mcpTools')}</dt>
-                          <dd>
-                            {profile.mcpTools.length
-                              ? t('selectedItems', { count: profile.mcpTools.length })
-                              : t('noneSelected')}
-                            {profile.mcpTools.length > 0 && (
-                              <span className="block break-words">
-                                {profile.mcpTools.join(', ')}
-                              </span>
-                            )}
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                    <p className="mt-3 text-sm text-text-secondary">{t('capabilitiesHint')}</p>
-                  </>
-                )}
+                <details className="agent-team-summary codepro-disclosure" onToggle={revealCapabilities}>
+                  <summary>
+                    <span>{t('capabilities')}</span>
+                    <span className="agent-team-summary-value">
+                      {profile.mcpTools === undefined && !profile.disabledSkills?.length &&
+                      !profile.skills.length && scopes.every(key => scopeMode(profile, key) === 'inherit')
+                        ? t('inheritedScope')
+                        : scopes.every(key => scopeMode(profile, key) === 'selected' && !profile[key].length)
+                          && !profile.mcpTools?.length
+                          ? t('noneSelected')
+                          : agentText('customize')}
+                    </span>
+                    <ChevronRight aria-hidden="true" />
+                  </summary>
+                  <dl className="agent-team-config-facts">
+                    {skillRow(t('skills'), inheritsSkills ? undefined : profile.skills)}
+                    {inheritsSkills && profile.skills.length > 0 &&
+                      skillRow(agentText('supportingSkills'), profile.skills)}
+                    {inheritsSkills && !!profile.disabledSkills?.length &&
+                      skillRow(agentText('disabledSkills'), profile.disabledSkills)}
+                    {scopeRow(t('tools'), scopeMode(profile, 'tools') === 'inherit' ? undefined : profile.tools)}
+                    {scopeRow(t('mcpServers'), scopeMode(profile, 'mcpServers') === 'inherit' ? undefined : profile.mcpServers)}
+                    {profile.mcpTools !== undefined && scopeRow(t('mcpTools'), profile.mcpTools)}
+                  </dl>
+                </details>
               </div>
-              <details className="agent-team-more-info codepro-disclosure">
-                <summary>{t('source')}</summary>
-                <div className="agent-team-summary-body">
-                  <p>
-                    {slot.profile.name} ·{' '}
-                    {t('sourceVersion', { version: slot.profile.revision ?? '—' })}
-                  </p>
-                  <p>{t('editScope')}</p>
-                  {!profiles.some((item) => item.id === slot.profile.id) && (
-                    <p className="mt-2 text-text-danger">{t('sourceDeleted')}</p>
-                  )}
-                </div>
-              </details>
+              {!profiles.some((item) => item.id === slot.profile.id) && (
+                <p className="mt-2 text-sm text-text-danger">{t('sourceDeleted')}</p>
+              )}
             </>
           ) : (
             <>
               {!!team.description && <p className="agent-team-purpose">{team.description}</p>}
-              {modePicker}
               <section className="agent-team-section">
                 <h3>{t('leader')}</h3>
                 {member(team.main)}
@@ -441,13 +411,65 @@ export function AgentTeamDetails({
           )}
         </section>
         <footer className="agent-team-detail-footer">
-          <p>
-            {profile
-              ? t('onlyTeam')
-              : preset
-                ? t('defaultHint')
-                : t('memberCount', { count: team.members.length + 1 })}
-          </p>
+          {((slot && profile) || !preset) && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  disabled={busy}
+                  className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'agent-more-trigger' })}
+                  aria-label={t('more', { name: profile?.name ?? team.name })}
+                >
+                  {t('moreButton')} <ChevronUp className="size-3.5" aria-hidden />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side="top" align="start"
+                onCloseAutoFocus={(event) => {
+                  if (menuNavigation.current) {
+                    event.preventDefault();
+                    menuNavigation.current = false;
+                  }
+                }}
+              >
+                {!profile && (
+                  <>
+                    <DropdownMenuItem disabled={busy} onSelect={onCopy}>
+                      {t('copy')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem disabled={busy} onSelect={onDelete}>
+                      {t('delete')}
+                    </DropdownMenuItem>
+                  </>
+                )}
+                {slot && profile && (
+                  <>
+                    <DropdownMenuItem
+                      disabled={!canApply}
+                      onSelect={() => {
+                        menuNavigation.current = true;
+                        onSingleUse(slot.id);
+                      }}
+                    >
+                      {t('singleUse')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      disabled={busy}
+                      onSelect={() => {
+                        menuNavigation.current = true;
+                        onCopyRole(slot.id);
+                      }}
+                    >
+                      {t('saveAgent')}
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+          {!profile && (
+            <p>{preset ? t('defaultHint') : t('memberCount', { count: team.members.length + 1 })}</p>
+          )}
           {profile && slot ? (
             <button
               type="button"

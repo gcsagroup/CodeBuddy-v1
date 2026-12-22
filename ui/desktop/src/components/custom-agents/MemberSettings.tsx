@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { SearchableSelect } from '../ui/SearchableSelect';
 import { SlidersHorizontal } from 'lucide-react';
 import { useIntl } from '../../i18n';
-import { useAgentText } from './agentMessages';
 import { useTeamText } from './teamMessages';
 import { buttonVariants } from '../ui/button';
 import {
@@ -9,7 +10,7 @@ import {
   agentFieldClass,
   mergeAgentProfileChange,
 } from './AgentConfigurationFields';
-import type { AgentProfile, AgentOverrides, AgentCatalog, TeamSlotDraft } from './agentApi';
+import type { AgentProfile, AgentCatalog, TeamSlotDraft } from './agentApi';
 import {
   Dialog,
   DialogTrigger,
@@ -21,6 +22,61 @@ import {
   DialogClose,
 } from '../ui/dialog';
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
+
+export function MemberRolePicker({
+  slot, profiles, currentName, disabled, confirmChange, onReplace,
+}: {
+  slot: TeamSlotDraft;
+  profiles: AgentProfile[];
+  currentName: string;
+  disabled: boolean;
+  confirmChange: boolean;
+  onReplace: (profile: AgentProfile) => void;
+}) {
+  const t = useTeamText();
+  const trigger = useRef<HTMLDivElement>(null);
+  const [pending, setPending] = useState<AgentProfile>();
+  return (
+    <div className="min-w-0 flex-1" ref={trigger}>
+      <SearchableSelect
+        settingsMenu
+        menuPortalTarget={document.body}
+        disabled={disabled}
+        aria-label={t('sourceRole')}
+        triggerLabel={t('replaceRole')}
+        value={slot.role.id}
+        onValueChange={(id) => {
+          if (id === slot.role.id) return;
+          const next = profiles.find(profile => profile.id === id);
+          if (!next?.id || !next.revision) return;
+          if (confirmChange) setPending(next);
+          else onReplace(next);
+        }}
+      >
+        <option value={slot.role.id}>{currentName}</option>
+        {profiles.filter(profile => profile.id !== slot.role.id).map(profile => (
+          <option key={profile.id} value={profile.id}>{profile.name}</option>
+        ))}
+      </SearchableSelect>
+      <ConfirmationModal
+        isOpen={Boolean(pending)}
+        title={t('replaceRole')}
+        message={t('replaceRoleHint', { name: pending?.name ?? '' })}
+        confirmLabel={t('replaceRole')}
+        cancelLabel={t('cancel')}
+        onCancel={() => setPending(undefined)}
+        onConfirm={() => {
+          if (pending && !disabled) onReplace(pending);
+          setPending(undefined);
+        }}
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          trigger.current?.querySelector<HTMLElement>('[role="combobox"]')?.focus({ preventScroll: true });
+        }}
+      />
+    </div>
+  );
+}
 
 export function MemberSettings({
   source,
@@ -39,6 +95,7 @@ export function MemberSettings({
 }) {
   const intl = useIntl(),
     t = useTeamText();
+  const [discard, setDiscard] = useState(false);
   const [open, setOpen] = useState(false);
   const [menuTarget, setMenuTarget] = useState<HTMLElement>();
   const [edits, setEdits] = useState(slot.overrides);
@@ -46,44 +103,16 @@ export function MemberSettings({
     id: 'agentDrafts.memberSettings',
     defaultMessage: 'Member settings',
   });
-  const agentText = useAgentText();
-  const restore = (key: keyof AgentOverrides) => {
-    const overrides = { ...edits };
-    delete overrides[key];
-    if (key === 'skills' || key === 'tools' || key === 'mcpServers') {
-      const modes = { ...overrides.capabilityModes };
-      delete modes[key];
-      if (Object.keys(modes).length) overrides.capabilityModes = modes;
-      else delete overrides.capabilityModes;
-      if (key === 'mcpServers') delete overrides.mcpTools;
-    }
-    setEdits(overrides);
-  };
-  const changedFields = [
-    ...new Set([
-      ...Object.keys(edits).filter((key) => key !== 'capabilityModes'),
-      ...Object.keys(edits.capabilityModes ?? {}),
-    ]),
-  ] as (keyof AgentOverrides)[];
-  const fieldNames: Partial<Record<keyof AgentOverrides, string>> = {
-    name: t('memberName'),
-    avatar: t('avatar'),
-    prompt: t('prompt'),
-    inference: t('models'),
-    skills: t('skills'),
-    tools: t('tools'),
-    mcpServers: t('mcpServers'),
-    mcpTools: t('mcpTools'),
-    capabilities: t('capabilities'),
-    capabilityModes: t('capabilities'),
-    delegation: t('delegation'),
-  };
   const effective = mergeAgentProfileChange(source, edits);
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (next) setEdits(slot.overrides);
+        if (!next && JSON.stringify(effective) !== JSON.stringify(mergeAgentProfileChange(source, slot.overrides))) {
+          setDiscard(true);
+          return;
+        }
         setOpen(next);
       }}
     >
@@ -95,6 +124,12 @@ export function MemberSettings({
       </DialogTrigger>
       <DialogContent
         className="draft-settings sm:max-w-3xl grid-rows-[auto_minmax(0,1fr)_auto] gap-0 p-0"
+        onEscapeKeyDown={(event) => {
+          // Radix handles Escape in capture, before the open select sees it.
+          if (event.isComposing || event.repeat || (event.target instanceof globalThis.Element &&
+              event.target.matches('input[role="combobox"][aria-expanded="true"]')))
+            event.preventDefault();
+        }}
         onOpenAutoFocus={(e) => {
           e.preventDefault();
           const dialog = e.currentTarget as HTMLElement;
@@ -148,47 +183,6 @@ export function MemberSettings({
               setEdits(overrides);
             }}
           />
-          {changedFields.length > 0 && (
-            <div className="space-y-3 border-t border-border-primary pt-4">
-              <p className="text-xs text-text-secondary">{t('customized')}</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                {changedFields.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="underline underline-offset-4"
-                    onClick={() => restore(key)}
-                  >
-                    {key === 'mcpServers'
-                      ? agentText('restoreMcpScope')
-                      : t('restoreField', { field: fieldNames[key] ?? t('roleChanged') })}
-                  </button>
-                ))}
-              </div>
-              {edits.inference && (
-                <div className="flex flex-wrap gap-4 text-xs">
-                  {(['model', 'thinkingEffort'] as const)
-                    .filter((key) =>
-                      Object.prototype.hasOwnProperty.call(edits.inference, key)
-                    )
-                    .map((key) => (
-                      <button
-                        type="button"
-                        key={key}
-                        className="underline underline-offset-4"
-                        onClick={() => {
-                          const inference = { ...edits.inference };
-                          delete inference[key];
-                          setEdits({ ...edits, inference });
-                        }}
-                      >
-                        {t('restoreField', { field: t(key === 'model' ? 'model' : 'thinking') })}
-                      </button>
-                    ))}
-                </div>
-              )}
-            </div>
-          )}
         </div>
         <DialogFooter className="flex-row justify-end border-t border-border-primary px-6 py-4">
           <DialogClose asChild>
@@ -208,6 +202,18 @@ export function MemberSettings({
             {intl.formatMessage({ id: 'extensionInstallModal.ok', defaultMessage: 'OK' })}
           </button>
         </DialogFooter>
+        <ConfirmationModal
+          isOpen={discard}
+          title={t('discardTitle')}
+          message={effective.name}
+          cancelLabel={t('keepEditing')}
+          confirmLabel={t('discard')}
+          onCancel={() => setDiscard(false)}
+          onConfirm={() => {
+            setDiscard(false);
+            setOpen(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

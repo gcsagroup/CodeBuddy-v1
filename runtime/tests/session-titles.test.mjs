@@ -23,6 +23,20 @@ test('a tool-only first turn projects a title using the original prompt, even wi
   assert.equal(calls.length, 1);
 });
 
+test('generated labels never expose a JSON envelope or a progress control line', async () => {
+  for (const [proposal, expected] of [
+    ['{"label":"整理清单"}', '整理清单'],
+    ['⏵ 核对数量\n整理清单', '整理清单'],
+    ['<!--progress: 核对数量 -->\n整理清单', '整理清单'],
+    ['{"label":', '新对话'],
+    ['{"label":{"nested":1}}', '新对话'],
+  ]) {
+    const { host, saved } = fixture();
+    await nameFirstTurn(host, original, users, reply, signal, proposal);
+    assert.equal(saved.title, expected);
+  }
+});
+
 test('manual rename, cancellation and native fork during naming win the race', async () => {
   for (const change of ['rename', 'cancel', 'fork']) {
     const { saved, host } = fixture();

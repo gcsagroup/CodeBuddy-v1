@@ -1,3 +1,4 @@
+import { validateAgentInference } from './agent-profile-schema.mjs';
 import { invalid } from './providers.mjs';
 import { randomUUID } from 'node:crypto';
 import { chooseLibraryAvatar, avatarOptions } from './agent-avatar-library.mjs';
@@ -6,7 +7,7 @@ import { agentProfileChoiceFromState, saveAgentProfileInState, selectSessionAgen
 import { teamAgentConfiguration } from './agent-configurations.mjs';
 import { agentMemberBinding } from './agent-members.mjs';
 import { savedAgentTeam, normalizeAgentTeamBatch, agentConfigurationDigest, effectiveTeamSlot, isAgentTeamId } from './agent-team-schema.mjs';
-import { normalizeAgentDraftProposal, strictAgentDraftBatch, assertDraftFields, assertDraftCapabilityReferences, applyAgentDraftChanges, normalizeCustomAgentProposal } from './agent-draft-schema.mjs';
+import { normalizeAgentDraftProposal, strictAgentDraftBatch, assertDraftFields, assertDraftCapabilityReferences, applyAgentDraftChanges, normalizeCustomAgentProposal, applyRecommendations } from './agent-draft-schema.mjs';
 export { savedAgentTeam, effectiveTeamSlot, validateAgentOverrides, agentConfigurationDigest } from './agent-team-schema.mjs';
 
 export function agentTeamChoiceFromState(state, id) {
@@ -146,10 +147,10 @@ function editTeam(candidate, input, state, native) {
   }
   seen.clear();
   for (const change of positions) {
-    assertDraftFields(change, ['id', 'role', 'newProfile', 'duty', 'remove'], 'team position change');
+    assertDraftFields(change, ['id', 'role', 'newProfile', 'duty', 'inference', 'skills', 'mcpSelection', 'remove'], 'team position change');
     if (seen.has(change.id)) throw invalid('Duplicate position change');
     seen.add(change.id);
-    const slot = [team.main, ...team.members].find(value => value.id === change.id);
+    let slot = [team.main, ...team.members].find(value => value.id === change.id);
     if (change.remove === true) {
       if (!slot || slot === team.main || Object.keys(change).length !== 2) throw invalid('Only an existing member can be removed');
       team.members = team.members.filter(item => item !== slot);
@@ -170,13 +171,22 @@ function editTeam(candidate, input, state, native) {
     if (role !== undefined) assertDraftFields(role, ['id', 'revision'], 'role reference');
     if (!slot) {
       if (!role || !change.duty?.trim?.()) throw invalid('New member needs a role and responsibility');
-      team.members.push({ id: change.id, duty: change.duty, role, overrides: {} });
+      slot = { id: change.id, duty: change.duty, role, overrides: {} };
+      team.members.push(slot);
     } else {
       if (role && (role.id !== slot.role.id || role.revision !== slot.role.revision)) {
         slot.role = role;
         slot.overrides = {};
       }
       if (change.duty !== undefined) slot.duty = change.duty;
+    }
+    if (change.skills !== undefined) slot.overrides.skills = change.skills;
+    if (change.mcpSelection !== undefined)
+      Object.assign(slot.overrides, applyRecommendations({ mcpSelection: change.mcpSelection }, slot.overrides));
+    if (change.inference === null) delete slot.overrides.inference;
+    else if (change.inference !== undefined) {
+      const patch = validateAgentInference(change.inference);
+      slot.overrides.inference = { ...slot.overrides.inference, ...patch };
     }
   }
   if (!team.members.length) throw invalid('A team needs at least one member');
@@ -294,7 +304,7 @@ export async function updateAgentDraft(store, input, context, catalog) {
       candidate.profiles = batch.profiles;
       candidate.teams = batch.teams;
     } else {
-      const profile = applyAgentDraftChanges(candidate.profiles[0], input.changes);
+      const profile = applyAgentDraftChanges(candidate.profiles[0], input.changes, !context);
       assertDraftCapabilityReferences({ profiles: [profile], teams: [] }, known);
       candidate.profiles = [profile];
     }

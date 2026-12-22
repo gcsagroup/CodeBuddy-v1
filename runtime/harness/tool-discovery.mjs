@@ -236,7 +236,13 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     const visible = ctx.tools.view(agent).visible;
     const names = [...visible.keys()].filter(name => discoverable(name) && applicable(name));
     const code = result.error?.info?.code;
-    if (code === 'UNKNOWN_TOOL' || (result.isError && !visible.has(exec.name))) {
+    // A model may pass a discovered MCP name to skill(). Offer the visible
+    // schema on the next step, without executing or approving the operation.
+    const mistakenTool = result.isError && exec.name === 'skill' && exec.arguments?.name;
+    if (mistakenTool && names.includes(mistakenTool) && getMcpToolMetadata(ctx, agent, mistakenTool)) {
+      correctionName = mistakenTool;
+      select(correctionName);
+    } else if (code === 'UNKNOWN_TOOL' || (result.isError && !visible.has(exec.name))) {
       const matches = names.filter(name => name.toLowerCase() === exec.name.toLowerCase());
       correctionName = matches.length === 1 ? matches[0] : undefined;
       if (correctionName) select(correctionName);
@@ -289,7 +295,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     skillDiscoveryVersion: compact ? 1 : undefined,
     // The skill publisher reads this at assembly time, after role adoption.
     compactSkillNames: () => compact && isDefaultChat() && !isTeamLead(),
-    description: 'Use visible tools directly. Send one discovery request at a time, then inspect its result. Keywords or servers return candidate summaries, not loaded tools; choose suitable candidates with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
+    description: 'Use visible tools directly. Send one discovery request at a time, then inspect its result. One small server requested alone can load its tools directly. For candidates, use search_mcp_tools with names:[exact_name] to load schemas. Exact tool identifiers and @code load directly. For a matching skill summary load names:["skill"], then invoke it. Empty query browses a page. No suitable candidate means no tool is needed or available; do not load an unrelated one. Discovery never grants execution permission. Answer chat directly.',
     parameters: { type: 'object', properties: compact ? {
       kind: { type: 'string', enum: ['tools', 'skills'], default: 'tools' },
       query: { type: 'string' },
@@ -330,6 +336,13 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
           totalMatches: matches.length, ...(offset + page.length < matches.length ? { nextOffset: offset + page.length } : {}),
           guidance: 'Summaries only. Load applicable skills with skill({name:"exact-name"}) before acting. If no match, try alternate keywords or browse with an empty query and offset.' };
       }
+      // An exact server identifier in the name field denotes a catalog,
+      // never a tool to invoke. An actual tool of the same name wins.
+      if (!servers.length && names.length === 1 && mcpServerStates(agent).some(server => server.serverName === names[0]) &&
+          !available().some(tool => tool.name === names[0])) {
+        servers = names;
+        names = [];
+      }
       const pending = pendingMcpServers(agent);
       const matchesServer = server => servers.length ? servers.includes(server)
         : names.some(name => name.startsWith(`mcp__${server}__`));
@@ -346,9 +359,15 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       const requestedNames = !names.length && codeGroup ? codeTools : names;
       const matches = requestedNames.length ? tools.filter(tool => requestedNames.includes(tool.name))
         : exact.length ? exact
-        : ranked;
+        // A localized query may miss every description on a named server.
+        // Offer the already scoped catalog as candidates, never auto-load it.
+        : !ranked.length && servers.length ? tools : ranked;
       const page = matches.slice(offset, offset + 5);
-      const load = requestedNames.length > 0 || exact.length > 0;
+      // A single explicitly requested service can fit in one discovery page.
+      // Keep fuzzy queries and bulky catalogs on the candidate-only path.
+      const smallServer = servers.length === 1 && !query.trim() && !names.length && !offset &&
+        tools.length > 0 && tools.length <= 5 && JSON.stringify(tools.map(project)).length <= 6000;
+      const load = requestedNames.length > 0 || exact.length > 0 || smallServer;
       // Repeated exact discovery is an explicit request for already visible
       // definitions. Return those canonical schemas instead of another bare
       // acknowledgement; do not infer or execute the intended next action.

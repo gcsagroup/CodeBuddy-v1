@@ -193,8 +193,14 @@ export function getMcpSessionApproval(ctx, agent, name) {
     }
   }
 }
+// Local stdio members have separate live definitions. Only the bundled factory
+// can attest their transport and tool set. Neither a name nor MCP hints suffice.
+export function matchesBuiltinMcp(binding, scope) {
+  return Boolean(binding && isMcpSessionApprovalScope(scope) && scope.workspaceIndependent &&
+    binding.matchesScope?.(scope));
+}
 export function getMcpBusinessSessionApproval(ctx, agent, name, scope) {
-  if (!isMcpSessionApprovalScope(scope)) return undefined;
+  if (!isMcpSessionApprovalScope(scope) || !scope.business) return undefined;
   const definition = ctx.tools.get(name, agent);
   for (const key of [...scopeChainOf(agent), ctx.root]) {
     const registry = scopes.get(key);
@@ -352,6 +358,8 @@ async function applyConnection(ctx, config, navigation) {
         // This only offers an explicit user choice; annotations never auto-grant.
         if (tool.annotations?.destructiveHint !== true) approvals.set(name, {
           definition, identity: Object.freeze({}), live: () => live(current),
+          matchesScope: scope => scope.tools.includes(tool.name) && scope.accepts(config),
+          sourceTool: tool,
           // Match the live bundled transport and exact search operation, never a
           // remote readOnlyHint or a local command with the same display name.
           publicSearch: config.transport === 'streamable-http' && config.serverName === 'exa' &&

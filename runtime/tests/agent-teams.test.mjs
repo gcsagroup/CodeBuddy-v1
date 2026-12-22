@@ -11,6 +11,15 @@ import { saveAgentTeamBatch, effectiveTeamSlot, assertTeamSources, assertTeamCon
 import { agentAllowsTool, validateAgentProfile, saveAgentProfileInState, agentProfileRequest, createAgentSelection, createAgentConfigurationSelection, bindAgentInput, agentInputConfiguration, sessionAgentConfiguration, currentAgentSelection, setSessionAgentMainOverride } from '../agent-profiles.mjs';
 import { teamAgentConfiguration, overrideAgentConfiguration, agentConfigurationMembers, agentConfigurationProfile } from '../agent-configurations.mjs';
 
+test('a position can clear inherited skill exceptions without modifying its source role', () => {
+  const slot = DEFAULT_AGENT_TEAMS[0].main;
+  const source = { ...slot.profile, capabilities: 'inherit', disabledSkills: ['design'] };
+  assert.deepEqual(effectiveTeamSlot({ ...slot, profile: source, overrides: {} }).disabledSkills, ['design']);
+  assert.deepEqual(effectiveTeamSlot({ ...slot, profile: source, overrides: { disabledSkills: [] } }).disabledSkills, []);
+  assert.deepEqual(source.disabledSkills, ['design']);
+  assert.throws(() => validateAgentProfile({ ...source, disabledSkills: [false] }));
+});
+
 test('built-in team positions are distinguishable even when they share a role', () => {
   for (const team of DEFAULT_AGENT_TEAMS) {
     const slots = [team.main, ...team.members];

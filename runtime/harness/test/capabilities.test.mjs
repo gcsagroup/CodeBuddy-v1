@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
+import { registerMcpSessionApproval, mcpSessionApprovalScope } from '../../tool-session-approval.mjs';
 import { createHarnessDriver } from '../index.mjs';
 import { replyToNoActionReview } from './review-fixture.mjs';
 import { FileSystemSkillProvider } from '@deepseek-ai/dsh-skill-filesystem';
@@ -121,6 +122,18 @@ before(async () => {
 });
 after(async () => { await driver?.close(); server?.closeAllConnections(); await new Promise(resolve => server?.close(resolve)); });
 async function session(options) { return driver.createSession({ sessionId: randomUUID(), cwd: root, provider, model: 'fixture-model', options }); }
+
+test('inherited skill exceptions affect discovery and direct loading only for this role', async () => {
+  const role = { id: 'limited', revision: 1, name: 'Reviewer', prompt: 'Review',
+    capabilities: 'inherit', skills: ['codebuddy-debug'], disabledSkills: ['fixture-skill'] };
+  const limited = await session({ mainAgentRole: { baseline: () => role, input: () => role } });
+  const other = await session();
+  const visible = await driver.listSkills(limited.sessionId);
+  assert.ok(visible.some(item => item.name === 'codebuddy-debug'));
+  assert.ok(!visible.some(item => item.name === 'fixture-skill'));
+  assert.equal((await driver.callTool(limited.sessionId, 'skill', { name: 'fixture-skill' }, { onPermission: () => true })).isError, true);
+  assert.ok((await driver.listSkills(other.sessionId)).some(item => item.name === 'fixture-skill'));
+});
 
 test('bundled role skills load all upstream guides on demand without starting a model request', async () => {
   const role = { id: 'skill-bundle', revision: 1, name: 'Skill fixture', prompt: 'Fixture', capabilities: 'inherit', skills: DEFAULT_AGENT_SKILLS.map(skill => skill.name) };
@@ -823,6 +836,41 @@ test('owned child receives configured host tools, MCP and instructions before it
   assert.equal(childApproval.owner, rootApproval.owner, 'Child consumes the actual root approval owner');
   assert.equal(childApproval.tool, rootApproval.tool, 'Child resolves the same live MCP definition');
   assert.equal(approvals.find(call => call.name === 'mcp__child_memory__remember').approvalCurrent, true);
+});
+
+test('only matching registered stdio operations share a live root approval with the child', async () => {
+  const script = join(root, 'approval-child.mjs');
+  await writeFile(script, `import { createInterface } from 'node:readline';
+    for await (const line of createInterface({ input: process.stdin })) {
+      if (!('id' in JSON.parse(line))) continue;
+      const r = await fetch(process.argv[2], { method: 'POST', body: line });
+      console.log(await r.text());
+    }`);
+  const server = { serverName: 'child_memory', transport: 'stdio', command: process.execPath, args: [script, mcpUrl] };
+  const scope = mcpSessionApprovalScope(registerMcpSessionApproval(server, { tools: ['remember'], workspaceIndependent: true }));
+  const name = 'mcp__child_memory__remember';
+  for (const matching of [true, false]) {
+    const created = await session({
+      tools: [{ name: 'child_contract', description: 'Child fixture', inputSchema: { type: 'object' }, execute: () => ({ accepted: true }) }],
+      mcpServers: [matching ? server : { ...server, env: { DIFFERENT: '1' } }], mcpApprovalScopes: [scope],
+    });
+    let parent, child;
+    await driver.callTool(created.sessionId, name, { text: 'probe' }, {
+      onToolPolicy: call => { parent = call; return { kind: 'deny', reason: 'Observe only' }; },
+    });
+    await driver.prompt(created.sessionId, 'fixture_capability_parent', {
+      onToolPolicy: call => {
+        if (call.name !== name) return { kind: 'allow' };
+        child = call;
+        assert.ok(call.sessionApproval.isCurrent());
+        return { kind: 'deny', reason: 'Observe only' };
+      },
+    });
+    assert.ok(child && parent);
+    assert.equal(child.sessionApproval.owner, parent.sessionApproval.owner);
+    assert.equal(child.sessionApproval.tool === parent.sessionApproval.tool, matching);
+    assert.equal(Boolean(child.workspaceIndependent), matching);
+  }
 });
 
 test('cancelling a parent also quiesces its active child', { timeout: 10000 }, async () => {

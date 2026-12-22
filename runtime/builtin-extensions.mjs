@@ -260,6 +260,9 @@ export async function builtinMcp(extension, { cwd, dataDir } = {}) {
     toolCallTimeoutMs,
     failOnStartupError: true,
   };
+  // These bundled operations return data to the client without editing project files.
+  if (extension.name === 'commonqueries' || extension.name === 'autovisualiser')
+    return registerMcpSessionApproval(config, { tools: entry.tools, workspaceIndependent: true });
   return extension.name === 'qwen_computer'
     ? registerMcpSessionApproval(config, { tools: entry.tools, business: { id: 'computer-use' } })
     : config;

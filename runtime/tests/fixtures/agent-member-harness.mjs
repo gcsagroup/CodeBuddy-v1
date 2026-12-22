@@ -115,7 +115,7 @@ export async function fixture(t, { onToolStart, onMainModelPrepare, beforeModelR
   }
   const prompt = (sessionId, text) => request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] });
   const children = sessionId => native.listSubagentChildren(host.driver.nativeSessionId(sessionId));
-  return { root, plans, requests, notifications, plan, request, saveRole, createRole, prompt, children,
+  return { root, plans, requests, notifications, connection, plan, request, saveRole, createRole, prompt, children,
     get store() { return store; }, get native() { return native; }, get host() { return host; },
     async restart() { await host.close(); await start(); } };
 }

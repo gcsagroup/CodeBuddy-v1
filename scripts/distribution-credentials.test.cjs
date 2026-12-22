@@ -31,6 +31,21 @@ test('drop regenerated Python caches and development files, never bytecode-only 
 });
 const { preparePowerShellFixture } = require('../runtime/tests/fixtures/powershell-payload.cjs');
 
+test('staged turn estimator loads with its vendored modules and license', async t => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-estimator-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const source = path.join(root, 'runtime');
+  const target = path.join(root, 'out');
+  await preparePowerShellFixture(source);
+  for (const file of ['package.json', 'turn-estimate.mjs', 'vendor/dsh-progress']) {
+    await fs.cp(path.join(__dirname, '../runtime', file), path.join(source, file), { recursive: true });
+  }
+  await copyRuntimeSources(source, target);
+  await fs.access(path.join(target, 'vendor/dsh-progress/LICENSE'));
+  const url = require('node:url').pathToFileURL(path.join(target, 'turn-estimate.mjs'));
+  assert.equal(typeof (await import(url.href)).turnEstimate, 'function');
+});
+
 test('runtime staging excludes legacy distribution credentials while retaining runtime sources', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'codebuddy-no-shared-key-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));

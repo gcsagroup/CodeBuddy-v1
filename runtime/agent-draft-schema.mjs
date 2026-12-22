@@ -1,10 +1,10 @@
 import { invalid } from './providers.mjs';
-import { validateAgentProfile, validateAgentInference } from './agent-profile-schema.mjs';
+import { agentCapabilityMode, validateAgentProfile, validateAgentInference } from './agent-profile-schema.mjs';
 import { avatarOptions } from './agent-avatar-library.mjs';
 import { AGENT_AVATARS } from './agent-presets.mjs';
 import { normalizeTeamDraft, normalizeAgentTeamBatch, isAgentTeamId } from './agent-team-schema.mjs';
 
-const profileFields = ['name', 'avatar', 'prompt', 'skills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference', 'tags'];
+const profileFields = ['name', 'avatar', 'prompt', 'skills', 'disabledSkills', 'tools', 'mcpServers', 'mcpTools', 'capabilities', 'capabilityModes', 'delegation', 'inference', 'tags'];
 const teamFields = ['name', 'avatar', 'description', 'instructions', 'tags', 'examples', 'main', 'members'];
 const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const list = { type: 'array', items: { type: 'string', maxLength: 200 }, maxItems: 1000 };
@@ -12,13 +12,29 @@ const reference = object({ id: { type: 'string' }, revision: { type: 'integer', 
 const inference = object({ model: { anyOf: [{ type: 'null' }, object({ providerId: { type: 'string' }, modelId: { type: 'string' } }, ['providerId', 'modelId'])] },
   thinkingEffort: { enum: [null, 'default', 'none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] } });
 export const PUBLIC_AGENT_DRAFT_FIELDS = ['name', 'description', 'avatar', 'prompt', 'skills', 'inference', 'tags'];
+// Old team proposals used mcpServers: [] for inheritance. An explicit selection
+// is always a restriction, including [] (no MCP). Never accept raw policy fields.
+const recommendations = {
+  skills: { ...list, description: 'Choose complementary skill names from the catalog for this role, including relevant preparation and verification. Prefer role skills; ordinary inherited skills are already available.' },
+  mcpSelection: { ...list, description: 'Only enabled MCP service names needed for the work. [] means no services. Omit to keep existing inheritance or selection. This is not authorization.' },
+};
+export function selectedServices(profile) {
+  return profile.mcpServers !== undefined && agentCapabilityMode(profile, 'mcpServers') === 'selected'
+    ? { mcpSelection: profile.mcpServers } : {};
+}
+export function applyRecommendations(input, previous = {}) {
+  const { mcpSelection, ...fields } = input;
+  if (mcpSelection === undefined) return fields;
+  return { ...fields, mcpServers: mcpSelection,
+    capabilityModes: { ...previous.capabilityModes, mcpServers: 'selected' } };
+}
 const publicProperties = {
   description: { type: 'string', maxLength: 180, description: 'One short user-facing sentence about what this agent helps with and delivers. No instructions.' },
   name: { type: 'string', minLength: 1, maxLength: 80 },
   avatar: { type: 'string', maxLength: 350000,
     description: 'Use a listed avatar or an existing uploaded PNG. Omit to preserve the current avatar.',
     anyOf: [{ enum: AGENT_AVATARS }, { pattern: '^data:image/png;base64,[A-Za-z0-9+/]+={0,2}$' }] },
-  prompt: { type: 'string', minLength: 1, maxLength: 32000 }, skills: list,
+  prompt: { type: 'string', minLength: 1, maxLength: 32000 }, ...recommendations,
   inference: { anyOf: [{ type: 'null' }, inference] },
   tags: { type: 'array', maxItems: 16, items: { type: 'string', minLength: 1, maxLength: 200 } },
 };
@@ -38,8 +54,8 @@ const duty = { type: 'string', maxLength: 4000 };
 const teamChanges = object({
   ...teamFieldsSchema,
   positions: { type: 'array', maxItems: 33, description: 'Patch by slot id. For a new slot supply role or newProfile and duty. remove=true deletes a member.',
-    items: object({ id: slotId, duty, role: reference, newProfile: CUSTOM_AGENT_DRAFT_SCHEMA.properties.profile,
-      remove: { type: 'boolean' } }, ['id']) },
+    items: object({ id: slotId, duty, role: reference, newProfile: CUSTOM_AGENT_DRAFT_SCHEMA.properties.profile, ...recommendations,
+      inference: publicProperties.inference, remove: { type: 'boolean' } }, ['id']) },
   profiles: { type: 'array', maxItems: 8, description: 'Edit only newly drafted profiles by id.',
     items: object({ id: { type: 'string' }, changes: object(publicProperties) }, ['id', 'changes']) },
 });
@@ -47,22 +63,22 @@ export const UPDATE_AGENT_DRAFT_SCHEMA = object({ id: { type: 'string' },
   expectedRevision: { type: 'integer', minimum: 1 }, changes: object({ ...publicProperties, team: teamChanges }) }, ['id', 'expectedRevision', 'changes']);
 
 export function publicAgentDraftProfile(profile) {
-  return Object.fromEntries(['id', 'revision', ...PUBLIC_AGENT_DRAFT_FIELDS]
-    .filter(key => Object.hasOwn(profile, key) && !(key === 'avatar' && profile.avatar.startsWith('data:'))).map(key => [key, structuredClone(profile[key])]));
+  return { ...selectedServices(profile), ...Object.fromEntries(['id', 'revision', ...PUBLIC_AGENT_DRAFT_FIELDS]
+    .filter(key => Object.hasOwn(profile, key) && !(key === 'avatar' && profile.avatar.startsWith('data:'))).map(key => [key, structuredClone(profile[key])])) };
 }
 export function normalizeCustomAgentProposal(input) {
   assertDraftFields(input, ['profile'], 'custom agent proposal');
-  assertDraftFields(input.profile, PUBLIC_AGENT_DRAFT_FIELDS, 'custom agent fields');
+  assertDraftFields(input.profile, [...PUBLIC_AGENT_DRAFT_FIELDS, 'mcpSelection'], 'custom agent fields');
   const { avatar, ...fields } = input.profile;
   const automatic = avatar === undefined || avatarOptions.includes(avatar);
   return { proposal: { profiles: [{ key: 'agent', profile: validateAgentProfile({
-    skills: [], ...fields, avatar: automatic ? 'app-logo' : avatar, tools: [], mcpServers: [], capabilities: 'inherit',
+    skills: [], mcpServers: [], ...applyRecommendations(fields), avatar: automatic ? 'app-logo' : avatar, tools: [], capabilities: 'inherit',
   }) }] }, avatarOption: automatic ? avatar ?? 'auto:professional' : undefined };
 }
-export function applyAgentDraftChanges(profile, changes) {
-  assertDraftFields(changes, PUBLIC_AGENT_DRAFT_FIELDS, 'candidate change fields');
+export function applyAgentDraftChanges(profile, changes, human = false) {
+  assertDraftFields(changes, [...PUBLIC_AGENT_DRAFT_FIELDS, 'mcpSelection', ...(human ? ['disabledSkills'] : [])], 'candidate change fields');
   if (!Object.keys(changes).length) throw invalid('Candidate changes are required');
-  const next = { ...profile, ...changes };
+  const next = { ...profile, ...applyRecommendations(changes, profile) };
   if (Object.hasOwn(changes, 'inference')) {
     if (changes.inference === null) delete next.inference;
     else next.inference = { ...profile.inference, ...validateAgentInference(changes.inference) };
@@ -71,7 +87,7 @@ export function applyAgentDraftChanges(profile, changes) {
 }
 const position = object({ id: slotId,
   role: { anyOf: [reference, object({ key: slotId }, ['key'])] },
-  duty, overrides: object({ name: publicProperties.name, tags: publicProperties.tags }) }, ['id', 'role', 'duty']);
+  duty, overrides: object({ name: publicProperties.name, tags: publicProperties.tags, ...recommendations, inference }) }, ['id', 'role', 'duty']);
 export const AGENT_DRAFT_SCHEMA = object({
   profiles: { type: 'array', maxItems: 8, items: object({ key: slotId,
     profile: object({ ...CUSTOM_AGENT_DRAFT_SCHEMA.properties.profile.properties,
@@ -85,13 +101,16 @@ export const AGENT_DRAFT_SCHEMA = object({
 // The compatibility tool also accepts the old empty selectors. New model-generated
 // teams use the same safe defaults as single-agent creation.
 export function teamProposal(input) {
-  if (!input?.team || !Array.isArray(input.profiles)) return input;
-  if (!Array.isArray(input.team.members) || !input.team.members.length) throw invalid('A team needs at least one member');
-  for (const slot of [input.team.main, ...input.team.members]) {
+  if (!Array.isArray(input?.profiles)) return input;
+  if (!input.team && !input.profiles.some(entry => entry?.profile?.mcpSelection !== undefined)) return input;
+  if (input.team && (!Array.isArray(input.team.members) || !input.team.members.length)) throw invalid('A team needs at least one member');
+  const normalizeSlot = slot => {
     if (typeof slot?.duty !== 'string' || !slot.duty.trim()) throw invalid('Each team position needs a responsibility');
-    assertDraftFields(slot?.overrides ?? {}, ['name', 'tags'], 'team display overrides');
-  }
-  return { ...input, team: { avatar: 'app-logo', ...input.team },
+    assertDraftFields(slot?.overrides ?? {}, ['name', 'tags', 'inference', 'skills', 'mcpSelection'], 'team position overrides');
+    return { ...slot, overrides: applyRecommendations(slot.overrides ?? {}) };
+  };
+  return { ...input, team: input.team && { avatar: 'app-logo', ...input.team,
+    main: normalizeSlot(input.team.main), members: input.team.members.map(normalizeSlot) },
     profiles: input.profiles.map(entry => {
       const profile = { ...entry?.profile };
       for (const key of ['tools', 'mcpServers', 'mcpTools'])
@@ -170,7 +189,7 @@ export function assertDraftCapabilityReferences(batch, catalog) {
   if (!catalog) return;
   const check = profile => {
     for (const key of ['skills', 'tools', 'mcpServers']) for (const name of profile[key] ?? []) {
-      if (!catalog[key].some(item => item.name === name)) throw invalid(`Candidate references an unavailable ${key} entry: ${name}`);
+      if (!catalog[key].some(item => item.name === name && !item.disabled)) throw invalid(`Candidate references an unavailable ${key} entry: ${name}`);
     }
     const selected = profile.inference?.model;
     if (selected && !catalog.models.some(provider => provider.providerId === selected.providerId && provider.modelIds.includes(selected.modelId)))

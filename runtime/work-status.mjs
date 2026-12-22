@@ -1,3 +1,6 @@
+import { turnEstimate } from './turn-estimate.mjs';
+import { ActivityTracker } from 'dsh-working-activity/status';
+
 // Render only structured native failures. A timeout or a connection error
 // alone cannot establish whether the user's network or the service is at fault.
 function requestFailurePresentation(failure, observation) {
@@ -94,12 +97,19 @@ export function requestFailureAdvice(failure, observation) {
 }
 
 // Live presentation only. Native events remain the execution/terminal authority.
-export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, onTerminalHttpFailure }) {
+export function workStatusUpdates({ description, sessionId, sourceMessageId, runId, signal, onTerminalHttpFailure }) {
+  // Track narration only. CBD already tracks tool receipts, which would
+  // otherwise mask recent headings in the plugin's terminal renderer.
+  const tracker = new ActivityTracker({ phrases: false, narrate: true, showIdle: false, detailLimit: 0 });
+  tracker.onEvent({ kind: 'turn-start', at: Date.now() });
+  let opening, attempt, heading;
   const children = new Set();
   const observations = new Map();
   const activeRequests = new Map();
   const retryMessages = new Map();
   const activeTools = new Set();
+  let estimate = turnEstimate(description);
+  let percent;
   let previous;
   let lastToolInputAt = 0;
   let modelRequestStartedAt;
@@ -113,6 +123,14 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
   };
   return event => {
     if (signal?.aborted) return [];
+    const priorPercent = percent;
+    try {
+      percent = estimate?.(event);
+    } catch {
+      // A malformed tool preview must never interrupt execution.
+      estimate = undefined;
+      percent = undefined;
+    }
     // Auxiliary summaries, image inspection and execution reports share the
     // session but do not own its main request status or waiting clock.
     if (event.type === 'model_diagnostic') {
@@ -140,6 +158,38 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
       // The native loop awaits the whole tool batch before this next stream.
       // Clear display occupancy only; missing receipts still have unknown results.
       if (event.type === 'assistant_start') activeTools.clear();
+    }
+    let newHeading = false;
+    if (event.sessionId === sessionId) {
+      const at = Date.now();
+      if (event.type === 'assistant_start' || event.type === 'steered') {
+        attempt = event.attemptId;
+        opening = event.type === 'assistant_start' ? '' : undefined;
+        heading = undefined;
+        tracker.onEvent({ kind: 'stream-start', at, attemptId: attempt });
+      } else if ((event.type === 'text_delta' || event.type === 'assistant_end') && event.attemptId === attempt && (opening !== undefined || heading)) {
+        const text = event.type === 'assistant_end' ? '\n' : event.text;
+        // Wait for a whole first line. Do not animate fragments or interpret
+        // examples in a later code block as status updates.
+        if (opening !== undefined) {
+          const end = text.indexOf('\n');
+          opening += end < 0 ? text : text.slice(0, end);
+          const line = opening.trimStart();
+          if (opening.length > 256 || (line && !line.startsWith('⏵'))) opening = undefined;
+          else if (end >= 0) {
+            opening = undefined;
+            if (line && !event.incompleteOutput) {
+              tracker.onEvent({ kind: 'stream-delta', stream: 'text', text: line + '\n', at });
+              heading = tracker.liveNarration()?.narration;
+              newHeading = Boolean(heading);
+            }
+          }
+        } else if (event.type === 'text_delta') {
+          // Only the opening line is public narration. Subsequent text keeps
+          // it fresh without parsing quoted markers in the answer.
+          tracker.applyLiveState({ lastChunkAt: at });
+        }
+      }
     }
     let phase, modelRequestPhase, toolInput, message = '', type = 'progress';
     if (event.type === 'model_diagnostic' && event.sessionId) {
@@ -213,7 +263,8 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
         phase = children.size ? 'children' : 'child_result';
       }
     } else if (event.sessionId === sessionId) {
-      if (event.type === 'tool_input') {
+      if (newHeading || event.type === 'steered') phase = children.size ? 'children' : 'model';
+      else if (event.type === 'tool_input') {
         phase = children.size ? 'children' : 'model';
         if (!children.size) { toolInput = event.preview; modelRequestPhase = 'receiving'; }
       } else if (event.type === 'model_diagnostic') {
@@ -228,12 +279,16 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
       else if (event.type === 'tool_result' && !event.internalControl)
         phase = children.size ? 'children' : 'tool_result';
     }
+    if (!phase && percent !== priorPercent && event.sessionId !== sessionId && children.size)
+      phase = 'children';
     if (!phase && clearedRetry) phase = children.size ? 'children' : 'model';
     if (!phase) return [];
     // One worker's recovery cannot clear another worker's active backoff.
     if (type === 'progress' && retryMessages.size) message = [...retryMessages.values()].at(-1);
+    if (heading && !message && type === 'progress' && tracker.render(Date.now(), 'en').phrase === heading)
+      message = heading;
     const toolIds = [...activeTools];
-    const key = `${requestNumber}:${phase}:${children.size}:${modelRequestPhase ?? ''}:${message}:${JSON.stringify(toolInput)}:${JSON.stringify(toolIds)}:${modelRequestStartedAt}:${consecutiveToolFailures}:${responseRetries}`;
+    const key = `${percent}:${requestNumber}:${phase}:${children.size}:${modelRequestPhase ?? ''}:${message}:${JSON.stringify(toolInput)}:${JSON.stringify(toolIds)}:${modelRequestStartedAt}:${consecutiveToolFailures}:${responseRetries}`;
     const now = Date.now();
     // A real fragment can arrive without changing a complete field or size.
     // Preserve that reception fact, bounded to 1 Hz; never synthesize a timer.
@@ -244,6 +299,7 @@ export function workStatusUpdates({ sessionId, sourceMessageId, runId, signal, o
       schema_version: 1, event: 'execution_activity', source_user_message_id: sourceMessageId,
       run_id: typeof runId === 'function' ? runId() : runId, phase, child_count: children.size,
       active_tool_call_ids: toolIds,
+      ...(percent ? { estimated_percent: percent } : {}),
       ...(requestNumber ? { model_request_number: requestNumber } : {}),
       response_retries: responseRetries, consecutive_tool_failures: consecutiveToolFailures,
       ...(phase === 'model' && modelRequestStartedAt !== undefined ? { model_request_started_at: modelRequestStartedAt } : {}),

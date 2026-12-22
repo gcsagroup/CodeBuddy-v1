@@ -59,7 +59,7 @@ export function sameToolSessionScope(a, b) {
 
 // Only the verified builtin factory calls this. Serializable MCP config and
 // remote tool annotations cannot manufacture the registration.
-export function registerMcpSessionApproval(config, { tools, business }) {
+export function registerMcpSessionApproval(config, { tools, business, workspaceIndependent = false }) {
   const fields = ['serverName', 'transport', 'command', 'args', 'cwd', 'env'];
   const identity = value => Object.fromEntries(fields.map(key => [key,
     value[key] ?? (key === 'args' ? [] : key === 'env' ? {} : key === 'cwd' ? '' : undefined)]));
@@ -68,7 +68,7 @@ export function registerMcpSessionApproval(config, { tools, business }) {
   const presentation = businessPresentation(business, members);
   const scope = Object.freeze({
     key: JSON.stringify([expected, members, presentation]),
-    tools: members,
+    tools: members, workspaceIndependent,
     business: presentation,
     accepts: value => isDeepStrictEqual(identity(value), expected),
   });

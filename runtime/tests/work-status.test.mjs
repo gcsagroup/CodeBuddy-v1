@@ -461,3 +461,69 @@ test('native status takes precedence, and TLS and mid-stream failures stay separ
     assert.doesNotMatch(notice.status.message, /关闭证书|已回滚|已保存|你的网络/);
   }
 });
+
+test('DSH working activity publishes one complete public line per attempt, scoped to the parent', () => {
+  const project = workStatusUpdates({ sessionId: 'root' });
+  const send = (type, extra = {}) => project({ type, sessionId: 'root', attemptId: 'a', ...extra })[0]?.status.message;
+  send('assistant_start');
+  assert.equal(send('thinking_delta', { text: '⏵ private\n' }), undefined);
+  assert.equal(send('text_delta', { sessionId: 'child', text: '⏵ child\n' }), undefined);
+  assert.equal(send('text_delta', { text: '⏵ 核对' }), undefined);
+  assert.equal(send('text_delta', { text: '图书库存。\n正文' }), '核对图书库存');
+  assert.equal(send('tool_call', { name: 'pwsh', id: 't' }), '核对图书库存');
+  assert.equal(send('steered'), '');
+  assert.equal(send('text_delta', { text: '⏵ previous\n' }), undefined);
+  send('assistant_start', { attemptId: 'b' });
+  assert.equal(send('text_delta', { attemptId: 'b', text: '示例\n⏵ example\n' }), undefined);
+  send('assistant_start');
+  send('text_delta', { text: '⏵ 检查界面' });
+  assert.equal(send('assistant_end'), '检查界面');
+  assert.equal(send('assistant_start'), '');
+});
+
+test('fast tool receipts do not mask the plugin heading or the next public heading', () => {
+  const project = workStatusUpdates({ sessionId: 'root' });
+  const send = (type, extra = {}) => project({ type, sessionId: 'root', attemptId: 'a', ...extra })[0]?.status;
+  send('assistant_start');
+  send('text_delta', { text: '⏵ 核对记录\n' });
+  send('tool_call', { name: 'read', id: 'r' });
+  const result = send('tool_result', { id: 'r' });
+  assert.equal(result.data.phase, 'tool_result');
+  assert.equal(result.message, '核对记录');
+  assert.equal(send('assistant_start', { attemptId: 'b' }).message, '');
+  assert.equal(send('text_delta', { attemptId: 'b', text: '⏵ 修正记录\n' }).message, '修正记录');
+  send('text_delta', { attemptId: 'b', text: '\n⏵ 示例内容\n' });
+  assert.equal(send('tool_call', { name: 'edit', id: 'w' }).message, '修正记录');
+});
+
+test('local estimate belongs to one prompt and survives team board churn without using the clock', () => {
+  const project = workStatusUpdates({ sessionId: 'lead' });
+  const send = event => project({ sessionId: 'lead', ...event })[0]?.status.data;
+  const tick = () => send({ type: 'assistant_start' })?.estimated_percent;
+  assert.equal(tick(), undefined);
+  send({ type: 'tool_call', id: 'write', name: 'write', arguments: { file_path: 'a.js', content: 'work' } });
+  const percent = send({ type: 'tool_result', id: 'write', isError: false }).estimated_percent;
+  assert.ok(percent > 0 && percent < 100);
+  for (const name of ['team_task_create', 'team_task_update']) {
+    send({ type: 'tool_call', id: name, name, arguments: {} });
+    assert.equal(send({ type: 'tool_result', id: name, isError: false }).estimated_percent, percent);
+  }
+  send({ type: 'steered' });
+  send({ type: 'tool_result', id: 'write', isError: false });
+  assert.equal(tick(), percent);
+  const fresh = workStatusUpdates({ sessionId: 'lead' });
+  assert.equal(fresh({ type: 'assistant_start', sessionId: 'lead' })[0].status.data.estimated_percent, undefined);
+});
+
+test('member and lead receipts are paired by owner, with no credit for previews or idle time', () => {
+  const project = workStatusUpdates({ sessionId: 'lead' });
+  const send = (sessionId, event) => project({ sessionId, ...event })[0]?.status.data;
+  send('lead', { type: 'subagent_start', childSessionId: 'member' });
+  send('member', { type: 'tool_call', id: 'same', name: 'write', arguments: { file_path: 'a.js', content: 'work' } });
+  send('lead', { type: 'tool_call', id: 'same', name: 'skill', arguments: {} });
+  assert.equal(send('lead', { type: 'tool_result', id: 'same', isError: false })?.estimated_percent, undefined);
+  const percent = send('member', { type: 'tool_result', id: 'same', isError: false }).estimated_percent;
+  assert.ok(percent > 0 && percent < 100);
+  const next = send('lead', { type: 'subagent_end', childSessionId: 'member', time: Date.now() + 360000 });
+  assert.equal(next.estimated_percent, percent);
+});

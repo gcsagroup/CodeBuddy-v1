@@ -1,3 +1,4 @@
+import { t as activityText, withLang } from 'dsh-working-activity/lang';
 import { lastAssistantStreamChunk } from '@deepseek-ai/dsh-llm';
 import { withTeamBudget, taskRoot, taskInput } from './team-budget.mjs';
 import { bindAgentPolicy } from './agent-policy.mjs';
@@ -279,7 +280,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:conversation-language', order: 102, interpolate: false,
-    text: "Write delegation prompts and follow-up messages in the conversation language; children report in it. Preserve original code, names, quotes and tool output.",
+    text: "Write delegation prompts and follow-up messages in the conversation language; children report in it. Preserve code and quotes. Members return blockers to the lead without asking the user. Explain failures and next steps in plain language without internal tool IDs or raw errors. Only the lead asks for decisions.",
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:action-guidance', order: 103, interpolate: false,
@@ -633,6 +634,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   }
   ctx.on('user-questions/request', async (request, next) => {
     const active = runFor(request.agent);
+    if (request.agent?.session.header.origin === 'subagent') throw new Error('Return the missing decision to the lead.');
     if (!active?.onUserQuestions) return next();
     let remainingMs;
     if (request.wait?.timed) {
@@ -895,6 +897,25 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       mcpPlugin.getMcpResourceSessionApproval(ctx, exec.agent, exec.name, exec.arguments.server);
     const mcpBinding = currentMcpBinding();
     const binding = mcpBinding ?? webSessionApproval(exec, rootAgent) ?? await builtinSessionApproval(exec, rootAgent);
+    const builtinScope = mcpBinding && settingsFor(exec.agent)?.mcpApprovalScopes?.find(scope =>
+      mcpPlugin.matchesBuiltinMcp(mcpBinding, scope));
+    // Trust only a registry-attested built-in transport and its exact operation.
+    // Maps load remote tiles. Do not infer privacy from readOnlyHint.
+    const localUtility = Boolean(builtinScope && (
+      exec.name === 'mcp__commonqueries__time_now' ||
+      ['mcp__autovisualiser__render_chord', 'mcp__autovisualiser__render_donut',
+        'mcp__autovisualiser__render_radar', 'mcp__autovisualiser__render_sankey',
+        'mcp__autovisualiser__render_treemap', 'mcp__autovisualiser__show_chart'].includes(exec.name)
+    ));
+    // Only reuse the root's per-tool approval, never a sibling's or another
+    // conversation's. Recheck both live registrations again before dispatch.
+    const rootBinding = () => {
+      if (!builtinScope || !rootAgent || exec.agent === rootAgent) return undefined;
+      const root = mcpPlugin.getMcpSessionApproval(ctx, rootAgent, exec.name);
+      if (mcpPlugin.matchesBuiltinMcp(root, builtinScope) &&
+          isDeepStrictEqual(root.sourceTool, mcpBinding.sourceTool)) return root;
+    };
+    const inherited = rootBinding();
     const currentBusinessBinding = () => mcpBinding
       ? (settingsFor(exec.agent)?.mcpApprovalScopes ?? []).map(scope =>
         mcpPlugin.getMcpBusinessSessionApproval(ctx, exec.agent, exec.name, scope)).find(Boolean)
@@ -908,18 +929,20 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       let owner = approvalOwners.get(rootAgent);
       if (!owner) { owner = Object.freeze({}); approvalOwners.set(rootAgent, owner); }
       sessionApproval = {
-        owner, tool: business ? binding.identity : (binding.group?.identity ?? binding.identity), extensionSource: binding.extensionSource,
+        owner, tool: inherited?.identity ?? (business ? binding.identity : (binding.group?.identity ?? binding.identity)), extensionSource: binding.extensionSource,
         ...(binding.group && !business ? { group: binding.group.kind, module: { name: binding.group.name, displayName: binding.group.displayName } } : {}),
         ...(business ? { business } : {}),
         ...(binding.targetOrigin ? { targetOrigin: binding.targetOrigin } : {}),
         ...(binding.webRead ? { group: 'web_read' } : {}),
+        ...(localUtility ? { localUtility: true } : {}),
         ...(mcpBinding?.publicSearch ? { publicSearch: true } : {}),
         isCurrent: () => ctx.agents.get(active.sessionId) === rootAgent && approvalOwners.get(rootAgent) === owner &&
-          (mcpBinding ? currentMcpBinding() === binding : binding.isCurrent()),
+          (mcpBinding ? currentMcpBinding() === binding && (!inherited || rootBinding() === inherited) : binding.isCurrent()),
       };
     }
     return {
       ...(sessionApproval ? { sessionApproval } : {}),
+      ...(builtinScope ? { workspaceIndependent: true } : {}),
       pendingDraft: exec.agent === rootAgent && draftDefinitions.has(definition),
       delegated: exec.agent.id !== active.sessionId,
       ...(memberBindings.has(exec.agent) ? { roleMember: true } : {}),
@@ -930,7 +953,29 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       sessionId: exec.agent.id, signal: exec.signal,
     };
   }
+  // Audit the exact member operation on the root turn without granting the
+  // lead access to the member's tools or changing the child's approval policy.
+  async function requestMemberApproval(exec, active, call, gate) {
+    const root = ctx.agents.get(active.sessionId);
+    const member = memberBindings.get(exec.agent);
+    const approval = ctx.get('approval');
+    if (!root || !member || !active.onPermission || approval?.effectivePolicy(root.session) !== 'ask' ||
+        !agentAllowsTool(member.profile, exec.name) || !call.sessionApproval?.isCurrent() ||
+        memberPermissionReason(ctx, exec.agent, member, settingsFor(exec.agent)?.agentMemberSource))
+      return { kind: 'deny', reason: 'Approval unavailable. Report the blocked step to the lead.' };
+    const callId = randomUUID();
+    const key = root.id + '\0' + callId;
+    approvalCalls.set(key, { ...call, id: callId });
+    try {
+      const outcome = await approval.request({ agent: root, toolName: exec.name, callId, reason: gate.reason, signal: exec.signal });
+      if (outcome === 'cancelled' || exec.signal.aborted || active.cancelRequested) return { kind: 'cancel' };
+      if (outcome !== 'allowed-once' || approval.effectivePolicy(root.session) !== 'ask')
+        return { kind: 'deny', reason: 'Approval not obtained. Report to the lead; do not substitute another tool.' };
+      return gate.afterApproval();
+    } finally { approvalCalls.delete(key); }
+  }
   ctx.on('approval/request', async (request, next) => {
+    if (request.agent.session.header.origin === 'subagent') return 'unavailable';
     const active = directCalls.get(request.callId) ?? runFor(request.agent);
     if (!active?.onPermission) return next();
     const call = approvalCalls.get(`${request.agent.id}\0${request.callId}`) ?? {
@@ -979,6 +1024,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         await waitForNamedMcpTool(exec.agent, exec.name, exec.signal);
         if (active.cancelRequested || exec.signal.aborted) return { kind: 'cancel' };
       }
+      if (exec.name === 'ask_user_question' && exec.agent.id !== active.sessionId)
+        return { kind: 'deny', reason: 'Return the missing decision to the lead. Only the lead can ask the user.' };
       const call = await permissionCall(exec, active);
       // The registry runs pre-execute before dispatch, even for missing tools.
       // Resolve deferred MCP bindings first. No approval can make an absent tool callable.
@@ -999,6 +1046,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       if (!['allow', 'ask', 'deny', 'cancel'].includes(gate?.kind) ||
         (gate.kind === 'deny' && (typeof gate.reason !== 'string' || !gate.reason)))
         return { kind: 'deny', reason: 'The tool policy returned an invalid decision.' };
+      if (call.roleMember && gate.kind === 'ask' && gate.afterApproval)
+        gate = await requestMemberApproval(exec, active, call, gate);
       if (call.roleMember && gate.kind === 'allow' && typeof gate.assertCurrent === 'function')
         memberDispatchChecks.set(exec, gate.assertCurrent);
       if (exec.signal.aborted || active.cancelRequested) return { kind: 'cancel' };
@@ -1091,7 +1140,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       // revision boundary; it does not write implementation files. Queueing a
       // rejection behind a live preview job hid findings from the coordinator.
       // Artifact/hash rechecks still invalidate acceptance after later writes.
-      if (settingsFor(exec.agent)?.teamCollaboration !== true || isReadOnlyCall(exec) || nativeJobControls.has(definition) ||
+      if (settingsFor(exec.agent)?.teamCollaboration !== true || isReadOnlyCall(exec) || call.workspaceIndependent || nativeJobControls.has(definition) ||
           delegationDefinitions.has(definition)) return dispatch();
       const browser = isBuiltinBrowserTool(builtinDefinitions.get(definition)?.tool);
       const ownedDispatch = async () => {
@@ -1104,6 +1153,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         // tab ownership/approval; shell execution retains its workspace lease.
         const retainedExecution = (nativeShells.has(definition) || browser) &&
           (role === 'lead' || ownedTasks.some(task => task.status === 'completed'));
+        if (!retainedExecution && !tasks.length && memberBindings.has(exec.agent) && nativeShells.has(definition))
+          throw new Error('Claim an assigned ready Team task before running commands. If unassigned, ask the lead for work. Do not retry or switch tools.');
         if (!retainedExecution && !tasks.length)
           throw new Error('Claim an assigned ready Team task before writing files. No operation started: this is a task-ownership rejection, not a sandbox failure. Read team_task_get. Completed tasks are repairable: the lead calls team_task_update(task_id, expected_revision, action="reopen"), then assigns the returned revision with team_task_reassign(target=<original owner or another existing member>, reason=<repair>). Reopen removes the old owner. For pending or in-progress work, the lead can use team_task_reassign directly. A message alone does not assign work. Submit repaired artifacts, independently verify affected requirements and refresh final review. Members should ask the lead for this repair assignment. For a new deliverable create and assign its task; for verification helpers the lead may use team_task_review(target=<own Team ID>, task_ids=<submitted source task IDs>, message=<checks>). Do not bypass ownership with another tool or abandon required repairs because this edit was rejected.');
         // Readiness is checked when work is assigned and again on submission
@@ -1129,6 +1180,13 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   });
   ctx.on('tools/post-execute', async (exec, result, next) => {
     const decision = await next();
+    if (exec.name === 'skill' && result.isError && decision.kind === 'accept' &&
+        (memberBindings.has(exec.agent) || mainAgentRoles.has(exec.agent)) && !exec.signal.aborted) {
+      const settings = settingsFor(exec.agent);
+      const locale = settings?.replyLocale ?? settings?.conversationLocale;
+      const text = locale?.startsWith('zh') ? '当前角色无法加载这项技能。' : 'This role could not load the requested skill.';
+      return { kind: 'block', feedback: [{ type: 'text', text }] };
+    }
     const membership = ctx.agentTeams.tryMembership(exec.agent);
     const workgroup = membership && settingsFor(membership.root)?.teamCollaboration === true;
     if (decision.kind !== 'accept' || result.isError || 'content' in decision || 'value' in decision ||
@@ -1801,6 +1859,11 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
             : 'Use the user’s established language for replies, updates and tasks. Ignore logs, quotes and brief acknowledgments.' +
               (settings.conversationLocale ? ` If unclear use ${settings.conversationLocale}.` : '')) +
             ' Explicit language requests override this only for their stated scope.',
+        });
+        if (agent.session.header.origin !== 'subagent') scoped.systemPrompt.section({
+          name: 'working-activity:narrate', order: 104, interpolate: false,
+          text: withLang((settings.replyLocale ?? settings.conversationLocale ?? '').startsWith('zh') ? 'zh' : 'en',
+            () => activityText('narrate-instruction')) + ' Use the reply language. Omit private data and internal reasoning.',
         });
         if (settings.tools?.some(tool => tool.currentRequestWorkflow === true)) await installMediaArtifactContext(scoped, ctx, agent);
         for (const tool of settings.tools ?? []) {

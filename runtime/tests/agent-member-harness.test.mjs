@@ -118,7 +118,13 @@ test('saved roles become real members with their own model, scoped Skill, tool r
 });
 
 for (const transport of ['http', 'stdio']) test(`${transport} saved members enforce individual MCP tool selection before remote calls and after cold continuation`, { timeout: 45000 }, async t => {
-  const f = await fixture(t);
+  let approvalRound;
+  const f = await fixture(t, { beforeModelResponse: async ({ key, done }) => {
+    // Keep the parent's approval audit turn open until the member has a receipt.
+    if (!approvalRound || !done) return;
+    if (key === approvalRound.member) approvalRound.receipt.resolve();
+    if (key === approvalRound.lead) await approvalRound.receipt.promise;
+  } });
   const calls = [];
   const server = createServer(async (req, res) => {
     if (req.method !== 'POST') { res.writeHead(405).end(); return; }
@@ -189,6 +195,25 @@ for await (const line of createInterface({ input: process.stdin })) {
   const explorerHistory = await f.native.history(explorer.id);
   assert.ok(explorerHistory.events.some(event => event.type === 'tool/result' && event.data.message.isError));
   assert.deepEqual(calls, ['read', 'read'], 'a native explorer allowlist must not gain MCP tools from the shared connection');
+
+  await f.store.update(state => { state.toolPermissions = {}; }, ['toolPermissions']);
+  const questions = [];
+  f.connection.ask = async (method, params) => {
+    questions.push([method, params.sessionId, params.toolCall.title]);
+    const optionId = questions.length === 1 ? 'allow_once' : 'reject_once';
+    return { outcome: { outcome: 'selected', optionId } };
+  };
+  for (let i = 0; i < 2; i++) {
+    const message = f.plan([{ name: allowed, arguments: {} }]);
+    const lead = f.plan([{ name: 'send_message', arguments: { agent_id: child.id, message } }]);
+    approvalRound = { lead, member: message, receipt: Promise.withResolvers() };
+    await f.prompt(sessionId, lead);
+    assert.deepEqual(calls, ['read', 'read', 'read'], 'allow-once must not authorize the next member call');
+  }
+  assert.deepEqual(questions, Array(2).fill(['session/request_permission', sessionId, allowed]));
+  const parent = await f.native.history(f.host.driver.nativeSessionId(sessionId));
+  assert.equal(parent.events.filter(e => e.type === 'approval/asked' && e.data.toolName === allowed).length, 2);
+  assert.equal((await f.native.history(child.id)).events.some(e => e.type === 'approval/asked'), false);
 });
 
 test('member inference distinguishes native inheritance, provider default and explicit thinking without changing the inherited model', { timeout: 45000 }, async t => {

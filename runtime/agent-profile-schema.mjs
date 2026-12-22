@@ -57,6 +57,7 @@ export function validateAgentProfile(input) {
     prompt: input.prompt.trim(), skills: list(input.skills, 'skills'), tools: list(input.tools, 'tools'), mcpServers: list(input.mcpServers, 'MCP services'),
     ...(inference === undefined ? {} : { inference }),
     ...(capabilityModes === undefined ? {} : { capabilityModes }),
+    ...(input.disabledSkills === undefined ? {} : { disabledSkills: list(input.disabledSkills, 'disabled skills') }),
     ...(input.mcpTools === undefined ? {} : { mcpTools: list(input.mcpTools, 'MCP tools') }),
     ...(input.delegation === undefined ? {} : { delegation: input.delegation }),
     ...(input.tags === undefined ? {} : { tags: [...new Set(input.tags.map(tag => tag.trim()))] }),

@@ -974,7 +974,7 @@ export class Compat {
       agents: [...DEFAULT_AGENT_PRESETS, ...(state.agentProfiles ?? []).map(profile => ({ profile, description: profile.description }))]
         .map(({ profile, description, tags }) => ({ id: profile.id, revision: profile.revision, name: profile.name,
           description: description ?? '', tags: tags ?? profile.tags ?? [], skills: profile.skills })),
-      skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(summary)],
+      skills: [...(managed?.candidates ?? []).filter(item => !item.shadowedBy && item.invocation?.modelInvocable).map(summary), ...DEFAULT_AGENT_SKILLS.map(skill => ({ ...summary(skill), roleOnly: true }))],
       tools: [...new Set([...(native ?? []).map(tool => tool.name), ...AGENT_DRAFT_TOOL_NAMES, ...GIT_TOOL_NAMES, 'code_navigation', 'browser_control', IMAGE_TOOL_NAME, PET_TOOL_NAME, 'project_memory'])]
         .filter(name => name !== 'skill').map(name => summary({ name, description: native?.find(tool => tool.name === name)?.description })),
       mcpServers: extensionSnapshot.entries.filter(item => !['developer', 'git', 'projectmemory'].includes(extensionName(item.extension)))
@@ -1357,15 +1357,16 @@ export class Compat {
     if (!business || !business.isCurrent()) return undefined;
     return this.toolGrant({ sessionApproval: { ...approval, tool: business.identity } });
   }
-  async toolPolicy(s, tool, signal = tool.signal) {
+  async toolPolicy(s, tool, signal = tool.signal, foreground = false) {
     const extensions = {};
     // Only Harness-bound capabilities qualify. Do not treat a pending draft as
     // read-only or trust remote tool annotations.
-    const implicitWorkspaceAccess = tool.sandboxMode === 'workspace-write' &&
-      (tool.sessionApproval?.publicSearch === true ||
+    const implicitWorkspaceAccess = tool.sessionApproval?.localUtility === true ||
+      tool.sessionApproval?.publicSearch === true ||
+      (tool.sandboxMode === 'workspace-write' && (
        (tool.pendingDraft === true && !tool.delegated) ||
-       (tool.sessionApproval?.group === 'web_read' && tool.sessionApproval.extensionSource === 'builtin'));
-    const allow = () => {
+       (tool.sessionApproval?.group === 'web_read' && tool.sessionApproval.extensionSource === 'builtin')));
+    const allow = (approvedOnce = false) => {
       if (!tool.roleMember) return { kind: 'allow' };
       const snapshot = extensions.snapshot;
       if (!snapshot || !this.settings.extensionSnapshot)
@@ -1390,7 +1391,7 @@ export class Compat {
           return 'The original tool connection or approval binding is no longer current.';
         try { snapshot.assertCurrent(current); }
         catch { return 'The tool selection or connection changed before dispatch.'; }
-        if (grantRequired && !this.toolGrant(tool)?.allowed && !this.businessGrant(tool)?.allowed)
+        if (!approvedOnce && grantRequired && !this.toolGrant(tool)?.allowed && !this.businessGrant(tool)?.allowed)
           return 'This tool call no longer has an applicable approval.';
       } };
     };
@@ -1437,8 +1438,17 @@ export class Compat {
         : allow();
     const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
     const permission = permissions[publicToolName(tool.name)] ?? permissions[tool.name];
+    const ask = reason => {
+      // Capture the original permission and connection snapshot before waiting.
+      if (foreground && tool.roleMember && tool.delegated && tool.name.startsWith('mcp__') && tool.sessionApproval) {
+        const guard = allow(true);
+        if (guard.kind !== 'allow') return guard;
+        return { kind: 'ask', reason, afterApproval: () => guard };
+      }
+      return { kind: 'ask', reason };
+    };
     if (safety.requiresApproval || permission === 'ask_before')
-      return { kind: 'ask', reason: safety.explanation ?? 'The configured tool rule requires approval.' };
+      return ask(safety.explanation ?? 'The configured tool rule requires approval.');
     if (this.toolGrant(tool)?.allowed || this.businessGrant(tool)?.allowed || permission === 'always_allow' ||
       implicitWorkspaceAccess || tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
       return allow();
@@ -1449,12 +1459,12 @@ export class Compat {
       if (pending) {
         await (signal ? abortable(pending, signal) : pending);
         signal?.throwIfAborted();
-        return this.toolPolicy(s, tool, signal);
+        return this.toolPolicy(s, tool, signal, foreground);
       }
     }
     // Remote MCP and host capabilities do not acquire file-sandbox protection
     // merely by being exposed as tools. Ask through DSH's canonical pipeline.
-    return { kind: 'ask', reason: 'This operation runs outside the native file and command sandbox.' };
+    return ask('This operation runs outside the native file and command sandbox.');
   }
   async toolAvailable(s, tool, operation = {}) {
     const current = this.store.readSession(s.id, { fields: toolPolicySessionFields });
@@ -3141,6 +3151,7 @@ export class Compat {
             messageId,
             _meta: { goose: { messageId, created, steer: true } },
           });
+        active.clearNarration?.();
         active.userMessages.push(
           ...p.prompt.filter((c) => c.type === "text").map((c) => c.text),
         );
@@ -3568,10 +3579,15 @@ export class Compat {
     const desktopTurn = this.desktop.begin({ sessionId: s.id, token: promptScope, title: s.title,
       signal: controller.signal, present: state => desktopControl.update(state) });
     const projectWorkStatus = workStatusUpdates({
+      description: users.find(item => item.content.type === 'text')?.content.text?.slice(0, 1200),
       sessionId: s.id, sourceMessageId: userId,
       runId: () => promptEntry.run?.runId ?? promptScope, signal: controller.signal,
       onTerminalHttpFailure: (code, status) => { terminalHttpFailure = { code, status }; },
     });
+    promptEntry.clearNarration = () => {
+      for (const update of projectWorkStatus({ type: 'steered', sessionId: s.id }))
+        connection.notify('_goose/unstable/session/update', { sessionId: s.id, update });
+    };
     promptEntry.visionProgress = progress => {
       if (controller.signal.aborted || this.active.get(s.id) !== promptEntry) return;
       for (const update of projectWorkStatus({ type: 'image_observation', sessionId: s.id, ...progress }))
@@ -3710,7 +3726,7 @@ export class Compat {
           : ["paused", "blocked"].includes(nativeGoal?.phase)
           ? { resumeGoal: { goalId: nativeGoal.id, revision: nativeGoal.revision } }
           : {}),
-        onToolPolicy: tool => desktopTurn.admit(tool, signal => this.toolPolicy(s, tool, signal)),
+        onToolPolicy: tool => desktopTurn.admit(tool, signal => this.toolPolicy(s, tool, signal, Boolean(connection?.ask && !connection.background))),
         onDesktopTool: (tool, next) => desktopTurn.execute(tool, next),
         desktopMetadata: () => desktopTurn.metadata(),
         onPermission: tool => desktopTurn.admit(tool, signal => this.approveTool(s, tool, connection, signal)),

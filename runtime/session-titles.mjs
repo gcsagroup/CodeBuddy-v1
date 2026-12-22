@@ -10,11 +10,28 @@ function needsTitle(session, provisional) {
     !session.userSetName && (isPlaceholderTitle(session.title) || (provisional && session.title === provisional));
 }
 
-function applyTitle(saved, original, title, provisional) {
+// Only model-proposed titles pass through here. Never rewrite a user's rename.
+function displayTitle(value) {
+  if (typeof value !== 'string') return;
+  let text = value.trim();
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(text);
+      text = parsed.label ?? parsed.title;
+    } catch { return; }
+  }
+  if (typeof text !== 'string') return;
+  text = text.replace(/^\s*⏵[^\n]*/u, '').replace(/<!--progress:[^\r\n]*?-->/g, '').trim();
+  if (!text || /<!--progress|^[{[]|[\r\n]/.test(text)) return;
+  return text;
+}
+
+function applyTitle(saved, original, proposal, provisional) {
+  const title = displayTitle(proposal);
   if (needsTitle(saved, provisional) && saved.nativeSessionId === original.nativeSessionId &&
-      typeof title === 'string' && title.trim() && !isPlaceholderTitle(title.trim())) {
-    if (saved.title === title.trim()) return;
-    saved.title = title.trim();
+      title && !isPlaceholderTitle(title)) {
+    if (saved.title === title) return;
+    saved.title = title;
     return saved.title;
   }
 }

@@ -33,7 +33,9 @@ async function fixture(t) {
   const call = async (name, input, ctx = context()) => {
     const tool = tools.find(value => value.name === name);
     assert.ok(tool, `The ${name} tool must be available`);
-    return tool.execute(input, ctx);
+    const value = await tool.execute(input, ctx);
+    assert.deepEqual(value, JSON.parse(JSON.stringify(value)), name + ' must return lossless JSON');
+    return value;
   };
   const host = { store, agentDraftCatalog: async () => catalog };
   return { store, sessionId, catalog, context, call, host, failCatalog: () => { catalogFailure = true; } };
@@ -141,6 +143,25 @@ const lead = { id: 'lead', role: { id, revision }, duty: 'Coordinate delivery' }
 const teamInput = () => ({ profiles: [{ key: 'sound', profile: specialist }],
   team: { name: 'Game studio', main: lead, members: [{ id: 'audio', role: { key: 'sound' }, duty: 'Plan audio' }] } });
 
+test('team-only inference on a reused role survives a partial edit and save without changing its profile', async t => {
+  const f = await fixture(t), model = { providerId: 'fixture', modelId: 'role-model' };
+  f.catalog.models.push({ providerId: model.providerId, modelIds: [model.modelId] });
+  const input = teamInput();
+  input.team.main = { ...lead, overrides: { inference: { model, thinkingEffort: 'low' } } };
+  const { candidateId: id, source } = await f.call('propose_agent_configuration', input);
+  const patch = inference => f.call('update_agent_draft', { id, expectedRevision: 1,
+    changes: { team: { positions: [{ id: lead.id, inference }] } } });
+  await assert.rejects(patch({ model: { ...model, modelId: 'missing' } }), /unavailable model/);
+  await patch({ thinkingEffort: 'high' });
+  const read = await f.call('read_agent_draft', { id });
+  assert.deepEqual(read.team.main.inference, { model, thinkingEffort: 'high' });
+  const { draft } = await agentTeamRequest(f.host, 'draft', { id });
+  const result = await agentTeamRequest(f.host, 'apply-draft', { id, source, operationId: randomUUID(),
+    expectedRevision: 2, profiles: draft.profiles, teams: draft.teams });
+  assert.deepEqual(result.teams[0].main.overrides.inference, read.team.main.inference);
+  assert.deepEqual(result.teams[0].main.profile.inference, DEFAULT_AGENT_PRESETS[0].profile.inference);
+});
+
 test('mixed team stays one draft through manual and AI edits, replay and atomic save', async t => {
   const f = await fixture(t);
   const created = await f.call('propose_agent_configuration', teamInput());
@@ -215,4 +236,67 @@ test('a complete new team publishes only on confirmation and keeps the right rol
   assert.equal(saved.profiles.length, 2);
   assert.equal(saved.teams[0].main.profile.name, 'Audio director');
   assert.equal(saved.teams[0].members[0].profile.name, specialist.name);
+});
+
+test('role recommendations are reviewed, restricted and saved without granting other services', async t => {
+  const f = await fixture(t);
+  f.catalog.mcpServers = [{ name: 'charts', description: 'Graphs', command: 'private' },
+    { name: 'offline', disabled: true }, { name: 'time' }];
+  const directory = await f.call('read_agent_catalog', {});
+  assert.deepEqual(directory.mcpServers.map(item => item.name), ['charts', 'time']);
+  assert.equal('command' in directory.mcpServers[0], false);
+  const legacy = await f.call('propose_agent_configuration', {
+    profiles: [{ key: 'single', profile: { ...specialist, name: 'Editor', mcpSelection: ['time'] } }],
+  });
+  assert.deepEqual((await f.call('read_agent_draft', { id: legacy.candidateId })).profile.mcpSelection, ['time']);
+  const propose = mcpSelection => f.call('propose_custom_agent', {
+    profile: { ...specialist, skills: ['review'], mcpSelection },
+  });
+  for (const name of ['offline', 'unknown']) await assert.rejects(propose([name]), /unavailable/);
+  const { candidateId: id, source } = await propose(['charts']);
+  const read = () => f.call('read_agent_draft', { id });
+  assert.deepEqual((await read()).profile.mcpSelection, ['charts']);
+  const original = (await agentTeamRequest(f.host, 'draft', { id })).draft.profiles[0];
+  assert.equal(agentAllowsTool(original, 'mcp__charts__render'), true);
+  assert.equal(agentAllowsTool(original, 'mcp__time__now'), false);
+  assert.equal(agentAllowsTool(original, 'read'), true);
+  await f.call('update_agent_draft', { id, expectedRevision: 1, changes: { name: 'Designer' } });
+  assert.deepEqual((await read()).profile.mcpSelection, ['charts']);
+  await agentTeamRequest(f.host, 'update-draft', { id, source, expectedRevision: 2,
+    operationId: randomUUID(), changes: { mcpSelection: [], disabledSkills: ['sample'] } });
+  const { draft } = await agentTeamRequest(f.host, 'draft', { id });
+  const saved = await agentTeamRequest(f.host, 'apply-draft', { id, source, operationId: randomUUID(),
+    expectedRevision: 3, profiles: draft.profiles, teams: [] });
+  assert.deepEqual(saved.profiles[0].disabledSkills, ['sample']);
+  assert.equal(agentAllowsTool(saved.profiles[0], 'mcp__charts__render'), false);
+  assert.equal(agentAllowsTool(saved.profiles[0], 'read'), true);
+});
+
+test('team proposals scope skills and MCP by position and preserve legacy empty selectors', async t => {
+  const f = await fixture(t);
+  f.catalog.mcpServers = [{ name: 'charts' }, { name: 'time' }];
+  const input = teamInput();
+  input.profiles[0].profile = { ...specialist, mcpServers: [] };
+  input.team.main = { ...lead, overrides: { skills: ['review'], mcpSelection: ['time'] } };
+  const { candidateId: id, source } = await f.call('propose_agent_configuration', input);
+  const read = await f.call('read_agent_draft', { id });
+  assert.deepEqual(read.team.main.mcpSelection, ['time']);
+  assert.deepEqual(read.team.main.skills, ['review']);
+  assert.equal(read.profiles[0].mcpSelection, undefined);
+  const patch = mcpSelection => f.call('update_agent_draft', { id, expectedRevision: 1,
+    changes: { team: { positions: [{ id: 'audio', mcpSelection }] } } });
+  await assert.rejects(patch(['missing']), /unavailable/);
+  await patch(['charts']);
+  const { draft } = await agentTeamRequest(f.host, 'draft', { id });
+  const saved = await agentTeamRequest(f.host, 'apply-draft', { id, source, operationId: randomUUID(),
+    expectedRevision: 2, profiles: draft.profiles, teams: draft.teams });
+  const { effectiveTeamSlot } = await import('../agent-team-schema.mjs');
+  const main = effectiveTeamSlot(saved.teams[0].main);
+  const member = effectiveTeamSlot(saved.teams[0].members[0]);
+  assert.deepEqual(main.skills, ['review']);
+  assert.deepEqual(saved.teams[0].main.profile.skills, DEFAULT_AGENT_PRESETS[0].profile.skills);
+  assert.equal(agentAllowsTool(main, 'mcp__time__now'), true);
+  assert.equal(agentAllowsTool(main, 'mcp__charts__render'), false);
+  assert.equal(agentAllowsTool(member, 'mcp__time__now'), false);
+  assert.equal(agentAllowsTool(member, 'mcp__charts__render'), true);
 });

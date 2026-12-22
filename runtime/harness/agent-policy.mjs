@@ -9,11 +9,18 @@ export function bindAgentPolicy(scope, policy) {
 }
 export function agentPolicyFor(scope) {
   return scopeChainOf(scope).flatMap(key => [policies.get(key), mainPolicies.get(key)?.()])
-    .filter(policy => policy && agentCapabilityMode(policy, 'skills') !== 'inherit');
+    .filter(policy => policy && (policy.disabledSkills?.length || agentCapabilityMode(policy, 'skills') !== 'inherit'));
 }
 export function bindMainAgentPolicy(scope, policy) {
   mainPolicies.set(scope, policy);
   return () => { if (mainPolicies.get(scope) === policy) mainPolicies.delete(scope); };
+}
+// Each scope can narrow its parent's catalog. An explicit allowlist stands
+// alone, so switching modes need not erase the saved inheritance exceptions.
+function allowsSkill(policies, name) {
+  return policies.every(policy => agentCapabilityMode(policy, 'skills') === 'inherit'
+    ? !policy.disabledSkills?.includes(name)
+    : policy.skills.includes(name));
 }
 // Override the public service interface in the host composition. The upstream
 // registry keeps discovery, invalidation and lifecycle ownership unchanged.
@@ -29,13 +36,13 @@ export default class AgentSkillRegistry extends SkillRegistry {
     const collected = await this.collect(options);
     const policies = agentPolicyFor(options?.scope);
     return { ...value, complete: value.complete && collected.cacheable && revision === this.revision,
-      skills: value.skills.filter(skill => policies.every(p => p.skills.includes(skill.name))).map(skill => {
+      skills: value.skills.filter(skill => allowsSkill(policies, skill.name)).map(skill => {
         const contentRevision = collected.entries.get(skill.name)?.candidate.revision;
         return typeof contentRevision === 'string' ? { ...skill, revision: contentRevision } : skill;
       }) };
   }
   async get(name, options) {
-    if (agentPolicyFor(options?.scope).some(p => !p.skills.includes(name))) return undefined;
+    if (!allowsSkill(agentPolicyFor(options?.scope), name)) return undefined;
     const skill = await super.get(name, options);
     if (skill?.provider !== 'dsh-office') return skill;
     const agent = options?.scope;

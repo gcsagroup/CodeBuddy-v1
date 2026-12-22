@@ -635,6 +635,17 @@ for (const toolCount of [10, 100, 1000]) test(`MCP discovery stays bounded with 
  assert.ok(JSON.stringify(requests.at(-1)).length < 14000, 'assembled first request must stay bounded');
  assert.doesNotMatch(JSON.stringify(requests.at(-1).messages), /schema notes/);
  assert.equal((await driver.listTools(a.sessionId)).filter(x=>x.name.startsWith('mcp__')).length,toolCount);
+ const browse = await driver.callTool(a.sessionId, 'search_mcp_tools', { servers: ['catalog'], query: '当前时间' });
+ assert.equal(browse.value.stage, 'candidates');
+ assert.equal(browse.value.candidates.length, 5);
+ assert.ok(browse.value.candidates.every(item => item.name.startsWith('mcp__catalog__')));
+ assert.deepEqual(browse.value.tools, []);
+ const named = await driver.callTool(a.sessionId, 'search_mcp_tools', { names: ['catalog'] });
+ assert.equal(named.value.stage, 'candidates');
+ const byServer = await driver.callTool(a.sessionId, 'search_mcp_tools', { servers: ['catalog'] });
+ assert.deepEqual(named.value.candidates, byServer.value.candidates);
+ assert.equal(named.value.candidates.length, 5);
+ assert.deepEqual(named.value.tools, []);
  const events=[];
  await driver.prompt(a.sessionId,'discover verification marker',{onPermission:async()=>true,onEvent:event=>events.push(event)});
  assert.ok(events.some(event=>event.type==='tool_call'&&event.name==='search_mcp_tools'&&event.internalControl), 'Schema discovery remains an internal receipt, not a project operation');
@@ -657,6 +668,16 @@ for (const toolCount of [10, 100, 1000]) test(`MCP discovery stays bounded with 
  assert.ok(!approvals.includes('search_mcp_tools'),'loading tool schemas is read-only discovery, not an execution approval');
  assert.ok(approvals.includes('mcp__catalog__tool_7'));
  assert.equal(calls.length,count,'loading a tool must not bypass its execution permission');
+ if (toolCount === 10) {
+  const limited = await driver.createSession({cwd:root,provider,model:'fixture',options:{
+   ...options,mcpServers:[{...options.mcpServers[0],selectedTools:['tool_1','tool_2']}]
+  }});
+  await driver.prompt(limited.sessionId,'hello');
+  const small = await driver.callTool(limited.sessionId,'search_mcp_tools',{servers:['catalog']});
+  assert.equal(small.value.stage,'schemas_loaded');
+  assert.deepEqual(small.value.tools.map(t=>t.name).sort(),['mcp__catalog__tool_1','mcp__catalog__tool_2']);
+  assert.equal(calls.length,count);
+ }
  const explicit=await create(),explicitApprovals=[];
  await driver.prompt(explicit.sessionId,'hello');
  await driver.prompt(explicit.sessionId,'discover verification marker',{onToolPolicy:()=>({kind:'ask'}),onPermission:async ({name})=>{explicitApprovals.push(name);return name==='search_mcp_tools';}});

@@ -106,6 +106,12 @@ async function copyRuntimeSources(runtime, destination, { bundleNavigation = fal
   for (const entry of await fs.readdir(runtime, { withFileTypes: true })) {
     // Legacy local distribution keys must never be shipped, even if left on disk.
     if (entry.name === 'distribution-credentials.json') continue;
+    if (entry.name === 'turn-estimate.mjs') {
+      const estimator = 'vendor/dsh-progress';
+      await fs.cp(path.join(runtime, estimator), path.join(destination, estimator), {
+        recursive: true, filter: includeRuntimeAsset,
+      });
+    }
     if (entry.isFile() && /\.(mjs|cjs|json)$/.test(entry.name) || entry.name === 'assets') {
       await fs.cp(path.join(runtime, entry.name), path.join(destination, entry.name), {
         recursive: true, dereference: true,

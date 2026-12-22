@@ -107,6 +107,7 @@ interface ModelsBottomBarProps {
   sessionProvider?: string | null;
   latestInference?: Message['metadata']['inference'] | null;
   onModelChanged: (override: { model: string; provider: string }) => void;
+  turnActive?: boolean;
   sessionLoaded?: boolean;
   openRequest?: number;
 }
@@ -149,6 +150,7 @@ export default function ModelsBottomBar({
   latestInference,
   onModelChanged,
   sessionLoaded,
+  turnActive = false,
   openRequest = 0,
 }: ModelsBottomBarProps) {
   const intl = useIntl();
@@ -271,12 +273,15 @@ export default function ModelsBottomBar({
       setExpandedModelLists({});
     }
   }, [open]);
+  useEffect(() => {
+    if (turnActive) setSwitchError(null);
+  }, [turnActive]);
   const choose = async (selection: Selection) => {
     if (
       !mounted.current ||
       currentSession.current !== sessionId ||
       inFlight.current ||
-      loadingSession || !agentScope
+      turnActive || loadingSession || !agentScope
     )
       return;
     if (
@@ -412,6 +417,14 @@ export default function ModelsBottomBar({
             className="composer-menu-surface z-[100] flex max-h-[var(--radix-popover-content-available-height)] w-[min(17.6rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-md border border-border-primary p-[5px] text-text-primary shadow-md"
           >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {turnActive && (
+                <p role="status" className="p-2 text-xs text-text-secondary">
+                  {intl.formatMessage({
+                    id: 'modelAndProviderContext.stopBeforeSwitching',
+                    defaultMessage: 'Stop the current turn before changing its model.',
+                  })}
+                </p>
+              )}
               {currentDisabled && <p role="status" className="p-2 text-xs text-text-danger">{disabledNotice}</p>}
               {agentScopeError && <p role="alert" className="p-2 text-xs text-text-danger">{agentScopeError}</p>}
               {agentScope && <AgentModelOverview sessionId={sessionId} scope={agentScope} latestInference={latestInference} />}
@@ -540,7 +553,7 @@ export default function ModelsBottomBar({
                               <button
                                 key={model.name}
                                 type="button"
-                                disabled={!!switching}
+                                disabled={turnActive || !!switching}
                                 aria-pressed={selected}
                                 title={model.name}
                                 onClick={() => void choose(selection)}
@@ -600,7 +613,7 @@ export default function ModelsBottomBar({
                 </p>
                 <button
                   type="button"
-                  disabled={!!switching}
+                  disabled={turnActive || !!switching}
                   onClick={() => void choose(switchError.selection)}
                   className="shrink-0 underline underline-offset-2 disabled:opacity-60"
                 >

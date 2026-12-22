@@ -6,7 +6,7 @@ import type { PromptResponse, RequestPermissionRequest, SessionNotification } fr
 import type { TokenState } from '../types/chat';
 import { ChatState } from '../types/chatState';
 import { parseCompactionLifecycle, type CompactionLifecycle } from '../types/compactionLifecycle';
-import type { Message, NotificationEvent } from '../types/message';
+import { isConversationTurnStart, type Message, type NotificationEvent } from '../types/message';
 import type { Session } from '../types/session';
 import { parseToolInputPreview, type ToolInputPreview } from '../types/toolInputPreview';
 import { parseSessionMode } from '../utils/sessionMode';
@@ -46,6 +46,7 @@ export interface PromptActivity {
     modelRequestStartedAt?: number;
     modelRequestNumber?: number;
     responseRetries?: number;
+    estimatedPercent?: number;
     consecutiveToolFailures?: number;
     detail?: string;
     toolInput?: ToolInputPreview;
@@ -920,8 +921,11 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
           const toolInput = parseToolInputPreview(activity.tool_input);
           const attempt = entry.activePromptAttemptId ?? entry.activeRunId!;
           const prior = entry.promptActivity;
+          const sameTurn = prior?.promptAttemptId === attempt && prior.sourceUserMessageId === activity.source_user_message_id;
+          // Revalidation can lower the local estimate. Keep the visible bar steady within this turn.
+          const previousPercent = sameTurn ? prior.execution?.estimatedPercent : undefined;
           entry.promptActivity = {
-            ...(prior?.promptAttemptId === attempt && prior.sourceUserMessageId === activity.source_user_message_id
+            ...(sameTurn
               ? prior : { promptAttemptId: attempt, sourceUserMessageId: activity.source_user_message_id, startedAt: Date.now() }),
             ...(toolInput ? { receivedAt: Date.now() } : {}),
             execution: {
@@ -932,6 +936,8 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
                 ? { modelRequestNumber: Number(activity.model_request_number) } : {}),
               ...(typeof activity.model_request_started_at === 'number' && Number.isFinite(activity.model_request_started_at) && activity.model_request_started_at >= 0
                 ? { modelRequestStartedAt: activity.model_request_started_at } : {}),
+              ...(Number.isInteger(activity.estimated_percent) && Number(activity.estimated_percent) > 0 && Number(activity.estimated_percent) < 100
+                ? { estimatedPercent: Math.max(previousPercent ?? 0, Number(activity.estimated_percent)) } : {}),
               ...(Number.isSafeInteger(activity.response_retries) && Number(activity.response_retries) >= 0 && Number(activity.response_retries) <= 10_000
                 ? { responseRetries: Number(activity.response_retries) } : {}),
               ...(Number.isSafeInteger(activity.consecutive_tool_failures) && Number(activity.consecutive_tool_failures) >= 0 && Number(activity.consecutive_tool_failures) <= 10_000
@@ -1552,9 +1558,10 @@ function snapshotFromEntry(entry: StoreEntry): AcpChatSessionSnapshot {
         (entry.activePromptAttemptId !== null || entry.activeRunId !== null)
       ? ChatState.Compacting
       : entry.chatState;
+  const settled = chatState === ChatState.Idle && !entry.activePromptAttemptId && !entry.activeRunId;
   return {
     session: entry.session,
-    get messages() { return published ??= clonePublishedMessages(messages); },
+    get messages() { return published ??= clonePublishedMessages(messages, settled); },
     tokenState: { ...entry.tokenState },
     notifications: [...entry.notifications],
     progressMessage: entry.progressMessage,
@@ -1596,23 +1603,61 @@ function cloneMessages(messages: Message[]): Message[] {
 }
 
 const publishedMessageCopies = new WeakMap<Message, Message>();
-const publishedMessageLists = new WeakMap<Message[], Message[]>();
-function clonePublishedMessages(messages: Message[]): Message[] {
+const publishedMessageLists = new WeakMap<Message[], { items: Message[]; lastReply: number }>();
+
+// Some models put the entire final reply on the status line. Only restore it
+// at a turn boundary, never while streaming or before a tool call.
+function restoreSingleLineReply(items: Message[], originals: Message[], index: number) {
+  if (index < 0) return;
+  const message = originals[index];
+  if (message.role !== 'assistant') return;
+  const texts = message.content.filter((block) => block.type === 'text' && block.text.trim());
+  if (texts.length !== 1 || texts[0].type !== 'text') return;
+  const match = /^⏵[ \t]*([^\r\n]+)$/u.exec(texts[0].text.trim());
+  if (!match) return;
+  const reply = cloneMessage(items[index]);
+  const block = reply.content[message.content.indexOf(texts[0])];
+  if (block.type === 'text') block.text = match[1].replace(/^<!--progress:.*?-->[ \t]*/, '');
+  items[index] = reply;
+}
+
+function clonePublishedMessages(messages: Message[], settled: boolean): Message[] {
   let copies = publishedMessageLists.get(messages);
   if (!copies) {
-    copies = messages.map((message) => {
+    const items = messages.map((message) => {
       let copy = publishedMessageCopies.get(message);
       if (!copy) {
         copy = cloneMessage(message);
+        if (copy.role === 'assistant') {
+          for (const block of copy.content) {
+            if (block.type !== 'text') continue;
+            // The DSH status line belongs to the composer, including on replay.
+            // Hide legacy captions in older chats without interpreting them.
+            block.text = block.text.replace(/^\s*⏵[^\n]*(?:\n|$)/u, '')
+              .replace(/^<!--progress:[^\n]*?-->[ \t]*\n?/, '');
+          }
+        }
         publishedMessageCopies.set(message, copy);
       }
       return copy;
     });
+    let lastReply = -1;
+    messages.forEach((message, index) => {
+      if (isConversationTurnStart(message)) {
+        restoreSingleLineReply(items, messages, lastReply);
+        lastReply = -1;
+      }
+      if (message.content.some((block) => block.type === 'text' && block.text.trim())) lastReply = index;
+      if (message.content.some((block) => block.type === 'toolRequest' || block.type === 'toolResponse')) lastReply = -1;
+    });
+    copies = { items, lastReply };
     publishedMessageLists.set(messages, copies);
   }
   // Entry message lists are replaced on edits. Readers still own their array,
   // so sorting or splicing one snapshot cannot corrupt later publications.
-  return copies.slice();
+  const result = copies.items.slice();
+  if (settled) restoreSingleLineReply(result, messages, copies.lastReply);
+  return result;
 }
 
 function terminalizeCodeProActivities(

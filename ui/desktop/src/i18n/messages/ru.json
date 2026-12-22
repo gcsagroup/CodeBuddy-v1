@@ -546,7 +546,7 @@
     "defaultMessage": "Проверить список агентов"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} из {count}"
+    "defaultMessage": "Стр. {page} из {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Очистить"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Продолжить в чате"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Использовать модель текущего чата"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Дублировать агента"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Чем должен помочь агент?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Отключить"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "Отключено: {count}"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Отключить унаследованные навыки"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Отключено в наборе инструментов"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Включено"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Дополнительные встроенные навыки"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Создать черновик"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Использовать настройки родительской беседы"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Наследовать"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Доступные в беседе навыки наследуются при использовании. Выберите отдельную область, чтобы указать навыки из своего набора инструментов."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Обзор"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Использовать модель родительского агента"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Инструкции агента"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Восстановить настройки MCP исходного агента (серверы и область действия для каждого инструмента)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Восстановить"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Существующие ограничения возможностей сохранены"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Обычное сохранение не меняет существующие беседы. «Сохранить и применить» возвращает к исходной беседе."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Сохранить копию"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Сохранить"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Другие действия для {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Свернуть"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Ещё"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Показать ещё примеры: {count}"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Использовать отдельно"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Показать все"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Навыки"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Понятно!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy запрашивает разрешение"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Добавить задачу…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Ответить агенту"
+    "defaultMessage": "CodeBuddy ждёт вашего ответа"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Открыть настройки системы"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Уведомлять о завершении задачи в окне или через системное уведомление"
+    "defaultMessage": "Если чат не на экране, сообщать о завершении задач и запросах разрешения или ответа"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Уведомления о завершении задач"
+    "defaultMessage": "Уведомления о задачах"
   },
   "settings.notifications.title": {
     "defaultMessage": "Системные уведомления"

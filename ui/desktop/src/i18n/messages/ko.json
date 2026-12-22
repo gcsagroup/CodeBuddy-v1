@@ -546,7 +546,7 @@
     "defaultMessage": "에이전트 목록 확인"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "전체 {count}개 중 {start}–{end}"
+    "defaultMessage": "{page} / {pages}페이지"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "지우기"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "채팅에서 계속 조정"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "현재 대화의 모델 사용"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "에이전트 복제"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "어떤 작업을 맡길까요?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "사용 중지"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count}개 비활성화"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "상속된 스킬 사용 중지"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "도구 상자에서 비활성화됨"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "활성화됨"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "추가 내장 스킬"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "초안 생성"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "상위 대화 설정 사용"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "기본 설정 상속"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "사용 시 대화에서 사용할 수 있는 스킬을 상속합니다. 도구 상자에서 스킬을 선택하려면 별도 범위를 선택하세요."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "개요"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "상위 에이전트의 모델 사용"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "에이전트 지침"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "원본 에이전트의 MCP 설정 복원(서버 및 도구별 범위)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "복원"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "기존 기능 제한 유지"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "저장만 하면 기존 대화는 바뀌지 않습니다. «저장 후 적용»은 원래 대화로 돌아갑니다."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "사본으로 저장"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "저장"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "{name}의 추가 작업"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "접기"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "더보기"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "예시 {count}개 더 보기"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "단독 사용"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "모두 보기"
+  },
   "agentTeams.skills": {
     "defaultMessage": "스킬"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "알았어요!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy에 승인이 필요합니다"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "후속 작업 입력…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · 에이전트에게 답장"
+    "defaultMessage": "CodeBuddy가 답변을 기다리고 있습니다"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "시스템 설정 열기"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "작업이 완료되면 창 안이나 시스템 알림으로 알려줍니다"
+    "defaultMessage": "해당 채팅을 보고 있지 않을 때 작업이 완료되거나 승인 또는 답변이 필요하면 알림을 받습니다"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "작업 완료 알림"
+    "defaultMessage": "작업 알림"
   },
   "settings.notifications.title": {
     "defaultMessage": "시스템 알림"

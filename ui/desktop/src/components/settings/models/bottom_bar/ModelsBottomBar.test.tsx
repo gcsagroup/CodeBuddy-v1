@@ -52,13 +52,14 @@ function provider(name: string, models: string[], configured = true): ProviderDe
     },
   };
 }
-function setup(path = '/codepro/pair') {
+function setup(path = '/codepro/pair', turnActive = false) {
   const changed = vi.fn();
   const setView = vi.fn();
   const view = render(
     <ModelsBottomBar
       sessionId="chat"
       sessionLoaded
+      turnActive={turnActive}
       sessionModel="model-A"
       sessionProvider="p"
       dropdownRef={{ current: document.createElement('div') }}
@@ -200,6 +201,17 @@ beforeEach(() => {
   });
 });
 describe('direct model selection', () => {
+  it('keeps effort accessible but prevents switching during an active turn', async () => {
+    const user = userEvent.setup();
+    setup('/codepro/pair', true);
+    await openModels(user);
+    const option = await screen.findByRole('button', { name: 'model-B' });
+    expect(option).toBeDisabled();
+    expect(screen.getByText('Stop the current turn before changing its model.')).toBeInTheDocument();
+    await user.click(option);
+    expect(mocks.change).not.toHaveBeenCalled();
+  });
+
   it('shows only the model name in an agent-scoped picker while retaining its scope settings', async () => {
     mocks.scoped = true;
     const user = userEvent.setup(); setup();

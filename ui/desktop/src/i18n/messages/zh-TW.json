@@ -546,7 +546,7 @@
     "defaultMessage": "查看智慧體清單"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end}，共 {count} 項"
+    "defaultMessage": "第 {page} / {pages} 頁"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "清除"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "繼續聊天調整"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "使用目前對話的模型"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "複製智慧體"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "想讓這個智慧體幫你做什麼？"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "停用"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "停用 {count} 項"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "停用繼承的技能"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "工具箱中已停用"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "已啟用"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "額外新增內建技能"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "產生草稿"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "沿用父對話設定"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "預設繼承"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "使用時沿用目前對話實際可用的技能。如需從工具箱個別選擇，請切換技能範圍。"
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "概覽"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "使用上層智慧體的模型"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "角色指令"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "還原來源 MCP 設定（服務及單項工具範圍）"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "還原"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "保留原有能力限制"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "僅儲存不會改變既有對話；儲存並套用會返回來源對話。"
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "儲存為副本"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "儲存"
@@ -1611,13 +1638,19 @@
     "defaultMessage": "待生效"
   },
   "agentTeams.model": {
-    "defaultMessage": "角色模型"
+    "defaultMessage": "模型"
   },
   "agentTeams.models": {
     "defaultMessage": "設定的模型與來源"
   },
   "agentTeams.more": {
     "defaultMessage": "{name} 的更多操作"
+  },
+  "agentTeams.collapseList": {
+    "defaultMessage": "收合"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "更多"
   },
   "agentTeams.moreExamples": {
     "defaultMessage": "再看 {count} 則範例"
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "單獨使用"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "查看全部"
+  },
   "agentTeams.skills": {
     "defaultMessage": "技能"
   },
@@ -1779,7 +1815,7 @@
     "defaultMessage": "團隊名稱"
   },
   "agentTeams.thinking": {
-    "defaultMessage": "角色思考"
+    "defaultMessage": "思考"
   },
   "agentTeams.title": {
     "defaultMessage": "智慧體團隊"
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "知道了！"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy 需要你的授權"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "追加任務…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · 去回覆 Agent"
+    "defaultMessage": "CodeBuddy 等待你回覆"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -2862,7 +2901,7 @@
     "defaultMessage": "摘要這份文件並列出需要跟進的事項。"
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "描述任務，/ 查看功能，@ 檔案或對話…"
+    "defaultMessage": "告訴 CodeBuddy 你想做什麼，/ 查看功能，@ 引用檔案或對話"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "無法在所選工作區中啟動 CodePro。"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "開啟系統設定"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "任務完成時，在目前視窗或系統通知中提醒你"
+    "defaultMessage": "未檢視該對話時，任務完成、需要授權或等待回覆都會提醒你"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "工作完成通知"
+    "defaultMessage": "任務通知"
   },
   "settings.notifications.title": {
     "defaultMessage": "系統通知"

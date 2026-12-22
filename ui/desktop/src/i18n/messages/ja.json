@@ -546,7 +546,7 @@
     "defaultMessage": "エージェント一覧を確認"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{count} 件中 {start}–{end} 件"
+    "defaultMessage": "{page} / {pages} ページ"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "クリア"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "チャットで調整を続ける"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "現在のチャットのモデルを使用"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "エージェントを複製"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "どんな作業を任せますか？"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "無効化"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} 件無効"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "継承したスキルを無効化"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "ツールボックスで無効"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "有効"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "追加の組み込みスキル"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "下書きを生成"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "親の会話の設定を使う"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "既定の設定を継承"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "利用時に会話で使用できるスキルを引き継ぎます。ツールボックスからスキルを選ぶには、個別の範囲を選択してください。"
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "概要"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "親エージェントのモデルを使用"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "エージェントへの指示"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "元のエージェントのMCP設定に戻す（サーバーとツールごとの範囲）"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "元に戻す"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "既存の機能制限を維持"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "保存のみでは既存の会話は変わりません。「保存して適用」すると元の会話に戻ります。"
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "コピーを保存"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "保存"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "{name} のその他の操作"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "折りたたむ"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "その他"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "さらに {count} 件の例を表示"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "単独で使用"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "すべて表示"
+  },
   "agentTeams.skills": {
     "defaultMessage": "スキル"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "了解しました"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy が承認を求めています"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "追加の依頼を入力…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · エージェントに返信"
+    "defaultMessage": "CodeBuddy が返信を待っています"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "システム設定を開く"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "タスクが完了したら、ウィンドウ内またはシステム通知で知らせます"
+    "defaultMessage": "該当のチャットを表示していないときに、タスクの完了や承認・返信の依頼を通知します"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "タスク完了通知"
+    "defaultMessage": "タスクの通知"
   },
   "settings.notifications.title": {
     "defaultMessage": "システム通知"

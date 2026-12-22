@@ -330,6 +330,19 @@ describe('specific live execution feedback', () => {
     expect(result.current.source).toBe('children');
   });
 
+  it('updates an already visible assistant count without a second sampling delay', () => {
+    vi.useFakeTimers();
+    const { result, rerender } = renderHook((childCount: number) => useWorkStatus({
+      compact: true, chatState: ChatState.Streaming, checking: false,
+      activity: { promptAttemptId: 'a', sourceUserMessageId: 'q', startedAt: 1,
+        execution: { phase: 'children', childCount } },
+    }), { wrapper: IntlTestWrapper, initialProps: 2 });
+    act(() => vi.advanceTimersByTime(4000));
+    expect(result.current.message).toBe('2 assistants are working');
+    rerender(1);
+    expect(result.current.message).toBe('1 assistant is working');
+  });
+
   it('identifies returned child results without claiming verification or completion', () => {
     const { result } = renderHook(
       () =>
@@ -383,4 +396,56 @@ describe('specific live execution feedback', () => {
     rerender({ chatState: ChatState.WaitingForUserInput, checking: false, cancelling: false });
     expect(result.current.message).toBe('Your input is needed');
   });
+});
+
+it('keeps a 154 ms public heading readable across tools but clears it on steering', () => {
+  vi.useFakeTimers();
+  const { result, rerender } = renderHook(
+    ({ detail, steerId, action }: { detail?: string; steerId?: string; action?: string }) => useWorkStatus({
+      compact: true, checking: false, chatState: ChatState.Streaming, steerId, action,
+      activity: { promptAttemptId: 'run', sourceUserMessageId: 'user', startedAt: 1,
+        execution: { phase: 'model', childCount: 0, detail } },
+    }),
+    { initialProps: {} as { detail?: string; steerId?: string; action?: string }, wrapper: IntlTestWrapper }
+  );
+  act(() => vi.advanceTimersByTime(1000));
+  rerender({ detail: 'Check state transitions' });
+  act(() => vi.advanceTimersByTime(154));
+  rerender({ action: 'Read file' });
+  act(() => vi.advanceTimersByTime(1000));
+  expect(result.current.message).toBe('Check state transitions');
+  rerender({ action: 'Run tests' });
+  act(() => vi.advanceTimersByTime(2300));
+  expect(result.current.message).toBe('Check state transitions');
+  act(() => vi.advanceTimersByTime(50));
+  expect(result.current.message).toBe('Run tests');
+  rerender({ detail: 'Review results' });
+  act(() => vi.advanceTimersByTime(3600));
+  expect(result.current.message).toBe('Review results');
+  rerender({ steerId: 'next' });
+  expect(result.current.message).toBe('Processing task');
+});
+
+it('shows reasoning without holding back the first public heading or carrying it across steering', () => {
+  vi.useFakeTimers();
+  const { result, rerender } = renderHook(
+    ({ thinking, detail, steerId }: { thinking: boolean; detail?: string; steerId?: string }) =>
+      useWorkStatus({
+        compact: true, checking: false, chatState: ChatState.Streaming, thinking, steerId,
+        activity: { promptAttemptId: 'run', sourceUserMessageId: 'user', startedAt: 1,
+          receivedAt: Date.now(), execution: { phase: 'model', childCount: 0, detail,
+            modelRequestPhase: steerId ? 'waiting' : 'receiving' } },
+      }),
+    { initialProps: { thinking: false } as { thinking: boolean; detail?: string; steerId?: string }, wrapper: IntlTestWrapper }
+  );
+  act(() => vi.advanceTimersByTime(1000));
+  expect(result.current.message).toBe('Processing task');
+  rerender({ thinking: true });
+  act(() => vi.advanceTimersByTime(3600));
+  expect(result.current.message).toBe('Thinking');
+  rerender({ thinking: true, detail: 'Check overdue loans' });
+  expect(result.current.message).toBe('Check overdue loans');
+  rerender({ thinking: true, steerId: 'next' });
+  act(() => vi.advanceTimersByTime(800));
+  expect(result.current.message).toBe('Processing task');
 });

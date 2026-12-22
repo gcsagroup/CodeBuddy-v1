@@ -546,7 +546,7 @@
     "defaultMessage": "Ajan listesini kontrol et"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{count} öğeden {start}–{end}"
+    "defaultMessage": "Sayfa {page} / {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Temizle"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Sohbette devam et"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Geçerli sohbetin modelini kullan"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Ajanı çoğalt"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Ajan ne yapsın?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Devre dışı bırak"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} devre dışı"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Devralınan becerileri devre dışı bırak"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Araç kutusunda devre dışı"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Etkin"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Ek yerleşik beceriler"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Taslak oluştur"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Üst görüşmenin ayarlarını kullan"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Varsayılanı devral"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Konuşmada kullanılabilen beceriler kullanım sırasında devralınır. Araç kutunuzdan beceri seçmek için ayrı bir kapsam belirleyin."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Genel bakış"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Üst ajanın modelini kullan"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Ajan talimatları"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Kaynak ajanın MCP ayarlarını geri yükle (sunucular ve araç bazında kapsam)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Geri yükle"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Mevcut yetenek kısıtlamaları korundu"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Yalnızca kaydetmek mevcut görüşmeleri değiştirmez. «Kaydet ve uygula» kaynak görüşmeye döner."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Kopya olarak kaydet"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Kaydet"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "{name} için diğer işlemler"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Daralt"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Diğer"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "{count} örnek daha göster"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Ayrı kullan"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Tümünü göster"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Beceriler"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Anladım!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy onayınızı bekliyor"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Yeni görev ekle…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Ajana yanıt ver"
+    "defaultMessage": "CodeBuddy yanıtınızı bekliyor"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Sistem ayarlarını aç"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Görev tamamlandığında pencerede veya sistem bildirimiyle haber ver"
+    "defaultMessage": "Sohbete bakmadığınızda görev tamamlanırsa veya onayınız ya da yanıtınız gerekirse bildirim alın"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Görev tamamlama bildirimleri"
+    "defaultMessage": "Görev bildirimleri"
   },
   "settings.notifications.title": {
     "defaultMessage": "Sistem bildirimleri"

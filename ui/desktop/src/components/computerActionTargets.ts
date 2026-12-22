@@ -53,12 +53,20 @@ function observation(value: unknown): Observation | undefined {
 }
 
 /** Display-only targets, bound to the observation BEFORE each action. */
-export function computerActionTargets(messages: Message[]): ReadonlyMap<string, string> {
+export type BrowserTarget = { title?: string; element?: string; url?: string };
+
+export function computerActionTargets(
+  messages: Message[],
+  browserTargets?: Map<string, BrowserTarget>
+): ReadonlyMap<string, string> {
   const targets = new Map<string, string>();
   const snapshots = new Map<string, Observation>();
   const calls = new Map<string, { name: string; app: string }>();
   const browserCalls = new Map<string, { operation: string; id: string }>();
-  const pages = new Map<string, { title: string; elements: Map<string, string> }>();
+  const pages = new Map<
+    string,
+    { title: string; url?: string; observationId?: string; elements: Map<string, string> }
+  >();
   for (const message of messages) {
     if (message.role === 'user' && message.content.some((part) => part.type === 'text')) {
       snapshots.clear();
@@ -74,7 +82,16 @@ export function computerActionTargets(messages: Message[]): ReadonlyMap<string, 
         const page = pages.get(id);
         if (page) {
           const node = call.arguments.node;
-          const element = typeof node === 'number' ? page.elements.get(String(node)) : undefined;
+          const { candidateId, observationId } = call.arguments;
+          const element =
+            observationId && observationId !== page.observationId
+              ? undefined
+              : typeof candidateId === 'string' && observationId
+                ? page.elements.get('candidate:' + candidateId)
+                : typeof node === 'number'
+                  ? page.elements.get(String(node))
+                  : undefined;
+          browserTargets?.set(request.id, { title: page.title, url: page.url, element });
           targets.set(request.id, [page.title, element].filter(Boolean).join(' '));
         }
         continue;
@@ -101,25 +118,41 @@ export function computerActionTargets(messages: Message[]): ReadonlyMap<string, 
       if (browser) {
         const value =
           response.toolResult.status === 'success' ? response.toolResult.value : undefined;
-        const output = record(value) ? value.structuredContent : undefined;
+        const payload = record(value) && !value.isError ? value.structuredContent : undefined;
+        const output =
+          record(payload) && 'browserResult' in payload ? payload.browserResult : payload;
         if (!record(output) || output.isError === true) {
           pages.delete(browser.id);
           continue;
         }
-        if (browser.operation === 'open' && typeof output.id === 'string') {
-          // An open receipt identifies a tab. Its first observation supplies
-          // the title and node names; URL/query strings are never guessed labels.
-          pages.set(output.id, { title: '', elements: new Map() });
-        } else if (browser.operation === 'observe' && typeof output.title === 'string') {
+        const tab =
+          browser.operation === 'open' && typeof output.id === 'string' ? output.id : browser.id;
+        if (
+          tab &&
+          typeof output.title === 'string' &&
+          (browser.operation === 'observe' || Array.isArray(output.nodes))
+        ) {
           const elements = new Map<string, string>();
           if (Array.isArray(output.nodes))
             for (const node of output.nodes) {
               if (record(node) && typeof node.node === 'number' && typeof node.name === 'string')
                 elements.set(String(node.node), node.name);
             }
+          if (Array.isArray(output.candidates))
+            for (const item of output.candidates)
+              if (record(item) && typeof item.id === 'string' && typeof item.name === 'string')
+                elements.set('candidate:' + item.id, item.name);
           const title = output.title.replace(/·/g, ' ').replace(/\s+/g, ' ').trim();
-          pages.set(browser.id, { title, elements });
-          targets.set(response.id, title);
+          const url = typeof output.url === 'string' ? output.url : undefined;
+          const observationId =
+            typeof output.observationId === 'string' ? output.observationId : undefined;
+          pages.set(tab, { title, url, observationId, elements });
+          if (browser.operation === 'open' || browser.operation === 'observe') {
+            browserTargets?.set(response.id, { title, url });
+            targets.set(response.id, title);
+          }
+        } else if (browser.operation === 'open' && typeof output.id === 'string') {
+          pages.set(output.id, { title: '', elements: new Map() });
         } else if (browser.operation === 'close') {
           pages.delete(browser.id);
         } else if (['click', 'type', 'key'].includes(browser.operation)) {

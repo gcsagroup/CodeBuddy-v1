@@ -57,6 +57,7 @@ export interface UseChatSessionResult {
     messageId: string,
     newContent: string,
     editType?: MessageEditType,
-    retainedImageIndexes?: number[]
+    retainedImageIndexes?: number[],
+    onAccepted?: () => void
   ) => Promise<void>;
 }

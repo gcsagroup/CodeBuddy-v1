@@ -557,9 +557,9 @@ test('actual composer retains context, permission and send under sidebar pressur
       await page.getByLabel('左侧宽度').fill(String(left));
       await page.getByLabel('右侧宽度').fill(String(right));
       await expect(ring).toBeVisible();
-      const permission = page.getByRole('button', { name: '希望 CodeBuddy 在所有对话中如何操作？' });
-      await expect(permission).toHaveText('可编辑');
-      const permissionLabel = permission.getByText('可编辑', { exact: true });
+      const permission = page.getByRole('button', { name: '希望 CodeBuddy 如何操作？' });
+      await expect(permission).toHaveText('工作区内修改');
+      const permissionLabel = permission.getByText('工作区内修改', { exact: true });
       if (labels === 'all') await expect(permissionLabel).toBeVisible();
       else await expect(permissionLabel).toBeHidden();
       const model = page.getByRole('button', { name: /思考强度/ });
@@ -696,6 +696,29 @@ test('workspace controls stay behind add and command menus in a narrow pane', as
   } finally { await page.close(); }
 });
 
+test('one Backspace removes an Alt+Enter line break without the draft restoring it', async () => {
+  const page = await browser.newPage();
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/composer.html');
+    const input = page.getByTestId('chat-input');
+    await expect(input).toBeVisible();
+    for (const original of ['', '已有文字']) {
+      await input.fill(original);
+      const height = await input.evaluate(el => el.clientHeight);
+      await input.press('Alt+Enter');
+      await expect(input).toHaveValue(original + '\n');
+      await input.press('Backspace');
+      // Refresh the parent before typing so a stale controlled value cannot go unnoticed.
+      await page.getByLabel('左侧宽度').fill(original ? '240' : '220');
+      await expect(input).toHaveValue(original, { timeout: 1500 });
+      await input.focus();
+      await page.keyboard.insertText('接着写');
+      await expect(input).toHaveValue(original + '接着写', { timeout: 1500 });
+      expect(await input.evaluate(el => el.clientHeight)).toBe(height);
+    }
+  } finally { await page.close(); }
+});
+
 test('multiline edits keep the composer stable and rewrap when the available width changes', async () => {
   const page = await browser.newPage({ viewport: { width: 1120, height: 760 } });
   try {
@@ -748,7 +771,7 @@ test('minimum window keeps a long draft and all actions usable while height chan
       expect(boxes.every(box => box.x >= 0 && box.y >= 0 && box.x + box.width <= 480 && box.y + box.height <= height)).toBe(true);
       expect(boxes.every(box => Math.abs(box.y + box.height / 2 - boxes[0].y - boxes[0].height / 2) < 2)).toBe(true);
     }
-    await page.getByRole('button', { name: '希望 CodeBuddy 在所有对话中如何操作？' }).click();
+    await page.getByRole('button', { name: '希望 CodeBuddy 如何操作？' }).click();
     const menu = (await page.getByRole('dialog').boundingBox())!;
     expect(menu.y).toBeGreaterThanOrEqual(0);
     expect(menu.y + menu.height).toBeLessThanOrEqual(600);
@@ -897,7 +920,7 @@ test('continuous resizing keeps each toolbar group aligned and its open menu on 
         return true;
       }).toBe(true);
     }
-    await page.getByRole('button', { name: '希望 CodeBuddy 在所有对话中如何操作？' }).click();
+    await page.getByRole('button', { name: '希望 CodeBuddy 如何操作？' }).click();
     const menu = page.getByRole('dialog');
     await expect(menu).toBeVisible();
     for (const width of [1060, 960, 1280]) {
@@ -909,7 +932,7 @@ test('continuous resizing keeps each toolbar group aligned and its open menu on 
     }
     await page.keyboard.press('Escape');
     await expect(menu).not.toBeVisible();
-    await expect(page.getByRole('button', { name: '希望 CodeBuddy 在所有对话中如何操作？' })).toHaveText('可编辑');
+    await expect(page.getByRole('button', { name: '希望 CodeBuddy 如何操作？' })).toHaveText('工作区内修改');
     await composer.screenshot({ path: test.info().outputPath('composer-after-continuous-resize.png') });
   } finally { await page.close(); }
 });

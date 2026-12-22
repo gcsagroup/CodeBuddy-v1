@@ -1,3 +1,4 @@
+import { TaskProgressMenu, type ProgressReading } from '../workspace-panel/WorkspaceProgress';
 import { chatTitle } from '../i18n/chatTitle';
 import { AppEvents } from '../constants/events';
 import { useProgressIntl, useWorkStatus } from './codepro/useWorkStatus';
@@ -18,6 +19,7 @@ import ElicitationDock, { partitionElicitationMessages } from './ElicitationDock
 import { elicitationContent } from '../acp/adapter/elicitations';
 import { MainPanelLayout } from './Layout/MainPanelLayout';
 import ChatInput from './ChatInput';
+import UserMessage from './UserMessage';
 import { useRouteDraftDelivery } from '../hooks/useRouteDraftDelivery';
 import { SessionPermissionSummary } from './SessionPermissionSummary';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
@@ -39,6 +41,7 @@ import { scanRecipe } from '../recipe';
 import type { Recipe } from '../recipe';
 import RecipeActivities from './recipes/RecipeActivities';
 import {
+  createUserMessage,
   getTextAndImageContent,
   getToolRequests,
   type Message,
@@ -122,6 +125,7 @@ interface BaseChatProps {
   suppressEmptyState: boolean;
   sessionId: string;
   isActiveSession: boolean;
+  pendingProgress?: { current: string | null };
   initialMessage?: UserInput;
   noAutoSubmit?: boolean;
 }
@@ -135,6 +139,7 @@ export default function BaseChat({
   initialMessage,
   noAutoSubmit,
   isActiveSession,
+  pendingProgress,
 }: BaseChatProps) {
   const intl = useIntl();
   const historyChat = useMemo(() => ({ sessionId }), [sessionId]);
@@ -159,6 +164,7 @@ export default function BaseChat({
   }, []);
   const [atLatest, setAtLatest] = useState(true);
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
+  const progressReading = useRef<ProgressReading | null>(null);
   const disableAnimation = location.state?.disableAnimation || false;
   const [hasStartedUsingRecipe, setHasStartedUsingRecipe] = React.useState(false);
   const [hasNotAcceptedRecipe, setHasNotAcceptedRecipe] = useState<boolean>();
@@ -280,7 +286,14 @@ export default function BaseChat({
       return undefined;
     if (!activeToolCallIds?.length) return undefined;
     const active = new Set(activeToolCallIds);
-    const request = messages.flatMap(getToolRequests).find((item) => active.has(item.id));
+    // Do not surface a command from before an accepted steer.
+    let request;
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const message = messages[i];
+      if (message.metadata.steer || (message.id && message.id === promptActivity?.sourceUserMessageId)) break;
+      request = getToolRequests(message).reverse().find(item => active.has(item.id));
+      if (request) break;
+    }
     const call = request ? presentedToolCall(request) : undefined;
     return call && request
       ? {
@@ -290,9 +303,16 @@ export default function BaseChat({
           awaitingResult: call.arguments.__inputPreview !== true,
         }
       : undefined;
-  }, [messages, activeToolCallIds, chatState, progressIntl, replyLocale]);
+  }, [messages, activeToolCallIds, chatState, progressIntl, replyLocale, promptActivity?.sourceUserMessageId]);
   const currentAction = currentTool?.title;
   const sourceUserMessageId = promptActivity?.sourceUserMessageId;
+  const steerId = useMemo(() => {
+    if (!sourceUserMessageId) return undefined;
+    for (let i = messages.length - 1; i >= 0 && messages[i].id !== sourceUserMessageId; i--) {
+      if (messages[i].metadata.steer) return messages[i].id ?? String(i);
+    }
+    return undefined;
+  }, [messages, sourceUserMessageId]);
   const workContext = useMemo(
     () => {
       const context = sourceUserMessageId ? currentWorkContext(messages, sourceUserMessageId) : undefined;
@@ -318,6 +338,7 @@ export default function BaseChat({
     progressIntl,
     toolName: currentTool?.name,
     receipt: currentStage ? progressIntl.formatMessage(i18n.lastStage, { stage: currentStage }) : receipt,
+    steerId,
     stage: currentStage,
     step: workContext?.planned ? workContext.title : undefined,
     action: currentAction,
@@ -685,7 +706,7 @@ export default function BaseChat({
       const timeoutId = setTimeout(() => {
         // Cancellation may have just opened the picker. Refocusing the composer
         // would dismiss that popover through its normal outside-focus handling.
-        if (document.querySelector('[data-model-picker-list]')) return;
+        if (document.querySelector('[data-model-picker-list], .wp-float')) return;
         chatInputRef.current?.focus();
       }, 100);
       return () => clearTimeout(timeoutId);
@@ -754,6 +775,16 @@ export default function BaseChat({
   const { delivery: draftDelivery, onDelivered: onRouteDraftDelivered } = useRouteDraftDelivery(
     routeTargetsSession ? routeDraft?.initialMessage?.msg : undefined
   );
+  // Keep the Hub's first bubble visible until the session echoes it. Never feed
+  // this preview to history, the submission hook or the progress estimator.
+  const creatingChat = isActiveSession && !hasHistory && !readonlyHistory && !noAutoSubmit &&
+    !workspaceReconfirmation && !promptError && !recipe && !routeDraft?.draftOnly &&
+    !session?.message_count && location.pathname === '/codepro/pair' &&
+    new URLSearchParams(location.search).get('resumeSessionId') === sessionId &&
+    (initialMessage || promptActivity);
+  const previewInput = creatingChat ? routeDraft?.initialMessage : undefined;
+  const preview = useMemo(() => previewInput && (previewInput.msg.trim() || previewInput.images.length)
+    ? createUserMessage(previewInput.msg, previewInput.images) : undefined, [previewInput]);
   const initialPrompt = routeTargetsSession ? '' :
     noAutoSubmit && messages.length === 0 && resolvedInitialMessage?.msg
       ? resolvedInitialMessage.msg
@@ -814,8 +845,19 @@ export default function BaseChat({
             </h1>
             <div
               ref={setSearchBarContainer}
-              className="ml-auto w-[min(20rem,70%)] shrink-0 empty:hidden"
+              className="ml-auto min-w-0 w-[min(20rem,70%)] empty:hidden"
             />
+            {isActiveSession && (
+              <TaskProgressMenu
+                reading={progressReading}
+                sessionId={sessionId}
+                pendingProgress={pendingProgress}
+                key={sessionId}
+                messages={messages}
+                stopping={!!cancelling}
+                snapshot={{ session, chatState, promptActivity, activeToolCallIds }}
+              />
+            )}
           </header>
         )}
 
@@ -882,6 +924,11 @@ export default function BaseChat({
               </div>
             )}
 
+            {preview && (
+              <div className={cn('codepro-chat-history', conversationColumn)}>
+                <UserMessage message={preview} readOnly skipEntrance />
+              </div>
+            )}
             {messages.length > 0 || recipe || (refreshing && rows.length > 0) ? (
               <>
                 <div
@@ -955,7 +1002,7 @@ export default function BaseChat({
           <ConversationTimeline active={isActiveSession && !showHistoryLoading}
             key={sessionId} messages={presentedHistory} scrollRef={scrollRef} onNavigate={navigateToTurn}
           />
-          {showHistoryLoading && <ConversationLoading key={sessionId} refreshing={refreshing} />}
+          {showHistoryLoading && !preview && <ConversationLoading key={sessionId} refreshing={refreshing} />}
 
           {!atLatest && !showHistoryLoading && (
             <button
@@ -1033,7 +1080,6 @@ export default function BaseChat({
                     announcement={workStatus.announcement}
                     assistantName="CodePro"
                     workStatusSource={workStatus.displaySource}
-                    activeToolName={workStatus.displayTool}
                   />
 
                 </div>
@@ -1117,7 +1163,7 @@ export default function BaseChat({
                 onContinue={stoppedRequest && chatState === ChatState.Idle && !activeRunId &&
                   !loadingHistory && !cancelling && !queueProcessingBlocked && !acpRecovering &&
                   !modeSaving && !workspaceReconfirmation
-                  ? () => onMessageUpdate(stoppedRequest, '', 'resume_stopped') : undefined}
+                  ? (onAccepted) => onMessageUpdate(stoppedRequest, '', 'resume_stopped', undefined, onAccepted) : undefined}
                 globalConversation={session?.global_conversation}
                 queueProcessingBlocked={
                   queueProcessingBlocked || acpRecovering || modeSaving || !!workspaceReconfirmation

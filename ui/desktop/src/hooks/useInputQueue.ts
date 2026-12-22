@@ -219,7 +219,18 @@ export function useInputQueue(sessionId?: string) {
       .map(item => ({ id: item.id as string, content: item.content as string, mode: item.mode === 'steer' ? 'steer' : 'queue', attachmentCount: Array.isArray(item.images) ? item.images.length : 0 })) : []);
   const guide = head?.action === 'enqueue' && Array.isArray(head.items) && head.items.length === 1 &&
     head.items[0]?.mode === 'steer' ? head.items[0] : undefined;
-  return { snapshot: owner.snapshot, error: owner.error, busy, mutate, retry, requeueRejected, pendingInputs,
+  const prepareQueueResume = () => {
+    // The stop can finish before the next queue poll. Capture its revision at click time.
+    const stoppedQueue = refresh().catch(() => undefined);
+    return async () => {
+      const observed = await stoppedQueue;
+      if (!current(owner) || !owner.ready || owner.error || !observed?.paused ||
+          owner.snapshot.revision !== observed.revision || observed.selection ||
+          observed.items.some(item => item.state !== 'pending' || item.mode === 'steer' || item.deliveryTarget)) return;
+      await mutate({ action: 'resume' });
+    };
+  };
+  return { snapshot: owner.snapshot, error: owner.error, busy, prepareQueueResume, mutate, retry, requeueRejected, pendingInputs,
     failedGuideId: owner.error && guide ? guide.id as string : undefined, takeRejectedGuide,
     canEnqueue: owner.ready && !owner.blocked && !owner.checking && owner.commands.every(entry => entry.request.action === 'enqueue'),
     canRequeueRejected: !!head && owner.rejectedInput && !owner.sending && !owner.checking,

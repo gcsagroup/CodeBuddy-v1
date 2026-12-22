@@ -52,7 +52,6 @@ export function currentWorkContext(
     if (
       message.role === 'user' &&
       message.metadata.userVisible &&
-      !message.metadata.steer &&
       message.content.some((content) => content.type === 'text')
     ) {
       start = index;

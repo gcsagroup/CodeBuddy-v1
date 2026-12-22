@@ -324,6 +324,9 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
         <NavigationSidebar
           expanded={isNavExpanded}
           onExpandedChange={handleNavigationExpandedChange}
+          defaultContentReserve={
+            showCodeProTaskPanel && panelMode === 'split' ? CODEPRO_PANEL_MIN_WIDTH + 480 : 0
+          }
         >
           <Navigation
             workspaceMode={workspaceMode}

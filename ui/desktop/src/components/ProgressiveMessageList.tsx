@@ -2044,6 +2044,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                       </span>
                     )}
                     <TranscriptPrompt
+                      skipEntrance={index === 0}
                       message={message}
                       readOnly={readOnly || messageEditingDisabled}
                       onMessageUpdate={onMessageUpdate}

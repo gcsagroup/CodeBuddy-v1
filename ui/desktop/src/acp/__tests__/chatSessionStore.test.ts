@@ -23,6 +23,48 @@ import {
   subscribeToAcpChatSession,
 } from '../chatSessionStore';
 
+it('separates a streamed work caption from reply text without consuming user text or examples', () => {
+  const id = 'caption-chunks';
+  const send = (text: string, messageId: string, user = false) =>
+    acpChatSessionActions.applyAcpSessionNotification({ sessionId: id, update: {
+      sessionUpdate: user ? 'user_message_chunk' : 'agent_message_chunk',
+      messageId, content: { type: 'text', text },
+    } }).messages;
+  try {
+    acpChatSessionActions.startSessionLoad(id);
+    const label = '⏵ 核对库存';
+    expect(send(label, 'u', true)[0].content[0]).toMatchObject({ text: label });
+    send('⏵ 核对', 'a');
+    expect(send('库存\n正在核对清单。', 'a')[1].content[0]).toMatchObject({ text: '正在核对清单。' });
+    expect(send('示例：\n' + label, 'b')[2].content[0]).toMatchObject({ text: '示例：\n' + label });
+    expect(send('<!--progress: 核对库存 -->\n结果', 'c')[3].content[0]).toMatchObject({ text: '结果' });
+  } finally {
+    acpChatSessionActions.deleteSnapshot(id);
+  }
+});
+
+it('preserves a final single-line answer on replay without exposing a streaming caption', () => {
+  const id = 'caption-only-reply';
+  try {
+    acpChatSessionActions.startSessionLoad(id);
+    const add = (messageId: string, text: string, user = false) =>
+      acpChatSessionActions.applyAcpSessionNotification({ sessionId: id, update: {
+        sessionUpdate: user ? 'user_message_chunk' : 'agent_message_chunk',
+        messageId, content: { type: 'text', text },
+      } });
+    add('u1', '第一步？', true);
+    const pending = add('a1', '⏵ 先写清玩法。');
+    expect(pending.messages[1].content[0]).toMatchObject({ text: '' });
+    add('u2', '下一步？', true);
+    add('a2', '⏵ 制作原型。');
+    const done = acpChatSessionActions.finishSessionLoad(id, session(id));
+    expect(done.messages[1].content[0]).toMatchObject({ text: '先写清玩法。' });
+    expect(done.messages[3].content[0]).toMatchObject({ text: '制作原型。' });
+  } finally {
+    acpChatSessionActions.deleteSnapshot(id);
+  }
+});
+
 it('keeps an unread notification snapshot isolated from subsequent streaming and deletion', () => {
   const id = 'deferred-snapshot-isolation';
   const chunk = (text: string): SessionNotification => ({ sessionId: id, update: {

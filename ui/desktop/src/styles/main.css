@@ -1142,6 +1142,18 @@ pre:has(> code.bg-inline-code) {
   animation: codepro-running-sweep 2s linear infinite;
 }
 
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .codepro-running-label.work-status-summary {
+    background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-text-secondary) 45%, var(--color-background-primary)) 50%, transparent);
+    animation: codepro-running-sweep 2.8s linear infinite, work-summary-in 160ms ease-out;
+  }
+}
+
+@keyframes work-summary-in {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
 @keyframes codepro-running-sweep {
   0% { background-position: -3rem 0; }
   80%, 100% { background-position: calc(100% + 3rem) 0; }

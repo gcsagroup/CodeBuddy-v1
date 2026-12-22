@@ -8,7 +8,7 @@ import { formatToolInputPreview } from '../ToolInputPreview';
 const labels = defineMessages({
   processing: { id: 'codeProActivity.processingTask', defaultMessage: 'Processing task' },
   first: { id: 'workStatus.first', defaultMessage: 'Waiting for an activity update' },
-  request: { id: 'workStatus.request', defaultMessage: 'Model call {number} · {status}' },
+  request: { id: 'workStatus.request', defaultMessage: 'Model call {number} 路 {status}' },
   preparing: { id: 'workStatus.preparing', defaultMessage: 'Getting ready' },
   connecting: { id: 'workStatus.connecting', defaultMessage: 'Connecting' },
   responseWait: {
@@ -43,11 +43,11 @@ const labels = defineMessages({
     defaultMessage:
       'The model service has not returned content yet. You can keep waiting or stop this request.',
   },
-  minutes: { id: 'workStatus.minutes', defaultMessage: '· {minutes}m {seconds}s in this state' },
+  minutes: { id: 'workStatus.minutes', defaultMessage: '路 {minutes}m {seconds}s in this state' },
   elapsed: { id: 'workStatus.elapsed', defaultMessage: '{seconds}s' },
   requestElapsed: {
     id: 'workStatus.requestElapsed',
-    defaultMessage: '· {minutes, plural, =0 {} other {#m }}{seconds}s on this call',
+    defaultMessage: '路 {minutes, plural, =0 {} other {#m }}{seconds}s on this call',
   },
 });
 
@@ -56,6 +56,7 @@ interface WorkStatusInput {
   chatState: ChatState;
   activity?: PromptActivity;
   stage?: string;
+  steerId?: string;
   step?: string;
   compact?: boolean;
   progressIntl?: IntlShape;
@@ -121,6 +122,8 @@ export function selectWorkStatus(input: WorkStatusInput, now: number) {
   const execution = activity?.execution;
   if (input.step && !action && !execution?.toolInput && !execution?.detail && !(execution?.modelRequestPhase === 'waiting' && silence >= 20))
     return { source: 'step' as const, title: input.step, silence };
+  if (input.compact && execution?.detail)
+    return { source: 'stage' as const, title: execution.detail, silence };
   if (execution?.toolInput && !action)
     return { source: 'toolInput' as const, preview: execution.toolInput, silence };
   if (execution?.detail && !action)
@@ -181,10 +184,16 @@ function useCaption(
       return;
     }
     if (shown?.scope === scope && shown.message === message && shown.source === source) return;
-    const remaining = shown?.scope === scope ? 3500 - (Date.now() - shown.since) : 0;
-    const timer = window.setTimeout(() => {
-      setShown({ scope, message, source, toolName, since: Date.now() });
-    }, Math.max(source === 'children' ? 2500 : 500, remaining));
+    const remaining = shown?.scope === scope && shown.source !== 'first' && shown.source !== 'thought'
+      ? 3500 - (Date.now() - shown.since) : 0;
+    const show = () => setShown({ scope, message, source, toolName, since: Date.now() });
+    // A complete heading may only precede its tool by a single frame.
+    // Skip debounce, but respect the reading time of another useful caption.
+    if (source === 'stage' && (remaining <= 0 || shown?.expired)) {
+      show();
+      return;
+    }
+    const timer = window.setTimeout(show, Math.max(source === 'children' ? 2500 : 500, remaining));
     return () => window.clearTimeout(timer);
   }, [scope, message, source, toolName, shown]);
   return scope && shown?.scope === scope && !shown.expired ? shown : undefined;
@@ -272,21 +281,30 @@ export function useWorkStatus(input: WorkStatusInput) {
       : undefined;
   const waiting = source === 'responseWait' && selection.silence >= 20;
   const sample = input.compact && active && !waiting && !input.cancelling && !input.checking;
-  const fallback = intl.formatMessage(labels.processing);
+  // A previous thought can still be recent when a new request is waiting.
+  // Promote only on current output, including when an old receipt expires.
+  const thinking = source === 'thought' && (!execution ||
+    (execution.phase === 'model' && execution.modelRequestPhase === 'receiving'));
+  const fallback = intl.formatMessage(thinking ? labels.thought : labels.processing);
   const toolName = source === 'toolInput' ? selection.preview.name : input.toolName;
   const transient = ['first', 'preparing', 'connecting', 'responseWait', 'responseRead',
     'thought', 'toolResult', 'childResult'].includes(source);
   const caption = useCaption(
-    sample && input.activity ? `${intl.locale}:${input.activity.promptAttemptId}` : undefined,
+    // Changing the active group invalidates any sampled caption about the previous group.
+    sample && input.activity
+      ? `${intl.locale}:${input.activity.promptAttemptId}:${input.steerId ?? ''}:${execution?.childCount ?? 0}`
+      : undefined,
     transient ? input.receipt ?? fallback : title,
-    transient ? (input.receipt ? 'toolResult' : 'first') : source,
+    transient ? (input.receipt ? 'toolResult' : thinking ? 'thought' : 'first') : source,
     now,
     transient ? undefined : toolName
   );
-  const message = sample && input.activity ? caption?.message ?? fallback : title;
+  const message = sample && input.activity
+    ? caption?.message ?? (source === 'children' ? title : fallback)
+    : title;
   return {
     ...selection,
-    displaySource: sample && input.activity ? caption?.source ?? 'first' : source,
+    displaySource: sample && input.activity ? caption?.source ?? (source === 'children' ? source : 'first') : source,
     displayTool: sample && input.activity ? caption?.toolName : toolName,
     advice: selectRunAdvice(input, Math.max(now, Date.now())),
     elapsedSeconds,

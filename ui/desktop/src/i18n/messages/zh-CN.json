@@ -546,7 +546,7 @@
     "defaultMessage": "查看智能体列表"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end}，共 {count} 项"
+    "defaultMessage": "第 {page} / {pages} 页"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "清空"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "AI调整"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "使用当前对话的模型"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "复制智能体"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "想让这个智能体帮你做什么？"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "停用"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "停用 {count} 项"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "停用继承的技能"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "工具箱中已禁用"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "已启用"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "额外添加内置技能"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "生成草稿"
   },
@@ -735,7 +750,7 @@
     "defaultMessage": "留空时沿用调用方；固定模型需同时选择连接和模型。配置不会授予额外权限，实际使用时会检查模型能力。"
   },
   "agentConfiguration.inheritCaller": {
-    "defaultMessage": "沿用调用方"
+    "defaultMessage": "跟随上级智能体"
   },
   "agentConfiguration.inheritConversation": {
     "defaultMessage": "沿用当前对话"
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "沿用父对话"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "默认继承"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "使用时沿用当前对话实际可用的技能。如需从工具箱单独选择，请切换技能范围。"
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "概览"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "使用上级智能体的模型"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "人设提示词"
   },
@@ -837,7 +858,10 @@
     "defaultMessage": "删除标签 {tag}"
   },
   "agentConfiguration.restoreMcpScope": {
-    "defaultMessage": "恢复来源 MCP 设置（服务及单项工具范围）"
+    "defaultMessage": "恢复 MCP 设置"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "恢复"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "保留原有能力限制"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "仅保存不会改变已有对话；保存并应用会回到来源对话。"
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "保存为副本"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "保存"
@@ -1611,13 +1638,19 @@
     "defaultMessage": "待生效"
   },
   "agentTeams.model": {
-    "defaultMessage": "角色模型"
+    "defaultMessage": "模型"
   },
   "agentTeams.models": {
     "defaultMessage": "配置模型与来源"
   },
   "agentTeams.more": {
     "defaultMessage": "{name} 的更多操作"
+  },
+  "agentTeams.collapseList": {
+    "defaultMessage": "收起"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "更多"
   },
   "agentTeams.moreExamples": {
     "defaultMessage": "再看 {count} 条示例"
@@ -1668,7 +1701,7 @@
     "defaultMessage": "更换角色"
   },
   "agentTeams.replaceRoleHint": {
-    "defaultMessage": "更换为 {name} 并清除此成员的本队设置？"
+    "defaultMessage": "换成「{name}」后，成员职责会保留，其他设置将使用新角色的配置。"
   },
   "agentTeams.required": {
     "defaultMessage": "请补全必填的名称和角色指令后再保存。"
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "单独使用"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "查看全部"
+  },
   "agentTeams.skills": {
     "defaultMessage": "技能"
   },
@@ -1779,7 +1815,7 @@
     "defaultMessage": "团队名称"
   },
   "agentTeams.thinking": {
-    "defaultMessage": "角色思考"
+    "defaultMessage": "思考"
   },
   "agentTeams.title": {
     "defaultMessage": "智能体团队"
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "知道了！"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy 需要你的授权"
+  },
   "app.chooseFolder": {
     "defaultMessage": "选择文件夹"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "追加任务…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · 去回复 Agent"
+    "defaultMessage": "CodeBuddy 等待你回复"
   },
   "app.toastNotifications": {
     "defaultMessage": "消息通知"
@@ -1986,7 +2025,7 @@
     "defaultMessage": "回到首页"
   },
   "baseChat.lastStage": {
-    "defaultMessage": "最近进度说明：{stage}"
+    "defaultMessage": "上一步：{stage}"
   },
   "baseChat.lastTool": {
     "defaultMessage": "最近返回结果的工具：{action}"
@@ -2862,7 +2901,7 @@
     "defaultMessage": "总结这份文档，列出需要跟进的事项。"
   },
   "codeProHub.goalPlaceholder": {
-    "defaultMessage": "描述任务，/ 查看功能，@ 文件或对话…"
+    "defaultMessage": "告诉 CodeBuddy 你想做什么，/ 查看功能，@ 引用文件或对话"
   },
   "codeProHub.leaseBackedStartFailed": {
     "defaultMessage": "无法在所选工作区中启动 CodePro。"
@@ -6852,7 +6891,7 @@
     "defaultMessage": "测试"
   },
   "modeSelectionItem.autonomousDescription": {
-    "defaultMessage": "可以直接修改工作区外的文件、运行命令。每次安装 MCP 扩展仍会先问你。"
+    "defaultMessage": "可以修改工作区外的文件、运行命令。每次安装外部工具前都会先问你。"
   },
   "modeSelectionItem.autonomousLabel": {
     "defaultMessage": "完全访问"
@@ -6864,16 +6903,16 @@
     "defaultMessage": "仅聊天"
   },
   "modeSelectionItem.manualDescription": {
-    "defaultMessage": "可以看文件、查问题，不会直接修改文件。"
+    "defaultMessage": "可以查看文件、排查问题，不会直接改动文件。"
   },
   "modeSelectionItem.manualLabel": {
     "defaultMessage": "仅查看"
   },
   "modeSelectionItem.smartDescription": {
-    "defaultMessage": "可以直接改工作区里的文件。改其他地方的文件时，可能会先问你。"
+    "defaultMessage": "可以直接修改工作区里的文件。修改其他文件时，可能会先问你。"
   },
   "modeSelectionItem.smartLabel": {
-    "defaultMessage": "可编辑"
+    "defaultMessage": "工作区内修改"
   },
   "modelAndProviderContext.credentialsRejected": {
     "defaultMessage": "模型服务需要凭据或拒绝了当前凭据，请在设置中检查该提供商。"
@@ -10065,7 +10104,7 @@
     "defaultMessage": "工作目录：{path}。这不代表所有操作均已获准。"
   },
   "sessionPermissions.fullAccess": {
-    "defaultMessage": "不使用文件与命令沙箱。明确的工具限制仍有效。每次安装 MCP 扩展都需要确认。"
+    "defaultMessage": "不使用文件与命令沙箱。明确的工具限制仍有效。每次安装外部工具前都会先问你。"
   },
   "sessionPermissions.manualLabel": {
     "defaultMessage": "仅查看"
@@ -10074,7 +10113,7 @@
     "defaultMessage": "适用于本机所有对话"
   },
   "sessionPermissions.pickerTitle": {
-    "defaultMessage": "希望 CodeBuddy 在所有对话中如何操作？"
+    "defaultMessage": "希望 CodeBuddy 如何操作？"
   },
   "sessionPermissions.projectContainer": {
     "defaultMessage": "项目父目录：{path}。父目录未授予项目写入权限。"
@@ -10089,7 +10128,7 @@
     "defaultMessage": "正在切换权限…"
   },
   "sessionPermissions.smartLabel": {
-    "defaultMessage": "可编辑"
+    "defaultMessage": "工作区内修改"
   },
   "sessionPermissions.unbound": {
     "defaultMessage": "尚未授权任何项目的写入权限。"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "打开系统设置"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "任务完成时，在当前窗口或系统通知中提醒你"
+    "defaultMessage": "未查看该对话时，任务完成、需要授权或等待回复都会提醒你"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "任务完成通知"
+    "defaultMessage": "任务通知"
   },
   "settings.notifications.title": {
     "defaultMessage": "系统通知"

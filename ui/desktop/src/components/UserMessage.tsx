@@ -85,6 +85,7 @@ interface UserMessageProps {
   message: Message;
   sessionType?: SessionType;
   readOnly?: boolean;
+  skipEntrance?: boolean;
   onMessageUpdate?: (messageId: string, newContent: string, editType?: MessageEditType, retainedImageIndexes?: number[]) => void;
 }
 
@@ -92,6 +93,7 @@ export default function UserMessage({
   message,
   onMessageUpdate,
   readOnly = false,
+  skipEntrance = false,
 }: UserMessageProps) {
   const intl = useIntl();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -202,7 +204,7 @@ export default function UserMessage({
       </details>
     );
   return (
-    <div className="w-full mt-[16px] opacity-0 animate-[appear_150ms_ease-in_forwards]">
+    <div className={`w-full mt-[16px] ${skipEntrance ? '' : 'opacity-0 animate-[appear_150ms_ease-in_forwards]'}`}>
       <div className="flex flex-col group">
         {isEditing && canEdit ? (
           // Truly wide, centered, in-place edit box replacing the bubble

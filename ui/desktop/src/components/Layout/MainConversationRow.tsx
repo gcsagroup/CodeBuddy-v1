@@ -19,11 +19,12 @@ const messages = defineMessages({
   cancel: { id: 'common.cancel', defaultMessage: 'Cancel' },
 });
 
-export function MainConversationRow({ onOpen, taskState, active, awaitingReply }: {
+export function MainConversationRow({ onOpen, taskState, active, awaitingReply, pendingPermission }: {
   onOpen: (sessionId: string) => void;
   taskState?: PetTaskState;
   active?: boolean;
   awaitingReply?: boolean;
+  pendingPermission?: boolean;
 }) {
   const intl = useIntl();
   const clearLabel = intl.formatMessage(messages.clearHistory);
@@ -49,11 +50,11 @@ export function MainConversationRow({ onOpen, taskState, active, awaitingReply }
     finally { setBusy(false); }
   };
   return <>
-    <div className="app-nav-link group/main mx-2 mt-3 shrink-0 gap-0 p-0">
-      <button type="button" className="flex min-h-9 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring" aria-current={active ? 'page' : undefined} onClick={() => void open()}>
+    <div className="app-nav-link group/main mx-2 min-h-8 shrink-0 gap-0 p-0">
+      <button type="button" className="flex min-h-8 min-w-0 flex-1 items-center gap-3 rounded-lg px-3 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-ring" aria-current={active ? 'page' : undefined} onClick={() => void open()}>
         <MessageCircle size={16} aria-hidden="true" /><span className="truncate">{intl.formatMessage(messages.label)}</span>
       </button>
-      <SessionIndicators awaitingReply={awaitingReply} isStreaming={taskState === 'working'} hasUnread={taskState === 'completed'} hasError={taskState === 'blocked'} />
+      <SessionIndicators pendingPermission={pendingPermission} awaitingReply={awaitingReply} isStreaming={taskState === 'working'} hasUnread={taskState === 'completed'} hasError={taskState === 'blocked'} />
       <button type="button" className="mr-1 rounded-md p-2 text-text-secondary opacity-0 pointer-events-none group-hover/main:opacity-100 group-hover/main:pointer-events-auto group-focus-within/main:opacity-100 group-focus-within/main:pointer-events-auto hover:text-text-primary" aria-label={clearLabel} title={clearLabel} onClick={() => { setError(''); setConfirm(true); }}>
         <Trash2 size={15} aria-hidden="true" />
       </button>

@@ -546,7 +546,7 @@
     "defaultMessage": "Check agent list"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} of {count}"
+    "defaultMessage": "Page {page} of {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Clear"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Continue in chat"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Use the current chat model"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Duplicate agent"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "What should your agent help you with?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Disable"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} disabled"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Disable inherited skills"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Disabled in toolbox"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Enabled"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Additional built-in skills"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Generate draft"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Use parent conversation settings"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Inherit by default"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Skills available to the conversation are inherited at use. Choose a separate scope to select skills from your toolbox."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Overview"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Use the parent agent’s model"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Agent instructions"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Restore source MCP settings (servers and per-tool scope)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Restore"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Existing capability restrictions preserved"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Saving alone does not change existing conversations. Save and apply returns to the source conversation."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Save as copy"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Save"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "More actions for {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Collapse"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "More"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Show {count} more examples"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Use separately"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Show all"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Skills"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Got it!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy needs your approval"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Add a follow-up…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Reply to agent"
+    "defaultMessage": "CodeBuddy needs your reply"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Open system settings"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Show a reminder when a task finishes, in the app or in the background"
+    "defaultMessage": "When you’re away from a chat, get notified when a task finishes or needs approval or a reply"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Task completion notifications"
+    "defaultMessage": "Task notifications"
   },
   "settings.notifications.title": {
     "defaultMessage": "System notifications"

@@ -241,7 +241,7 @@ interface ChatInputProps {
   onSubmissionAccepted?: () => void;
   chatState: ChatState;
   onStop?: () => void;
-  onContinue?: () => void;
+  onContinue?: (onAccepted?: () => void) => void | Promise<void>;
   stopping?: boolean;
   queueProcessingBlocked?: boolean;
   queueBlockedReason?: string;
@@ -315,6 +315,17 @@ export default function ChatInput({
 }: ChatInputProps) {
   const usage = { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
     sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages };
+  // The queue poll may trail the native user bubble when switching chats.
+  let deliveredId: string | undefined;
+  if (messages) {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i];
+      if (m.role === 'user' && m.metadata.userVisible && !m.metadata.steer && !m.metadata.pendingDelivery) {
+        deliveredId = m.id ?? undefined;
+        break;
+      }
+    }
+  }
   const draftKey = props.sessionId && !props.newTaskDraftKey && typeof window.electron?.newTaskDraft === 'function'
     ? `session:${props.sessionId}` as const : undefined;
   return (
@@ -322,9 +333,9 @@ export default function ChatInput({
       {draftKey ? (
         <SessionDraftBoundary key={draftKey} draftKey={draftKey}
           onStop={props.chatState !== ChatState.Idle ? props.onStop : undefined}>
-          <Composer {...props} hasMessages={!!messages?.length} newTaskDraftKey={draftKey} />
+          <Composer {...props} deliveredId={deliveredId} hasMessages={!!messages?.length} newTaskDraftKey={draftKey} />
         </SessionDraftBoundary>
-      ) : <Composer {...props} hasMessages={!!messages?.length} />}
+      ) : <Composer {...props} deliveredId={deliveredId} hasMessages={!!messages?.length} />}
     </UsageContext.Provider>
   );
 }
@@ -355,6 +366,7 @@ function ChatInputContent({
   onFilesProcessed,
   setView,
   hasMessages,
+  deliveredId,
   disableAnimation = false,
   recipe: _recipe,
   recipeId: _recipeId,
@@ -373,7 +385,7 @@ function ChatInputContent({
   latestInference,
   nextChatExtensionDraft,
   onNextChatExtensionDraftChange,
-}: ChatInputProps & { hasMessages: boolean }) {
+}: ChatInputProps & { hasMessages: boolean; deliveredId?: string | null }) {
   // A hydrated session draft, including an intentional empty text, owns the
   // composer. Recipe/default prompts only seed a previously unused composer.
   const [restoredSessionText] = useState(() => newTaskDraftKey?.startsWith('session:')
@@ -433,7 +445,7 @@ function ChatInputContent({
   // Ctrl+Enter overrides the preference for one message. Use the message's
   // delivery mode even when a poll races with the end of the turn.
   const localPendingInputs = serverQueue.pendingInputs.filter(item => item.mode !== 'steer');
-  const queueItems = serverQueue.snapshot.items.filter(item => item.mode !== 'steer' &&
+  const queueItems = serverQueue.snapshot.items.filter(item => item.mode !== 'steer' && item.id !== deliveredId &&
     !(item.deliveryTarget === 'next-step' && item.targetRunId === serverQueue.snapshot.activeRunId &&
       item.state !== 'uncertain'));
   const unknownGuide = serverQueue.snapshot.items.find(item => item.mode === 'steer' && item.state === 'uncertain');
@@ -445,7 +457,7 @@ function ChatInputContent({
     deliveryState: item.state, admitted: item.state === 'admitted',
   }));
   const visibleIds = new Set(queuedMessages.map(message => message.id));
-  for (const item of localPendingInputs) if (!visibleIds.has(item.id)) {
+  for (const item of localPendingInputs) if (item.id !== deliveredId && !visibleIds.has(item.id)) {
     queuedMessages.push({ id: item.id, content: item.content, timestamp: 0, images: [],
       attachmentCount: item.attachmentCount, localOnly: true, delivery: 'submitting' });
   }
@@ -589,6 +601,10 @@ function ChatInputContent({
   });
   const internalTextAreaRef = useRef<HTMLTextAreaElement>(null);
   const textAreaRef = inputRef || internalTextAreaRef;
+  React.useLayoutEffect(() => {
+    // History can finish loading after the user has already opened a popover.
+    if (!document.querySelector('[data-model-picker-list], .wp-float')) textAreaRef.current?.focus();
+  }, [textAreaRef]);
   const { begin: beginVoiceHold } = useHoldToTalk(
     startRecording, stopRecording, SPEECH_ENABLED && !isTranscribing && !displayValue.trim() && !submissionDisabled, sessionId
   );
@@ -619,7 +635,7 @@ function ChatInputContent({
       setDisplayValue((previous) => {
         const { text, seed } = draftDelivery;
         // Only replace the untouched template hint. Keep user edits and attachments.
-        if (seed && (previous === seed || previous === text)) return text;
+        if (previous === text || (seed && previous === seed)) return text;
         return [previous, text].filter(Boolean).join('\n');
       });
     }
@@ -809,12 +825,6 @@ function ChatInputContent({
     inputRevisionRef.current += 1;
     setPastedImages((currentImages) => currentImages.filter((img) => img.id !== idToRemove));
   };
-
-  useEffect(() => {
-    if (textAreaRef.current) {
-      textAreaRef.current.focus();
-    }
-  }, [textAreaRef]);
 
   // Cleanup effect for component unmount - prevent memory leaks
   useEffect(() => {
@@ -1504,7 +1514,9 @@ function ChatInputContent({
         evt.preventDefault();
         const input = evt.currentTarget;
         input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
-        handleChange(evt);
+        // setRangeText doesn't emit input. Let React track the inserted newline
+        // so deleting it immediately still triggers the controlled onChange.
+        input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertLineBreak' }));
         return;
       }
 
@@ -1765,9 +1777,18 @@ function ChatInputContent({
     isLoading || stopping,
     Boolean(hasSubmittableContent) && !isCurrentDraftSubmitted
   );
+  const [resumingQueue, setResumingQueue] = useState(false);
+  useEffect(() => { setResumingQueue(false); }, [sessionId]);
   const continueAction = !stopping && chatState === ChatState.Idle && !draftText.trim() &&
     !pastedImages.length && !allDroppedFiles.length && !isRecording && !isTranscribing
-    ? onContinue : undefined;
+    && onContinue ? () => {
+      // The continuation must own the run before the queue can drain.
+      const resume = serverQueue.prepareQueueResume();
+      setResumingQueue(true);
+      void Promise.resolve(onContinue(async () => {
+        try { await resume(); } finally { setResumingQueue(false); }
+      })).finally(() => setResumingQueue(false));
+    } : undefined;
   const primaryActionDisabled = submissionDisabled || (serverQueue.busy && !serverQueue.canEnqueue) || !continueAction && (
     ((isLoading || queueProcessingBlocked) && !followUpPreference.ready && !isComposerControl(displayValue)) ||
     isCurrentDraftSubmitted ||
@@ -1816,6 +1837,7 @@ function ChatInputContent({
       if (paused) await mutateQueue({ action: 'resume' });
     })();
   };
+  const queueFollowsTask = stopping || !!onContinue || resumingQueue;
   const messageQueue = queuedMessages.length > 0 && (
     <MessageQueue queuedMessages={queuedMessages}
       onResume={() => { if (!editingMessageIdRef.current) void mutateVisibleQueue({ action: 'resume' }); }}
@@ -1828,7 +1850,7 @@ function ChatInputContent({
       editingMessageIdRef={editingMessageIdRef}
       sendingMessageIds={sendNowInFlightMessageIdsRef.current}
       operationPending={queueOperationPending}
-      isPaused={serverQueue.snapshot.paused}
+      isPaused={serverQueue.snapshot.paused && !queueFollowsTask}
       isBusy={isLoading || queueProcessingBlocked}
       hasActiveRun={serverQueue.snapshot.activeRunId !== null}
       blockedReason={serverQueue.snapshot.selection ? intl.formatMessage(i18n.waitingForCancellation) : queueBlockedReason}
@@ -2123,7 +2145,6 @@ function ChatInputContent({
           )}
           <textarea
             data-testid="chat-input"
-            autoFocus
             id="dynamic-textarea"
             placeholder={
               creationStatus ?? (isRecording
@@ -2155,7 +2176,7 @@ function ChatInputContent({
               overflowY: 'auto',
               scrollbarWidth: 'none',
             }}
-            className="w-full min-w-0 flex-1 outline-none border-none focus:ring-0 bg-transparent px-2 pt-2 pb-2.5 text-sm resize-none text-text-primary placeholder:text-text-secondary [&::-webkit-scrollbar]:hidden"
+            className="w-full min-w-0 flex-1 outline-none border-none focus:ring-0 bg-transparent px-2 pt-2 pb-2.5 text-sm resize-none text-text-primary placeholder:text-neutral-400 dark:placeholder:text-text-secondary placeholder:opacity-85 [&::-webkit-scrollbar]:hidden"
           />
 
         </div>
@@ -2229,6 +2250,7 @@ function ChatInputContent({
           <div className="min-w-0">
             <ModelControl
               sessionId={sessionId}
+              turnActive={isLoading && chatState !== ChatState.LoadingConversation}
               openRequest={modelOpenRequest + externalModelOpenRequest}
               dropdownRef={dropdownRef}
               setView={setView}

@@ -114,7 +114,7 @@ const NavRow: React.FC<NavRowProps> = ({ item, active, onClick }) => {
   const intl = useIntl();
   const Icon = item.icon;
   return (
-    <button onClick={onClick} className="app-nav-link no-drag w-full" aria-current={active ? 'page' : undefined}>
+    <button onClick={onClick} className="app-nav-link no-drag min-h-8 w-full py-1.5" aria-current={active ? 'page' : undefined}>
       <Icon className="size-4 shrink-0" />
       <span className="text-left flex-1 truncate">{getNavItemLabel(item, intl)}</span>
       {item.getTag && (
@@ -244,9 +244,10 @@ export const SessionRow = React.memo(function SessionRow({
             <button type="button" onClick={onClick} aria-current={active ? 'page' : undefined}
               className="flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left text-text-primary focus-visible:outline focus-visible:outline-2">
               <ConversationTitle>{fullTitle}</ConversationTitle>
-              {pendingPermission && <span className="shrink-0 text-xs font-medium text-text-secondary">
-                {intl.formatMessage({ id: 'navigationPanel.pendingPermission', defaultMessage: 'Awaiting approval' })}
-              </span>}
+              {(pendingPermission || awaitingReply) && (
+                <SessionIndicators isStopping={isStopping} pendingPermission={pendingPermission} awaitingReply={awaitingReply}
+                  isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+              )}
             </button>
 
             <button
@@ -276,7 +277,9 @@ export const SessionRow = React.memo(function SessionRow({
             >
               <Archive className="size-3.5" aria-hidden="true" />
             </button>
-            <SessionIndicators isStopping={isStopping} awaitingReply={awaitingReply} isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+            {!pendingPermission && !awaitingReply && (
+              <SessionIndicators isStopping={isStopping} isStreaming={isStreaming} hasUnread={hasUnread} hasError={hasError} />
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent side="right" align="start" sideOffset={8} collisionPadding={12}
@@ -518,7 +521,7 @@ const NavigationSectionView = React.memo(function NavigationSectionView({
   const more = intl.formatMessage(i18n.sectionActions, { section });
   const actionClass = 'grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:ring-1 opacity-0 pointer-events-none group-hover/heading:opacity-100 group-hover/heading:pointer-events-auto group-has-[:focus-visible]/heading:opacity-100 data-[state=open]:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:pointer-events-auto';
   return (
-    <Collapsible open={expanded} onOpenChange={setExpanded} className="min-h-0 shrink-0 flex flex-col mt-4">
+    <Collapsible open={expanded} onOpenChange={setExpanded} className="min-h-0 shrink-0 flex flex-col mt-2.5">
       <div className="group/heading flex min-w-0 items-center pl-4 pr-2">
         <CollapsibleTrigger className="flex min-w-0 flex-1 items-center gap-1 py-1 text-xs font-medium text-text-secondary hover:text-text-primary">
           <ChevronRight
@@ -574,7 +577,7 @@ export const NavigationHeaderSlot: React.FC<NavigationHeaderSlotProps> = ({
       data-testid="navigation-header-slot"
       className="relative z-30 flex shrink-0 flex-col px-3"
     >
-      <div className={cn('flex h-10 min-w-0 items-center', !needsTrafficLightInset && 'pr-24')}>
+      <div className={cn('flex h-10 min-w-0 items-center', !needsTrafficLightInset && 'pr-[76px]')}>
         <button
           type="button"
           onClick={onNewChat}
@@ -582,7 +585,7 @@ export const NavigationHeaderSlot: React.FC<NavigationHeaderSlotProps> = ({
             id: 'keyboardShortcuts.newChatLabel',
             defaultMessage: 'New Chat',
           })}
-          className="no-drag min-w-0 truncate rounded-lg px-2 py-1 text-[15px] font-semibold tracking-tight text-text-primary transition-colors hover:text-neutral-950 dark:hover:text-neutral-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-primary"
+          className="no-drag min-w-0 truncate rounded-lg pl-2 pr-1 py-1 text-[15px] font-semibold tracking-tight text-text-primary transition-colors hover:text-neutral-950 dark:hover:text-neutral-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-primary"
         >
           CodeBuddy
         </button>
@@ -737,6 +740,9 @@ export const Navigation: React.FC<NavigationProps> = ({
 
   const mainTask = petTasks?.find(task => task.globalConversation);
   const mainId = mainTask?.sessionId ?? recentSessions.find(session => session.globalConversation)?.id;
+  const mainPendingPermission = React.useSyncExternalStore(
+    subscribeAcpPermissionRequests, () => !!mainId && sessionHasPendingPermission(mainId)
+  );
   const mainActive = !!mainId && activeSessionId === mainId;
   const mainState = taskStates?.get(mainId ?? '')?.state ??
     (mainId && sessionStatuses.get(mainId)?.streamState === 'streaming' ? 'working' : undefined);
@@ -788,7 +794,7 @@ export const Navigation: React.FC<NavigationProps> = ({
         needsTrafficLightInset={needsTrafficLightInset}
       />
 
-      <div className="px-2 flex flex-col gap-0.5">
+      <div className="px-2 flex flex-col">
         {visibleItems.map((item) => (
           <NavRow
             key={item.id}
@@ -799,7 +805,7 @@ export const Navigation: React.FC<NavigationProps> = ({
         ))}
       </div>
 
-      <MainConversationRow onOpen={handleSessionClick} active={mainActive} taskState={mainState} awaitingReply={Boolean(mainTask?.questions?.length)} />
+      <MainConversationRow onOpen={handleSessionClick} active={mainActive} taskState={mainState} pendingPermission={mainPendingPermission} awaitingReply={Boolean(mainTask?.questions?.length)} />
       <div onDragOver={event => {
         if (event.dataTransfer.types.includes('application/x-codebuddy-session') &&
             (event.target as HTMLElement).closest('[data-project-drop], [data-task-drop]')) {

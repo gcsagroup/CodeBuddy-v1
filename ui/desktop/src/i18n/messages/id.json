@@ -546,7 +546,7 @@
     "defaultMessage": "Periksa daftar agen"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} dari {count}"
+    "defaultMessage": "Halaman {page} dari {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Bersihkan"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Lanjutkan di chat"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Gunakan model percakapan saat ini"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Duplikasikan agen"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Apa tugas agen ini?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Nonaktifkan"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} dinonaktifkan"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Nonaktifkan keterampilan warisan"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Dinonaktifkan di kotak alat"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Diaktifkan"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Keterampilan bawaan tambahan"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Buat draf"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Gunakan pengaturan percakapan induk"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Warisi secara default"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Keterampilan yang tersedia dalam percakapan diwarisi saat digunakan. Pilih cakupan terpisah untuk memilih keterampilan dari kotak alat Anda."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Ringkasan"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Gunakan model agen induk"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Instruksi agen"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Pulihkan pengaturan MCP agen sumber (server dan cakupan per alat)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Pulihkan"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Batas kemampuan yang ada dipertahankan"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Menyimpan saja tidak mengubah percakapan yang ada. «Simpan dan terapkan» kembali ke percakapan asal."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Simpan sebagai salinan"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Simpan"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Tindakan lainnya untuk {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Ciutkan"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Lainnya"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Tampilkan {count} contoh lagi"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Gunakan secara terpisah"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Lihat semua"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Keterampilan"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Mengerti!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy memerlukan persetujuan Anda"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Tambahkan tugas…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Balas agen"
+    "defaultMessage": "CodeBuddy menunggu balasan Anda"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Buka pengaturan sistem"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Beri tahu saat tugas selesai di jendela atau melalui notifikasi sistem"
+    "defaultMessage": "Saat Anda tidak melihat obrolan, beri tahu jika tugas selesai atau memerlukan persetujuan atau balasan"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Notifikasi penyelesaian tugas"
+    "defaultMessage": "Notifikasi tugas"
   },
   "settings.notifications.title": {
     "defaultMessage": "Notifikasi sistem"

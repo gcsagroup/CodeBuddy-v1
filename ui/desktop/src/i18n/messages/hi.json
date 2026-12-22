@@ -546,7 +546,7 @@
     "defaultMessage": "एजेंट सूची देखें"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{count} में से {start}–{end}"
+    "defaultMessage": "पेज {page} / {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "खाली करें"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "चैट में जारी रखें"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "मौजूदा चैट का मॉडल इस्तेमाल करें"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "एजेंट की प्रतिलिपि बनाएँ"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "एजेंट क्या करे?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "बंद करें"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} बंद किए गए"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "विरासत में मिले स्किल बंद करें"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "टूलबॉक्स में अक्षम"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "सक्षम"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "अतिरिक्त बिल्ट-इन स्किल"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "ड्राफ़्ट बनाएँ"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "पैरेंट बातचीत की सेटिंग इस्तेमाल करें"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "डिफ़ॉल्ट रूप से अपनाएँ"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "उपयोग के समय बातचीत में उपलब्ध कौशल अपनाए जाते हैं। अपने टूलबॉक्स से कौशल चुनने के लिए अलग दायरा चुनें।"
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "अवलोकन"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "पैरेंट एजेंट का मॉडल इस्तेमाल करें"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "एजेंट के निर्देश"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "स्रोत एजेंट की MCP सेटिंग बहाल करें (सर्वर और प्रत्येक टूल का दायरा)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "बहाल करें"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "क्षमताओं पर मौजूदा प्रतिबंध बरकरार"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "केवल सहेजने से मौजूदा बातचीत नहीं बदलती। «सहेजें और लागू करें» मूल बातचीत पर लौटाता है।"
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "कॉपी के रूप में सहेजें"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "सहेजें"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "{name} के लिए अन्य कार्रवाइयाँ"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "समेटें"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "और"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "{count} और उदाहरण दिखाएँ"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "अलग से उपयोग करें"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "सभी देखें"
+  },
   "agentTeams.skills": {
     "defaultMessage": "कौशल"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "समझ गया!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy को आपकी अनुमति चाहिए"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "अगला कार्य जोड़ें…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · एजेंट को जवाब दें"
+    "defaultMessage": "CodeBuddy आपके जवाब की प्रतीक्षा कर रहा है"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "सिस्टम सेटिंग खोलें"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "कार्य पूरा होने पर विंडो या सिस्टम सूचना में सूचित करें"
+    "defaultMessage": "चैट न देख रहे हों तो टास्क पूरा होने या अनुमति या जवाब की ज़रूरत होने पर सूचना पाएँ"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "कार्य पूर्ण होने की सूचनाएं"
+    "defaultMessage": "टास्क की सूचनाएँ"
   },
   "settings.notifications.title": {
     "defaultMessage": "सिस्टम सूचनाएँ"

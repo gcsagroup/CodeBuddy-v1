@@ -12,22 +12,24 @@ const COLLAPSE_THRESHOLD = 120;
 export function NavigationSidebar({
   expanded,
   onExpandedChange,
+  defaultContentReserve = 0,
   children,
 }: {
   expanded: boolean;
+  defaultContentReserve?: number;
   onExpandedChange: (expanded: boolean) => void;
   children: ReactNode;
 }) {
   const intl = useIntl();
   const reducedMotion = useReducedMotion();
-  const [width, setWidth] = useState<number>(() => {
+  const [width, setWidth] = useState<number | null>(() => {
     try {
       const saved = Number(window.localStorage.getItem(WIDTH_KEY));
       if (Number.isFinite(saved) && saved >= MIN_WIDTH && saved <= MAX_WIDTH) return saved;
     } catch {
       /* Width is optional when storage is unavailable. */
     }
-    return NAV_DIMENSIONS.NAV_WIDTH;
+    return null;
   });
   const [viewportWidth, setViewportWidth] = useState(window.innerWidth);
   const [resizing, setResizing] = useState(false);
@@ -36,7 +38,12 @@ export function NavigationSidebar({
     null
   );
   const maxWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, viewportWidth - 360));
-  const visibleWidth = Math.min(width, maxWidth);
+  // Only the automatic width yields space to a split chat. Keep drag preferences intact.
+  const defaultWidth = Math.max(
+    MIN_WIDTH,
+    Math.min(NAV_DIMENSIONS.NAV_WIDTH, viewportWidth - defaultContentReserve)
+  );
+  const visibleWidth = Math.min(width ?? defaultWidth, maxWidth);
   const resizeLabel = intl.formatMessage({
     id: 'appLayout.resizeNavigation',
     defaultMessage: 'Resize sidebar',
@@ -48,12 +55,17 @@ export function NavigationSidebar({
     return () => window.removeEventListener('resize', resize);
   }, []);
 
-  const rememberWidth = (value: number) => {
+  const rememberWidth = (value: number | null) => {
     try {
-      window.localStorage.setItem(WIDTH_KEY, String(value));
+      if (value === null) window.localStorage.removeItem(WIDTH_KEY);
+      else window.localStorage.setItem(WIDTH_KEY, String(value));
     } catch {
       /* Optional preference. */
     }
+  };
+  const resetWidth = () => {
+    setWidth(null);
+    rememberWidth(null);
   };
   const updateWidth = (value: number, remember = false) => {
     const next = Math.max(MIN_WIDTH, Math.min(maxWidth, value));
@@ -124,11 +136,11 @@ export function NavigationSidebar({
           onPointerUp={finishResize}
           onPointerCancel={finishResize}
           onLostPointerCapture={finishResize}
-          onDoubleClick={() => updateWidth(NAV_DIMENSIONS.NAV_WIDTH, true)}
+          onDoubleClick={resetWidth}
           onKeyDown={(event) => {
             if (event.key === 'Home') {
               event.preventDefault();
-              updateWidth(NAV_DIMENSIONS.NAV_WIDTH, true);
+              resetWidth();
             } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
               event.preventDefault();
               if (event.key === 'ArrowLeft' && visibleWidth <= MIN_WIDTH) onExpandedChange(false);

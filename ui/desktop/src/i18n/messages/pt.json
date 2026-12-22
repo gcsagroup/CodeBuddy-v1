@@ -546,7 +546,7 @@
     "defaultMessage": "Verificar lista de agentes"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} de {count}"
+    "defaultMessage": "Página {page} de {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Limpar"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Continuar no chat"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Usar o modelo da conversa atual"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Duplicar agente"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "O que o agente deve fazer?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Desativar"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "Desativadas: {count}"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Desativar habilidades herdadas"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Desativado na caixa de ferramentas"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Ativado"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Habilidades integradas adicionais"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Gerar rascunho"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Usar as configurações da conversa pai"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Herdar por padrão"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "As habilidades disponíveis na conversa são herdadas no momento do uso. Escolha um escopo separado para selecionar habilidades da sua caixa de ferramentas."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Visão geral"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Usar o modelo do agente pai"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Instruções do agente"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Restaurar configurações MCP do agente de origem (servidores e escopo por ferramenta)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Restaurar"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Restrições de capacidades existentes mantidas"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Salvar apenas não altera conversas existentes. «Salvar e aplicar» retorna à conversa de origem."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Salvar como cópia"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Salvar"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Mais ações para {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Recolher"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Mais"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Mostrar mais {count} exemplos"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Usar separadamente"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Ver tudo"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Habilidades"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Entendido!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "O CodeBuddy precisa da sua aprovação"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Adicionar uma tarefa…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Responder ao agente"
+    "defaultMessage": "O CodeBuddy aguarda sua resposta"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Abrir as configurações do sistema"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Avisar quando uma tarefa terminar, na janela ou por uma notificação do sistema"
+    "defaultMessage": "Quando você não estiver vendo a conversa, receba avisos de conclusão de tarefas e pedidos de aprovação ou resposta"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Notificações de conclusão de tarefas"
+    "defaultMessage": "Notificações de tarefas"
   },
   "settings.notifications.title": {
     "defaultMessage": "Notificações do sistema"

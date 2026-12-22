@@ -417,16 +417,16 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
 
   return (
     <main
-      className="task-home flex h-full min-h-0 flex-col overflow-y-auto px-4 py-4 sm:px-6 sm:pb-6"
+      className={`task-home flex h-full min-h-0 flex-col overflow-y-auto pb-4 sm:pb-6 ${showPendingMessage ? 'pt-[calc(46px+0.25rem)] pr-1' : 'px-4 pt-4 sm:px-6'}`}
       aria-label={showPendingMessage ? intl.formatMessage(i18n.welcomeTitle) : undefined}
       aria-labelledby={showPendingMessage ? undefined : "codepro-title"}
     >
       <div className={showPendingMessage
-        ? 'mx-auto flex w-full max-w-3xl flex-1 flex-col'
+        ? 'chat-reading-frame mx-auto flex w-full max-w-[47rem] flex-1 flex-col'
         : 'm-auto flex w-full max-w-[710px] shrink-0 flex-col'}>
         {showPendingMessage && pendingMessage && (
-          <div className="flex-1">
-            <UserMessage message={pendingMessage} readOnly />
+          <div className="codepro-chat-history flex-1 px-6">
+            <UserMessage message={pendingMessage} readOnly skipEntrance />
             <p role="status" className="mt-6 text-sm text-text-secondary">
               <span className="chat-creation-shimmer">{intl.formatMessage(i18n.creatingChat)}</span>
             </p>
@@ -446,7 +446,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
         <fieldset
           disabled={inputBlocked}
           aria-busy={isInspecting || isCreating}
-          className="min-w-0"
+          className={showPendingMessage ? "min-w-0 px-2" : "min-w-0"}
           onDragOverCapture={(event) => {
             if (!inputBlocked) return;
             event.preventDefault();

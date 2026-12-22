@@ -546,7 +546,7 @@
     "defaultMessage": "Agentenliste prüfen"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} von {count}"
+    "defaultMessage": "Seite {page} von {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Löschen"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Im Chat fortsetzen"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Modell des aktuellen Chats verwenden"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Agenten duplizieren"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Wobei soll der Agent helfen?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Deaktivieren"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} deaktiviert"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Geerbte Skills deaktivieren"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Im Werkzeugkasten deaktiviert"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Aktiviert"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Zusätzliche integrierte Skills"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Entwurf erstellen"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Einstellungen der übergeordneten Unterhaltung übernehmen"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Standard übernehmen"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Die verfügbaren Fähigkeiten der Unterhaltung werden bei der Verwendung übernommen. Wählen Sie einen eigenen Umfang, um Fähigkeiten aus Ihrem Werkzeugkasten auszuwählen."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Überblick"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Modell des übergeordneten Agenten verwenden"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Agentenanweisungen"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "MCP-Einstellungen des Quell-Agenten wiederherstellen (Server und Umfang je Werkzeug)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Wiederherstellen"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Bestehende Funktionsbeschränkungen beibehalten"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Reines Speichern ändert bestehende Unterhaltungen nicht. „Speichern und anwenden“ führt zur ursprünglichen Unterhaltung zurück."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Als Kopie speichern"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Speichern"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Weitere Aktionen für {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Einklappen"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Mehr"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "{count} weitere Beispiele anzeigen"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Einzeln verwenden"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Alle anzeigen"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Fähigkeiten"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Verstanden!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy benötigt deine Zustimmung"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Folgeauftrag eingeben…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Dem Agenten antworten"
+    "defaultMessage": "CodeBuddy wartet auf deine Antwort"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Systemeinstellungen öffnen"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Bei Aufgabenabschluss im Fenster oder per Systembenachrichtigung informieren"
+    "defaultMessage": "Benachrichtigen, wenn du den Chat nicht ansiehst und eine Aufgabe endet oder deine Zustimmung oder Antwort benötigt"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Benachrichtigungen bei Aufgabenabschluss"
+    "defaultMessage": "Aufgabenbenachrichtigungen"
   },
   "settings.notifications.title": {
     "defaultMessage": "Systembenachrichtigungen"

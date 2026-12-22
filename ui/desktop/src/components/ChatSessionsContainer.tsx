@@ -32,6 +32,12 @@ export default function ChatSessionsContainer({
   const [searchParams] = useSearchParams();
   const currentSessionId = searchParams.get('resumeSessionId') ?? undefined;
 
+  // Pass a click during a route transition to the incoming header once.
+  const pendingProgress = useRef<string | null>(null);
+  useEffect(() => {
+    if (!isChatVisible || currentSessionId !== pendingProgress.current) pendingProgress.current = null;
+  }, [currentSessionId, isChatVisible]);
+
   // Build the list of sessions to render
   let sessionsToRender = activeSessions;
 
@@ -101,6 +107,7 @@ export default function ChatSessionsContainer({
               noAutoSubmit={session.noAutoSubmit}
               suppressEmptyState={false}
               isActiveSession={isVisible}
+              pendingProgress={pendingProgress}
             />
           </div>
         );

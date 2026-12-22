@@ -11,6 +11,30 @@ async function ready() {
  const view = renderHook(({id}) => useInputQueue(id), {initialProps:{id:'s'}});
  await waitFor(() => expect(view.result.current.ready).toBe(true)); return view;
 }
+it('resumes retained messages only after continuation admission, even before the first stop poll', async () => {
+ const view = await ready();
+ api.mockResolvedValue({ ...snapshot(2), activeRunId: null, paused: true, items: [item] });
+ let accept!: () => Promise<void>;
+ await act(async () => { accept = view.result.current.prepareQueueResume(); });
+ expect(api.mock.calls.every(([, c]) => c.action === 'get')).toBe(true);
+ await act(accept);
+ expect(api).toHaveBeenCalledWith('s', expect.objectContaining({ action: 'resume', revision: 2 }));
+});
+it.each(['stop', 'uncertain', 'switch'])('keeps a delayed continuation from releasing the queue after %s', async reason => {
+ const view = await ready();
+ const stopped: InputQueueSnapshot = { ...snapshot(2), paused: true, activeRunId: null,
+   items: [reason === 'uncertain' ? { ...item, state: 'uncertain' } : item] };
+ api.mockResolvedValue(stopped);
+ let accept!: () => Promise<void>;
+ await act(async () => { accept = view.result.current.prepareQueueResume(); });
+ if (reason === 'stop') {
+   api.mockResolvedValue({ ...stopped, revision: 3 });
+   await act(async () => { await view.result.current.refresh(); });
+ }
+ if (reason === 'switch') view.rerender({id:'other'});
+ await act(accept);
+ expect(api.mock.calls.every(([, c]) => c.action === 'get')).toBe(true);
+});
 it.each(['queue', 'steer'])('durably stages ten independent %s inputs while the first acknowledgement is delayed', async mode => {
  const view = await ready(), staged = vi.fn();
  let release!: (value: InputQueueSnapshot) => void;

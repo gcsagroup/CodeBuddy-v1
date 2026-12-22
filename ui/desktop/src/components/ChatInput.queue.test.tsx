@@ -230,6 +230,27 @@ describe('large pasted drafts', () => {
     expect(controls.model).toHaveBeenCalled();
   });
 
+  it('offers only task continuation until its queue has resumed', async () => {
+    const items = [{ id: 'queued', content: 'Saved request', timestamp: 1, desktopGeneration: '', images: [], state: 'pending' as const }];
+    vi.mocked(inputQueueRequest).mockImplementation(async (_, command) => ({
+      version: 1, revision: 1, paused: command.action !== 'resume', activeRunId: null, selection: null, items,
+    }));
+    let accept!: () => void;
+    const onContinue = vi.fn((accepted?: () => void) => new Promise<void>(resolve => {
+      accept = () => { accepted?.(); resolve(); };
+    }));
+    const props = { sessionId: 'stopped', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn() };
+    const view = render(<ChatInput {...props} chatState={ChatState.Idle} onContinue={onContinue} />, { wrapper: IntlTestWrapper });
+    await screen.findByText('Saved request');
+    expect(screen.queryByText('Queue paused')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Resume queue' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue task' }));
+    view.rerender(<ChatInput {...props} chatState={ChatState.Streaming} />);
+    expect(screen.queryByRole('button', { name: 'Resume queue' })).toBeNull();
+    expect(screen.queryByText('Queue paused')).toBeNull();
+    await act(async () => { accept(); });
+    expect(inputQueueRequest).toHaveBeenCalledWith('stopped', expect.objectContaining({ action: 'resume' }));
+  });
   it('uses the send button for continuation only when the stopped composer is empty', () => {
     const onContinue = vi.fn();
     const props = { sessionId: 'stopped', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle, onContinue };

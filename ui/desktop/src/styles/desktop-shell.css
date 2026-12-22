@@ -58,6 +58,34 @@
    less height than the fixed navigation rows and settings need. */
 .desktop-shell .shell-navigation > .sidebar-scrollbar {
   min-block-size: 7rem;
+  container-type: scroll-state;
+  --nav-fade-size: 18px;
+}
+.desktop-shell .shell-navigation > .sidebar-scrollbar::before,
+.desktop-shell .shell-navigation > .sidebar-scrollbar::after {
+  content: '';
+  position: sticky;
+  z-index: 2;
+  flex: 0 0 var(--nav-fade-size);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.desktop-shell .shell-navigation > .sidebar-scrollbar::before {
+  top: 0;
+  margin-bottom: calc(-1 * var(--nav-fade-size));
+  background: linear-gradient(var(--shell-surface), transparent);
+}
+.desktop-shell .shell-navigation > .sidebar-scrollbar::after {
+  bottom: -0.5rem;
+  margin-top: calc(-1 * var(--nav-fade-size));
+  background: linear-gradient(transparent, var(--shell-surface));
+}
+@container scroll-state(scrollable: top) {
+  .desktop-shell .shell-navigation > .sidebar-scrollbar::before { opacity: 1; }
+}
+@container scroll-state(scrollable: bottom) {
+  .desktop-shell .shell-navigation > .sidebar-scrollbar::after { opacity: 1; }
 }
 .desktop-shell .shell-chat-header {
   border-bottom: 1px solid var(--shell-border);

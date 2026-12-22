@@ -3,7 +3,7 @@ import type { Message } from '../../types/message';
 import { currentWorkContext, currentWorkStage, latestReturnedAction } from './currentWorkStage';
 
 describe('current work stage', () => {
-  it('uses a confirmed public stage, retains it across steer, and never reuses it on a new prompt', () => {
+  it('uses a confirmed public stage, clears it on steer, and never reuses it on a new prompt', () => {
     const request: Message = {
       id: 'req',
       role: 'assistant',
@@ -49,7 +49,8 @@ describe('current work stage', () => {
       metadata: { userVisible: true, agentVisible: true, steer: true },
     };
     expect(currentWorkStage([request])).toBeUndefined();
-    expect(currentWorkStage([request, response, question])).toBe('正在核对任务关联');
+    expect(currentWorkStage([request, response])).toBe('正在核对任务关联');
+    expect(currentWorkStage([request, response, question])).toBeUndefined();
     expect(
       currentWorkStage([
         request,

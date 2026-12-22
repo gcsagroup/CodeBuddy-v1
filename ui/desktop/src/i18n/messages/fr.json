@@ -546,7 +546,7 @@
     "defaultMessage": "Consulter la liste des agents"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} sur {count}"
+    "defaultMessage": "Page {page} sur {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Effacer"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Continuer la discussion"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Utiliser le modèle de la conversation en cours"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Dupliquer l’agent"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Que doit faire votre agent ?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Désactiver"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "Désactivées : {count}"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Désactiver des compétences héritées"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Désactivé dans la boîte à outils"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Activé"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Compétences intégrées supplémentaires"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Générer un brouillon"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Utiliser les réglages de la conversation parente"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Hériter par défaut"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Les compétences disponibles dans la conversation sont héritées lors de l’utilisation. Choisissez une portée distincte pour sélectionner des compétences dans votre boîte à outils."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Vue d’ensemble"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Utiliser le modèle de l’agent parent"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Instructions de l’agent"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Rétablir les paramètres MCP de l’agent source (serveurs et périmètre par outil)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Rétablir"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Restrictions de capacités existantes conservées"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "L’enregistrement seul ne modifie pas les conversations existantes. « Enregistrer et appliquer » revient à la conversation d’origine."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Enregistrer une copie"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Enregistrer"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Autres actions pour {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Réduire"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Plus"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Afficher {count} exemples supplémentaires"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Utiliser séparément"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Tout afficher"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Compétences"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Compris !"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy demande votre autorisation"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Ajouter une demande…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Répondre à l’agent"
+    "defaultMessage": "CodeBuddy attend votre réponse"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Ouvrir les paramètres système"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Signaler la fin d’une tâche dans la fenêtre ou par une notification système"
+    "defaultMessage": "Quand la conversation est en arrière-plan, être averti à la fin d’une tâche ou si une autorisation ou une réponse est nécessaire"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Notifications de fin de tâche"
+    "defaultMessage": "Notifications de tâches"
   },
   "settings.notifications.title": {
     "defaultMessage": "Notifications du système"

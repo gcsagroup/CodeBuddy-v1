@@ -477,14 +477,16 @@ export function AppInner() {
     };
     const unsubscribePetOpen = window.electron.on('pet-open-session', openPetSession);
     const unsubscribeQuestion = window.electron.on('agent-question-notice', (_event, payload) => {
-      const { sessionId, title, questionId } = payload as { sessionId: string; title: string; questionId: string };
-      toast.info(
-        <button type="button" className="text-left font-medium"
-          onClick={() => void window.electron.desktopPet({ action: 'open-task', sessionId })}>
-          {intl.formatMessage({ id: 'app.questionNotice', defaultMessage: '{title} · Reply to agent' }, { title })}
-        </button>,
-        { toastId: JSON.stringify([sessionId, questionId]), position: 'top-center', autoClose: 8000 }
-      );
+      const { sessionId, title, kind } = payload as {
+        sessionId: string; title: string; kind: 'permission' | 'question';
+      };
+      window.electron.showNotification({
+        sessionId,
+        title: kind === 'permission'
+          ? intl.formatMessage({ id: 'app.approvalNotice', defaultMessage: 'CodeBuddy needs your approval' })
+          : intl.formatMessage({ id: 'app.questionNotice', defaultMessage: 'CodeBuddy needs your reply' }),
+        body: title.trim().slice(0, 100) || DEFAULT_CHAT_TITLE,
+      });
     });
     const pausePetSession = (event: IpcRendererEvent, sessionId: unknown) => {
       if (typeof sessionId !== 'string' || !sessionId.trim()) return;
@@ -978,7 +980,7 @@ export default function App() {
     <ThemeProvider>
       <FeaturesProvider>
         <ModelAndProviderProvider>
-          <HashRouter>
+          <HashRouter useTransitions={false}>
             <AppInner />
           </HashRouter>
           <AnnouncementModal />

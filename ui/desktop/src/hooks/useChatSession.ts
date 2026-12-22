@@ -350,9 +350,10 @@ export function useChatSession({
   }, [sessionId]);
 
   const onMessageUpdate = useCallback(
-    async (messageId: string, newContent: string, editType: MessageEditType = 'edit', retainedImageIndexes?: number[]) => {
+    async (messageId: string, newContent: string, editType: MessageEditType = 'edit', retainedImageIndexes?: number[], onAccepted?: () => void) => {
       try {
         await acpChatSessionController.updateMessage(sessionId, messageId, newContent, editType, {
+          onAccepted,
           getCurrentSnapshot,
           onFinish,
           formatSubmitError,

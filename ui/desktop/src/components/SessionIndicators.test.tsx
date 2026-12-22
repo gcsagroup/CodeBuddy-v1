@@ -4,6 +4,18 @@ import { IntlTestWrapper } from '../i18n/test-utils';
 import { SessionIndicators } from './SessionIndicators';
 
 describe('SessionIndicators', () => {
+  it('shows a single actionable status instead of the running spinner', () => {
+    const view = render(<IntlTestWrapper>
+      <SessionIndicators isStreaming pendingPermission awaitingReply hasUnread hasError={false} />
+    </IntlTestWrapper>);
+    expect(screen.getByRole('status')).toHaveTextContent('Awaiting approval');
+    expect(screen.queryByLabelText('Streaming')).toBeNull();
+    view.rerender(<IntlTestWrapper>
+      <SessionIndicators isStreaming awaitingReply hasUnread hasError={false} />
+    </IntlTestWrapper>);
+    expect(screen.getByRole('status')).toHaveTextContent('Awaiting reply');
+  });
+
   it('replaces the running spinner while cancellation is awaiting settlement', () => {
     render(<IntlTestWrapper>
       <SessionIndicators isStreaming isStopping hasUnread={false} hasError={false} />

@@ -546,7 +546,7 @@
     "defaultMessage": "Kiểm tra danh sách tác nhân"
   },
   "agentConfiguration.choicesPage": {
-    "defaultMessage": "{start}–{end} trên {count}"
+    "defaultMessage": "Trang {page} / {pages}"
   },
   "agentConfiguration.clear": {
     "defaultMessage": "Xóa"
@@ -565,6 +565,9 @@
   },
   "agentConfiguration.continueInChat": {
     "defaultMessage": "Tiếp tục trong trò chuyện"
+  },
+  "agentConfiguration.conversationModel": {
+    "defaultMessage": "Dùng mô hình của cuộc trò chuyện hiện tại"
   },
   "agentConfiguration.copyAgent": {
     "defaultMessage": "Nhân bản tác tử"
@@ -628,6 +631,15 @@
   },
   "agentConfiguration.descriptionLabel": {
     "defaultMessage": "Bạn cần tác nhân hỗ trợ gì?"
+  },
+  "agentConfiguration.disableSkill": {
+    "defaultMessage": "Tắt"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "Đã tắt {count}"
+  },
+  "agentConfiguration.disabledSkills": {
+    "defaultMessage": "Tắt kỹ năng kế thừa"
   },
   "agentConfiguration.disabledState": {
     "defaultMessage": "Đã tắt trong hộp công cụ"
@@ -719,6 +731,9 @@
   "agentConfiguration.enabledState": {
     "defaultMessage": "Đã bật"
   },
+  "agentConfiguration.extraSkills": {
+    "defaultMessage": "Kỹ năng tích hợp bổ sung"
+  },
   "agentConfiguration.generateDraft": {
     "defaultMessage": "Tạo bản nháp"
   },
@@ -745,6 +760,9 @@
   },
   "agentConfiguration.inheritParent": {
     "defaultMessage": "Dùng cấu hình của cuộc trò chuyện cha"
+  },
+  "agentConfiguration.inheritScope": {
+    "defaultMessage": "Kế thừa mặc định"
   },
   "agentConfiguration.inheritSkillsHint": {
     "defaultMessage": "Các kỹ năng có sẵn trong cuộc trò chuyện được kế thừa khi sử dụng. Chọn phạm vi riêng để chọn kỹ năng từ hộp công cụ của bạn."
@@ -815,6 +833,9 @@
   "agentConfiguration.overview": {
     "defaultMessage": "Tổng quan"
   },
+  "agentConfiguration.parentModel": {
+    "defaultMessage": "Dùng mô hình của tác nhân cấp trên"
+  },
   "agentConfiguration.personaPrompt": {
     "defaultMessage": "Chỉ dẫn cho tác tử"
   },
@@ -838,6 +859,9 @@
   },
   "agentConfiguration.restoreMcpScope": {
     "defaultMessage": "Khôi phục cài đặt MCP của tác nhân nguồn (máy chủ và phạm vi từng công cụ)"
+  },
+  "agentConfiguration.restoreSkill": {
+    "defaultMessage": "Khôi phục"
   },
   "agentConfiguration.restrictedAgent": {
     "defaultMessage": "Giữ nguyên giới hạn khả năng hiện có"
@@ -865,6 +889,9 @@
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Chỉ lưu không thay đổi các cuộc trò chuyện hiện có. «Lưu và áp dụng» sẽ quay lại cuộc trò chuyện gốc."
+  },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Lưu bản sao"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Lưu"
@@ -1619,6 +1646,12 @@
   "agentTeams.more": {
     "defaultMessage": "Thao tác khác cho {name}"
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Thu gọn"
+  },
+  "agentTeams.moreButton": {
+    "defaultMessage": "Thêm"
+  },
   "agentTeams.moreExamples": {
     "defaultMessage": "Xem thêm {count} ví dụ"
   },
@@ -1742,6 +1775,9 @@
   "agentTeams.singleUse": {
     "defaultMessage": "Dùng riêng"
   },
+  "agentTeams.showAll": {
+    "defaultMessage": "Xem tất cả"
+  },
   "agentTeams.skills": {
     "defaultMessage": "Kỹ năng"
   },
@@ -1835,6 +1871,9 @@
   "announcementModal.gotIt": {
     "defaultMessage": "Đã hiểu!"
   },
+  "app.approvalNotice": {
+    "defaultMessage": "CodeBuddy cần bạn phê duyệt"
+  },
   "app.chooseFolder": {
     "defaultMessage": "Choose folder"
   },
@@ -1842,7 +1881,7 @@
     "defaultMessage": "Thêm yêu cầu…"
   },
   "app.questionNotice": {
-    "defaultMessage": "{title} · Trả lời tác nhân"
+    "defaultMessage": "CodeBuddy đang chờ bạn trả lời"
   },
   "app.toastNotifications": {
     "defaultMessage": "Toast notifications"
@@ -10452,10 +10491,10 @@
     "defaultMessage": "Mở cài đặt hệ thống"
   },
   "settings.notifications.task.description": {
-    "defaultMessage": "Thông báo khi tác vụ hoàn tất trong cửa sổ hoặc qua thông báo hệ thống"
+    "defaultMessage": "Khi bạn không xem cuộc trò chuyện, nhận thông báo nếu tác vụ hoàn tất hoặc cần phê duyệt hay trả lời"
   },
   "settings.notifications.task.title": {
-    "defaultMessage": "Thông báo hoàn thành tác vụ"
+    "defaultMessage": "Thông báo tác vụ"
   },
   "settings.notifications.title": {
     "defaultMessage": "Thông báo hệ thống"

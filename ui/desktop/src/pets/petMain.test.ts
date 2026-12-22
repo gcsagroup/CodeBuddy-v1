@@ -137,11 +137,11 @@ describe('bundled pet registry and saved selection', () => {
     await fs.rm(host.root, { recursive: true, force: true });
   });
   const start = (onWorkingChange?: (working: boolean) => void,
-    onQuestion?: Parameters<typeof registerDesktopPet>[0]['onQuestion'],
+    onInputNeeded?: Parameters<typeof registerDesktopPet>[0]['onInputNeeded'],
     onWindowCreated?: Parameters<typeof registerDesktopPet>[0]['onWindowCreated']) =>
     registerDesktopPet({
       onWorkingChange,
-      onQuestion,
+      onInputNeeded,
       onWindowCreated,
       preload: 'unused',
       rendererUrl: 'http://localhost/',
@@ -199,6 +199,21 @@ describe('bundled pet registry and saved selection', () => {
     const [, onCrash] = host.sender.on.mock.calls.find(([event]) => event === 'render-process-gone')!;
     onCrash();
     expect(working).toHaveBeenLastCalledWith(false);
+  });
+
+  it('announces a pending approval once across state refreshes and scopes it to its chat', async () => {
+    const remind = vi.fn();
+    await start(undefined, remind);
+    const publish = (sessionId: string, requestId: string) => host.signals.get('pet-task')!(
+      { sender: host.sender }, { sessionId, state: 'input', title: sessionId,
+        inputRequest: { kind: 'permission', permission: { requestId, token: 'private', choices: [] } } });
+    publish('a', 'one');
+    publish('a', 'one');
+    publish('b', 'one');
+    publish('a', 'two');
+    expect(remind.mock.calls.map(([, task, id, kind]) => [task.sessionId, id, kind])).toEqual([
+      ['a', 'one', 'permission'], ['b', 'one', 'permission'], ['a', 'two', 'permission'],
+    ]);
   });
 
   it('announces each live question once and keeps it visible independently of another session', async () => {

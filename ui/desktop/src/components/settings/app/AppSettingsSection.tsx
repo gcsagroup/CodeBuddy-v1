@@ -41,11 +41,11 @@ const i18n = defineMessages({
   },
   taskNotifications: {
     id: 'settings.notifications.task.title',
-    defaultMessage: 'Task completion notifications',
+    defaultMessage: 'Task notifications',
   },
   taskNotificationsDesc: {
     id: 'settings.notifications.task.description',
-    defaultMessage: 'Show a reminder when a task finishes, in the app or in the background',
+    defaultMessage: 'When you’re away from a chat, get notified when a task finishes or needs approval or a reply',
   },
   menuBarIcon: { id: 'settings.menuBarIcon.title', defaultMessage: 'Menu bar icon' },
   menuBarIconDesc: {

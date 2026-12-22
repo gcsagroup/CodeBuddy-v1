@@ -44,7 +44,7 @@ import {
 } from 'electron';
 import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
 import { createRequire } from 'node:module';
-import { showCompletionNotification } from './completionPopupMain';
+import { isChatInForeground, showCompletionNotification } from './completionPopupMain';
 import { previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
@@ -3742,30 +3742,17 @@ app.whenReady().then(async () => {
           void gooseServeLeases.releaseWindow(id);
         });
       },
-      onQuestion: (owner, task, questionId) => {
-        const focused = applicationWindows().find(win => win.isFocused());
-        (focused ?? owner).webContents.send('agent-question-notice', { sessionId: task.sessionId, title: task.title, questionId });
-        if (focused || getSettings().enableNotifications !== true) return;
-        if (process.platform === 'win32') {
+      onInputNeeded: (owner, task, requestId, kind) => {
+        if (getSettings().enableNotifications !== true || !Notification.isSupported()) return;
+        const windows = applicationWindows();
+        if (windows.some(win => isChatInForeground(win, task.sessionId))) return;
+        if (process.platform === 'win32' && !windows.some(win => win.isFocused()) && !owner.isDestroyed()) {
           owner.flashFrame(true);
           owner.once('focus', () => owner.flashFrame(false));
         }
-        if (!Notification.isSupported()) return;
-        const notice = new Notification({
-          title: nativeT('CodeBuddy needs your reply', 'CodeBuddy 等待你回复', 'CodeBuddy 等待你回覆'),
-          body: task.title || nativeT('Open the conversation to reply.', '打开对话以回复。', '開啟對話以回覆。'),
-          urgency: 'critical',
-          timeoutType: 'never',
+        owner.webContents.send('agent-question-notice', {
+          sessionId: task.sessionId, title: task.title, requestId, kind,
         });
-        notice.on('failed', (_event, error) => log.warn('Question notification failed', error));
-        notice.on('click', () => {
-          if (owner.isDestroyed()) return;
-          if (owner.isMinimized()) owner.restore();
-          owner.show();
-          owner.focus();
-          owner.webContents.send('pet-open-session', task.sessionId);
-        });
-        notice.show();
       },
       onWorkingChange: (working) => taskWakelock.setWorking(working),
       preload: path.join(__dirname, 'preload.js'),

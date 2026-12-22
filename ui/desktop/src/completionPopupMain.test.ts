@@ -9,7 +9,7 @@ vi.mock('electron', () => ({
     constructor(public options: unknown) { super(); mocks.notifications.push(this); }
   },
 }));
-import { showCompletionNotification } from './completionPopupMain';
+import { isChatInForeground, showCompletionNotification } from './completionPopupMain';
 const notice = { sessionId: 'finished-chat', title: 'Completed', body: 'Ready' };
 beforeEach(() => { mocks.notifications.length = 0; vi.clearAllMocks(); });
 it('uses a native notification without creating a window or sending an in-app banner', () => {
@@ -38,4 +38,18 @@ it('does not reopen a destroyed owner and reports native failures without an ove
   expect(owner.show).not.toHaveBeenCalled();
   expect(failed).toHaveBeenCalledWith('OS rejected notification');
   expect(mocks.windows).not.toHaveBeenCalled();
+});
+
+it.each([
+  ['/codepro/pair?resumeSessionId=a', true, false, true, true],
+  ['/pair?resumeSessionId=a', true, false, true, true],
+  ['/codepro/pair?resumeSessionId=b', true, false, true, false],
+  ['/codepro/settings?resumeSessionId=a', true, false, true, false],
+  ['/codepro/pair?resumeSessionId=a', false, false, true, false],
+  ['/codepro/pair?resumeSessionId=a', true, true, true, false],
+  ['/codepro/pair?resumeSessionId=a', true, false, false, false],
+] as const)('checks the actual foreground chat %s focused=%s minimized=%s visible=%s', (route, focus, minimized, visible, expected) => {
+  const win = { webContents: { getURL: () => 'file:///app.html#' + route },
+    isFocused: () => focus, isMinimized: () => minimized, isVisible: () => visible };
+  expect(isChatInForeground(win as unknown as BrowserWindow, 'a')).toBe(expected);
 });

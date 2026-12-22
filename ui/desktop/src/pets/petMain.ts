@@ -44,7 +44,7 @@ export async function registerDesktopPet(options: {
   beforeWindowStart?: () => Promise<void>;
   onWindowCreated?: (window: BrowserWindow) => void;
   onWorkingChange?: (working: boolean) => void;
-  onQuestion?: (owner: BrowserWindow, task: PetTask, questionId: string) => void;
+  onInputNeeded?: (owner: BrowserWindow, task: PetTask, requestId: string, kind: 'question' | 'permission') => void;
   openChat: (options: {
     query?: string;
     dir?: string;
@@ -621,13 +621,17 @@ export async function registerDesktopPet(options: {
         broadcast();
       });
     }
-    const knownQuestions = task.questions?.length ? new Set([...tasksByWindow.values()]
-      .flatMap(entries => entries.get(task.sessionId)?.questions?.map(q => q.id) ?? [])) : undefined;
+    const permissionId = task.inputRequest?.permission?.requestId;
+    const prior = task.questions?.length || permissionId
+      ? [...tasksByWindow.values()].map(entries => entries.get(task.sessionId))
+      : [];
     taskUpdates.set(task, ++taskSequence);
     tasks.set(task.sessionId, task);
     broadcast();
-    const added = task.questions?.find(question => !knownQuestions?.has(question.id));
-    if (added) options.onQuestion?.(window, task, added.id);
+    const question = task.questions?.find(q => !prior.some(t => t?.questions?.some(old => old.id === q.id)));
+    if (question) options.onInputNeeded?.(window, task, question.id, 'question');
+    if (permissionId && !prior.some(t => t?.inputRequest?.permission?.requestId === permissionId))
+      options.onInputNeeded?.(window, task, permissionId, 'permission');
   });
   ipcMain.on('pet-read', (event, input: { sessionId: string; terminalId: string }) => {
     if (

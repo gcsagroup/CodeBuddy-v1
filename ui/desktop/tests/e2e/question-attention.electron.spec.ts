@@ -24,9 +24,7 @@ test('Question attention links the sidebar and pet to the right chat with indepe
   await prompt.fill('QUESTION_ATTENTION_E2E 请提问并等待我的答复。');
   await prompt.press('Enter');
   const pending = page.locator('[data-session-row]').filter({hasText: '待回复'});
-  const notice = page.getByRole('button', { name: /去回复 Agent/ });
-  await expect(notice).toBeVisible({ timeout: 90000 });
-  await expect(pending).toHaveCount(1);
+  await expect(pending).toHaveCount(1, { timeout: 90000 });
   const petCard = pet.locator('.pet-task-card').filter({hasText: '验收时选择哪种颜色？'});
   await expect(petCard.getByRole('button', { name: '去回复', exact: true })).toBeVisible();
   const panelOpen = page.getByRole('button', { name: '打开工作区面板' });
@@ -36,7 +34,7 @@ test('Question attention links the sidebar and pet to the right chat with indepe
   await page.getByRole('button', { name: '主对话', exact: true }).click();
   await expect(page).not.toHaveURL(first);
   await expect(panelOpen).toBeVisible();
-  await notice.click();
+  await pending.getByRole('status').click();
   await expect(page).toHaveURL(first);
   await expect(panelClose).toBeVisible();
   await page.getByRole('button', { name: '主对话', exact: true }).click();

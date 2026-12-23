@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
 import Model, { getProviderMetadata } from './settings/models/modelInterface';
-import type { ProviderMetadata } from '../types/providers';
+import type { ProviderMetadata, ThinkingEffort } from '../types/providers';
 import { acpChatSessionStore } from '../acp/chatSessionStore';
 import { patchAcpSessionProviderModel } from '../acp/sessionModelMetadata';
 import { readAgentModelScope, updateAgentModelDraft, type AgentModelScope } from './custom-agents/agentModelScope';
@@ -112,13 +112,13 @@ export const ModelAndProviderProvider: React.FC<ModelAndProviderProviderProps> =
         const draftProvider = agentScope.inference?.model?.providerId ?? previousSession?.provider_name ?? currentProvider;
         const draftModel = agentScope.inference?.model?.modelId ?? previousSession?.model_config?.model_name ?? currentModel;
         const draftEffort = agentScope.scoped && sessionId && draftProvider && draftModel ? readThinkingDraft(draftProvider, draftModel, agentScope.draftKey) : undefined;
-        const selectedEffort = model.request_params?.thinking_effort ?? draftEffort;
+        let selectedEffort: ThinkingEffort | null | undefined = model.request_params?.thinking_effort ?? draftEffort;
         const preference = selectedEffort ?? agentScope.inference?.thinkingEffort;
         if (agentScope.scoped && preference && preference !== 'default') {
           const capabilities = await acpReadModelThinkingSettings(providerName, modelName);
           if (!capabilities.options.includes(preference === 'none' ? 'off' : preference)) {
-            options?.onError?.('所选模型不支持当前思考强度，请先调整思考设置。');
-            return false;
+            // Omission keeps the previous override. Null lets the target model resolve its usual preference.
+            selectedEffort = null;
           }
         }
         if (!sessionId && agentScope.scoped) {

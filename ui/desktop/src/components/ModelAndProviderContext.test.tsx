@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Model from './settings/models/modelInterface';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import { ModelAndProviderProvider, useModelAndProvider } from './ModelAndProviderContext';
+import type { AgentModelScope } from './custom-agents/agentModelScope';
 
 const mocks = vi.hoisted(() => ({
   acpReadDefaults: vi.fn(),
@@ -39,9 +40,11 @@ vi.mock('../toasts', () => ({
 
 function ChangeModelHarness({
   sessionId,
+  agentScope,
   updateDefaults = false,
 }: {
   sessionId: string | null;
+  agentScope?: AgentModelScope;
   updateDefaults?: boolean;
 }) {
   const { changeModel } = useModelAndProvider();
@@ -56,7 +59,7 @@ function ChangeModelHarness({
     <>
       <button
         onClick={() => {
-          void changeModel(sessionId, requestedModel, { updateDefaults, onError: setError }).then(
+          void changeModel(sessionId, requestedModel, { updateDefaults, onError: setError, agentScope }).then(
             (changed) => {
               setResult(String(changed));
             }
@@ -88,6 +91,26 @@ describe('model preferences belonging to one agent source', () => {
     await userEvent.click(screen.getByRole('button', { name: 'change model' }));
     await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('true'));
     expect(mocks.acpSetSessionProviderModel).toHaveBeenCalledWith('session-1', 'ollama_cloud', 'reasoner', undefined, expected);
+    expect(mocks.acpSaveDefaults).not.toHaveBeenCalled();
+  });
+  it('clears an incompatible agent effort in the model switch without changing defaults', async () => {
+    mocks.thinking.mockResolvedValue({ options: ['off', 'medium'], value: 'medium' });
+    render(<ModelAndProviderProvider><ChangeModelHarness sessionId="session-1" updateDefaults /></ModelAndProviderProvider>, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'change model' }));
+    await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('true'));
+    expect(mocks.acpSetSessionProviderModel).toHaveBeenCalledWith('session-1', 'ollama_cloud', 'reasoner', null, expected);
+    expect(mocks.acpSaveDefaults).not.toHaveBeenCalled();
+  });
+  it('resets only the unsent agent draft for a model without effort controls', async () => {
+    mocks.thinking.mockResolvedValue({ options: [], value: null, state: 'unsupported' });
+    const scope: AgentModelScope = { key: 'draft', scoped: true, inference: { thinkingEffort: 'high' } };
+    render(<ModelAndProviderProvider><ChangeModelHarness sessionId={null} agentScope={scope} /></ModelAndProviderProvider>, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'change model' }));
+    await waitFor(() => expect(screen.getByLabelText('change result')).toHaveTextContent('true'));
+    expect(mocks.draftModel).toHaveBeenCalledWith(scope, {
+      model: { providerId: 'ollama_cloud', modelId: 'reasoner' }, thinkingEffort: null,
+    });
+    expect(mocks.acpSetSessionProviderModel).not.toHaveBeenCalled();
     expect(mocks.acpSaveDefaults).not.toHaveBeenCalled();
   });
   it('carries an unsent effort into an intentional model change and consumes it only after success', async () => {

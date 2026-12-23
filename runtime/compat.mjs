@@ -875,8 +875,10 @@ export class Compat {
     const model = inference?.model ?? { providerId: s.providerId, modelId: s.modelId };
     const revision = this.configurationRevision;
     const prepared = await this.sessionModel({ ...s, ...model });
+    // The driver drops the declared default. Resolve it from the same profile as ordinary chat.
+    const provider = this.provider(model.providerId);
     const effort = inference?.thinkingEffort ?? s.recipe?.settings?.goose_thinking_effort ??
-      modelThinkingPreference(prepared.provider, this.provider(model.providerId).thinkingEfforts?.[model.modelId], this.store.read(['preferences']).preferences.gooseThinkingEffort);
+      modelThinkingPreference(thinkingProfile(provider, model.modelId), provider.thinkingEfforts?.[model.modelId], this.store.read(['preferences']).preferences.gooseThinkingEffort);
     applyModelThinking(prepared.provider, effort);
     if (revision !== this.configurationRevision) throw extensionSnapshotChanged('Model settings changed while preparing the input configuration');
     return withAgentMainRequest(configuration, { model, thinkingEffort: effort });

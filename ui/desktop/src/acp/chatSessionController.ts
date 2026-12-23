@@ -744,6 +744,11 @@ function stop(sessionId: string): void {
   if (hasStoredAcpPrompt) {
     acpChatSessionActions.startPromptCancellation(sessionId, storedPromptAttemptId);
     if (!storedSnapshot?.activeRunId && preparingPromptIds.has(storedPromptAttemptId)) return;
+  }
+
+  // Host-delivered inputs have no renderer promise. Cancel by session and let
+  // the native release settle the UI, just as on their natural completion.
+  if (hasStoredAcpPrompt || acpChatSessionStore.getActivePromptSourceUserMessageId(sessionId)) {
     acpCancelPrompt(sessionId).catch((error) => {
       console.warn('Failed to cancel ACP prompt:', error);
     });

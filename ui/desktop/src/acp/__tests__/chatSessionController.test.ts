@@ -34,6 +34,7 @@ vi.mock('../chatSessionStore', () => ({
   subscribeToAcpChatSession: vi.fn(() => () => undefined),
   acpChatSessionStore: {
     getSnapshot: vi.fn(),
+    getActivePromptSourceUserMessageId: vi.fn(() => null),
   },
   acpChatSessionActions: {
     startSessionLoad: vi.fn(),
@@ -460,6 +461,18 @@ describe('acpChatSessionController.stop', () => {
     ).toBeLessThan(
       vi.mocked(acpChatSessionActions.startPromptCancellation).mock.invocationCallOrder[0]
     );
+  });
+
+  it('cancels a host-delivered queued turn and waits for native release without a run ID', () => {
+    vi.mocked(acpChatSessionStore.getSnapshot).mockReturnValue({
+      ...snapshotWithActivePrompt(null), chatState: ChatState.Streaming,
+    });
+    vi.mocked(acpChatSessionStore.getActivePromptSourceUserMessageId).mockReturnValueOnce('queued');
+    vi.mocked(acpCancelPrompt).mockResolvedValue(undefined);
+    acpChatSessionController.stop(SESSION_ID);
+    expect(acpCancelPrompt).toHaveBeenCalledWith(SESSION_ID);
+    expect(acpChatSessionActions.setChatState).not.toHaveBeenCalled();
+    expect(acpChatSessionActions.startPromptCancellation).not.toHaveBeenCalled();
   });
 
   it('clears pending user requests even when no prompt attempt is active', () => {

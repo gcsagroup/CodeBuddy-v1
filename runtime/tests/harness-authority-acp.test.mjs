@@ -468,6 +468,60 @@ test('final native response observation stays separate from progress, child mess
   }
 });
 
+test('stopping a visible queued input before native dispatch allows continuation before the remaining queue', { timeout: 10000 }, async t => {
+  const f = await fixture(t);
+  const id = f.sessionId, queue = f.compat.inputQueue;
+  const preparing = Promise.withResolvers(), proceed = Promise.withResolvers();
+  const native = [];
+  f.driver.agentInputIds = async () => native;
+  f.setInitializer(async () => { preparing.resolve(); await proceed.promise; });
+  const command = (action, extra) => f.request('_codebuddy/session/input-queue', {
+    sessionId: id, commandId: action, action, ...extra,
+  });
+  let atStop;
+  const notify = f.connection.notify;
+  f.connection.notify = (method, params) => {
+    notify(method, params);
+    if (params.update?.status?.data?.user_requested_stop) atStop = queue.snapshot(id);
+  };
+  await command('enqueue', { items: ['B', 'C'].map(id => ({ id, content: id, images: [] })) });
+  await preparing.promise;
+  const active = f.compat.active.get(id);
+  try {
+    assert.ok(f.notices.some(n => n.params.update?.messageId === 'B'));
+    await f.request('session/cancel', { sessionId: id });
+  } finally { proceed.resolve(); }
+  await active.done;
+  assert.equal(atStop.activeRunId, null);
+  assert.equal(atStop.paused, true);
+  assert.deepEqual(atStop.items.map(item => [item.id, item.state]), [['C', 'pending']]);
+  assert.equal(f.store.readSession(id).updates.filter(u => u.messageId === 'B').length, 1);
+  const beforeReplay = f.notices.length;
+  await f.request('session/load', { sessionId: id });
+  const replay = f.notices.slice(beforeReplay).map(n => n.params.update);
+  assert.equal(replay.filter(u => u?.messageId === 'B').length, 1);
+  assert.equal(replay.find(u => u?.status?.data?.user_requested_stop)?.status.data.source_user_message_id, 'B');
+  const accepted = Promise.withResolvers(), finish = Promise.withResolvers();
+  f.scripts.push(async ({ requestId }) => {
+    native.push(requestId); accepted.resolve(); await finish.promise;
+    return { stopReason: 'end_turn', reason: { kind: 'completed' } };
+  }, async ({ requestId }) => {
+    native.push(requestId);
+    return { stopReason: 'end_turn', reason: { kind: 'completed' } };
+  });
+  const resume = f.request('session/prompt', { sessionId: id, prompt: [{ type: 'text', text: 'B' }],
+    _meta: { 'codeagentpro/source-message-id': 'resume-B', 'codebuddy/resumed-request-id': 'B' } });
+  try {
+    await accepted.promise;
+    await command('resume', { revision: atStop.revision });
+    assert.deepEqual(native, ['resume-B']);
+  } finally { finish.resolve(); }
+  await resume;
+  while (queue.workers.size) await Promise.all(queue.workers.values());
+  assert.deepEqual(native, ['resume-B', 'C']);
+  assert.deepEqual(queue.snapshot(id).items, []);
+});
+
 test('only explicit cancel adds a stop display marker after native settlement; steer preserves execution', async t => {
   const f = await fixture(t);
   f.compat.driver.steer = async () => {};

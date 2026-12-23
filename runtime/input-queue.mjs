@@ -90,6 +90,18 @@ export class InputQueue {
       s.inputQueue.revision++;
     });
   }
+  stoppedBeforeAdmission(id, requestId) {
+    return this.serial(id, async () => {
+      if (!this.read(id).items.some(item => item.id === requestId && item.state === 'dispatching')) return;
+      await this.updateQueue(id, s => {
+        // The saved stopped transcript now owns continuation. This was not
+        // native consumption, and resuming the queue must not replay it.
+        s.inputQueue.items.find(item => item.id === requestId).state = 'removed';
+        pausePending(s.inputQueue);
+        s.inputQueue.revision++;
+      });
+    });
+  }
   consumed(id, requestId) {
     return this.serial(id, async () => {
       if (!this.read(id).items.some(item => item.id === requestId && !terminal(item))) return;
@@ -427,6 +439,9 @@ export class InputQueue {
       try { result = await this.waitForDispatch(id, promise); }
       finally {
         await this.serial(id, async () => {
+          // A pre-admission stop settled this row before releasing the prompt.
+          // Do not invalidate a continuation's observed revision or pause it again.
+          if (batch.length === 1 && this.read(id).items.some(item => item.id === batch[0].id && item.state === 'removed')) return;
           await this.reconcile(id);
           await this.updateQueue(id, session => {
             const queue = session.inputQueue;

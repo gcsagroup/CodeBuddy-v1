@@ -3517,13 +3517,14 @@ export class Compat {
       ],
     };
     this.active.set(s.id, promptEntry);
-    let released = false;
+    let released = false, stoppedUpdate;
     const release = () => {
       if (released) return;
       released = true;
       try {
         if (this.active.get(s.id) !== promptEntry) return;
         this.active.delete(s.id);
+        if (stoppedUpdate) connection.notify(prefix + "session/update", { sessionId: s.id, update: stoppedUpdate });
         // No await may separate deletion from this existing live-state fact:
         // observers without the original prompt RPC also need the release.
         for (const c of this.connections) {
@@ -3587,7 +3588,7 @@ export class Compat {
     const titleSignal = AbortSignal.any([controller.signal, titleLifetime.signal]);
     const titles = firstTurnTitles(this, s, users, updates, titleSignal, title =>
       connection.notify('session/update', { sessionId: s.id, update: { sessionUpdate: 'session_info_update', title } }));
-    let failedBeforeStop = false;
+    let failedBeforeStop = false, dispatched = false;
     const nativeFailureCodes = new Set();
     let terminalHttpFailure;
     let result;
@@ -4033,6 +4034,8 @@ export class Compat {
           }
         },
       };
+      controller.signal.throwIfAborted();
+      dispatched = true;
       if (manualCompact) {
         const compacted = await this.driver.compact(s.id, callbacks);
         if (!compacted) await notify({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "当前上下文暂无需要压缩的新内容。" } });
@@ -4092,6 +4095,10 @@ export class Compat {
             });
         } catch (error) { settlementError ??= error; }
         if (settlementError) throw settlementError;
+        // A detached prompt has no renderer RPC to keep Continue disabled
+        // between the terminal notification and release of the session owner.
+        const earlyQueueStop = queueBatch?.length === 1 && !dispatched && !failedBeforeStop &&
+          active?.userRequestedStop && controller.signal.aborted && replay.users.length > 0;
         if (active?.run && active.attemptId) {
           const context = this.runs.context({
             sessionId: s.id,
@@ -4198,7 +4205,8 @@ export class Compat {
           };
           await writer?.appendUsage(update);
           usageUpdates.push(update);
-          connection.notify(prefix + "session/update", { sessionId: s.id, update });
+          if (earlyQueueStop) stoppedUpdate = update;
+          else connection.notify(prefix + "session/update", { sessionId: s.id, update });
         } else if (s.type === 'user' && promptError && !manualCompact && replay.users.length &&
             (nativeFailureCodes.has(promptError.code) || failedBeforeStop)) {
           const update = chatFailureUpdate(s.id, userId, Date.now(), updates, promptError, promptScope);
@@ -4209,7 +4217,8 @@ export class Compat {
           const update = chatStopUpdate(s.id, userId, Date.now(), updates, promptScope);
           await writer?.appendUsage(update);
           usageUpdates.push(update);
-          connection.notify(prefix + 'session/update', { sessionId: s.id, update });
+          if (earlyQueueStop) stoppedUpdate = update;
+          else connection.notify(prefix + 'session/update', { sessionId: s.id, update });
         }
         if (writer) await writer.finalize();
         else
@@ -4221,6 +4230,7 @@ export class Compat {
             saved.messageCount += 1 + (updates.length ? 1 : 0);
             saved.updatedAt = new Date().toISOString();
           });
+        if (stoppedUpdate) await this.inputQueue.stoppedBeforeAdmission(s.id, userId);
         if (!promptError && result?.stopReason === 'end_turn') await titles.finish();
         const saved = this.session(s.id, { fields: ['title', 'updatedAt'] });
         connection.notify("session/update", {

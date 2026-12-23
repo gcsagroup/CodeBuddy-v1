@@ -1,4 +1,4 @@
-import { TaskProgressMenu, type ProgressReading } from '../workspace-panel/WorkspaceProgress';
+import { currentAssistantActivity, TaskProgressMenu, type ProgressReading } from '../workspace-panel/WorkspaceProgress';
 import { chatTitle } from '../i18n/chatTitle';
 import { AppEvents } from '../constants/events';
 import { useProgressIntl, useWorkStatus } from './codepro/useWorkStatus';
@@ -23,7 +23,7 @@ import UserMessage from './UserMessage';
 import { useRouteDraftDelivery } from '../hooks/useRouteDraftDelivery';
 import { SessionPermissionSummary } from './SessionPermissionSummary';
 import { CodeProPlanDock } from './codepro/CodeProPlanDock';
-import { RunningSubagents } from '../workspace-panel/WorkspaceSubagents';
+import { RunningSubagents, useObservedSubagentModels } from '../workspace-panel/WorkspaceSubagents';
 import { currentWorkContext, latestReturnedAction } from './codepro/currentWorkStage';
 import { ScrollArea, ScrollAreaHandle } from './ui/scroll-area';
 import { useFileDrop } from '../hooks/useFileDrop';
@@ -332,7 +332,11 @@ export default function BaseChat({
   // Translate the existing host-owned progress notice, never infer completion
   // from model prose. The host clears this notice after the check returns.
   const checkingResults = isCheckingExecutionResults(progressMessage);
+  const observedChildren = useObservedSubagentModels(sessionId ?? null);
+  const assistants = useMemo(() => currentAssistantActivity(messages, sessionId, observedChildren),
+    [messages, sessionId, observedChildren]);
   const workStatus = useWorkStatus({
+    assistantCount: assistants?.laterTool && !assistants.active ? undefined : assistants?.active,
     chatState,
     activity: promptActivity,
     compact: true,
@@ -850,6 +854,7 @@ export default function BaseChat({
             />
             {isActiveSession && (
               <TaskProgressMenu
+                assistants={assistants}
                 reading={progressReading}
                 sessionId={sessionId}
                 pendingProgress={pendingProgress}

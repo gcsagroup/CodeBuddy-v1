@@ -155,6 +155,16 @@
   & .wp-row small {
     margin-top: 2px;
   }
+  & .wp-visit {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding-right: 8px;
+    & small {
+      flex: none;
+      margin-top: 0;
+    }
+  }
   & svg:not(.wp-ring) {
     color: var(--wp-muted);
     flex: none;
@@ -355,8 +365,11 @@
   position: relative;
   z-index: 60;
   display: flex;
-  width: min(344px, var(--radix-popover-content-available-width));
-  height: min(560px, var(--radix-popover-content-available-height) - 12px);
+  width: min(
+    clamp(300px, min(25vw, var(--wp-chat-width, 100vw) * 0.48), 344px),
+    var(--radix-popover-content-available-width)
+  );
+  height: min(clamp(340px, 62vh, 560px), var(--radix-popover-content-available-height) - 12px);
   overflow: hidden;
   border: 1px solid var(--color-border-primary);
   border-radius: 16px;
@@ -368,6 +381,26 @@
   }
   & header > div:first-child {
     padding-right: 30px;
+  }
+}
+@media (max-height: 800px) {
+  .wp-progress {
+    & header {
+      padding: 8px 14px;
+    }
+    & h2 {
+      margin-block: 1px;
+    }
+    & dl,
+    & .wp-controls {
+      padding-block: 5px;
+    }
+    & .wp-row {
+      padding-block: 6px;
+    }
+    & .wp-scroll {
+      padding-block: 3px 12px;
+    }
   }
 }
 .wp-close {

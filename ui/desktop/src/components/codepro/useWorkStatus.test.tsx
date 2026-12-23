@@ -25,6 +25,17 @@ it('keeps concurrent progress languages separate and resets automatic mode to th
   expect(result.current).toEqual(['Processing task', '正在处理任务']);
 });
 
+it('drops sampled waiting captions as soon as both assistants finish', () => {
+  const { result, rerender } = renderHook((assistantCount: number) => useWorkStatus({
+    compact: true, checking: false, assistantCount, chatState: ChatState.Thinking,
+    activity: { promptAttemptId: 'run', sourceUserMessageId: 'task', startedAt: Date.now(),
+      execution: { phase: 'children', childCount: 2, detail: 'Waiting for reviewer' } },
+  }), { initialProps: 2, wrapper: IntlTestWrapper });
+  expect(result.current.message).toBe('2 assistants are working');
+  rerender(0);
+  expect(result.current.message).toBe('Bringing the results together');
+});
+
 describe('evidence-based run advice', () => {
   const input = { chatState: ChatState.Thinking, checking: false, activity: {
     promptAttemptId: 'run', sourceUserMessageId: 'user', startedAt: 1_000,

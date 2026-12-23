@@ -364,6 +364,7 @@ export function useObservedSubagentModels(sessionId: string | null) {
         label: entry.label ?? entry.id,
         turnObserved: Boolean(cache.turns[entry.id]?.turn),
         turnStatus: cache.turns[entry.id]?.turn?.status,
+        endedAt: cache.turns[entry.id]?.turn?.endedAt,
         pending: !cache.turns[entry.id],
         requestModel: cache.turns[entry.id]?.requestModel,
         memberSource: cache.turns[entry.id]?.memberSource,

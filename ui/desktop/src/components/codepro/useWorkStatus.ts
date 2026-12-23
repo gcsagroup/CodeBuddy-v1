@@ -52,6 +52,7 @@ const labels = defineMessages({
 });
 
 interface WorkStatusInput {
+  assistantCount?: number;
   visible?: boolean;
   chatState: ChatState;
   activity?: PromptActivity;
@@ -120,6 +121,10 @@ export function selectWorkStatus(input: WorkStatusInput, now: number) {
     : 0;
   const recent = activity?.receivedAt !== undefined && silence < 3;
   const execution = activity?.execution;
+  if (input.assistantCount !== undefined && !action && !execution?.toolInput && activity?.kind !== 'text')
+    return input.assistantCount > 0
+      ? { source: 'children' as const, childCount: input.assistantCount, silence }
+      : { source: 'childResult' as const, silence };
   if (input.step && !action && !execution?.toolInput && !execution?.detail && !(execution?.modelRequestPhase === 'waiting' && silence >= 20))
     return { source: 'step' as const, title: input.step, silence };
   if (input.compact && execution?.detail)
@@ -287,12 +292,13 @@ export function useWorkStatus(input: WorkStatusInput) {
     (execution.phase === 'model' && execution.modelRequestPhase === 'receiving'));
   const fallback = intl.formatMessage(thinking ? labels.thought : labels.processing);
   const toolName = source === 'toolInput' ? selection.preview.name : input.toolName;
-  const transient = ['first', 'preparing', 'connecting', 'responseWait', 'responseRead',
+  const gathering = source === 'childResult' && input.assistantCount === 0;
+  const transient = !gathering && ['first', 'preparing', 'connecting', 'responseWait', 'responseRead',
     'thought', 'toolResult', 'childResult'].includes(source);
   const caption = useCaption(
     // Changing the active group invalidates any sampled caption about the previous group.
     sample && input.activity
-      ? `${intl.locale}:${input.activity.promptAttemptId}:${input.steerId ?? ''}:${execution?.childCount ?? 0}`
+      ? `${intl.locale}:${input.activity.promptAttemptId}:${input.steerId ?? ''}:${input.assistantCount ?? execution?.childCount ?? 0}:${gathering}`
       : undefined,
     transient ? input.receipt ?? fallback : title,
     transient ? (input.receipt ? 'toolResult' : thinking ? 'thought' : 'first') : source,
@@ -300,11 +306,11 @@ export function useWorkStatus(input: WorkStatusInput) {
     transient ? undefined : toolName
   );
   const message = sample && input.activity
-    ? caption?.message ?? (source === 'children' ? title : fallback)
+    ? caption?.message ?? (source === 'children' || gathering ? title : fallback)
     : title;
   return {
     ...selection,
-    displaySource: sample && input.activity ? caption?.source ?? (source === 'children' ? source : 'first') : source,
+    displaySource: sample && input.activity ? caption?.source ?? (source === 'children' || gathering ? source : 'first') : source,
     displayTool: sample && input.activity ? caption?.toolName : toolName,
     advice: selectRunAdvice(input, Math.max(now, Date.now())),
     elapsedSeconds,

@@ -11,7 +11,7 @@ import {
   isToolCallInProgress,
   type Message,
 } from '../types/message';
-import { getTurnTerminalRecord, type TurnTerminalStatus } from '../types/turnTerminal';
+import { getTurnTerminalRecord, resumedStops, type TurnTerminalStatus } from '../types/turnTerminal';
 import { selectNativeText } from '../utils/nativeLocalization';
 
 import { parseSubagentLifecycle, type SubagentLifecycle } from '../types/subagentLifecycle';
@@ -30,10 +30,12 @@ export type Action = {
   state: 'done' | 'running' | 'failed' | 'unknown';
 };
 export type Turn = {
+  segments: { start: number; end: number }[];
+  segmentStart: number;
   start: number;
   end: number;
   actions: Action[];
-  assistants: Map<string, SubagentLifecycle>;
+  assistants: Map<string, { start?: SubagentLifecycle; end?: SubagentLifecycle }>;
   terminal?: TurnTerminalStatus;
   live: boolean;
   reply: boolean;
@@ -72,19 +74,25 @@ export function timeline(
   const pages = new Map<string, BrowserTarget>();
   computerActionTargets(messages, pages);
   const pending = new Map<string, Action>();
+  const stops = resumedStops(messages);
   const sources = new Map<string, Turn>();
   let currentSource: string | undefined;
   for (const msg of messages) {
     if (msg.metadata.pendingDelivery) continue;
-    if (isConversationTurnStart(msg)) {
+    if (isConversationTurnStart(msg) && !msg.metadata.presentation?.continuation) {
       pending.clear();
       currentSource = msg.id ?? undefined;
-      turns.push({ start: msg.created, end: msg.created, actions: [], assistants: new Map(), live: false, reply: false });
+      turns.push({ segments: [], segmentStart: msg.created, start: msg.created, end: msg.created, actions: [], assistants: new Map(), live: false, reply: false });
     }
     const turn = turns[turns.length - 1];
     if (!turn) continue;
     // A continuation reuses the displayed turn, but starts a new execution.
     if (msg.role === 'user' && msg.metadata.presentation?.continuation) {
+      const pause = currentSource && stops.get(currentSource);
+      if (pause && pause.stopped >= turn.segmentStart && pause.resumed > pause.stopped) {
+        turn.segments.push({ start: turn.segmentStart, end: pause.stopped });
+        turn.segmentStart = pause.resumed;
+      }
       if (currentSource) sources.delete(currentSource);
       currentSource = msg.id ?? undefined;
       turn.terminal = undefined;
@@ -93,7 +101,11 @@ export function timeline(
     for (const part of msg.content) {
       if (part.type !== 'systemNotification') continue;
       const receipt = parseSubagentLifecycle(part.data);
-      if (receipt) turn.assistants.set(receipt.activation_id, receipt);
+      if (receipt) {
+        const visit = turn.assistants.get(receipt.activation_id) ?? {};
+        visit[receipt.phase] = receipt;
+        turn.assistants.set(receipt.activation_id, visit);
+      }
     }
     const record = getTurnTerminalRecord(msg);
     // Replay can append receipts after later turns and stamp synthetic rows
@@ -190,17 +202,43 @@ export function elapsed(seconds: number) {
   const m = Math.floor(s / 60);
   return m < 60 ? m + 'm ' + (s % 60) + 's' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm';
 }
+type ToolStage = { title: string; actions: Action[] };
+type AssistantStage = { assistant: SubagentLifecycle; count: number; startMarker: boolean };
+
 export function stages(turn: Turn, grouped: boolean) {
-  const rows: { title: string; actions: Action[] }[] = [];
-  const byName = new Map<string, (typeof rows)[number]>();
-  for (const action of turn.actions) {
+  const rows: (ToolStage | AssistantStage)[] = [];
+  const byName = new Map<string, ToolStage>();
+  const byChild = new Map<string, AssistantStage>();
+  const entries: (Action | AssistantStage)[] = [...turn.actions];
+  for (const { start, end } of turn.assistants.values()) {
+    const assistant = end ?? start;
+    if (!assistant) continue;
+    if (grouped) {
+      const id = assistant.child_session_id;
+      byChild.set(id, { assistant, count: (byChild.get(id)?.count ?? 0) + 1, startMarker: false });
+    } else {
+      if (start) entries.push({ assistant: start, count: 1, startMarker: !!end });
+      if (end) entries.push({ assistant: end, count: 1, startMarker: false });
+    }
+  }
+  if (!grouped && turn.assistants.size) {
+    const time = (entry: Action | AssistantStage) =>
+      'assistant' in entry ? entry.assistant.created_at : entry.start;
+    entries.sort((a, b) => time(a) - time(b));
+  }
+  for (const action of entries) {
+    if ('assistant' in action) {
+      rows.push(action);
+      continue;
+    }
     const row = grouped ? byName.get(action.group) : rows[rows.length - 1];
-    if (row?.title === action.group) row.actions.push(action);
+    if (row && 'title' in row && row.title === action.group) row.actions.push(action);
     else {
       const next = { title: action.group, actions: [action] };
       rows.push(next);
       byName.set(action.group, next);
     }
   }
+  rows.push(...byChild.values());
   return rows;
 }

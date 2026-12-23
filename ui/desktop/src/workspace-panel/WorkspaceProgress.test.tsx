@@ -6,7 +6,7 @@ import { createUserMessage, type Message } from '../types/message';
 import { createCancelledToolTurnTerminalMessage } from '../types/turnTerminal';
 import { ChatState } from '../types/chatState';
 import type { AcpChatSessionSnapshot } from '../acp/chatSessionStore';
-import { TaskProgressMenu, WorkspaceProgress } from './WorkspaceProgress';
+import { currentAssistantActivity, TaskProgressMenu, WorkspaceProgress } from './WorkspaceProgress';
 
 it('keeps steering in its turn and separates failed, successful and missing receipts without exposing payloads', () => {
   const user = { ...createUserMessage('private text'), created: 100 };
@@ -244,7 +244,8 @@ it('shows native assistant activations once and drops a stale tool estimate', ()
   });
   const messages = [createUserMessage('task'), receipt('reviewer','start'),
     receipt('author','start'), receipt('reviewer','end')];
-  const menu = (childCount: number) => <TaskProgressMenu messages={messages} snapshot={{
+  const menu = (childCount: number, endedAt = 1000) => <TaskProgressMenu messages={messages}
+    assistants={currentAssistantActivity(messages, 'parent', [{ id: 'author', stale: false, endedAt }])} snapshot={{
     chatState: ChatState.Thinking,
     promptActivity: { execution: { estimatedPercent: 5, childCount } } as AcpChatSessionSnapshot['promptActivity'],
   }} />;
@@ -252,8 +253,84 @@ it('shows native assistant activations once and drops a stale tool estimate', ()
   fireEvent.click(screen.getByText('1 assistant'));
   expect(screen.getByText('1 turn · 2 actions')).toBeTruthy();
   expect(screen.getByText('Ended')).toBeTruthy();
-  rerender(menu(0));
+  rerender(menu(1, 3000));
+  expect(screen.getAllByText('Ended')).toHaveLength(2);
+  expect(screen.queryByText('1 assistant')).toBeNull();
+  rerender(menu(0, 3000));
   expect(screen.queryByText('5%')).toBeNull();
+});
+
+it('groups repeat visits per child, keeping namesakes separate and the latest visit live', () => {
+  const visit = (child: string, activation: string, phase: 'start' | 'end'): Message => ({
+    role: 'assistant', created: 2, metadata: { userVisible: true, agentVisible: false },
+    content: [{ type: 'systemNotification', notificationType: 'inlineMessage', msg: '', data: {
+      type: 'subagent_lifecycle', schema_version: 1, event_id: activation + phase, session_id: 'parent',
+      child_session_id: child, activation_id: activation, phase, label: 'QA', created_at: 2,
+    } }],
+  });
+  const messages = [createUserMessage('review'), visit('a', 'one', 'start'),
+    visit('a', 'two', 'start'), visit('a', 'one', 'end'), visit('b', 'three', 'end')];
+  const menu = (items: Message[]) => <TaskProgressMenu messages={items}
+    assistants={currentAssistantActivity(items, 'parent')} snapshot={{ chatState: ChatState.Thinking }} />;
+  const { rerender } = render(menu(messages), { wrapper: IntlTestWrapper });
+  fireEvent.click(screen.getByText('1 assistant'));
+  expect(screen.getByText('1 turn · 3 actions')).toBeTruthy();
+  fireEvent.click(screen.getByText('Grouped'));
+  expect(screen.getAllByText('QA')).toHaveLength(2);
+  expect(screen.getByText(/2 runs/).getAttribute('data-state')).toBe('running');
+  rerender(menu([...messages, visit('a', 'two', 'end')]));
+  expect(screen.getByText('2 runs · Ended')).toBeTruthy();
+});
+
+it('interleaves visits with tools by event time, counting each visit only once in either view', () => {
+  const user = { ...createUserMessage('review'), created: 100 };
+  const event = (id: string, phase: 'start' | 'end', time: number): Message => ({
+    ...user, role: 'assistant', created: 110, content: [{
+      type: 'systemNotification', notificationType: 'inlineMessage', msg: '', data: {
+        type: 'subagent_lifecycle', schema_version: 1, event_id: id + phase, session_id: 'parent',
+        child_session_id: 'qa', activation_id: id, phase, label: 'QA', created_at: time,
+      },
+    }],
+  });
+  const read = (created: number): Message => ({
+    ...user, role: 'assistant', created, content: [{
+      type: 'toolRequest', id: String(created), toolCall: { name: 'read', arguments: {} },
+    }],
+  });
+  const { container } = render(<WorkspaceProgress messages={[
+    user, read(101), read(104), event('a', 'start', 102), event('a', 'end', 103),
+    event('a', 'end', 103), event('b', 'start', 105), event('b', 'end', 106),
+  ]} />, { wrapper: IntlTestWrapper });
+  const rows = () => Array.from(container.querySelectorAll('.wp-line > .wp-row, .wp-line > .wp-stage'),
+    row => row.querySelector(row.matches('.wp-stage') ? 'strong' : 'small')?.textContent);
+  const ordered = ['Review files', 'Started', 'Ended', 'Review files', 'Started', 'Ended'];
+  expect(rows()).toEqual(ordered);
+  fireEvent.click(screen.getByText('Grouped'));
+  expect(rows()).toEqual(['Review files', '2 runs · Ended']);
+  expect(screen.getByText('1 turn · 4 actions')).toBeTruthy();
+  fireEvent.click(screen.getByText('Timeline'));
+  expect(rows()).toEqual(ordered);
+});
+
+it('deducts each paused interval once even for late stop receipts', () => {
+  const first = { ...createUserMessage('task'), created: 100 };
+  const resume = (created: number): Message => ({
+    ...first, id: 'resume-' + created, created, metadata: { userVisible: false, agentVisible: true,
+      presentation: { continuation: true, afterMessageId: 'prior' } },
+  });
+  const second = resume(130);
+  const third = resume(200);
+  const stop = (user: Message, end: number) => createCancelledToolTurnTerminalMessage(
+    'parent', 'run-' + end, [user, { ...user, role: 'assistant', content: [
+      { type: 'toolRequest', id: 'read', toolCall: { name: 'read', arguments: {} } },
+    ] }], new Date(end * 1000).toISOString()
+  )!;
+  render(<WorkspaceProgress messages={[
+    first, second, third, { ...first, role: 'assistant', created: 205, id: 'answer' },
+    stop({ ...second, metadata: first.metadata }, 140), stop(first, 110),
+  ]} />, { wrapper: IntlTestWrapper });
+  expect(screen.getAllByText('25s')).toHaveLength(2);
+  expect(screen.getByText('1m 20s')).toBeTruthy();
 });
 
 it('attributes late terminal receipts to the original requests and excludes replay time', () => {

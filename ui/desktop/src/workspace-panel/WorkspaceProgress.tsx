@@ -23,6 +23,7 @@ export type ProgressReading = {
   follow: boolean;
 };
 type ProgressProps = {
+  assistants?: ReturnType<typeof currentAssistantActivity>;
   stopping?: boolean;
   pendingProgress?: { current: string | null };
   sessionId?: string;
@@ -40,7 +41,7 @@ function isRunning(state?: ChatState) {
   );
 }
 
-function liveStatus({ snapshot, stopping }: Pick<ProgressProps, 'snapshot' | 'stopping'>, locale: string, action?: string) {
+function liveStatus({ snapshot, stopping, assistants }: Pick<ProgressProps, 'snapshot' | 'stopping' | 'assistants'>, locale: string, action?: string) {
   const t = (en: string, zh: string, tw: string) => selectNativeText(locale, en, zh, tw);
   const activity = snapshot?.promptActivity;
   if (stopping) return t('Stopping…', '正在停止…', '正在停止…');
@@ -49,7 +50,7 @@ function liveStatus({ snapshot, stopping }: Pick<ProgressProps, 'snapshot' | 'st
   if (snapshot?.chatState === ChatState.Compacting)
     return t('Organizing context', '整理上下文', '整理上下文');
   if (action) return action;
-  if (activity?.execution?.phase === 'children')
+  if (assistants ? assistants.active > 0 : activity?.execution?.phase === 'children')
     return t('Working with assistants', '协作中', '協作中');
   if (activity?.kind === 'text') return t('Writing reply', '正在回复', '正在回覆');
   if (activity?.kind === 'tool') return t('Using tools', '调用工具', '呼叫工具');
@@ -112,19 +113,40 @@ function resizePanel(box: DOMRect, anchor: DOMRect, edge: Edge, dx: number, dy: 
 
 // A tool estimate does not measure parallel assistant work. Use the host's
 // live count and retain the activity view through the parent's final reply.
-function collaborationLabel({ messages, snapshot }: ProgressProps, locale: string) {
-  if (!isRunning(snapshot?.chatState)) return;
-  const execution = snapshot?.promptActivity?.execution;
-  const n = execution?.childCount ?? 0;
-  if (n > 0) return selectNativeText(locale, n === 1 ? '1 assistant' : n + ' assistants', n + ' 个助手', n + ' 個助手');
-  if (!execution?.estimatedPercent) return;
+export function currentAssistantActivity(
+  messages: Message[], sessionId?: string,
+  observations?: readonly { id: string; stale: boolean; endedAt?: number }[]
+) {
+  const seen = new Set<string>();
+  const ended = new Set<string>();
+  let laterTool = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const message = messages[i];
     if (message.metadata.pendingDelivery) continue;
     if (isConversationTurnStart(message) || message.metadata.presentation?.continuation) break;
-    if (message.content.some(c => c.type === 'systemNotification' && parseSubagentLifecycle(c.data)))
-      return selectNativeText(locale, 'Progress', '进度', '進度');
+    for (const part of message.content) {
+      if (part.type === 'toolRequest' && !seen.size) laterTool = true;
+      if (part.type !== 'systemNotification') continue;
+      const event = parseSubagentLifecycle(part.data);
+      if (!event || (sessionId && event.session_id !== sessionId) || seen.has(event.activation_id)) continue;
+      seen.add(event.activation_id);
+      // The sidebar can receive turn/end before the parent receives its result.
+      const child = observations?.find(item => item.id === event.child_session_id);
+      if (event.phase === 'end' || (child && !child.stale && child.endedAt !== undefined &&
+        child.endedAt >= event.created_at * 1000)) ended.add(event.activation_id);
+    }
   }
+  return seen.size ? { active: seen.size - ended.size, ended, laterTool } : undefined;
+}
+
+function collaborationLabel({ messages, snapshot, assistants, sessionId }: ProgressProps, locale: string) {
+  if (!isRunning(snapshot?.chatState)) return;
+  const execution = snapshot?.promptActivity?.execution;
+  const group = assistants ?? currentAssistantActivity(messages, sessionId);
+  const n = group?.active ?? execution?.childCount ?? 0;
+  if (n > 0) return selectNativeText(locale, n === 1 ? '1 assistant' : n + ' assistants', n + ' 个助手', n + ' 個助手');
+  if (execution?.estimatedPercent && group)
+    return selectNativeText(locale, 'Progress', '进度', '進度');
   return undefined;
 }
 
@@ -137,7 +159,7 @@ export function TaskProgressMenu(props: ProgressProps) {
   const percent = live && !collaboration && !props.stopping ? props.snapshot?.promptActivity?.execution?.estimatedPercent : undefined;
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
   const [size, setSize] = useState<PanelSize>();
   const drag = useRef<{
     id: number;
@@ -155,6 +177,16 @@ export function TaskProgressMenu(props: ProgressProps) {
     window.addEventListener('resize', resetOffsets);
     return () => window.removeEventListener('resize', resetOffsets);
   }, [open]);
+  // The popover is portalled, so viewport units alone miss sidebar changes.
+  useLayoutEffect(() => {
+    const header = trigger.current?.parentElement;
+    if (!header || !panel) return;
+    const measure = () => panel.style.setProperty('--wp-chat-width', header.clientWidth + 'px');
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [panel]);
   const { pendingProgress, sessionId } = props;
   useLayoutEffect(() => {
     if (sessionId && pendingProgress?.current === sessionId) {
@@ -197,7 +229,7 @@ export function TaskProgressMenu(props: ProgressProps) {
           // The chat column can move after the window resize without resizing the trigger.
           updatePositionStrategy="always"
           align="end"
-          ref={panel}
+          ref={setPanel}
           sticky="always"
           alignOffset={size?.alignOffset}
           sideOffset={size?.sideOffset ?? inset}
@@ -226,14 +258,14 @@ export function TaskProgressMenu(props: ProgressProps) {
               style={{ cursor: `${edge}-resize` }}
               onDoubleClick={() => setSize(undefined)}
               onPointerDown={(e) => {
-                if (e.button !== 0 || drag.current || !trigger.current || !panel.current) return;
+                if (e.button !== 0 || drag.current || !trigger.current || !panel) return;
                 e.preventDefault();
                 e.currentTarget.setPointerCapture(e.pointerId);
                 drag.current = {
                   id: e.pointerId,
                   x: e.clientX,
                   y: e.clientY,
-                  box: panel.current.getBoundingClientRect(),
+                  box: panel.getBoundingClientRect(),
                   anchor: trigger.current.getBoundingClientRect(),
                   before: size,
                 };
@@ -267,12 +299,12 @@ export function TaskProgressMenu(props: ProgressProps) {
   );
 }
 
-export function WorkspaceProgress({ messages, snapshot, reading, stopping }: ProgressProps) {
+export function WorkspaceProgress({ messages, snapshot, reading, stopping, assistants }: ProgressProps) {
   const intl = useIntl();
   const t = (en: string, zh: string, tw: string) => selectNativeText(intl.locale, en, zh, tw);
   const state = snapshot?.chatState ?? ChatState.Idle;
   const running = isRunning(state);
-  const estimate = running && !stopping && !collaborationLabel({ messages, snapshot }, intl.locale) ? snapshot?.promptActivity?.execution?.estimatedPercent : undefined;
+  const estimate = running && !stopping && !collaborationLabel({ messages, snapshot, assistants }, intl.locale) ? snapshot?.promptActivity?.execution?.estimatedPercent : undefined;
   const active = snapshot?.activeToolCallIds;
   const turns = useMemo(
     () => timeline(messages, running, active, intl),
@@ -316,6 +348,14 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
         scrollTop: reading.current?.scrollTop ?? 0,
       };
   }, [reading, grouped, details, overrides, follow, hasTurns]);
+  // Ending a visit adds a row in the timeline, but does not add another operation.
+  const boundaryCount = useMemo(() => {
+    if (grouped || !follow) return 0;
+    let total = 0;
+    for (const turn of turns)
+      for (const visit of turn.assistants.values()) if (visit.start && visit.end) total++;
+    return total;
+  }, [turns, grouped, follow]);
   const count = turns.reduce((sum, turn) => sum + turn.actions.length + turn.assistants.size, 0);
   useLayoutEffect(() => {
     const el = list.current;
@@ -325,7 +365,7 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
       if (reading?.current) reading.current.scrollTop = el.scrollTop;
     });
     return () => cancelAnimationFrame(frame);
-  }, [count, turns.length, follow, live, reading]);
+  }, [count, turns.length, follow, live, reading, boundaryCount]);
   if (!last)
     return (
       <div className="wp-empty">
@@ -339,7 +379,10 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
       </div>
     );
   const end = (turn: Turn) => (turn.live ? Math.max(now, turn.end) : turn.end);
-  const ranges = turns.map((turn) => ({ start: turn.start, end: end(turn) }));
+  const intervals = (turn: Turn) => [
+    ...turn.segments, { start: turn.segmentStart, end: Math.max(turn.segmentStart, end(turn)) },
+  ];
+  const ranges = turns.flatMap(intervals);
   const work = duration(ranges, now);
   const span = Math.max(...ranges.map((r) => r.end)) - Math.min(...ranges.map((r) => r.start));
   const operations = (n: number) =>
@@ -352,7 +395,7 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
   const status = (turn: Turn) => {
     if (turn.live || (turn === last && stopping)) {
       const action = turn.actions.find((item) => item.state === 'running');
-      return liveStatus({ snapshot, stopping }, intl.locale, action?.label);
+      return liveStatus({ snapshot, stopping, assistants }, intl.locale, action?.label);
     }
     if (turn.terminal === 'failed') return failed;
     if (turn.terminal === 'cancelled' || turn.terminal === 'interrupted')
@@ -394,7 +437,7 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
           [t('In turns', '轮次内耗时', '輪次內耗時'), elapsed(work)],
           [
             t('Between turns', '轮次间隔', '輪次間隔'),
-            turns.length === 1 ? '—' : span === work ? '0s' : elapsed(span - work),
+            ranges.length === 1 ? '—' : span === work ? '0s' : elapsed(span - work),
           ],
         ].map(([name, value]) => (
           <div key={name}>
@@ -411,9 +454,11 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
               aria-pressed={grouped === !!i}
               onClick={() => {
                 if (grouped === !!i) return;
-                list.current?.scrollTo?.(0, 0);
+                const el = list.current;
+                if (el && el.scrollHeight > el.clientHeight &&
+                    el.scrollHeight - el.clientHeight - el.scrollTop <= 12)
+                  requestAnimationFrame(() => { el.scrollTop = el.scrollHeight; });
                 setGrouped(!!i);
-                setFollow(false);
               }}
             >
               {label}
@@ -465,11 +510,35 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
                       : !open && status(turn)}
                   </small>
                 </span>
-                <time>{elapsed(end(turn) - turn.start)}</time>
+                <time>{elapsed(duration(intervals(turn), now))}</time>
               </button>
               {open && (
                 <div className="wp-line">
-                  {rows.map(({ title, actions }) => {
+                  {rows.map((row) => {
+                    if ('assistant' in row) {
+                      const { assistant, count, startMarker } = row;
+                      const finished = startMarker || assistant.phase === 'end' || assistants?.ended.has(assistant.activation_id);
+                      const busy = !finished && turn.live && !stopping;
+                      const ended = finished &&
+                        (turn.live ? !stopping : turn.terminal === 'completed');
+                      const state = busy ? 'running' : ended && !startMarker ? 'done' : 'unknown';
+                      return (
+                        <div key={grouped ? assistant.child_session_id : assistant.event_id} className="wp-row wp-assistant">
+                          <i data-state={state} />
+                          <span className={grouped ? undefined : 'wp-visit'}>
+                            <strong className="block truncate" title={assistant.label}>{assistant.label}</strong>
+                            <small data-state={state}>
+                              {count > 1 && t(`${count} runs · `, `参与 ${count} 次 · `, `參與 ${count} 次 · `)}
+                              {startMarker ? t('Started', '开始', '開始') : busy ? pending : finished
+                                ? t('Ended', '已结束', '已結束')
+                                : t('No result', '暂无结果', '暫無結果')}
+                            </small>
+                          </span>
+                          {!grouped && <time>{new Date(assistant.created_at * 1000).toLocaleTimeString(intl.locale, { hour12: false })}</time>}
+                        </div>
+                      );
+                    }
+                    const { title, actions } = row;
                     const id = key + grouped + actions[0].id;
                     const busy = actions.some((a) => a.state === 'running');
                     const done = actions.every((a) => a.state === 'done');
@@ -516,25 +585,6 @@ export function WorkspaceProgress({ messages, snapshot, reading, stopping }: Pro
                             ))}
                           </ol>
                         )}
-                      </div>
-                    );
-                  })}
-                  {Array.from(turn.assistants.values(), (assistant) => {
-                    const busy = assistant.phase === 'start' && turn.live && !stopping;
-                    const ended = assistant.phase === 'end' &&
-                      (turn.live ? !stopping : turn.terminal === 'completed');
-                    const state = busy ? 'running' : ended ? 'done' : 'unknown';
-                    return (
-                      <div key={assistant.activation_id} className="wp-row wp-assistant">
-                        <i data-state={state} />
-                        <span>
-                          <strong className="block truncate" title={assistant.label}>{assistant.label}</strong>
-                          <small data-state={state}>
-                            {busy ? pending : assistant.phase === 'end'
-                              ? t('Ended', '已结束', '已結束')
-                              : t('No result', '暂无结果', '暫無結果')}
-                          </small>
-                        </span>
                       </div>
                     );
                   })}

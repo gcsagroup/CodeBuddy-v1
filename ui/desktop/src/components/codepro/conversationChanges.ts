@@ -124,7 +124,7 @@ export function conversationFileOperation(messages: Message[], toolCallId: strin
   return { kind, path: change?.path ?? path, change } as const;
 }
 
-function successfulWritePath(
+export function successfulWritePath(
   request: ToolRequestMessageContent,
   response: ToolResponseMessageContent
 ): string | undefined {

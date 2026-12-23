@@ -1103,6 +1103,27 @@ async function edit() {
     target: { value: 'local draft' },
   });
 }
+it('refreshes an open preview on matching writes but protects unsaved edits', async () => {
+  const scope = { sessionId: 'auto-read', root: 'D:\\fixture' };
+  const panelWith = (messages: Message[]) => <WorkspacePanelContent
+    scope={scope} messages={messages} expanded width={560} onExpandedChange={vi.fn()} />;
+  const view = render(panelWith([]), { wrapper: IntlTestWrapper });
+  fireEvent(window, new CustomEvent('codebuddy:open-workspace-file', {
+    detail: { sessionId: scope.sessionId, filePath: 'note.txt' },
+  }));
+  await screen.findByText('original');
+  const changes = fileOperation('a', 'edit', 'D:\\fixture\\note.txt');
+  invoke.mockResolvedValueOnce({ document: { path: 'note.txt', content: 'new version', version: 'v2' } });
+  view.rerender(panelWith(changes));
+  await screen.findByText('new version');
+  fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+  fireEvent.change(screen.getByRole('textbox', { name: 'File editor' }), { target: { value: 'draft' } });
+  const calls = invoke.mock.calls.length;
+  view.rerender(panelWith([...changes, ...fileOperation('b', 'write', 'note.txt')]));
+  expect(invoke).toHaveBeenCalledTimes(calls);
+  expect(screen.getByRole('textbox', { name: 'File editor' })).toHaveValue('draft');
+});
+
 it('rereads a clean workspace file when reopening its result link without duplicating the tab', async () => {
   const { scope } = panel();
   const reopen = () => fireEvent(window, new CustomEvent('codebuddy:open-workspace-file', {

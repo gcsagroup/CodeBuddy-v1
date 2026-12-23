@@ -64,10 +64,11 @@ import {
 } from './workspaceFilePanel';
 import {
   collectConversationChanges,
+  successfulWritePath,
   fileIdentity,
   conversationFileOperation,
 } from '../components/codepro/conversationChanges';
-import type { Message } from '../types/message';
+import { getToolRequests, getToolResponses, type Message } from '../types/message';
 import {
   OPEN_SUBAGENT_CATALOG,
   OPEN_SUBAGENT_CONVERSATION,
@@ -317,12 +318,12 @@ export function WorkspacePanelContent({
     resolve: (value: boolean) => void;
   }>();
   const pendingConfirmation = useRef<((value: boolean) => void) | undefined>(undefined);
-  const confirm = (message: string) =>
+  const confirm = useCallback((message: string) =>
     new Promise<boolean>((resolve) => {
       pendingConfirmation.current?.(false);
       pendingConfirmation.current = resolve;
       setConfirmation({ message, resolve });
-    });
+    }), []);
   const resolveConfirmation = (value: boolean) => {
     pendingConfirmation.current?.(value);
     pendingConfirmation.current = undefined;
@@ -568,6 +569,56 @@ export function WorkspacePanelContent({
     },
     [update]
   );
+  const reload = useCallback(async (tab: Extract<WorkbenchTab, { kind: 'file' }>, signal?: AbortSignal) => {
+    if (tab.draft !== tab.document.content && !(await confirm(intl.formatMessage(m.discard))))
+      return;
+    try {
+      const { document } = await window.electron.workspacePanel({
+        scope,
+        action: tab.document.reference ? 'read-reference' : 'read',
+        path: tab.document.path,
+      });
+      if (document && alive.current && !signal?.aborted) {
+        update((s) => ({
+          ...s,
+          tabs: s.tabs.map((t) =>
+            t.id === tab.id && t.kind === 'file' && t.document === tab.document && t.draft === tab.draft
+              ? { ...t, document, draft: document.content }
+              : t
+          ),
+        }));
+        if (!signal) setError('');
+      }
+    } catch (e) {
+      if (alive.current && !signal?.aborted) fail(e);
+    }
+  }, [scope, update, intl, fail, confirm]);
+
+  // Match only committed writes. A background tab catches up when selected;
+  // user edits and historical diff tabs never participate in automatic reloads.
+  const path = selected?.kind === 'file' && !selected.document.reference && expanded
+    ? selected.document.path : undefined;
+  const revision = useMemo(() => {
+    if (!path) return;
+    const key = fileIdentity(path, scope.root);
+    const requests = new Map(changeSource.flatMap(getToolRequests).map(call => [call.id, call]));
+    const writes: string[] = [];
+    for (const response of changeSource.flatMap(getToolResponses)) {
+      const request = requests.get(response.id);
+      const target = request && successfulWritePath(request, response);
+      if (target && fileIdentity(target, scope.root) === key) writes.push(response.id);
+    }
+    return writes.length ? JSON.stringify(writes) : undefined;
+  }, [changeSource, path, scope.root]);
+  useEffect(() => {
+    if (!revision) return;
+    const tab = latest.current.tabs.find(t => t.id === latest.current.active);
+    if (tab?.kind !== 'file' || tab.document.path !== path || tab.draft !== tab.document.content) return;
+    const controller = new AbortController();
+    void reload(tab, controller.signal);
+    return () => controller.abort();
+  }, [revision, path, reload]);
+
   const openFile = useCallback(
     async (entry: PanelEntry, newImageTab = false, referenceLink = false, line?: number) => {
       const existing =
@@ -590,29 +641,8 @@ export function WorkspacePanelContent({
               : t
           ),
         }));
-        // A result link may point to a file changed by the Agent since it was
-        // opened. Refresh clean tabs, but never replace an unsaved user draft.
-        if (existing.kind === 'file' && existing.draft === existing.document.content) {
-          try {
-            const { document } = await window.electron.workspacePanel({
-              scope,
-              action: existing.document.reference ? 'read-reference' : 'read',
-              path: existing.document.path,
-            });
-            if (!document || !alive.current) return;
-            update((s) => ({
-              ...s,
-              tabs: s.tabs.map((t) =>
-                t.id === existing.id && t.kind === 'file' &&
-                t.document === existing.document && t.draft === existing.draft
-                  ? { ...t, document, draft: document.content }
-                  : t
-              ),
-            }));
-          } catch (error) {
-            fail(error);
-          }
-        }
+        if (existing.kind === 'file' && existing.draft === existing.document.content)
+          await reload(existing);
         return;
       }
       const refreshingReferenceId = existing && existing.kind === 'reference' ? existing.id : undefined;
@@ -711,7 +741,7 @@ export function WorkspacePanelContent({
         if (alive.current) setBusy(false);
       }
     },
-    [scope, update, fail, intl]
+    [scope, update, fail, intl, reload]
   );
   useEffect(() => {
     const open = (event: Event) => {
@@ -1125,30 +1155,7 @@ export function WorkspacePanelContent({
       if (alive.current) fail(error);
     }
   };
-  const reload = async (tab: Extract<WorkbenchTab, { kind: 'file' }>) => {
-    if (tab.draft !== tab.document.content && !(await confirm(intl.formatMessage(m.discard))))
-      return;
-    try {
-      const { document } = await window.electron.workspacePanel({
-        scope,
-        action: tab.document.reference ? 'read-reference' : 'read',
-        path: tab.document.path,
-      });
-      if (document) {
-        update((s) => ({
-          ...s,
-          tabs: s.tabs.map((t) =>
-            t.id === tab.id && t.kind === 'file' && t.draft === tab.draft
-              ? { ...t, document, draft: document.content }
-              : t
-          ),
-        }));
-        setError('');
-      }
-    } catch (e) {
-      fail(e);
-    }
-  };
+
   const panelContent = (expanded || contentMounted) && (
     <div className="workspace-panel flex h-full flex-col border-l border-border-primary bg-background-primary text-text-primary">
       <ConfirmationModal

@@ -3,6 +3,8 @@ import {
   finishSessionLoadTiming,
   traceSessionLoad,
 } from './sessionLoadTiming';
+import { getDesktopOwnership } from '../desktopOwnership';
+import { inputQueueRequest } from './inputQueue';
 import { v7 as uuidv7 } from 'uuid';
 import type { GooseExtension } from '@aaif/goose-sdk';
 import { AppEvents } from '../constants/events';
@@ -133,7 +135,26 @@ function createAcpCreditsExhaustedMessage(error: AcpCreditsExhaustedError): Mess
   };
 }
 
-// Stops during local settings reads have no matching native prompt to cancel.
+async function holdUnsentMessage(sessionId: string, message: Message) {
+  const messageId = message.id!;
+  const text = getTextAndImageContent(message).textContent;
+  const images = message.content.filter(content => content.type === 'image');
+  const queue = await inputQueueRequest(sessionId, {
+    action: 'import', commandId: uuidv7(),
+    items: [{ id: messageId, content: text, timestamp: Date.now(),
+      desktopGeneration: getDesktopOwnership().generation ?? '',
+      images: images.map(({ data, mimeType }) => ({ data, mimeType })) }],
+  });
+  const pending = queue.items.filter(item => item.state === 'pending').map(item => item.id);
+  if (pending.includes(messageId) && pending[0] !== messageId) {
+    await inputQueueRequest(sessionId, {
+      action: 'reorder', commandId: uuidv7(), revision: queue.revision,
+      ids: [messageId, ...pending.filter(id => id !== messageId)],
+    });
+  }
+}
+
+// There is no native prompt to cancel until settings, network and client setup finish.
 const preparingPromptIds = new Set<string>();
 
 function assertNoPendingPromptCancellation(sessionId: string): void {
@@ -470,9 +491,10 @@ async function submitMessage(
     }
     if (
       !accepted &&
-      nextSnapshot.activePromptAttemptId === promptAttemptId &&
-      (nextSnapshot.activeRunId !== null ||
-        (!userMessageAlreadyPresent &&
+      ((nextSnapshot.activePromptAttemptId === promptAttemptId && nextSnapshot.activeRunId !== null) ||
+        ((nextSnapshot.activePromptAttemptId === promptAttemptId ||
+          nextSnapshot.pendingCancelPromptAttemptId === promptAttemptId) &&
+          !userMessageAlreadyPresent &&
           nextSnapshot.messages.some(
             (message) => message.role === 'user' && message.id === userMessage.id
           )))
@@ -497,12 +519,12 @@ async function submitMessage(
     const fixed = replyLanguage && replyLanguage !== 'system' ? replyLanguage : undefined;
     if (fixed) acpChatSessionActions.setPromptReplyLocale(sessionId, promptAttemptId, fixed);
     assertNoPendingPromptCancellation(sessionId);
-    preparingPromptIds.delete(promptAttemptId);
-    const response = fixed
-      ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext, fixed)
-      : checkpointContext
-        ? await acpPromptSession(sessionId, userMessage, turnRetry, checkpointContext)
-        : await acpPromptSession(sessionId, userMessage, turnRetry);
+    const response = await acpPromptSession(
+      sessionId, userMessage, turnRetry, checkpointContext, fixed, () => {
+        assertNoPendingPromptCancellation(sessionId);
+        preparingPromptIds.delete(promptAttemptId);
+      }
+    );
     if (!accepted && response.stopReason === 'cancelled') {
       options.onRejectedBeforeAcceptance?.();
     } else if (!accepted) {
@@ -572,7 +594,15 @@ async function submitMessage(
     ) {
       if (!accepted && preparingPromptIds.has(promptAttemptId)) {
         acpChatSessionActions.clearPromptCancellation(sessionId, promptAttemptId);
-        options.onRejectedBeforeAcceptance?.();
+        if (options.onRejectedBeforeAcceptance) {
+          options.onRejectedBeforeAcceptance();
+        } else if (!turnRetry && userMessage.metadata.userVisible) {
+          // Initial and edited prompts have no mounted composer draft to restore.
+          await holdUnsentMessage(sessionId, userMessage);
+          const messages = acpChatSessionStore.getSnapshot(sessionId)?.messages;
+          if (userMessageAlreadyPresent && messages && messages[messages.length - 1]?.id === userMessage.id)
+            acpChatSessionActions.setMessages(sessionId, messages.slice(0, -1));
+        }
         return;
       }
       // A rejected transport request does not confirm that native cancellation
@@ -898,7 +928,8 @@ async function updateMessage(
   if (
     editSnapshot?.chatState !== ChatState.Idle ||
     activePromptAttemptId ||
-    editSnapshot?.activeRunId
+    editSnapshot?.activeRunId ||
+    editSnapshot?.promptRequestId
   ) {
     throw new Error('Messages can only be edited after the current response has stopped');
   }
@@ -909,24 +940,44 @@ async function updateMessage(
     throw new Error('Invalid edited image selection');
   }
   const editedImages = retainedImageIndexes ? originalImages.filter((_, index) => retainedImageIndexes.includes(index)) : originalImages;
+  const updatedUserMessage = createUserMessage(newContent);
+  updatedUserMessage.content.push(...editedImages);
+  const prefix = currentMessages.slice(0, currentMessages.indexOf(message));
+  const editId = updatedUserMessage.id!;
+  if (!acpChatSessionActions.startPromptRequest(sessionId, editId)) return;
+  // Show the replacement immediately. The host must still commit the history
+  // change before a prompt can be sent against the shortened conversation.
   acpChatSessionActions.setChatState(sessionId, ChatState.Thinking);
-
+  acpChatSessionActions.setMessages(sessionId, [...prefix, updatedUserMessage]);
+  const currentPreview = () => {
+    const snapshot = acpChatSessionStore.getSnapshot(sessionId);
+    return snapshot && snapshot.messages.length === prefix.length + 1 &&
+      snapshot.messages[prefix.length].id === updatedUserMessage.id ? snapshot : undefined;
+  };
   try {
-    await acpTruncateSessionConversation(sessionId, message.created);
+    try {
+      await acpTruncateSessionConversation(sessionId, message.created);
+    } catch (error) {
+      if (currentPreview()) {
+        acpChatSessionActions.setMessages(sessionId, currentMessages);
+        acpChatSessionActions.setChatState(sessionId, ChatState.Idle);
+      }
+      throw error;
+    }
 
-    const truncatedMessages = currentMessages.slice(0, currentMessages.indexOf(message));
-    const updatedUserMessage = createUserMessage(newContent);
-
-    updatedUserMessage.content.push(...editedImages);
-
-    const messagesForUI = [...truncatedMessages, updatedUserMessage];
-    acpChatSessionActions.setMessages(sessionId, messagesForUI);
-
-    await submitMessage(sessionId, updatedUserMessage, options);
-  } catch (error) {
-    acpChatSessionActions.setChatState(sessionId, ChatState.Idle);
-    throw error;
+    const preview = currentPreview();
+    if (!preview) return;
+    if (preview.chatState !== ChatState.Thinking) {
+      // Stop won before admission. The shortened history is committed, but
+      // the replacement has no native request to edit or resume yet.
+      await holdUnsentMessage(sessionId, updatedUserMessage);
+      if (currentPreview()) acpChatSessionActions.setMessages(sessionId, prefix);
+      return;
+    }
+  } finally {
+    acpChatSessionActions.finishPromptRequest(sessionId, editId);
   }
+  await submitMessage(sessionId, updatedUserMessage, options);
 }
 
 export const acpChatSessionController: AcpChatSessionController = {

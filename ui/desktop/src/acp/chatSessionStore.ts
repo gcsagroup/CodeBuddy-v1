@@ -774,7 +774,11 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       entry.promptError = undefined;
       entry.progressMessage = undefined;
     }
-    if (shouldIgnoreAcpNotificationForSealedTurn(entry, notification)) {
+    // Stop seals output immediately, but the host can still acknowledge the
+    // submitted input before the cancelled prompt settles.
+    const cancellingInput = entry.pendingCancelPromptAttemptId !== null &&
+      scheduledMessageId && scheduledMessageId === entry.activePromptSourceUserMessageId;
+    if (!cancellingInput && shouldIgnoreAcpNotificationForSealedTurn(entry, notification)) {
       return snapshotFromEntry(entry);
     }
     if (

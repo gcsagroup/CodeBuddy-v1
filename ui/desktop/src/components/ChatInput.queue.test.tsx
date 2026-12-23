@@ -132,6 +132,7 @@ function setup(
   canSubmitQueuedMessageWhileLoading = false,
   pauseQueueOnStop = false,
   pendingProps: {
+    submissionDisabled?: boolean;
     automaticSteeringAllowed?: boolean;
     initialValue?: string;
     messages?: Message[];
@@ -1385,6 +1386,18 @@ describe('follow-up mode routing', () => {
     await waitFor(() => expect(inputQueueRequest).toHaveBeenCalled());
     expect(document.querySelector('[data-queue-row]')).toBeNull();
     expect(screen.queryByText('Recover this correction')).toBeNull();
+  });
+
+  it('locks pending queue actions during a conversation edit without hiding the queue', async () => {
+    vi.mocked(inputQueueRequest).mockResolvedValue({ version: 1, revision: 1, paused: true,
+      activeRunId: null, selection: null, items: [
+        { id: 'later', content: 'Next question', timestamp: 1, desktopGeneration: '', images: [], state: 'pending' },
+      ] });
+    const view = setup(vi.fn(), undefined, false, false, { submissionDisabled: true });
+    view.changeState(ChatState.Idle);
+    expect(await screen.findByText('Next question')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Edit message' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Resume queue' })).toBeDisabled();
   });
 
   it('only offers guide recovery after the run ends, without displaying a queue', async () => {

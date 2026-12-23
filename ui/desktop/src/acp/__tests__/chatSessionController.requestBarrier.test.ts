@@ -1,15 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SessionNotification } from '@agentclientprotocol/sdk';
+import { inputQueueRequest } from '../inputQueue';
+import { acpTruncateSessionConversation } from '../sessions';
 import { acpChatSessionController } from '../chatSessionController';
 import { acpChatSessionActions, acpChatSessionStore } from '../chatSessionStore';
 import { acpCancelPrompt, acpPromptSession } from '../prompt';
-import { isAcpRecovering } from '../acpConnection';
+import { getAcpClient, isAcpRecovering } from '../acpConnection';
 import { ChatState } from '../../types/chatState';
 import { createUserMessage } from '../../types/message';
 import { petTaskFromSnapshot } from '../../pets/petTaskAdapter';
 
+vi.mock('../inputQueue', () => ({ inputQueueRequest: vi.fn() }));
+vi.mock('../sessions', async importOriginal => ({
+  ...await importOriginal<typeof import('../sessions')>(),
+  acpTruncateSessionConversation: vi.fn(),
+}));
 vi.mock('../prompt', () => ({ acpPromptSession: vi.fn(), acpCancelPrompt: vi.fn() }));
-vi.mock('../acpConnection', () => ({ isAcpRecovering: vi.fn(() => false) }));
+vi.mock('../acpConnection', () => ({ getAcpClient: vi.fn(), isAcpRecovering: vi.fn(() => false) }));
 vi.mock('../permissionRequests', () => ({
   cancelAcpPermissionRequestsForSession: vi.fn(),
   restoreAcpPermissionRequestsForSession: vi.fn(),
@@ -26,7 +33,8 @@ async function pendingPrompt(acknowledged = true) {
   });
   let signalStart!: () => void;
   const started = new Promise<void>(resolveStart => { signalStart = resolveStart; });
-  vi.mocked(acpPromptSession).mockImplementationOnce(() => {
+  vi.mocked(acpPromptSession).mockImplementationOnce((...args) => {
+    args[5]?.();
     signalStart();
     return promise;
   });
@@ -55,6 +63,51 @@ describe('session prompt request barrier with the real chat store', () => {
     vi.mocked(acpCancelPrompt).mockResolvedValue(undefined);
   });
   afterEach(() => acpChatSessionActions.deleteSnapshot(id));
+
+  it.each(['success', 'rejected', 'stopped'] as const)('previews edits during a delayed history change (%s)', async outcome => {
+    const original = createUserMessage('old question');
+    const history = [createUserMessage('earlier'), original, { ...createUserMessage('old answer'), role: 'assistant' as const }];
+    const snapshot = () => acpChatSessionStore.getSnapshot(id)!;
+    acpChatSessionActions.setMessages(id, history);
+    acpChatSessionActions.setChatState(id, ChatState.Idle);
+    let finish!: () => void;
+    vi.mocked(acpTruncateSessionConversation).mockReturnValueOnce(new Promise<void>((resolve, reject) => {
+      finish = () => outcome === 'rejected' ? reject(new Error('edit refused')) : resolve();
+    }));
+    const editing = acpChatSessionController.updateMessage(id, original.id!, 'replacement', 'edit', {
+      getCurrentSnapshot: snapshot, onFinish: vi.fn(),
+    });
+    expect(snapshot().messages.map(m => m.content)).toEqual([history[0].content, createUserMessage('replacement').content]);
+    expect(acpPromptSession).not.toHaveBeenCalled();
+    const editId = snapshot().messages[1].id!;
+    if (outcome === 'stopped') {
+      acpChatSessionController.stop(id);
+      expect(snapshot().promptRequestId).toBe(editId);
+      vi.mocked(inputQueueRequest).mockResolvedValueOnce({
+        version: 1, paused: true, revision: 2, selection: null, activeRunId: null,
+        items: ['queued', editId].map(key => ({ id: key, content: key, timestamp: 1,
+          desktopGeneration: '', images: [], state: 'pending' as const })),
+      });
+    }
+    if (outcome === 'success') vi.mocked(acpPromptSession).mockResolvedValueOnce({ stopReason: 'end_turn' });
+    finish();
+    if (outcome === 'rejected') {
+      await expect(editing).rejects.toThrow('edit refused');
+      expect(snapshot().messages).toEqual(history);
+    } else await editing;
+    expect(snapshot().promptRequestId).toBeNull();
+    if (outcome === 'stopped') {
+      expect(snapshot().messages).toEqual(history.slice(0, 1));
+      expect(inputQueueRequest).toHaveBeenCalledWith(id, expect.objectContaining({
+        action: 'import', items: [expect.objectContaining({ id: editId, content: 'replacement' })],
+      }));
+      expect(inputQueueRequest).toHaveBeenLastCalledWith(id, expect.objectContaining({
+        action: 'reorder', ids: [editId, 'queued'], revision: 2,
+      }));
+    } else expect(inputQueueRequest).not.toHaveBeenCalled();
+    expect(acpPromptSession).toHaveBeenCalledTimes(outcome === 'success' ? 1 : 0);
+    expect(snapshot().chatState).toBe(ChatState.Idle);
+  });
 
   it('exposes each plain main-chat completion once by attempt and never marks a cancelled or limited reply completed', async () => {
     acpChatSessionActions.setSessionMetadata(id, {
@@ -106,6 +159,62 @@ describe('session prompt request barrier with the real chat store', () => {
     vi.mocked(acpPromptSession).mockResolvedValueOnce({ stopReason: 'end_turn' });
     await acpChatSessionController.submitMessage(id, user, options);
     expect(acpPromptSession).toHaveBeenCalledOnce();
+  });
+
+  it('keeps an initial message editable if stopped while network access is pending', async () => {
+    const user = createUserMessage('first question');
+    const prompt = vi.fn();
+    const transport = await vi.importActual<typeof import('../prompt')>('../prompt');
+    vi.mocked(acpPromptSession).mockImplementationOnce(transport.acpPromptSession);
+    vi.mocked(getAcpClient).mockResolvedValueOnce({ prompt } as never);
+    let ready!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>(resolve => { ready = resolve; });
+    vi.mocked(window.electron.requestNetworkAccess).mockImplementationOnce(() => {
+      ready();
+      return new Promise<boolean>(resolve => { release = () => resolve(true); });
+    });
+    vi.mocked(inputQueueRequest).mockResolvedValueOnce({
+      version: 1, revision: 1, paused: true, selection: null, activeRunId: null, items: [],
+    });
+    const submission = acpChatSessionController.submitMessage(id, user, {
+      getCurrentSnapshot: () => acpChatSessionStore.getSnapshot(id), onFinish: vi.fn(),
+    });
+    await started;
+    acpChatSessionController.stop(id);
+    release();
+    await submission;
+    expect(prompt).not.toHaveBeenCalled();
+    expect(acpCancelPrompt).not.toHaveBeenCalled();
+    expect(inputQueueRequest).toHaveBeenCalledWith(id, expect.objectContaining({
+      action: 'import', items: [expect.objectContaining({ id: user.id, content: 'first question' })],
+    }));
+    expect(acpChatSessionStore.getSnapshot(id)).toMatchObject({
+      chatState: ChatState.Idle, pendingCancelPromptAttemptId: null, promptRequestId: null,
+    });
+  });
+
+  it('retains only the matching input acknowledged during cancellation without reopening output', async () => {
+    const first = await pendingPrompt(false);
+    acpChatSessionController.stop(id);
+    const chunk = (messageId: string, user: boolean) => acpChatSessionActions.applyAcpSessionNotification({
+      sessionId: id,
+      update: { sessionUpdate: user ? 'user_message_chunk' : 'agent_message_chunk',
+        messageId, content: { type: 'text', text: 'isolated queued request' } },
+    });
+    chunk('unrelated', true);
+    chunk(first.user.id!, true);
+    chunk(first.user.id!, false);
+    expect(first.onAccepted).toHaveBeenCalledOnce();
+    expect(acpChatSessionStore.getSnapshot(id)?.pendingCancelPromptAttemptId).toBeTruthy();
+    first.resolve({ stopReason: 'cancelled' });
+    await first.submission;
+    chunk(first.user.id!, false);
+    expect(first.onRejectedBeforeAcceptance).not.toHaveBeenCalled();
+    expect(acpChatSessionStore.getSnapshot(id)).toMatchObject({
+      messages: [{ id: first.user.id, role: 'user', content: first.user.content }],
+      chatState: ChatState.Idle, activeRunId: null, pendingCancelPromptAttemptId: null,
+    });
   });
 
   it('does not accept an admission-time cancellation without a native acknowledgement and allows the next explicit request', async () => {

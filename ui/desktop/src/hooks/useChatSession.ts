@@ -421,6 +421,9 @@ export function useChatSession({
     cancelling: acpSnapshot?.pendingCancelPromptAttemptId != null,
     activeRunId: acpSnapshot?.activeRunId,
     queueProcessingBlocked,
+    // An edit holds the request slot with its preview message ID until history commits.
+    editingHistory: !!acpSnapshot?.promptRequestId &&
+      acpSnapshot.promptRequestId === messages[messages.length - 1]?.id,
     onMessageUpdate,
   };
 }

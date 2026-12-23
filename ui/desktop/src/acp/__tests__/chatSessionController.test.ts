@@ -548,7 +548,7 @@ describe('acpChatSessionController.submitMessage', () => {
     });
     const attempt = vi.mocked(acpChatSessionActions.startPromptAttempt).mock.calls[0][1];
     expect(acpChatSessionActions.setPromptReplyLocale).toHaveBeenCalledWith(SESSION_ID, attempt, 'ja');
-    expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, message, undefined, undefined, 'ja');
+    expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, message, undefined, undefined, 'ja', expect.any(Function));
   });
 
   it('reports a native output limit instead of silently completing or automatically retrying', async () => {
@@ -937,8 +937,7 @@ describe('acpChatSessionController.submitMessage', () => {
         checkpointId: null,
         sourceRunId: 'run-original',
         sourceUserMessageId: 'message-1',
-      }
-    );
+      }, undefined, undefined, expect.any(Function));
   });
 
   it('restores one original user message after workspace rebinding replays it', async () => {
@@ -1018,8 +1017,7 @@ describe('acpChatSessionController.submitMessage', () => {
         checkpointId: 'checkpoint-1',
         sourceRunId: 'run-1',
         sourceUserMessageId: 'message-1',
-      }
-    );
+      }, undefined, undefined, expect.any(Function));
     expect(onFinish).toHaveBeenCalledOnce();
   });
 
@@ -1072,7 +1070,7 @@ describe('acpChatSessionController.submitMessage', () => {
       sourceRunId: 'run-1',
       sourceUserMessageId: 'message-1',
       sourceTerminalMessageId: waiting.id,
-    });
+    }, undefined, expect.any(Function));
   });
 
   it('bounds automatic checkpoint continuation to prevent an infinite retry loop', async () => {
@@ -1151,7 +1149,7 @@ describe('acpChatSessionController.updateMessage', () => {
     ]);
     const retriedMessage = vi.mocked(acpPromptSession).mock.calls[0]?.[1];
     expect(retriedMessage?.id).not.toBe(source.id);
-    expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, retriedMessage, undefined);
+    expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, retriedMessage, undefined, undefined, undefined, expect.any(Function));
     expect(acpForkSession).not.toHaveBeenCalled();
     expect(acpTruncateSessionConversation).not.toHaveBeenCalled();
   });
@@ -1263,8 +1261,7 @@ describe('acpChatSessionController.updateMessage', () => {
         checkpointId: 'checkpoint-1',
         sourceRunId: 'run-1',
         sourceUserMessageId: 'message-1',
-      }
-    );
+      }, undefined, undefined, expect.any(Function));
   });
 
   it('replays the source request as a linked run without changing old evidence', async () => {
@@ -1325,8 +1322,7 @@ describe('acpChatSessionController.updateMessage', () => {
         checkpointId: null,
         sourceRunId: 'run-1',
         sourceUserMessageId: source.id,
-      }
-    );
+      }, undefined, undefined, expect.any(Function));
   });
 
   it.each([false, undefined] as const)(
@@ -1402,8 +1398,7 @@ describe('acpChatSessionController.updateMessage', () => {
         expect.objectContaining({
           strategy: 'replay_user_request',
           sourceUserMessageId: source.id,
-        })
-      );
+        }), undefined, undefined, expect.any(Function));
       expect(acpLoadSession).toHaveBeenCalledWith(SESSION_ID);
     }
   );
@@ -1518,8 +1513,7 @@ describe('acpChatSessionController.updateMessage', () => {
       expect.objectContaining({
         strategy: 'replay_user_request',
         sourceUserMessageId: source.id,
-      })
-    );
+      }), undefined, undefined, expect.any(Function));
   });
 
   it('retries failed validation by appending a linked user message without truncation', async () => {
@@ -1591,8 +1585,7 @@ describe('acpChatSessionController.updateMessage', () => {
         sourceRunId: 'run-validation-1',
         sourceUserMessageId: source.id,
         sourceTerminalMessageId: terminalMessage.id,
-      }
-    );
+      }, undefined, undefined, expect.any(Function));
   });
 
   it('resends only selected original image blocks after an edit', async () => {
@@ -1600,11 +1593,15 @@ describe('acpChatSessionController.updateMessage', () => {
     source.content.push({ type: 'image', data: 'first', mimeType: 'image/png' }, { type: 'image', data: 'second', mimeType: 'image/png' });
     const snapshot: AcpChatSessionSnapshot = { ...snapshotWithActivePrompt(null), session: loadedSession(), messages: [source] };
     vi.mocked(acpChatSessionStore.getSnapshot).mockReturnValue(snapshot);
+    vi.mocked(acpChatSessionActions.setChatState).mockImplementationOnce((_, chatState) =>
+      Object.assign(snapshot, { chatState }));
+    vi.mocked(acpChatSessionActions.setMessages).mockImplementationOnce((_, messages) =>
+      Object.assign(snapshot, { messages }));
     await acpChatSessionController.updateMessage(SESSION_ID, source.id, 'Use only the second image', 'edit',
       { getCurrentSnapshot: () => snapshot, onFinish: vi.fn() }, [1]);
     expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, expect.objectContaining({
       content: [{ type: 'text', text: 'Use only the second image' }, { type: 'image', data: 'second', mimeType: 'image/png' }],
-    }), undefined);
+    }), undefined, undefined, undefined, expect.any(Function));
     expect(source.content.filter(block => block.type === 'image')).toHaveLength(2);
   });
 

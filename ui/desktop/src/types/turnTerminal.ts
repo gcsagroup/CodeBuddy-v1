@@ -154,6 +154,31 @@ export type TurnTerminalRecord = TurnTerminalRecordBase &
       }
   );
 
+// Replay may append receipts after the continuation. Pair by source, not
+// adjacency, and keep each pause separate even across repeated resumes.
+export function resumedStops(messages: Message[], sessionId?: string) {
+  const resumes = new Map<string, Message>();
+  let source: string | undefined;
+  for (const message of messages) {
+    if (message.metadata.pendingDelivery) continue;
+    if (message.role === 'user' && message.metadata.presentation?.continuation) {
+      if (source) resumes.set(source, message);
+      source = message.id ?? undefined;
+    } else if (isConversationTurnStart(message)) source = message.id ?? undefined;
+  }
+  const stops = new Map<string, { stopped: number; resumed: number }>();
+  if (resumes.size) for (const message of messages) {
+    const record = getTurnTerminalRecord(message);
+    if (!record || (sessionId && record.session_id !== sessionId) ||
+        (record.status !== 'cancelled' && record.status !== 'interrupted')) continue;
+    const resume = resumes.get(record.source_user_message_id);
+    if (resume) stops.set(record.source_user_message_id, {
+      stopped: Date.parse(record.finished_at) / 1000, resumed: resume.created,
+    });
+  }
+  return stops;
+}
+
 export function getTurnTerminalRecord(message: Message): TurnTerminalRecord | undefined {
   for (const content of message.content) {
     if (content.type !== 'systemNotification' || content.notificationType !== 'turnTerminal') {

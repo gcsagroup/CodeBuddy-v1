@@ -40,7 +40,8 @@ export async function acpPromptSession(
   message: Message,
   turnRetry?: CodeProTurnRetryMetadata,
   checkpointContext?: CodeProCheckpointContext,
-  replyLocale?: string
+  replyLocale?: string,
+  beforeDispatch?: () => void
 ): Promise<PromptResponse> {
   if (!await window.electron.requestNetworkAccess()) return { stopReason: 'cancelled' };
   const client = await getAcpClient();
@@ -65,6 +66,8 @@ export async function acpPromptSession(
     ...(turnRetry ? { [CODEPRO_TURN_RETRY_META_KEY]: turnRetry } : {}),
     ...(checkpointContext ? { [CODEPRO_CHECKPOINT_CONTEXT_META_KEY]: checkpointContext } : {}),
   };
+  // A stop during either asynchronous check must win before the wire request.
+  beforeDispatch?.();
   return client.prompt({
     sessionId,
     prompt: messageToAcpPromptContent(message),

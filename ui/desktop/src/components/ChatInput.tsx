@@ -449,7 +449,7 @@ function ChatInputContent({
     !(item.deliveryTarget === 'next-step' && item.targetRunId === serverQueue.snapshot.activeRunId &&
       item.state !== 'uncertain'));
   const unknownGuide = serverQueue.snapshot.items.find(item => item.mode === 'steer' && item.state === 'uncertain');
-  const queueOperationPending = serverQueue.busy;
+  const queueOperationPending = serverQueue.busy || submissionDisabled;
   const mutateVisibleQueue: typeof mutateQueue = (...args) =>
     queueOperationPending ? Promise.resolve(false) : mutateQueue(...args);
   const queuedMessages: QueuedMessage[] = queueItems.map(item => ({

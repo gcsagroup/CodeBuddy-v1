@@ -219,6 +219,7 @@ export default function BaseChat({
     cancelling,
     activeRunId,
     queueProcessingBlocked,
+    editingHistory,
     onMessageUpdate,
   } = useChatSession({
     background: !isActiveSession,
@@ -980,7 +981,7 @@ export default function BaseChat({
                       messageEditingDisabled={
                         readonlyHistory ||
                         acpRecovering ||
-                        cancelling ||
+                        queueProcessingBlocked ||
                         chatState !== ChatState.Idle ||
                         Boolean(activeRunId)
                       }
@@ -1165,6 +1166,7 @@ export default function BaseChat({
                   !modeSaving && !workspaceReconfirmation
                   ? (onAccepted) => onMessageUpdate(stoppedRequest, '', 'resume_stopped', undefined, onAccepted) : undefined}
                 globalConversation={session?.global_conversation}
+                submissionDisabled={editingHistory}
                 queueProcessingBlocked={
                   queueProcessingBlocked || acpRecovering || modeSaving || !!workspaceReconfirmation
                 }

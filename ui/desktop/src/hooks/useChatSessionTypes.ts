@@ -53,6 +53,7 @@ export interface UseChatSessionResult {
   tokenState: TokenState;
   notifications: Map<string, NotificationEvent[]>;
   queueProcessingBlocked: boolean;
+  editingHistory: boolean;
   onMessageUpdate: (
     messageId: string,
     newContent: string,

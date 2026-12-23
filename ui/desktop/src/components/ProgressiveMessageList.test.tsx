@@ -635,7 +635,7 @@ it('keeps repeated continuations in the original reply with one action footer af
   for (const index of [2, 4, 6]) expect(screen.getByText(`message ${index}`)).toBeVisible();
 });
 
-it('restores a delayed historical stop before the resumed answer instead of after completion', async () => {
+it('hides a superseded stop even when replay delivers it after the resumed answer', async () => {
   const adapter = createAcpSessionNotificationAdapter();
   const text = (id: string, role: 'user' | 'assistant', content: string, continuation = false) =>
     adapter.apply({ sessionId: 'cold-restore', update: {
@@ -663,10 +663,9 @@ it('restores a delayed historical stop before the resumed answer instead of afte
       user_requested_stop: false, finished_at: '2026-12-03T00:01:00Z' } } } }, true);
   render(<ProgressiveMessageList messages={adapter.getMessages()} chat={{ sessionId: 'cold-restore' }}
     sessionType="code_pro" isUserMessage={(m) => m.role === 'user'} />, { wrapper: IntlTestWrapper });
-  const final = await screen.findByText('All 51 tests passed');
-  const stopped = screen.getByRole('status');
-  expect(stopped).toHaveTextContent('Stopped');
-  expect(stopped.compareDocumentPosition(final) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(await screen.findByText('All 51 tests passed')).toBeVisible();
+  expect(screen.queryByText('Stopped')).not.toBeInTheDocument();
+  expect(screen.getByText('The first files have been written')).toBeVisible();
   expect(screen.queryByText('Internal resume instruction')).not.toBeInTheDocument();
   expect(document.querySelectorAll('[data-chat-turn-id]')).toHaveLength(1);
 });

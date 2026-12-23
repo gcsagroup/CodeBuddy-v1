@@ -105,7 +105,7 @@ import { MediaTaskRows, MediaTaskCards, mediaProcessSummary } from './MediaTaskR
 import { DeliveredMediaScope, mediaOutputPaths } from './GeneratedMedia';
 import { useMediaJobs } from '../workspace-panel/WorkspaceGeneration';
 import { isActivityEvent } from '../types/activityEvent';
-import { getTurnTerminalRecord, type MessageEditType } from '../types/turnTerminal';
+import { getTurnTerminalRecord, resumedStops, type MessageEditType } from '../types/turnTerminal';
 import { getResponsePhase } from '../types/responsePhase';
 import { parseSubagentLifecycle } from '../types/subagentLifecycle';
 import { CodeProConversationFiles } from './codepro/CodeProConversationFiles';
@@ -1123,6 +1123,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
   }, []);
 
   // Detect tool call chains
+  const resumed = useMemo(() => resumedStops(sourceMessages, chat.sessionId), [sourceMessages, chat.sessionId]);
   const toolCallChains = useMemo(() => identifyConsecutiveToolCalls(messages), [messages]);
   // Share one history projection across visible turn cards, including during
   // search. Loading more turns must not rescan all receipts once per card.
@@ -1518,6 +1519,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           (terminal.status === 'cancelled' || terminal.user_requested_stop === true) &&
           receiptOnly
         ) {
+          if (resumed.has(terminal.source_user_message_id)) return null;
           return (
             <div key={message.id} className="mt-2 flex flex-wrap items-center gap-3 text-sm text-text-secondary">
               <span role="status">{intl.formatMessage(i18n.stopped)}</span>

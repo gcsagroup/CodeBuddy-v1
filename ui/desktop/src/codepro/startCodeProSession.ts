@@ -18,6 +18,7 @@ import { CodeProRollbackError } from './failureSemantics';
 
 interface StartCodeProSessionInput {
   skipNextChatAgent?: boolean;
+  nextChatAgent?: import('../utils/nextChatAgent').NextChatAgent | null;
   workspaceOrigin?: 'default' | 'selected';
   initialPermissionPreset?: Session['goose_mode'];
   candidate: CodeProWorkspaceInspection;
@@ -120,6 +121,7 @@ export async function startCodeProSession(
     });
     const session = await dependencies.createSession(confirmation.workingDir, {
       ...(input.skipNextChatAgent ? { skipNextChatAgent: true } : {}),
+      nextChatAgent: input.nextChatAgent,
       ...(input.workspaceOrigin ? { workspaceOrigin: input.workspaceOrigin } : {}),
       allExtensions: input.allExtensions,
       workspaceMode: 'codepro',

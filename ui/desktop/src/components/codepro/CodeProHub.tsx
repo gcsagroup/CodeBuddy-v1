@@ -1,6 +1,7 @@
-import { consumeThinkingDraft, readThinkingDraft, stageThinkingEffort } from '../../acp/providers';
+import { captureHomeThinkingDraft, consumeThinkingDraft, stageThinkingEffort } from '../../acp/providers';
+import { getNextChatAgent } from '../../utils/nextChatAgent';
 import { sessionThinkingDraftScope } from '../custom-agents/agentSelectionReceipt';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   createNextChatExtensionDraft,
   type NextChatExtensionDraft,
@@ -28,7 +29,7 @@ import { createSession } from '../../sessions';
 import type { MessageDescriptor } from 'react-intl';
 import { recordCommonTaskSessionStarted } from '../../acp/capabilityUsage';
 import { PermissionPicker, useInitialPermissionPreset } from '../SessionPermissionSummary';
-import { readNewTaskDraft, updateNewTaskDraft, clearNewTaskDraft } from '../../utils/newTaskDraft';
+import { getDraftRevision, readNewTaskDraft, updateNewTaskDraft, clearNewTaskDraft } from '../../utils/newTaskDraft';
 
 type CodeProSetupMessageKey =
   | 'workspaceInspectionFailed'
@@ -74,6 +75,10 @@ export interface CodeProLaunchIntent {
 interface PendingCodeProStart {
   workspaceOrigin: 'default' | 'selected';
   intent: CodeProLaunchIntent;
+  routeKey: string;
+  draftRevision: number;
+  nextChatAgent: ReturnType<typeof getNextChatAgent>;
+  thinking: ReturnType<typeof captureHomeThinkingDraft>;
   candidates: CodeProWorkspaceInspection[];
 }
 
@@ -155,10 +160,33 @@ const examples = [
   [ChartNoAxesCombined, i18n.analyzeData, i18n.dataExample],
 ] as const;
 
-export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
+// A returning hub must not restore an in-flight submission as an editable
+// draft. Mount its composer once the previous owner accepts or rejects it.
+let homeSubmission: Promise<void> | undefined;
+
+export function CodeProHub(props: { launchIntent?: CodeProLaunchIntent }) {
+  const intl = useIntl();
+  const [previous, setPrevious] = useState(() => homeSubmission);
+  useEffect(() => {
+    if (previous) void previous.then(() => setPrevious(undefined));
+  }, [previous]);
+  if (previous) return (
+    <p role="status" className="chat-creation-shimmer m-auto text-sm">
+      {intl.formatMessage(i18n.creatingChat)}
+    </p>
+  );
+  return <TaskHome {...props} />;
+}
+
+function TaskHome({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
   const intl = useIntl();
   const navigate = useNavigate();
   const location = useLocation();
+  const currentRoute = useRef<string | null>(location.key);
+  useLayoutEffect(() => {
+    currentRoute.current = location.key;
+    return () => { currentRoute.current = null; };
+  }, [location.key]);
   const setView = useNavigation();
   const { extensionsList } = useConfig();
   const [initialPermissionPreset, setInitialPermissionPreset] = useInitialPermissionPreset();
@@ -184,8 +212,8 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   useEffect(() => {
     updateNewTaskDraft('codepro', { workingDir: workingDir || rootContainer || '' });
   }, [workingDir, rootContainer]);
-  const [isInspecting, setIsInspecting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [isInspecting, setIsInspecting] = useState(false);
   const [setupError, setSetupError] = useState<CodeProSetupMessageKey | null>(null);
   const [draftMessage, setDraftMessage] = useState(launchIntent?.draftOnly ? '' : launchIntent?.initialMessage?.msg ?? '');
   const { delivery: routeDraftDelivery, onDelivered: onRouteDraftDelivered } = useRouteDraftDelivery(
@@ -195,7 +223,6 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   useEffect(() => {
     setPendingMessage(undefined);
   }, [location.key]);
-  const [pendingStart, setPendingStart] = useState<PendingCodeProStart | null>(null);
   const [retryIntent, setRetryIntent] = useState<CodeProLaunchIntent | null>(null);
   const [composerBusy, setComposerBusy] = useState(true);
   const insertExample = useRef<((text: string) => void) | null>(null);
@@ -205,7 +232,8 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
   const submissionLifecycleRef = useRef<MessageSubmissionLifecycle | undefined>(undefined);
 
   const openSession = useCallback(
-    (session: Awaited<ReturnType<typeof createSession>>, intent: CodeProLaunchIntent) => {
+    (session: Awaited<ReturnType<typeof createSession>>, pending: PendingCodeProStart) => {
+      const { intent, draftRevision, thinking } = pending;
       const recipePrompt = session.recipe?.prompt;
       const initialMessage =
         intent.initialMessage ??
@@ -213,7 +241,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
       // Move the home composer's unsent choice into this conversation only.
       const provider = session.provider_name, model = session.model_config?.model_name;
       if (initialMessage && provider && model) {
-        const effort = readThinkingDraft(provider, model);
+        const effort = thinking(provider, model);
         if (effort !== undefined) {
           const role = session.agent_profile;
           const source = role ? `${role.id}:${role.revision}` : 'default';
@@ -221,8 +249,9 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
           consumeThinkingDraft(provider, model, effort);
         }
       }
+      const sameDraft = getDraftRevision('codepro') === draftRevision;
       submissionLifecycleRef.current?.onAccepted();
-      clearNewTaskDraft('codepro');
+      if (sameDraft) clearNewTaskDraft('codepro');
       // A user can return home before the conversation route finishes rendering.
       // Do not leave that still-mounted composer locked in the creation state.
       setIsCreating(false);
@@ -241,6 +270,12 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
           },
         })
       );
+      // Settings keeps the hub mounted with its old router location underneath.
+      const foregroundKey = window.history.state?.key;
+      if (currentRoute.current !== pending.routeKey || (foregroundKey && foregroundKey !== pending.routeKey)) {
+        setPendingMessage(undefined);
+        return;
+      }
       navigate(`/codepro/pair?resumeSessionId=${encodeURIComponent(session.id)}`, {
         state: {
           ...(initialMessage ? { initialMessage } : {}),
@@ -261,10 +296,38 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
     setWorkingDir(directory);
   }, []);
 
+  // Complete an accepted send even if the hub unmounts during inspection.
+  // Consume once, using the latest settings committed before leaving.
+  const [pendingStart, setPendingStart] = useState(false);
+  const staged = useRef<PendingCodeProStart | null>(null);
+  const confirmRef = useRef<typeof handleWorkspaceConfirm | null>(null);
+  const consumeStart = useCallback(() => {
+    const pending = staged.current;
+    if (!pending) return;
+    staged.current = null;
+    const candidate = pending.candidates.find((item) => item.source === 'selected') ?? pending.candidates[0];
+    if (!candidate) {
+      submissionLifecycleRef.current?.onRejectedBeforeAcceptance();
+      submissionLifecycleRef.current = undefined;
+      setPendingMessage(undefined);
+      setRetryIntent(pending.intent);
+      setSetupError('workspaceInspectionFailed');
+      return;
+    }
+    void confirmRef.current?.(pending, candidate);
+  }, []);
+  useLayoutEffect(() => () => {
+    if (submissionLifecycleRef.current) consumeStart();
+  }, [consumeStart]);
+
   const inspectAndStage = useCallback(
     async (intent: CodeProLaunchIntent) => {
       if (isCreating || inspectingRef.current) return;
       inspectingRef.current = true;
+      const routeKey = location.key;
+      const draftRevision = getDraftRevision('codepro');
+      const nextChatAgent = getNextChatAgent();
+      const thinking = captureHomeThinkingDraft();
       const initialMessage = intent.initialMessage ?? { msg: '', images: [] };
       if (!intent.noAutoSubmit && (initialMessage.msg.trim() || initialMessage.images.length)) {
         const preview = createUserMessage(initialMessage.msg, initialMessage.images);
@@ -284,11 +347,20 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
         }
         const explicitWorkingDir = workingDir || rootContainer;
         const candidates = await inspectLaunchWorkspace(explicitWorkingDir);
-        setPendingStart({
+        // Only an explicit composer submission must finish after leaving
+        // during inspection. Returning to a recipe starts its own inspection.
+        if (!submissionLifecycleRef.current && currentRoute.current !== routeKey) return;
+        staged.current = {
+          routeKey,
           intent,
+          draftRevision,
+          nextChatAgent,
+          thinking,
           candidates,
           workspaceOrigin: explicitWorkingDir ? 'selected' : 'default',
-        });
+        };
+        if (currentRoute.current === null) consumeStart();
+        else setPendingStart(true);
       } catch (error) {
         submissionLifecycleRef.current?.onRejectedBeforeAcceptance();
         setPendingMessage(undefined);
@@ -301,7 +373,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
         setIsInspecting(false);
       }
     },
-    [isCreating, rootContainer, workingDir]
+    [isCreating, rootContainer, workingDir, consumeStart, location.key]
   );
 
   useEffect(() => {
@@ -323,7 +395,17 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
       lifecycle?.onRejectedBeforeAcceptance();
       return;
     }
-    submissionLifecycleRef.current = lifecycle;
+    homeSubmission = new Promise<void>((resolve) => {
+      const finish = () => {
+        homeSubmission = undefined;
+        resolve();
+      };
+      submissionLifecycleRef.current = {
+        ...lifecycle,
+        onAccepted() { finish(); lifecycle?.onAccepted(); },
+        onRejectedBeforeAcceptance() { finish(); lifecycle?.onRejectedBeforeAcceptance(); },
+      };
+    });
     await inspectAndStage({ initialMessage: input });
   };
 
@@ -335,6 +417,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
         setSetupError(null);
         try {
           const session = await createSession(candidate.normalizedPath, {
+            nextChatAgent: pending.nextChatAgent,
             allExtensions: sessionExtensions,
             workspaceMode: 'codepro',
             initialPermissionPreset,
@@ -349,7 +432,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
           if (pending.intent.recipeId) {
             void recordCommonTaskSessionStarted(pending.intent.recipeId, session.id);
           }
-          openSession(session, pending.intent);
+          openSession(session, pending);
         } catch (error) {
           submissionLifecycleRef.current?.onRejectedBeforeAcceptance();
           setPendingMessage(undefined);
@@ -364,6 +447,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
       setSetupError(null);
       try {
         const { session } = await startCodeProSession({
+          nextChatAgent: pending.nextChatAgent,
           initialPermissionPreset,
           workspaceOrigin: pending.workspaceOrigin,
           candidate,
@@ -375,7 +459,7 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
         if (pending.intent.recipeId) {
           void recordCommonTaskSessionStarted(pending.intent.recipeId, session.id);
         }
-        openSession(session, pending.intent);
+        openSession(session, pending);
       } catch (error) {
         submissionLifecycleRef.current?.onRejectedBeforeAcceptance();
         setPendingMessage(undefined);
@@ -397,23 +481,16 @@ export function CodeProHub({ launchIntent }: { launchIntent?: CodeProLaunchInten
     [sessionExtensions, isCreating, openSession, initialPermissionPreset]
   );
 
-  useEffect(() => {
-    if (!pendingStart || isCreating) return;
-    const staged = pendingStart;
-    const candidate =
-      staged.candidates.find((item) => item.source === 'selected') ?? staged.candidates[0];
-    if (!candidate) {
-      setPendingStart(null);
-      setRetryIntent(staged.intent);
-      setSetupError('workspaceInspectionFailed');
-      return;
+  useLayoutEffect(() => {
+    confirmRef.current = handleWorkspaceConfirm;
+    if (pendingStart) {
+      setPendingStart(false);
+      consumeStart();
     }
-    setPendingStart(null);
-    void handleWorkspaceConfirm(staged, candidate);
-  }, [handleWorkspaceConfirm, pendingStart, isCreating]);
+  }, [handleWorkspaceConfirm, pendingStart, consumeStart]);
 
   const showPendingMessage = Boolean(pendingMessage);
-  const inputBlocked = isInspecting || isCreating || pendingStart !== null || showPendingMessage;
+  const inputBlocked = isInspecting || isCreating || pendingStart || showPendingMessage;
 
   return (
     <main

@@ -48,6 +48,7 @@ export function resumeSession(session: Session, setView: setViewType) {
 
 interface CreateSessionOptions {
   skipNextChatAgent?: boolean;
+  nextChatAgent?: import('./utils/nextChatAgent').NextChatAgent | null;
   workspaceOrigin?: 'default' | 'selected';
   initialPermissionPreset?: Session['goose_mode'];
   recipeDeeplink?: string;
@@ -81,6 +82,7 @@ async function createAcpSession(
       : [];
   const recipeOptions = {
     ...(options?.skipNextChatAgent ? { skipNextChatAgent: true } : {}),
+    nextChatAgent: options?.nextChatAgent,
     ...(options?.extensionConfigs !== undefined ? { extensionSelection: 'custom' as const } : {}),
     ...(options?.workspaceOrigin ? { workspaceOrigin: options.workspaceOrigin } : {}),
     recipeId: options?.recipeId,

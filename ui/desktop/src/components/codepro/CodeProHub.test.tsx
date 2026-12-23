@@ -310,6 +310,64 @@ describe('CodeProHub', () => {
     expect(screen.getByTestId('draft-message')).toBeEmptyDOMElement();
   });
 
+  it('does not launch an abandoned recipe twice when returning during inspection', async () => {
+    let finish!: () => void;
+    vi.mocked(window.electron.inspectCodeProWorkspace).mockImplementationOnce(
+      () => new Promise((resolve) => { finish = () => resolve([inspection]); })
+    );
+    const home = <CodeProHub launchIntent={{ recipeId: 'recipe-1' }} />;
+    const view = render(home, { wrapper: IntlTestWrapper });
+    await waitFor(() => expect(window.electron.inspectCodeProWorkspace).toHaveBeenCalledOnce());
+    view.unmount();
+    render(home, { wrapper: IntlTestWrapper });
+    await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
+    await act(async () => finish());
+    expect(startCodeProSession).toHaveBeenCalledOnce();
+  });
+
+  it('does not take over a newer home entry while inspecting the workspace', async () => {
+    let finish!: () => void;
+    vi.mocked(window.electron.inspectCodeProWorkspace).mockImplementationOnce(
+      () => new Promise((resolve) => { finish = () => resolve([inspection]); })
+    );
+    const view = render(<CodeProHub />, { wrapper: IntlTestWrapper });
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Submit development goal' }));
+    const previous = route.key;
+    try {
+      route.key = 'another-home';
+      view.rerender(<CodeProHub />);
+      await act(async () => finish());
+      expect(startCodeProSession).toHaveBeenCalledOnce();
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      route.key = previous;
+    }
+  });
+
+  it('delivers the first message without navigating back after leaving the hub', async () => {
+    let finish!: () => void;
+    vi.mocked(window.electron.inspectCodeProWorkspace).mockImplementationOnce(
+      () => new Promise((resolve) => { finish = () => resolve([inspection]); })
+    );
+    const delivered = vi.fn();
+    window.addEventListener(AppEvents.ADD_ACTIVE_SESSION, delivered);
+    try {
+      const view = render(<CodeProHub />, { wrapper: IntlTestWrapper });
+      await userEvent.setup().click(screen.getByRole('button', { name: 'Submit development goal' }));
+      await waitFor(() => expect(window.electron.inspectCodeProWorkspace).toHaveBeenCalledOnce());
+      view.unmount();
+      render(<CodeProHub />, { wrapper: IntlTestWrapper });
+      expect(screen.queryByRole('button', { name: 'Submit development goal' })).toBeNull();
+      finish();
+      await waitFor(() => expect(delivered).toHaveBeenCalledOnce());
+      expect(await screen.findByRole('button', { name: 'Submit development goal' })).toBeEnabled();
+      expect(delivered.mock.calls[0][0].detail.initialMessage).toEqual(submittedInput);
+      expect(navigate).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(AppEvents.ADD_ACTIVE_SESSION, delivered);
+    }
+  });
+
   it('starts the inspected project without a second workspace confirmation', async () => {
     const user = userEvent.setup();
     const sequence: string[] = [];
@@ -330,6 +388,7 @@ describe('CodeProHub', () => {
     await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
     expect(screen.queryByRole('heading', { name: 'Confirm project workspace' })).toBeNull();
     expect(startCodeProSession).toHaveBeenCalledWith({
+      nextChatAgent: null,
       workspaceOrigin: 'default',
       initialPermissionPreset: 'workspace-write',
       candidate: inspection,
@@ -447,6 +506,7 @@ describe('CodeProHub', () => {
 
     await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
     expect(startCodeProSession).toHaveBeenCalledWith({
+      nextChatAgent: null,
       workspaceOrigin: 'default',
       initialPermissionPreset: 'workspace-write',
       candidate: inspection,
@@ -541,6 +601,7 @@ describe('CodeProHub', () => {
 
     await waitFor(() => expect(createSession).toHaveBeenCalledOnce());
     expect(createSession).toHaveBeenCalledWith('D:\\', {
+      nextChatAgent: null,
       workspaceOrigin: 'selected',
       initialPermissionPreset: 'workspace-write',
       allExtensions: [],
@@ -587,6 +648,7 @@ describe('CodeProHub', () => {
     });
     await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
     expect(startCodeProSession).toHaveBeenCalledWith({
+      nextChatAgent: null,
       workspaceOrigin: 'default',
       initialPermissionPreset: 'workspace-write',
       candidate: inspection,
@@ -652,6 +714,7 @@ describe('CodeProHub', () => {
     await user.click(screen.getByRole('button', { name: 'Retry workspace setup' }));
     await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
     expect(startCodeProSession).toHaveBeenCalledWith({
+      nextChatAgent: null,
       workspaceOrigin: 'default',
       initialPermissionPreset: 'workspace-write',
       candidate: inspection,

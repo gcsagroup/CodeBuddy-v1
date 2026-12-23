@@ -356,6 +356,12 @@ const thinkingDraftKey = (provider: string, model: string, scope?: string) => JS
 function notifyThinkingEffort(provider: string, model: string, effort: ThinkingEffort, scope?: string) {
   window.dispatchEvent(new CustomEvent('codebuddy:thinking-effort-changed', { detail: { provider, model, effort, ...(scope ? { scope } : {}) } }));
 }
+// The host resolves the effective model after workspace setup. Keep the
+// home choices as they were at submission, excluding other sessions' drafts.
+export function captureHomeThinkingDraft() {
+  const choices = new Map([...thinkingDrafts].filter(([key]) => JSON.parse(key).length === 2));
+  return (provider: string, model: string) => choices.get(thinkingDraftKey(provider, model));
+}
 export function readThinkingDraft(provider: string, model: string, scope?: string) {
   return thinkingDrafts.get(thinkingDraftKey(provider, model, scope));
 }

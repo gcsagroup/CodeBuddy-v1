@@ -3855,13 +3855,13 @@
     "defaultMessage": "Acertos de cache"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Última solicitação de modelo informada: {cached} tokens de entrada em cache / {prompt} tokens de entrada no total. Gravações no cache não contam como acertos."
+    "defaultMessage": "Nesta conversa, {cached} de {prompt} tokens de entrada foram lidos do cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Não informado"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "A última solicitação ainda não tem dados de cache utilizáveis. Dados ausentes não significam uma taxa de acerto de 0%."
+    "defaultMessage": "Ainda não há dados de cache para esta conversa."
   },
   "composerStats.live": {
     "defaultMessage": "Velocidade de geração atual"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Uso do contexto"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Último uso registrado: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% usado"

@@ -257,6 +257,7 @@ interface ChatInputProps {
   contextLimit?: number;
   pressureThreshold?: number;
   requestBudget?: RequestBudget;
+  replayedContext?: boolean;
   contextUsageSource?: 'provider_actual' | 'local_estimate' | 'streaming_estimate';
   sessionStats?: TokenState['sessionStats'];
   liveSpeed?: TokenState['liveSpeed'];
@@ -303,18 +304,22 @@ const ModelControl = React.memo(ModelsBottomBar);
 
 // Only the usage strip subscribes to the streaming transcript and counters.
 type Usage = Pick<ChatInputProps,
-  'totalTokens' | 'contextLimit' | 'pressureThreshold' | 'requestBudget' | 'contextUsageSource' |
-  'sessionStats' | 'liveSpeed' | 'lastSampledSpeed' | 'contextCapacitySource' | 'messages'>;
+  'totalTokens' | 'contextLimit' | 'pressureThreshold' | 'requestBudget' | 'contextUsageSource' | 'replayedContext' |
+  'sessionStats' | 'liveSpeed' | 'lastSampledSpeed' | 'contextCapacitySource'> & { hasMessages?: boolean };
 const UsageContext = React.createContext<Usage>({});
 const Composer = React.memo(ChatInputContent);
 
 export default function ChatInput({
-  totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
+  totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource, replayedContext,
     sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages,
   ...props
 }: ChatInputProps) {
-  const usage = { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
-    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages };
+  const loadingHistory = props.chatState === ChatState.LoadingConversation;
+  const hasMessages = !!messages?.length;
+  const usage = React.useMemo(() => ({ totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource, replayedContext,
+    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, hasMessages }),
+    [totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource, replayedContext,
+      sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, hasMessages]);
   // The queue poll may trail the native user bubble when switching chats.
   let deliveredId: string | undefined;
   if (messages) {
@@ -332,10 +337,10 @@ export default function ChatInput({
     <UsageContext.Provider value={usage}>
       {draftKey ? (
         <SessionDraftBoundary key={draftKey} draftKey={draftKey}
-          onStop={props.chatState !== ChatState.Idle ? props.onStop : undefined}>
-          <Composer {...props} deliveredId={deliveredId} hasMessages={!!messages?.length} newTaskDraftKey={draftKey} />
+          onStop={!loadingHistory && props.chatState !== ChatState.Idle ? props.onStop : undefined}>
+          <Composer {...props} submissionDisabled={loadingHistory || props.submissionDisabled} deliveredId={deliveredId} hasMessages={hasMessages} newTaskDraftKey={draftKey} />
         </SessionDraftBoundary>
-      ) : <Composer {...props} deliveredId={deliveredId} hasMessages={!!messages?.length} />}
+      ) : <Composer {...props} submissionDisabled={loadingHistory || props.submissionDisabled} deliveredId={deliveredId} hasMessages={hasMessages} />}
     </UsageContext.Provider>
   );
 }
@@ -439,6 +444,7 @@ function ChatInputContent({
 
   // Derived state - chatState != Idle means we're in some form of loading state
   const isLoading = chatState !== ChatState.Idle;
+  const turnActive = isLoading && chatState !== ChatState.LoadingConversation;
   const serverQueue = useInputQueue(sessionId ?? undefined);
   const followUpPreference = useFollowUpMode(), followUpMode = followUpPreference.mode;
   const mutateQueue = serverQueue.mutate;
@@ -1774,7 +1780,7 @@ function ChatInputContent({
     })));
   }, [failedGuideId, sessionId, canRequeueRejected, draftOccupied, takeRejectedGuide, restoreDraft]);
   const actionVisibility = chatInputActionVisibility(
-    isLoading || stopping,
+    turnActive || (stopping && chatState !== ChatState.LoadingConversation),
     Boolean(hasSubmittableContent) && !isCurrentDraftSubmitted
   );
   const [resumingQueue, setResumingQueue] = useState(false);
@@ -2250,7 +2256,7 @@ function ChatInputContent({
           <div className="min-w-0">
             <ModelControl
               sessionId={sessionId}
-              turnActive={isLoading && chatState !== ChatState.LoadingConversation}
+              turnActive={turnActive}
               openRequest={modelOpenRequest + externalModelOpenRequest}
               dropdownRef={dropdownRef}
               setView={setView}
@@ -2323,14 +2329,14 @@ const UsageStrip = React.memo(function UsageStrip({
   effectiveModel?: string | null;
   effectiveProvider?: string | null;
 }) {
-  const { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource,
-    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, messages = [] } = React.useContext(UsageContext);
+  const { totalTokens, contextLimit, pressureThreshold, requestBudget, contextUsageSource, replayedContext,
+    sessionStats, liveSpeed, lastSampledSpeed, contextCapacitySource, hasMessages } = React.useContext(UsageContext);
   const intl = useIntl();
   const isLoading = chatState !== ChatState.Idle;
   const { alerts, addAlert, clearAlerts } = useAlerts();
   const capacity = useModelCapacity(effectiveProvider, effectiveModel, contextLimit);
   const tokenLimit = capacity?.contextLimit ?? 0;
-  const isTokenLimitLoaded = capacity !== null;
+  const isTokenLimitLoaded = capacity != null;
   // Handle token usage alerts
   useEffect(() => {
     clearAlerts();
@@ -2358,16 +2364,23 @@ const UsageStrip = React.memo(function UsageStrip({
 
   useEffect(() => () => { clearAlerts(); }, [clearAlerts]);
 
-  if (!sessionId || (!messages.length && !liveSpeed && !lastSampledSpeed && !sessionStats?.decodeTokens)) return null;
+  if (!sessionId) return null;
+  const loadingHistory = chatState === ChatState.LoadingConversation;
+  if (!loadingHistory && !hasMessages && !liveSpeed && !lastSampledSpeed && !sessionStats?.decodeTokens) return null;
+  // Like DSH, show the recorded pressure as a pair. A replayed window
+  // never controls alerts or compaction for the selected model.
+  const showRecorded = replayedContext && !isLoading && contextLimit != null && contextLimit > 0 &&
+    (contextUsageSource === 'provider_actual' || contextUsageSource === 'local_estimate');
   const generating = chatState === ChatState.Streaming || chatState === ChatState.Thinking;
   return (
-    <ComposerStats messages={messages} stats={sessionStats}
+    <ComposerStats stats={sessionStats} pending={loadingHistory}
       liveSpeed={generating ? liveSpeed : null} lastSampledSpeed={generating ? lastSampledSpeed : undefined}>
       <ContextWindowIndicator
         showLabel
         requestBudget={requestBudget?.model === effectiveModel ? requestBudget : undefined}
         totalTokens={totalTokens}
-        tokenLimit={tokenLimit}
+        recorded={showRecorded}
+        tokenLimit={showRecorded ? contextLimit : tokenLimit}
         pressureThreshold={contextLimit === tokenLimit ? pressureThreshold : undefined}
         usageSource={contextUsageSource}
         capacitySource={capacity?.contextLimit === contextLimit ? contextCapacitySource : undefined}

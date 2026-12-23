@@ -818,6 +818,25 @@ it('reveals confirmed history when recovery remounts its scroll viewport', () =>
   expect(screen.queryByTestId('conversation-loading')).toBeNull();
 });
 
+it('keeps one timeline after switching away from a multi-turn chat repeatedly', () => {
+  fixture.history = ['first', 'second'].map((id, created) => ({
+    id, role: 'user', created, content: [{ type: 'text', text: id }],
+    metadata: { userVisible: true, agentVisible: true },
+  }));
+  const tree = (active: boolean) => (
+    <MemoryRouter>
+      <BaseChat sessionId="imported" isActiveSession={active} suppressEmptyState setChat={vi.fn()} />
+    </MemoryRouter>
+  );
+  const view = render(tree(true), { wrapper: IntlTestWrapper });
+  for (let i = 0; i < 3; i++) {
+    view.rerender(tree(false));
+    view.rerender(tree(true));
+  }
+  expect(view.container.querySelectorAll('.conversation-timeline')).toHaveLength(1);
+  expect(view.container.querySelectorAll('.conversation-timeline-tick')).toHaveLength(2);
+});
+
 it('opens a cached conversation at the tail without overriding subsequent manual reading', () => {
   vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
   const view = show();

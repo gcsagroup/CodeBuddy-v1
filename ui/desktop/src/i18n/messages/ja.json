@@ -3855,13 +3855,13 @@
     "defaultMessage": "キャッシュヒット"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "直近に報告されたモデルリクエスト：キャッシュ済み入力トークン {cached} / 入力トークン合計 {prompt}。キャッシュへの書き込みはヒットに含みません。"
+    "defaultMessage": "この会話の入力 {prompt} トークンのうち、{cached} トークンをキャッシュから読み込みました。"
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "未報告"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "直近のリクエストには利用できるキャッシュ情報がまだありません。データがないことはヒット率 0% を意味しません。"
+    "defaultMessage": "この会話のキャッシュ情報はまだありません。"
   },
   "composerStats.live": {
     "defaultMessage": "現在の生成速度"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "コンテキスト使用量"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "前回の使用率：{value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% 使用済み"

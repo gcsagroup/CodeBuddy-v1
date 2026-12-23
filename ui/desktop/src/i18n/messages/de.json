@@ -3855,13 +3855,13 @@
     "defaultMessage": "Cache-Treffer"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Zuletzt gemeldete Modellanfrage: {cached} zwischengespeicherte Eingabetokens / {prompt} Eingabetokens insgesamt. Cache-Schreibvorgänge zählen nicht als Treffer."
+    "defaultMessage": "In diesem Chat kamen {cached} von {prompt} Eingabetokens aus dem Cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Nicht gemeldet"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "Für die letzte Anfrage liegt noch kein verwertbarer Cache-Nachweis vor. Fehlende Daten bedeuten keine Trefferquote von 0 %."
+    "defaultMessage": "Noch keine Cache-Daten für diesen Chat."
   },
   "composerStats.live": {
     "defaultMessage": "Aktuelle Generierungsgeschwindigkeit"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Kontextnutzung"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Zuletzt erfasst: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value} % genutzt"

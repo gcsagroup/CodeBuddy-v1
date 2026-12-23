@@ -3855,13 +3855,13 @@
     "defaultMessage": "Hit cache"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Permintaan model terakhir yang dilaporkan: {cached} token masukan dari cache / total {prompt} token masukan. Penulisan cache tidak dihitung sebagai hit."
+    "defaultMessage": "Dalam obrolan ini, {cached} dari {prompt} token masukan dibaca dari cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Tidak dilaporkan"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "Permintaan terakhir belum memiliki data cache yang dapat digunakan. Data yang belum tersedia bukan berarti rasio hit 0%."
+    "defaultMessage": "Belum ada data cache untuk obrolan ini."
   },
   "composerStats.live": {
     "defaultMessage": "Kecepatan generasi saat ini"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Penggunaan konteks"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Penggunaan terakhir: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% digunakan"

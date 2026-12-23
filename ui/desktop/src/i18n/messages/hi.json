@@ -3855,13 +3855,13 @@
     "defaultMessage": "कैश हिट"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "मॉडल के आखिरी बताए गए अनुरोध में: {cached} कैश किए गए इनपुट टोकन / कुल {prompt} इनपुट टोकन। कैश में लिखना हिट नहीं माना जाता।"
+    "defaultMessage": "इस चैट में {prompt} इनपुट टोकन में से {cached} कैश से पढ़े गए।"
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "जानकारी नहीं मिली"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "आखिरी अनुरोध के लिए अभी उपयोग योग्य कैश जानकारी नहीं है। जानकारी न मिलने का अर्थ 0% हिट दर नहीं है।"
+    "defaultMessage": "इस चैट का कैश डेटा अभी उपलब्ध नहीं है।"
   },
   "composerStats.live": {
     "defaultMessage": "वर्तमान जनरेशन गति"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "संदर्भ उपयोग"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "पिछला दर्ज उपयोग: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% उपयोग"

@@ -40,7 +40,7 @@ export function useWorkspaceFileReferences({
   excludePaths?: string[];
   retainVerified?: boolean;
 }) {
-  const snapshot = useAcpChatSessionSnapshot(sessionId ?? '');
+  const snapshot = useAcpChatSessionSnapshot(sessionId ?? '', true);
   const session = snapshot?.session;
   const binding = session?.extension_data.workspaceBinding;
   const root =

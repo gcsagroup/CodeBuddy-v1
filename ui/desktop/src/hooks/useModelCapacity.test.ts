@@ -24,3 +24,13 @@ it('does not invent a capacity when the backend has no metadata', async () => {
   await waitFor(()=>expect(fetchCanonicalModelInfo).toHaveBeenCalledTimes(1));
   expect(result.current).toBeNull();
 });
+
+it('retains a verified capacity when replay confirms it', async () => {
+  vi.mocked(fetchCanonicalModelInfo).mockResolvedValue(info('same', 65536));
+  const { result, rerender } = renderHook(({ limit }: { limit?: number }) =>
+    useModelCapacity('fixture', 'same', limit), { initialProps: { limit: undefined as number | undefined } });
+  await waitFor(() => expect(result.current?.contextLimit).toBe(65536));
+  rerender({ limit: 65536 });
+  expect(result.current?.contextLimit).toBe(65536);
+  expect(fetchCanonicalModelInfo).toHaveBeenCalledTimes(1);
+});

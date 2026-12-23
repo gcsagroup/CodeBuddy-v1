@@ -12,13 +12,14 @@ export type RequestBudget = {
 export type TokenState = {
   liveSpeed?: { rate: number | null; estimated: boolean } | null;
   lastSampledSpeed?: { rate: number; estimated: boolean };
-  sessionStats?: { decodeTokens: number; decodeMs: number };
+  sessionStats?: { decodeTokens: number; decodeMs: number; cacheReadTokens?: number; promptTokens?: number };
   requestBudget?: RequestBudget;
   contextLimit?: number;
   pressureThreshold?: number;
   contextUsageSource?: 'provider_actual' | 'local_estimate' | 'streaming_estimate';
   contextCapacitySource?: 'service' | 'catalog' | 'configured' | 'fallback';
   contextUsageKnown?: boolean;
+  replayedContext?: boolean;
   accumulatedCacheReadTokens?: number;
   accumulatedCacheWriteTokens?: number;
   accumulatedCost?: number | null;

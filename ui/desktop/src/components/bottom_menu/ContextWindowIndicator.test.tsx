@@ -76,6 +76,19 @@ it('keeps zero visible without inventing unknown capacity or usage', async () =>
   expect(screen.getByRole('button', { name: 'Context usage: 0 / 262,144 (0%)' })).toBeVisible();
 });
 
+it('reveals the composer ring and value together once both counts are known', () => {
+  const view = (limit: number, used?: number) =>
+    <ContextWindowIndicator showLabel totalTokens={used} tokenLimit={limit} alerts={[]} />;
+  const { rerender } = render(view(0, 0), { wrapper: IntlTestWrapper });
+  const indicator = screen.getByTestId('context-window-indicator');
+  expect(indicator).not.toBeVisible();
+  expect(indicator.querySelector('circle[stroke-dasharray]')).toBeNull();
+  rerender(view(262144));
+  expect(indicator).not.toBeVisible();
+  rerender(view(262144, 0));
+  expect(screen.getByText('Context 0%')).toBeVisible();
+});
+
 it('shows estimated context usage without a leading approximation sign', () => {
   render(<ContextWindowIndicator showLabel totalTokens={8000} tokenLimit={100000}
     usageSource="local_estimate" alerts={[]} />, { wrapper: IntlTestWrapper });

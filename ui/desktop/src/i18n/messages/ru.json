@@ -3855,13 +3855,13 @@
     "defaultMessage": "Попадания в кэш"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Последний запрос модели с данными: {cached} входных токенов из кэша / {prompt} входных токенов всего. Запись в кэш не считается попаданием."
+    "defaultMessage": "В этом чате из кеша прочитано {cached} из {prompt} входных токенов."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Нет данных"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "Для последнего запроса ещё нет пригодных данных о кэше. Отсутствие данных не означает долю попаданий 0%."
+    "defaultMessage": "Для этого чата пока нет данных о кеше."
   },
   "composerStats.live": {
     "defaultMessage": "Текущая скорость генерации"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Использование контекста"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Последняя запись: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "Использовано {value}%"

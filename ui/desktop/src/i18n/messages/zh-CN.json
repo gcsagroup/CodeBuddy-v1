@@ -3855,13 +3855,13 @@
     "defaultMessage": "缓存命中"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "最近一次有回执的模型请求：缓存读取 {cached} / 总输入 {prompt} tokens。缓存写入不计作命中。"
+    "defaultMessage": "本次对话缓存命中 / 总输入\n{cached} / {prompt} 词元"
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "未上报"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "最近请求暂未提供有效的缓存回执。缺少数据不代表命中率为 0%。"
+    "defaultMessage": "本次对话暂无缓存数据。"
   },
   "composerStats.live": {
     "defaultMessage": "当前生成速度"
@@ -3876,7 +3876,7 @@
     "defaultMessage": "平均生成速度"
   },
   "composerStats.speedDetail": {
-    "defaultMessage": "当前会话已完成模型请求的平均生成速度。不含首字等待和工具执行时间，每次请求完成后更新。"
+    "defaultMessage": "本次对话的平均生成速度"
   },
   "composerStats.speedUnknown": {
     "defaultMessage": "等待包含 token 用量和耗时数据的模型请求完成。"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "上下文用量"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "上次记录 · 已用 {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "已用 {value}%"

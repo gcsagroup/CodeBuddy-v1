@@ -3855,13 +3855,13 @@
     "defaultMessage": "快取命中"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "最近一次有回執的模型請求：快取讀取 {cached} / 總輸入 {prompt} tokens。快取寫入不計為命中。"
+    "defaultMessage": "本次對話共輸入 {prompt} 個詞元，其中 {cached} 個命中快取。"
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "未回報"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "最近請求尚未提供有效的快取回執。缺少資料不代表命中率為 0%。"
+    "defaultMessage": "本次對話尚無快取資料。"
   },
   "composerStats.live": {
     "defaultMessage": "目前生成速度"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "上下文用量"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "上次記錄 · 已用 {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "已用 {value}%"

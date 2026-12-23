@@ -3855,13 +3855,13 @@
     "defaultMessage": "Trúng bộ nhớ đệm"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Yêu cầu mô hình được báo cáo gần nhất: {cached} token đầu vào từ bộ nhớ đệm / tổng {prompt} token đầu vào. Việc ghi vào bộ nhớ đệm không được tính là trúng."
+    "defaultMessage": "Trong cuộc trò chuyện này, {cached} trong số {prompt} token đầu vào được đọc từ bộ nhớ đệm."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Chưa được báo cáo"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "Yêu cầu gần nhất chưa có dữ liệu bộ nhớ đệm dùng được. Thiếu dữ liệu không có nghĩa là tỷ lệ trúng 0%."
+    "defaultMessage": "Chưa có dữ liệu bộ nhớ đệm cho cuộc trò chuyện này."
   },
   "composerStats.live": {
     "defaultMessage": "Tốc độ tạo hiện tại"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Mức sử dụng ngữ cảnh"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Mức sử dụng gần nhất: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "Đã dùng {value}%"

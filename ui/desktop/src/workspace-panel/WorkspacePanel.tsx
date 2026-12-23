@@ -117,7 +117,8 @@ const EMPTY_MESSAGES: Message[] = [];
 function useWorkspaceScope() {
   const [params] = useSearchParams();
   const id = params.get('resumeSessionId') ?? '';
-  const snapshot = useAcpChatSessionSnapshot(id);
+  // Workspace scope and file changes need tool and state updates, not streaming prose.
+  const snapshot = useAcpChatSessionSnapshot(id, true);
   const binding = snapshot?.session?.extension_data.workspaceBinding;
   const isContainer =
     snapshot?.session?.extension_data.readonlyHistory === true ||

@@ -3855,13 +3855,13 @@
     "defaultMessage": "Önbellek isabeti"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Son bildirilen model isteği: önbellekten {cached} girdi belirteci / toplam {prompt} girdi belirteci. Önbelleğe yazma işlemleri isabet sayılmaz."
+    "defaultMessage": "Bu sohbette {prompt} giriş belirtecinin {cached} tanesi önbellekten okundu."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Bildirilmedi"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "Son istek için henüz kullanılabilir önbellek verisi yok. Veri eksikliği %0 isabet oranı anlamına gelmez."
+    "defaultMessage": "Bu sohbet için henüz önbellek verisi yok."
   },
   "composerStats.live": {
     "defaultMessage": "Geçerli üretim hızı"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Bağlam kullanımı"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Son kaydedilen kullanım: %{value}"
   },
   "contextHint.used": {
     "defaultMessage": "%{value} kullanıldı"

@@ -3855,13 +3855,13 @@
     "defaultMessage": "Aciertos de caché"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Última solicitud de modelo notificada: {cached} tokens de entrada en caché / {prompt} tokens de entrada totales. Las escrituras en caché no cuentan como aciertos."
+    "defaultMessage": "En este chat, {cached} de {prompt} tokens de entrada se leyeron de la caché."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Sin datos"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "La última solicitud aún no tiene datos de caché utilizables. La ausencia de datos no significa una tasa de aciertos del 0 %."
+    "defaultMessage": "Aún no hay datos de caché para este chat."
   },
   "composerStats.live": {
     "defaultMessage": "Velocidad de generación actual"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Uso del contexto"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Último uso registrado: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% usado"

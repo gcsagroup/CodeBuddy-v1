@@ -110,7 +110,7 @@ function SubagentObservation({
         latest?.status &&
         latest.status !== 'running'
       ) {
-        timer = setTimeout(() => void read(), 5000);
+        // Activation calls wake.current. A finished child needs no idle polling.
         return;
       }
       reading = true;

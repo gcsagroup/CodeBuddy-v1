@@ -3855,13 +3855,13 @@
     "defaultMessage": "Succès du cache"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Dernière requête de modèle signalée : {cached} jetons d’entrée en cache / {prompt} jetons d’entrée au total. Les écritures dans le cache ne sont pas des succès."
+    "defaultMessage": "Dans cette conversation, {cached} jetons sur {prompt} en entrée proviennent du cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Non signalé"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "La dernière requête ne contient pas encore de données de cache exploitables. Des données manquantes ne signifient pas un taux de succès de 0 %."
+    "defaultMessage": "Aucune donnée de cache pour cette conversation."
   },
   "composerStats.live": {
     "defaultMessage": "Vitesse de génération actuelle"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Utilisation du contexte"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Dernière utilisation enregistrée : {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value} % utilisés"

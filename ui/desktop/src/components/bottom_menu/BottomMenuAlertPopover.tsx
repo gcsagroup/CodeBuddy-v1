@@ -247,7 +247,7 @@ export default function BottomMenuAlertPopover({
             className={cn(
               'fixed p-0 rounded-lg overflow-hidden z-[100] shadow-lg pointer-events-auto text-left',
               preview
-                ? 'w-44 max-w-[calc(100vw-1.5rem)] bg-background-secondary text-text-secondary'
+                ? 'w-44 max-w-[calc(100vw-1.5rem)] bg-background-secondary text-text-primary'
                 : alerts.every((alert) => alert.progress)
                   ? 'w-max min-w-24 max-w-48 border bg-background-primary'
                   : 'w-[275px] border bg-background-primary'
@@ -260,7 +260,7 @@ export default function BottomMenuAlertPopover({
           >
             <div className="flex flex-col">
               {preview && (
-                <div className="bg-background-secondary px-3 py-2.5 text-center text-xs text-text-secondary">
+                <div className="bg-background-secondary px-3 py-2.5 text-center text-xs text-text-primary">
                   {preview}
                 </div>
               )}

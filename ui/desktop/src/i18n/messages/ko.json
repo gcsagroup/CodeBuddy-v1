@@ -3855,13 +3855,13 @@
     "defaultMessage": "캐시 적중"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "마지막으로 보고된 모델 요청: 캐시된 입력 토큰 {cached} / 전체 입력 토큰 {prompt}. 캐시 쓰기는 적중으로 계산하지 않습니다."
+    "defaultMessage": "이 대화의 입력 토큰 {prompt}개 중 {cached}개를 캐시에서 읽었습니다."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "보고되지 않음"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "최근 요청에는 아직 사용할 수 있는 캐시 정보가 없습니다. 데이터가 없다고 적중률이 0%인 것은 아닙니다."
+    "defaultMessage": "아직 이 대화의 캐시 데이터가 없습니다."
   },
   "composerStats.live": {
     "defaultMessage": "현재 생성 속도"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "컨텍스트 사용량"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "최근 기록된 사용량: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% 사용됨"

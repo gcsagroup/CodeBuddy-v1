@@ -560,6 +560,17 @@ describe('workspace images added to the composer', () => {
     vi.mocked(getSessionExtensions).mockResolvedValue([]);
   });
   afterEach(() => vi.unstubAllGlobals());
+  it('reserves stats during history loading and enables stop only when the turn is active', () => {
+    const props = { sessionId: 'history-switch', handleSubmit: vi.fn(), setView: vi.fn(), onStop: vi.fn() };
+    const view = render(<ChatInput {...props} chatState={ChatState.LoadingConversation} />, { wrapper: IntlTestWrapper });
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(screen.getByTestId('composer-stats')).not.toBeVisible();
+    view.rerender(<ChatInput {...props} chatState={ChatState.Thinking} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(props.onStop).toHaveBeenCalledOnce();
+  });
+
   it('waits for the loaded main composer before acknowledging a pet draft', async () => {
     const submit = vi.fn(), received = vi.fn();
     const delivery = deliverMainConversationMessage('cold-main', { msg: 'cold draft', images: [], composerAction: 'add' }).then(received);

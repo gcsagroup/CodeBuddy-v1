@@ -3855,13 +3855,13 @@
     "defaultMessage": "Cache hit"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Latest reported model request: {cached} cached input tokens / {prompt} total input tokens. Cache writes are not hits."
+    "defaultMessage": "This chat: {cached} of {prompt} input tokens read from cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Not reported"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "The latest request has no usable cache receipt yet. Missing data does not mean a 0% hit rate."
+    "defaultMessage": "No cache data for this chat yet."
   },
   "composerStats.live": {
     "defaultMessage": "Current generation speed"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Context usage"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Last recorded usage: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% used"

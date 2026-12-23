@@ -6,6 +6,7 @@ import type { RequestBudget } from '../../types/chat';
 
 interface ContextWindowIndicatorProps {
   showLabel?: boolean;
+  recorded?: boolean;
   requestBudget?: RequestBudget;
   totalTokens?: number;
   tokenLimit: number;
@@ -23,10 +24,10 @@ const getProgressColor = (percentage: number): string => {
 
 export function ContextWindowIndicator({
   showLabel = false,
+  recorded = false,
   requestBudget,
   totalTokens,
   tokenLimit,
-  pressureThreshold,
   alerts,
   usageSource,
   capacitySource,
@@ -73,24 +74,29 @@ export function ContextWindowIndicator({
   const colorClass = getProgressColor(percentage ?? 0);
 
   return (
-    <div className="flex shrink-0 items-center" data-testid="context-window-indicator">
+    <div
+      className="flex shrink-0 items-center"
+      data-testid="context-window-indicator"
+      style={showLabel && percentage === undefined ? { visibility: 'hidden' } : undefined}
+    >
       <BottomMenuAlertPopover
         alerts={alerts}
         triggerLabel={label}
-        triggerDescription={title}
+        triggerDescription={recorded && percentage !== undefined
+          ? intl.formatMessage({ id: 'contextHint.recorded', defaultMessage: 'Last recorded usage: {value}%' }, { value: percentage })
+          : title}
         showIndicator={false}
         triggerClassName={showLabel ? 'min-h-7 gap-1.5 rounded-md px-2 text-xs text-text-secondary tabular-nums hover:bg-background-secondary focus-visible:outline focus-visible:outline-2' : 'size-8 justify-center rounded-full p-0 hover:bg-background-secondary focus-visible:outline focus-visible:outline-2'}
         preview={
           <>
             {percentage !== undefined && (
               <p className="mb-1 tabular-nums">
-                {intl.formatMessage({ id: 'contextHint.used', defaultMessage: '{value}% used' }, { value: percentage })}
+                {recorded
+                  ? intl.formatMessage({ id: 'contextHint.recorded', defaultMessage: 'Last recorded usage: {value}%' }, { value: percentage })
+                  : intl.formatMessage({ id: 'contextHint.used', defaultMessage: '{value}% used' }, { value: percentage })}
               </p>
             )}
             <p className="font-medium tabular-nums">{compactCounts}</p>
-            {pressureThreshold !== undefined && <p className="mt-1 tabular-nums">
-              {intl.formatMessage({ id: 'contextHint.threshold', defaultMessage: 'Auto-compaction threshold' })} · {pressureThreshold.toLocaleString(locale)} tokens ({Math.round(100 * pressureThreshold / tokenLimit)}%)
-            </p>}
           </>
         }
       >
@@ -104,18 +110,7 @@ export function ContextWindowIndicator({
             strokeWidth="3"
             className="opacity-20"
           />
-          {percentage === undefined ? (
-            <circle
-              cx="10"
-              cy="10"
-              r="7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeDasharray="2 4"
-              className="opacity-40"
-            />
-          ) : (
+          {percentage !== undefined && (
             <circle
               cx="10"
               cy="10"
@@ -130,7 +125,12 @@ export function ContextWindowIndicator({
             />
           )}
         </svg>
-        {showLabel && <span>{intl.formatMessage({ id: 'contextHint.label', defaultMessage: 'Context' })} {percentage === undefined ? '—' : `${percentage}%`}</span>}
+        {showLabel && (
+          <span>
+            {intl.formatMessage({ id: 'contextHint.label', defaultMessage: 'Context' })}{' '}
+            {percentage === undefined ? <span aria-hidden="true" className="inline-block w-[2.5ch]" /> : `${percentage}%`}
+          </span>
+        )}
       </BottomMenuAlertPopover>
     </div>
   );

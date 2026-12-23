@@ -3855,13 +3855,13 @@
     "defaultMessage": "Riscontri nella cache"
   },
   "composerStats.cacheDetail": {
-    "defaultMessage": "Ultima richiesta al modello segnalata: {cached} token di input nella cache / {prompt} token di input totali. Le scritture nella cache non contano come riscontri."
+    "defaultMessage": "In questa chat, {cached} token di input su {prompt} sono stati letti dalla cache."
   },
   "composerStats.cacheUnavailable": {
     "defaultMessage": "Non segnalato"
   },
   "composerStats.cacheUnknown": {
-    "defaultMessage": "L’ultima richiesta non dispone ancora di dati utilizzabili sulla cache. I dati mancanti non indicano un tasso di riscontri dello 0%."
+    "defaultMessage": "Nessun dato della cache per questa chat."
   },
   "composerStats.live": {
     "defaultMessage": "Velocità di generazione attuale"
@@ -3958,6 +3958,9 @@
   },
   "contextHint.usage": {
     "defaultMessage": "Utilizzo del contesto"
+  },
+  "contextHint.recorded": {
+    "defaultMessage": "Ultimo utilizzo registrato: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% utilizzato"

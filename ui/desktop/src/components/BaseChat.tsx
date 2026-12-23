@@ -33,6 +33,7 @@ import { ChatType } from '../types/chat';
 import { useIsMobile } from '../hooks/use-mobile';
 import { useNavigationContextSafe } from './Layout/NavigationContext';
 import { cn } from '../utils';
+import { useAcpChatSessionSnapshot } from '../acp/chatSessionStore';
 import { useChatSession } from '../hooks/useChatSession';
 import { acpDeleteSession, acpUpdateWorkingDir } from '../acp/sessions';
 import { useNavigation } from '../hooks/useNavigation';
@@ -129,6 +130,32 @@ interface BaseChatProps {
   initialMessage?: UserInput;
   noAutoSubmit?: boolean;
 }
+
+// The timeline follows tools and state boundaries. Streaming prose belongs to the transcript.
+const SessionProgress = React.memo(function SessionProgress({
+  sessionId, reading, pendingProgress, observedChildren, stopping,
+}: Pick<BaseChatProps, 'sessionId' | 'pendingProgress'> & {
+  reading: React.MutableRefObject<ProgressReading | null>;
+  observedChildren: ReturnType<typeof useObservedSubagentModels>;
+  stopping: boolean;
+}) {
+  const snapshot = useAcpChatSessionSnapshot(sessionId, true);
+  const messages = snapshot?.chatState === ChatState.LoadingConversation ? [] : snapshot?.messages ?? [];
+  return <TaskProgressMenu
+    sessionId={sessionId}
+    reading={reading}
+    pendingProgress={pendingProgress}
+    assistants={currentAssistantActivity(messages, sessionId, observedChildren)}
+    stopping={stopping}
+    messages={messages}
+    snapshot={snapshot && {
+      session: snapshot.session,
+      chatState: snapshot.chatState,
+      promptActivity: snapshot.promptActivity,
+      activeToolCallIds: snapshot.activeToolCallIds,
+    }}
+  />;
+});
 
 export default function BaseChat({
   setChat,
@@ -336,6 +363,7 @@ export default function BaseChat({
   const assistants = useMemo(() => currentAssistantActivity(messages, sessionId, observedChildren),
     [messages, sessionId, observedChildren]);
   const workStatus = useWorkStatus({
+    visible: isActiveSession,
     assistantCount: assistants?.laterTool && !assistants.active ? undefined : assistants?.active,
     chatState,
     activity: promptActivity,
@@ -853,15 +881,13 @@ export default function BaseChat({
               className="ml-auto min-w-0 w-[min(20rem,70%)] empty:hidden"
             />
             {isActiveSession && (
-              <TaskProgressMenu
-                assistants={assistants}
+              <SessionProgress
+                observedChildren={observedChildren}
                 reading={progressReading}
                 sessionId={sessionId}
                 pendingProgress={pendingProgress}
                 key={sessionId}
-                messages={messages}
                 stopping={!!cancelling}
-                snapshot={{ session, chatState, promptActivity, activeToolCallIds }}
               />
             )}
           </header>
@@ -1008,7 +1034,7 @@ export default function BaseChat({
           <ConversationTimeline active={isActiveSession && !showHistoryLoading}
             key={sessionId} messages={presentedHistory} scrollRef={scrollRef} onNavigate={navigateToTurn}
           />
-          {showHistoryLoading && !preview && <ConversationLoading key={sessionId} refreshing={refreshing} />}
+          {showHistoryLoading && !preview && <ConversationLoading key={`loading:${sessionId}`} refreshing={refreshing} />}
 
           {!atLatest && !showHistoryLoading && (
             <button
@@ -1150,10 +1176,7 @@ export default function BaseChat({
             )}
             <div
               hidden={!!workspaceReconfirmation && !loadingHistory}
-              className={cn(
-                'relative z-10 mx-4 mb-1',
-                !disableAnimation && 'animate-[fadein_400ms_ease-in_forwards]'
-              )}
+              className="relative z-10 mx-4 mb-1"
             >
               <ChatInput
                 externalModelOpenRequest={modelOpenRequest}
@@ -1194,6 +1217,7 @@ export default function BaseChat({
                 requestBudget={tokenState.requestBudget}
                 pressureThreshold={tokenState.pressureThreshold}
                 contextUsageSource={tokenState.contextUsageSource}
+                replayedContext={tokenState.replayedContext}
                 sessionStats={tokenState.sessionStats}
                 liveSpeed={tokenState.liveSpeed}
                 lastSampledSpeed={tokenState.lastSampledSpeed}

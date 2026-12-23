@@ -78,7 +78,8 @@ export interface AcpChatSessionSnapshot {
   pendingCancelPromptAttemptId: string | null;
 }
 
-type SnapshotListener = (snapshot: AcpChatSessionSnapshot, textChunk?: boolean) => void;
+type PaintUpdate = 'text' | 'usage';
+type SnapshotListener = (snapshot: AcpChatSessionSnapshot, paint?: PaintUpdate) => void;
 
 interface StoreEntry extends AcpChatSessionSnapshot {
   liveToolCallIds: Set<string>;
@@ -295,7 +296,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
 
   const petObservations = new Map<string, string>();
   const petLiveSessions = new Set<string>();
-  const notify = (sessionId: string, entry: StoreEntry, textChunk = false): AcpChatSessionSnapshot => {
+  const notify = (sessionId: string, entry: StoreEntry, paint?: PaintUpdate): AcpChatSessionSnapshot => {
     const snapshot = snapshotFromEntry(entry);
     // Replay rebuilds the transcript in chunks. Publish the reconciled task once
     // finishSessionLoad has applied the host's current run and terminal state.
@@ -321,7 +322,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     const listeners = listenersBySessionId.get(sessionId);
     if (listeners) {
       for (const listener of listeners) {
-        listener(snapshot, textChunk);
+        listener(snapshot, paint);
       }
     }
     trimIdleHistory(sessionId);
@@ -330,6 +331,11 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
 
   const setSessionMetadata: AcpChatSessionActions['setSessionMetadata'] = (sessionId, session) => {
     const entry = getOrCreateEntry(sessionId);
+    if (entry.tokenState.replayedContext && entry.session && session &&
+        (entry.session.provider_name !== session.provider_name ||
+         entry.session.model_config?.model_name !== session.model_config?.model_name)) {
+      entry.tokenState = { ...entry.tokenState, replayedContext: false };
+    }
     entry.session = session;
     return notify(sessionId, entry);
   };
@@ -485,6 +491,9 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
     const entry = getOrCreateEntry(sessionId);
     if (entry.promptRequestId != null) return false;
     entry.promptRequestId = requestId;
+    if (entry.tokenState.replayedContext) {
+      entry.tokenState = { ...entry.tokenState, replayedContext: false };
+    }
     notify(sessionId, entry);
     return true;
   };
@@ -873,7 +882,7 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       ? snapshotFromEntry(entry)
       : notify(notification.sessionId, entry,
           (update.sessionUpdate === 'agent_message_chunk' ||
-            update.sessionUpdate === 'agent_thought_chunk') && update.content.type === 'text');
+            update.sessionUpdate === 'agent_thought_chunk') && update.content.type === 'text' ? 'text' : undefined);
     if (replayStarted !== undefined) recordSessionReplay(notification.sessionId, replayStarted);
     return snapshot;
   };
@@ -972,7 +981,8 @@ function createAcpChatSessionStoreInternal(): AcpChatSessionStoreInternal {
       applyChatStateChanges(entry, changes);
       return entry.sessionReplayActive
         ? snapshotFromEntry(entry)
-        : notify(notification.sessionId, entry);
+        : notify(notification.sessionId, entry,
+            changes.length && changes.every(change => change.type === 'tokenState') ? 'usage' : undefined);
     };
 
   const applyPermissionRequest: AcpChatSessionActions['applyPermissionRequest'] = (request) => {
@@ -1100,18 +1110,37 @@ export function useAcpChatSessionSnapshot(sessionId: string, background = false)
     // but render its first loading state and final snapshot rather than every token.
     let replayLoading = initialSnapshot?.chatState === ChatState.LoadingConversation;
     let previousState = initialSnapshot?.chatState;
-    return acpChatSessionStoreInternal.subscribe(sessionId, (snapshot, textChunk) => {
-      // Only skip repeated prose/thought paints. The store and other subscribers
+    let frame: number | undefined;
+    const cancelPaint = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+    };
+    const unsubscribe = acpChatSessionStoreInternal.subscribe(sessionId, (snapshot, paint) => {
+      // Only skip repeated prose and meter paints. The store and other subscribers
       // still receive every event, including tools, approvals and terminal state.
       const sameState = previousState === snapshot.chatState;
       previousState = snapshot.chatState;
-      if (background && textChunk && sameState &&
-          (snapshot.chatState === ChatState.Streaming || snapshot.chatState === ChatState.Thinking)) return;
+      if (paint && sameState &&
+          (snapshot.chatState === ChatState.Streaming || snapshot.chatState === ChatState.Thinking)) {
+        if (background) return;
+        if (paint === 'text' && typeof requestAnimationFrame === 'function') {
+          frame ??= requestAnimationFrame(() => {
+            frame = undefined;
+            setSnapshotState({ sessionId, background, snapshot: acpChatSessionStoreInternal.getSnapshot(sessionId) });
+          });
+          return;
+        }
+      }
+      cancelPaint();
       const loading = snapshot.chatState === ChatState.LoadingConversation;
       if (loading && replayLoading) return;
       replayLoading = loading;
       setSnapshotState({ sessionId, background, snapshot });
     });
+    return () => {
+      cancelPaint();
+      unsubscribe();
+    };
   }, [sessionId, background]);
 
   // The first visible render must already contain the complete hidden tail.
@@ -1181,7 +1210,7 @@ function applyChatStateChanges(entry: StoreEntry, changes: AcpChatStateChange[])
           change.tokenState.contextCapacitySource === undefined
             ? { contextCapacitySource: undefined }
             : {}),
-          ...(change.tokenState.totalTokens !== undefined ? { contextUsageKnown: true } : {}),
+          ...(change.tokenState.totalTokens !== undefined ? { contextUsageKnown: true, replayedContext: entry.sessionReplayActive } : {}),
         };
         break;
       case 'progressMessage':

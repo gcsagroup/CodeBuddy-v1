@@ -43,6 +43,27 @@ it('separates a streamed work caption from reply text without consuming user tex
   }
 });
 
+it('keeps replayed usage paired with its window until the model changes or a new request starts', () => {
+  const id = 'replayed-window';
+  try {
+    for (const action of ['model', 'send']) {
+      acpChatSessionActions.startSessionLoad(id);
+      acpChatSessionActions.applyAcpGooseSessionNotification({ sessionId: id, update: {
+        sessionUpdate: 'status_message', status: { type: 'progress', message: '', data: {
+          schema_version: 1, event: 'context_meter', used: 3361, contextLimit: 262144, source: 'local_estimate',
+        } },
+      } });
+      acpChatSessionActions.finishSessionLoad(id, session(id));
+      expect(acpChatSessionActions.setSessionMetadata(id, session(id)).tokenState.replayedContext).toBe(true);
+      if (action === 'model') acpChatSessionActions.setSessionMetadata(id, { ...session(id), provider_name: 'other' });
+      else acpChatSessionActions.startPromptRequest(id, 'next');
+      expect(acpChatSessionStore.getSnapshot(id)?.tokenState.replayedContext).toBe(false);
+    }
+  } finally {
+    acpChatSessionActions.deleteSnapshot(id);
+  }
+});
+
 it('preserves a final single-line answer on replay without exposing a streaming caption', () => {
   const id = 'caption-only-reply';
   try {
@@ -2710,7 +2731,59 @@ describe('acpChatSessionStore', () => {
 describe('useAcpChatSessionSnapshot', () => {
   const sessionId = 'hook-session-1';
 
-  it('skips hidden text paints, keeps the store live and catches up on activation', () => {
+  it('paints the latest burst once and never delays or overwrites a stop', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    try {
+      const id = 'paint-burst';
+      acpChatSessionActions.setChatState(id, ChatState.Streaming);
+      const view = renderHook(() => useAcpChatSessionSnapshot(id));
+      const burst = () => act(() => {
+        for (let i = 0; i < 20; i++) acpChatSessionActions.applyAcpSessionNotification({
+          sessionId: id,
+          update: { sessionUpdate: 'agent_message_chunk', messageId: 'stream', content: { type: 'text', text: 'a' } },
+        });
+      });
+      burst();
+      expect(vi.getTimerCount()).toBe(1);
+      act(() => { vi.advanceTimersByTime(17); });
+      expect(view.result.current?.messages[0].content).toEqual([{ type: 'text', text: 'a'.repeat(20) }]);
+      burst();
+      act(() => { acpChatSessionActions.setChatState(id, ChatState.Idle); });
+      expect(view.result.current?.chatState).toBe(ChatState.Idle);
+      expect(view.result.current?.messages[0].content).toEqual([{ type: 'text', text: 'a'.repeat(40) }]);
+      expect(vi.getTimerCount()).toBe(0);
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('keeps live meters in the composer without waking progress or hiding the next tool', () => {
+    const id = 'streaming-meters';
+    acpChatSessionActions.setChatState(id, ChatState.Streaming);
+    const progress = renderHook(() => useAcpChatSessionSnapshot(id, true));
+    const composer = renderHook(() => useAcpChatSessionSnapshot(id));
+    const initial = progress.result.current;
+    act(() => {
+      acpChatSessionActions.applyAcpGooseSessionNotification({ sessionId: id, update: {
+        sessionUpdate: 'usage_update', used: 800, contextLimit: 128_000,
+        accumulatedInputTokens: 800, accumulatedOutputTokens: 0,
+      } });
+    });
+    expect(composer.result.current?.tokenState.totalTokens).toBe(800);
+    expect(progress.result.current).toBe(initial);
+    act(() => {
+      acpChatSessionActions.applyAcpSessionNotification({ sessionId: id, update: {
+        sessionUpdate: 'tool_call', toolCallId: 'live', title: 'Read', status: 'in_progress',
+      } });
+    });
+    expect(progress.result.current?.messages).toHaveLength(1);
+    expect(progress.result.current?.tokenState.totalTokens).toBe(800);
+    progress.unmount();
+    composer.unmount();
+  });
+
+  it('skips hidden text paints, keeps the store live and catches up on activation', async () => {
     const id = 'background-stream';
     acpChatSessionActions.setChatState(id, ChatState.Streaming);
     const view = renderHook((hidden) => useAcpChatSessionSnapshot(id, hidden), { initialProps: true });
@@ -2729,6 +2802,7 @@ describe('useAcpChatSessionSnapshot', () => {
     view.rerender(false);
     expect(view.result.current?.messages[0].content).toEqual(text);
     chunk();
+    await act(async () => { await new Promise<void>(resolve => requestAnimationFrame(() => resolve())); });
     expect(view.result.current?.messages[0].content).toEqual([{ type: 'text', text: 'x'.repeat(52) }]);
     view.rerender(true);
     act(() => { acpChatSessionActions.setChatState(id, ChatState.WaitingForUserInput); });

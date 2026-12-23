@@ -2262,6 +2262,17 @@ export class Compat {
               : part)));
           }
         }));
+        // Older meters saved only speed. Reuse the native projection opened for
+        // permissions, without persisting anything or summing rendered messages.
+        const oldMeter = current.usageUpdates?.findLast(u => u.status?.data?.sessionStats);
+        let restoredStats;
+        if (oldMeter && oldMeter.status.data.sessionStats.promptTokens == null &&
+            !legacy && !s.readonlyHistory && !this.active.has(s.id) && this.driver.contextUsage) {
+          try {
+            restoredStats = (await this.driver.contextUsage(s.id)).sessionStats;
+          } catch { /* Missing native usage must not block history replay. */ }
+          current = readHistory();
+        }
         // Preview reads can yield while a live turn publishes or finalizes.
         // Capture its current high water mark only after I/O, then keep reset
         // and replay synchronous so old history cannot interleave with live data.
@@ -2326,9 +2337,14 @@ export class Compat {
             connection.notify("session/update", { sessionId: s.id, update });
             dispatchedUpdates++;
           }
+          const restoreMeter = restoredStats && !liveReplay
+            ? transcript.usageUpdates.findLast(u => u.status?.data?.sessionStats)
+            : undefined;
           const reportTitles = new Map();
           for (let update of transcript.usageUpdates) {
             const data = update.status?.data;
+            if (update === restoreMeter && data.sessionStats.promptTokens == null)
+              update = { ...update, status: { ...update.status, data: { ...data, sessionStats: restoredStats } } };
             if (data?.event === 'managed_turn_result' && data.outcome === 'completed' && !data.title && typeof data.sessionId === 'string') {
               if (!reportTitles.has(data.sessionId))
                 reportTitles.set(data.sessionId, this.store.readSession(data.sessionId, { fields: ['title'] })?.title);

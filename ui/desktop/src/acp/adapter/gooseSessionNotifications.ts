@@ -37,7 +37,13 @@ function contextSources(update: unknown): Partial<TokenState> {
   return {
     ...(isRecord(stats) && typeof stats.decodeTokens === 'number' && Number.isFinite(stats.decodeTokens) && stats.decodeTokens >= 0 &&
       typeof stats.decodeMs === 'number' && Number.isFinite(stats.decodeMs) && stats.decodeMs >= 0
-      ? { sessionStats: { decodeTokens: stats.decodeTokens, decodeMs: stats.decodeMs } } : {}),
+      ? { sessionStats: {
+          decodeTokens: stats.decodeTokens, decodeMs: stats.decodeMs,
+          ...(typeof stats.cacheReadTokens === 'number' && Number.isSafeInteger(stats.cacheReadTokens) &&
+            typeof stats.promptTokens === 'number' && Number.isSafeInteger(stats.promptTokens) &&
+            stats.cacheReadTokens >= 0 && stats.cacheReadTokens <= stats.promptTokens
+            ? { cacheReadTokens: stats.cacheReadTokens, promptTokens: stats.promptTokens } : {}),
+        } } : {}),
     ...(source === 'provider_actual' ||
     source === 'local_estimate' ||
     source === 'streaming_estimate'

@@ -674,6 +674,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     const meter = ctx.tokenMeter.measure(session);
     const usage = snapshot.values.tokenUsage;
     const pressure = snapshot.values.contextPressure;
+    const accumulatedInputTokens = (usage?.uncachedInputTokens ?? 0) + (usage?.cacheReadTokens ?? 0) + (usage?.cacheWriteTokens ?? 0);
     return {
       type: 'context_usage', sessionId: session.id, revision: meter.logRevision,
       used: meter.totalTokens, contextLimit: pressure?.contextWindow,
@@ -682,9 +683,13 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       // Occupancy includes estimated changes since the provider anchor; it is
       // not a live billing counter and does not include uncommitted stream text.
       source: meter.baseline.kind === 'usage' && meter.surfaceDeltaTokens === 0 ? 'provider_actual' : 'local_estimate',
-      accumulatedInputTokens: (usage?.uncachedInputTokens ?? 0) + (usage?.cacheReadTokens ?? 0) + (usage?.cacheWriteTokens ?? 0),
+      accumulatedInputTokens,
       accumulatedOutputTokens: usage?.outputTokens ?? 0,
-      sessionStats: snapshot.values.sessionStats,
+      sessionStats: {
+        ...snapshot.values.sessionStats,
+        // Keep both counters from the same whole-log projection, including on replay.
+        ...(usage && { cacheReadTokens: usage.cacheReadTokens, promptTokens: accumulatedInputTokens }),
+      },
     };
   }
   function settleRun(agent) {

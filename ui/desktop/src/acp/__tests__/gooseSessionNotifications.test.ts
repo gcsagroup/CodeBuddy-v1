@@ -11,11 +11,11 @@ it('accepts official performance metadata and rejects malformed optional stats w
   const update = { sessionUpdate: 'status_message' as const,
     status: { type: 'progress' as const, message: '', data: {
       schema_version: 1, event: 'context_meter', used: 300, contextLimit: 10000,
-      sessionStats: { decodeTokens: 440, decodeMs: 2000 },
+      sessionStats: { decodeTokens: 440, decodeMs: 2000, cacheReadTokens: 820, promptTokens: 1000 },
     } } };
   expect(applyGooseSessionNotification(makeState(), gooseUpdate(update))).toEqual([
     expect.objectContaining({ type: 'tokenState', tokenState: expect.objectContaining({
-      totalTokens: 300, sessionStats: { decodeTokens: 440, decodeMs: 2000 },
+      totalTokens: 300, sessionStats: { decodeTokens: 440, decodeMs: 2000, cacheReadTokens: 820, promptTokens: 1000 },
     }) }),
   ]);
   update.status.data.sessionStats.decodeMs = -1;

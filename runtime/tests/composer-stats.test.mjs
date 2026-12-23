@@ -130,6 +130,8 @@ test('official sessionStats survives reload and reaches ACP without counting idl
     await driver.prompt(sessionId, 'Respond with plain text only.', { onEvent: e => events.push(e) });
     const meter = await driver.contextUsage(sessionId);
     assert.equal(meter.sessionStats.decodeTokens, 40);
+    assert.equal(meter.sessionStats.cacheReadTokens, 820);
+    assert.equal(meter.sessionStats.promptTokens, 1000);
     assert.ok(meter.sessionStats.decodeMs >= 50);
     const receipt = events.find(e => e.type === 'usage');
     assert.equal(receipt.cacheReadTokens, 820);

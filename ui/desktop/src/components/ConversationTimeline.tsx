@@ -5,6 +5,9 @@ import type { ScrollAreaHandle } from './ui/scroll-area';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import './conversationTimeline.css';
 
+// Rail inset (2px), full hit area (26px), and 12px clear of the text.
+const minTimelineGutter = 2 + 26 + 12;
+
 const labels = defineMessages({
   navigation: { id: 'conversationTimeline.navigation', defaultMessage: 'Conversation timeline' },
   turn: { id: 'conversationTimeline.turn', defaultMessage: 'Go to turn {number}: {text}' },
@@ -39,6 +42,7 @@ export const ConversationTimeline = memo(function ConversationTimeline({
   const intl = useIntl();
   const railRef = useRef<HTMLElement>(null);
   const currentTickRef = useRef<HTMLButtonElement>(null);
+  const [narrow, setNarrow] = useState(false);
   const [visibility, setVisibility] = useState<{ firstVisibleId?: string; visible: string[] }>({
     visible: [],
   });
@@ -81,7 +85,15 @@ export const ConversationTimeline = memo(function ConversationTimeline({
     const update = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        const top = viewport.getBoundingClientRect().top + viewport.clientTop;
+        const bounds = viewport.getBoundingClientRect();
+        const firstTurn = viewport.querySelector<HTMLElement>('[data-chat-turn-id]');
+        const gutter = firstTurn ? firstTurn.getBoundingClientRect().left - bounds.left : 0;
+        setNarrow(gutter < minTimelineGutter);
+        if (gutter < minTimelineGutter) {
+          setPreviewId(undefined);
+          return;
+        }
+        const top = bounds.top + viewport.clientTop;
         const bottom = top + viewport.clientHeight;
         const anchors = Array.from(viewport.querySelectorAll<HTMLElement>('[data-chat-turn-id]'));
         const visible: string[] = [];
@@ -107,6 +119,9 @@ export const ConversationTimeline = memo(function ConversationTimeline({
     viewport.addEventListener('scroll', update, { passive: true });
     const resize = new ResizeObserver(update);
     resize.observe(viewport);
+    // Opening a side panel can change the reading gutters at the same viewport width.
+    const column = viewport.querySelector('.codepro-chat-history');
+    if (column) resize.observe(column);
     // History expansion, streamed replies and disclosure changes can move turns
     // without a scroll event or a viewport resize.
     if (viewport.firstElementChild) resize.observe(viewport.firstElementChild);
@@ -128,9 +143,9 @@ export const ConversationTimeline = memo(function ConversationTimeline({
     const bottom = top + tick.offsetHeight;
     if (top < rail.scrollTop) rail.scrollTop = top;
     else if (bottom > rail.scrollTop + rail.clientHeight) rail.scrollTop = bottom - rail.clientHeight;
-  }, [active, visibility.firstVisibleId, turns.length]);
+  }, [active, narrow, visibility.firstVisibleId, turns.length]);
 
-  if (turns.length < 2) return null;
+  if (narrow || turns.length < 2) return null;
   return (
     <nav hidden={!active} ref={railRef} className="conversation-timeline" aria-label={intl.formatMessage(labels.navigation)}>
       {turns.map((turn, index) => (

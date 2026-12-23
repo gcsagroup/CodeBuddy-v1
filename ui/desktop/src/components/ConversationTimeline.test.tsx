@@ -18,18 +18,25 @@ vi.mock('./ui/Tooltip', async (importOriginal) => {
 afterEach(() => vi.unstubAllGlobals());
 
 it('highlights every visible turn including clipped edges and clears turns after scrolling away', async () => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  let resize!: () => void;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(private callback: () => void) {}
+    observe(element: Element) { if (element === viewport) resize = this.callback; }
+    unobserve() {}
+    disconnect() {}
+  });
   const viewport = document.createElement('div');
   const content = document.createElement('div');
   viewport.append(content);
   document.body.append(viewport);
   Object.defineProperty(viewport, 'clientHeight', { value: 200 });
-  viewport.getBoundingClientRect = () => new DOMRect(0, 0, 400, 200);
+  let gutter = 60;
+  viewport.getBoundingClientRect = () => new DOMRect(240, 0, 720, 200);
   let offset = 0;
   const messages: Message[] = Array.from({ length: 8 }, (_, index) => {
     const anchor = document.createElement('section');
     anchor.dataset.chatTurnId = `turn-${index}`;
-    anchor.getBoundingClientRect = () => new DOMRect(0, index * 100 - 50 - offset, 400, 100);
+    anchor.getBoundingClientRect = () => new DOMRect(240 + gutter, index * 100 - 50 - offset, 400, 100);
     content.append(anchor);
     return {
       id: `turn-${index}`,
@@ -67,6 +74,16 @@ it('highlights every visible turn including clipped edges and clears turns after
     await waitFor(() => expect(visibleTurns()).toEqual([2, 3]));
     expect(view.container.querySelectorAll('[aria-current]')).toHaveLength(1);
     expect(tooltipRenders.mock.calls.length - rendered).toBe(4);
+    fireEvent.focus(screen.getAllByRole('button')[2]);
+    await screen.findByRole('tooltip');
+    gutter = 26;
+    resize();
+    await waitFor(() => expect(screen.queryByRole('navigation')).toBeNull());
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    gutter = 60;
+    resize();
+    await waitFor(() => expect(visibleTurns()).toEqual([2, 3]));
+    expect(screen.queryByRole('tooltip')).toBeNull();
   } finally {
     view.unmount();
     viewport.remove();

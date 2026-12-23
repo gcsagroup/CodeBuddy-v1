@@ -66,6 +66,18 @@ it('uses metadata from the completed replay without a redundant round trip', asy
   expect(client.goose.sessionInfo_unstable).toHaveBeenCalledTimes(1);
 });
 
+it('opens a listed workspace in one request and takes fresh metadata from replay', async () => {
+  const loaded = sessionInfo({ cwd: '/saved' });
+  const client = {
+    goose: { sessionInfo_unstable: vi.fn() },
+    loadSession: vi.fn().mockResolvedValue({ _meta: { sessionInfo: loaded } }),
+  };
+  vi.mocked(getAcpClient).mockResolvedValue(client as unknown as Awaited<ReturnType<typeof getAcpClient>>);
+  expect((await acpLoadSession('session-1', { cwd: '/listed' })).sessionInfo).toEqual(loaded);
+  expect(client.loadSession).toHaveBeenCalledWith({ sessionId: 'session-1', cwd: '/listed', mcpServers: [] });
+  expect(client.goose.sessionInfo_unstable).not.toHaveBeenCalled();
+});
+
 function sessionInfo(overrides: Partial<SessionInfo> = {}): SessionInfo {
   return {
     sessionId: 'session-1',

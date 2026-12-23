@@ -51,6 +51,7 @@ import {
 } from './sessions';
 
 export interface AcpLoadSessionOptions {
+  cwd?: string;
   onSessionLoaded?: () => void;
 }
 
@@ -349,7 +350,7 @@ async function loadSessionFromServer(
 ): Promise<void> {
   let pending = restoringSessions.get(sessionId);
   if (!pending) {
-    pending = restoreSessionFromServer(sessionId);
+    pending = restoreSessionFromServer(sessionId, options.cwd);
     restoringSessions.set(sessionId, pending);
   }
   try {
@@ -359,7 +360,7 @@ async function loadSessionFromServer(
   }
 }
 
-async function restoreSessionFromServer(sessionId: string): Promise<boolean> {
+async function restoreSessionFromServer(sessionId: string, cwd?: string): Promise<boolean> {
   ensureSessionLoadTiming(sessionId);
   traceSessionLoad(sessionId, 'load_start');
   if (!isAcpSessionLoadInFlight(sessionId)) {
@@ -368,7 +369,9 @@ async function restoreSessionFromServer(sessionId: string): Promise<boolean> {
 
   for (let attempt = 0; ; attempt += 1) {
     try {
-      const { sessionInfo, meta } = await acpLoadSession(sessionId);
+      const { sessionInfo, meta } = cwd && attempt === 0
+        ? await acpLoadSession(sessionId, { cwd })
+        : await acpLoadSession(sessionId);
 
       window.dispatchEvent(
         new CustomEvent(AppEvents.SESSION_EXTENSIONS_LOADED, { detail: { sessionId } })

@@ -312,7 +312,9 @@ async function loadAcpSession(
   const readSessionInfo = async () => (await client.goose.sessionInfo_unstable({ sessionId })).session;
   let cwd = options.cwd;
   let initialSessionInfo: SessionInfo | undefined;
-  if (cwd === undefined || !options.workspaceLeaseId) {
+  // A sidebar path saves one round trip. The host validates its own saved
+  // workspace, and replay (or the recovery read below) supplies fresh metadata.
+  if (cwd === undefined) {
     initialSessionInfo = await readSessionInfo();
     traceSessionLoad(sessionId, 'initial_metadata');
     cwd ??= initialSessionInfo.cwd;

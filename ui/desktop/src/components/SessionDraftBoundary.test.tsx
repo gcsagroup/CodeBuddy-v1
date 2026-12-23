@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
+import { loadSessionDraft } from '../utils/newTaskDraft';
 import { SessionDraftBoundary } from './SessionDraftBoundary';
 
 afterEach(() => { delete (window.electron as Partial<typeof window.electron>).newTaskDraft; });
@@ -32,4 +33,12 @@ it('ignores a stale restore response after switching conversations', async () =>
   await screen.findByRole('textbox', { name: 'B' });
   await act(async () => finish({}));
   expect(screen.queryByRole('textbox', { name: 'A' })).toBeNull();
+});
+
+it('opens an already restored sidebar draft without a loading frame', async () => {
+  window.electron.newTaskDraft = vi.fn().mockResolvedValue({});
+  await loadSessionDraft('session:sidebar-ready');
+  render(<SessionDraftBoundary draftKey="session:sidebar-ready"><textarea /></SessionDraftBoundary>, { wrapper: IntlTestWrapper });
+  expect(screen.getByRole('textbox')).toBeVisible();
+  expect(window.electron.newTaskDraft).toHaveBeenCalledTimes(1);
 });

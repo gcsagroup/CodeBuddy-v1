@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { loadSessionDraft } from '../utils/newTaskDraft';
 import { beginSessionLoadTiming } from '../acp/sessionLoadTiming';
 import { acpChatSessionController } from '../acp/chatSessionController';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -311,11 +312,15 @@ export function useNavigationSessions() {
       beginSessionLoadTiming(sessionId, 'sidebar');
       // Start the existing restore transaction before mounting the chat tree.
       // Its controller coalesces the subsequent mount and preserves validation.
-      void acpChatSessionController.loadSession(sessionId);
+      const item = recentSessions.find(s => s.id === sessionId) ?? pinnedSessions.find(s => s.id === sessionId);
+      if (item?.workingDir) void acpChatSessionController.loadSession(sessionId, { cwd: item.workingDir });
+      else void acpChatSessionController.loadSession(sessionId);
+      // Start disk I/O alongside replay. The boundary joins this read and owns retry.
+      void loadSessionDraft(`session:${sessionId}`).catch(() => {});
       const pairPath = workspaceMode === 'codepro' ? '/codepro/pair' : '/pair';
       navigate(`${pairPath}?resumeSessionId=${sessionId}`);
     },
-    [navigate, workspaceMode]
+    [navigate, workspaceMode, recentSessions, pinnedSessions]
   );
 
   return {

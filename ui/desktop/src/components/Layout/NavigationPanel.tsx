@@ -687,6 +687,7 @@ export const Navigation: React.FC<NavigationProps> = ({
     };
   }, []);
 
+  const registryReady = taskStates !== null;
   useEffect(() => {
     const handleStatusUpdate = (event: Event) => {
       const { sessionId, streamState } = (event as CustomEvent).detail;
@@ -695,26 +696,29 @@ export const Navigation: React.FC<NavigationProps> = ({
         // Opening history is a view transition. Only the reconciled session
         // state can conclude a turn that this window has already observed.
         if (streamState === 'loading' && existing?.streamState === 'streaming') return prev;
-        const shouldMarkUnread = existing?.streamState === 'streaming' && streamState === 'idle';
+        if (existing?.streamState === streamState) return prev;
+        // Once the task registry is ready it owns unread badges. Idle is the lookup default.
+        const hasUnreadActivity = !registryReady && (!!existing?.hasUnreadActivity ||
+          (existing?.streamState === 'streaming' && streamState === 'idle'));
+        if (!existing && streamState === 'idle') return prev;
         const next = new Map(prev);
-        next.set(sessionId, {
-          streamState,
-          hasUnreadActivity: existing?.hasUnreadActivity || shouldMarkUnread,
-        });
+        if (streamState === 'idle' && !hasUnreadActivity) next.delete(sessionId);
+        else next.set(sessionId, { streamState, hasUnreadActivity });
         return next;
       });
     };
 
     window.addEventListener(AppEvents.SESSION_STATUS_UPDATE, handleStatusUpdate);
     return () => window.removeEventListener(AppEvents.SESSION_STATUS_UPDATE, handleStatusUpdate);
-  }, []);
+  }, [registryReady]);
 
   const clearUnread = useCallback((sessionId: string) => {
     setSessionStatuses((prev) => {
       const status = prev.get(sessionId);
       if (status?.hasUnreadActivity) {
         const next = new Map(prev);
-        next.set(sessionId, { ...status, hasUnreadActivity: false });
+        if (status.streamState === 'idle') next.delete(sessionId);
+        else next.set(sessionId, { ...status, hasUnreadActivity: false });
         return next;
       }
       return prev;

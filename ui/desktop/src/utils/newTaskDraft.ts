@@ -176,6 +176,7 @@ export async function waitForDraftTextPersistence(key: NewTaskDraftKey): Promise
 }
 
 export const readNewTaskDraft = (key: NewTaskDraftKey): NewTaskDraft => drafts.get(key) ?? {};
+export const isSessionDraftLoaded = (key: SessionDraftKey) => drafts.has(key);
 export async function loadSessionDraft(key: SessionDraftKey) {
   if (drafts.has(key)) return;
   if (!window.electron?.newTaskDraft) return;

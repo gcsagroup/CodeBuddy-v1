@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "Mesajı düzenle"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "Bu mesaj başka bir yerde değiştirildi. Taslağınızı kopyalayın, düzenlemeyi iptal edin ve en son sürümü düzenlemek için mesajı yeniden açın."
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "Görev zaten aldı; işlemeye devam etmek için yeni bir mesaj gönderin."
   },

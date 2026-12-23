@@ -65,6 +65,20 @@ it('clears the draft only after server acknowledgement and retains image identit
  await act(async()=>{release({...snapshot(1),items:[item]});await operation;});
  expect(accepted).toHaveBeenCalledOnce(); expect(view.result.current.snapshot.items[0].images).toEqual(item.images);
 });
+it.each(['saved', 'other'])('reconciles a lost edit reply against the latest row %s', async content => {
+ const original = { ...snapshot(), paused: true, items: [item] };
+ api.mockResolvedValue(original);
+ const view = await ready();
+ act(() => view.result.current.setEditing(item));
+ api.mockRejectedValueOnce(new Error('lost reply'));
+ await act(async () => { await view.result.current.mutate({ action: 'edit', id: item.id, content: 'saved' }); });
+ api.mockResolvedValue({ ...original, revision: 2, commandApplied: true, items: [{ ...item, content }] });
+ await act(async () => { await view.result.current.retry(); });
+ expect(view.result.current.editConflict).toBe(content !== 'saved');
+ await act(async () => {
+   expect(await view.result.current.mutate({ action: 'edit', id: item.id, content: 'second' })).toBe(content === 'saved');
+ });
+});
 it('retries a lost acknowledgement with the identical durable command', async () => {
  const view=await ready();api.mockRejectedValueOnce(new Error('lost reply'));
  await act(async()=>{await view.result.current.mutate({action:'enqueue',items:[item]});});
@@ -79,6 +93,78 @@ it('reconciles applied commands after reload without resending', async () => {
  api.mockClear().mockResolvedValue({...snapshot(1),commandApplied:true});
  const restored=await ready();expect(api.mock.calls.every(([,c])=>c.action==='get')).toBe(true);
  expect(restored.result.current.busy).toBe(false);
+});
+it('opens the editor after stop already paused the unchanged item and saves at the new revision', async () => {
+  api.mockResolvedValue({ ...snapshot(1), items: [item] });
+  const view = await ready();
+  const stopped = { ...snapshot(2), activeRunId: null, paused: true, items: [item] };
+  api.mockRejectedValueOnce(Object.assign(new Error('conflict'), { code: -32602 }))
+    .mockResolvedValueOnce(stopped);
+  await act(async () => {
+    expect(await view.result.current.mutate({ action: 'begin-edit', id: item.id })).toBe(true);
+  });
+  expect(view.result.current.error).toBeNull();
+  expect(api.mock.calls.filter(([, c]) => c.action !== 'get')).toHaveLength(1);
+  api.mockResolvedValue({ ...stopped, revision: 3, items: [{ ...item, content: 'updated' }] });
+  await act(async () => {
+    expect(await view.result.current.mutate({ action: 'edit', id: item.id, content: 'updated' })).toBe(true);
+  });
+  expect(api).toHaveBeenLastCalledWith('s', expect.objectContaining({ action: 'edit', revision: 2 }));
+  expect(view.result.current.snapshot.paused).toBe(true);
+});
+it.each([
+  { items: [{ ...item, content: 'changed elsewhere' }] },
+  { items: [{ ...item, state: 'dispatching' as const }] },
+  { items: [] },
+  { paused: false },
+  { selection: { id: 'switch', ids: [item.id], expectedRunId: null } },
+])('refuses a stale editor when the target or queue is no longer safe %j', async change => {
+  api.mockResolvedValue({ ...snapshot(1), items: [item] });
+  const view = await ready();
+  api.mockRejectedValueOnce(Object.assign(new Error('conflict'), { code: -32602 }))
+    .mockResolvedValueOnce({ ...snapshot(2), paused: true, items: [item], ...change });
+  await act(async () => {
+    expect(await view.result.current.mutate({ action: 'begin-edit', id: item.id })).toBe(false);
+  });
+  expect(view.result.current.error).toBe('conflict');
+  expect(api.mock.calls.filter(([, c]) => c.action !== 'get')).toHaveLength(1);
+});
+it('saves once against the paused revision when Stop races an open editor', async () => {
+  const initial = { ...snapshot(2), paused: true, items: [item] };
+  api.mockResolvedValue(initial);
+  const view = await ready();
+  const stopped = { ...initial, revision: 3, activeRunId: null };
+  api.mockRejectedValueOnce(Object.assign(new Error('conflict'), { code: -32602 }))
+    .mockResolvedValueOnce(stopped)
+    .mockImplementationOnce(async (_, command) => {
+      const key = Object.keys(localStorage).find(k => k.startsWith('codebuddy-queue-command:'))!;
+      expect(JSON.parse(localStorage.getItem(key)!).commands).toEqual([command]);
+      return { ...stopped, revision: 4, items: [{ ...item, content: 'new' }] };
+    });
+  const accepted = vi.fn();
+  await act(async () => {
+    expect(await view.result.current.mutate({ action: 'edit', id: item.id, content: 'new' }, accepted)).toBe(true);
+  });
+  const edits = api.mock.calls.map(([, c]) => c).filter(c => c.action === 'edit');
+  expect(edits.map(c => c.revision)).toEqual([2, 3]);
+  expect(edits[1].commandId).not.toBe(edits[0].commandId);
+  expect(accepted).toHaveBeenCalledOnce();
+  expect(view.result.current.snapshot.items[0].content).toBe('new');
+});
+it.each(['changed', 'second conflict', 'lost receipt'])('does not overwrite or loop on %s', async scenario => {
+  const initial = { ...snapshot(2), paused: true, items: [item] };
+  api.mockResolvedValue(initial);
+  const view = await ready();
+  const conflict = Object.assign(new Error('conflict'), { code: -32602 });
+  api.mockRejectedValueOnce(scenario === 'lost receipt' ? new Error('timeout') : conflict)
+    .mockResolvedValueOnce({ ...initial, revision: 3,
+      items: [scenario === 'changed' ? { ...item, content: 'remote edit' } : item] })
+    .mockRejectedValueOnce(conflict);
+  await act(async () => {
+    expect(await view.result.current.mutate({ action: 'edit', id: item.id, content: 'new' })).toBe(false);
+  });
+  expect(api.mock.calls.filter(([, c]) => c.action === 'edit')).toHaveLength(scenario === 'second conflict' ? 2 : 1);
+  expect(view.result.current.error).toBeTruthy();
 });
 it('retains edits on revision conflict and uses the refreshed revision', async()=>{
  const view=await ready();api.mockRejectedValueOnce(Object.assign(new Error('changed'),{code:-32602}));

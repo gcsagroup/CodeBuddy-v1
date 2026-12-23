@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "Modifier le message"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "Ce message a été modifié ailleurs. Copiez votre brouillon, annulez la modification, puis rouvrez le message pour modifier la dernière version."
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "Déjà reçu par la tâche ; envoyez un nouveau message pour poursuivre."
   },

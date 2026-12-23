@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import isEqual from 'lodash/isEqual';
 import { inputQueueRequest, type InputQueueSnapshot } from '../acp/inputQueue';
 import { QueuedMessageStorage } from '../utils/queuedMessageStorage';
 
@@ -6,9 +7,15 @@ const empty: InputQueueSnapshot = { version: 1, revision: 0, paused: true, activ
 type Command = Record<string, unknown>;
 type Request = Command & { commandId: string };
 type Pending = { request: Request; recovered: boolean; accepted?: () => void; rejected?: () => void; resolve?: (ok: boolean) => void };
-const createOwner = (sessionId?: string) => ({ sessionId, snapshot: empty, ready: false, attached: false,
+type EditSource = Pick<InputQueueSnapshot['items'][number], 'id' | 'content'>;
+const createOwner = (sessionId?: string) => ({ sessionId, editing: null as EditSource | null, snapshot: empty, ready: false, attached: false,
   sending: false, checking: false, blocked: false, rejectedInput: false, error: null as string | null, commands: [] as Pending[] });
 type Owner = ReturnType<typeof createOwner>;
+// Polls can advance the queue revision while a draft is open. Only the
+// edited row must still match the text from which that draft was made.
+function editConflict({ editing, snapshot }: Owner) {
+  return !!editing && snapshot.items.find(item => item.id === editing.id)?.content !== editing.content;
+}
 const recoveryNotice = '上次操作的回执尚未确认，请刷新或重试确认。';
 function readRequest(value: unknown): Request {
   if (!value || typeof value !== 'object' || Array.isArray(value) ||
@@ -45,6 +52,13 @@ export function useInputQueue(sessionId?: string) {
     const [head, ...remaining] = owner.commands;
     // Read the current tail after the await: new input may have been appended.
     save(owner, remaining);
+    // An acknowledged save may have lost its reply. Rebase the open editor
+    // only if the acknowledged value is still the current server version.
+    const { action, id, content } = head.request;
+    if (accepted && action === 'edit' && owner.editing && owner.editing.id === id &&
+        typeof content === 'string' && owner.snapshot.items.find(row => row.id === id)?.content === content) {
+      owner.editing = { id: owner.editing.id, content };
+    }
     owner.commands = remaining;
     owner.rejectedInput = false;
     owner.blocked = remaining.some(entry => entry.recovered);
@@ -58,9 +72,11 @@ export function useInputQueue(sessionId?: string) {
   const pump = useCallback(async (owner: Owner) => {
     if (!current(owner) || owner.sending || owner.checking || owner.blocked || !owner.commands.length) return;
     owner.sending = true; notify(owner);
+    let retriedEdit = false;
     try {
       while (current(owner) && !owner.blocked && owner.commands.length) {
         const head = owner.commands[0];
+        const before = owner.snapshot;
         try {
           const next = await inputQueueRequest(owner.sessionId!, head.request);
           if (!current(owner)) { head.resolve?.(false); return; }
@@ -68,6 +84,36 @@ export function useInputQueue(sessionId?: string) {
           finishHead(owner, head.request.commandId);
         } catch (reason) {
           if (!current(owner)) { head.resolve?.(false); return; }
+          // Stop can advance the revision between polls, even during editing.
+          // Only reconcile a definitively rejected command, never a lost receipt.
+          const opening = head.request.action === 'begin-edit';
+          const saving = head.request.action === 'edit' && before.paused && !retriedEdit;
+          if ((opening || saving) && !head.recovered && !before.selection &&
+              (reason as { code?: number })?.code === -32602 && before.revision === head.request.revision) {
+            const latest = await inputQueueRequest(owner.sessionId!, { action: 'get' }).catch(() => null);
+            if (!current(owner)) { head.resolve?.(false); return; }
+            if (latest) {
+              publish(owner, latest);
+              const item = latest.items.find(row => row.id === head.request.id);
+              if (latest.revision === owner.snapshot.revision && latest.revision > before.revision &&
+                  latest.paused && !latest.selection && item?.state === 'pending' && !item.deliveryTarget &&
+                  isEqual(item, before.items.find(row => row.id === item.id))) {
+                try {
+                  if (opening) {
+                    // begin-edit only pauses the queue. Stop already did that.
+                    finishHead(owner, head.request.commandId);
+                  } else {
+                    // A revised command needs its own durable ID before dispatch.
+                    const request = { ...head.request, revision: latest.revision, commandId: crypto.randomUUID() };
+                    save(owner, [{ ...head, request }, ...owner.commands.slice(1)]);
+                    head.request = request;
+                    retriedEdit = true;
+                  }
+                  continue;
+                } catch (storageError) { reason = storageError; }
+              }
+            }
+          }
           owner.error = reason instanceof Error ? reason.message : '消息队列操作失败，请刷新确认发送结果。';
           owner.blocked = true;
           owner.rejectedInput = head.request.action === 'enqueue' && (reason as { code?: number })?.code === -32602;
@@ -78,14 +124,14 @@ export function useInputQueue(sessionId?: string) {
           if ((reason as { code?: number })?.code === -32602 && !['enqueue', 'import'].includes(head.request.action as string)) {
             const message = owner.error;
             head.accepted = undefined;
-            try { finishHead(owner, head.request.commandId); owner.error = message; }
+            try { finishHead(owner, head.request.commandId, false); owner.error = message; }
             catch (storageError) { owner.error = String(storageError); }
           }
           break;
         }
       }
     } finally { owner.sending = false; notify(owner); }
-  }, [current, finishHead, notify, publish]);
+  }, [current, finishHead, notify, publish, save]);
   const refresh = useCallback(async () => {
     const owner = state.current;
     if (!owner.sessionId) return;
@@ -102,6 +148,8 @@ export function useInputQueue(sessionId?: string) {
   }, [current, finishHead, publish, pump]);
   const mutate = useCallback(async (command: Command, accepted?: () => void, staged?: () => void, rejected?: () => void) => {
     const owner = state.current;
+    if (owner.editing && (command.action === 'resume' ||
+        (command.action === 'edit' && (owner.editing.id !== command.id || editConflict(owner))))) return false;
     const append = command.action === 'enqueue';
     if (!owner.sessionId || !owner.ready || !current(owner) || owner.blocked || owner.checking ||
         (owner.commands.length > 0 && (!append || owner.commands.some(entry => entry.request.action !== 'enqueue')))) return false;
@@ -219,6 +267,10 @@ export function useInputQueue(sessionId?: string) {
       .map(item => ({ id: item.id as string, content: item.content as string, mode: item.mode === 'steer' ? 'steer' : 'queue', attachmentCount: Array.isArray(item.images) ? item.images.length : 0 })) : []);
   const guide = head?.action === 'enqueue' && Array.isArray(head.items) && head.items.length === 1 &&
     head.items[0]?.mode === 'steer' ? head.items[0] : undefined;
+  const setEditing = useCallback((original: EditSource | null) => {
+    owner.editing = original;
+    notify(owner);
+  }, [owner, notify]);
   const prepareQueueResume = () => {
     // The stop can finish before the next queue poll. Capture its revision at click time.
     const stoppedQueue = refresh().catch(() => undefined);
@@ -230,7 +282,7 @@ export function useInputQueue(sessionId?: string) {
       await mutate({ action: 'resume' });
     };
   };
-  return { snapshot: owner.snapshot, error: owner.error, busy, prepareQueueResume, mutate, retry, requeueRejected, pendingInputs,
+  return { snapshot: owner.snapshot, setEditing, editing: !!owner.editing, editConflict: editConflict(owner), error: owner.error, busy, prepareQueueResume, mutate, retry, requeueRejected, pendingInputs,
     failedGuideId: owner.error && guide ? guide.id as string : undefined, takeRejectedGuide,
     canEnqueue: owner.ready && !owner.blocked && !owner.checking && owner.commands.every(entry => entry.request.action === 'enqueue'),
     canRequeueRejected: !!head && owner.rejectedInput && !owner.sending && !owner.checking,

@@ -480,7 +480,6 @@ function ChatInputContent({
     }
     if (queueSessionIdRef.current === sessionId) onSubmissionAccepted?.();
   };
-  const editingMessageIdRef = useRef<string | null>(null);
   const sendNowInFlightMessageIdsRef = useRef<Set<string>>(new Set());
   sendNowInFlightMessageIdsRef.current = new Set([...serverQueue.snapshot.items
     .filter(item => item.state === 'dispatching' || item.state === 'admitted').map(item => item.id), ...(serverQueue.snapshot.selection?.ids ?? [])]);
@@ -1788,6 +1787,7 @@ function ChatInputContent({
   const continueAction = !stopping && chatState === ChatState.Idle && !draftText.trim() &&
     !pastedImages.length && !allDroppedFiles.length && !isRecording && !isTranscribing
     && onContinue ? () => {
+      if (serverQueue.editing) return;
       // The continuation must own the run before the queue can drain.
       const resume = serverQueue.prepareQueueResume();
       setResumingQueue(true);
@@ -1795,7 +1795,7 @@ function ChatInputContent({
         try { await resume(); } finally { setResumingQueue(false); }
       })).finally(() => setResumingQueue(false));
     } : undefined;
-  const primaryActionDisabled = submissionDisabled || (serverQueue.busy && !serverQueue.canEnqueue) || !continueAction && (
+  const primaryActionDisabled = submissionDisabled || (!!continueAction && serverQueue.editing) || (serverQueue.busy && !serverQueue.canEnqueue) || !continueAction && (
     ((isLoading || queueProcessingBlocked) && !followUpPreference.ready && !isComposerControl(displayValue)) ||
     isCurrentDraftSubmitted ||
     !hasSubmittableContent ||
@@ -1826,14 +1826,14 @@ function ChatInputContent({
     if (onStop) onStop();
   };
   const sendQueued = (ids: string[]) => {
-    if (editingMessageIdRef.current || !ids.length) return;
+    if (serverQueue.editing || !ids.length) return;
     void mutateVisibleQueue({ action: 'next-step', ids,
       expectedRunId: serverQueue.snapshot.activeRunId,
       desktopGeneration: getDesktopOwnership().generation ?? '',
     }, undefined, () => presentPendingStepMessages(queueItems.filter(item => ids.includes(item.id))));
   };
   const prioritizeQueued = (id: string) => {
-    if (queueOperationPending || editingMessageIdRef.current) return;
+    if (queueOperationPending || serverQueue.editing) return;
     if (serverQueue.snapshot.activeRunId !== null) { sendQueued([id]); return; }
     const pendingIds = queueItems.filter(item => item.state === 'pending').map(item => item.id);
     if (!pendingIds.includes(id)) return;
@@ -1846,14 +1846,14 @@ function ChatInputContent({
   const queueFollowsTask = stopping || !!onContinue || resumingQueue;
   const messageQueue = queuedMessages.length > 0 && (
     <MessageQueue queuedMessages={queuedMessages}
-      onResume={() => { if (!editingMessageIdRef.current) void mutateVisibleQueue({ action: 'resume' }); }}
+      onResume={() => { if (!serverQueue.editing) void mutateVisibleQueue({ action: 'resume' }); }}
       onBeginEdit={id => mutateVisibleQueue({ action: 'begin-edit', id })}
       onRemoveMessage={id => { void mutateVisibleQueue({ action: 'remove', id }); }}
       onConfirmNotSent={id => { void mutateVisibleQueue({ action: 'resolve', id }); }}
       onSteerMessage={prioritizeQueued}
       onReorderMessages={items => { void mutateVisibleQueue({ action: 'reorder', ids: items.filter(item => item.delivery !== 'submitting').map(item => item.id) }); }}
       onEditMessage={(id, content) => mutateVisibleQueue({ action: 'edit', id, content })}
-      editingMessageIdRef={editingMessageIdRef}
+      onEditingChange={serverQueue.setEditing}
       sendingMessageIds={sendNowInFlightMessageIdsRef.current}
       operationPending={queueOperationPending}
       isPaused={serverQueue.snapshot.paused && !queueFollowsTask}
@@ -1910,6 +1910,9 @@ function ChatInputContent({
           {followUpPreference.error && <Button variant="outline" size="sm" onClick={followUpPreference.reload}>{intl.formatMessage(followUpMessages.retry)}</Button>}
         </div>
       )}
+      {serverQueue.editConflict && <div role="alert" className="px-3 py-1 text-sm">
+        {intl.formatMessage({ id: 'messageQueue.editConflict', defaultMessage: 'This message changed elsewhere. Copy your draft, then cancel and reopen the message to edit the latest version.' })}
+      </div>}
       {serverQueue.savingInput && !serverQueue.savingSteering && !serverQueue.error && <div role="status" className="px-3 py-1 text-sm text-text-secondary">{intl.formatMessage(i18n.savingQueued)}</div>}
       {failedGuideId && (!canRequeueRejected || draftOccupied) && (
         <Button type="button" variant="ghost" size="sm" className="self-start text-text-secondary"

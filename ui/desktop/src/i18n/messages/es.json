@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "Editar mensaje"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "Este mensaje se ha modificado en otro lugar. Copia tu borrador, cancela la edición y vuelve a abrir el mensaje para editar la última versión."
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "La tarea ya lo recibió; envía un nuevo mensaje para continuar."
   },

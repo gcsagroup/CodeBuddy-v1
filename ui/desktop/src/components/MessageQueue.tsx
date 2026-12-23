@@ -49,7 +49,7 @@ interface MessageQueueProps {
   onResume?: () => void;
   onSteerMessage?: (id: string) => void;
   onEditMessage?: (id: string, content: string) => void | boolean | Promise<boolean>;
-  editingMessageIdRef?: React.MutableRefObject<string | null>;
+  onEditingChange?: (original: QueuedMessage | null) => void;
   onReorderMessages?: (messages: QueuedMessage[]) => void;
   sendingMessageIds?: ReadonlySet<string>;
   waitingMessageId?: string | null;
@@ -62,13 +62,19 @@ interface MessageQueueProps {
 
 export const MessageQueue: React.FC<MessageQueueProps> = ({
   operationPending = false, onBeginEdit, onConfirmNotSent, queuedMessages, onRemoveMessage,
-  onSteerMessage, onEditMessage, editingMessageIdRef, onReorderMessages, onResume,
+  onSteerMessage, onEditMessage, onEditingChange, onReorderMessages, onResume,
   sendingMessageIds, waitingMessageId, className = '', isPaused = false, isBusy = false,
   hasActiveRun = isBusy, blockedReason,
 }) => {
   const intl = useIntl();
   const [draggedItem, setDraggedItem] = useState<string | null>(null);
-  const [editingMessage, setEditingMessage] = useState<string | null>(null);
+  const [original, setOriginal] = useState<QueuedMessage | null>(null);
+  const editingMessage = original?.id ?? null;
+  useLayoutEffect(() => {
+    if (!original) return;
+    onEditingChange?.(original);
+    return () => onEditingChange?.(null);
+  }, [original, onEditingChange]);
   const [openingMessage, setOpeningMessage] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
   const compactEdit = useCompactTextInput(editContent);
@@ -102,10 +108,9 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
   }, [editingMessage]);
   useEffect(() => {
     if (editingMessage && !queuedMessages.some(message => message.id === editingMessage)) {
-      setEditingMessage(null); setEditContent('');
-      if (editingMessageIdRef?.current === editingMessage) editingMessageIdRef.current = null;
+      setOriginal(null); setEditContent('');
     }
-  }, [queuedMessages, editingMessage, editingMessageIdRef]);
+  }, [queuedMessages, editingMessage]);
 
   const isUncertain = (message: QueuedMessage) => message.localOnly ? false : message.deliveryState !== undefined
     ? message.deliveryState === 'uncertain'
@@ -118,14 +123,12 @@ export const MessageQueue: React.FC<MessageQueueProps> = ({
   const finishEditing = async (save: boolean) => {
     if (operationPending) return;
     if (save && editingMessage && await onEditMessage?.(editingMessage, editContent) === false) return;
-    setEditingMessage(null); setEditContent('');
-    if (editingMessageIdRef) editingMessageIdRef.current = null;
+    setOriginal(null); setEditContent('');
   };
   const edit = (message: QueuedMessage) => {
     if (locked || isSending(message) || isUncertain(message) || waitingMessageId === message.id || !onEditMessage) return;
     const open = () => {
-      if (editingMessageIdRef) editingMessageIdRef.current = message.id;
-      setEditContent(message.content); setEditingMessage(message.id);
+      setEditContent(message.content); setOriginal(message);
     };
     if (!onBeginEdit) { open(); return; }
     const request = ++editRequest.current;

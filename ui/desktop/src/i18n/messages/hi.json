@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "संदेश संपादित करें"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "यह संदेश कहीं और बदला गया है। अपना ड्राफ़्ट कॉपी करें, फिर संपादन रद्द करें और नवीनतम संस्करण संपादित करने के लिए संदेश दोबारा खोलें।"
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "कार्य को मिल चुका है; आगे बढ़ने के लिए नया संदेश भेजें।"
   },

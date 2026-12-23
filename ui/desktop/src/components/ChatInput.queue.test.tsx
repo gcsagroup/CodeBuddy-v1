@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { inputQueueRequest } from '../acp/inputQueue';
 import { acpChatSessionActions } from '../acp/chatSessionStore';
 import { deliverMainConversationMessage } from '../pets/mainConversation';
@@ -229,6 +230,48 @@ describe('large pasted drafts', () => {
     expect(controls.model).not.toHaveBeenCalled();
     view.rerender(<ChatInput {...props} sessionModel="another-model" />);
     expect(controls.model).toHaveBeenCalled();
+  });
+
+  it('blocks task continuation until a queued edit is saved or cancelled', async () => {
+    const items = [{ id: 'queued', content: 'Saved request', timestamp: 1, desktopGeneration: '', images: [], state: 'pending' as const }];
+    vi.mocked(inputQueueRequest).mockResolvedValue({ version: 1, revision: 1, paused: true, activeRunId: null, selection: null, items });
+    const onContinue = vi.fn();
+    const props = { sessionId: 'stopped', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn() };
+    render(<ChatInput {...props} chatState={ChatState.Idle} onContinue={onContinue} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit message' }));
+    const editor = await screen.findByRole('textbox', { name: 'Edit message' });
+    fireEvent.change(editor, { target: { value: 'Unsaved draft' } });
+    const resume = screen.getByRole('button', { name: 'Continue task' });
+    fireEvent.click(resume);
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(resume).toBeDisabled();
+    expect(editor).toHaveValue('Unsaved draft');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(resume).toBeEnabled();
+  });
+
+  it('protects the other client’s edit after polling while retaining the local draft', async () => {
+    const { InputQueue } = createRequire(import.meta.url)('../../../../runtime/input-queue.mjs');
+    const session = {};
+    const queue = new InputQueue({
+      readSession: () => structuredClone(session),
+      updateSession: (_: string, update: (value: object) => void) => update(session),
+    }, { active: () => null, closing: () => true });
+    await queue.request('shared', { action: 'import', commandId: 'seed', items: [{ id: 'queued', content: 'Original', images: [] }] });
+    vi.mocked(inputQueueRequest).mockImplementation((id, command) => queue.request(id, command));
+    const props = { sessionId: 'shared', handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn() };
+    render(<ChatInput {...props} chatState={ChatState.Idle} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit message' }));
+    const editor = await screen.findByRole('textbox', { name: 'Edit message' });
+    fireEvent.change(editor, { target: { value: 'Local draft' } });
+    const other = await queue.request('shared', { action: 'begin-edit', commandId: 'other-open', revision: 2, id: 'queued' });
+    await queue.request('shared', { action: 'edit', commandId: 'other-save', revision: other.revision, id: 'queued', content: 'Other edit' });
+    await queue.request('shared', { action: 'enqueue', commandId: 'other-marker', items: [{ id: 'marker', content: 'Poll marker', images: [] }] });
+    await screen.findByText('Poll marker', {}, { timeout: 2000 });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Save' })); });
+    expect(queue.snapshot('shared').items[0].content).toBe('Other edit');
+    expect(editor).toHaveValue('Local draft');
+    expect(screen.getByRole('alert')).toBeVisible();
   });
 
   it('offers only task continuation until its queue has resumed', async () => {
@@ -718,12 +761,12 @@ describe('compact queue presentation', () => {
   expect(edit).toHaveBeenCalledWith('first',content+'\nextra instruction');
  });
  it('leaves editing when its row is removed and keeps the remaining row usable', async () => {
-  const editing={current:null as string|null},second={...item,id:'second',content:'Remaining message'};
-  const view=render(<MessageQueue {...props} editingMessageIdRef={editing} queuedMessages={[item,second]}/>,{wrapper:IntlTestWrapper});
+  const editing=vi.fn(),second={...item,id:'second',content:'Remaining message'};
+  const view=render(<MessageQueue {...props} onEditingChange={editing} queuedMessages={[item,second]}/>,{wrapper:IntlTestWrapper});
   fireEvent.click(screen.getAllByRole('button',{name:'Edit message'})[0]);
-  expect(editing.current).toBe('first');
-  view.rerender(<MessageQueue {...props} editingMessageIdRef={editing} queuedMessages={[second]}/>);
-  await waitFor(()=>expect(editing.current).toBeNull());
+  expect(editing).toHaveBeenLastCalledWith(item);
+  view.rerender(<MessageQueue {...props} onEditingChange={editing} queuedMessages={[second]}/>);
+  await waitFor(()=>expect(editing).toHaveBeenLastCalledWith(null));
   expect(screen.queryByRole('textbox')).toBeNull();expect(screen.getByRole('button',{name:'Send sooner'})).toBeEnabled();
  });
  it('keeps an unsent row removable during a pending cancellation', () => {

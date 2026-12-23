@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "メッセージを編集"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "このメッセージは別の場所で変更されました。下書きをコピーして編集をキャンセルし、メッセージを開き直して最新版を編集してください。"
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "タスクは受信済みです。新しいメッセージを送ると処理を続行します。"
   },

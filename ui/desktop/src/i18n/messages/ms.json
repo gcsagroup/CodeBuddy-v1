@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "Edit mesej"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "Mesej ini telah diubah di tempat lain. Salin draf anda, batalkan penyuntingan dan buka semula mesej untuk menyunting versi terkini."
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "Sudah diterima oleh tugas; hantar mesej baharu untuk meneruskan."
   },

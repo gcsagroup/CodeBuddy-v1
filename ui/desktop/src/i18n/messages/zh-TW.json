@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "編輯訊息"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "這則訊息已在其他地方變更。請先複製草稿，再取消編輯並重新開啟這則訊息，以編輯最新版本。"
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "任務已接收；傳送一則新訊息後繼續處理。"
   },

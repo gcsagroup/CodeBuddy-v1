@@ -6782,6 +6782,9 @@
   "messageQueue.edit": {
     "defaultMessage": "Edit message"
   },
+  "messageQueue.editConflict": {
+    "defaultMessage": "This message changed elsewhere. Copy your draft, then cancel and reopen the message to edit the latest version."
+  },
   "messageQueue.nativeWaiting": {
     "defaultMessage": "Already received by the task; send a new message to continue processing."
   },

@@ -2986,6 +2986,28 @@ it('retains capacity provenance across partial usage updates, but never carries 
   expect(acpChatSessionStore.getSnapshot(id)?.tokenState.contextCapacitySource).toBeUndefined();
 });
 
+it('settles queued chat on host release without a CodePro run id', () => {
+  const id = 'queued-without-run';
+  const source: SessionNotification = {
+    sessionId: id,
+    update: {
+      sessionUpdate: 'user_message_chunk',
+      content: { type: 'text', text: 'queued question' },
+      messageId: 'queued-id',
+      _meta: { goose: { messageId: 'queued-id', queuedWhileBusy: true } },
+    },
+  };
+  acpChatSessionActions.applyAcpSessionNotification(source);
+  const reply = acpChatSessionActions.applyAcpSessionNotification(
+    agentMessageChunkNotification(id, 'reply-id', 'queued answer')
+  );
+  expect(reply.chatState).toBe(ChatState.Streaming);
+  const released = acpChatSessionActions.applyAcpSessionNotification(activeRunNotification(id, null));
+  expect(released.chatState).toBe(ChatState.Idle);
+  expect(JSON.stringify(released.messages)).toContain('queued answer');
+  expect(acpChatSessionActions.applyAcpSessionNotification(source).chatState).toBe(ChatState.Idle);
+});
+
 it('shows an automatically delivered queued user bubble after terminal sealing without reopening duplicate input', () => {
   const id = 'queued-human-after-terminal';
   acpChatSessionActions.startPromptAttempt(id, 'human-attempt', 'user-1');

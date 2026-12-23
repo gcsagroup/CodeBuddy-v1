@@ -1219,8 +1219,12 @@ function applyChatStateChanges(entry: StoreEntry, changes: AcpChatStateChange[])
         }
         if (change.activeRunId !== undefined) {
           const cancellation = entry.promptCancellationRestoreState;
+          // A queued or scheduled chat can have only a source message, with
+          // neither a renderer request nor a CodePro run. The host still releases it.
+          const detachedInput = entry.activePromptAttemptId === null &&
+            entry.activePromptSourceUserMessageId !== null;
           const detachedRelease = change.activeRunId === null && !entry.promptRequestId && !cancellation &&
-            (entry.activeRunId !== null || entry.sessionReplayActive);
+            (entry.activeRunId !== null || entry.sessionReplayActive || detachedInput);
           if (
             cancellation &&
             change.activeRunId !== null &&

@@ -28,8 +28,13 @@ export function ConversationBranchButton({ sessionId, message, messages }: {
       const index = messages.findIndex((item) => item === message || (!!message.id && item.id === message.id));
       const next = messages.slice(index + 1).find(isConversationTurnStart);
       if (index < 0 || (next && !next.id)) throw new Error(intl.formatMessage(m.boundary));
+      const origin = window.history.state?.key;
       const id = await acpForkSession(sessionId, undefined, next?.id ?? undefined);
-      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_FORKED, { detail: { newSessionId: id } }));
+      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CREATED));
+      if (window.history.state?.key !== origin) return;
+      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_FORKED, {
+        detail: { newSessionId: id, sourceSessionId: sessionId },
+      }));
     } catch (error) {
       toast.error(intl.formatMessage(m.failed, { error: errorMessage(error) }));
     } finally { pending.current = false; setBusy(false); }

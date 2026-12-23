@@ -253,11 +253,15 @@ async function forkSessionWithEditedMessage(
   message: Message,
   editedMessage: string
 ): Promise<void> {
+  const origin = window.history.state?.key;
   const targetSessionId = await acpForkSession(sessionId, message.created);
+  window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CREATED));
+  if (window.history.state?.key !== origin) return;
 
   const event = new CustomEvent(AppEvents.SESSION_FORKED, {
     detail: {
       newSessionId: targetSessionId,
+      sourceSessionId: sessionId,
       shouldStartAgent: true,
       editedMessage,
     },

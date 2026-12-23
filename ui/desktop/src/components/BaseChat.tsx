@@ -748,14 +748,16 @@ export default function BaseChat({
   }, [isActiveSession, sessionId, chatState]);
 
   useEffect(() => {
+    if (!isActiveSession) return;
     const handleSessionForked = (event: Event) => {
       const customEvent = event as CustomEvent<{
+        sourceSessionId?: string;
         newSessionId: string;
         shouldStartAgent?: boolean;
         editedMessage?: string;
       }>;
-      window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CREATED));
-      const { newSessionId, shouldStartAgent, editedMessage } = customEvent.detail;
+      const { sourceSessionId, newSessionId, shouldStartAgent, editedMessage } = customEvent.detail;
+      if (sourceSessionId && sourceSessionId !== sessionId) return;
 
       const params = new URLSearchParams();
       params.set('resumeSessionId', newSessionId);
@@ -776,7 +778,7 @@ export default function BaseChat({
     return () => {
       window.removeEventListener(AppEvents.SESSION_FORKED, handleSessionForked);
     };
-  }, [location.pathname, navigate]);
+  }, [isActiveSession, sessionId, navigate]);
 
   const lastSetNameRef = useRef<string>('');
 

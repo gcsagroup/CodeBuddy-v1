@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Compat } from '../compat.mjs';
+import { replayTextChunks } from '../transcripts.mjs';
 import { openStore } from '../store.mjs';
 import { projectChatUpdates as project } from './helpers/renderer-projection.mjs';
 
@@ -60,6 +61,17 @@ test('a live tail joins only its own turn and cannot modify the saved chunks', a
   assert.equal(emitted.at(-1)._meta.goose.activeRunId, 'live');
   replies[0]._meta.goose.created = 456;
   assert.deepEqual(store.readSession('history').updates, updates);
+});
+
+test('plain replay keeps timestamps, annotations and message boundaries', () => {
+  const part = (id, text, created = 1) =>
+    chunk('agent_message_chunk', id, text, { goose: { messageId: id, created } });
+  const annotated = part('a', 'note');
+  annotated.content.annotations = { priority: 1 };
+  assert.deepEqual([...replayTextChunks([
+    part('a', 'one'), part('a', 'two'), annotated, part('a', 'three'),
+    part('a', 'four', 2), part('b', 'five', 2),
+  ])], [part('a', 'onetwo'), annotated, part('a', 'three'), part('a', 'four', 2), part('b', 'five', 2)]);
 });
 
 test('history assembles adjacent assistant text and thought deltas without crossing tools, users or metadata changes', async () => {

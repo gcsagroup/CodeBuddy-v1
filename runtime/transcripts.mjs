@@ -5,6 +5,16 @@ import { createHash, randomUUID } from 'node:crypto';
 const version = 1;
 const identity = (sessionId, turnId) => createHash('sha256').update(JSON.stringify([sessionId, turnId])).digest('hex');
 
+// Only the plain text envelope can skip serialization. Extensions and
+// annotations still use the full signature, including unknown fields.
+function plainTextChunk(update) {
+  const goose = update._meta?.goose;
+  return typeof update.messageId === 'string' && goose?.messageId === update.messageId &&
+    typeof goose.created === 'number' && Object.keys(goose).length === 2 &&
+    Object.keys(update._meta).length === 1 && Object.keys(update.content).length === 2 &&
+    Object.keys(update).length === 4;
+}
+
 // History needs the assembled text, whereas live delivery keeps every delta.
 // Merge only adjacent assistant text/thought chunks with identical envelopes.
 // User chunks retain their echo/deduplication semantics; tools and all other
@@ -21,12 +31,16 @@ export function* replayTextChunks(updates) {
       ['agent_message_chunk', 'agent_thought_chunk'].includes(update.sessionUpdate) &&
       update.content?.type === 'text' && typeof update.content.text === 'string';
     let nextSignature;
-    if (eligible) {
+    if (eligible && plainTextChunk(update)) {
+      // A numeric timestamp cannot collide with an extended JSON signature.
+      nextSignature = update._meta.goose.created;
+    } else if (eligible) {
       const { content, ...envelope } = update;
       const { text: _text, ...attributes } = content;
       nextSignature = JSON.stringify([envelope, attributes]);
     }
-    if (head && nextSignature !== undefined && nextSignature === signature &&
+    if (head && head.sessionUpdate === update.sessionUpdate && head.messageId === update.messageId &&
+        nextSignature !== undefined && nextSignature === signature &&
         textCharacters + update.content.text.length <= maxTextCharacters) {
       texts.push(update.content.text);
       textCharacters += update.content.text.length;

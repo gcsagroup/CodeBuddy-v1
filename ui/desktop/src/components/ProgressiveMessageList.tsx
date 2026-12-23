@@ -246,9 +246,23 @@ type LayoutProps = ProgressiveMessageListProps & {
   navigationMessageId?: string;
 };
 
+// Team receipts can arrive after the streaming reply. Never cross a turn or
+// another content row. While thinking, only follow the row identified by ACP.
+function streamIndex(messages: Message[], thinkingId?: string) {
+  let index = messages.length - 1;
+  while (index > 0 && (!thinkingId || messages[index].id !== thinkingId)) {
+    const row = messages[index];
+    if (isConversationTurnStart(row) || !row.content.length ||
+        !row.content.every(part => part.type === 'systemNotification')) break;
+    index--;
+  }
+  return thinkingId && messages[index]?.id !== thinkingId ? messages.length - 1 : index;
+}
+
 function sameStreamStructure(previous: Message[], next: Message[], thinkingId?: string) {
-  const before = previous[previous.length - 1];
-  const after = next[next.length - 1];
+  const index = streamIndex(next, thinkingId);
+  const before = previous[index];
+  const after = next[index];
   if (!before || !after || before.role !== 'assistant' || after.role !== 'assistant' ||
       !after.id || before.id !== after.id || before.created !== after.created ||
       !after.metadata.userVisible || after.metadata.nativeTurn?.ended || isConversationTurnStart(after) ||
@@ -270,7 +284,7 @@ function sameStreamStructure(previous: Message[], next: Message[], thinkingId?: 
     : a.type === 'text' && b.type === 'text' && !!a.text.trim() && !!b.text.trim() &&
       a.annotations === b.annotations && a._meta === b._meta;
   return compatible && previous.length === next.length &&
-    next.every((item, index) => index === next.length - 1 || previous[index] === item);
+    next.every((item, i) => i === index || previous[i] === item);
 }
 
 // Raw and displayed prefixes must both match. A late receipt, visibility change,
@@ -316,7 +330,9 @@ const TranscriptLayout = memo(function TranscriptLayout({
     next.cancelling ||
     (next.thinkingActivity && !next.thinkingActivity.messageId) ||
     next.activeToolCallIds?.length ||
-    next.messages[next.messages.length - 1]?.id !== next.presented[next.presented.length - 1]?.id
+    // Paced output may temporarily omit the receipts after this same reply.
+    next.messages[streamIndex(next.messages, next.thinkingActivity?.messageId)]?.id !==
+      next.presented[streamIndex(next.presented, next.thinkingActivity?.messageId)]?.id
   ) return false;
   const keys = Object.keys(next) as (keyof LayoutProps)[];
   return keys.length === Object.keys(prev).length && keys.every((key) => {
@@ -520,10 +536,14 @@ const HistoryTurnBody = memo(function HistoryTurnBody({ defer, reveal, children 
 function createMessageProjection(sessionId: string) {
   let prior: { source: Message[]; visible: Message[] } | undefined;
   return (messages: Message[], streaming: boolean, thinkingId?: string) => {
+    const index = streamIndex(messages, thinkingId);
     if (streaming && prior && sameStreamStructure(prior.source, messages, thinkingId)) {
       const visible = prior.visible.slice();
-      visible[visible.length - 1] = messages[messages.length - 1];
-      return visible;
+      const target = streamIndex(visible, thinkingId);
+      if (visible[target] === prior.source[index]) {
+        visible[target] = messages[index];
+        return visible;
+      }
     }
     const turns: Message[][] = [];
     for (const message of messages) {
@@ -635,8 +655,8 @@ function createMessageProjection(sessionId: string) {
     });
     // Filtering can move a native turn boundary to the first surviving row.
     // Replacing that row directly would lose its projected metadata.
-    prior = streaming && messages.length > 0 &&
-      projected[projected.length - 1] === messages[messages.length - 1]
+    prior = streaming && index >= 0 &&
+      projected[streamIndex(projected, thinkingId)] === messages[index]
       ? { source: messages, visible: projected }
       : undefined;
     return projected;
@@ -759,7 +779,7 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
         <EarlierHistorySentinel preload={!props.isStreamingMessage} onLoad={loadEarlier} />
       )}
       <PresentedTail.Provider
-        value={props.isStreamingMessage ? presentation.messages[presentation.messages.length - 1] : undefined}
+        value={props.isStreamingMessage ? presentation.messages[streamIndex(presentation.messages, props.thinkingActivity?.messageId)] : undefined}
       >
         <TranscriptLayout
           {...contentProps}
@@ -1488,6 +1508,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
       return { group, settled, atPublicBoundary };
     };
     const disclosedModels = new Set<Message>();
+    const liveIndex = streamIndex(messagesToRender, thinkingActivity?.messageId);
     const history = messagesToRender
       .map((message, localIndex) => {
         const part = parts.get(message);
@@ -2087,7 +2108,8 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                   isStreaming={
                     (isStreamingMessage || presentationPending) &&
                     !isUser &&
-                    localIndex === messagesToRender.length - 1 &&
+                    (localIndex === messagesToRender.length - 1 ||
+                      (localIndex === liveIndex && message.content[message.content.length - 1]?.type === 'text')) &&
                     message.role === 'assistant'
                   }
                   submitElicitationResponse={submitElicitationResponse}

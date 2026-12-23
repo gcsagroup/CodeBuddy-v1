@@ -476,7 +476,8 @@ it.each([true, false])('updates streaming text, corrected history and settlement
   expect(screen.queryAllByRole('button', { name: 'Branch after this turn' }).length > 0).toBe(!readOnly);
 });
 
-it('updates the paced reply after a thought without rebuilding history or freezing corrections', async () => {
+it.each([false, true])('updates the paced reply after a thought without rebuilding history or freezing corrections (trailing receipt %s)', async (trailing) => {
+  const receipt: Message = { ...message(4), content: [{ type: 'systemNotification', notificationType: 'inlineMessage', msg: 'Done' }] };
   const classify = vi.fn((item: Message) => item.role === 'user');
   const catalog = {};
   const live = message(3);
@@ -490,7 +491,7 @@ it('updates the paced reply after a thought without rebuilding history or freezi
       messages={[sourceUserMessage, {
         ...live,
         content: [{ type: 'thinking', thinking: thought, signature: '' }, { type: 'text', text }],
-      }]}
+      }, ...(trailing ? [receipt] : [])]}
     />
   );
   const view = render(show('Original thought', 'First reply!'), {
@@ -512,7 +513,11 @@ it('updates the paced reply after a thought without rebuilding history or freezi
   expect(await screen.findByText('Final reply')).toBeVisible();
 });
 
-it('keeps a live thought current through disclosure, suppression and transition to text', async () => {
+it.each([false, true])('keeps a live thought current through disclosure, suppression and transition to text (trailing receipt %s)', async (trailing) => {
+  const receipt: Message = {
+    ...message(4),
+    content: [{ type: 'systemNotification', notificationType: 'progressMessage', msg: 'Progress' }],
+  };
   const live = message(3);
   const catalog = {};
   const classify = vi.fn((item: Message) => item.role === 'user');
@@ -528,7 +533,7 @@ it('keeps a live thought current through disclosure, suppression and transition 
         ...live,
         content: answer ? [{ type: 'text', text: 'Final text' }]
           : [{ type: 'thinking', thinking: 'Thought ' + n, signature: '' }],
-      }]}
+      }, ...(trailing ? [receipt] : [])]}
     />
   );
   const view = render(show(1), {

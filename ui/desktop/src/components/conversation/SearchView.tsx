@@ -19,6 +19,7 @@ interface SearchViewProps {
   onVisibilityChange?: (visible: boolean) => void;
   /** Prepare conversation history only once a non-empty query needs it. */
   onQueryActiveChange?: (active: boolean) => void;
+  onHistoryPrepared?: () => void;
   /** Optional callback for navigating between search results */
   onNavigate?: (direction: 'next' | 'prev') => void;
   /** Current search results state */
@@ -54,6 +55,7 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
   onSearch,
   onVisibilityChange,
   onQueryActiveChange,
+  onHistoryPrepared,
   onNavigate,
   searchResults,
   placeholder,
@@ -120,6 +122,7 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
           highlightFrame.current = requestAnimationFrame(performHighlight);
           return;
         }
+        onHistoryPrepared?.();
         void highlighter.highlight(term, caseSensitive).then((count) => {
           if (count === undefined || highlighterRef.current !== highlighter) return;
           setInternalSearchResults(count > 0 ? { currentIndex: 1, count } : null);
@@ -132,7 +135,7 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
       if (onQueryActiveChange) highlightFrame.current = requestAnimationFrame(performHighlight);
       else performHighlight();
     },
-    [clearSearch, onSearch, highlightMatches, onQueryActiveChange, searchActiveInView]
+    [clearSearch, onSearch, highlightMatches, onQueryActiveChange, onHistoryPrepared, searchActiveInView]
   );
 
   /**
@@ -262,10 +265,12 @@ export const SearchView: React.FC<PropsWithChildren<SearchViewProps>> = ({
     setInternalSearchResults(null);
     setSearchPending(false);
 
-    releaseSearchHistory();
+    // Chat releases history at the start of the exit animation. Repeating
+    // that navigation after the animation would override subsequent scrolling.
+    if (!onQueryActiveChange) releaseSearchHistory();
     // Clear search when closing
     onSearch?.('', false);
-  }, [releaseSearchHistory, onSearch]);
+  }, [releaseSearchHistory, onQueryActiveChange, onSearch]);
 
   // Clean up highlighter on unmount
   useEffect(() => clearSearch, [clearSearch]);

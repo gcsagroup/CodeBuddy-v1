@@ -31,6 +31,10 @@ it('searches a single Chinese character, keeps match navigation, and cancels pen
   expect(screen.getByRole('status')).toHaveTextContent('1 / 2');
   fireEvent.click(screen.getByRole('button', { name: /^Next/ }));
   expect(onNavigate).toHaveBeenLastCalledWith('next');
+  fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });
+  expect(onNavigate).toHaveBeenLastCalledWith('prev');
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(onNavigate).toHaveBeenLastCalledWith('next');
 
   fireEvent.change(input, { target: { value: '好' } });
   fireEvent.change(input, { target: { value: '' } });

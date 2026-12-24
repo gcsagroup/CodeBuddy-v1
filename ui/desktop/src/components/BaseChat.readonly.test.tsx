@@ -936,6 +936,41 @@ it('shows running dots at the bottom, preserves the return control, and clears d
   }
 });
 
+it('keeps the located answer in view after closing find while the transcript grows', async () => {
+  const view = show();
+  const viewport = view.container.querySelector<HTMLElement>(
+    '[data-conversation-scroll] [data-radix-scroll-area-viewport]'
+  )!;
+  let height = 5000;
+  Object.defineProperties(viewport, {
+    scrollHeight: { get: () => height },
+    clientHeight: { value: 500 },
+  });
+  viewport.scrollTop = 4500;
+  viewport.scrollTo = vi.fn((options: ScrollToOptions) => {
+    viewport.scrollTop = Math.min(height - 500, options.top ?? 0);
+  }) as typeof viewport.scrollTo;
+  vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 500));
+  const original = Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect');
+  Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+    configurable: true,
+    value: () => new DOMRect(0, 1240 - viewport.scrollTop, 100, 20),
+  });
+  try {
+    fireEvent.keyDown(window, { key: 'f', ctrlKey: true, metaKey: true });
+    const input = screen.getByPlaceholderText('Search conversation...');
+    fireEvent.change(input, { target: { value: 'Saved answer' } });
+    await waitFor(() => expect(viewport.scrollTop).toBe(1000));
+    fireEvent.keyDown(input, { key: 'Escape' });
+    height += 700;
+    await waitFor(() => expect(input).not.toBeInTheDocument());
+    expect(viewport.scrollTop).toBe(1000);
+  } finally {
+    if (original) Object.defineProperty(Range.prototype, 'getBoundingClientRect', original);
+    else Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
+  }
+});
+
 it.each(['keyboard', 'menu'] as const)(
   'keeps the history window light until a query is entered via %s',
   async (entry) => {

@@ -173,7 +173,12 @@ export default function BaseChat({
   const location = useLocation();
   const navigate = useNavigate();
   const scrollRef = useRef<ScrollAreaHandle>(null);
-  const [navigationTarget, setNavigationTarget] = useState<{ sessionId: string; messageId: string; request: number }>();
+  const [navigationTarget, setNavigationTarget] = useState<{
+    sessionId: string;
+    messageId: string;
+    request: number;
+    readingOffset?: number;
+  }>();
   const navigationSequence = useRef(0);
   const navigateToTurn = useCallback((messageId: string) => {
     const scroller = scrollRef.current;
@@ -184,11 +189,13 @@ export default function BaseChat({
   const revealTurn = useCallback((element: HTMLElement) => {
     const viewport = scrollRef.current?.viewportRef.current;
     if (!viewport) return;
+    const offset = navigationTarget?.readingOffset;
     scrollRef.current?.scrollToPosition({
-      top: viewport.scrollTop + element.getBoundingClientRect().top - viewport.getBoundingClientRect().top - 12,
+      top: viewport.scrollTop + element.getBoundingClientRect().top - viewport.getBoundingClientRect().top - (offset ?? 12),
       behavior: 'auto',
     });
-  }, []);
+    if (offset !== undefined) setNavigationTarget(undefined);
+  }, [navigationTarget]);
   const [atLatest, setAtLatest] = useState(true);
   const chatInputRef = useRef<HTMLTextAreaElement>(null);
   const progressReading = useRef<ProgressReading | null>(null);
@@ -202,6 +209,34 @@ export default function BaseChat({
   const [modelOpenRequest, setModelOpenRequest] = useState(0);
   const [chooseModelAfterStop, setChooseModelAfterStop] = useState<string>();
   const [searchActive, setSearchActive] = useState(false);
+  const handleSearchChange = useCallback((active: boolean) => {
+    if (active === searchActive) return;
+    const scroller = scrollRef.current;
+    const viewport = scroller?.viewportRef.current;
+    if (scroller && viewport && viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop > 1) {
+      // Preserve the visible turn across both expanding and restoring history.
+      // A query with no results must not move the reader to the oldest turn.
+      scroller.scrollToPosition({ top: viewport.scrollTop, behavior: 'auto' });
+      const bounds = viewport.getBoundingClientRect();
+      for (const turn of viewport.querySelectorAll<HTMLElement>('section[data-chat-turn-id]')) {
+        const rect = turn.getBoundingClientRect();
+        const messageId = turn.dataset.chatTurnId;
+        if (messageId && rect.bottom > bounds.top && rect.top < bounds.bottom) {
+          setNavigationTarget({
+            sessionId, messageId, request: ++navigationSequence.current,
+            readingOffset: rect.top - bounds.top,
+          });
+          break;
+        }
+      }
+    }
+    setSearchActive(active);
+  }, [searchActive, sessionId]);
+  const restoreSearchTail = useCallback(() => {
+    // Prepending search history may finish after the parent layout effect.
+    const scroller = scrollRef.current;
+    if (scroller?.isFollowing) scroller.scrollToBottom();
+  }, []);
   const [searchBarContainer, setSearchBarContainer] = useState<HTMLDivElement | null>(null);
   const modeSaving = savingModeSessionId === sessionId;
   const isMobile = useIsMobile();
@@ -926,7 +961,7 @@ export default function BaseChat({
           <ScrollArea
             ref={bindHistoryViewport}
             className={`flex-1 min-h-0 relative ${conversationLayout ? 'pr-1 pb-2 pt-1' : contentClassName}`}
-            autoScroll={isActiveSession && !showHistoryLoading}
+            autoScroll={isActiveSession && !showHistoryLoading && !searchActive}
             onBottomChange={setAtLatest}
             onDrop={handleDrop}
             onDragOver={handleDragOver}
@@ -975,7 +1010,8 @@ export default function BaseChat({
                 >
                   <SearchView
                     active={isActiveSession}
-                    onQueryActiveChange={setSearchActive}
+                    onQueryActiveChange={handleSearchChange}
+                    onHistoryPrepared={searchActive ? undefined : restoreSearchTail}
                     searchBarContainer={searchBarContainer}
                     showNavigation
                   >

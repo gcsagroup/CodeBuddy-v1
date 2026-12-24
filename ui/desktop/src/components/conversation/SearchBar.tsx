@@ -158,7 +158,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowUp') {
+    if (event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey)) {
       handleNavigate('prev', event);
     } else if (event.key === 'ArrowDown' || event.key === 'Enter') {
       handleNavigate('next', event);

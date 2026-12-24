@@ -2,8 +2,36 @@ import { useEffect, useRef, useState } from 'react';
 import { Search, MessageSquare, LoaderCircle } from 'lucide-react';
 import { useIntl } from '../../i18n';
 import { selectNativeText } from '../../utils/nativeLocalization';
-import { acpListSessions, type SessionListItem } from '../../acp/sessions';
+import { workspaceLabel } from '../../utils/projectSessions';
+import { acpListSessions, type SearchPreview, type SessionListItem } from '../../acp/sessions';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../ui/dialog';
+
+function Match({ preview }: { preview: SearchPreview }) {
+  const { field, before, hit, after } = preview;
+  // Keep the matching text literal, even when searching for Markdown syntax.
+  const table = field === 'message' && / \| .*\| /.test(before + hit + after);
+  const context = (value: string) => {
+    if (field !== 'message') return value;
+    const plain = value.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*\*(?=[：:])/g, '');
+    return table ? plain.replace(/ (?:\| )+/g, ' · ') : plain;
+  };
+  return <>{context(before)}<mark className="bg-transparent font-semibold text-text-primary">{hit}</mark>{context(after)}</>;
+}
+
+function ResultText({ item, noWorkspace }: { item: SessionListItem; noWorkspace: string }) {
+  const preview = item.searchPreview;
+  const subtitle = preview && preview.field !== 'title'
+    ? <Match preview={preview} />
+    : item.workingDir
+      ? workspaceLabel(item.workingDir, item.workspaceOrigin, item.name, item.agentProfile?.name)
+      : noWorkspace;
+  return <span className="min-w-0 flex-1">
+    <span className="block truncate text-sm font-medium">
+      {preview?.field === 'title' ? <Match preview={preview} /> : item.name}
+    </span>
+    {subtitle !== item.name && <span className="mt-0.5 block truncate text-xs text-text-secondary">{subtitle}</span>}
+  </span>;
+}
 
 export function SessionSearchDialog({ open, onOpenChange, onSelect }: {
   open: boolean; onOpenChange: (open: boolean) => void; onSelect: (id: string) => void;
@@ -66,8 +94,7 @@ export function SessionSearchDialog({ open, onOpenChange, onSelect }: {
           onMouseEnter={() => setSelected(index)} onClick={() => choose(item)}
           className={`flex w-full gap-3 rounded-lg p-3 text-left ${selected === index ? 'bg-background-secondary' : 'hover:bg-background-secondary'}`}>
           <MessageSquare size={17} className="mt-1 shrink-0 text-text-secondary" />
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{item.name}</span>
-            <span className="block truncate text-xs text-text-secondary">{item.workingDir || text('No workspace', '无工作区', '無工作區')}</span></span>
+          <ResultText item={item} noWorkspace={text('No workspace', '无工作区', '無工作區')} />
           <span className="shrink-0 text-xs text-text-secondary">{Number.isFinite(Date.parse(item.updatedAt)) ? intl.formatDate(item.updatedAt) : ''}</span>
         </button>)}
       </div>

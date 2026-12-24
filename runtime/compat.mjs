@@ -2159,13 +2159,13 @@ export class Compat {
       const sessions = [];
       if (query) this.history.pruneSearch(new Set(state.sessions.map(session => session.id)));
       for (const session of candidates) {
-        if (!query || await this.history.matches(session, query, this.active.get(session.id)?.replay)) sessions.push(session);
+        const preview = query && await this.history.searchPreview(session, query, this.active.get(session.id)?.replay);
+        if (query && !preview) continue;
+        const info = this.info(session, state);
+        if (preview) info._meta.searchPreview = preview;
+        sessions.push(info);
       }
-      return {
-        sessions: sessions
-          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-          .map((s) => this.info(s, state)),
-      };
+      return { sessions: sessions.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) };
     }
     if (method === "session/load") {
       const started = performance.now(),

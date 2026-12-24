@@ -29,7 +29,15 @@ export async function acpSetSessionMode(
   await client.setSessionMode({ sessionId, modeId: mode });
 }
 
+export interface SearchPreview {
+  field: 'title' | 'message' | 'workspace';
+  before: string;
+  hit: string;
+  after: string;
+}
+
 interface GooseSessionInfoMeta {
+  searchPreview?: SearchPreview;
   globalConversation?: boolean;
   readonlyHistory?: boolean;
   messageCount?: number;
@@ -50,6 +58,7 @@ interface GooseSessionInfoMeta {
 }
 
 export interface SessionListItem {
+  searchPreview?: SearchPreview;
   readonlyHistory?: boolean;
   globalConversation?: boolean;
   agentProfile?: Session['agent_profile'];
@@ -169,6 +178,7 @@ function sessionInfoToListItem(s: SessionInfo): SessionListItem {
   const meta = sessionInfoMeta(s);
   return {
     id: String(s.sessionId),
+    searchPreview: meta.searchPreview,
     globalConversation: meta.globalConversation === true,
     readonlyHistory: meta.readonlyHistory === true,
     name: s.title ?? DEFAULT_CHAT_TITLE,

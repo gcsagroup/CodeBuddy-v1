@@ -21,6 +21,40 @@ test('history search joins message chunks without joining separate messages and 
  assert.deepEqual(await find('不存在'),[]);
 });
 
+test('search returns one bounded preview from the latest visible match, only during search', async () => {
+  const store = await openStore(await mkdtemp(join(tmpdir(), 'cb-search-preview-')));
+  const now = new Date().toISOString();
+  const chunk = (messageId, text) => ({ sessionUpdate: 'user_message_chunk', messageId, content: { type: 'text', text } });
+  await store.update(s => {
+    s.sessions = [{ id: 'one', title: 'Weekly Review', cwd: 'D:/Work/Books', type: 'user',
+      createdAt: now, updatedAt: now, updates: [
+        { ...chunk('reply', '⏵ 内部提示\n实际回复'), sessionUpdate: 'agent_message_chunk' },
+        chunk('first', '早期换书券'), chunk('next', '前'.repeat(3000) + '后续换书券，最新换'),
+        chunk('next', '书券  ＡＢＣ'), { ...chunk('hidden', '隐藏换书券'), _meta: { goose: { userVisible: false } } },
+      ] }];
+  });
+  const host = new Compat(store, {});
+  const preview = async query => {
+    const { sessions } = await host.request('session/list', { _meta: { query } });
+    assert.equal(sessions.length, 1);
+    return sessions[0]._meta.searchPreview;
+  };
+  assert.equal(await preview(''), undefined);
+  assert.equal((await preview('实际回复')).before, '');
+  assert.equal((await preview('review')).hit, 'Review');
+  assert.equal((await preview('books')).field, 'workspace');
+  const result = await preview('换书券');
+  assert.equal(result.field, 'message');
+  assert.match(result.before, /^….*最新$/);
+  assert.ok(result.before.length < 50);
+  assert.equal(result.hit, '换书券');
+  assert.equal(result.after, ' ＡＢＣ');
+  assert.equal((await preview('abc')).hit, 'ＡＢＣ');
+  host.active.set('one', { replay: { turnId: 'new', users: [chunk('live', '插话换书券')], updates: [], usageUpdates: [] } });
+  assert.equal((await preview('换书券')).before, '插话');
+  assert.equal(await preview(''), undefined);
+});
+
 test('search includes archived legacy bodies and current live text without modifying history',async()=>{
  const {DatabaseSync}=await import('node:sqlite');const {mkdir}=await import('node:fs/promises');
  const dir=await mkdtemp(join(tmpdir(),'cb-legacy-search-'));const archiveId='legacy-'+ 'a'.repeat(24);

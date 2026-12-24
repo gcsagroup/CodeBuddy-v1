@@ -11,9 +11,16 @@ it('searches server-side and opens a result with the keyboard', async () => {
   expect(await screen.findByRole('option')).toHaveTextContent('Hello');
   const input = screen.getByRole('combobox');
   expect(input).toHaveFocus();
+  vi.mocked(acpListSessions).mockResolvedValueOnce({ sessions: [{
+    id: 'one', name: 'Hello', workingDir: '/project/private', updatedAt: '2026-11-24', createdAt: '2026-11-24', messageCount: 2,
+    searchPreview: { field: 'message', before: 'Last ', hit: 'Message Content', after: ' here' },
+  }], nextCursor: null });
   fireEvent.change(input, { target: { value: 'message content' } });
   await waitFor(() => expect(acpListSessions).toHaveBeenLastCalledWith(undefined, { keyword: 'message content' }, 'unified'));
-  await screen.findByRole('option');
+  const row = await screen.findByRole('option');
+  expect(row).toHaveTextContent('Last Message Content here');
+  expect(row.querySelector('mark')).toHaveTextContent('Message Content');
+  expect(row).not.toHaveTextContent('/project/private');
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(select).toHaveBeenCalledWith('one'); expect(close).toHaveBeenCalledWith(false);
 });

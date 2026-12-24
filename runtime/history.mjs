@@ -10,29 +10,61 @@ const timestamp = (value, fallback) => typeof value === 'string' && Number.isFin
 
 export const normalizeHistoryQuery = value => String(value ?? '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/gu, ' ').trim();
 
+function messageDocument(text, assistant) {
+  // Strip the same leading status line as transcript rendering, after joining chunks.
+  if (assistant) {
+    text = text.replace(/^\s*⏵[^\n]*(?:\n|$)/u, '').replace(/^<!--progress:[^\n]*?-->[ \t]*\n?/, '');
+  }
+  return searchDocument(text);
+}
+
+function searchDocument(value) {
+  const original = String(value ?? '').replace(/\s+/gu, ' ').trim();
+  return { original, normalized: normalizeHistoryQuery(original) };
+}
+
+function preview({ original, normalized }, query, field) {
+  const index = normalized.lastIndexOf(query);
+  if (index < 0) return;
+  // Compatibility folding can change offsets. Never highlight an unrelated source span.
+  const end = index + query.length;
+  const source = normalizeHistoryQuery(original.slice(index, end)) === query ? original : normalized;
+  const start = Math.max(0, index - 32);
+  const before = Array.from(source.slice(start, index));
+  const after = Array.from(source.slice(end, end + 96));
+  const limit = field === 'title' ? 15 : 10;
+  return {
+    field,
+    before: (before.length > limit ? '…' : '') + before.slice(-limit).join(''),
+    hit: query.length > 80 ? Array.from(source.slice(index, index + 80)).slice(0, 40).join('') + '…' : source.slice(index, end),
+    after: after.slice(0, 44).join('') + (after.length > 44 ? '…' : ''),
+  };
+}
+
+function latestPreview(documents, query) {
+  const match = documents.findLast(doc => doc.normalized.includes(query));
+  return match && preview(match, query, 'message');
+}
+
 async function searchableHistory(directory, session) {
   const chunks = new Map();
   for (const [index, update] of (session.updates ?? []).entries()) {
     if (update.content?.type !== 'text' || ![undefined, 'user_message_chunk', 'agent_message_chunk'].includes(update.sessionUpdate)) continue;
     if (update._meta?.goose?.userVisible === false) continue;
     const key = JSON.stringify([update.sessionUpdate, update.messageId ?? index]);
-    const parts = chunks.get(key) ?? [];
-    parts.push(update.content.text ?? ''); chunks.set(key, parts);
+    const message = chunks.get(key) ?? { parts: [], assistant: update.sessionUpdate === 'agent_message_chunk' };
+    message.parts.push(update.content.text ?? '');
+    chunks.set(key, message);
   }
-  const documents = [...chunks.values()].map(parts => normalizeHistoryQuery(parts.join('')));
+  const documents = [...chunks.values()].map(({ parts, assistant }) => messageDocument(parts.join(''), assistant));
   const conversation = session.legacyHistory
     ? await loadLegacyConversation(directory, session.legacyHistory) : session.historyConversation ?? [];
   for (const message of conversation) {
     if (message.metadata?.userVisible === false) continue;
-    documents.push(normalizeHistoryQuery((message.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('')));
+    const body = (message.content ?? []).filter(block => block.type === 'text').map(block => block.text).join('');
+    documents.push(messageDocument(body, message.role === 'assistant'));
   }
   return documents;
-}
-
-export async function matchesHistorySearch(directory, session, query) {
-  query = normalizeHistoryQuery(query);
-  return [session.title, session.cwd].some(value => normalizeHistoryQuery(value).includes(query)) ||
-    (await searchableHistory(directory, session)).some(value => value.includes(query));
 }
 
 // These are display projections only. Import never creates a Harness session,
@@ -40,18 +72,29 @@ export async function matchesHistorySearch(directory, session, query) {
 export class HistoryService {
   constructor(store) { this.store = store; this.searchCache = new Map(); this.searchBytes = 0; }
 
-  async matches(session, query, live) {
-    query = normalizeHistoryQuery(query);
-    if ([session.title, session.cwd].some(value => normalizeHistoryQuery(value).includes(query))) return true;
+  async searchPreview(session, query, live) {
+    const title = preview(searchDocument(session.title), query, 'title');
+    if (title) return title;
+    if (live) {
+      const current = withLiveTranscript({ updates: [] }, live);
+      const match = latestPreview(await searchableHistory(this.store.directory, current), query);
+      if (match) return match;
+    }
+    const documents = await this.searchDocuments(session);
+    return latestPreview(documents, query) ??
+      (session.workspaceBinding !== 'unbound' ? preview(searchDocument(session.cwd), query, 'workspace') : undefined);
+  }
+
+  async searchDocuments(session) {
     const version = this.store.sessionVersion?.(session.id);
-    if (version === undefined) return matchesHistorySearch(this.store.directory, withLiveTranscript(session, live), query);
+    if (version === undefined) return searchableHistory(this.store.directory, session);
     let cached = this.searchCache.get(session.id);
     if (cached?.version !== version) {
       if (cached) { this.searchBytes -= cached.bytes; this.searchCache.delete(session.id); }
       const saved = this.store.readSession(session.id, { fields: ['updates', 'historyConversation', 'legacyHistory'] });
-      if (!saved) return false;
+      if (!saved) return [];
       const documents = await searchableHistory(this.store.directory, saved);
-      const bytes = documents.reduce((size, text) => size + text.length * 2, 0);
+      const bytes = documents.reduce((size, doc) => size + (doc.original.length + doc.normalized.length) * 2, 0);
       cached = { version, documents, bytes };
       const limit = 64 * 1024 * 1024;
       while (this.searchCache.size && this.searchBytes + bytes > limit) {
@@ -65,8 +108,7 @@ export class HistoryService {
         this.searchCache.set(session.id, cached); this.searchBytes += bytes;
       }
     }
-    if (cached.documents.some(text => text.includes(query))) return true;
-    return live ? matchesHistorySearch(this.store.directory, withLiveTranscript({updates:[]}, live), query) : false;
+    return cached.documents;
   }
 
   pruneSearch(ids) {

@@ -1,3 +1,4 @@
+import { readPanelGit } from './workspacePanelGit';
 import { openWindowsAssociation, chooseWindowsApplication } from './workspaceWindowsAssociations';
 import {
   app,
@@ -343,6 +344,19 @@ async function openBrowserTarget(
   }
 }
 
+async function runtimeDirectory() {
+  return app.isPackaged
+            ? path.join(
+                path.dirname(
+                  await fs.realpath(
+                    path.join(process.resourcesPath, 'harness-distribution', 'manifest.json')
+                  )
+                ),
+                'runtime'
+              )
+            : path.resolve(app.getAppPath(), '../../runtime');
+}
+
 async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply> {
   const root = await bindScope(owner, request.scope);
   const scope = request.scope.sessionId;
@@ -436,6 +450,16 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
       }
       return { result: await withBrowserFeedback(browser, request.operation, () => browser.controller.run(request)) };
     }
+    case 'review-git': {
+      if (request.reference) throw new Error('Invalid repository scope');
+      return readPanelGit(root, request, async () => {
+        const runtime = await runtimeDirectory();
+        const module = await import(
+          /* @vite-ignore */ pathToFileURL(path.join(runtime, 'git-extension.mjs')).href
+        );
+        return module.createGitReader(root);
+      });
+    }
     case 'list':
       return listPanelFiles(root, request.path);
     case 'search':
@@ -509,16 +533,7 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
         const version = versionOf(stat);
         controller.signal.throwIfAborted();
         owner.documentPreviewer ??= (async () => {
-          const runtime = app.isPackaged
-            ? path.join(
-                path.dirname(
-                  await fs.realpath(
-                    path.join(process.resourcesPath, 'harness-distribution', 'manifest.json')
-                  )
-                ),
-                'runtime'
-              )
-            : path.resolve(app.getAppPath(), '../../runtime');
+          const runtime = await runtimeDirectory();
           const module = await import(
             /* @vite-ignore */ pathToFileURL(path.join(runtime, 'document-preview.mjs')).href
           );

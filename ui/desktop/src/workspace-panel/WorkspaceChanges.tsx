@@ -1,20 +1,38 @@
-import { SearchableSelect } from '../components/ui/SearchableSelect';
-import { useMemo, useState } from 'react';
-import { ArrowLeft, FileDiff } from 'lucide-react';
+import { ReviewRange, useReviewText } from './ReviewRange';
+import { GitPatch, useGitComparison } from './ReviewGit';
+import type { ConversationChangeTurn } from '../components/codepro/conversationChanges';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  FileCode2,
+  FileText,
+  FilePlus2,
+  MoreHorizontal,
+  RefreshCw,
+  ArrowDownAZ,
+  WrapText,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  ListTree,
+} from 'lucide-react';
+import type { ChangeReview } from './workspacePanelStore';
 import { defineMessages, useIntl } from '../i18n';
 import type { Message } from '../types/message';
 import {
   collectConversationChanges,
   displayChangePath,
   fileIdentity,
-  conversationFileOperation,
 } from '../components/codepro/conversationChanges';
-import { FileChangeCount, FileChangeDiff } from '../components/codepro/CodeProFileChange';
+import {
+  FileChangeCount,
+  FileChangeDiff,
+  type FileChangeReceipt,
+} from '../components/codepro/CodeProFileChange';
 import { openConversationChange } from './conversationChangePanel';
 import { openWorkspaceFile } from './workspaceFilePanel';
 import { useConversationChangeMessages } from './WorkspaceSubagents';
 
 export const changeMessages = defineMessages({
+  viewChanges: { id: 'conversationFiles.viewChanges', defaultMessage: 'View changes' },
   title: { id: 'workspaceChanges.title', defaultMessage: 'Changes' },
   turn: { id: 'workspaceChanges.turn', defaultMessage: 'Turn {number}' },
   unassigned: { id: 'workspaceChanges.unassigned', defaultMessage: 'Earlier records' },
@@ -52,165 +70,305 @@ export const changeMessages = defineMessages({
   },
 });
 
+const ReviewDiff = memo(function ReviewDiff({
+  change,
+  id,
+  review,
+}: {
+  change: FileChangeReceipt;
+  id: string;
+  review?: ChangeReview;
+}) {
+  const viewport = useCallback(
+    (node: HTMLPreElement | null) => {
+      if (!node || !review) return undefined;
+      node.scrollLeft = review.horizontal?.get(id) ?? 0;
+      const remember = () => {
+        (review.horizontal ??= new Map()).set(id, node.scrollLeft);
+      };
+      node.addEventListener('scroll', remember);
+      return () => node.removeEventListener('scroll', remember);
+    },
+    [id, review]
+  );
+  return <FileChangeDiff change={change} viewportRef={viewport} />;
+});
+
 export function WorkspaceChanges({
   sessionId,
   workspaceRoot,
   messages,
-  selection,
+  active = true,
+  review,
+  selection = review?.selection,
 }: {
   sessionId: string;
   workspaceRoot?: string;
   messages: Message[];
-  selection?: { turnId?: string; filePath: string; toolCallId?: string };
+  active?: boolean;
+  review?: ChangeReview;
+  selection?: ChangeReview['selection'];
 }) {
   const intl = useIntl();
-  const changeSource = useConversationChangeMessages(sessionId, messages);
+  const source = useConversationChangeMessages(sessionId, messages);
   const turns = useMemo(
-    () => collectConversationChanges(changeSource, workspaceRoot),
-    [changeSource, workspaceRoot]
+    () => collectConversationChanges(source, workspaceRoot, { keepLatestTurn: true }).reverse(),
+    [source, workspaceRoot]
   );
-  const [filter, setFilter] = useState('all');
   const label = (number: number) =>
     intl.formatMessage(number ? changeMessages.turn : changeMessages.unassigned, { number });
-  const turn = selection && turns.find((item) => item.id === selection.turnId);
-  const operation = selection?.toolCallId
-    ? conversationFileOperation(changeSource, selection.toolCallId)
-    : undefined;
-  const file = selection?.toolCallId
-    ? operation?.kind === 'change' &&
-      fileIdentity(operation.path, workspaceRoot) ===
-        fileIdentity(selection.filePath, workspaceRoot)
+  const callId = selection?.toolCallId;
+  const path = selection?.filePath && fileIdentity(selection.filePath, workspaceRoot);
+  const selectedTurn = callId
+    ? turns.find((turn) =>
+        turn.files.some(
+          (file) => file.key === path && file.operations?.some((op) => op.id === callId)
+        )
+      )
+    : turns.find((turn) => turn.id === selection?.turnId);
+  const t = useReviewText();
+  const scope = useMemo(
+    () => ({ sessionId, root: workspaceRoot ?? '' }),
+    [sessionId, workspaceRoot]
+  );
+  const range = selection?.range;
+  const [revision, refresh] = useState(0);
+  const [sorted, setSorted] = useState(!!review?.sort);
+  const [wrap, setWrap] = useState(!!review?.wrap);
+  const [tree, setTree] = useState(false);
+  const comparison = useGitComparison(scope, active ? range : undefined, revision);
+  const gitFiles = comparison?.reply?.gitFiles;
+  const gitEntries = new Map(gitFiles?.map((f) => [f.path, f]));
+  const gitTurn: ConversationChangeTurn | undefined =
+    range && gitFiles
       ? {
-          changes: operation.change ? [operation.change] : [],
-          added: operation.change?.added ?? 0,
-          removed: operation.change?.removed ?? 0,
-          hasUnavailableDiff: !operation.change,
+          id: JSON.stringify(range),
+          number: 0,
+          title: '',
+          created: 0,
+          files: gitFiles.map((f) => ({
+            ...f,
+            key: f.path,
+            changes: [],
+            hasUnavailableDiff: false,
+          })),
+          added: gitFiles.reduce((n, f) => n + f.added, 0),
+          removed: gitFiles.reduce((n, f) => n + f.removed, 0),
         }
-      : undefined
-    : turn &&
-      turn.files.find((item) => item.key === fileIdentity(selection!.filePath, workspaceRoot));
-  const totals = turns.reduce(
+      : undefined;
+  const target = range ? gitTurn : selection?.turnId || callId ? selectedTurn : turns[0];
+  const missing =
+    !!(callId || selection?.turnId) &&
+    (!target || (!!path && !target.files.some((file) => file.key === path)));
+  const visible =
+    missing || !target
+      ? []
+      : [
+          sorted
+            ? { ...target, files: [...target.files].sort((a, b) => a.path.localeCompare(b.path)) }
+            : target,
+        ];
+  const files = visible.flatMap((turn) => turn.files);
+  const totals = visible.reduce(
     (sum, item) => ({ added: sum.added + item.added, removed: sum.removed + item.removed }),
     { added: 0, removed: 0 }
   );
-  const fileCount = new Set(turns.flatMap((item) => item.files.map((entry) => entry.key))).size;
-  const hasKnownChanges = turns.some((item) =>
-    item.files.some((entry) => entry.changes.length > 0)
-  );
-  const hasMissingDiff = turns.some((item) => item.files.some((entry) => entry.hasUnavailableDiff));
+  const viewport = useRef<HTMLDivElement>(null);
+  const destination = useRef<HTMLLIElement>(null);
+  const [folds, setFolds] = useState(() => review?.expanded ?? new Map<string, boolean>());
+  const targetKey = target && path ? JSON.stringify([target.id, path]) : undefined;
+  const reveal = !!targetKey && review?.top == null;
+  const ready = !!target && !missing;
+  const rows = useRef(new Map<string, HTMLLIElement>());
+  const keyOf = (file: string) => JSON.stringify([target?.id, file]);
+  const isOpen = (key: string) => folds.get(key) ?? (!range && files.length <= 5);
+  const anyOpen = files.some((file) => isOpen(keyOf(file.key)));
+  const applyFolds = (next: Map<string, boolean>) => {
+    if (review) review.expanded = next;
+    setFolds(next);
+  };
+  const menu = (filePath: string) =>
+    openWorkspaceFile({ sessionId, filePath, action: 'file-menu' });
+
+  useLayoutEffect(() => {
+    const node = viewport.current;
+    if (!active || !node || !ready) return;
+    if (review?.top != null) {
+      node.scrollTop = review.top;
+      return;
+    }
+    const anchor = destination.current;
+    node.scrollTop = anchor
+      ? node.scrollTop + anchor.getBoundingClientRect().top - node.getBoundingClientRect().top
+      : 0;
+    if (review) review.top = node.scrollTop;
+    if (targetKey) {
+      setFolds((previous) =>
+        previous.get(targetKey) ? previous : new Map(previous).set(targetKey, true)
+      );
+      review?.expanded.set(targetKey, true);
+    }
+  }, [active, review, selection, ready, targetKey]);
+
   return (
     <section
       aria-label={intl.formatMessage(changeMessages.title)}
-      className="min-h-0 flex-1 overflow-auto text-[13px]"
+      className="flex min-h-0 flex-1 flex-col text-[13px]"
     >
-      {selection ? (
-        <>
-          <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-border-primary bg-background-primary px-3 py-2">
+      <header className="flex min-w-0 items-center gap-2 px-3 pt-2">
+        <div className="inline-flex min-w-0 items-center gap-2 rounded-full border border-border-subtle pr-2 shadow-sm">
+          <ReviewRange
+            scope={scope}
+            range={range}
+            historical={
+              selectedTurn && selectedTurn !== turns[0] ? label(selectedTurn.number) : undefined
+            }
+          />
+          {files.some(
+            (file) =>
+              file.changes.length ||
+              (gitEntries.has(file.key) && !gitEntries.get(file.key)?.untracked)
+          ) && (
+            <span title={range ? undefined : intl.formatMessage(changeMessages.coverage)}>
+              <FileChangeCount change={totals} />
+            </span>
+          )}
+        </div>
+      </header>
+      <div
+        hidden={!range && !files.length}
+        className="wb-review-tools flex items-center gap-1 border-b border-border-subtle px-3 py-1"
+      >
+        {range && (
+          <button title={t('Refresh', '刷新', '重新整理')} onClick={() => refresh((n) => n + 1)}>
+            <RefreshCw size={15} />
+          </button>
+        )}
+        {!!files.length && (
+          <>
             <button
-              type="button"
-              className="wb-icon"
-              aria-label={intl.formatMessage(changeMessages.all)}
-              onClick={() => openConversationChange({ sessionId })}
+              title={t('Wrap lines', '自动换行', '自動換行')}
+              aria-pressed={wrap}
+              onClick={() => {
+                if (review) review.wrap = !wrap;
+                setWrap(!wrap);
+              }}
             >
-              <ArrowLeft size={15} />
+              <WrapText size={15} />
             </button>
-            <div className="min-w-0 flex-1">
-              <div className="truncate" title={selection.filePath}>
-                {displayChangePath(selection.filePath, workspaceRoot)}
-              </div>
-              {turn && <div className="text-xs text-text-secondary">{label(turn.number)}</div>}
-            </div>
-            {!!file?.changes.length && <FileChangeCount change={file} />}
-          </header>
-          {!file ? (
-            <p className="p-3 text-text-secondary">{intl.formatMessage(changeMessages.missing)}</p>
-          ) : (
-            <div className="space-y-3 py-3">
-              {file.hasUnavailableDiff && (
-                <p className="px-3 text-text-secondary">
-                  {intl.formatMessage(
-                    selection.toolCallId
-                      ? changeMessages.operationUnavailable
-                      : changeMessages.unavailable
-                  )}
-                </p>
-              )}
-              {file.changes.map((change, index) => (
-                <div key={index}>
-                  {file.changes.length > 1 && (
-                    <div className="flex items-center gap-2 px-3 py-1 text-xs text-text-secondary">
-                      {intl.formatMessage(changeMessages.operation, { number: index + 1 })}
-                      <FileChangeCount change={change} />
-                    </div>
-                  )}
-                  <FileChangeDiff change={change} />
-                  {change.diff_truncated && (
-                    <p className="px-3 text-xs text-text-secondary">
-                      {intl.formatMessage(changeMessages.truncated)}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <header className="space-y-2 border-b border-border-primary p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span>
-                {intl.formatMessage(changeMessages.total, {
-                  files: fileCount,
-                  turns: turns.length,
-                })}
-              </span>
-              {hasKnownChanges && <FileChangeCount change={totals} />}
-            </div>
-            <SearchableSelect
-              className="max-w-full rounded-md border border-border-primary bg-background-primary px-2 py-1"
-              aria-label={intl.formatMessage(changeMessages.title)}
-              value={filter}
-              onValueChange={(nextValue) => setFilter(nextValue)}
+            <button
+              title={t('Sort by path', '按路径排序', '按路徑排序')}
+              aria-pressed={sorted}
+              onClick={() => {
+                if (review) review.sort = !sorted;
+                setSorted(!sorted);
+              }}
             >
-              <option value="all">{intl.formatMessage(changeMessages.all)}</option>
-              {[...turns].reverse().map((item) => (
-                <option key={item.id} value={item.id}>
-                  {label(item.number)}
-                </option>
-              ))}
-            </SearchableSelect>
-            <p className="text-xs leading-5 text-text-secondary">
-              {intl.formatMessage(changeMessages.coverage)}
-            </p>
-            {hasMissingDiff && (
-              <p className="text-xs leading-5 text-text-secondary">
-                {intl.formatMessage(changeMessages.partial)}
-              </p>
-            )}
-          </header>
-          {!turns.length && (
-            <p className="p-3 text-text-secondary">{intl.formatMessage(changeMessages.empty)}</p>
-          )}
-          {[...turns]
-            .reverse()
-            .filter((item) => filter === 'all' || filter === item.id)
-            .map((item) => (
-              <details key={item.id} open className="border-b border-border-subtle">
-                <summary className="flex cursor-pointer items-center gap-2 px-3 py-2">
-                  <span className="shrink-0 font-medium">{label(item.number)}</span>
-                  <span className="min-w-0 flex-1 truncate text-text-secondary" title={item.title}>
-                    {item.title}
-                  </span>
-                  {item.files.some((entry) => entry.changes.length > 0) && (
-                    <FileChangeCount change={item} />
-                  )}
-                </summary>
-                <ul>
-                  {item.files.map((entry) => (
-                    <li key={entry.key}>
+              <ArrowDownAZ size={15} />
+            </button>
+            <button
+              disabled={!files.length || (!!range && !anyOpen && files.length > 12)}
+              title={
+                anyOpen
+                  ? t('Collapse all', '全部折叠', '全部摺疊')
+                  : t('Expand all', '全部展开', '全部展開')
+              }
+              onClick={() => {
+                const next = new Map(folds);
+                for (const f of files) next.set(keyOf(f.key), !anyOpen);
+                applyFolds(next);
+              }}
+            >
+              {anyOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}
+            </button>
+            <button
+              className="ml-auto"
+              disabled={!files.length}
+              aria-pressed={tree}
+              title={t('File list', '文件列表', '檔案清單')}
+              onClick={() => setTree(!tree)}
+            >
+              <ListTree size={15} />
+            </button>
+          </>
+        )}
+      </div>
+      {tree && files.length > 0 && (
+        <div className="max-h-[30%] overflow-auto border-b border-border-subtle py-1">
+          {files.map((f) => (
+            <button
+              key={f.key}
+              className="block w-full truncate px-3 py-1 text-left text-xs hover:bg-background-secondary"
+              onClick={() => {
+                applyFolds(new Map(folds).set(keyOf(f.key), true));
+                const node = viewport.current,
+                  row = rows.current.get(f.key);
+                if (node && row)
+                  node.scrollTop +=
+                    row.getBoundingClientRect().top - node.getBoundingClientRect().top;
+              }}
+            >
+              {displayChangePath(f.path, workspaceRoot)}
+            </button>
+          ))}
+        </div>
+      )}
+      <div
+        className={
+          wrap ? 'wb-review-wrap min-h-0 flex-1 overflow-auto' : 'min-h-0 flex-1 overflow-auto'
+        }
+        ref={viewport}
+        onScroll={(event) => {
+          if (review && active && ready) review.top = event.currentTarget.scrollTop;
+        }}
+      >
+        {range && !files.length && (
+          <p className="p-3 text-text-secondary">
+            {!comparison
+              ? t('Loading…', '加载中…', '載入中…')
+              : gitFiles
+                ? t('No changes', '暂无变更', '暫無變更')
+                : t('Unable to load changes', '无法加载变更', '無法載入變更')}
+          </p>
+        )}
+        {!range && (missing || !files.length) && (
+          <p className="p-3 text-text-secondary">
+            {intl.formatMessage(missing ? changeMessages.missing : changeMessages.empty)}
+          </p>
+        )}
+        {files.some((file) => file.hasUnavailableDiff) && (
+          <p className="px-3 py-2 text-xs text-text-secondary">
+            {intl.formatMessage(changeMessages.partial)}
+          </p>
+        )}
+        {visible.map((item) => (
+          <div key={item.id}>
+            <ul>
+              {item.files.map((entry) => {
+                const key = JSON.stringify([item.id, entry.key]);
+                const current = key === targetKey;
+                const open = (current && reveal) || isOpen(key);
+                const gitFile = gitEntries.get(entry.key);
+                const display = displayChangePath(entry.path, workspaceRoot);
+                const file = display.split(/[\\/]/).pop() || display;
+                const Icon = /\.(tsx?|jsx?|py|rs|go|css|html|json)$/i.test(file)
+                  ? FileCode2
+                  : FileText;
+                return (
+                  <li
+                    key={key}
+                    ref={(node) => {
+                      if (node) rows.current.set(entry.key, node);
+                      else rows.current.delete(entry.key);
+                      if (current) destination.current = node;
+                    }}
+                    className="border-b border-border-subtle"
+                  >
+                    <div className="sticky top-0 z-10 flex items-center gap-1 bg-background-primary px-2 hover:bg-background-secondary">
                       <button
                         type="button"
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-background-secondary"
+                        aria-expanded={open}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-2 text-left"
                         title={entry.path}
                         onContextMenu={(event) => {
                           event.preventDefault();
@@ -221,27 +379,109 @@ export function WorkspaceChanges({
                             action: 'file-menu',
                           });
                         }}
-                        onClick={() =>
-                          openConversationChange({
-                            sessionId,
-                            turnId: item.id,
-                            filePath: entry.path,
-                          })
-                        }
+                        onClick={(event) => {
+                          const row = event.currentTarget.parentElement;
+                          const node = viewport.current;
+                          if (open && row && node) {
+                            // A sticky header can be far below the start of its diff.
+                            const offset =
+                              row.getBoundingClientRect().top - node.getBoundingClientRect().top;
+                            if (offset < 0) node.scrollTop += offset;
+                          }
+                          const next = new Map(folds).set(key, !open);
+                          if (review) review.expanded = next;
+                          setFolds(next);
+                        }}
                       >
-                        <FileDiff size={14} className="shrink-0" />
-                        <span className="min-w-0 flex-1 truncate">
-                          {displayChangePath(entry.path, workspaceRoot)}
+                        <Icon size={15} className="shrink-0 text-text-secondary" />
+                        <span dir="rtl" className="min-w-0 flex-1 truncate text-left">
+                          <bdi dir="ltr">
+                            <span className="text-text-secondary">
+                              {gitFile?.previous && gitFile.previous + ' → '}
+                              {display.slice(0, -file.length)}
+                            </span>
+                            {file}
+                          </bdi>
                         </span>
-                        {entry.changes.length > 0 && <FileChangeCount change={entry} />}
+                        {gitFile?.untracked ? (
+                          <span className="text-xs text-green-700">{t('New', '新增', '新增')}</span>
+                        ) : (
+                          (entry.changes.length > 0 || (gitFile && !gitFile.binary)) && (
+                            <FileChangeCount change={entry} />
+                          )
+                        )}
                       </button>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-        </>
-      )}
+                      <button
+                        className="wb-review-action"
+                        title={t('Open file', '打开文件', '開啟檔案')}
+                        onClick={() => openWorkspaceFile({ sessionId, filePath: entry.path })}
+                      >
+                        <FilePlus2 size={14} />
+                      </button>
+                      <button
+                        className="wb-review-action"
+                        title={t('More', '更多', '更多')}
+                        onClick={() => menu(entry.path)}
+                      >
+                        <MoreHorizontal size={15} />
+                      </button>
+                    </div>
+                    {open && gitFile && range && (
+                      <GitPatch scope={scope} range={range} file={gitFile} revision={revision} />
+                    )}
+                    {open &&
+                      entry.operations?.map(({ id, change }, index, operations) =>
+                        current && callId && id !== callId ? null : (
+                          <div key={id}>
+                            {operations.length > 1 && (
+                              <div className="flex items-center gap-2 px-3 py-1 text-xs text-text-secondary">
+                                {intl.formatMessage(changeMessages.operation, {
+                                  number: index + 1,
+                                })}
+                                {change && <FileChangeCount change={change} />}
+                                {current && callId && (
+                                  <button
+                                    type="button"
+                                    className="ml-auto cursor-pointer hover:underline"
+                                    onClick={() =>
+                                      openConversationChange({
+                                        sessionId,
+                                        turnId: item.id,
+                                        filePath: entry.path,
+                                      })
+                                    }
+                                  >
+                                    {intl.formatMessage(changeMessages.viewChanges)}
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                            {change ? (
+                              <ReviewDiff id={id} change={change} review={review} />
+                            ) : (
+                              <p className="p-3 text-text-secondary">
+                                {intl.formatMessage(
+                                  id === callId
+                                    ? changeMessages.operationUnavailable
+                                    : changeMessages.unavailable
+                                )}
+                              </p>
+                            )}
+                            {change?.diff_truncated && (
+                              <p className="px-3 text-xs text-text-secondary">
+                                {intl.formatMessage(changeMessages.truncated)}
+                              </p>
+                            )}
+                          </div>
+                        )
+                      )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

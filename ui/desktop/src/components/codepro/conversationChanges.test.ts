@@ -233,24 +233,26 @@ describe('conversation change evidence ledger', () => {
         toolResult: { status: 'success', value: { isError: true } },
       },
     ];
-    expect(
-      collectConversationChanges([
-        user('first'),
-        request('pending'),
-        request('failed'),
-        failed,
-        request('is-error'),
-        isError,
-        request('external', '/fixture/app.py', 'write', 'external'),
-        response('external'),
-        request('namespaced', '/fixture/app.py', 'mcp__server__write'),
-        response('namespaced'),
-        request('read', '/fixture/app.py', 'read'),
-        response('read'),
-        request('shell', '/fixture/app.py', 'pwsh'),
-        response('shell'),
-      ])
-    ).toEqual([]);
+    const ignored = [
+      user('first'),
+      request('pending'),
+      request('failed'),
+      failed,
+      request('is-error'),
+      isError,
+      request('external', '/fixture/app.py', 'write', 'external'),
+      response('external'),
+      request('namespaced', '/fixture/app.py', 'mcp__server__write'),
+      response('namespaced'),
+      request('read', '/fixture/app.py', 'read'),
+      response('read'),
+      request('shell', '/fixture/app.py', 'pwsh'),
+      response('shell'),
+    ];
+    expect(collectConversationChanges(ignored)).toEqual([]);
+    for (const id of ['pending', 'failed', 'is-error', 'external', 'namespaced', 'shell']) {
+      expect(conversationFileOperation(ignored, id)).toBeUndefined();
+    }
   });
 
   it('retains committed changes from an interrupted turn while omitting unfinished writes', () => {

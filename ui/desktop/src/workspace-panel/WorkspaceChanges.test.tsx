@@ -55,25 +55,22 @@ const edit = (id: string, before: string | null, after: string): Message[] => [
   },
 ];
 
-it('keeps cumulative records grouped by turn and opens the selected historical file', () => {
+// Syntax highlighting can split a single displayed line into several tokens.
+const diffText = (text: string) => (_: string, element: Element | null) =>
+  element?.matches('[data-diff-kind] > span:last-child') === true && element.textContent?.trimEnd() === text;
+
+it('defaults to the latest change and allows folding without mixing earlier records', () => {
   const a = edit('a', 'old\n', 'first\n');
   const b = edit('b', 'first\n', 'second\n');
   const messages = [user('first'), a[0], user('second'), ...b, a[1]];
   render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={messages} />, {
     wrapper: IntlTestWrapper,
   });
-  expect(screen.getByText('1 files across 2 turns')).toBeVisible();
-  expect(screen.getAllByText('Turn 1').length).toBeGreaterThan(0);
-  expect(screen.getAllByText('Turn 2').length).toBeGreaterThan(0);
-  const open = vi.spyOn(window, 'dispatchEvent');
-  fireEvent.click(screen.getAllByRole('button', { name: /app.py/ })[0]);
-  expect(open).toHaveBeenCalledWith(
-    expect.objectContaining({
-      type: 'codebuddy:open-conversation-change',
-      detail: { sessionId: 'parent', turnId: 'second', filePath: '/fixture/app.py' },
-    })
-  );
-  open.mockRestore();
+  expect(screen.getByText('Last turn')).toBeVisible();
+  expect(screen.getByText(diffText('+second'))).toBeVisible();
+  expect(screen.queryByText(diffText('+first'))).toBeNull();
+  fireEvent.click(screen.getByRole('button',{name:/app.py/}));
+  expect(screen.queryByText(diffText('+second'))).toBeNull();
 });
 
 it('shows the earlier saved diff without reading or substituting the current file', () => {
@@ -93,8 +90,8 @@ it('shows the earlier saved diff without reading or substituting the current fil
     />,
     { wrapper: IntlTestWrapper }
   );
-  expect(screen.getByText('+first')).toBeVisible();
-  expect(screen.queryByText('+second')).toBeNull();
+  expect(screen.getByText(diffText('+first'))).toBeVisible();
+  expect(screen.queryByText(diffText('+second'))).toBeNull();
   expect(read).not.toHaveBeenCalled();
 });
 
@@ -128,8 +125,8 @@ it('selects one exact operation among repeated edits to the same file in the sam
     />,
     { wrapper: IntlTestWrapper }
   );
-  expect(screen.getByText('+first')).toBeVisible();
-  expect(screen.queryByText('+second')).toBeNull();
+  expect(screen.getByText(diffText('+first'))).toBeVisible();
+  expect(screen.queryByText(diffText('+second'))).toBeNull();
   view.rerender(
     <IntlTestWrapper>
       <WorkspaceChanges
@@ -139,7 +136,7 @@ it('selects one exact operation among repeated edits to the same file in the sam
       />
     </IntlTestWrapper>
   );
-  expect(screen.getByText('+second')).toBeVisible();
+  expect(screen.getByText(diffText('+second'))).toBeVisible();
   expect(screen.queryByText('-old')).toBeNull();
 });
 
@@ -160,7 +157,7 @@ it('never replaces a missing operation diff with a neighbouring receipt or the c
     { wrapper: IntlTestWrapper }
   );
   expect(screen.getByText('No historical diff was returned for this operation.')).toBeVisible();
-  expect(screen.queryByText('+second')).toBeNull();
+  expect(screen.queryByText(diffText('+second'))).toBeNull();
   view.rerender(
     <IntlTestWrapper>
       <WorkspaceChanges
@@ -174,4 +171,29 @@ it('never replaces a missing operation diff with a neighbouring receipt or the c
     screen.getByText('This change is no longer present in the conversation records.')
   ).toBeVisible();
   expect(read).not.toHaveBeenCalled();
+});
+
+it('does not attribute an earlier edit to a later chat-only turn', () => {
+  const messages = [user('first'), ...edit('a','old','updated'), user('chat')];
+  render(<WorkspaceChanges sessionId="parent" messages={messages} />, { wrapper: IntlTestWrapper });
+  expect(screen.getByText('No recorded file changes yet.')).toBeVisible();
+  expect(screen.queryByText(diffText('+updated'))).toBeNull();
+});
+
+it('shows Git files separately and loads the selected patch only after expansion', async () => {
+  const previous = window.electron.workspacePanel;
+  const read = vi.fn().mockResolvedValueOnce({
+    gitFiles: [{path:'src/item.ts',added:1,removed:1}],
+  }).mockResolvedValueOnce({data:'@@ -1 +1 @@\n-old\n+staged'});
+  window.electron.workspacePanel = read;
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'staged'}}}/>, {wrapper:IntlTestWrapper});
+    const row = await screen.findByRole('button',{name:/item.ts/});
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(diffText('+staged'))).toBeNull();
+    fireEvent.click(row);
+    expect(await screen.findByText(diffText('+staged'))).toBeVisible();
+    expect(read).toHaveBeenLastCalledWith(expect.objectContaining({file:'src/item.ts',range:{kind:'staged'}}));
+  } finally { window.electron.workspacePanel = previous; }
 });

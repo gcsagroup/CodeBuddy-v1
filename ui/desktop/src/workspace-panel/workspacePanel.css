@@ -591,3 +591,21 @@
 .wb-target-open button:hover { background: var(--color-background-secondary); }
 .wb-open-error { position: absolute; right: 0; top: 32px; width: 260px; max-width: 75vw; padding: 10px; border: 1px solid var(--color-border-primary); border-radius: 8px; background: var(--color-background-primary); color: var(--color-text-primary); z-index: 20; overflow-wrap: anywhere; box-shadow: 0 4px 16px #0001; }
 .wb-open-error > button { float: right; padding: 0 4px; }
+
+.wb-review-tools button, .wb-review-action {
+  display: inline-grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 6px; cursor: pointer; color: var(--text-secondary);
+}
+.wb-review-tools button:disabled { opacity: .4; cursor: default; }
+.wb-review-tools button:is(:hover,[aria-pressed=true]):enabled, .wb-review-action:hover {
+  background: color-mix(in srgb,currentColor 9%,transparent); color: inherit;
+}
+.wb-review-wrap pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.wb-review-wrap pre code { min-width: 0; }
+.wb-review-wrap [data-diff-kind] > span:last-child { min-width: 0; }
+
+.wb-review-diff [data-diff-kind='added'] { background: rgb(34 197 94 / 10%); }
+.wb-review-diff [data-diff-kind='removed'] { background: rgb(244 63 94 / 9%); }
+.wb-review-diff [data-diff-kind='meta'] { color: var(--color-text-secondary); }
+.dark .wb-review-diff [data-diff-kind='added'] { background: rgb(34 197 94 / 16%); }
+.dark .wb-review-diff [data-diff-kind='removed'] { background: rgb(244 63 94 / 16%); }

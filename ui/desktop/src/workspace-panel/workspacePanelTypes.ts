@@ -82,6 +82,7 @@ export interface WebLinkMenuRequest {
 }
 export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: number } & (
   | ({ action: 'browser-control'; reuseAutomationTab?: boolean } & BrowserControlInput)
+  | { action: 'review-git'; range?: GitRange; file?: string; previous?: string }
   | { action: 'list'; path: string }
   | { action: 'open-directory'; path: string }
   | { action: 'open-target'; path: string; choose: boolean }
@@ -119,7 +120,14 @@ export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: numb
     }
   | { action: 'browser-close'; id: string }
 );
+export type GitRange = { kind: 'uncommitted' | 'unstaged' | 'staged' } | {kind: 'commit' | 'branch'; ref: string};
+export interface GitFileStat { path: string; previous?: string; added: number; removed: number; binary?: boolean; untracked?: boolean }
 export interface PanelReply {
+  repository?: boolean;
+  gitFiles?: GitFileStat[];
+  branches?: string[];
+  commits?: {id: string; subject: string}[];
+
   reference?: { path: string; content: string };
   fileAction?: PanelFileMenuChoice | null;
   tabAction?: PanelTabAction;

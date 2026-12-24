@@ -1,3 +1,7 @@
+import { Suspense } from 'react';
+import type { SyntaxHighlighterProps } from 'react-syntax-highlighter';
+import renderToken from 'react-syntax-highlighter/dist/esm/create-element';
+import { SyntaxHighlighter, workspaceCodeLanguage } from '../../workspace-panel/WorkspaceCodePreview';
 import { structuredPatch } from 'diff';
 import type { ToolRequestMessageContent, ToolResponseMessageContent } from '../../types/message';
 import { parseToolAuditReceipt } from '../../acp/adapter/toolAudit';
@@ -159,7 +163,10 @@ export function FileChangeCount({
   );
 }
 
-export function FileChangeDiff({ change }: { change: FileChangeReceipt }) {
+export function FileChangeDiff({ change, viewportRef }: {
+  change: FileChangeReceipt;
+  viewportRef?: React.RefCallback<HTMLPreElement>;
+}) {
   let oldLine: number | undefined;
   let newLine: number | undefined;
   let fragment = false;
@@ -197,30 +204,44 @@ export function FileChangeDiff({ change }: { change: FileChangeReceipt }) {
       number: undefined,
     };
   });
+  const language = workspaceCodeLanguage(change.path);
+  const highlight = language !== 'text' && change.diff.length <= 100_000;
+  const renderRows = (tokens?: React.ReactNode[]) => lines.map((line, index) => (
+    <span key={index} data-diff-kind={line.kind} className="flex">
+      <span className="min-w-[4ch] shrink-0 select-none pr-3 text-right opacity-60" aria-hidden="true">
+        {line.number ?? ' '}
+      </span>
+      <span className="pr-2">
+        {line.kind === 'meta' || !tokens?.[index] ? line.text || ' ' : (
+          <>{line.text[0]}{tokens[index]}</>
+        )}
+      </span>
+    </span>
+  ));
   return (
-    <pre className="overflow-auto whitespace-pre font-mono text-text-primary" style={{ fontSize: 'var(--code-font-size, 12px)', lineHeight: 1.65 }}>
+    <pre ref={viewportRef} className="wb-review-diff overflow-auto whitespace-pre font-mono text-text-primary" style={{ fontSize: 'var(--code-font-size, 12px)', lineHeight: 1.65 }}>
       <code className="block min-w-max">
-        {lines.map((line, index) => (
-          <span
-            key={index}
-            data-diff-kind={line.kind}
-            className={
-              line.kind === 'added'
-                ? 'flex bg-green-100/70 dark:bg-green-900/30'
-                : line.kind === 'removed'
-                  ? 'flex bg-red-100/70 dark:bg-red-900/30'
-                  : 'flex'
-            }
-          >
-            <span
-              className="min-w-[4ch] shrink-0 select-none pr-3 text-right opacity-60"
-              aria-hidden="true"
+        {highlight ? (
+          <Suspense fallback={renderRows()}>
+            <SyntaxHighlighter
+              language={language}
+              PreTag="span"
+              CodeTag="span"
+              className="wb-code"
+              style={{}}
+              customStyle={{margin: 0, padding: 0, font: 'inherit', background: 'transparent'}}
+              useInlineStyles={false}
+              wrapLines
+              renderer={({ rows, stylesheet, useInlineStyles }: Parameters<NonNullable<SyntaxHighlighterProps['renderer']>>[0]) =>
+                renderRows(rows.map((node, index) =>
+                  renderToken({ node, stylesheet, useInlineStyles, key: index })
+                ))
+              }
             >
-              {line.number ?? ' '}
-            </span>
-            <span className="pr-2">{line.text || ' '}</span>
-          </span>
-        ))}
+              {lines.map(line => line.kind === 'meta' ? '' : line.text.slice(1)).join('\n')}
+            </SyntaxHighlighter>
+          </Suspense>
+        ) : renderRows()}
         {change.diff_truncated && <span>…</span>}
       </code>
     </pre>

@@ -48,6 +48,7 @@ import {
   SubagentCatalogProvider,
   subagentsMessages,
   useConversationChangeMessages,
+  useSubagentCatalogState,
 } from './WorkspaceSubagents';
 import { ChatState } from '../types/chatState';
 import { WorkspaceChanges, changeMessages } from './WorkspaceChanges';
@@ -63,7 +64,6 @@ import {
   type WorkspaceWebTarget,
 } from './workspaceFilePanel';
 import {
-  collectConversationChanges,
   successfulWritePath,
   fileIdentity,
   conversationFileOperation,
@@ -150,13 +150,13 @@ export function WorkspaceSubagentProvider({
         parentSessionId={scope.sessionId}
         enabled={
           !!snapshot?.session &&
-          !!scope.root &&
+          (!!scope.root || expanded) &&
           snapshot.chatState !== ChatState.LoadingConversation
         }
         active={
-          expanded ||
+          !!scope.root && (expanded ||
           (!!snapshot &&
-            ![ChatState.Idle, ChatState.LoadingConversation].includes(snapshot.chatState))
+            ![ChatState.Idle, ChatState.LoadingConversation].includes(snapshot.chatState)))
         }
       >
         {children}
@@ -293,6 +293,7 @@ export function WorkspacePanelContent({
 }: Props & { scope: PanelScope; messages?: Message[]; loadSubagentsOnOpen?: boolean }) {
   const intl = useIntl(),
     key = scopeKey(scope);
+  const catalogState = useSubagentCatalogState(scope.sessionId);
   const changeSource = useConversationChangeMessages(scope.sessionId, messages);
   const expandPanel = useRef(onExpandedChange);
   expandPanel.current = onExpandedChange;
@@ -360,18 +361,22 @@ export function WorkspacePanelContent({
     for (const [target, source] of returnTabs.current) {
       if (source === id) returnTabs.current.delete(target);
     }
-    const fallback = origin && tabs.some(tab => tab.id === origin) ? origin : 'start';
+    const fallback = origin && (tabs.some(tab => tab.id === origin) ||
+      (origin === 'files' && state.filesOpen) ||
+      (origin === 'subagents' && catalogState === 'available') ||
+      (origin === 'media' && !state.mediaHidden)) ? origin : 'start';
     return { ...state, tabs, active: state.active === id ? fallback : state.active };
-  }, []);
+  }, [catalogState]);
   const update = useCallback(
     (apply: (s: WorkbenchState) => WorkbenchState) => {
       const previous = latest.current;
       const next = apply(previous);
       if (previous.active !== next.active) {
         const source = next.tabs.find(tab => tab.id === previous.active);
+        if (next.active === 'changes') returnTabs.current.set('changes', previous.active);
         const destination = next.tabs.find(tab => tab.id === next.active);
         if (source?.kind === 'subagent' && destination &&
-            ['file', 'file-info', 'reference', 'browser', 'change'].includes(destination.kind)) {
+            ['file', 'file-info', 'reference', 'browser'].includes(destination.kind)) {
           returnTabs.current.set(next.active, source.id);
         }
       }
@@ -399,8 +404,9 @@ export function WorkspacePanelContent({
       // Keep file tabs and unsaved drafts in the unchanged workspace.
       update((current) => ({
         ...current,
+        review: undefined,
         tabs: current.tabs.filter((tab) => tab.kind !== 'subagent'),
-        active: current.tabs.some((tab) => tab.id === current.active && tab.kind === 'subagent')
+        active: current.active === 'changes' ? 'start' : current.tabs.some((tab) => tab.id === current.active && tab.kind === 'subagent')
           ? 'subagents'
           : current.active,
       }));
@@ -429,6 +435,23 @@ export function WorkspacePanelContent({
     update(current => ({ ...current, tabs: current.tabs.map(tab => tab.id === id ? { ...tab, title } : tab) }));
   }, [update]);
   const selected = state.tabs.find((t) => t.id === state.active);
+  const reading = selected && 'reading' in selected ? selected.reading : undefined;
+  const mode = selected?.kind === 'file' && !selected.preview ? 'editor' : 'preview';
+  const linkedLine = selected && 'line' in selected ? selected.line : undefined;
+  const readingViewport = useCallback((node: HTMLElement | null) => {
+    if (!node || !expanded || !reading) return undefined;
+    const saved = reading[mode];
+    node.scrollTop = saved?.top ?? 0;
+    node.scrollLeft = saved?.left ?? 0;
+    if (!saved && linkedLine && mode === 'preview') {
+      node.querySelector(`[data-source-line="${linkedLine}"]`)?.scrollIntoView({ block: 'center' });
+    }
+    const remember = () => {
+      reading[mode] = { top: node.scrollTop, left: node.scrollLeft };
+    };
+    node.addEventListener('scroll', remember);
+    return () => node.removeEventListener('scroll', remember);
+  }, [expanded, reading, mode, linkedLine]);
   useEffect(() => {
     tabStrip.current
       ?.querySelector('[aria-selected="true"]')
@@ -566,10 +589,18 @@ export function WorkspacePanelContent({
   const activate = useCallback(
     (id: string) => {
       setError('');
-      update((s) => ({ ...s, active: id, filesOpen: id === 'files' ? true : s.filesOpen }));
+      update((s) => ({
+        ...s, active: id, filesOpen: id === 'files' ? true : s.filesOpen,
+        review: id === 'changes' && !s.review ? { expanded: new Map() } : s.review,
+      }));
     },
     [update]
   );
+  useEffect(() => {
+    if (state.active === 'subagents' && catalogState === 'empty') {
+      update((current) => current.active === 'subagents' ? { ...current, active: 'start' } : current);
+    }
+  }, [catalogState, state.active, update]);
   const reload = useCallback(async (tab: Extract<WorkbenchTab, { kind: 'file' }>, signal?: AbortSignal) => {
     if (tab.draft !== tab.document.content && !(await confirm(intl.formatMessage(m.discard))))
       return;
@@ -638,7 +669,11 @@ export function WorkspacePanelContent({
           active: existing.id,
           tabs: s.tabs.map((t) =>
             t.id === existing.id && (t.kind === 'file' || t.kind === 'reference')
-              ? { ...t, line, ...(t.kind === 'file' ? { preview: true } : {}) }
+              ? {
+                  ...t, line,
+                  reading: line || t.line ? { editor: t.reading.editor } : t.reading,
+                  ...(t.kind === 'file' ? { preview: true } : {}),
+                }
               : t
           ),
         }));
@@ -669,6 +704,7 @@ export function WorkspacePanelContent({
             if (existing) return { ...s, active: existing.id };
             const id = globalThis.crypto.randomUUID();
             return {
+              ...s,
               tabs: [...s.tabs, { id, kind: 'file-info', title: entry.name, file }],
               active: id,
             };
@@ -693,6 +729,7 @@ export function WorkspacePanelContent({
             const tab: WorkbenchTab = {
               id: existing?.id ?? globalThis.crypto.randomUUID(),
               kind: 'reference',
+              reading: existing?.kind === 'reference' && !line && !existing.line ? existing.reading : {},
               title: entry.name,
               line,
               ...reference,
@@ -726,6 +763,7 @@ export function WorkspacePanelContent({
               {
                 id,
                 kind: 'file',
+                reading: {},
                 title: entry.name,
                 document,
                 draft: document.content,
@@ -890,7 +928,7 @@ export function WorkspacePanelContent({
         onExpandedChange(true);
         return;
       }
-      if (operation?.kind === 'read') {
+      if (operation) {
         if (available)
           void openFile(
             {
@@ -902,37 +940,18 @@ export function WorkspacePanelContent({
             true
           );
         else setError(intl.formatMessage(m.noWorkspace));
-      } else if ((!target.turnId && !target.toolCallId) || !target.filePath) {
-        update((current) => ({ ...current, active: 'changes' }));
       } else {
-        const filePath = operation?.path ?? target.filePath;
-        const turnId = target.turnId;
-        const id = target.toolCallId
-          ? `change-call:${JSON.stringify([target.toolCallId, fileIdentity(filePath, scope.root)])}`
-          : `change:${JSON.stringify([turnId, fileIdentity(filePath, scope.root)])}`;
-        const turn =
-          turnId &&
-          collectConversationChanges(changeSource, scope.root).find((item) => item.id === turnId);
-        const name = filePath.replace(/\\/g, '/').split('/').pop() || filePath;
-        const title = turn
-          ? `${intl.formatMessage(turn.number ? changeMessages.turn : changeMessages.unassigned, { number: turn.number })} · ${name}`
-          : name;
-        update((current) => ({
+        setError('');
+        update(current => ({
           ...current,
-          tabs: current.tabs.some((tab) => tab.id === id)
-            ? current.tabs
-            : [
-                ...current.tabs,
-                {
-                  id,
-                  kind: 'change',
-                  turnId,
-                  filePath,
-                  title,
-                  ...(target.toolCallId ? { toolCallId: target.toolCallId } : {}),
-                },
-              ],
-          active: id,
+          active: 'changes',
+          review: {
+            selection: target,
+            sort: current.review?.sort,
+            wrap: current.review?.wrap,
+            expanded: current.review?.expanded ?? new Map(),
+            horizontal: current.review?.horizontal,
+          },
         }));
       }
       onExpandedChange(true);
@@ -1181,34 +1200,48 @@ export function WorkspacePanelContent({
           role="tablist"
           aria-label={intl.formatMessage(m.panel)}
         >
-          <button
-            role="tab"
-            aria-selected={state.active === 'changes'}
-            aria-label={intl.formatMessage(changeMessages.title)}
-            className="wb-tab"
-            onClick={() => activate('changes')}
-            disabled={!scope.sessionId}
-            title={intl.formatMessage(changeMessages.title)}
-          >
-            <FileDiff size={14} />
-            <span className="wb-fixed-tab-label text-xs">
-              {intl.formatMessage(changeMessages.title)}
-            </span>
-          </button>
-          <button
-            role="tab"
-            aria-selected={state.active === 'subagents'}
-            aria-label={intl.formatMessage(subagentsMessages.title)}
-            className="wb-tab"
-            onClick={() => activate('subagents')}
-            disabled={!scope.sessionId}
-            title={intl.formatMessage(subagentsMessages.title)}
-          >
-            <Bot size={14} />
-            <span className="wb-fixed-tab-label text-xs">
-              {intl.formatMessage(subagentsMessages.title)}
-            </span>
-          </button>
+          {(state.review || state.active === 'changes') && (
+            <div className={`wb-tab ${state.active === 'changes' ? 'is-active' : ''}`}>
+              <button
+                role="tab"
+                aria-selected={state.active === 'changes'}
+                aria-label={intl.formatMessage(changeMessages.title)}
+                className="wb-tab-label"
+                onClick={() => activate('changes')}
+                title={intl.formatMessage(changeMessages.title)}
+              >
+                <FileDiff size={14} />
+                <span>{intl.formatMessage(changeMessages.title)}</span>
+              </button>
+              <button
+                className="wb-tab-close"
+                aria-label={`${intl.formatMessage(m.close)} ${intl.formatMessage(changeMessages.title)}`}
+                onClick={() => update((current) => ({
+                  ...withoutTab(current, 'changes'),
+                  review: undefined,
+                }))}
+              >
+                <X size={12} />
+              </button>
+            </div>
+          )}
+          {(catalogState === 'available' || catalogState === 'error' ||
+            (state.active === 'subagents' && catalogState === 'unknown')) && (
+            <button
+              role="tab"
+              aria-selected={state.active === 'subagents'}
+              aria-label={intl.formatMessage(subagentsMessages.title)}
+              className="wb-tab"
+              onClick={() => activate('subagents')}
+              disabled={!scope.sessionId}
+              title={intl.formatMessage(subagentsMessages.title)}
+            >
+              <Bot size={14} />
+              <span className="wb-fixed-tab-label text-xs">
+                {intl.formatMessage(subagentsMessages.title)}
+              </span>
+            </button>
+          )}
           {(state.filesOpen || state.active === 'files') && (
             <div className={`wb-tab ${state.active === 'files' ? 'is-active' : ''}`}>
               <button
@@ -1289,8 +1322,6 @@ export function WorkspacePanelContent({
               >
                 {t.kind === 'goal' ? (
                   <Target size={13} />
-                ) : t.kind === 'change' ? (
-                  <FileDiff size={13} />
                 ) : t.kind === 'local-files' ? (
                   <FolderOpen size={14} />
                 ) : t.kind === 'file' || t.kind === 'file-info' || t.kind === 'reference' ? (
@@ -1396,12 +1427,14 @@ export function WorkspacePanelContent({
       ) : state.active === 'media' ? (
         <WorkspaceGeneration scope={scope} jobs={mediaJobs} disconnected={mediaDisconnected}
           selectedJobId={previewJobId} onShowAll={() => setPreviewJobId(undefined)} />
-      ) : state.active === 'changes' || selected?.kind === 'change' ? (
+      ) : state.active === 'changes' ? (
         <WorkspaceChanges
+          key={conversationRevision}
+          active={expanded}
+          review={state.review}
           sessionId={scope.sessionId}
           workspaceRoot={scope.root}
           messages={messages}
-          selection={selected?.kind === 'change' ? selected : undefined}
         />
       ) : (!available && selected?.kind !== 'goal') ||
         state.active === 'start' ? (
@@ -1514,7 +1547,7 @@ export function WorkspacePanelContent({
                   <WrapText size={15} />
                 </button>
               </header>
-              <div className="wb-file-preview">
+              <div className="wb-file-preview" ref={readingViewport}>
                 {/\.(md|mdx|markdown)$/i.test(selected.path) && !selected.line ? (
                   <MarkdownContent sessionId={scope.sessionId} content={selected.content} />
                 ) : <WorkspaceCodePreview
@@ -1652,7 +1685,7 @@ export function WorkspacePanelContent({
                   <img {...chatImageDrag(selected.document.image)} src={selected.document.image} alt={selected.title} />
                 </div>
               ) : selected.preview ? (
-                <div className="wb-file-preview">
+                <div className="wb-file-preview" ref={readingViewport}>
                   {/\.(md|mdx|markdown)$/i.test(selected.document.path) && !selected.line ? (
                     <MarkdownContent sessionId={scope.sessionId} content={selected.draft} />
                   ) : (
@@ -1666,6 +1699,7 @@ export function WorkspacePanelContent({
                 </div>
               ) : (
                 <textarea
+                  ref={readingViewport}
                   aria-label={intl.formatMessage(m.editor)}
                   spellCheck={false}
                   className="wb-editor"

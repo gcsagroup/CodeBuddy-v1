@@ -16,6 +16,7 @@ export interface ConversationChangeFile {
   key: string;
   path: string;
   changes: FileChangeReceipt[];
+  operations?: { id: string; change?: FileChangeReceipt }[];
   added: number;
   removed: number;
   hasUnavailableDiff: boolean;
@@ -112,8 +113,6 @@ export function conversationFileOperation(messages: Message[], toolCallId: strin
   const call = request && presentedToolCall(request);
   if (!call) return;
   const change = fileChangeReceipt(response, request);
-  const path = change?.path ?? toolFilePath(call.name, call.arguments);
-  if (!path) return;
   const name = call.name.split(/__|::/).pop();
   const kind =
     name === 'read' ||
@@ -121,7 +120,11 @@ export function conversationFileOperation(messages: Message[], toolCallId: strin
     (name === 'text_editor' && call.arguments.command === 'view')
       ? 'read'
       : 'change';
-  return { kind, path: change?.path ?? path, change } as const;
+  const path = kind === 'read'
+    ? toolFilePath(call.name, call.arguments)
+    : change?.path ?? (request && response && successfulWritePath(request, response));
+  if (!path) return;
+  return { kind, path, change } as const;
 }
 
 export function successfulWritePath(
@@ -165,7 +168,8 @@ export function successfulWritePath(
  */
 export function collectConversationChanges(
   messages: Message[],
-  workspaceRoot?: string
+  workspaceRoot?: string,
+  options: { keepLatestTurn?: boolean } = {}
 ): ConversationChangeTurn[] {
   const turns: ConversationChangeTurn[] = [];
   const byUserId = new Map<string, ConversationChangeTurn>();
@@ -231,13 +235,14 @@ export function collectConversationChanges(
     }
   }
 
-  const add = (turn: ConversationChangeTurn, path: string, change?: FileChangeReceipt) => {
+  const add = (turn: ConversationChangeTurn, id: string, path: string, change?: FileChangeReceipt) => {
     const key = fileIdentity(path, workspaceRoot);
     let file = turn.files.find((entry) => entry.key === key);
     if (!file) {
       file = { key, path, changes: [], added: 0, removed: 0, hasUnavailableDiff: false };
       turn.files.push(file);
     }
+    (file.operations ??= []).push({ id, change });
     if (change) {
       file.changes.push(change);
       file.added += change.added;
@@ -251,13 +256,13 @@ export function collectConversationChanges(
     if (!response) continue;
     const change = fileChangeReceipt(response, request);
     const path = change?.path ?? successfulWritePath(request, response);
-    if (path) add(turn, path, change);
+    if (path) add(turn, id, path, change);
   }
   // Older platform receipts can retain a validated patch without a request.
   for (const [id, { response, turn }] of responses) {
     if (requests.has(id)) continue;
     const change = fileChangeReceipt(response);
-    if (change) add(turn, change.path, change);
+    if (change) add(turn, id, change.path, change);
   }
-  return turns.filter((turn) => turn.files.length > 0);
+  return turns.filter((turn) => turn.files.length > 0 || (options.keepLatestTurn && turn === current && turn.number > 0));
 }

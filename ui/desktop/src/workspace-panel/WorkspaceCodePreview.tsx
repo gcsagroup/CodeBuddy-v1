@@ -1,6 +1,6 @@
-import { lazy, memo, Suspense, useEffect, useRef } from 'react';
+import { lazy, memo, Suspense } from 'react';
 
-const SyntaxHighlighter = lazy(() => import('react-syntax-highlighter/dist/esm/prism'));
+export const SyntaxHighlighter = lazy(() => import('react-syntax-highlighter/dist/esm/prism'));
 
 const languages: Record<string, string> = {
   js: 'javascript',
@@ -30,6 +30,10 @@ const languages: Record<string, string> = {
   swift: 'swift',
 };
 
+export function workspaceCodeLanguage(path: string) {
+  return languages[path.split('.').pop()?.toLowerCase() ?? ''] ?? 'text';
+}
+
 export const WorkspaceCodePreview = memo(function WorkspaceCodePreview({
   path,
   content,
@@ -41,14 +45,7 @@ export const WorkspaceCodePreview = memo(function WorkspaceCodePreview({
   wrap: boolean;
   line?: number;
 }) {
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (line)
-      root.current
-        ?.querySelector(`[data-source-line="${line}"]`)
-        ?.scrollIntoView({ block: 'center' });
-  }, [line, content]);
-  const language = languages[path.split('.').pop()?.toLowerCase() ?? ''] ?? 'text';
+  const language = workspaceCodeLanguage(path);
   const plainPreview = (
     <pre>
       {line
@@ -67,7 +64,7 @@ export const WorkspaceCodePreview = memo(function WorkspaceCodePreview({
   );
   // Keep linked lines selectable while loading the grammar and for large files.
   return (
-    <div ref={root} className={'wb-code ' + (wrap ? 'wb-code-wrap' : '')}>
+    <div className={'wb-code ' + (wrap ? 'wb-code-wrap' : '')}>
       <div className="wb-code-language">{language}</div>
       {content.length > 100_000 ? (
         plainPreview

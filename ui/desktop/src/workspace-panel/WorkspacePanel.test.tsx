@@ -324,7 +324,7 @@ it('browses the native subagent catalog without a writable root or parent tool r
     </WorkspaceSubagentProvider>,
     { wrapper: IntlTestWrapper }
   );
-  expect(readSubagentCatalog).not.toHaveBeenCalledWith('catalog-history', []);
+  await screen.findByRole('tab', { name: 'Subagents' });
   await act(async () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Subagents' }));
   });
@@ -372,23 +372,22 @@ it('reports a readonly catalog error and retries the same session to an empty di
     </WorkspaceSubagentProvider>,
     { wrapper: IntlTestWrapper }
   );
-  expect(readSubagentCatalog).not.toHaveBeenCalledWith(snapshotMock.sessionId, []);
+  await screen.findByRole('tab', { name: 'Subagents' });
   fireEvent.click(screen.getByRole('tab', { name: 'Subagents' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('History unavailable');
   fireEvent.click(screen.getByRole('button', { name: 'Refresh subagents' }));
-  expect(await screen.findByText('No subagents in this directory.')).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('tab', { name: 'Subagents' })).toBeNull());
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.queryByText('Loading subagents…')).toBeNull();
   expect(readSubagentCatalog).toHaveBeenLastCalledWith(snapshotMock.sessionId, []);
   expect(invoke).not.toHaveBeenCalled();
 });
-it('opens historical changes without a writable workspace and keeps file tabs separate by turn', () => {
+it('keeps missing historical targets in one review without creating file tabs', () => {
   const scope = { sessionId: 'readonly-change-history', root: '' };
   render(<WorkspacePanelContent scope={scope} expanded width={560} onExpandedChange={vi.fn()} />, {
     wrapper: IntlTestWrapper,
   });
-  fireEvent.click(screen.getByRole('tab', { name: 'Changes' }));
-  expect(screen.getByText('No recorded file changes yet.')).toBeVisible();
+  expect(screen.queryByRole('tab', {name:'Changes'})).toBeNull();
   fireEvent(
     window,
     new CustomEvent('codebuddy:open-conversation-change', {
@@ -412,12 +411,11 @@ it('opens historical changes without a writable workspace and keeps file tabs se
       })
     );
   }
-  expect(screen.getAllByRole('tab', { name: 'app.py' })).toHaveLength(2);
+  expect(screen.getByRole('tab', { name: 'Changes' })).toHaveAttribute('aria-selected', 'true');
   expect(
     screen.getByText('This change is no longer present in the conversation records.')
   ).toBeVisible();
-  fireEvent.click(screen.getAllByRole('button', { name: 'Close app.py' })[0]);
-  expect(screen.getAllByRole('tab', { name: 'app.py' })).toHaveLength(1);
+  expect(screen.queryByRole('tab', { name: 'app.py' })).toBeNull();
   expect(invoke).not.toHaveBeenCalled();
 });
 beforeEach(() => {
@@ -482,6 +480,36 @@ function panel(id = globalThis.crypto.randomUUID()) {
   );
   return { ...render(element, { wrapper: IntlTestWrapper }), scope, element };
 }
+
+it('keeps separate file viewports across tab and chat switches and prioritizes a new line link', async () => {
+  const first = panel();
+  const { sessionId } = first.scope;
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'read-reference'
+    ? { document: { path: r.path, content: 'one\ntwo', version: 'v1' } }
+    : {});
+  const open = (filePath: string, line?: number) =>
+    fireEvent(window, new CustomEvent('codebuddy:open-workspace-file', {
+      detail: { sessionId, filePath, line },
+    }));
+  const preview = () => document.querySelector<HTMLElement>('.wb-file-preview')!;
+  open('first.md');
+  await screen.findByRole('tab', { name: 'first.md' });
+  fireEvent.scroll(preview(), { target: { scrollTop: 340, scrollLeft: 12 } });
+  open('second.md');
+  await screen.findByRole('tab', { name: 'second.md' });
+  expect(preview().scrollTop).toBe(0);
+  fireEvent.scroll(preview(), { target: { scrollTop: 810 } });
+  first.unmount();
+  panel(sessionId);
+  expect(preview().scrollTop).toBe(810);
+  fireEvent.click(screen.getByRole('tab', { name: 'first.md' }));
+  expect(preview().scrollTop).toBe(340);
+  expect(preview().scrollLeft).toBe(12);
+  open('first.md', 2);
+  await waitFor(() => expect(preview().scrollTop).toBe(0));
+  expect(preview().querySelector('[data-source-line="2"]')?.scrollIntoView)
+    .toHaveBeenCalledWith({ block: 'center' });
+});
 
 it('isolates workbench tabs and drafts on route and workspace changes while keeping the main subtree mounted', async () => {
   const first = globalThis.crypto.randomUUID(),
@@ -993,7 +1021,36 @@ function fileOperation(
         ]),
   ];
 }
-it('opens each write receipt in a separate historical tab without reading today’s file', () => {
+// Syntax highlighting can split a single displayed line into several tokens.
+const diffText = (text: string) => (_: string, element: Element | null) =>
+  element?.matches('[data-diff-kind] > span:last-child') === true && element.textContent?.trimEnd() === text;
+
+it('loads only expanded files in a large review and restores the reading position after switching tabs', () => {
+  const scope = { sessionId: 'many-changes', root: 'D:/fixture' };
+  const messages = Array.from({ length: 20 }, (_, i) =>
+    fileOperation('edit-' + i, 'edit', i + '.py', 'old\n', 'value-' + i + '\n')).flat();
+  render(<WorkspacePanelContent scope={scope} messages={messages} expanded width={560}
+    onExpandedChange={vi.fn()} />, { wrapper: IntlTestWrapper });
+  const reveal = () => fireEvent(window, new CustomEvent('codebuddy:open-conversation-change', {
+    detail: { sessionId: scope.sessionId, turnId: 'unassigned', filePath: '18.py' },
+  }));
+  reveal();
+  expect(screen.getByText(diffText('+value-18'))).toBeVisible();
+  expect(screen.queryByText(diffText('+value-0'))).toBeNull();
+  const row = () => screen.getByRole('button', { name: /18\.py/ });
+  const diff = () => screen.getByText(diffText('+value-18')).closest('pre')!;
+  fireEvent.scroll(diff(), {target: {scrollLeft: 84}});
+  fireEvent.click(screen.getByRole('button', {name: 'New tab'}));
+  fireEvent.click(screen.getByRole('tab', {name: 'Changes'}));
+  expect(diff().scrollLeft).toBe(84);
+  fireEvent.click(row());
+  expect(screen.queryByText(diffText('+value-18'))).toBeNull();
+  reveal();
+  expect(diff().scrollLeft).toBe(84);
+});
+
+it('opens process edits in a reusable file tab and keeps grouped history in changes', async () => {
+  invoke.mockResolvedValue({document:{path:'app.py',content:'current',version:'v2'}});
   const scope = { sessionId: 'exact-file-operation', root: 'D:\\fixture' };
   const messages = [
     ...fileOperation('edit-a', 'write', 'app.py', 'old\n', 'first\n'),
@@ -1016,16 +1073,29 @@ it('opens each write receipt in a separate historical tab without reading today�
         detail: { sessionId: scope.sessionId, toolCallId, filePath: 'app.py' },
       })
     );
+  expect(screen.queryByRole('tab', { name: 'Changes' })).toBeNull();
   open('edit-a');
-  expect(screen.getByText('+first')).toBeVisible();
-  expect(screen.queryByText('+second')).toBeNull();
+  expect(await screen.findByRole('tab',{name:'app.py'})).toHaveAttribute('aria-selected','true');
+  expect(screen.queryByText(diffText('+first'))).toBeNull();
   open('edit-b');
-  expect(screen.getByText('+second')).toBeVisible();
-  expect(screen.queryByText('-old')).toBeNull();
-  open('edit-a');
-  expect(screen.getByText('+first')).toBeVisible();
-  expect(screen.getAllByRole('tab', { name: 'app.py' })).toHaveLength(2);
+  await waitFor(()=>expect(screen.getByRole('tab',{name:'app.py'})).toHaveAttribute('aria-selected','true'));
+  expect(screen.getAllByRole('tab',{name:'app.py'})).toHaveLength(1);
+  invoke.mockResolvedValueOnce({document:{path:'other.py',content:'other',version:'v1'}});
+  fireEvent(window,new CustomEvent('codebuddy:open-workspace-file',{detail:{sessionId:scope.sessionId,filePath:'other.py'}}));
+  await screen.findByRole('tab',{name:'other.py'});
+  fireEvent.click(screen.getByRole('tab',{name:'app.py'}));
+  invoke.mockClear();
+  fireEvent(window, new CustomEvent('codebuddy:open-conversation-change', {
+    detail: { sessionId: scope.sessionId, turnId: 'unassigned', filePath: 'app.py' },
+  }));
+  expect(screen.getByText(diffText('+first'))).toBeVisible();
+  expect(screen.getByText(diffText('+second'))).toBeVisible();
+  expect(screen.getAllByRole('button', { name: /app.py/, expanded:true })).toHaveLength(1);
   expect(invoke).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name:'Close Changes' }));
+  expect(screen.queryByRole('tab', { name: 'Changes' })).toBeNull();
+  expect(screen.getByRole('tab', { name:'app.py' })).toHaveAttribute('aria-selected','true');
+  await waitFor(() => expect(invoke).toHaveBeenCalledWith({scope, action:'read', path:'app.py'}));
 });
 
 it('opens read targets through the existing file tab and reuses absolute and relative identities', async () => {
@@ -1246,7 +1316,8 @@ it('removes Git and review launchers while keeping files and conversation change
   expect(screen.queryByRole('tab', { name: 'Git and review' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Git and review\s*Inspect/ })).toBeNull();
   expect(screen.getByRole('button', { name: /Workspace files.*Browse/ })).toBeInTheDocument();
-  expect(screen.getByRole('tab', { name: 'Changes' })).toBeInTheDocument();
+  expect(screen.queryByRole('tab', { name: 'Changes' })).toBeNull();
+  expect(screen.queryByRole('button', {name: /Changes.*Inspect/})).toBeNull();
 });
 it('keeps removed Git entries absent before a session is bound', () => {
   render(
@@ -1534,7 +1605,7 @@ it('replaces the new page with the chosen function and reopens one empty page fr
       .getAllByRole('tab')
       .slice(0, 3)
       .map((tab) => tab.textContent)
-  ).toEqual(['Changes', 'Subagents', 'Files']);
+  ).toEqual(['Files']);
   fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
   fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
   expect(screen.getAllByRole('tab', { name: 'New tab' })).toHaveLength(1);

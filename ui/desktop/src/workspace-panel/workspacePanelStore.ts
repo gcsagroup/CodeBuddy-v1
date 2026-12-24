@@ -6,13 +6,18 @@ import type {
 } from './workspacePanelTypes';
 import type { LongTermGoal } from '../acp/goals';
 import type { DocumentView } from './dshDocumentRenderer';
+import type { ConversationChangeTarget } from './conversationChangePanel';
+type ScrollPosition = { top: number; left: number };
+// Ephemeral viewport state lives exactly as long as the open tab.
+type ReadingPositions = { preview?: ScrollPosition; editor?: ScrollPosition };
 export type WorkbenchTab =
   | { id: string; kind: 'local-files'; title: string; selection: PanelLocalSelection }
-  | { id: string; kind: 'reference'; title: string; path: string; content: string; line?: number }
+  | { id: string; kind: 'reference'; title: string; path: string; content: string; line?: number; reading: ReadingPositions }
   | { id: string; kind: 'goal'; title: string; goal: LongTermGoal; draft: string }
   | {
       id: string;
       kind: 'file';
+      reading: ReadingPositions;
       title: string;
       document: PanelDocument;
       draft: string;
@@ -23,14 +28,6 @@ export type WorkbenchTab =
   | { id: string; kind: 'terminal' | 'browser'; title: string }
   | {
       id: string;
-      kind: 'change';
-      title: string;
-      turnId?: string;
-      filePath: string;
-      toolCallId?: string;
-    }
-  | {
-      id: string;
       kind: 'subagent';
       title: string;
       parentSessionId: string;
@@ -38,10 +35,19 @@ export type WorkbenchTab =
       ancestorSessionIds?: string[];
     };
 export interface WorkbenchState {
+  review?: ChangeReview;
   tabs: WorkbenchTab[];
   active: string;
   mediaHidden?: boolean;
   filesOpen?: boolean;
+}
+export interface ChangeReview {
+  sort?: boolean;
+  wrap?: boolean;
+  selection?: Omit<ConversationChangeTarget, 'sessionId'>;
+  expanded: Map<string, boolean>;
+  horizontal?: Map<string, number>;
+  top?: number;
 }
 const sessions = new Map<string, WorkbenchState>();
 export const scopeKey = (scope: PanelScope) => JSON.stringify([scope.sessionId, scope.root]);

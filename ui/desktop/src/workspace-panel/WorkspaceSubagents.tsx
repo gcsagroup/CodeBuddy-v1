@@ -304,6 +304,14 @@ interface SubagentCatalogSnapshot {
 
 const SubagentCatalogContext = createContext<SubagentCatalogSnapshot | undefined>(undefined);
 
+export function useSubagentCatalogState(sessionId: string) {
+  const cache = useContext(SubagentCatalogContext);
+  if (!cache?.enabled || cache.parentSessionId !== sessionId) return 'unknown';
+  if (cache.children?.length) return 'available';
+  if (cache.error) return 'error';
+  return cache.children ? 'empty' : 'unknown';
+}
+
 /** Shares the existing completed catalog reads; this entry never starts another observer. */
 export function RunningSubagents({ sessionId }: { sessionId: string }) {
   const intl = useIntl();

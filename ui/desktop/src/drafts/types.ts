@@ -5,6 +5,7 @@ export type DraftImage = { id: string; dataUrl: string; isLoading: boolean; erro
 export type NewTaskDraft = {
   permissionPreset?: 'read-only' | 'workspace-write' | 'danger-full-access' | null;
   text?: string;
+  inlineSkills?: import('../types/message').InlineSkill[];
   inlineFiles?: { token: string; directory: boolean }[];
   workingDir?: string;
   images?: DraftImage[];

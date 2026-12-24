@@ -5,7 +5,7 @@ type SessionDraftKey = `session:${string}`;
 type SessionDraftUse = { holders: number; writes: number; load?: Promise<void> };
 const sessionUse = new Map<SessionDraftKey, SessionDraftUse>();
 const idleDrafts = new Map<SessionDraftKey, number>();
-const draftFields = ['text', 'inlineFiles', 'workingDir', 'images', 'files', 'permissionPreset'];
+const draftFields = ['text', 'inlineFiles', 'inlineSkills', 'workingDir', 'images', 'files', 'permissionPreset'];
 const maxIdleDrafts = 8;
 const maxIdleCharacters = 4 * 1024 * 1024;
 let idleCharacters = 0;
@@ -60,6 +60,7 @@ function parkDraft(key: SessionDraftKey, use: SessionDraftUse): void {
     return;
   }
   let size = (draft?.text?.length ?? 0) + (draft?.workingDir?.length ?? 0);
+  for (const skill of draft?.inlineSkills ?? []) size += skill.token.length + skill.name.length + skill.label.length;
   for (const file of draft?.inlineFiles ?? []) size += file.token.length;
   for (const image of draft?.images ?? []) size += image.dataUrl.length;
   for (const file of draft?.files ?? []) {

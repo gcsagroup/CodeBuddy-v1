@@ -402,6 +402,27 @@ describe('large pasted drafts', () => {
     reopened.unmount();
     clearNewTaskDraft(key);
   });
+  it('deduplicates a picked skill across separate visits without changing the outgoing draft', async () => {
+    const key = 'session:skill-roundtrip' as const;
+    const skill = { name: 'media-quality', label: '媒体与动画质检', token: '使用 media-quality 技能：' };
+    updateNewTaskDraft(key, { text: '核对这张图' });
+    const handleSubmit = vi.fn();
+    const visit = (id: string) => render(<ChatInput sessionId="skill-roundtrip" newTaskDraftKey={key}
+      handleSubmit={handleSubmit} onStop={vi.fn()} setView={vi.fn()} chatState={ChatState.Idle}
+      draftDelivery={{ id, text: skill.token, skill }} />, { wrapper: IntlTestWrapper });
+    visit('first').unmount();
+    const view = visit('again');
+    const input = screen.getByTestId('chat-input');
+    expect(input.querySelectorAll('[data-mention]')).toHaveLength(1);
+    expect(input).toHaveTextContent('核对这张图 媒体与动画质检');
+    expect(handleSubmit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /^Send$/ }));
+    await waitFor(() => expect(handleSubmit).toHaveBeenCalledOnce());
+    expect(handleSubmit.mock.calls[0][0].msg).toBe('核对这张图\n' + skill.token);
+    view.unmount();
+    clearNewTaskDraft(key);
+  });
+
   it('leaves a reference-only composer intact when creation guidance is offered', () => {
     const key = 'session:creation-reference' as const;
     const reference = conversationMention('linked-chat', 'Existing context').trim();
@@ -1094,11 +1115,10 @@ describe('ChatInput queue delivery', () => {
       const input = screen.getByRole('textbox');
       await userEvent.type(input, '/');
       await userEvent.click(await screen.findByText('Select toolbox item'));
-      await waitFor(() =>
-        expect(input).toHaveValue(
-          kind === 'skill' ? 'Use the test-tool skill to: ' : 'Use test-tool to: '
-        )
-      );
+      if (kind === 'skill') {
+        const chip = await screen.findByText('test-tool');
+        expect(chip.closest('[data-mention]')).toHaveAttribute('data-mention', 'Use the test-tool skill to:');
+      } else await waitFor(() => expect(input).toHaveValue('Use test-tool to: '));
       expect(setView).not.toHaveBeenCalled();
       expect(submit).not.toHaveBeenCalled();
       expect(addSessionExtension).toHaveBeenCalledTimes(kind === 'skill' ? 0 : 1);

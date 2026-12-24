@@ -251,7 +251,8 @@ describe('SkillManager user workflows', () => {
     await userEvent.click(within(detail).getByRole('button', { name: '使用技能' }));
     expect(screen.getByTestId('current-location')).toHaveTextContent(
       JSON.stringify({
-        initialMessage: { msg: '使用 demo 技能：', images: [] },
+        initialMessage: { msg: '使用 demo 技能：',
+          presentation: { inlineSkills: [{ name: 'demo', label: 'demo', token: '使用 demo 技能：' }] }, images: [] },
         draftOnly: true,
         noAutoSubmit: true,
         workingDir: 'D:\\project',

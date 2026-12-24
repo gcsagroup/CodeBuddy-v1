@@ -109,7 +109,7 @@ describe('persistent new-task drafts', () => {
     await Promise.all([...updates, clear, store.flush()]);
     expect(
       (await new DraftStore(path.join(root, 'drafts')).request(1, { action: 'read' })).codepro
-    ).toEqual({ text: '', inlineFiles: [], workingDir: '', files: [], images: [], permissionPreset: null });
+    ).toEqual({ text: '', inlineFiles: [], inlineSkills: [], workingDir: '', files: [], images: [], permissionPreset: null });
   });
 
   it('copies attachments only once and text edits do not rewrite image data', async () => {

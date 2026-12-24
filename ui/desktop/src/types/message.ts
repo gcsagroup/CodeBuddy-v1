@@ -233,6 +233,7 @@ export type MessageMetadata = {
   presentation?: {
     afterMessageId?: string;
     continuation?: true;
+    inlineSkills?: InlineSkill[];
     inlineFiles?: { token: string; directory: boolean }[];
   };
   resumedRequestId?: string;
@@ -316,6 +317,8 @@ export interface ImageData {
   data: string; // base64 encoded image data
   mimeType: string;
 }
+
+export type InlineSkill = { name: string; label: string; token: string };
 
 export interface UserInput {
   queuedWhileBusy?: true;

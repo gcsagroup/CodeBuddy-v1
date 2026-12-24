@@ -1,3 +1,4 @@
+import type { InlineSkill } from '../types/message';
 import { conversationMentions } from './conversationMention';
 
 export function selectedFileHints(body: string, files: ReadonlyMap<string, boolean>) {
@@ -5,22 +6,30 @@ export function selectedFileHints(body: string, files: ReadonlyMap<string, boole
     .map(([token, directory]) => ({ token, directory }));
 }
 
+export function mentionPresentation(body: string, files: ReadonlyMap<string, boolean>, skills: InlineSkill[]) {
+  const inlineFiles = selectedFileHints(body, files);
+  const inlineSkills = skills.filter(skill => body.includes(skill.token));
+  return inlineFiles.length || inlineSkills.length ? {
+    ...(inlineFiles.length && { inlineFiles }), ...(inlineSkills.length && { inlineSkills }),
+  } : undefined;
+}
+
 export interface InlineMention {
   start: number;
   end: number;
   label: string;
   title: string;
-  kind: 'file' | 'folder' | 'chat';
+  kind: 'file' | 'folder' | 'chat' | 'skill';
 }
 
-export function inlineMentions(text: string, selected?: ReadonlyMap<string, boolean>): InlineMention[] {
+export function inlineMentions(text: string, selected?: ReadonlyMap<string, boolean>, skills?: InlineSkill[]): InlineMention[] {
   const chats = conversationMentions(text).map(({ start, end, title }) => ({
     start, end, title, label: title, kind: 'chat' as const,
   }));
-  if (!selected?.size) return chats;
+  if (!selected?.size && !skills?.length) return chats;
   const files: InlineMention[] = [];
   for (const match of text.matchAll(/"((?:[a-z]:)?\/[^"\r\n]+)"/giu)) {
-    if (!selected.has(match[0])) continue;
+    if (!selected?.has(match[0])) continue;
     const start = match.index;
     const end = start + match[0].length;
     if (chats.some(chat => chat.start < end && start < chat.end)) continue;
@@ -37,16 +46,24 @@ export function inlineMentions(text: string, selected?: ReadonlyMap<string, bool
       file.label = parts.slice(-(++depth)).join('/');
     }
   }
-  return [...chats, ...files].sort((a, b) => a.start - b.start);
+  const mentions: InlineMention[] = [...chats, ...files];
+  for (const { token, label, name } of skills ?? []) {
+    const start = text.indexOf(token);
+    const end = start + token.length;
+    if (!token || start < 0 || mentions.some(m => m.start < end && start < m.end)) continue;
+    mentions.push({ start, end, label, title: name, kind: 'skill' });
+  }
+  return mentions.sort((a, b) => a.start - b.start);
 }
 
-export function previewMentions(body: string, files?: ReadonlyMap<string, boolean>) {
-  if (!files) return body;
+export function previewMentions(body: string, files?: ReadonlyMap<string, boolean>, skills?: InlineSkill[]) {
+  if (!files && !skills?.length) return body;
   let result = body;
-  for (const m of inlineMentions(body, files).reverse()) {
+  for (const m of inlineMentions(body, files, skills).reverse()) {
     if (m.kind === 'chat') continue;
     const label = m.label.replace(/([^\p{L}\p{M}\p{N} ./-])/gu, '\\$1');
-    result = result.slice(0, m.start) + '**' + label + '**' + result.slice(m.end);
+    const gap = m.kind === 'skill' && /\S/.test(body.charAt(m.end)) ? ' ' : '';
+    result = result.slice(0, m.start) + '**' + label + '**' + gap + result.slice(m.end);
   }
   return result;
 }

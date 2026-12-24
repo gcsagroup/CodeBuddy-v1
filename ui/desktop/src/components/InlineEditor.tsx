@@ -46,6 +46,7 @@ export function setEditorCursor(editor: HTMLElement, position: number) {
 }
 
 const icons = {
+  skill: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z',
   file: 'M5 2h9l5 5v15H5z M14 2v6h5 M9 13h6 M9 17h4',
   folder: 'M2 5h8l2 3h10v12H2z',
   chat: 'M3 4h18v14H8l-5 4z',
@@ -57,6 +58,7 @@ function chip(mention: InlineMention, token: string) {
   span.dataset.mention = token;
   span.title = mention.title;
   span.className = 'inline-flex max-w-[70%] items-center gap-1 rounded-md bg-blue-500/10 px-1.5 align-bottom text-blue-700 dark:text-blue-300';
+  if (mention.kind === 'skill') span.classList.add('me-1');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', 'size-3.5 shrink-0');
@@ -75,6 +77,7 @@ function chip(mention: InlineMention, token: string) {
 }
 
 type Props = React.HTMLAttributes<HTMLElement> & {
+  skills?: import('../types/message').InlineSkill[];
   files?: ReadonlyMap<string, boolean>;
   editorRef: React.RefObject<HTMLElement | null>;
   value: string;
@@ -83,8 +86,8 @@ type Props = React.HTMLAttributes<HTMLElement> & {
   onText: (text: string, cursor: number) => void;
 };
 
-export function InlineEditor({ files, editorRef, value, onText, readOnly, className, placeholder, ...props }: Props) {
-  const mentions = inlineMentions(value, files);
+export function InlineEditor({ files, skills, editorRef, value, onText, readOnly, className, placeholder, ...props }: Props) {
+  const mentions = inlineMentions(value, files, skills);
   const rich = mentions.length > 0;
   const pendingFocus = useRef<{ editor: HTMLElement; cursor: number } | null>(null);
   const composing = useRef(false);

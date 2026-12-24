@@ -106,6 +106,7 @@ export default function UserMessage({
   const [error, setError] = useState<string | null>(null);
 
   const { textContent, imagePaths } = getTextAndImageContent(message);
+  const skills = message.metadata.presentation?.inlineSkills;
   const inlineFiles = message.metadata.presentation?.inlineFiles;
   const files = useMemo(() => inlineFiles?.length
     ? new Map(inlineFiles.map(({ token, directory }) => [token, directory])) : undefined, [inlineFiles]);
@@ -223,6 +224,7 @@ export default function UserMessage({
             <InlineEditor
               editorRef={textareaRef}
               files={files}
+              skills={skills}
               value={compactEdit.editorValue}
               onText={handleContentChange}
               onKeyDown={handleKeyDown}
@@ -301,7 +303,7 @@ export default function UserMessage({
                       {isLargeText(textContent) ? (
                         <PastedTextPreview text={textContent} />
                       ) : (
-                        <MessageTextPreview content={previewMentions(textContent, files)} />
+                        <MessageTextPreview content={previewMentions(textContent, files, skills)} />
                       )}
                     </div>
                   </div>

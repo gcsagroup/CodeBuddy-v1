@@ -500,12 +500,14 @@ export default function SkillManager({
   }
 
   function openSkillConversation(skill: ManagedSkill) {
+    const msg = intl.formatMessage(composerMessages.useSkill, { name: skill.name });
     const prefix = location.pathname.startsWith('/codepro') ? '/codepro' : '';
     const sessionId = searchParams.get('sessionId');
     navigate(`${prefix}/pair${sessionId ? `?resumeSessionId=${encodeURIComponent(sessionId)}` : ''}`, {
       state: {
         initialMessage: {
-          msg: intl.formatMessage(composerMessages.useSkill, { name: skill.name }),
+          msg,
+          presentation: { inlineSkills: [{ name: skill.name, label: skillPresentation(skill, intl).name, token: msg.trim() }] },
           images: [],
         },
         draftOnly: true,

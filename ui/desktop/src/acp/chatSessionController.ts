@@ -953,7 +953,10 @@ async function updateMessage(
   }
   const editedImages = retainedImageIndexes ? originalImages.filter((_, index) => retainedImageIndexes.includes(index)) : originalImages;
   const inlineFiles = message.metadata.presentation?.inlineFiles?.filter(file => newContent.includes(file.token));
-  const updatedUserMessage = createUserMessage(newContent, undefined, inlineFiles?.length ? { inlineFiles } : undefined);
+  const inlineSkills = message.metadata.presentation?.inlineSkills?.filter(skill => newContent.includes(skill.token));
+  const updatedUserMessage = createUserMessage(newContent, undefined, inlineFiles?.length || inlineSkills?.length ? {
+    ...(inlineFiles?.length && { inlineFiles }), ...(inlineSkills?.length && { inlineSkills }),
+  } : undefined);
   updatedUserMessage.content.push(...editedImages);
   const prefix = currentMessages.slice(0, currentMessages.indexOf(message));
   const editId = updatedUserMessage.id!;

@@ -17,19 +17,30 @@ function pausePending(q) {
   }
   return changed;
 }
-// Display hints only. Never add a path that isn't already in this input.
-export function filePresentation(hints, text) {
-  if (!Array.isArray(hints?.inlineFiles) || !text) return undefined;
+// Display hints only. Never add a reference that isn't already in this input.
+export function mentionPresentation(hints, text) {
+  if (!hints || !text) return undefined;
   const seen = new Set();
   const inlineFiles = [];
-  for (const file of hints.inlineFiles) {
+  for (const file of Array.isArray(hints.inlineFiles) ? hints.inlineFiles : []) {
     const token = file?.token;
     if (typeof token !== 'string' || typeof file.directory !== 'boolean' ||
         !/^"(?:[a-z]:)?\/[^"\r\n]+"$/iu.test(token) || seen.has(token) || !text.includes(token)) continue;
     seen.add(token);
     inlineFiles.push({ token, directory: file.directory });
   }
-  return inlineFiles.length ? { inlineFiles } : undefined;
+  const inlineSkills = [];
+  const names = new Set();
+  for (const skill of Array.isArray(hints.inlineSkills) ? hints.inlineSkills : []) {
+    const { name, label, token } = skill ?? {};
+    if (![name, label, token].every(value => typeof value === 'string' && value.trim() && !/[\r\n]/u.test(value)) ||
+        names.has(name) || !token.includes(name) || !text.includes(token)) continue;
+    names.add(name);
+    inlineSkills.push({ name, label, token });
+  }
+  return inlineFiles.length || inlineSkills.length ? {
+    ...(inlineFiles.length && { inlineFiles }), ...(inlineSkills.length && { inlineSkills }),
+  } : undefined;
 }
 
 function validateItem(item) {
@@ -177,7 +188,7 @@ export class InputQueue {
               if (item.mode === 'steer' && (command.expectedRunId !== runId || current?.controller?.signal.aborted ||
                   this.stops.has(id) || this.active(id) !== current))
                 throw fail('当前执行已变化，这条消息未发送。');
-              const presentation = filePresentation(item.presentation, item.content);
+              const presentation = mentionPresentation(item.presentation, item.content);
               q.items.push({ id: item.id, content: item.content, images: item.images,
                 ...(presentation && { presentation }),
                 timestamp: item.timestamp ?? Date.now(), desktopGeneration: item.desktopGeneration ?? '',
@@ -194,7 +205,7 @@ export class InputQueue {
             const item = find(command.id);
             validateItem({ ...item, content: command.content });
             item.content = command.content;
-            item.presentation = filePresentation(item.presentation, item.content);
+            item.presentation = mentionPresentation(item.presentation, item.content);
             break;
           }
           case 'remove': find(command.id).state = 'removed'; break;

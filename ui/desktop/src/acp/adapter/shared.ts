@@ -139,6 +139,9 @@ export function getGooseMessageMeta(update: { _meta?: unknown }): GooseMessageMe
   const anchor = typeof hints?.afterMessageId === 'string' && hints.afterMessageId.length > 0 &&
     hints.afterMessageId.length <= 2048 ? { afterMessageId: hints.afterMessageId,
       ...(hints.continuation === true ? { continuation: true as const } : {}) } : undefined;
+  const inlineSkills = Array.isArray(hints?.inlineSkills) ? hints.inlineSkills.filter(skill =>
+    isRecord(skill) && typeof skill.name === 'string' && typeof skill.label === 'string' &&
+    typeof skill.token === 'string' && skill.token.includes(skill.name)) : [];
   const inlineFiles = Array.isArray(hints?.inlineFiles) ? hints.inlineFiles.filter(file =>
     isRecord(file) && typeof file.token === 'string' && typeof file.directory === 'boolean') : [];
   return {
@@ -150,7 +153,9 @@ export function getGooseMessageMeta(update: { _meta?: unknown }): GooseMessageMe
     steer: goose.steer === true ? true : undefined,
     scheduled: goose.scheduled === true ? true : undefined,
     queuedWhileBusy: goose.queuedWhileBusy === true ? true : undefined,
-    presentation: inlineFiles.length ? { ...anchor, inlineFiles } : anchor,
+    presentation: inlineFiles.length || inlineSkills.length ? {
+      ...anchor, ...(inlineFiles.length && { inlineFiles }), ...(inlineSkills.length && { inlineSkills }),
+    } : anchor,
     transcriptReplayStarted: goose.transcriptReplayStarted === true ? true : undefined,
   };
 }

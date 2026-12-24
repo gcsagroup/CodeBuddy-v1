@@ -47,7 +47,8 @@ import { useModelAndProvider } from './ModelAndProviderContext';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { toastError } from '../toasts';
 import MentionPopover, { DisplayItem, DisplayItemWithMatch } from './MentionPopover';
-import { selectedFileHints } from './inlineMentions';
+import type { InlineSkill } from '../types/message';
+import { mentionPresentation, selectedFileHints } from './inlineMentions';
 import { conversationMentions, splitConversationDraft, combineConversationDraft } from './conversationMention';
 import { ContextWindowIndicator } from './bottom_menu/ContextWindowIndicator';
 import { DroppedFile, useFileDrop } from '../hooks/useFileDrop';
@@ -244,7 +245,7 @@ interface ChatInputProps {
   queueBlockedReason?: string;
   commandHistory?: string[] | (() => string[]);
   initialValue?: string;
-  draftDelivery?: { id: string; text: string; seed?: string; mode?: 'append' | 'seed-if-empty' };
+  draftDelivery?: { id: string; text: string; skill?: InlineSkill; seed?: string; mode?: 'append' | 'seed-if-empty' };
   onDraftDelivered?: (id: string) => void;
   newTaskDraftKey?: NewTaskDraftKey;
   droppedFiles?: DroppedFile[];
@@ -399,6 +400,9 @@ function ChatInputContent({
   );
   const [_value, setValue] = useState(startingValue);
   const [displayValue, setDisplayValue] = useState(startingValue);
+  const [skills, setSkills] = useState<InlineSkill[]>(() =>
+    (newTaskDraftKey ? readNewTaskDraft(newTaskDraftKey).inlineSkills ?? [] : [])
+      .filter(skill => startingValue.includes(skill.token)));
   const [selectedFiles, setSelectedFiles] = useState(() => new Map(
     (newTaskDraftKey ? readNewTaskDraft(newTaskDraftKey).inlineFiles ?? [] : [])
       .filter(file => startingValue.includes(file.token))
@@ -422,12 +426,19 @@ function ChatInputContent({
   const [deliveredDraft, setDeliveredDraft] = useState<{ id: string; inserted: boolean }>();
   useEffect(() => {
     if (!newTaskDraftKey) return;
-    const previous = readNewTaskDraft(newTaskDraftKey).inlineFiles ?? [];
+    const draft = readNewTaskDraft(newTaskDraftKey);
+    const previous = draft.inlineFiles ?? [];
     const inlineFiles = selectedFileHints(displayValue, selectedFiles);
     const unchanged = previous.length === inlineFiles.length && previous.every((file, i) =>
       file.token === inlineFiles[i].token && file.directory === inlineFiles[i].directory);
-    updateNewTaskDraft(newTaskDraftKey, { text: displayValue, ...(!unchanged && { inlineFiles }) });
-  }, [displayValue, newTaskDraftKey, selectedFiles]);
+    const previousSkills = draft.inlineSkills ?? [];
+    const inlineSkills = skills.filter(skill => displayValue.includes(skill.token));
+    const skillsChanged = previousSkills.length !== inlineSkills.length ||
+      previousSkills.some((skill, i) => skill !== inlineSkills[i]);
+    updateNewTaskDraft(newTaskDraftKey, {
+      text: displayValue, ...(skillsChanged && { inlineSkills }), ...(!unchanged && { inlineFiles }),
+    });
+  }, [displayValue, newTaskDraftKey, selectedFiles, skills]);
   const [attachmentPreview, setAttachmentPreview] = useState<{ src: string; title: string } | null>(
     null
   );
@@ -645,7 +656,14 @@ function ChatInputContent({
   useEffect(() => {
     if (!draftDelivery || consumedDraftDelivery.current === draftDelivery.id) return;
     consumedDraftDelivery.current = draftDelivery.id;
-    const inserted = draftDelivery.mode !== 'seed-if-empty' || !draftText;
+    const skill = draftDelivery.skill;
+    const duplicate = skill && skills.some(item => item.name === skill.name && displayValue.includes(item.token));
+    const inserted = !duplicate && (draftDelivery.mode !== 'seed-if-empty' || !draftText);
+    if (inserted && skill) {
+      setSkills(previous => [...previous.filter(item => item.name !== skill.name), skill]);
+      mentionCursor.current = displayValue && displayValue !== draftDelivery.text
+        ? displayValue.length + 1 + draftDelivery.text.length : draftDelivery.text.length;
+    }
     if (inserted) {
       inputRevisionRef.current += 1;
       setDisplayValue((previous) => {
@@ -657,7 +675,7 @@ function ChatInputContent({
     }
     setDeliveredDraft({ id: draftDelivery.id, inserted });
     textAreaRef.current?.focus();
-  }, [draftDelivery, textAreaRef, draftText]);
+  }, [draftDelivery, textAreaRef, draftText, skills, displayValue]);
 
   useEffect(() => {
     if (!deliveredDraft || deliveredDraft.id !== draftDelivery?.id || !onDraftDelivered) return;
@@ -866,6 +884,7 @@ function ChatInputContent({
 
   const handleChange = (text: string, cursor: number) => {
     const val = compactText.prefix + text;
+    if (skills.some(skill => !val.includes(skill.token))) setSkills(skills.filter(skill => val.includes(skill.token)));
     if (selectedFiles.size && !val.includes('"')) setSelectedFiles(new Map());
     const cursorPosition = compactText.prefix.length + cursor;
 
@@ -970,6 +989,7 @@ function ChatInputContent({
 
   const clearInputState = useCallback(() => {
     if (newTaskDraftKey) updateNewTaskDraft(newTaskDraftKey, { text: '', images: [], files: [] });
+    if (skills.length) setSkills([]);
     if (selectedFiles.size) setSelectedFiles(new Map());
     setComposerMode(null);
     setDisplayValue('');
@@ -983,6 +1003,7 @@ function ChatInputContent({
     }
   }, [
     selectedFiles,
+    skills,
     droppedFiles.length,
     localDroppedFiles.length,
     onFilesProcessed,
@@ -1227,8 +1248,8 @@ function ChatInputContent({
     setCommandNotice(null);
     const enqueue = (expectedRunId: string | null) => {
       if (queueSessionIdRef.current !== sessionId || inputRevisionRef.current !== revision) return;
-      const inlineFiles = selectedFileHints(newMessage.content, selectedFiles);
-      if (inlineFiles.length) newMessage.presentation = { inlineFiles };
+      const presentation = mentionPresentation(newMessage.content, selectedFiles, skills);
+      if (presentation) newMessage.presentation = presentation;
       void mutateQueue({ action: 'enqueue', items: [{ ...newMessage, ...(steer ? { mode: 'steer' } : {}) }],
         ...(steer ? { expectedRunId } : {}) }, undefined, () => {
         if (steer && sessionId) presentPendingStepMessages([newMessage]);
@@ -1429,11 +1450,11 @@ function ChatInputContent({
           }
           setCommandNotice(null);
           if (prepared.input) {
-            const inlineFiles = selectedFileHints(prepared.input.msg, selectedFiles);
+            const hints = mentionPresentation(prepared.input.msg, selectedFiles, skills);
             await handleSubmit(
               {
                 ...prepared.input,
-                ...(inlineFiles.length && { presentation: { ...prepared.input.presentation, inlineFiles } }),
+                ...(hints && { presentation: { ...prepared.input.presentation, ...hints } }),
               },
               lifecycle
             );
@@ -1460,6 +1481,7 @@ function ChatInputContent({
       commandBody,
       referenceText,
       selectedFiles,
+      skills,
       displayValue,
       draftText,
       newTaskDraftKey,
@@ -1672,6 +1694,11 @@ function ChatInputContent({
           selected.kind === 'skill' ? composerMessages.useSkill : composerMessages.useTool,
           { name: selected.name }
         );
+        if (selected.kind === 'skill') {
+          const skill = { name: selected.name, label: item.name || selected.name, token: itemText.trim() };
+          if (skills.some(existing => existing.name === skill.name && displayValue.includes(existing.token))) itemText = '';
+          else setSkills(previous => [...previous.filter(existing => existing.name !== skill.name), skill]);
+        }
         setCommandNotice(null);
       } catch {
         if (selectionSessionRef.current === selectedSession)
@@ -1778,6 +1805,7 @@ function ChatInputContent({
     if (!item) return;
     acpChatSessionActions.rejectPendingLocalSteerMessage(sessionId, failedGuideId);
     inputRevisionRef.current += 1;
+    setSkills(item.presentation?.inlineSkills ?? []);
     setSelectedFiles(new Map(item.presentation?.inlineFiles?.map(({ token, directory }) => [token, directory])));
     restoreDraft(item.content);
     setValue(item.content);
@@ -2175,6 +2203,7 @@ function ChatInputContent({
             onPaste={handlePaste}
             editorRef={textAreaRef}
             files={selectedFiles}
+            skills={skills}
             readOnly={isRecording || Boolean(creationStatus)}
             style={{
               // Shrinking the live editor to measure it clamps the chat's scroll position.

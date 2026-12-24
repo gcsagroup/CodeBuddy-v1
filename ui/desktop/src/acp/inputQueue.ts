@@ -6,7 +6,8 @@ const itemSchema = z.object({
   images: z.array(z.object({ data: z.string(), mimeType: z.string() })),
   state: z.enum(['pending', 'dispatching', 'admitted', 'uncertain']),
   presentation: z.object({
-    inlineFiles: z.array(z.object({ token: z.string(), directory: z.boolean() })),
+    inlineFiles: z.array(z.object({ token: z.string(), directory: z.boolean() })).optional(),
+    inlineSkills: z.array(z.object({ name: z.string(), label: z.string(), token: z.string() })).optional(),
   }).optional().catch(undefined),
   mode: z.enum(['queue', 'steer']).optional(),
   targetRunId: z.string().nullable().optional(),

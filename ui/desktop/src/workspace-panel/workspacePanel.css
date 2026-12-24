@@ -90,7 +90,7 @@
 }
 .wb-header {
   display: flex;
-  height: 48px;
+  height: 40px;
   flex-shrink: 0;
   align-items: center;
   gap: 4px;
@@ -102,7 +102,7 @@
   flex: 1;
   min-width: 0;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   overflow-x: auto;
   scrollbar-width: none !important;
 }
@@ -114,43 +114,72 @@
     display: none;
   }
 }
+.wb-tabs:has(.wb-tab-label) .wb-fixed-tab-label {
+  display: none;
+}
 .workspace-panel .wb-tab {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 8px;
-  background: var(--color-background-primary);
+  gap: 3px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 6px;
   flex-shrink: 0;
   color: var(--wb-muted);
 }
+.wb-tabs .wb-tab + div.wb-tab::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  height: 12px;
+  width: 1px;
+  background: var(--color-border-primary);
+}
+.workspace-panel div.wb-tab {
+  padding: 0 3px 0 0;
+}
+.workspace-panel .wb-tabs button:enabled {
+  cursor: pointer;
+}
 .workspace-panel .wb-tab:hover {
-  background: var(--color-background-secondary);
+  background: color-mix(in srgb, currentColor 6%, transparent);
 }
 .workspace-panel .wb-tab.is-active,
 .workspace-panel .wb-tab[aria-selected='true'] {
-  border-color: color-mix(in srgb, var(--wb-muted) 40%, var(--color-border-primary));
-  background: var(--color-background-secondary, #f1f3f6);
   color: var(--color-text-primary);
 }
 .wb-tab-label {
   display: flex;
   align-items: center;
-  gap: 7px;
-  max-width: 155px;
+  height: 100%;
+  padding-left: 8px;
+  gap: 5px;
+  max-width: clamp(94px, 30cqw, 150px);
   font-size: 12px;
   white-space: nowrap;
 }
+.wb-tabs > .wb-tab:only-of-type .wb-tab-label {
+  max-width: clamp(94px, 100cqw - 216px, 168px);
+}
 .wb-tab-label svg {
   flex-shrink: 0;
-  color: #7095bd;
+  color: inherit;
 }
 .wb-tab-close {
   display: flex;
-  padding: 2px;
+  padding: 4px;
   border-radius: 4px;
   color: var(--wb-muted);
+  opacity: 0;
+}
+.wb-tab:is(:hover, :focus-within) .wb-tab-close {
+  opacity: 1;
+}
+@media (hover: none) {
+  .wb-tab-close {
+    opacity: 1;
+  }
 }
 .wb-tab-close:hover {
   background: var(--color-background-tertiary, #e3e7ed);

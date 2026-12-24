@@ -197,7 +197,7 @@ export function useInputQueue(sessionId?: string) {
       if (!finishHead(owner, head.commandId, false)) return;
     } catch { return; }
     void pump(owner);
-    return head.items[0] as Pick<InputQueueSnapshot['items'][number], 'content' | 'images'>;
+    return head.items[0] as Pick<InputQueueSnapshot['items'][number], 'content' | 'images' | 'presentation'>;
   }, [current, finishHead, pump]);
   const requeueRejected = useCallback(async (holdForEdit = false) => {
     const owner = state.current, head = owner.commands[0];

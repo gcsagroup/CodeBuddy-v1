@@ -36,7 +36,7 @@ export interface QueuedMessage {
   desktopGeneration?: string;
   images: ImageData[];
   delivery?: 'pending' | 'submitting';
-  presentation?: { afterMessageId: string };
+  presentation?: import('../types/message').MessageMetadata['presentation'];
 }
 interface MessageQueueProps {
   operationPending?: boolean;

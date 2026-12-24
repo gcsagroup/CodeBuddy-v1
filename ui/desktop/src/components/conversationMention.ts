@@ -18,7 +18,7 @@ export function conversationIdFromUri(uri: string): string | undefined {
   const payload = /^dsh-session:([A-Za-z0-9_-]+)$/.exec(uri)?.[1];
   if (!payload) return;
   try {
-    const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const binary = globalThis.atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
     const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
     const id: unknown = JSON.parse(new TextDecoder().decode(bytes));
     return typeof id === 'string' && id.trim() && conversationUri(id) === uri ? id : undefined;

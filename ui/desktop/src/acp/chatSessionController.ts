@@ -952,7 +952,8 @@ async function updateMessage(
     throw new Error('Invalid edited image selection');
   }
   const editedImages = retainedImageIndexes ? originalImages.filter((_, index) => retainedImageIndexes.includes(index)) : originalImages;
-  const updatedUserMessage = createUserMessage(newContent);
+  const inlineFiles = message.metadata.presentation?.inlineFiles?.filter(file => newContent.includes(file.token));
+  const updatedUserMessage = createUserMessage(newContent, undefined, inlineFiles?.length ? { inlineFiles } : undefined);
   updatedUserMessage.content.push(...editedImages);
   const prefix = currentMessages.slice(0, currentMessages.indexOf(message));
   const editId = updatedUserMessage.id!;

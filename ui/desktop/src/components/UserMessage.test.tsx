@@ -19,6 +19,18 @@ describe('UserMessage', () => {
     metadata: { agentVisible: true, userVisible: true },
   };
 
+  it('restores only picker references on the specific message even for identical text', () => {
+    const token = '"D:/work/file.md"';
+    const original: Message = { ...message, content: [{ type: 'text', text: token }] };
+    const picked = { ...original, id: 'picked', metadata: { ...original.metadata,
+      presentation: { inlineFiles: [{ token, directory: false }] } } };
+    const view = render(<UserMessage message={picked} />, { wrapper: IntlTestWrapper });
+    expect(view.container).toHaveTextContent('file.md');
+    expect(view.container).not.toHaveTextContent('D:/work/');
+    view.rerender(<UserMessage message={original} />);
+    expect(view.container).toHaveTextContent('D:/work/file.md');
+  });
+
   it('shows a staged guide once without a pending label or edit action', () => {
     render(<UserMessage message={{ ...message, metadata: {
       ...message.metadata, steer: true, pendingDelivery: 'unconfirmed',

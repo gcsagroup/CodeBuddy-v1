@@ -12,6 +12,7 @@ import type { MessageSubmissionLifecycle } from '../hooks/useChatSessionTypes';
 import type { Message, UserInput } from '../types/message';
 import type { DraftRequest, DraftSnapshot } from '../drafts/types';
 import ChatInput from './ChatInput';
+import { InlineEditor } from './InlineEditor';
 import { MessageQueue } from './MessageQueue';
 import { updateDesktopOwnership } from '../desktopOwnership';
 import { QueuedMessageStorage } from '../utils/queuedMessageStorage';
@@ -25,6 +26,29 @@ import { conversationMention } from './conversationMention';
 import { clearNewTaskDraft, initializeNewTaskDrafts, loadSessionDraft, readNewTaskDraft, updateNewTaskDraft } from '../utils/newTaskDraft';
 
 vi.mock('../acp/inputQueue', () => ({ inputQueueRequest: vi.fn(async () => ({ version: 1, revision: 0, paused: false, activeRunId: null, items: [], selection: null })) }));
+
+it('keeps the committed IME caret when a reference editor is reattached during composition', () => {
+  const token = '"D:/work/file.md"';
+  const files = new Map([[token, false]]);
+  const editor = (value: string, editorRef: { current: HTMLElement | null }) =>
+    <InlineEditor tabIndex={0} editorRef={editorRef} value={value} files={files} onText={vi.fn()} />;
+  const before = token + ' ';
+  const view = render(editor(before, { current: null }));
+  const input = screen.getByRole('textbox');
+  input.focus();
+  const tail = input.lastChild as Text;
+  const selection = window.getSelection()!;
+  selection.collapse(tail, 1);
+  fireEvent.compositionStart(input);
+  const ref = { current: null };
+  view.rerender(editor(before, ref));
+  tail.appendData('和');
+  selection.collapse(tail, 2);
+  fireEvent.compositionEnd(input, { data: '和' });
+  view.rerender(editor(before + '和', ref));
+  expect(selection.anchorNode).toBe(tail);
+  expect(selection.anchorOffset).toBe(2);
+});
 
 it('restores per-session drafts and only clears accepted input, preserving edits during submission', async () => {
   window.electron.newTaskDraft = vi.fn(async request => request.action === 'read' && request.key
@@ -384,7 +408,7 @@ describe('large pasted drafts', () => {
     updateNewTaskDraft(key, { text: reference });
     const props = { sessionId: 'creation-reference', newTaskDraftKey: key, handleSubmit: vi.fn(), onStop: vi.fn(), setView: vi.fn(), chatState: ChatState.Idle };
     const view = render(<ChatInput {...props} draftDelivery={{ id: 'reference-entry', text: 'Create an agent', mode: 'seed-if-empty' }} />, { wrapper: IntlTestWrapper });
-    expect(screen.getByTestId('chat-input')).toHaveValue('');
+    expect(screen.getByTestId('chat-input')).toHaveTextContent('Existing context');
     expect(readNewTaskDraft(key).text).toBe(reference);
     expect(props.handleSubmit).not.toHaveBeenCalled();
     view.unmount();
@@ -787,6 +811,29 @@ describe('compact queue presentation', () => {
 });
 
 describe('ChatInput queue delivery', () => {
+  it('restores same-name file chips without changing literal paths, command text or the session URI', async () => {
+    const key = 'session:picker-roundtrip' as const;
+    const a = '"D:/work/east/report.txt"';
+    const b = '"D:/work/west/report.txt"';
+    const chat = conversationMention('notes', 'Budget').trim();
+    const body = '比较 ' + a + ' 和 ' + b + '，保留 "D:/work/manual.txt"';
+    updateNewTaskDraft(key, { text: body + '\n' + chat, inlineFiles: [a, b].map(token => ({ token, directory: false })) });
+    const handleSubmit = vi.fn();
+    const view = render(<ChatInput sessionId="picker-roundtrip" newTaskDraftKey={key}
+      handleSubmit={handleSubmit} onStop={vi.fn()} setView={vi.fn()} chatState={ChatState.Idle} />, { wrapper: IntlTestWrapper });
+    const input = screen.getByTestId('chat-input');
+    expect(input.querySelectorAll('[data-mention]')).toHaveLength(3);
+    expect(input).toHaveTextContent('比较 east/report.txt 和 west/report.txt，保留 "D:/work/manual.txt" Budget');
+    fireEvent.click(screen.getByRole('button', { name: /^Send$/ }));
+    await waitFor(() => expect(handleSubmit).toHaveBeenCalledOnce());
+    expect(handleSubmit.mock.calls[0][0].msg).toBe(body + '\n' + chat);
+    expect(handleSubmit.mock.calls[0][0].presentation.inlineFiles).toEqual([
+      { token: a, directory: false }, { token: b, directory: false },
+    ]);
+    view.unmount();
+    clearNewTaskDraft(key);
+  });
+
   it('keeps referenced conversations as chips across rejection and submits their canonical URI on retry', async () => {
     const reference = conversationMention('native-source', 'Previous task').trim();
     const submit = vi.fn(async (_input: UserInput, lifecycle?: MessageSubmissionLifecycle) =>
@@ -795,20 +842,21 @@ describe('ChatInput queue delivery', () => {
     const view = setup(submit, undefined, false, false, { initialValue: `Continue work\n${reference}` });
     view.changeState(ChatState.Idle);
     const input = screen.getByTestId('chat-input');
-    expect(input).toHaveValue('Continue work');
-    expect(screen.getByRole('button', { name: 'Remove reference: Previous task' })).toBeVisible();
+    expect(input).toHaveTextContent('Continue work Previous task');
+    expect(input.querySelector('[data-mention]')).toHaveAttribute('contenteditable', 'false');
     fireEvent.click(screen.getByRole('button', { name: /^Send$/ }));
     await waitFor(() => expect(submit).toHaveBeenCalledOnce());
     expect(submit.mock.calls[0][0].msg).toBe(`Continue work\n${reference}`);
-    expect(input).toHaveValue('Continue work');
-    expect(screen.getByRole('button', { name: 'Remove reference: Previous task' })).toBeVisible();
+    expect(input).toHaveTextContent('Continue work Previous task');
+    expect(input.querySelector('[data-mention]')).toHaveAttribute('contenteditable', 'false');
     submit.mockImplementation(async (_input, lifecycle) => lifecycle?.onAccepted());
-    fireEvent.change(input, { target: { value: 'Continue with the new requirement' } });
+    input.firstChild!.textContent = 'Continue with the new requirement\n';
+    fireEvent.input(input);
     fireEvent.click(screen.getByRole('button', { name: /^Send$/ }));
     await waitFor(() => expect(submit).toHaveBeenCalledTimes(2));
     expect(submit.mock.calls[1][0].msg).toBe(`Continue with the new requirement\n${reference}`);
-    expect(input).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'Remove reference: Previous task' })).toBeNull();
+    expect(screen.getByTestId('chat-input')).toHaveValue('');
+    expect(screen.queryByText('Previous task')).toBeNull();
   });
 
   it.each(['accepted', 'rejected', 'uncertain', 'switched'] as const)(

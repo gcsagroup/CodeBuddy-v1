@@ -390,6 +390,23 @@ test('model thinking changes preserve session authorization and the active turn,
   assert.equal(f.sessions.at(-1).options.thinkingEffort,'off');
 });
 
+test('picked file hints survive reopening without changing prompt text or granting continuation', async t => {
+  const f = await fixture(t);
+  const text = 'compare "D:/work/a.txt" with "D:/work/manual.txt"';
+  const picked = { token: '"D:/work/a.txt"', directory: false };
+  f.scripts.push(async () => ({ stopReason: 'end_turn', reason: { kind: 'completed' } }));
+  await f.request('session/prompt', { sessionId: f.sessionId, prompt: [{ type: 'text', text }],
+    _meta: { 'codeagentpro/source-message-id': 'files',
+      'codebuddy/message-presentation': { continuation: true, inlineFiles: [
+        picked, { token: '"D:/work/absent.txt"', directory: false }, null,
+      ] } },
+  });
+  const stored = (await openStore(f.store.directory)).readSession(f.sessionId);
+  const user = stored.updates.find(update => update.messageId === 'files');
+  assert.equal(user.content.text, text);
+  assert.deepEqual(user._meta.goose.presentation, { inlineFiles: [picked] });
+});
+
 test('interruption presentation metadata persists in the transcript without entering native execution', async t => {
   const f = await fixture(t);
   const nativeInputs = [];

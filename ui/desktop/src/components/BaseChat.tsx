@@ -909,7 +909,7 @@ export default function BaseChat({
     (initialMessage || promptActivity);
   const previewInput = creatingChat ? routeDraft?.initialMessage : undefined;
   const preview = useMemo(() => previewInput && (previewInput.msg.trim() || previewInput.images.length)
-    ? createUserMessage(previewInput.msg, previewInput.images) : undefined, [previewInput]);
+    ? createUserMessage(previewInput.msg, previewInput.images, previewInput.presentation) : undefined, [previewInput]);
   const initialPrompt = routeTargetsSession ? '' :
     noAutoSubmit && messages.length === 0 && resolvedInitialMessage?.msg
       ? resolvedInitialMessage.msg

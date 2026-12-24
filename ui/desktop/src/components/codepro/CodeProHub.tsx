@@ -331,7 +331,7 @@ function TaskHome({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
       const thinking = captureHomeThinkingDraft();
       const initialMessage = intent.initialMessage ?? { msg: '', images: [] };
       if (!intent.noAutoSubmit && (initialMessage.msg.trim() || initialMessage.images.length)) {
-        const preview = createUserMessage(initialMessage.msg, initialMessage.images);
+        const preview = createUserMessage(initialMessage.msg, initialMessage.images, initialMessage.presentation);
         setPendingMessage(preview);
       }
       setDraftMessage(initialMessage.msg);

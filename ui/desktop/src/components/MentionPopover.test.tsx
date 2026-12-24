@@ -270,7 +270,7 @@ describe('MentionPopover while the workspace is unbound', () => {
       { wrapper: IntlTestWrapper }
     );
     fireEvent.click(await screen.findByRole('option', { name: /odd file.xyz/ }));
-    expect(onSelect).toHaveBeenCalledWith('"D:/project/src/odd file.xyz" ');
+    expect(onSelect).toHaveBeenCalledWith('"D:/project/src/odd file.xyz" ', expect.objectContaining({ itemType: 'File' }));
     expect(window.electron.workspacePanel).toHaveBeenCalledWith(
       expect.objectContaining({ action: 'search', query: 'odd file' })
     );

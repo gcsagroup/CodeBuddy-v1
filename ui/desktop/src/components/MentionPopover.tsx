@@ -498,7 +498,7 @@ const MentionPopover = forwardRef<
         selectFile: (index: number) => {
           if (displayItems[index]) {
             const item = displayItems[index];
-            if (item.toolboxItem) onSelect(getSelectionText(item), item);
+            if (item.toolboxItem || item.itemType === 'File' || item.itemType === 'Directory') onSelect(getSelectionText(item), item);
             else onSelect(getSelectionText(item));
             onClose();
           }
@@ -667,7 +667,7 @@ const MentionPopover = forwardRef<
       if (index >= 0 && index < displayItems.length) {
         onSelectedIndexChange(index);
         const item = displayItems[index];
-        if (item.toolboxItem) onSelect(getSelectionText(item), item);
+        if (item.toolboxItem || item.itemType === 'File' || item.itemType === 'Directory') onSelect(getSelectionText(item), item);
         else onSelect(getSelectionText(item));
         onClose();
       }

@@ -34,6 +34,7 @@ const draft = z.object({
     .nullable()
     .optional(),
   text: z.string().optional(),
+  inlineFiles: z.array(z.object({ token: z.string(), directory: z.boolean() })).optional(),
   workingDir: z.string().optional(),
   images: z.array(image).optional(),
   files: z.array(file).optional(),
@@ -83,7 +84,7 @@ export class DraftStore {
   }
 
   private async load(directory: string): Promise<NewTaskDraft> {
-    const fields = ['text', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
+    const fields = ['text', 'inlineFiles', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
     const snapshots = await waitForReads(
       fields.map(async (field) => {
         try {
@@ -145,7 +146,7 @@ export class DraftStore {
     const modeDirectory = targetDirectory;
     const patch: NewTaskDraft =
       request.action === 'clear'
-        ? { text: '', workingDir: '', images: [], files: [], permissionPreset: null }
+        ? { text: '', inlineFiles: [], workingDir: '', images: [], files: [], permissionPreset: null }
         : request.patch;
     if (patch.files) {
       patch.files = await Promise.all(

@@ -17,6 +17,21 @@ function pausePending(q) {
   }
   return changed;
 }
+// Display hints only. Never add a path that isn't already in this input.
+export function filePresentation(hints, text) {
+  if (!Array.isArray(hints?.inlineFiles) || !text) return undefined;
+  const seen = new Set();
+  const inlineFiles = [];
+  for (const file of hints.inlineFiles) {
+    const token = file?.token;
+    if (typeof token !== 'string' || typeof file.directory !== 'boolean' ||
+        !/^"(?:[a-z]:)?\/[^"\r\n]+"$/iu.test(token) || seen.has(token) || !text.includes(token)) continue;
+    seen.add(token);
+    inlineFiles.push({ token, directory: file.directory });
+  }
+  return inlineFiles.length ? { inlineFiles } : undefined;
+}
+
 function validateItem(item) {
   if (!item || typeof item.id !== 'string' || !item.id || item.id.length > 200 ||
       typeof item.content !== 'string' || !Array.isArray(item.images) ||
@@ -162,7 +177,9 @@ export class InputQueue {
               if (item.mode === 'steer' && (command.expectedRunId !== runId || current?.controller?.signal.aborted ||
                   this.stops.has(id) || this.active(id) !== current))
                 throw fail('当前执行已变化，这条消息未发送。');
+              const presentation = filePresentation(item.presentation, item.content);
               q.items.push({ id: item.id, content: item.content, images: item.images,
+                ...(presentation && { presentation }),
                 timestamp: item.timestamp ?? Date.now(), desktopGeneration: item.desktopGeneration ?? '',
                 ...(item.mode === 'steer' ? { mode: 'steer', targetRunId: command.expectedRunId } : {}),
                 state: command.action === 'import' && item.delivery === 'submitting' ? 'uncertain' : 'pending' });
@@ -176,7 +193,9 @@ export class InputQueue {
           case 'edit': {
             const item = find(command.id);
             validateItem({ ...item, content: command.content });
-            item.content = command.content; break;
+            item.content = command.content;
+            item.presentation = filePresentation(item.presentation, item.content);
+            break;
           }
           case 'remove': find(command.id).state = 'removed'; break;
           case 'resolve': {

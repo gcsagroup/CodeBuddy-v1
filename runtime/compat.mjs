@@ -1,7 +1,7 @@
 import { CapabilityImport } from './capability-import.mjs';
 import { exportCapabilities } from './capability-export.mjs';
 import { webAuditTool } from './web-audit-tool.mjs';
-import { InputQueue } from './input-queue.mjs';
+import { InputQueue, filePresentation } from './input-queue.mjs';
 import { ModelInventory } from './model-inventory.mjs';
 import { developmentTools } from './development-tools.mjs';
 import { desktopNetworkAllowed } from './desktop-network-consent.mjs';
@@ -323,6 +323,7 @@ export class Compat {
         return this.request('_goose/unstable/session/steer', {
           sessionId: id, expectedRunId: expected.run?.runId ?? expected.desktopControlToken,
           prompt: queuePrompt(item), _meta: { 'codeagentpro/source-message-id': item.id,
+            ...(item.presentation && { 'codebuddy/message-presentation': item.presentation }),
             ...(item.mode === 'steer' ? { 'codebuddy/input-mode': 'steer' } : {}),
             'codebuddy/input-origin': 'queued-while-busy', 'codebuddy/desktop-generation': item.desktopGeneration },
         }, connection);
@@ -3162,12 +3163,14 @@ export class Compat {
         });
         await this.desktop.preparePrompt(s.id, { activeInput: true, token: active.desktopControlToken });
         const created = Math.floor(Date.now() / 1000);
+        const presentation = filePresentation(p._meta?.['codebuddy/message-presentation'],
+          p.prompt.filter(c => c.type === 'text').map(c => c.text).join('\n'));
         for (const content of p.prompt)
           await active.notify({
             sessionUpdate: "user_message_chunk",
             content,
             messageId,
-            _meta: { goose: { messageId, created, steer: true } },
+            _meta: { goose: { messageId, created, steer: true, ...(presentation && { presentation }) } },
           });
         active.clearNarration?.();
         active.userMessages.push(
@@ -3569,12 +3572,14 @@ export class Compat {
     };
     // Persist only a display anchor. Native admission, cancellation and input
     // ordering remain owned by Harness and do not consume this metadata.
-    const afterMessageId = p._meta?.['codebuddy/message-presentation']?.afterMessageId;
+    const hints = p._meta?.['codebuddy/message-presentation'];
+    const files = filePresentation(hints, p.prompt.filter(c => c.type === 'text').map(c => c.text).join('\n'));
+    const afterMessageId = hints?.afterMessageId;
     const presentation = typeof afterMessageId === 'string' && afterMessageId.length > 0 &&
       afterMessageId.length <= 2048 && afterMessageId !== userId ? { afterMessageId,
-        ...(p._meta?.['codebuddy/message-presentation']?.continuation === true ? { continuation: true } : {}) } : undefined;
-    const users = (queueBatch ? queueBatch.flatMap(item => queuePrompt(item).map(content => ({ content, id: item.id })))
-      : p.prompt.map(content => ({ content, id: userId }))).map(({ content, id }) => ({
+        ...files, ...(hints.continuation === true ? { continuation: true } : {}) } : files;
+    const users = (queueBatch ? queueBatch.flatMap(item => queuePrompt(item).map(content => ({ content, id: item.id, presentation: item.presentation })))
+      : p.prompt.map(content => ({ content, id: userId, presentation }))).map(({ content, id, presentation }) => ({
       sessionUpdate: "user_message_chunk",
       content,
       messageId: id,

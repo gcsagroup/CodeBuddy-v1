@@ -1,6 +1,8 @@
+import { previewMentions } from './inlineMentions';
+import { InlineEditor, setEditorCursor } from './InlineEditor';
 import { Clock3, ChevronDown, X } from 'lucide-react';
 import { nativeScheduleMessages } from './schedule/nativeScheduleMessages';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ImagePreview from './ImagePreview';
 import { MessageTextPreview } from './MessageTextPreview';
 import { getTextAndImageContent, type Message } from '../types/message';
@@ -96,7 +98,7 @@ export default function UserMessage({
   skipEntrance = false,
 }: UserMessageProps) {
   const intl = useIntl();
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const textareaRef = useRef<HTMLElement>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');
   const [retainedImageIndexes, setRetainedImageIndexes] = useState<number[]>([]);
@@ -104,6 +106,9 @@ export default function UserMessage({
   const [error, setError] = useState<string | null>(null);
 
   const { textContent, imagePaths } = getTextAndImageContent(message);
+  const inlineFiles = message.metadata.presentation?.inlineFiles;
+  const files = useMemo(() => inlineFiles?.length
+    ? new Map(inlineFiles.map(({ token, directory }) => [token, directory])) : undefined, [inlineFiles]);
   const timestamp = formatMessageTimestamp(message.created);
   const pendingDelivery = message.metadata.pendingDelivery;
   const canEdit = !readOnly && !pendingDelivery;
@@ -129,18 +134,15 @@ export default function UserMessage({
       setTimeout(() => {
         if (textareaRef.current) {
           textareaRef.current.focus();
-          textareaRef.current.setSelectionRange(
-            textareaRef.current.value.length,
-            textareaRef.current.value.length
-          );
+          setEditorCursor(textareaRef.current, textContent.length);
         }
       }, 50);
     }
-  }, [canEdit, isEditing, initializeEditMode]);
+  }, [canEdit, isEditing, initializeEditMode, textContent.length]);
 
   // Handle content changes in edit mode
-  const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newContent = compactEdit.prefix + e.target.value;
+  const handleContentChange = (value: string) => {
+    const newContent = compactEdit.prefix + value;
     setEditContent(newContent);
     setError(null); // Clear any previous errors
   };
@@ -218,10 +220,11 @@ export default function UserMessage({
                 }}
               />
             )}
-            <textarea
-              ref={textareaRef}
+            <InlineEditor
+              editorRef={textareaRef}
+              files={files}
               value={compactEdit.editorValue}
-              onChange={handleContentChange}
+              onText={handleContentChange}
               onKeyDown={handleKeyDown}
               className="w-full resize-none bg-transparent text-text-primary placeholder:text-text-secondary border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 transition-all duration-200 text-base leading-relaxed"
               style={{
@@ -298,7 +301,7 @@ export default function UserMessage({
                       {isLargeText(textContent) ? (
                         <PastedTextPreview text={textContent} />
                       ) : (
-                        <MessageTextPreview content={textContent} />
+                        <MessageTextPreview content={previewMentions(textContent, files)} />
                       )}
                     </div>
                   </div>

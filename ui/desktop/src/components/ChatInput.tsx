@@ -38,6 +38,7 @@ import { getDraftRevision, readNewTaskDraft, retainSessionDraft, updateNewTaskDr
 import { DirSwitcher } from './bottom_menu/DirSwitcher';
 import ModelsBottomBar from './settings/models/bottom_bar/ModelsBottomBar';
 import { ComposerStats } from './ComposerStats';
+import { InlineEditor, editorSelection, setEditorCursor } from './InlineEditor';
 import { ChatInputCard } from './ChatInputCard';
 import type { TokenState } from '../types/chat';
 import { useAlerts } from './alerts';
@@ -46,12 +47,8 @@ import { useModelAndProvider } from './ModelAndProviderContext';
 import { useAudioRecorder } from '../hooks/useAudioRecorder';
 import { toastError } from '../toasts';
 import MentionPopover, { DisplayItem, DisplayItemWithMatch } from './MentionPopover';
-import { ConversationReferences } from './ConversationReferences';
-import {
-  conversationMentions,
-  splitConversationDraft,
-  combineConversationDraft,
-} from './conversationMention';
+import { selectedFileHints } from './inlineMentions';
+import { conversationMentions, splitConversationDraft, combineConversationDraft } from './conversationMention';
 import { ContextWindowIndicator } from './bottom_menu/ContextWindowIndicator';
 import { DroppedFile, useFileDrop } from '../hooks/useFileDrop';
 import { Recipe } from '../recipe';
@@ -275,7 +272,7 @@ interface ChatInputProps {
   append?: (message: Message) => void;
   onWorkingDirChange?: (newDir: string) => Promise<void> | void;
   hideWorkingDirSwitcher?: boolean;
-  inputRef?: React.RefObject<HTMLTextAreaElement | null>;
+  inputRef?: React.RefObject<HTMLElement | null>;
   sessionModel?: string | null;
   externalModelOpenRequest?: number;
   sessionProvider?: string | null;
@@ -401,13 +398,14 @@ function ChatInputContent({
     () => restoredSessionText ?? ((!draftDelivery && initialValue) || (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).text ?? '') : ''))
   );
   const [_value, setValue] = useState(startingValue);
-  const [displayValue, setDisplayValue] = useState(
-    () => splitConversationDraft(startingValue).body
-  );
-  const [referenceText, setReferenceText] = useState(
-    () => splitConversationDraft(startingValue).references
-  );
-  const draftText = combineConversationDraft(displayValue, referenceText);
+  const [displayValue, setDisplayValue] = useState(startingValue);
+  const [selectedFiles, setSelectedFiles] = useState(() => new Map(
+    (newTaskDraftKey ? readNewTaskDraft(newTaskDraftKey).inlineFiles ?? [] : [])
+      .filter(file => startingValue.includes(file.token))
+      .map(file => [file.token, file.directory])
+  ));
+  const { body: commandBody, references: referenceText } = React.useMemo(() => splitConversationDraft(displayValue), [displayValue]);
+  const draftText = combineConversationDraft(commandBody, referenceText);
   const newAgentTask = useCallback(() => setView('chat'), [setView]);
   const manageAgents = useCallback((create?: boolean) =>
     setView('custom-agents', {
@@ -415,18 +413,21 @@ function ChatInputContent({
       ...(create ? { section: 'create' } : {}),
     }), [sessionId, setView]);
 
-  const restoreDraft = useCallback((text: string) => {
-    const parsed = splitConversationDraft(text);
-    setDisplayValue(parsed.body);
-    setReferenceText(parsed.references);
+  const restoreDraft = useCallback((value: string) => {
+    setDisplayValue(value);
   }, []);
   const compactText = useCompactTextInput(displayValue);
   const previousInitialValue = useRef(initialValue);
   const consumedDraftDelivery = useRef<string | undefined>(undefined);
   const [deliveredDraft, setDeliveredDraft] = useState<{ id: string; inserted: boolean }>();
   useEffect(() => {
-    if (newTaskDraftKey) updateNewTaskDraft(newTaskDraftKey, { text: draftText });
-  }, [draftText, newTaskDraftKey]);
+    if (!newTaskDraftKey) return;
+    const previous = readNewTaskDraft(newTaskDraftKey).inlineFiles ?? [];
+    const inlineFiles = selectedFileHints(displayValue, selectedFiles);
+    const unchanged = previous.length === inlineFiles.length && previous.every((file, i) =>
+      file.token === inlineFiles[i].token && file.directory === inlineFiles[i].directory);
+    updateNewTaskDraft(newTaskDraftKey, { text: displayValue, ...(!unchanged && { inlineFiles }) });
+  }, [displayValue, newTaskDraftKey, selectedFiles]);
   const [attachmentPreview, setAttachmentPreview] = useState<{ src: string; title: string } | null>(
     null
   );
@@ -474,7 +475,7 @@ function ChatInputContent({
   const presentPendingStepMessages = (messages: QueuedMessage[]) => {
     if (!sessionId) return;
     for (const message of messages) {
-      const bubble = createUserMessage(message.content, message.images);
+      const bubble = createUserMessage(message.content, message.images, message.presentation);
       acpChatSessionActions.addPendingLocalSteerMessage(sessionId, {
         ...bubble, id: message.id,
         metadata: { ...bubble.metadata, agentVisible: false, steer: true, pendingDelivery: 'unconfirmed' },
@@ -606,8 +607,16 @@ function ChatInputContent({
       });
     },
   });
-  const internalTextAreaRef = useRef<HTMLTextAreaElement>(null);
+  const internalTextAreaRef = useRef<HTMLElement>(null);
   const textAreaRef = inputRef || internalTextAreaRef;
+  const mentionCursor = useRef<number | null>(null);
+  React.useLayoutEffect(() => {
+    const editor = textAreaRef.current;
+    if (mentionCursor.current === null || !editor) return;
+    editor.focus();
+    setEditorCursor(editor, mentionCursor.current - compactText.prefix.length);
+    mentionCursor.current = null;
+  }, [displayValue, compactText.prefix, textAreaRef]);
   React.useLayoutEffect(() => {
     // History can finish loading after the user has already opened a popover.
     if (!document.querySelector('[data-model-picker-list], .wp-float')) textAreaRef.current?.focus();
@@ -855,9 +864,10 @@ function ChatInputContent({
 
   const minTextareaHeight = insertExampleRef && !creationStatus ? 72 : 38;
 
-  const handleChange = (evt: React.SyntheticEvent<HTMLTextAreaElement>) => {
-    const val = compactText.prefix + evt.currentTarget.value;
-    const cursorPosition = compactText.prefix.length + evt.currentTarget.selectionStart;
+  const handleChange = (text: string, cursor: number) => {
+    const val = compactText.prefix + text;
+    if (selectedFiles.size && !val.includes('"')) setSelectedFiles(new Map());
+    const cursorPosition = compactText.prefix.length + cursor;
 
     setDisplayValue(val);
     updateValue(val);
@@ -960,9 +970,9 @@ function ChatInputContent({
 
   const clearInputState = useCallback(() => {
     if (newTaskDraftKey) updateNewTaskDraft(newTaskDraftKey, { text: '', images: [], files: [] });
+    if (selectedFiles.size) setSelectedFiles(new Map());
     setComposerMode(null);
     setDisplayValue('');
-    setReferenceText('');
     setValue('');
     setPastedImages([]);
     if (onFilesProcessed && droppedFiles.length > 0) {
@@ -972,6 +982,7 @@ function ChatInputContent({
       setLocalDroppedFiles([]);
     }
   }, [
+    selectedFiles,
     droppedFiles.length,
     localDroppedFiles.length,
     onFilesProcessed,
@@ -979,7 +990,7 @@ function ChatInputContent({
     newTaskDraftKey,
   ]);
 
-  const handlePaste = async (evt: React.ClipboardEvent<HTMLTextAreaElement>) => {
+  const handlePaste = async (evt: React.ClipboardEvent<HTMLElement>) => {
     if (isRecording) return;
 
     const files = Array.from(evt.clipboardData.files || []);
@@ -990,8 +1001,7 @@ function ChatInputContent({
       if (isLargeText(plain)) {
         evt.preventDefault();
         const textarea = textAreaRef.current;
-        const start = compactText.prefix.length + (textarea?.selectionStart ?? 0);
-        const end = compactText.prefix.length + (textarea?.selectionEnd ?? 0);
+        const [start, end] = editorSelection(textarea).map(index => index + compactText.prefix.length);
         const next = displayValue.slice(0, start) + plain + displayValue.slice(end);
         // Intercept before HTML parsing and before Chromium lays out the paste.
         compactText.appendBlock(next);
@@ -1012,8 +1022,7 @@ function ChatInputContent({
             evt.preventDefault();
             const textarea = textAreaRef.current;
             if (textarea) {
-              const start = compactText.prefix.length + textarea.selectionStart;
-              const end = compactText.prefix.length + textarea.selectionEnd;
+              const [start, end] = editorSelection(textarea).map(index => index + compactText.prefix.length);
               const newValue =
                 displayValue.substring(0, start) + markdown + displayValue.substring(end);
               const cursorPos = start + markdown.length;
@@ -1023,8 +1032,7 @@ function ChatInputContent({
               setHasUserTyped(true);
               checkForMentionOrSlash(newValue, cursorPos);
               requestAnimationFrame(() => {
-                textarea.selectionStart = textarea.selectionEnd =
-                  cursorPos - compactText.prefix.length;
+                if (textAreaRef.current) setEditorCursor(textAreaRef.current, cursorPos - compactText.prefix.length);
               });
             }
           }
@@ -1112,7 +1120,7 @@ function ChatInputContent({
     setIsComposing(false);
   };
 
-  const handleHistoryNavigation = (evt: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleHistoryNavigation = (evt: React.KeyboardEvent<HTMLElement>) => {
     const isUp = evt.key === 'ArrowUp';
     const isDown = evt.key === 'ArrowDown';
 
@@ -1136,7 +1144,7 @@ function ChatInputContent({
 
     // Save current input if we're just starting to navigate history
     if (historyIndex === -1) {
-      setSavedInput(draftText || '');
+      setSavedInput(displayValue || '');
       setIsInGlobalHistory(commandHistory.length === 0);
     }
 
@@ -1219,6 +1227,8 @@ function ChatInputContent({
     setCommandNotice(null);
     const enqueue = (expectedRunId: string | null) => {
       if (queueSessionIdRef.current !== sessionId || inputRevisionRef.current !== revision) return;
+      const inlineFiles = selectedFileHints(newMessage.content, selectedFiles);
+      if (inlineFiles.length) newMessage.presentation = { inlineFiles };
       void mutateQueue({ action: 'enqueue', items: [{ ...newMessage, ...(steer ? { mode: 'steer' } : {}) }],
         ...(steer ? { expectedRunId } : {}) }, undefined, () => {
         if (steer && sessionId) presentPendingStepMessages([newMessage]);
@@ -1251,7 +1261,7 @@ function ChatInputContent({
       if (submissionDisabled) return;
       // Control commands must remain usable while the ordinary prompt awaits completion.
       const commandText =
-        text ?? (composerMode ? `/${composerMode} ${displayValue.trim()}` : displayValue.trim());
+        text ?? (composerMode ? `/${composerMode} ${commandBody.trim()}` : commandBody.trim());
       const uiCommand = parseComposerUiCommand(commandText);
       if (uiCommand) {
         const revision = inputRevisionRef.current;
@@ -1289,7 +1299,6 @@ function ChatInputContent({
           if (!preserveDraft && inputRevisionRef.current === revision) {
             inputRevisionRef.current += 1;
             setDisplayValue('');
-            setReferenceText('');
             setValue('');
             setComposerMode(null);
           }
@@ -1313,7 +1322,6 @@ function ChatInputContent({
           inputRevisionRef.current += 1;
           setComposerMode(null);
           setDisplayValue('');
-          setReferenceText('');
           setValue('');
         };
         try {
@@ -1350,13 +1358,11 @@ function ChatInputContent({
       if (submitInFlightRef.current || isAnyImageLoading || isAnyDroppedFileLoading) return;
 
       const imageData = convertImagesToImageData();
-      const textToSend = appendDroppedFilePaths(
-        combineConversationDraft(commandText, referenceText)
-      );
+      const textToSend = appendDroppedFilePaths(combineConversationDraft(commandText, referenceText));
 
       if (textToSend || imageData.length > 0) {
         const submittedDraft = createSubmittedDraftState(
-          draftText,
+          displayValue,
           imageData,
           inputRevisionRef.current
         );
@@ -1422,13 +1428,16 @@ function ChatInputContent({
             return;
           }
           setCommandNotice(null);
-          if (prepared.input)
+          if (prepared.input) {
+            const inlineFiles = selectedFileHints(prepared.input.msg, selectedFiles);
             await handleSubmit(
               {
                 ...prepared.input,
+                ...(inlineFiles.length && { presentation: { ...prepared.input.presentation, inlineFiles } }),
               },
               lifecycle
             );
+          }
         } catch {
           lifecycle.onRejectedBeforeAcceptance();
           return;
@@ -1448,10 +1457,12 @@ function ChatInputContent({
       intl,
       convertImagesToImageData,
       appendDroppedFilePaths,
+      commandBody,
+      referenceText,
+      selectedFiles,
       displayValue,
       draftText,
       newTaskDraftKey,
-      referenceText,
       restoreDraft,
       pastedImages,
       localDroppedFiles,
@@ -1465,7 +1476,7 @@ function ChatInputContent({
     ]
   );
 
-  const handleKeyDown = (evt: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  const handleKeyDown = (evt: React.KeyboardEvent<HTMLElement>) => {
     if (SPEECH_ENABLED && evt.code === 'Space' && !evt.nativeEvent.isComposing && !evt.ctrlKey && !evt.altKey && !evt.metaKey && !displayValue.trim()) {
       evt.preventDefault();
       if (!evt.repeat) beginVoiceHold();
@@ -1520,10 +1531,14 @@ function ChatInputContent({
       if (evt.altKey) {
         evt.preventDefault();
         const input = evt.currentTarget;
+        if (!(input instanceof HTMLTextAreaElement)) {
+          document.execCommand('insertLineBreak');
+          return;
+        }
         input.setRangeText('\n', input.selectionStart, input.selectionEnd, 'end');
         // setRangeText doesn't emit input. Let React track the inserted newline
         // so deleting it immediately still triggers the controlled onChange.
-        input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertLineBreak' }));
+        input.dispatchEvent(new globalThis.InputEvent('input', { bubbles: true, inputType: 'insertLineBreak' }));
         return;
       }
 
@@ -1531,8 +1546,8 @@ function ChatInputContent({
 
       if (
         composerMode ||
-        parseComposerCommand(displayValue) ||
-        parseComposerUiCommand(displayValue)
+        parseComposerCommand(commandBody) ||
+        parseComposerUiCommand(commandBody)
       ) {
         void performSubmit();
         return;
@@ -1553,8 +1568,8 @@ function ChatInputContent({
     if (submissionDisabled) return;
     if (
       composerMode ||
-      parseComposerCommand(displayValue) ||
-      parseComposerUiCommand(displayValue)
+      parseComposerCommand(commandBody) ||
+      parseComposerUiCommand(commandBody)
     ) {
       void performSubmit();
       return;
@@ -1602,10 +1617,15 @@ function ChatInputContent({
   selectionSessionRef.current = sessionId;
 
   const handleMentionItemSelect = async (itemText: string, item?: DisplayItem) => {
+    if (item?.itemType === 'File' || item?.itemType === 'Directory') {
+      const token = itemText.trim();
+      const folder = item.itemType === 'Directory';
+      setSelectedFiles(previous => new Map(previous).set(token, folder));
+    }
     const incoming = conversationMentions(itemText)[0];
     if (incoming) {
       const selected = new Set(
-        conversationMentions(referenceText).map((reference) => reference.uri)
+        conversationMentions(draftText).map((reference) => reference.uri)
       );
       if (!selected.has(incoming.uri) && selected.size >= 3) {
         setCommandNotice(intl.formatMessage(i18n.referenceLimit));
@@ -1613,11 +1633,7 @@ function ChatInputContent({
         return;
       }
       setCommandNotice(null);
-      const selectedMention = itemText.trim();
-      if (!selected.has(incoming.uri)) {
-        setReferenceText((previous) => combineConversationDraft(previous, selectedMention));
-      }
-      itemText = '';
+      if (selected.has(incoming.uri)) itemText = '';
     }
     if (item?.toolboxItem) {
       if (toolboxSelectionRef.current) return;
@@ -1681,14 +1697,12 @@ function ChatInputContent({
               openGoalEditor(sessionId);
               if (!mentionPopover.addOnly) {
                 setDisplayValue('');
-                setReferenceText('');
                 setValue('');
               }
             } else {
               setComposerMode('goal');
               if (!mentionPopover.addOnly) {
                 setDisplayValue('');
-                setReferenceText('');
                 setValue('');
               }
               textAreaRef.current?.focus();
@@ -1701,7 +1715,6 @@ function ChatInputContent({
       setComposerMode(itemText.trim() === '/goal' ? 'goal' : 'plan');
       if (!mentionPopover.addOnly) {
         setDisplayValue('');
-        setReferenceText('');
         setValue('');
       }
       inputRevisionRef.current += 1;
@@ -1727,19 +1740,11 @@ function ChatInputContent({
     const newValue = `${beforeMention}${itemText}${afterMention}`;
 
     inputRevisionRef.current += 1;
+    mentionCursor.current = beforeMention.length + itemText.length;
     setDisplayValue(newValue);
     setValue(newValue);
     setMentionPopover((prev) => ({ ...prev, isOpen: false }));
     textAreaRef.current?.focus();
-
-    // Set cursor position after the inserted file path
-    setTimeout(() => {
-      if (textAreaRef.current) {
-        const newCursorPosition =
-          beforeMention.length + itemText.length - compactText.prefix.length;
-        textAreaRef.current.setSelectionRange(newCursorPosition, newCursorPosition);
-      }
-    }, 0);
   };
 
   const hasSubmittableContent =
@@ -1773,6 +1778,7 @@ function ChatInputContent({
     if (!item) return;
     acpChatSessionActions.rejectPendingLocalSteerMessage(sessionId, failedGuideId);
     inputRevisionRef.current += 1;
+    setSelectedFiles(new Map(item.presentation?.inlineFiles?.map(({ token, directory }) => [token, directory])));
     restoreDraft(item.content);
     setValue(item.content);
     setPastedImages(item.images.map(image => ({
@@ -1798,7 +1804,7 @@ function ChatInputContent({
       })).finally(() => setResumingQueue(false));
     } : undefined;
   const primaryActionDisabled = submissionDisabled || (!!continueAction && serverQueue.editing) || (serverQueue.busy && !serverQueue.canEnqueue) || !continueAction && (
-    ((isLoading || queueProcessingBlocked) && !followUpPreference.ready && !isComposerControl(displayValue)) ||
+    ((isLoading || queueProcessingBlocked) && !followUpPreference.ready && !isComposerControl(commandBody)) ||
     isCurrentDraftSubmitted ||
     !hasSubmittableContent ||
     isAnyImageLoading ||
@@ -1810,7 +1816,7 @@ function ChatInputContent({
 
   const getSubmitButtonTooltip = (): string => {
     if (chatState === ChatState.RestartingAgent) return intl.formatMessage(i18n.restartingSession);
-    if (isComposerControl(displayValue)) return intl.formatMessage(i18n.send);
+    if (isComposerControl(commandBody)) return intl.formatMessage(i18n.send);
     if (isLoading || queueProcessingBlocked)
       return queueBlockedReason ?? intl.formatMessage(!followUpPreference.ready
         ? followUpPreference.error ? followUpMessages.loadFailed : followUpMessages.loading
@@ -1906,7 +1912,7 @@ function ChatInputContent({
         }}
       />
       {/* Message Queue Display */}
-      {!followUpPreference.ready && hasSubmittableContent && (isLoading || queueProcessingBlocked) && !isComposerControl(displayValue) && (
+      {!followUpPreference.ready && hasSubmittableContent && (isLoading || queueProcessingBlocked) && !isComposerControl(commandBody) && (
         <div role={followUpPreference.error ? 'alert' : 'status'} className="px-3 py-1 text-sm text-text-secondary">
           {intl.formatMessage(followUpPreference.error ? followUpMessages.loadFailed : followUpMessages.loading)}
           {followUpPreference.error && <Button variant="outline" size="sm" onClick={followUpPreference.reload}>{intl.formatMessage(followUpMessages.retry)}</Button>}
@@ -1958,15 +1964,6 @@ function ChatInputContent({
         </div>
       )}
       {/* Input row with inline action buttons wrapped in form */}
-      <ConversationReferences
-        text={referenceText}
-        onChange={(next) => {
-          inputRevisionRef.current += 1;
-          setReferenceText(next);
-          setCommandNotice(null);
-          textAreaRef.current?.focus();
-        }}
-      />
       {/* All attachment types share a separate tray above the full-width editor. */}
       {attachmentPreview && (
         <ImageLightbox
@@ -2154,7 +2151,7 @@ function ChatInputContent({
               )}
             </button>
           )}
-          <textarea
+          <InlineEditor
             data-testid="chat-input"
             id="dynamic-textarea"
             placeholder={
@@ -2171,13 +2168,13 @@ function ChatInputContent({
             title={getNavigationShortcutText(intl)}
             aria-label={placeholder}
             value={creationStatus ? '' : compactText.editorValue}
-            onChange={handleChange}
+            onText={handleChange}
             onCompositionStart={handleCompositionStart}
             onCompositionEnd={handleCompositionEnd}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            ref={textAreaRef}
-            rows={1}
+            editorRef={textAreaRef}
+            files={selectedFiles}
             readOnly={isRecording || Boolean(creationStatus)}
             style={{
               // Shrinking the live editor to measure it clamps the chat's scroll position.
@@ -2187,7 +2184,6 @@ function ChatInputContent({
               overflowY: 'auto',
               scrollbarWidth: 'none',
             }}
-            className="w-full min-w-0 flex-1 outline-none border-none focus:ring-0 bg-transparent px-2 pt-2 pb-2.5 text-sm resize-none text-text-primary placeholder:text-neutral-400 dark:placeholder:text-text-secondary placeholder:opacity-85 [&::-webkit-scrollbar]:hidden"
           />
 
         </div>
@@ -2218,7 +2214,7 @@ function ChatInputContent({
                 addOnly: true,
                 query: '',
                 mentionStart:
-                  compactText.prefix.length + (textAreaRef.current?.selectionStart ?? 0),
+                  compactText.prefix.length + editorSelection(textAreaRef.current)[0],
                 selectedIndex: 0,
               });
             }}

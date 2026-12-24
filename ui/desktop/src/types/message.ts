@@ -230,7 +230,11 @@ export type MessageMetadata = {
   // Presentation only: a queued request is not yet admitted to the model.
   pendingDelivery?: 'pending' | 'unconfirmed';
   scheduled?: true;
-  presentation?: { afterMessageId: string; continuation?: true };
+  presentation?: {
+    afterMessageId?: string;
+    continuation?: true;
+    inlineFiles?: { token: string; directory: boolean }[];
+  };
   resumedRequestId?: string;
   inference?: InferenceMetadata | null;
   steer?: boolean;
@@ -336,7 +340,7 @@ export type GoalRequest =
   | { action: 'create'; objective: string; maxGoalRounds?: number }
   | { action: 'resume'; goalId: string; revision: number };
 
-export function createUserMessage(text: string, images?: ImageData[]): Message {
+export function createUserMessage(text: string, images?: ImageData[], presentation?: MessageMetadata['presentation']): Message {
   const content: Message['content'] = [];
 
   if (text.trim()) {
@@ -358,7 +362,7 @@ export function createUserMessage(text: string, images?: ImageData[]): Message {
     role: 'user',
     created: Math.floor(Date.now() / 1000),
     content,
-    metadata: { userVisible: true, agentVisible: true },
+    metadata: { userVisible: true, agentVisible: true, ...(presentation && { presentation }) },
   };
 }
 

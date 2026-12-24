@@ -5,12 +5,16 @@ import type { IpcRendererEvent } from 'electron';
 import { Profiler, useLayoutEffect } from 'react';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import BaseChat from './BaseChat';
+import * as sessions from '../acp/sessions';
+import MarkdownContent from './MarkdownContent';
+import { conversationMention } from './conversationMention';
 import type { Message } from '../types/message';
 import type { PromptActivity } from '../acp/chatSessionStore';
 
 const originalScrollTo = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollTo');
 
 const fixture = vi.hoisted(() => ({
+  references: '',
   title: 'Saved history',
   recipe: undefined as { title: string } | undefined,
   global: false,
@@ -144,6 +148,7 @@ vi.mock('./ProgressiveMessageList', () => ({
     return (
       <div>
         Saved answer{onMessageUpdate ? <button>Edit or retry</button> : null}
+        {fixture.references && <MarkdownContent content={fixture.references} />}
         {resubmitMessage ? <button>Resume task</button> : null}
         <span>{searchActive ? 'Search all history' : 'Recent history'}</span>
         <output data-testid="history-order">
@@ -161,6 +166,7 @@ beforeEach(() => {
     value: vi.fn(),
   });
   fixture.title = 'Saved history';
+  fixture.references = '';
   fixture.recipe = undefined;
   fixture.global = false;
   vi.stubGlobal(
@@ -467,6 +473,34 @@ it('does not re-seed the hidden empty chat after a consumed draft leaves its rou
     'data-draft-text'
   );
   expect(fixture.submit).not.toHaveBeenCalled();
+});
+
+it('keeps conversation references internal and ignores a stale lookup after another click', async () => {
+  const target = { id: 'target', name: 'Other', workingDir: '', createdAt: '', updatedAt: '', messageCount: 1 };
+  let finish!: (item: sessions.SessionListItem) => void;
+  const lookup = vi.spyOn(sessions, 'acpGetSessionListItem')
+    .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValue(target);
+  fixture.references = conversationMention('target', 'Other') +
+    conversationMention('imported', 'Self') + '[Broken](dsh-session:bad)';
+  try {
+    show();
+    const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+    click('Broken');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(lookup).not.toHaveBeenCalled();
+    click('Other');
+    click('Self');
+    await act(async () => finish(target));
+    expect(screen.queryByRole('button', { name: 'Back to previous chat' })).toBeNull();
+    click('Other');
+    expect(lookup).toHaveBeenCalledWith('target');
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to previous chat' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Back to previous chat' })).toBeNull());
+    expect(fixture.submit).not.toHaveBeenCalled();
+  } finally {
+    lookup.mockRestore();
+  }
 });
 
 function show({ startAgent = true } = {}) {

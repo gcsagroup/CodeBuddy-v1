@@ -3,7 +3,12 @@ import { chatTitle } from '../i18n/chatTitle';
 import { AppEvents } from '../constants/events';
 import { useProgressIntl, useWorkStatus } from './codepro/useWorkStatus';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
+import { ArrowDown, ArrowLeft } from 'lucide-react';
+import { toast } from 'react-toastify';
+import { acpGetSessionListItem } from '../acp/sessions';
+import { getWorkspaceModeFromPath, withWorkspaceMode } from '../utils/navigationUtils';
+import { selectNativeText } from '../utils/nativeLocalization';
+import { conversationIdFromUri } from './conversationMention';
 import { defineMessages, useIntl } from '../i18n';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SearchView } from './conversation/SearchView';
@@ -157,6 +162,18 @@ const SessionProgress = React.memo(function SessionProgress({
   />;
 });
 
+function visibleTurnPosition(viewport: HTMLElement) {
+  const bounds = viewport.getBoundingClientRect();
+  for (const turn of viewport.querySelectorAll<HTMLElement>('section[data-chat-turn-id]')) {
+    const rect = turn.getBoundingClientRect();
+    const messageId = turn.dataset.chatTurnId;
+    if (messageId && rect.bottom > bounds.top && rect.top < bounds.bottom) {
+      return { messageId, readingOffset: rect.top - bounds.top };
+    }
+  }
+  return undefined;
+}
+
 export default function BaseChat({
   setChat,
   renderHeader,
@@ -173,6 +190,45 @@ export default function BaseChat({
   const location = useLocation();
   const navigate = useNavigate();
   const scrollRef = useRef<ScrollAreaHandle>(null);
+  const referenceRequest = useRef(0);
+  const returnPosition = useRef<{ key: string; messageId: string; readingOffset: number } | null>(null);
+  useLayoutEffect(() => () => {
+    // A late lookup must never take the reader away from a newer destination.
+    referenceRequest.current++;
+  }, [location.key, sessionId, isActiveSession]);
+  const openReference = async (event: React.MouseEvent<HTMLDivElement>) => {
+    if (!isActiveSession || !(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLButtonElement>('button[data-conversation-uri]');
+    if (!link) return;
+    event.stopPropagation();
+    const request = ++referenceRequest.current;
+    const id = conversationIdFromUri(link.dataset.conversationUri ?? '');
+    if (id === sessionId) return;
+    const unavailable = () => void toast.info(selectNativeText(
+      intl.locale, 'This conversation is no longer available.', '该对话已不存在或不可用。', '此對話已不存在或無法使用。'
+    ));
+    if (!id) return unavailable();
+    try {
+      const target = await acpGetSessionListItem(id);
+      if (request !== referenceRequest.current) return;
+      if (target.id !== id || target.archivedAt) return unavailable();
+      const path = withWorkspaceMode('/pair', getWorkspaceModeFromPath(location.pathname));
+      const viewport = scrollRef.current?.viewportRef.current;
+      const position = viewport && visibleTurnPosition(viewport);
+      returnPosition.current = position ? { key: location.key, ...position } : null;
+      // Touch the source in the existing session cache before adding the target.
+      window.dispatchEvent(new CustomEvent(AppEvents.ADD_ACTIVE_SESSION, { detail: { sessionId } }));
+      navigate(`${path}?resumeSessionId=${encodeURIComponent(id)}`, {
+        state: { conversationReference: true },
+      });
+    } catch (error) {
+      if (request !== referenceRequest.current) return;
+      if ((error as { code?: number })?.code === -32602) return unavailable();
+      toast.error(selectNativeText(
+        intl.locale, 'Could not open the conversation. Try again.', '暂时无法打开对话，请重试。', '暫時無法開啟對話，請重試。'
+      ));
+    }
+  };
   const [navigationTarget, setNavigationTarget] = useState<{
     sessionId: string;
     messageId: string;
@@ -217,18 +273,8 @@ export default function BaseChat({
       // Preserve the visible turn across both expanding and restoring history.
       // A query with no results must not move the reader to the oldest turn.
       scroller.scrollToPosition({ top: viewport.scrollTop, behavior: 'auto' });
-      const bounds = viewport.getBoundingClientRect();
-      for (const turn of viewport.querySelectorAll<HTMLElement>('section[data-chat-turn-id]')) {
-        const rect = turn.getBoundingClientRect();
-        const messageId = turn.dataset.chatTurnId;
-        if (messageId && rect.bottom > bounds.top && rect.top < bounds.bottom) {
-          setNavigationTarget({
-            sessionId, messageId, request: ++navigationSequence.current,
-            readingOffset: rect.top - bounds.top,
-          });
-          break;
-        }
-      }
+      const position = visibleTurnPosition(viewport);
+      if (position) setNavigationTarget({ sessionId, ...position, request: ++navigationSequence.current });
     }
     setSearchActive(active);
   }, [searchActive, sessionId]);
@@ -702,13 +748,21 @@ export default function BaseChat({
     const positionAtTail = () => {
       if (!scrollRef.current) return;
       historyCommit.positionAtTail = undefined;
-      if (!sameHistory || scrollRef.current.isFollowing) scrollRef.current.scrollToBottom();
+      const saved = returnPosition.current;
+      returnPosition.current = null;
+      if (saved && saved.key === location.key) {
+        scrollRef.current.scrollToPosition({ top: scrollRef.current.viewportRef.current?.scrollTop ?? 0, behavior: 'auto' });
+        setNavigationTarget({
+          sessionId, messageId: saved.messageId, readingOffset: saved.readingOffset,
+          request: ++navigationSequence.current,
+        });
+      } else if (!sameHistory || scrollRef.current.isFollowing) scrollRef.current.scrollToBottom();
       setReadyHistory(historyCommit);
     };
     historyCommit.positionAtTail = positionAtTail;
     if (historyCommit.rendered) positionAtTail();
     return () => { historyCommit.positionAtTail = undefined; };
-  }, [hasHistory, historyCommit, readyHistory, sameHistory]);
+  }, [hasHistory, historyCommit, readyHistory, sameHistory, location.key, sessionId]);
 
   const showHistoryLoading =
     loadingHistory ||
@@ -907,6 +961,16 @@ export default function BaseChat({
         {renderHeader && renderHeader()}
         {conversationLayout && !renderHeader && (
           <header className="shell-chat-header flex h-12 shrink-0 items-center gap-3 px-6 pr-16 pl-[var(--navigation-toolbar-inset,3.5rem)]">
+            {isActiveSession && location.state?.conversationReference && (
+              <button
+                type="button"
+                aria-label={selectNativeText(intl.locale, 'Back to previous chat', '返回原对话', '返回原對話')}
+                className="grid size-7 shrink-0 place-items-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary"
+                onClick={() => navigate(-1)}
+              >
+                <ArrowLeft size={17} />
+              </button>
+            )}
             <h1
               className="min-w-0 flex-1 truncate text-base font-medium text-text-primary"
               title={session?.name}
@@ -1007,6 +1071,7 @@ export default function BaseChat({
                   )}
                   inert={refreshing || undefined}
                   aria-busy={refreshing || undefined}
+                  onClick={openReference}
                 >
                   <SearchView
                     active={isActiveSession}

@@ -1,12 +1,30 @@
 // Matches the URI codec in the pinned Harness session-reference package.
-export function conversationMention(id: string, title: string): string {
+function conversationUri(id: string): string {
   const bytes = new TextEncoder().encode(JSON.stringify(id));
   const payload = globalThis.btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '');
+  return `dsh-session:${payload}`;
+}
+
+export function conversationMention(id: string, title: string): string {
   const label = title.replace(/[\\\]]/g, (character) => `\\${character}`);
-  return `@[${label}](dsh-session:${payload}) `;
+  return `@[${label}](${conversationUri(id)}) `;
+}
+
+// Match Harness's canonical URI check. Only sessionInfo can confirm the target.
+export function conversationIdFromUri(uri: string): string | undefined {
+  const payload = /^dsh-session:([A-Za-z0-9_-]+)$/.exec(uri)?.[1];
+  if (!payload) return;
+  try {
+    const binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const id: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return typeof id === 'string' && id.trim() && conversationUri(id) === uri ? id : undefined;
+  } catch {
+    return;
+  }
 }
 
 // Display projection only. Harness validates and resolves the URI on submission.

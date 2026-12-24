@@ -446,6 +446,17 @@ const MarkdownContent = memo(function MarkdownContent({
         return <p>{children}</p>;
       },
       a: (props) => {
+        if (props.href && getProtocol(props.href) === 'dsh-session:') {
+          return (
+            <button
+              type="button"
+              data-conversation-uri={props.href}
+              className="cursor-pointer text-left underline underline-offset-2 hover:opacity-80"
+            >
+              {props.children}
+            </button>
+          );
+        }
         const filePath = props.href && workspaceLinkPath(props.href);
         const line = props.href && filePath ? workspaceLinkLine(props.href) : undefined;
         const link = (

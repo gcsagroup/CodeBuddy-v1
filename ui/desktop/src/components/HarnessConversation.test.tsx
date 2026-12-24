@@ -798,7 +798,7 @@ describe('Harness conversation presentation', () => {
     expect(open).toHaveBeenLastCalledWith(
       expect.objectContaining({
         type: OPEN_CONVERSATION_CHANGE,
-        detail: { sessionId: 'session', turnId: 'first' },
+        detail: { sessionId: 'session', turnId: 'first', filePath: '/fixture/app.py' },
       })
     );
     open.mockRestore();

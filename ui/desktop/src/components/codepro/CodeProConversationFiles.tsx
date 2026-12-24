@@ -187,7 +187,7 @@ export function CodeProConversationFiles({
           <button
             type="button"
             className="shrink-0 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs text-text-secondary hover:bg-background-secondary hover:text-text-primary"
-            onClick={() => open()}
+            onClick={() => open(turn.files.length === 1 ? turn.files[0].path : undefined)}
           >
             {intl.formatMessage(i18n.viewChanges)}
           </button>
@@ -210,7 +210,7 @@ export function CodeProConversationFiles({
                 {sessionId ? (
                   <button
                     type="button"
-                    className="flex w-full items-center gap-1.5 px-3 py-2 text-left text-sm text-text-secondary hover:text-text-primary"
+                    className="mx-1 flex w-[calc(100%-0.5rem)] cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-left text-sm text-text-secondary transition-colors duration-100 hover:bg-background-secondary hover:text-text-primary active:bg-blue-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 motion-reduce:transition-none"
                     aria-label={file.path}
                     onClick={(event) =>
                       event.ctrlKey || event.metaKey

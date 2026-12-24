@@ -326,7 +326,7 @@ it('keeps main text available without a file list when the child catalog cannot 
   expect(screen.queryByRole('button', { name: 'Modified 1 files this turn' })).toBeNull();
 });
 
-it('folds an immediate steer into its original execution process and retains its file card', async () => {
+it('keeps a steer outside the process disclosure and retains one file card', async () => {
   const history = messages(true);
   history.splice(
     1,
@@ -368,12 +368,14 @@ it('folds an immediate steer into its original execution process and retains its
       })
     ).toHaveLength(1)
   );
-  expect(screen.queryByText('Also cover invalid amounts.')).toBeNull();
+  expect(screen.getByText('Also cover invalid amounts.')).toBeVisible();
   const summary = view.container.querySelector<HTMLElement>('[data-turn-process-summary]')!;
   fireEvent.click(summary.querySelector('button')!);
   expect(screen.getByText('Also cover invalid amounts.')).toBeVisible();
   expect(screen.getByText(/Created/)).toBeVisible();
   expect(view.container.querySelectorAll('[data-turn-process-summary]')).toHaveLength(1);
+  fireEvent.click(summary.querySelector('button')!);
+  expect(screen.getByText('Also cover invalid amounts.')).toBeVisible();
 });
 
 it('pairs native-confirmed final text and file receipts before the host terminal is available', async () => {

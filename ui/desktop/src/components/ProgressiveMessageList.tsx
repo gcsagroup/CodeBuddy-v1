@@ -2434,15 +2434,31 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 ? terminalIndex
                 : turn.length;
           const answerFrom = continued ? userEnd : answerIndex >= 0 ? answerIndex : historyEnd;
+          // Keep the conversation through the last steer in order. Earlier tool
+          // groups still collapse individually without hiding a user's message.
+          let historyStart = userEnd;
+          if (settled) {
+            for (let i = historyEnd - 1; i >= userEnd; i--) {
+              const message = turn[i];
+              if (message.role === 'user' && message.metadata.userVisible && message.metadata.steer) {
+                historyStart = i + 1;
+                break;
+              }
+            }
+          }
           const hasHistory =
-            hasProcess ||
+            (historyStart === userEnd && hasProcess) ||
             turn
-              .slice(userEnd, historyEnd)
+              .slice(historyStart, historyEnd)
               .some(
-                (message) =>
+                (message, index) =>
                   message.role === 'assistant' &&
                   message.content.some(
-                    (part) => part.type === 'image' || (part.type === 'text' && !!part.text.trim())
+                    (part, offset) =>
+                      (historyStart + index !== answerIndex || offset < answerStart) &&
+                      (part.type === 'image' || (part.type === 'text' && !!part.text.trim()) ||
+                        part.type === 'thinking' || part.type === 'redactedThinking' ||
+                        part.type === 'toolRequest')
                   )
               );
           const rawStart = sourceMessages.findIndex(
@@ -2522,6 +2538,10 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     />
                   )}
                   <div className={mainConversation ? 'pl-9' : 'contents'}>
+                    {historyStart > userEnd &&
+                      renderSlice(turn, userEnd, historyStart, false, false, settled, undefined, {
+                        hidden: true, messageIndex, usage,
+                      })}
                     <TurnProcessHistory
                       settled={!continued && settled && hasHistory}
                       label={processLabel}
@@ -2530,7 +2550,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     >
                       {renderSlice(
                         turn,
-                        userEnd,
+                        historyStart,
                         historyEnd,
                         streaming && !settled,
                         pending && !settled,

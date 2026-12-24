@@ -1255,23 +1255,32 @@ describe('work / answer presentation boundary', () => {
     expect(screen.getByText('Checking the saved changes.')).toBeVisible();
   });
 
-  it('retains immediate steering inside settled work and leaves a queued next input outside', async () => {
+  it('keeps steering and earlier prose visible in order when work settles', async () => {
     const steer = {
       ...sourceUserMessage,
       id: 'steer-user',
       content: [{ type: 'text' as const, text: 'Immediate supplementary requirement.' }],
       metadata: { ...sourceUserMessage.metadata, steer: true },
     };
-    const view = render(show([...work, steer, boundary(), answer]), { wrapper: IntlTestWrapper });
-    expect(screen.queryByText('Checking the saved changes.')).not.toBeInTheDocument();
-    expect(screen.queryByText('Immediate supplementary requirement.')).not.toBeInTheDocument();
-    openTurnHistory();
-    expect(screen.getByText('Checking the saved changes.')).toBeVisible();
+    const second = { ...steer, id: 'second-steer', content: [{ type: 'text' as const, text: 'One more detail.' }] };
+    const view = render(show([...work, steer, second]), { wrapper: IntlTestWrapper });
     expect(screen.getByText('Immediate supplementary requirement.')).toBeVisible();
+    view.rerender(show([...work, steer, second, boundary(), answer]));
+    const earlier = screen.getByText('Checking the saved changes.');
+    const first = screen.getByText('Immediate supplementary requirement.');
+    const last = screen.getByText('One more detail.');
+    expect(earlier).toBeVisible();
+    expect(first).toBeVisible();
+    expect(last).toBeVisible();
+    expect(earlier.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(first.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(view.container.querySelectorAll('[data-chat-turn-id]')).toHaveLength(1);
+    expect(last.closest('[data-turn-process-summary]')).toBeNull();
     view.rerender(
       show([
         ...work,
         steer,
+        second,
         boundary(),
         answer,
         {

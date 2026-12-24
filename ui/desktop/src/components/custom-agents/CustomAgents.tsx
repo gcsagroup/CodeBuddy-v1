@@ -377,7 +377,7 @@ export function CustomAgents() {
       }
       notifyAgentSelectionReceipt(sessionId, fresh.selection, result.selection);
       if (current === scope.current) acceptSelection(result.selection);
-    } else if (!matchingAgentDraft('agent', profile)) setNextChatAgent(profile.id);
+    } else if (!matchingAgentDraft('agent', profile)) setNextChatAgent(profile.id, profile.name);
     if (current === scope.current && intent === navigationIntent.current) returnToComposer(example);
   }
   async function saveDraft(apply: boolean, example?: string) {
@@ -529,7 +529,7 @@ export function CustomAgents() {
   }
   function startWithAgent(original: Profile, example?: string) {
     if (!original.id) return;
-    if (!matchingAgentDraft('agent', original)) setNextChatAgent(original.id);
+    if (!matchingAgentDraft('agent', original)) setNextChatAgent(original.id, original.name);
     startNewTask(example);
   }
   function chooseExample(example: string) {

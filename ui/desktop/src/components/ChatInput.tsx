@@ -281,6 +281,7 @@ interface ChatInputProps {
   sessionProvider?: string | null;
   sessionLoaded?: boolean;
   workingDir?: string | null;
+  workspaceLabel?: string;
   globalConversation?: boolean;
   latestInference?: Message['metadata']['inference'] | null;
   nextChatExtensionDraft?: NextChatExtensionDraft;
@@ -386,6 +387,7 @@ function ChatInputContent({
   sessionProvider,
   sessionLoaded,
   workingDir,
+  workspaceLabel,
   globalConversation = false,
   latestInference,
   nextChatExtensionDraft,
@@ -2240,6 +2242,7 @@ function ChatInputContent({
                 className=""
                 sessionId={sessionId ?? undefined}
                 workingDir={currentWorkingDir}
+                workspaceLabel={workingDir === currentWorkingDir ? workspaceLabel : undefined}
                 onWorkingDirChange={async (newDir) => {
                   await onWorkingDirChange?.(newDir);
                   setWorkingDirOverride(newDir);

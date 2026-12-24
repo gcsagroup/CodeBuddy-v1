@@ -1,5 +1,5 @@
 import { captureHomeThinkingDraft, consumeThinkingDraft, stageThinkingEffort } from '../../acp/providers';
-import { getNextChatAgent } from '../../utils/nextChatAgent';
+import { getNextChatAgent, getNextWorkspaceName } from '../../utils/nextChatAgent';
 import { sessionThinkingDraftScope } from '../custom-agents/agentSelectionReceipt';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -22,7 +22,7 @@ import type { MessageSubmissionLifecycle } from '../../hooks/useChatSessionTypes
 import { useNavigation } from '../../hooks/useNavigation';
 import { defineMessages, useIntl } from '../../i18n';
 import { isFilesystemRoot, type CodeProWorkspaceInspection } from '../../codepro/projectWorkspace';
-import { inspectLaunchWorkspace } from '../../codepro/inspectLaunchWorkspace';
+import { inspectLaunchWorkspace, taskTitleHint } from '../../codepro/inspectLaunchWorkspace';
 import { startCodeProSession } from '../../codepro/startCodeProSession';
 import { CodeProRollbackError } from '../../codepro/failureSemantics';
 import { createSession } from '../../sessions';
@@ -327,6 +327,7 @@ function TaskHome({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
       const routeKey = location.key;
       const draftRevision = getDraftRevision('codepro');
       const nextChatAgent = getNextChatAgent();
+      const workspaceName = getNextWorkspaceName();
       const thinking = captureHomeThinkingDraft();
       const initialMessage = intent.initialMessage ?? { msg: '', images: [] };
       if (!intent.noAutoSubmit && (initialMessage.msg.trim() || initialMessage.images.length)) {
@@ -346,7 +347,8 @@ function TaskHome({ launchIntent }: { launchIntent?: CodeProLaunchIntent }) {
           return;
         }
         const explicitWorkingDir = workingDir || rootContainer;
-        const candidates = await inspectLaunchWorkspace(explicitWorkingDir);
+        const title = !explicitWorkingDir && !intent.noAutoSubmit ? taskTitleHint(initialMessage.msg) : undefined;
+        const candidates = await inspectLaunchWorkspace(explicitWorkingDir, title ?? workspaceName);
         // Only an explicit composer submission must finish after leaving
         // during inspection. Returning to a recipe starts its own inspection.
         if (!submissionLifecycleRef.current && currentRoute.current !== routeKey) return;

@@ -42,7 +42,7 @@ import { SidebarUpdateAction } from './SidebarUpdateAction';
 import { UpdatePanel } from '../settings/app/UpdatePanel';
 import { setSessionPinned, useSessionPins } from '../../utils/sessionPins';
 import { setProjectPinned, useProjectPins } from '../../utils/projectPins';
-import { getProjectLabel, projectPathIdentity } from '../../utils/projectSessions';
+import { workspaceLabel, projectPathIdentity } from '../../utils/projectSessions';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../ui/dialog';
 import { acpListSessions } from '../../acp/sessions';
@@ -177,7 +177,7 @@ export const SessionRow = React.memo(function SessionRow({
   const relativeUnit = Math.abs(elapsedSeconds) >= 86400 ? 'day' : Math.abs(elapsedSeconds) >= 3600 ? 'hour' : Math.abs(elapsedSeconds) >= 60 ? 'minute' : 'second';
   const relativeDivisor = relativeUnit === 'day' ? 86400 : relativeUnit === 'hour' ? 3600 : relativeUnit === 'minute' ? 60 : 1;
   const workspace = session.workingDir
-    ? getProjectAlias(session.workingDir, getProjectLabel(session.workingDir))
+    ? getProjectAlias(session.workingDir, workspaceLabel(session.workingDir, session.workspaceOrigin, fullTitle, role?.name))
     : intl.formatMessage({ id: 'navigationPanel.noWorkspace', defaultMessage: 'No workspace' });
 
   const handleArchive = async () => {
@@ -299,7 +299,7 @@ export const SessionRow = React.memo(function SessionRow({
           </div>
           <div className="mt-1.5 flex items-center gap-1.5 text-xs text-text-secondary">
             <Folder className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0 truncate">{workspace}</span>
+            <span className="min-w-0 truncate" title={session.workingDir}>{workspace}</span>
           </div>
         </TooltipContent>
 

@@ -1,4 +1,5 @@
 import { currentAssistantActivity, TaskProgressMenu, type ProgressReading } from '../workspace-panel/WorkspaceProgress';
+import { workspaceLabel } from '../utils/projectSessions';
 import { chatTitle } from '../i18n/chatTitle';
 import { AppEvents } from '../constants/events';
 import { useProgressIntl, useWorkStatus } from './codepro/useWorkStatus';
@@ -1336,6 +1337,9 @@ export default function BaseChat({
                 sessionProvider={sessionProvider}
                 sessionLoaded={sessionLoaded}
                 workingDir={session?.working_dir}
+                workspaceLabel={session?.working_dir && session.extension_data.workspaceOrigin === 'default'
+                  ? workspaceLabel(session.working_dir, 'default', sessionTitle, session.agent_profile?.name)
+                  : undefined}
                 onWorkingDirChange={
                   location.pathname.startsWith('/codepro') ? undefined : handleWorkingDirChange
                 }

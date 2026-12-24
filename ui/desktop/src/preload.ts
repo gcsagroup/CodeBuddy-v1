@@ -137,7 +137,7 @@ type ElectronAPI = {
   getConfig: () => Record<string, unknown>;
   hideWindow: () => void;
   directoryChooser: (multiple?: boolean) => Promise<Electron.OpenDialogReturnValue>;
-  defaultCodeProWorkspacePath: () => Promise<string>;
+  defaultCodeProWorkspacePath: (name?: string) => Promise<string>;
   inspectCodeProWorkspace: (input: {
     prompt: string;
     selectedWorkingDir: string;
@@ -276,7 +276,7 @@ const electronAPI: ElectronAPI = {
   },
   hideWindow: () => ipcRenderer.send('hide-window'),
   directoryChooser: (multiple = false) => ipcRenderer.invoke('directory-chooser', multiple),
-  defaultCodeProWorkspacePath: () => ipcRenderer.invoke('default-codepro-workspace-path'),
+  defaultCodeProWorkspacePath: (name) => ipcRenderer.invoke('default-codepro-workspace-path', name),
   inspectCodeProWorkspace: (input) => ipcRenderer.invoke('inspect-codepro-workspace', input),
   confirmCodeProWorkspace: (input) => ipcRenderer.invoke('confirm-codepro-workspace', input),
   createChatWindow: (options?: CreateChatWindowOptions) =>

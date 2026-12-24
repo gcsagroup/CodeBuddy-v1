@@ -270,7 +270,7 @@ export function AgentTeams({
       editingRef.current === originEditing;
     if (slotId) {
       if (sessionId || !matchingAgentDraft('team', team, slotId)) {
-        setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId });
+        setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision, slotId }, team.name);
       }
       onSingleUse();
       return;
@@ -309,7 +309,7 @@ export function AgentTeams({
     } else {
       const mainOverride = matchingAgentDraft('team', team)?.mainOverride;
       setNextChatAgent({ kind: 'team', id: team.id, revision: team.revision,
-        ...(mainOverride ? { mainOverride } : {}), ...(workgroup ? { collaboration: 'workgroup' } : {}) });
+        ...(mainOverride ? { mainOverride } : {}), ...(workgroup ? { collaboration: 'workgroup' } : {}) }, team.name);
     }
     if (stillHere()) {
       if (example === undefined) onReturn();

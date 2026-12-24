@@ -50,6 +50,15 @@ export function getProjectLabel(workingDir: string): string {
   return parts[parts.length - 1] || normalized;
 }
 
+// Display only. Never infer access or project identity from a directory label.
+export function workspaceLabel(path: string, origin: unknown, title?: string, role?: string): string {
+  const leaf = getProjectLabel(path);
+  if (origin !== 'default') return leaf;
+  // Keep the actual directory visible for named tasks, including a collision suffix.
+  const generated = /^(?:\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}|(?:\d{4}-\d{2}-\d{2}-)?task)-[a-f0-9]{8}$/u;
+  return generated.test(leaf) ? role || title || leaf : leaf;
+}
+
 export function groupSessionsByProject(sessions: SessionListItem[]): ProjectGroup[] {
   const groups = new Map<string, { path: string; sessions: SessionListItem[] }>();
 
@@ -73,7 +82,9 @@ export function groupSessionsByProject(sessions: SessionListItem[]): ProjectGrou
     );
     return {
       path,
-      label: projectSessions.find(session => session.agentProfile)?.agentProfile?.name || getProjectLabel(path),
+      label: sortedSessions[0].workspaceOrigin === 'default'
+        ? workspaceLabel(path, 'default', sortedSessions[0].name, sortedSessions[0].agentProfile?.name)
+        : projectSessions.find(session => session.agentProfile)?.agentProfile?.name || getProjectLabel(path),
       sessions: sortedSessions,
       lastActivityAt: getSessionActivityTime(
         sortedSessions[0] ?? ({ updatedAt: '' } as SessionListItem)

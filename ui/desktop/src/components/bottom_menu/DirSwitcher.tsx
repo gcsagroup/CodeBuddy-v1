@@ -66,6 +66,7 @@ interface DirSwitcherProps {
   className: string;
   sessionId: string | undefined;
   workingDir: string;
+  workspaceLabel?: string;
   onWorkingDirChange?: (newDir: string) => Promise<void> | void;
   onRestartStart?: () => void;
   onRestartEnd?: () => void;
@@ -76,6 +77,7 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
   allowClear = false,
   sessionId,
   workingDir,
+  workspaceLabel,
   onWorkingDirChange,
   onRestartStart,
   onRestartEnd,
@@ -215,7 +217,7 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
           />
           <div className="max-w-[200px] truncate group-data-[compact=true]/composer-toolbar:hidden">
             {workingDir
-              ? getProjectAlias(workingDir, workingDir
+              ? getProjectAlias(workingDir, workspaceLabel || workingDir
                   .replace(/[\\/]+$/, '')
                   .split(/[\\/]/)
                   .pop() || workingDir)

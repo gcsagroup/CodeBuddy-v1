@@ -159,7 +159,7 @@ export type CodeProConfirmableWorkspaceState = Extract<
   'missing' | 'empty-directory' | 'non-empty-directory'
 >;
 
-function isFileSystemError(error: unknown, code: string): boolean {
+export function isFileSystemError(error: unknown, code: string): boolean {
   return (
     typeof error === 'object' &&
     error !== null &&

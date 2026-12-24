@@ -61,7 +61,7 @@ export function AgentSelector({
   const [saving, setSaving] = useState(false);
   const [unavailable, setUnavailable] = useState<string[]>([]);
   const [error, setError] = useState('');
-  const [transition, setTransition] = useState<{ choice: NextChatAgent | null; canStartNewTask: boolean; retry: () => void }>();
+  const [transition, setTransition] = useState<{ choice: NextChatAgent | null; canStartNewTask: boolean; name?: string; retry: () => void }>();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
@@ -178,7 +178,7 @@ export function AgentSelector({
       const profile = allProfiles.find(item => item.id === id);
       const same = teamChoice ? matchingAgentDraft('team', teamChoice, slotId)
         : profile && matchingAgentDraft('agent', profile);
-      if (!same) setNextChatAgent(next);
+      if (!same) setNextChatAgent(next, teamChoice?.name ?? profile?.name);
       remember(id);
       return;
     }
@@ -216,7 +216,7 @@ export function AgentSelector({
       if (current === generation.current) {
         setError(cause instanceof Error ? cause.message : intl.formatMessage({ id: 'agentSelector.couldNotChangeAgents', defaultMessage: 'Could not change agents' }));
         const boundary = teamTaskBoundary(cause);
-        if (boundary) setTransition({ ...boundary, choice: next, retry: () => void choose(id, action, slotId, resetMainOverride) });
+        if (boundary) setTransition({ ...boundary, choice: next, name: options.find(option => option.key === id)?.name, retry: () => void choose(id, action, slotId, resetMainOverride) });
       }
     } finally {
       if (saveOperation.current === operation) {
@@ -456,7 +456,7 @@ export function AgentSelector({
         >
           <p className="leading-5">{error}</p>
           <div className="mt-3 flex flex-wrap gap-3">
-            {transition?.canStartNewTask && onNewTask && <button type="button" className="font-medium underline" onClick={() => { setNextChatAgent(transition.choice); setError(''); setTransition(undefined); onNewTask(); }}>{intl.formatMessage({ id: 'agentSelector.startANewTaskWithThisSelection', defaultMessage: 'Start a new task with this selection' })}</button>}
+            {transition?.canStartNewTask && onNewTask && <button type="button" className="font-medium underline" onClick={() => { setNextChatAgent(transition.choice, transition.name); setError(''); setTransition(undefined); onNewTask(); }}>{intl.formatMessage({ id: 'agentSelector.startANewTaskWithThisSelection', defaultMessage: 'Start a new task with this selection' })}</button>}
             {transition && !transition.canStartNewTask && <button type="button" disabled={saving} className="underline" onClick={transition.retry}>{intl.formatMessage({ id: 'agentSelector.checkTaskStatus', defaultMessage: 'Check task status' })}</button>}
             {!transition && <button type="button" className="underline" onClick={() => void load()}>{intl.formatMessage({ id: 'agentSelector.reload', defaultMessage: 'Reload' })}</button>}
             <button type="button" className="text-text-secondary" onClick={() => { setError(''); setTransition(undefined); }}>{intl.formatMessage({ id: 'agentSelector.close', defaultMessage: 'Close' })}</button>

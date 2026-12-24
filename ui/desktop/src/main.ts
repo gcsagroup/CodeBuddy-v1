@@ -1,3 +1,4 @@
+import { proposeTaskPath } from './codepro/taskPath';
 import nativeMenu from './i18n/nativeMenu.json';
 import type { IpcMainInvokeEvent } from 'electron';
 import { registerDesktopControl } from './desktopControlMain';
@@ -2267,25 +2268,12 @@ ipcMain.handle('directory-chooser', async (_event, multiple = false) => {
   });
 });
 
-ipcMain.handle('default-codepro-workspace-path', async () => {
-  const now = new Date();
-  const timestamp = [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
-    String(now.getHours()).padStart(2, '0'),
-    String(now.getMinutes()).padStart(2, '0'),
-    String(now.getSeconds()).padStart(2, '0'),
-  ].join('-');
+ipcMain.handle('default-codepro-workspace-path', async (_event, name?: unknown) => {
   const projectsRoot = process.env.CODEBUDDY_WORKSPACE_ROOT;
   if (!projectsRoot || !path.isAbsolute(projectsRoot)) {
     throw new Error('A valid default workspace root is required');
   }
-  await fs.mkdir(projectsRoot, { recursive: true });
-  const canonicalRoot = await fs.realpath(projectsRoot);
-  // Allocation only proposes a fresh child. The ACP workspace owner creates and
-  // validates it before the existing renderer confirmation/session sequence.
-  return path.join(canonicalRoot, `${timestamp}-${crypto.randomUUID().slice(0, 8)}`);
+  return proposeTaskPath(projectsRoot, name);
 });
 
 ipcMain.handle(

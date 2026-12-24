@@ -34,7 +34,7 @@ export function NewTaskOffer({
         disabled={busy}
         className="text-left font-medium underline focus-visible:outline-2 focus-visible:outline-text-primary"
         onClick={() => {
-          setNextChatAgent(selection.choice);
+          setNextChatAgent(selection.choice, selection.name);
           onStart(selection.example);
         }}
       >

@@ -946,7 +946,7 @@ function ToolCallView({
     return (
       <button
         type="button"
-        className="flex w-full items-center gap-2 py-1 text-left text-text-secondary hover:text-text-primary"
+        className="codepro-record-trigger flex w-full items-center gap-2 py-1 text-left text-text-secondary hover:text-text-primary"
         onClick={() =>
           openSubagentConversation({
             ...subagentParent(sessionId, navigation),

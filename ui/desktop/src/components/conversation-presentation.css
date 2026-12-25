@@ -171,9 +171,11 @@
   gap: 0;
 }
 
-.codepro-chat-history .codepro-process-details .codepro-record-trigger {
-  min-height: 24px;
-  padding-block: 1px;
+/* A file row has three sibling controls: disclosure, file link and chevron. */
+.codepro-chat-history .codepro-process-details
+  :is(.codepro-record-trigger, .codepro-record-trigger ~ button, div.codepro-group-heading) {
+  min-height: max(26px, calc(1.25rem + 6px));
+  padding-block: 2px;
 }
 
 .codepro-conversation

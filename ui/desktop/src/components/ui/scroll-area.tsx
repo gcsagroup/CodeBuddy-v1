@@ -171,6 +171,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       element: Element;
       top: number;
       kind: 'disclosure' | 'reading' | 'layout';
+      reveal?: Element | null;
     } | null>(null);
 
     const stopFollowingMotion = React.useCallback(() => {
@@ -254,7 +255,13 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         return false;
       }
 
-      const top = anchor.element.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+      const bounds = viewport.getBoundingClientRect();
+      const top = anchor.element.getBoundingClientRect().top - bounds.top;
+      // Reveal just the growing detail, keeping its trigger visible for tall results.
+      if (anchor.reveal?.matches('[data-state="open"], details[open]')) {
+        const height = anchor.reveal.getBoundingClientRect().bottom - bounds.top - top;
+        anchor.top = Math.min(anchor.top, Math.max(8, viewport.clientHeight - height - 16));
+      }
       const scrollTop = Math.max(0, viewport.scrollTop + top - anchor.top);
       // Collapsing near the end can clamp scrollTop even with auto-follow off.
       // Retain only the space needed to keep the clicked header under the pointer.
@@ -287,6 +294,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
         // Own the changing layout before ResizeObserver/paint, rather than
         // chasing each delivered resize one frame later. Stop once it settles.
         if (stillFrames < 2) disclosureFrame.current = requestAnimationFrame(restore);
+        else if (disclosureAnchorRef.current) disclosureAnchorRef.current.reveal = null;
       };
       disclosureFrame.current = requestAnimationFrame(restore);
     }, [autoScroll, restoreDisclosureAnchor]);
@@ -581,6 +589,9 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
             element,
             top: element.getBoundingClientRect().top - viewport.getBoundingClientRect().top,
             kind: 'disclosure',
+            reveal: control?.matches('[data-slot="collapsible-trigger"][aria-expanded="false"]')
+              ? control.closest('.codepro-chat-history [data-slot="collapsible"]')
+              : control?.closest('.codepro-chat-history details.codepro-disclosure:not([open])'),
           };
           // Reserve the scroll range before the default click action changes
           // layout. A ResizeObserver correction alone is one frame too late.

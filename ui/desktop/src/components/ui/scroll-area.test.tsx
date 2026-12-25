@@ -48,6 +48,49 @@ it('compensates a moving bottom disclosure control in the current frame and can 
   view.unmount();
 });
 
+it('reveals a clicked chat detail only until the reader takes over', () => {
+  const frames: FrameRequestCallback[] = [];
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback));
+  vi.stubGlobal('cancelAnimationFrame', () => {});
+  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+  const flush = () => act(() => frames.splice(0).forEach(fn => fn(performance.now())));
+  const ref = createRef<ScrollAreaHandle>();
+  const view = render(
+    <ScrollArea ref={ref} autoScroll>
+      <div className="codepro-chat-history">
+        <div data-slot="collapsible" data-state="closed">
+          <button data-slot="collapsible-trigger" aria-expanded="false">Read file</button>
+        </div>
+      </div>
+    </ScrollArea>
+  );
+  const viewport = ref.current!.viewportRef.current!;
+  Object.defineProperty(viewport, 'clientHeight', { value: 400 });
+  Object.defineProperty(viewport, 'scrollHeight', { value: 1300 });
+  flush();
+  const button = view.getByText('Read file');
+  const row = button.parentElement!;
+  viewport.scrollTop = 500;
+  let height = 32;
+  const rect = () => new DOMRect(0, 820 - viewport.scrollTop, 300, height);
+  vi.spyOn(button, 'getBoundingClientRect').mockImplementation(rect);
+  vi.spyOn(row, 'getBoundingClientRect').mockImplementation(rect);
+  fireEvent.click(button);
+  row.dataset.state = 'open';
+  flush();
+  expect(viewport.scrollTop).toBe(500);
+  height = 200;
+  flush();
+  expect(rect().bottom).toBeLessThanOrEqual(400);
+  expect(rect().top).toBeGreaterThan(0);
+  fireEvent.wheel(viewport, { deltaY: -40 });
+  const stopped = viewport.scrollTop;
+  height = 300;
+  flush();
+  expect(viewport.scrollTop).toBe(stopped);
+  view.unmount();
+});
+
 it('follows the latest floor after fast content or viewport growth, without leaving an idle animation', () => {
   const frames = new Map<number, FrameRequestCallback>();
   let nextFrame = 0;

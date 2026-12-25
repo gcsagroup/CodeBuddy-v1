@@ -289,39 +289,37 @@ export function ToolCallExpandable({
           )}
         </div>
       )}
-      {/* Closed rows need no content layout until the user first opens them. */}
-      {hasOpened.current && (
-        <CollapsibleContent className="codepro-disclosure-content">
-          <div
-            ref={viewport}
-            tabIndex={compact && scrollable ? 0 : undefined}
-            onPointerDownCapture={retainReadingFromInteraction}
-            onPointerUpCapture={updateReadingPosition}
-            onFocusCapture={retainReadingFromInteraction}
-            onWheelCapture={(event) => {
-              if (event.deltaY < 0) {
-                following.current = false;
-                retainReading();
-              }
-            }}
-            onScroll={updateReadingPosition}
-            className={cn(
-              compact && 'codepro-operation-details',
-              compact &&
-                scrollable &&
-                'my-1 max-h-72 overflow-y-auto overscroll-x-contain overscroll-y-auto [scrollbar-width:thin] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-primary',
-              compact &&
-                scrollable &&
-                (groupHeading
-                  ? 'codepro-process-details bg-transparent px-0 py-0.5'
-                  : 'rounded-lg border border-border-primary bg-background-secondary/40 px-3 py-2'),
-              contentClassName
-            )}
-          >
-            {children}
-          </div>
-        </CollapsibleContent>
-      )}
+      {/* Radix suppresses entrance motion if mounted already open. Keep only its empty shell. */}
+      <CollapsibleContent className={hasOpened.current ? 'codepro-disclosure-content' : undefined}>
+        <div
+          ref={viewport}
+          tabIndex={compact && scrollable ? 0 : undefined}
+          onPointerDownCapture={retainReadingFromInteraction}
+          onPointerUpCapture={updateReadingPosition}
+          onFocusCapture={retainReadingFromInteraction}
+          onWheelCapture={(event) => {
+            if (event.deltaY < 0) {
+              following.current = false;
+              retainReading();
+            }
+          }}
+          onScroll={updateReadingPosition}
+          className={cn(
+            compact && 'codepro-operation-details',
+            compact &&
+              scrollable &&
+              'my-1 max-h-72 overflow-y-auto overscroll-x-contain overscroll-y-auto [scrollbar-width:thin] focus-visible:outline focus-visible:outline-2 focus-visible:outline-border-primary',
+            compact &&
+              scrollable &&
+              (groupHeading
+                ? 'codepro-process-details bg-transparent px-0 py-0.5'
+                : 'rounded-lg border border-border-primary bg-background-secondary/40 px-3 py-2'),
+            contentClassName
+          )}
+        >
+          {children}
+        </div>
+      </CollapsibleContent>
     </Collapsible>
   );
 }

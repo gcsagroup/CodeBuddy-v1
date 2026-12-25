@@ -7,7 +7,7 @@ import { Config as UpstreamConfig, createMcpToolDefinition } from '@deepseek-ai/
 import Schema from '@deepseek-ai/schemastery';
 import { DEFAULT_MCP_TIMEOUT_MS, MCP_RESOURCE_TOOL_NAMES } from '../mcp-settings.mjs';
 import { McpTaskClient } from './mcp-tasks.mjs';
-import { scrubbedParentEnv } from '@deepseek-ai/dsh-subprocess';
+import { stdioEnvironment } from './subprocess.mjs';
 import { scopeOf, scopeChainOf } from '@deepseek-ai/dsh-scope';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -441,7 +441,7 @@ async function applyConnection(ctx, config, navigation) {
     catch (error) { entry.status = 'error'; entry.error = mcpDiagnostic(error, config); throw error; }
     const transport = config.transport === 'stdio' ? new StdioClientTransport({ command: config.command,
       args: navigationJob ? [...config.args, '--job', navigationJob.name] : config.args ?? [],
-      env: { ...scrubbedParentEnv(), ...config.env }, cwd: config.cwd, stderr: 'pipe' }) : new StreamableHTTPClientTransport(new URL(config.url), { requestInit: { headers } });
+      env: stdioEnvironment(config.env), cwd: config.cwd, stderr: 'pipe' }) : new StreamableHTTPClientTransport(new URL(config.url), { requestInit: { headers } });
     let startupStderr = '';
     transport.stderr?.on('data', chunk => { startupStderr = (startupStderr + chunk.toString()).slice(-8192); });
     const current = { transport, ready: false, closed: false, connecting: true, navigationJob,

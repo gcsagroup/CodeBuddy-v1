@@ -80,6 +80,36 @@ test('native sandbox unavailability during the version probe remains a structure
   await assert.rejects(execute(), { name: 'SandboxUnavailableError', code: 'SANDBOX_UNAVAILABLE' });
 });
 
+test('Git receives no partial parent config and can still use explicit command settings', windows, async t => {
+  const { ctx, policy, root } = await fixture(t);
+  const config = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'qa.marker', GIT_CONFIG_VALUE_0: 'parent' };
+  for (const [key, value] of Object.entries({ ...config, GIT_CONFIG_PARAMETERS: "'qa.legacy=parent'" })) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    process.env[key] = value;
+  }
+  const run = async (command, env) => (await ctx.shell.execute(ctx.shell.resolve({
+    command, env, workdir: root, sandboxPolicy: policy,
+  }))).result();
+  const inherited = await run([
+    'git -c qa.marker=local config --get qa.marker',
+    'if ($LASTEXITCODE) { exit $LASTEXITCODE }',
+    'if ($env:GIT_CONFIG_VALUE_0 -or $env:GIT_CONFIG_PARAMETERS) { exit 9 }',
+  ].join('; '));
+  assert.equal(inherited.exitCode, 0);
+  assert.equal(inherited.stdout.text.trim(), 'local');
+  const explicit = await run('git config --get qa.marker', { ...config, GIT_CONFIG_VALUE_0: 'child' });
+  assert.equal(explicit.exitCode, 0);
+  assert.equal(explicit.stdout.text.trim(), 'child');
+  const legacy = await run('git config --get qa.legacy', { GIT_CONFIG_PARAMETERS: "'qa.legacy=child'" });
+  assert.equal(legacy.exitCode, 0);
+  assert.equal(legacy.stdout.text.trim(), 'child');
+  assert.equal(process.env.GIT_CONFIG_VALUE_0, 'parent');
+});
+
 function useExternalShell(t) {
   const original = CodeBuddyPwshExecutor.prototype.argv;
   t.mock.method(CodeBuddyPwshExecutor.prototype, 'argv', function (spec) {

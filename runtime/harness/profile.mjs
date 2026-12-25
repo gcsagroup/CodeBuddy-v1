@@ -106,7 +106,7 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
     entry('tool-fs-search', 'dsh-tool-fs-search', { sampleOverCapGlobResults: false }),
     process.platform === 'win32'
       ? { id: 'subprocess', name: new URL('./windows-shell-output.mjs', import.meta.url).href }
-      : entry('subprocess', 'dsh-subprocess-local'),
+      : { id: 'subprocess', name: new URL('./subprocess.mjs', import.meta.url).href },
     entry('shell-env', 'dsh-shell-env'),
     process.platform === 'win32'
       ? { id: 'shell', name: new URL('./pwsh-executor.mjs', import.meta.url).href, config: { pwshPath: powerShellRuntime() } }

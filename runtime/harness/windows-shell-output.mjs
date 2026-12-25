@@ -1,7 +1,7 @@
 import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import LocalSubprocessRuntime from '@deepseek-ai/dsh-subprocess-local';
+import HarnessSubprocessRuntime from './subprocess.mjs';
 
 if (process.platform === 'win32' && createHash('sha256')
   .update(readFileSync(new URL(import.meta.resolve('@deepseek-ai/dsh-subprocess-local')))).digest('hex') !==
@@ -46,7 +46,7 @@ export function shellReader(reader, settled) {
   } };
 }
 
-export default class WindowsSubprocessRuntime extends LocalSubprocessRuntime {
+export default class WindowsSubprocessRuntime extends HarnessSubprocessRuntime {
   constructor(ctx) {
     super(ctx);
     this.allocationStop = new AbortController();

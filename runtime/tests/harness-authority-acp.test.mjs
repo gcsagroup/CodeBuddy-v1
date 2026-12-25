@@ -398,7 +398,7 @@ test('picked file hints survive reopening without changing prompt text or granti
   f.scripts.push(async () => ({ stopReason: 'end_turn', reason: { kind: 'completed' } }));
   await f.request('session/prompt', { sessionId: f.sessionId, prompt: [{ type: 'text', text }],
     _meta: { 'codeagentpro/source-message-id': 'files',
-      'codebuddy/message-presentation': { continuation: true, inlineSkills: [skill, skill, null], inlineFiles: [
+      'codebuddy/message-presentation': { continuation: true, inlineSkills: [{ ...skill, token: text }, skill, skill, null], inlineFiles: [
         picked, { token: '"D:/work/absent.txt"', directory: false }, null,
       ] } },
   });

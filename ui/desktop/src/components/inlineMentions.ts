@@ -1,3 +1,4 @@
+import { isInlineSkillToken } from '../../../../runtime/inline-skill.mjs';
 import type { InlineSkill } from '../types/message';
 import { conversationMentions } from './conversationMention';
 
@@ -8,7 +9,7 @@ export function selectedFileHints(body: string, files: ReadonlyMap<string, boole
 
 export function mentionPresentation(body: string, files: ReadonlyMap<string, boolean>, skills: InlineSkill[]) {
   const inlineFiles = selectedFileHints(body, files);
-  const inlineSkills = skills.filter(skill => body.includes(skill.token));
+  const inlineSkills = skills.filter(skill => isInlineSkillToken(skill.name, skill.token) && body.includes(skill.token));
   return inlineFiles.length || inlineSkills.length ? {
     ...(inlineFiles.length && { inlineFiles }), ...(inlineSkills.length && { inlineSkills }),
   } : undefined;
@@ -48,10 +49,13 @@ export function inlineMentions(text: string, selected?: ReadonlyMap<string, bool
   }
   const mentions: InlineMention[] = [...chats, ...files];
   for (const { token, label, name } of skills ?? []) {
-    const start = text.indexOf(token);
-    const end = start + token.length;
-    if (!token || start < 0 || mentions.some(m => m.start < end && start < m.end)) continue;
-    mentions.push({ start, end, label, title: name, kind: 'skill' });
+    if (!isInlineSkillToken(name, token)) continue;
+    for (let start = text.indexOf(token); start >= 0; start = text.indexOf(token, start + token.length)) {
+      const end = start + token.length;
+      if (mentions.some(m => m.start < end && start < m.end)) continue;
+      mentions.push({ start, end, label, title: name, kind: 'skill' });
+      break;
+    }
   }
   return mentions.sort((a, b) => a.start - b.start);
 }

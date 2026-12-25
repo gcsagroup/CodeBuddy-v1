@@ -1,3 +1,4 @@
+import { isInlineSkillToken } from './inline-skill.mjs';
 import { createHash } from 'node:crypto';
 
 const empty = () => ({ version: 1, revision: 0, paused: false, items: [], commands: {} });
@@ -34,7 +35,7 @@ export function mentionPresentation(hints, text) {
   for (const skill of Array.isArray(hints.inlineSkills) ? hints.inlineSkills : []) {
     const { name, label, token } = skill ?? {};
     if (![name, label, token].every(value => typeof value === 'string' && value.trim() && !/[\r\n]/u.test(value)) ||
-        names.has(name) || !token.includes(name) || !text.includes(token)) continue;
+        names.has(name) || !isInlineSkillToken(name, token) || !text.includes(token)) continue;
     names.add(name);
     inlineSkills.push({ name, label, token });
   }

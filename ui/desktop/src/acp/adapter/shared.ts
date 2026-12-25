@@ -1,3 +1,4 @@
+import { isInlineSkillToken } from '../../../../../runtime/inline-skill.mjs';
 import type { ToolCall, ToolCallUpdate } from '@agentclientprotocol/sdk';
 import type { TokenState } from '../../types/chat';
 import type { Message, NotificationEvent } from '../../types/message';
@@ -141,7 +142,7 @@ export function getGooseMessageMeta(update: { _meta?: unknown }): GooseMessageMe
       ...(hints.continuation === true ? { continuation: true as const } : {}) } : undefined;
   const inlineSkills = Array.isArray(hints?.inlineSkills) ? hints.inlineSkills.filter(skill =>
     isRecord(skill) && typeof skill.name === 'string' && typeof skill.label === 'string' &&
-    typeof skill.token === 'string' && skill.token.includes(skill.name)) : [];
+    typeof skill.token === 'string' && isInlineSkillToken(skill.name, skill.token)) : [];
   const inlineFiles = Array.isArray(hints?.inlineFiles) ? hints.inlineFiles.filter(file =>
     isRecord(file) && typeof file.token === 'string' && typeof file.directory === 'boolean') : [];
   return {

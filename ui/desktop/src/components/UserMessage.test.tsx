@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { Message } from '../types/message';
+import { conversationMention } from './conversationMention';
+import { inlineMentions } from './inlineMentions';
 import UserMessage from './UserMessage';
 import ProgressiveMessageList from './ProgressiveMessageList';
 
@@ -18,6 +20,21 @@ describe('UserMessage', () => {
     content: [{ type: 'text', text: '你好' }],
     metadata: { agentVisible: true, userVisible: true },
   };
+
+  it('skips a skill prefix inside a chat title and labels the actual skill', () => {
+    const token = '使用 review 技能：';
+    const chat = conversationMention('old', token + '旧任务');
+    const mentions = inlineMentions(chat + token + '新任务', undefined, [{ name: 'review', token, label: '审查' }]);
+    expect(mentions).toMatchObject([{ kind: 'chat' }, { kind: 'skill', start: chat.length }]);
+  });
+
+  it('keeps the entire message visible when a skill hint covers unrelated text', () => {
+    const token = 'Use the review skill to: check my entire project';
+    const picked: Message = { ...message, content: [{ type: 'text', text: token }],
+      metadata: { ...message.metadata, presentation: { inlineSkills: [{ token, name: 'review', label: '检查' }] } } };
+    const view = render(<UserMessage message={picked} />, { wrapper: IntlTestWrapper });
+    expect(view.container).toHaveTextContent(token);
+  });
 
   it('restores only picker references on the specific message even for identical text', () => {
     const token = '"D:/work/file.md"';

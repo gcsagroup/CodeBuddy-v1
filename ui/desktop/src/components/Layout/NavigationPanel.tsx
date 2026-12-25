@@ -7,7 +7,7 @@ import { ProjectHoverCard } from './ProjectHoverCard';
 import { ProjectCreator } from './ProjectCreator';
 import { MainConversationRow } from './MainConversationRow';
 import { getAcpControlClient } from '../../acp/acpConnection';
-import { AgentAvatar } from '../custom-agents/AgentAvatar';
+
 import { useNativeSchedules } from '../../acp/nativeSchedules';
 import { sessionHasPendingPermission, subscribeAcpPermissionRequests } from '../../acp/permissionRequests';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -60,6 +60,7 @@ interface SessionStatus {
 const i18n = defineMessages({
   pinSession: { id: 'sessionActions.pin', defaultMessage: 'Pin session' },
   unpinSession: { id: 'sessionActions.unpin', defaultMessage: 'Unpin session' },
+  chatCount: { id: 'sessions.history.count', defaultMessage: '{count} conversations' },
   workspaceChats: { id: 'navigationPanel.workspaceChats', defaultMessage: '{count, plural, one {# recent conversation} other {# recent conversations}} · {active} running' },
   newWorkspaceChat: { id: 'navigationPanel.newWorkspaceChat', defaultMessage: 'Choose a workspace and start a conversation' },
   newTaskChat: { id: 'navigationPanel.newTaskChat', defaultMessage: 'New task conversation' },
@@ -310,7 +311,6 @@ export const SessionRow = React.memo(function SessionRow({
 
 interface ProjectSessionGroupProps {
   onNewChat?: (path: string) => void;
-  avatars?: Record<string, string>;
   group: ProjectGroup;
   activeCount?: number;
   renderSession: (session: SessionListItem) => React.ReactNode;
@@ -329,16 +329,17 @@ export const ProjectSessionGroup: React.FC<ProjectSessionGroupProps> = ({ render
 const ProjectGroupView = React.memo(function ProjectGroupView({
   group,
   activeCount = 0,
-  avatars = {},
   onNewChat,
 }: Omit<ProjectSessionGroupProps, 'renderSession'>) {
-  const agent = group.sessions.find(session => session.agentProfile)?.agentProfile;
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
   const [displayName, setDisplayName] = useState(() => getProjectAlias(group.path, group.label));
   const [isEditing, setIsEditing] = useState(false);
   const projectPins = useProjectPins();
   const pinned = projectPins.includes(projectPathIdentity(group.path));
+  const togglePin = () => {
+    try { setProjectPinned(group.path, !pinned); } catch (error) { toast.error(errorMessage(error)); }
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [archiveIds, setArchiveIds] = useState<string[] | null>(null);
   const [archiveBusy, setArchiveBusy] = useState(false);
@@ -404,22 +405,24 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
           'group/project-row relative flex w-full items-center gap-1.5'
         )}
       >
-        <ProjectHoverCard label={displayName} disabled={menuOpen || isEditing} className={sidebarCardClass} trigger={
+        <ProjectHoverCard label={displayName} disabled={menuOpen || isEditing} className={cn(sidebarCardClass, 'px-2.5 py-2 shadow-sm')} trigger={
             <CollapsibleTrigger type="button" aria-label={displayName}
               className="flex w-full min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md text-left group-hover/project-row:pr-14 group-focus-within/project-row:pr-14 [@media(hover:none)]:pr-14 focus-visible:ring-2 focus-visible:ring-ring">
-              {agent ? <AgentAvatar avatar={avatars[agent.id] ?? agent.avatar} className="size-4 shrink-0" /> :
-                <Folder className="size-4 shrink-0" aria-hidden="true" />}
+              {expanded ? <FolderOpen className="size-4 shrink-0" aria-hidden="true" /> : <Folder className="size-4 shrink-0" aria-hidden="true" />}
               <ConversationTitle>{displayName}</ConversationTitle>
             </CollapsibleTrigger>
           }>
-            <div className="flex items-start gap-2 text-sm font-semibold leading-5">
-              <Folder className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-sm font-semibold leading-5">
+              <Folder className="size-4 shrink-0" aria-hidden="true" />
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{displayName}</span>
-              {pinned && <Pin className="size-3.5 shrink-0 text-text-secondary" aria-label={intl.formatMessage(i18n.pinned)} />}
+              <button type="button" onClick={togglePin} aria-label={intl.formatMessage(pinned ? i18n.unpinProject : i18n.pinProject)}
+                className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring">
+                <Pin className={cn('size-3.5', pinned && 'fill-current')} />
+              </button>
             </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-text-secondary">
+            <div className="mt-1 flex items-center gap-2 text-xs text-text-secondary">
               <MessagesSquare className="size-4 shrink-0" aria-hidden="true" />
-              {intl.formatMessage(i18n.workspaceChats, { count: group.sessions.length, active: activeCount })}
+              {intl.formatMessage(activeCount ? i18n.workspaceChats : i18n.chatCount, { count: group.sessions.length, active: activeCount })}
             </div>
             <ProjectFolderSummary cwd={group.path} onEdit={() => setIsEditing(true)} />
         </ProjectHoverCard>
@@ -437,9 +440,7 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
                 <FolderOpen className="size-4" />
                 {intl.formatMessage({ id: 'sessionActionsHeader.openFolder', defaultMessage: 'Open folder' })}
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => {
-                try { setProjectPinned(group.path, !pinned); } catch (error) { toast.error(errorMessage(error)); }
-              }}><Pin className="size-4" />{intl.formatMessage(pinned ? i18n.unpinProject : i18n.pinProject)}</DropdownMenuItem>
+              <DropdownMenuItem onSelect={togglePin}><Pin className="size-4" />{intl.formatMessage(pinned ? i18n.unpinProject : i18n.pinProject)}</DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setIsEditing(true)}>
                 <Pencil className="size-4" />{intl.formatMessage(projectEditorMessages.edit)}
               </DropdownMenuItem>
@@ -599,24 +600,6 @@ export const Navigation: React.FC<NavigationProps> = ({
   workspaceMode,
   needsTrafficLightInset,
 }) => {
-  const [agentAvatars, setAgentAvatars] = useState<Record<string, string>>({});
-  useEffect(() => {
-    let disposed = false;
-    let version = 0;
-    const refresh = async () => {
-      const current = ++version;
-      try {
-        const client = await getAcpControlClient();
-        const result = await client.extMethod('_codebuddy/agents/list', {}) as unknown as { profiles: { id: string; avatar: string }[] };
-        if (!disposed && current === version) setAgentAvatars(Object.fromEntries(result.profiles.map(profile => [profile.id, profile.avatar])));
-      } catch { /* Keep the last known display; workspace snapshots remain the fallback. */ }
-    };
-    void refresh();
-    window.addEventListener(AppEvents.AGENT_PROFILES_CHANGED, refresh);
-    window.addEventListener('focus', refresh);
-    return () => { disposed = true; window.removeEventListener(AppEvents.AGENT_PROFILES_CHANGED, refresh); window.removeEventListener('focus', refresh); };
-  }, []);
-
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
   const [updateOpen, setUpdateOpen] = useState(false);
@@ -851,7 +834,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               <div key={group.path} data-project-drop={group.path}
                 data-drop-active={dropTarget === group.path || undefined}
                 className={cn('min-h-14 rounded-lg pb-3 transition-colors', dropTarget === group.path && 'bg-background-tertiary ring-1 ring-inset ring-blue-400')}><ProjectSessionGroup group={group}
-                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} avatars={agentAvatars} renderSession={renderSession} onNewChat={openDraft} /></div>
+                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} renderSession={renderSession} onNewChat={openDraft} /></div>
             ))}
           </NavigationChatsSection>
         )}

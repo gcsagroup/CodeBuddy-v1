@@ -262,24 +262,18 @@ describe('project group label', () => {
     expect(two).not.toHaveAttribute('aria-current');
   });
 
-  it('uses the workspace agent avatar instead of a folder', () => {
+  it('keeps projects identifiable as folders even when a chat uses an agent', async () => {
     const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: { id: 'role', name: 'Writer', avatar: '📚', revision: 1 } }] } as never;
-    const { container } = render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
-    expect(screen.getByText('📚')).toBeVisible();
-    expect(container.querySelector('.lucide-folder')).toBeNull();
-  });
-
-  it('updates only the workspace avatar when its current template changes', () => {
-    const role = { id: 'role', name: 'Writer', avatar: '📚', revision: 1 };
-    const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: role }] } as never;
-    const child = () => <SessionRow session={{ id: 'role-chat', name: 'Chat', agentProfile: role } as never} active={false} onClick={() => {}} onRenamed={() => {}} />;
-    const { rerender } = render(<ProjectSessionGroup group={group} avatars={{ role: '📚' }} renderSession={child} />);
-    expect(screen.getAllByText('📚')).toHaveLength(1);
-    rerender(<ProjectSessionGroup group={group} avatars={{ role: '🦊' }} renderSession={child} />);
-    expect(screen.queryByText('📚')).not.toBeInTheDocument();
-    expect(screen.getAllByText('🦊')).toHaveLength(1);
-    expect(screen.getByText('Chat')).toBeVisible();
-    expect(role.avatar).toBe('📚');
+    render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
+    const trigger = screen.getByRole('button', { name: 'Studio' });
+    expect(trigger.querySelector('.lucide-folder-open')).toBeVisible();
+    await userEvent.click(trigger);
+    expect(trigger.querySelector('.lucide-folder')).toBeVisible();
+    const card = await screen.findByRole('dialog', { name: 'Studio' });
+    expect(card).not.toHaveTextContent('0 running');
+    expect(card).not.toHaveTextContent('Primary folder');
+    await userEvent.click(within(card).getByRole('button', { name: 'Pin project' }));
+    await userEvent.click(await within(card).findByRole('button', { name: 'Unpin project' }));
   });
 
   it('describes the folder and its running chats on keyboard focus without toggling the group', async () => {

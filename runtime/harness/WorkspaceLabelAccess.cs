@@ -14,7 +14,7 @@ public static class WorkspaceLabelAccess
 {
     const uint ReadControl = 0x20000, WriteDac = 0x40000, WriteOwner = 0x80000;
     const uint AddFileAndDirectory = 6, ShareAll = 7, OpenExisting = 3;
-    const uint DirectoryNoFollow = 0x02000000 | 0x00200000;
+    const uint OpenReparsePoint = 0x00200000, DirectoryNoFollow = 0x02000000 | OpenReparsePoint;
     const uint OwnerAndDacl = 5, DaclOnly = 4, FileObject = 1;
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -159,9 +159,26 @@ public static class WorkspaceLabelAccess
             return LabelExisting(root, identity.User, true, scan);
     }
 
+    // Open a leaf without requesting write access. Without BACKUP_SEMANTICS
+    // directories fall through to the pinned traversal below. Do not follow links.
+    static bool HasFileLabel(string path)
+    {
+        using (var file = CreateFileW(@"\\?\" + path, ReadControl, ShareAll, IntPtr.Zero, OpenExisting, OpenReparsePoint, IntPtr.Zero))
+        {
+            if (file.IsInvalid) return false;
+            IntPtr owner, acl, sacl, descriptor;
+            if (GetSecurityWithLabel(file, FileObject, 16, out owner, IntPtr.Zero, out acl, out sacl, out descriptor) != 0) return false;
+            // LABEL_SECURITY_INFORMATION returns only mandatory labels. The
+            // ACL header stores AceCount at byte offset 4.
+            try { return sacl != IntPtr.Zero && Marshal.ReadInt16(sacl, 4) != 0; }
+            finally { LocalFree(descriptor); }
+        }
+    }
+
     static int LabelExisting(string path, SecurityIdentifier user, bool root, LabelScan scan)
     {
         if (scan != null) { scan.Check(); scan.Result.Visited++; }
+        if (!root && HasFileLabel(path)) return 0;
         using (var handle = CreateFileW(@"\\?\" + path, ReadControl | WriteDac | 2, 3, IntPtr.Zero, OpenExisting, DirectoryNoFollow, IntPtr.Zero))
         {
             if (handle.IsInvalid) { DeferTransientOpenFailure(scan); return 0; }

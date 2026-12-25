@@ -103,7 +103,7 @@ function fixture(t) {
     options: {
       repoRoot: root, serverPath,
       dataDirectory: path.join(root, '.preview-data'),
-      env: { ...process.env, CODEBUDDY_WORKSPACE_ROOT: path.join(root, 'user-workspace') },
+      env: { ...process.env, LOCALAPPDATA: path.join(root, 'app-data'), CODEBUDDY_WORKSPACE_ROOT: path.join(root, 'user-workspace') },
       commands: { prepare: [], desktop: { args: [desktopPath], cwd: root } },
       readinessTimeoutMs: 5000,
     },
@@ -248,7 +248,42 @@ test('one failed preparation stops its concurrent sibling and never starts backe
   assert.equal(receipt.desktopPid,null);
 });
 
+test('Windows preview starts with unavailable builtins when the optional binaries are absent',
+  { skip: process.platform !== 'win32' || process.arch !== 'x64' }, async t => {
+    const { root, options } = fixture(t);
+    // Simulate a checkout without runtime/tools/bin using the actual registry.
+    fs.copyFileSync(path.join(__dirname, '../runtime/builtin-artifacts.mjs'), path.join(root, 'runtime/builtin-artifacts.mjs'));
+    fs.renameSync(path.join(root, 'runtime/tools/bin'), path.join(root, 'unused'));
+    assert.equal(await startPreview(options), 0);
+    const receipt = JSON.parse(fs.readFileSync(path.join(options.dataDirectory, 'logs/preview/launch.json')));
+    assert.deepEqual(receipt.artifactCheck, {
+      status: 'degraded', files: [], missing: ['codebuddy-tools.exe', 'qwen-computer-use.exe'],
+    });
+    assert.ok(fs.existsSync(path.join(root, 'desktop-observed.json')));
+  });
+
+test('Windows Electron preview verifies both the staged distribution and reused DLLs',
+  { skip: process.platform !== 'win32' || process.arch !== 'x64' }, async t => {
+    const { previewElectron } = require('./preview-electron.cjs');
+    const desktop = path.resolve(__dirname, '../ui/desktop');
+    const source = path.join(path.dirname(require.resolve('electron', { paths: [desktop] })), 'dist');
+    const { root } = fixture(t);
+    const cache = path.join(root, 'cache');
+    const env = { ELECTRON_OVERRIDE_DIST_PATH: source };
+    const dist = await previewElectron(desktop, cache, env);
+    const dll = path.join(dist, 'ffmpeg.dll');
+    assert.notEqual(fs.statSync(dll, { bigint: true }).ino,
+      fs.statSync(path.join(source, 'ffmpeg.dll'), { bigint: true }).ino);
+    assert.equal(await previewElectron(desktop, cache, env), dist);
+    fs.writeFileSync(dll, 'broken');
+    await assert.rejects(previewElectron(desktop, cache, env), /integrity check failed/);
+    const empty = path.join(root, 'empty');
+    await assert.rejects(previewElectron(desktop, empty, { ELECTRON_OVERRIDE_DIST_PATH: dist }), /checksum mismatch/);
+    assert.deepEqual(fs.readdirSync(empty), []);
+  });
+
 for (const defect of ['missing', 'size', 'checksum']) {
+  if (defect === 'missing' && process.platform === 'win32') continue;
   test(`artifact ${defect} failure stops backend and desktop before startup`, async (t) => {
     const { root, options, toolFile, toolBytes } = fixture(t);
     if (defect === 'missing') fs.unlinkSync(toolFile);

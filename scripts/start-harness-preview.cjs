@@ -12,6 +12,14 @@ const { defaultWorkspaceRoot, prepareDefaultWorkspace } = require('./default-wor
 const { createRotatingLog } = require('../runtime/rotating-log.cjs');
 const { locationFile, readDataRoot, assertNoMigration, macPreviewHome } = require('../runtime/storage-management.cjs');
 const { applicationNode } = require('../runtime/application-node.cjs');
+const { previewElectron } = require('./preview-electron.cjs');
+
+// Profiles can live inside labelled workspaces. Keep executable images out
+// of those profiles without changing any workspace or sandbox permissions.
+function previewCache(env) {
+  if (process.platform !== 'win32') return path.join(env.CODEBUDDY_HOME, 'cache');
+  return path.join(env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'CodeBuddy', 'Preview', 'Cache');
+}
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -176,6 +184,7 @@ function defaultCommands(repoRoot) {
 async function checkPreviewArtifacts(repoRoot) {
   const failures = [];
   const checked = [];
+  const missing = [];
   try {
     const { builtinArtifacts, verifiedBinary } = await import(pathToFileURL(path.join(repoRoot, 'runtime', 'builtin-artifacts.mjs')).href);
     const artifacts = await builtinArtifacts();
@@ -185,6 +194,13 @@ async function checkPreviewArtifacts(repoRoot) {
         await verifiedBinary(artifact);
         checked.push(file);
       } catch (error) {
+        // Only an absent Windows preview binary is optional. A file that
+        // disappears while being hashed, a link, or a bad digest still fails.
+        if (process.platform === 'win32' && error.code === 'ENOENT' &&
+            error.syscall === 'lstat' && error.path === file && !fs.existsSync(file)) {
+          missing.push(artifact.file);
+          continue;
+        }
         failures.push(`${file}\n  ${error.message}\n  Expected: ${artifact.bytes} bytes; SHA256 ${artifact.sha256}`);
       }
     }
@@ -204,6 +220,7 @@ async function checkPreviewArtifacts(repoRoot) {
       `准备完成后重新运行预览入口。说明：${path.join(repoRoot, 'README.md')}`,
     ].join('\n'));
   }
+  if (missing.length) return { status: 'degraded', files: checked, missing };
   return { status: 'passed', files: checked };
 }
 
@@ -212,7 +229,7 @@ async function startPreview(options = {}) {
   const port = await reservePort();
   const secret = crypto.randomBytes(32).toString('hex');
   const env = previewEnvironment(repoRoot, port, secret, options.env, options.dataDirectory);
-  const executable = applicationNode(process.execPath, path.join(env.CODEBUDDY_HOME, 'cache', 'application-node'));
+  const executable = applicationNode(process.execPath, path.join(previewCache(env), 'application-node'));
   // Forge also checks Git before opening Electron. Prepare the shared child
   // environment once so the desktop and Harness do not inherit different PATHs.
   const { ensureGitEnvironment } = await import('../runtime/git-environment.mjs');
@@ -253,18 +270,25 @@ async function startPreview(options = {}) {
   process.once('SIGTERM', onSignal);
   try {
     saveReceipt();
-    // Mac's existing preparation builds its local artifacts first. Windows
-    // artifacts are supplied separately and must pass before SDK preparation.
+    // macOS builds its artifacts first. Windows validates supplied binaries
+    // before SDK preparation. The runtime checks availability on each use.
     if (process.platform !== 'darwin') {
       if (process.platform === 'win32' && process.argv.includes('--skip-optional-tool-check')) {
         receipt.artifactCheck = { status: 'skipped', reason: 'Explicit development launch without optional Windows MCP binaries', files: ['codebuddy-tools.exe', 'qwen-computer-use.exe'] };
         console.warn('Optional Windows MCP artifact check skipped for this launch. Missing tools remain unavailable.');
       } else {
         receipt.artifactCheck = await checkPreviewArtifacts(repoRoot);
+        if (receipt.artifactCheck.missing) {
+          console.warn('预览缺少可选工具，仅相关功能不可用：' + receipt.artifactCheck.missing.join(', '));
+        }
       }
       saveReceipt();
     }
     const commands = options.commands || defaultCommands(repoRoot);
+    if (!options.commands && process.platform === 'win32' && process.arch === 'x64') {
+      receipt.electronDist = await previewElectron(commands.desktop.cwd, path.join(previewCache(env), 'electron'), env);
+      saveReceipt();
+    }
     const workspaceRoot = prepareDefaultWorkspace(env.CODEBUDDY_WORKSPACE_ROOT);
     env.CODEBUDDY_WORKSPACE_ROOT = workspaceRoot;
     env.GOOSE_WORKING_DIR = workspaceRoot;
@@ -303,7 +327,8 @@ async function startPreview(options = {}) {
     // Match installed startup. The renderer checks saved connections, including
     // existing profiles that have never chosen a global default.
     delete env.CODEBUDDY_PREVIEW_INITIAL_ROUTE;
-    const desktop = spawnLogged(executable, commands.desktop.args, { cwd: commands.desktop.cwd, env }, receipt.desktopLog, true);
+    const desktopEnv = receipt.electronDist ? { ...env, ELECTRON_OVERRIDE_DIST_PATH: receipt.electronDist } : env;
+    const desktop = spawnLogged(executable, commands.desktop.args, { cwd: commands.desktop.cwd, env: desktopEnv }, receipt.desktopLog, true);
     owned.push(desktop);
     receipt.desktopPid = desktop.child.pid || null;
     receipt.status = 'running';
@@ -348,7 +373,7 @@ if (require.main === module) {
     // short-lived bootstrap is not an output-pipe dependency of the application.
     try {
       const env = previewEnvironment(path.resolve(__dirname, '..'), 0, '', process.env);
-      const executable = applicationNode(process.execPath, path.join(env.CODEBUDDY_HOME, 'cache', 'application-node'));
+      const executable = applicationNode(process.execPath, path.join(previewCache(env), 'application-node'));
       const child = spawn(executable, [...process.execArgv, ...process.argv.slice(1)], {
         env: { ...process.env, CODEBUDDY_NODE: process.execPath }, stdio: 'inherit', windowsHide: true,
       });

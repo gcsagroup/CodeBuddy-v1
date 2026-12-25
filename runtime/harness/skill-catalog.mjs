@@ -1,6 +1,8 @@
+import { MANAGED_WORKSPACES_MARKER } from "./profile.mjs";
 import { homedir } from "node:os";
 import { join, resolve, dirname, relative, isAbsolute, sep } from "node:path";
 import {
+  lstat,
   readFile,
   readdir,
   stat,
@@ -51,13 +53,28 @@ export class SkillCatalog {
     if (cwd && this.config.managedWorkspaceRoot) {
       const container = this.config.managedWorkspaceRoot;
       const withinContainer = relative(container, cwd);
-      const task = withinContainer.split(sep)[0];
+      const [task, child] = withinContainer.split(sep);
       if (task && task !== '..' && !isAbsolute(withinContainer)) {
-        const boundary = join(container, task);
+        let boundary = join(container, task);
+        // A managed day groups independent workspaces, not a shared skill root.
+        if (child && /^\d{4}-\d{2}-\d{2}$/.test(task)) {
+          const marker = await lstat(join(boundary, MANAGED_WORKSPACES_MARKER)).catch(error => {
+            if (!absent(error)) throw error;
+          });
+          if (marker?.isDirectory()) boundary = join(boundary, child);
+        }
+        // Without Git, DSH uses cwd itself. Only rebase this fallback inside
+        // a managed task. A nested repository (including a worktree) wins.
+        const fallback = boundary !== join(container, task) && relative(boundary, cwd) &&
+          roots.some(root => root.projectRoot && !relative(root.projectRoot, cwd)) &&
+          !(await lstat(join(cwd, '.git')).catch(error => {
+            if (!absent(error)) throw error;
+          }));
         for (const root of roots) {
           if (!root.projectRoot) continue;
           const withinProject = relative(root.projectRoot, boundary);
-          if (withinProject && withinProject.split(sep)[0] !== '..' && !isAbsolute(withinProject)) {
+          if ((fallback && !relative(root.projectRoot, cwd)) ||
+              (withinProject && withinProject.split(sep)[0] !== '..' && !isAbsolute(withinProject))) {
             root.path = join(boundary, relative(root.projectRoot, root.path));
             root.projectRoot = boundary;
           }

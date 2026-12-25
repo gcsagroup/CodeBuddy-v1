@@ -155,3 +155,26 @@ for (const count of [10, 100, 1000]) test(`final provider request stays bounded 
   assert.doesNotMatch(JSON.stringify(requests[0]), /PRIVATE_BODY_/);
   assert.equal((await driver.listSkills(sessionId)).filter(skill => skill.name.startsWith('fixture-')).length, count);
 });
+
+test('managed date folders keep project skills scoped to each task and preserve old roots', async t => {
+  const { SkillCatalog } = await import('../skill-catalog.mjs');
+  const { MANAGED_WORKSPACES_MARKER } = await import('../profile.mjs');
+  const container = await mkdtemp(join(tmpdir(), 'cbd-skills-'));
+  t.after(() => rm(container, { recursive: true, force: true }));
+  const day = join(container, '2026-12-24');
+  await mkdir(day);
+  const catalog = new SkillCatalog({}, { signal: new AbortController().signal }, { dshHome: container, managedWorkspaceRoot: container });
+  await mkdir(join(container, '.git'));
+  const project = async cwd => (await catalog.roots(cwd, {})).find(root => root.projectRoot).projectRoot;
+  assert.equal(await project(join(day, 'nested')), day);
+  await mkdir(join(day, MANAGED_WORKSPACES_MARKER));
+  await rm(join(container, '.git'), { recursive: true });
+  for (const task of ['one', 'two']) {
+    const src = join(day, task, 'src');
+    await mkdir(src, { recursive: true });
+    assert.equal(await project(src), join(day, task));
+    await mkdir(join(src, '.git'));
+    assert.equal(await project(src), src);
+    assert.equal(await project(join(src, 'nested')), src);
+  }
+});

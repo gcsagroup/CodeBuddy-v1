@@ -165,7 +165,7 @@ export function FileChangeCount({
 
 export function FileChangeDiff({ change, viewportRef }: {
   change: FileChangeReceipt;
-  viewportRef?: React.RefCallback<HTMLPreElement>;
+  viewportRef?: React.RefCallback<globalThis.HTMLPreElement>;
 }) {
   let oldLine: number | undefined;
   let newLine: number | undefined;

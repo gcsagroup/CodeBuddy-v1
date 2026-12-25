@@ -438,12 +438,14 @@ export function WorkspacePanelContent({
   const reading = selected && 'reading' in selected ? selected.reading : undefined;
   const mode = selected?.kind === 'file' && !selected.preview ? 'editor' : 'preview';
   const linkedLine = selected && 'line' in selected ? selected.line : undefined;
+  // A link can point beyond the cached copy while the file is reloading.
+  const linkedContent = linkedLine && selected?.kind === 'file' ? selected.document.content : undefined;
   const readingViewport = useCallback((node: HTMLElement | null) => {
     if (!node || !expanded || !reading) return undefined;
     const saved = reading[mode];
     node.scrollTop = saved?.top ?? 0;
     node.scrollLeft = saved?.left ?? 0;
-    if (!saved && linkedLine && mode === 'preview') {
+    if (!saved && linkedLine && linkedContent !== '' && mode === 'preview') {
       node.querySelector(`[data-source-line="${linkedLine}"]`)?.scrollIntoView({ block: 'center' });
     }
     const remember = () => {
@@ -451,7 +453,7 @@ export function WorkspacePanelContent({
     };
     node.addEventListener('scroll', remember);
     return () => node.removeEventListener('scroll', remember);
-  }, [expanded, reading, mode, linkedLine]);
+  }, [expanded, reading, mode, linkedLine, linkedContent]);
   useEffect(() => {
     tabStrip.current
       ?.querySelector('[aria-selected="true"]')

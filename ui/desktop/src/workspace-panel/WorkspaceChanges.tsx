@@ -1,6 +1,7 @@
 import { ReviewRange, useReviewText } from './ReviewRange';
 import { GitPatch, useGitComparison } from './ReviewGit';
-import type { ConversationChangeTurn } from '../components/codepro/conversationChanges';
+import type { GitFileStat } from './workspacePanelTypes';
+import type { ConversationChangeFile } from '../components/codepro/conversationChanges';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   FileCode2,
@@ -80,7 +81,7 @@ const ReviewDiff = memo(function ReviewDiff({
   review?: ChangeReview;
 }) {
   const viewport = useCallback(
-    (node: HTMLPreElement | null) => {
+    (node: globalThis.HTMLPreElement | null) => {
       if (!node || !review) return undefined;
       node.scrollLeft = review.horizontal?.get(id) ?? 0;
       const remember = () => {
@@ -93,6 +94,97 @@ const ReviewDiff = memo(function ReviewDiff({
   );
   return <FileChangeDiff change={change} viewportRef={viewport} />;
 });
+
+const codeIcon = <FileCode2 size={15} className="shrink-0 text-text-secondary" />;
+const textIcon = <FileText size={15} className="shrink-0 text-text-secondary" />;
+const openIcon = <FilePlus2 size={14} />;
+const moreIcon = <MoreHorizontal size={15} />;
+
+const ChangeHeader = memo(function ChangeHeader({
+  entry,
+  fileKey,
+  open,
+  onToggle,
+  workspaceRoot,
+  sessionId,
+}: {
+  entry: ConversationChangeFile | GitFileStat;
+  fileKey: string;
+  open: boolean;
+  onToggle: (key: string, open: boolean) => void;
+  workspaceRoot?: string;
+  sessionId: string;
+}) {
+  const t = useReviewText();
+  const gitFile = 'changes' in entry ? undefined : entry;
+  const display = displayChangePath(entry.path, workspaceRoot);
+  const file = display.split(/[\\/]/).pop() || display;
+  const code = /\.(tsx?|jsx?|py|rs|go|css|html|json)$/i.test(file);
+  return (
+    <div className="sticky top-0 z-10 flex items-center gap-1 bg-background-primary px-2 hover:bg-background-secondary">
+      <button
+        type="button"
+        aria-expanded={open}
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-2 text-left"
+        title={entry.path}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          openWorkspaceFile({
+            sessionId,
+            filePath: entry.path,
+            action: 'file-menu',
+          });
+        }}
+        onClick={(event) => {
+          const row = event.currentTarget.parentElement;
+          const node = row?.closest('[data-review-viewport]');
+          if (open && row && node) {
+            // A sticky header can be far below the start of its diff.
+            const offset = row.getBoundingClientRect().top - node.getBoundingClientRect().top;
+            if (offset < 0) node.scrollTop += offset;
+          }
+          onToggle(fileKey, !open);
+        }}
+      >
+        {code ? codeIcon : textIcon}
+        <span dir="rtl" className="min-w-0 flex-1 truncate text-left">
+          <bdi dir="ltr">
+            <span className="text-text-secondary">
+              {gitFile?.previous && gitFile.previous + ' → '}
+              {display.slice(0, -file.length)}
+            </span>
+            {file}
+          </bdi>
+        </span>
+        {gitFile?.untracked ? (
+          <span className="text-xs text-green-700">{t('New', '新增', '新增')}</span>
+        ) : (
+          ('changes' in entry ? entry.changes.length > 0 : !entry.binary) && (
+            <FileChangeCount change={entry} />
+          )
+        )}
+      </button>
+      <button
+        className="wb-review-action"
+        title={t('Open file', '打开文件', '開啟檔案')}
+        onClick={() => openWorkspaceFile({ sessionId, filePath: entry.path })}
+      >
+        {openIcon}
+      </button>
+      <button
+        className="wb-review-action"
+        title={t('More', '更多', '更多')}
+        onClick={() => openWorkspaceFile({ sessionId, filePath: entry.path, action: 'file-menu' })}
+      >
+        {moreIcon}
+      </button>
+    </div>
+  );
+});
+
+const gitExpandLimit = 12;
+const reviewKey = (id: string | undefined, path: string) => JSON.stringify([id, path]);
 
 export function WorkspaceChanges({
   sessionId,
@@ -138,77 +230,92 @@ export function WorkspaceChanges({
   const [tree, setTree] = useState(false);
   const comparison = useGitComparison(scope, active ? range : undefined, revision);
   const gitFiles = comparison?.reply?.gitFiles;
-  const gitEntries = new Map(gitFiles?.map((f) => [f.path, f]));
-  const gitTurn: ConversationChangeTurn | undefined =
-    range && gitFiles
-      ? {
-          id: JSON.stringify(range),
-          number: 0,
-          title: '',
-          created: 0,
-          files: gitFiles.map((f) => ({
-            ...f,
-            key: f.path,
-            changes: [],
-            hasUnavailableDiff: false,
-          })),
-          added: gitFiles.reduce((n, f) => n + f.added, 0),
-          removed: gitFiles.reduce((n, f) => n + f.removed, 0),
-        }
-      : undefined;
-  const target = range ? gitTurn : selection?.turnId || callId ? selectedTurn : turns[0];
+
+  const gitId = range && JSON.stringify(range);
+  const target = range ? undefined : selection?.turnId || callId ? selectedTurn : turns[0];
   const missing =
     !!(callId || selection?.turnId) &&
     (!target || (!!path && !target.files.some((file) => file.key === path)));
   const visible =
-    missing || !target
+    !target || missing
       ? []
       : [
           sorted
             ? { ...target, files: [...target.files].sort((a, b) => a.path.localeCompare(b.path)) }
             : target,
         ];
-  const files = visible.flatMap((turn) => turn.files);
-  const totals = visible.reduce(
-    (sum, item) => ({ added: sum.added + item.added, removed: sum.removed + item.removed }),
-    { added: 0, removed: 0 }
-  );
+  const git = useMemo(() => {
+    if (!gitId || !gitFiles) return;
+    const files = gitFiles.map((f) => ({ ...f, key: f.path, reviewKey: reviewKey(gitId, f.path) }));
+    if (sorted) files.sort((a, b) => a.path.localeCompare(b.path));
+    return {
+      files,
+      added: files.reduce((n, f) => n + f.added, 0),
+      removed: files.reduce((n, f) => n + f.removed, 0),
+    };
+  }, [gitId, gitFiles, sorted]);
+  const files = git?.files ?? visible[0]?.files ?? [];
+  const totals = git ?? visible[0];
   const viewport = useRef<HTMLDivElement>(null);
-  const destination = useRef<HTMLLIElement>(null);
+  const destination = useRef<globalThis.HTMLLIElement>(null);
+  const pendingFile = useRef<string | undefined>(undefined);
+  const [jump, requestJump] = useState(0);
+  const restoring = useRef(false);
   const [folds, setFolds] = useState(() => review?.expanded ?? new Map<string, boolean>());
-  const targetKey = target && path ? JSON.stringify([target.id, path]) : undefined;
+  const targetKey = target && path ? reviewKey(target.id, path) : undefined;
   const reveal = !!targetKey && review?.top == null;
-  const ready = !!target && !missing;
-  const rows = useRef(new Map<string, HTMLLIElement>());
-  const keyOf = (file: string) => JSON.stringify([target?.id, file]);
+  const ready = !!totals;
+  const rows = useRef(new Map<string, globalThis.HTMLLIElement>());
+  const keyOf = (file: string) => reviewKey(gitId ?? target?.id, file);
   const isOpen = (key: string) => folds.get(key) ?? (!range && files.length <= 5);
   const anyOpen = files.some((file) => isOpen(keyOf(file.key)));
-  const applyFolds = (next: Map<string, boolean>) => {
-    if (review) review.expanded = next;
-    setFolds(next);
-  };
-  const menu = (filePath: string) =>
-    openWorkspaceFile({ sessionId, filePath, action: 'file-menu' });
+  const toggle = useCallback((key: string, open: boolean) => {
+    setFolds((previous) => new Map(previous).set(key, open));
+  }, []);
+  useLayoutEffect(() => {
+    if (review) review.expanded = folds;
+  }, [review, folds]);
 
   useLayoutEffect(() => {
     const node = viewport.current;
     if (!active || !node || !ready) return;
-    if (review?.top != null) {
-      node.scrollTop = review.top;
-      return;
+    const file = pendingFile.current;
+    pendingFile.current = undefined;
+    const saved = file ? undefined : review?.top;
+    const position = () => {
+      const anchor = file ? rows.current.get(file) : destination.current;
+      node.scrollTop = saved ?? (anchor
+        ? node.scrollTop + anchor.getBoundingClientRect().top - node.getBoundingClientRect().top
+        : 0);
+      if (review) review.top = node.scrollTop;
+    };
+    // Restoring against placeholders clamps the offset or anchors the wrong file.
+    // Wait only during navigation, and give control back on user interaction.
+    if (node.querySelector('[data-patch-loading]')) {
+      restoring.current = true;
+      const observer = new MutationObserver(() => {
+        if (node.querySelector('[data-patch-loading]')) return;
+        release();
+        position();
+      });
+      const events = ['wheel', 'pointerdown', 'keydown'];
+      const release = () => {
+        observer.disconnect();
+        restoring.current = false;
+        events.forEach(type => node.removeEventListener(type, release));
+      };
+      events.forEach(type => node.addEventListener(type, release));
+      observer.observe(node, { childList: true, subtree: true, attributeFilter: ['data-patch-loading'] });
+      return release;
     }
-    const anchor = destination.current;
-    node.scrollTop = anchor
-      ? node.scrollTop + anchor.getBoundingClientRect().top - node.getBoundingClientRect().top
-      : 0;
-    if (review) review.top = node.scrollTop;
-    if (targetKey) {
+    position();
+    if (!file && saved == null && targetKey) {
       setFolds((previous) =>
         previous.get(targetKey) ? previous : new Map(previous).set(targetKey, true)
       );
-      review?.expanded.set(targetKey, true);
     }
-  }, [active, review, selection, ready, targetKey]);
+    return undefined;
+  }, [active, review, selection, ready, targetKey, jump]);
 
   return (
     <section
@@ -224,15 +331,12 @@ export function WorkspaceChanges({
               selectedTurn && selectedTurn !== turns[0] ? label(selectedTurn.number) : undefined
             }
           />
-          {files.some(
-            (file) =>
-              file.changes.length ||
-              (gitEntries.has(file.key) && !gitEntries.get(file.key)?.untracked)
-          ) && (
-            <span title={range ? undefined : intl.formatMessage(changeMessages.coverage)}>
-              <FileChangeCount change={totals} />
-            </span>
-          )}
+          {totals &&
+            files.some((file) => ('changes' in file ? file.changes.length : !file.untracked)) && (
+              <span title={range ? undefined : intl.formatMessage(changeMessages.coverage)}>
+                <FileChangeCount change={totals} />
+              </span>
+            )}
         </div>
       </header>
       <div
@@ -267,7 +371,7 @@ export function WorkspaceChanges({
               <ArrowDownAZ size={15} />
             </button>
             <button
-              disabled={!files.length || (!!range && !anyOpen && files.length > 12)}
+              disabled={!files.length || (!!range && !anyOpen && files.length > gitExpandLimit)}
               title={
                 anyOpen
                   ? t('Collapse all', '全部折叠', '全部摺疊')
@@ -276,7 +380,7 @@ export function WorkspaceChanges({
               onClick={() => {
                 const next = new Map(folds);
                 for (const f of files) next.set(keyOf(f.key), !anyOpen);
-                applyFolds(next);
+                setFolds(next);
               }}
             >
               {anyOpen ? <ChevronsDownUp size={15} /> : <ChevronsUpDown size={15} />}
@@ -300,12 +404,9 @@ export function WorkspaceChanges({
               key={f.key}
               className="block w-full truncate px-3 py-1 text-left text-xs hover:bg-background-secondary"
               onClick={() => {
-                applyFolds(new Map(folds).set(keyOf(f.key), true));
-                const node = viewport.current,
-                  row = rows.current.get(f.key);
-                if (node && row)
-                  node.scrollTop +=
-                    row.getBoundingClientRect().top - node.getBoundingClientRect().top;
+                toggle(keyOf(f.key), true);
+                pendingFile.current = f.key;
+                requestJump(value => value + 1);
               }}
             >
               {displayChangePath(f.path, workspaceRoot)}
@@ -318,8 +419,9 @@ export function WorkspaceChanges({
           wrap ? 'wb-review-wrap min-h-0 flex-1 overflow-auto' : 'min-h-0 flex-1 overflow-auto'
         }
         ref={viewport}
+        data-review-viewport
         onScroll={(event) => {
-          if (review && active && ready) review.top = event.currentTarget.scrollTop;
+          if (review && active && ready && !restoring.current) review.top = event.currentTarget.scrollTop;
         }}
       >
         {range && !files.length && (
@@ -336,24 +438,48 @@ export function WorkspaceChanges({
             {intl.formatMessage(missing ? changeMessages.missing : changeMessages.empty)}
           </p>
         )}
-        {files.some((file) => file.hasUnavailableDiff) && (
+        {visible[0]?.files.some((file) => file.hasUnavailableDiff) && (
           <p className="px-3 py-2 text-xs text-text-secondary">
             {intl.formatMessage(changeMessages.partial)}
           </p>
+        )}
+        {range && (
+          <ul>
+            {git?.files.map((entry) => {
+              const open = !!folds.get(entry.reviewKey);
+              return (
+                <li
+                  key={entry.reviewKey}
+                  className="border-b border-border-subtle"
+                  ref={(node) => {
+                    if (node) rows.current.set(entry.key, node);
+                    else rows.current.delete(entry.key);
+                  }}
+                >
+                  <ChangeHeader
+                    entry={entry}
+                    fileKey={entry.reviewKey}
+                    open={open}
+                    onToggle={toggle}
+                    sessionId={scope.sessionId}
+                    workspaceRoot={scope.root}
+                  />
+                  {open && (
+                    <GitPatch scope={scope} range={range} file={entry} revision={revision} />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         )}
         {visible.map((item) => (
           <div key={item.id}>
             <ul>
               {item.files.map((entry) => {
-                const key = JSON.stringify([item.id, entry.key]);
+                const key = reviewKey(item.id, entry.key);
                 const current = key === targetKey;
                 const open = (current && reveal) || isOpen(key);
-                const gitFile = gitEntries.get(entry.key);
-                const display = displayChangePath(entry.path, workspaceRoot);
-                const file = display.split(/[\\/]/).pop() || display;
-                const Icon = /\.(tsx?|jsx?|py|rs|go|css|html|json)$/i.test(file)
-                  ? FileCode2
-                  : FileText;
+
                 return (
                   <li
                     key={key}
@@ -364,71 +490,14 @@ export function WorkspaceChanges({
                     }}
                     className="border-b border-border-subtle"
                   >
-                    <div className="sticky top-0 z-10 flex items-center gap-1 bg-background-primary px-2 hover:bg-background-secondary">
-                      <button
-                        type="button"
-                        aria-expanded={open}
-                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 py-2 text-left"
-                        title={entry.path}
-                        onContextMenu={(event) => {
-                          event.preventDefault();
-                          event.stopPropagation();
-                          openWorkspaceFile({
-                            sessionId,
-                            filePath: entry.path,
-                            action: 'file-menu',
-                          });
-                        }}
-                        onClick={(event) => {
-                          const row = event.currentTarget.parentElement;
-                          const node = viewport.current;
-                          if (open && row && node) {
-                            // A sticky header can be far below the start of its diff.
-                            const offset =
-                              row.getBoundingClientRect().top - node.getBoundingClientRect().top;
-                            if (offset < 0) node.scrollTop += offset;
-                          }
-                          const next = new Map(folds).set(key, !open);
-                          if (review) review.expanded = next;
-                          setFolds(next);
-                        }}
-                      >
-                        <Icon size={15} className="shrink-0 text-text-secondary" />
-                        <span dir="rtl" className="min-w-0 flex-1 truncate text-left">
-                          <bdi dir="ltr">
-                            <span className="text-text-secondary">
-                              {gitFile?.previous && gitFile.previous + ' → '}
-                              {display.slice(0, -file.length)}
-                            </span>
-                            {file}
-                          </bdi>
-                        </span>
-                        {gitFile?.untracked ? (
-                          <span className="text-xs text-green-700">{t('New', '新增', '新增')}</span>
-                        ) : (
-                          (entry.changes.length > 0 || (gitFile && !gitFile.binary)) && (
-                            <FileChangeCount change={entry} />
-                          )
-                        )}
-                      </button>
-                      <button
-                        className="wb-review-action"
-                        title={t('Open file', '打开文件', '開啟檔案')}
-                        onClick={() => openWorkspaceFile({ sessionId, filePath: entry.path })}
-                      >
-                        <FilePlus2 size={14} />
-                      </button>
-                      <button
-                        className="wb-review-action"
-                        title={t('More', '更多', '更多')}
-                        onClick={() => menu(entry.path)}
-                      >
-                        <MoreHorizontal size={15} />
-                      </button>
-                    </div>
-                    {open && gitFile && range && (
-                      <GitPatch scope={scope} range={range} file={gitFile} revision={revision} />
-                    )}
+                    <ChangeHeader
+                      entry={entry}
+                      fileKey={key}
+                      open={open}
+                      onToggle={toggle}
+                      sessionId={sessionId}
+                      workspaceRoot={workspaceRoot}
+                    />
                     {open &&
                       entry.operations?.map(({ id, change }, index, operations) =>
                         current && callId && id !== callId ? null : (

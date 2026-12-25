@@ -509,6 +509,12 @@ it('keeps separate file viewports across tab and chat switches and prioritizes a
   await waitFor(() => expect(preview().scrollTop).toBe(0));
   expect(preview().querySelector('[data-source-line="2"]')?.scrollIntoView)
     .toHaveBeenCalledWith({ block: 'center' });
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'read' || r.action === 'read-reference'
+    ? { document: { path: r.path, content: 'one\ntwo\nnew', version: 'v2' } } : {});
+  open('first.md', 3);
+  await waitFor(() => expect(preview().querySelector('[data-source-line="3"]')).not.toBeNull());
+  expect(preview().querySelector('[data-source-line="3"]')?.scrollIntoView)
+    .toHaveBeenCalledWith({ block: 'center' });
 });
 
 it('isolates workbench tabs and drafts on route and workspace changes while keeping the main subtree mounted', async () => {
@@ -1022,7 +1028,7 @@ function fileOperation(
   ];
 }
 // Syntax highlighting can split a single displayed line into several tokens.
-const diffText = (text: string) => (_: string, element: Element | null) =>
+const diffText = (text: string) => (_: string, element: globalThis.Element | null) =>
   element?.matches('[data-diff-kind] > span:last-child') === true && element.textContent?.trimEnd() === text;
 
 it('loads only expanded files in a large review and restores the reading position after switching tabs', () => {

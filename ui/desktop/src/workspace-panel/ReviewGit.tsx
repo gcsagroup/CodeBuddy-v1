@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import type { GitFileStat, GitRange, PanelReply, PanelScope } from './workspacePanelTypes';
 import { useReviewText } from './ReviewRange';
 import { FileChangeDiff } from '../components/codepro/CodeProFileChange';
@@ -38,7 +38,7 @@ export function useGitComparison(
   return result?.key === key ? result : undefined;
 }
 
-export function GitPatch({
+export const GitPatch = memo(function GitPatch({
   scope,
   range,
   file,
@@ -70,7 +70,7 @@ export function GitPatch({
   const patch = result?.reply?.data;
   if (!patch)
     return (
-      <p className="p-3 text-text-secondary">
+      <p data-patch-loading={!result || undefined} className="p-3 text-text-secondary">
         {!result
           ? t('Loading…', '加载中…', '載入中…')
           : t(
@@ -95,4 +95,4 @@ export function GitPatch({
       )}
     </>
   );
-}
+});

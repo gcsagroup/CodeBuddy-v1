@@ -1,6 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
+import * as codePreview from './WorkspaceCodePreview';
 import { WorkspaceChanges } from './WorkspaceChanges';
 import type { Message } from '../types/message';
 
@@ -56,7 +57,7 @@ const edit = (id: string, before: string | null, after: string): Message[] => [
 ];
 
 // Syntax highlighting can split a single displayed line into several tokens.
-const diffText = (text: string) => (_: string, element: Element | null) =>
+const diffText = (text: string) => (_: string, element: globalThis.Element | null) =>
   element?.matches('[data-diff-kind] > span:last-child') === true && element.textContent?.trimEnd() === text;
 
 it('defaults to the latest change and allows folding without mixing earlier records', () => {
@@ -196,4 +197,53 @@ it('shows Git files separately and loads the selected patch only after expansion
     expect(await screen.findByText(diffText('+staged'))).toBeVisible();
     expect(read).toHaveBeenLastCalledWith(expect.objectContaining({file:'src/item.ts',range:{kind:'staged'}}));
   } finally { window.electron.workspacePanel = previous; }
+});
+
+it('restores the review offset only after the reopened Git patch is laid out', async () => {
+  const previous = window.electron.workspacePanel;
+  const list = { gitFiles: [{ path: 'note.txt', added: 1, removed: 0 }] };
+  const patch = { data: '@@ -0,0 +1 @@\n+restored' };
+  let release!: (value: typeof patch) => void;
+  const pending = new Promise<typeof patch>(resolve => { release = resolve; });
+  window.electron.workspacePanel = vi.fn().mockResolvedValueOnce(list).mockResolvedValueOnce(patch)
+    .mockResolvedValueOnce(list).mockReturnValueOnce(pending);
+  const review = { selection: { range: { kind: 'staged' as const } }, expanded: new Map<string, boolean>(), top: 0 };
+  const show = () => render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture"
+    messages={[]} review={review} />, { wrapper: IntlTestWrapper });
+  try {
+    const first = show();
+    fireEvent.click(await screen.findByRole('button', { name: /note.txt/ }));
+    await screen.findByText(diffText('+restored'));
+    first.unmount();
+    review.top = 320;
+    const second = show();
+    await screen.findByRole('button', { name: /note.txt/ });
+    const viewport = second.container.querySelector('[data-review-viewport]')!;
+    expect(viewport.scrollTop).toBe(0);
+    release(patch);
+    await screen.findByText(diffText('+restored'));
+    await waitFor(() => expect(viewport.scrollTop).toBe(320));
+  } finally { window.electron.workspacePanel = previous; }
+});
+
+it('does not highlight an unchanged Git patch again when opening another file', async () => {
+  const previous = window.electron.workspacePanel;
+  const languages = vi.spyOn(codePreview, 'workspaceCodeLanguage');
+  const files = ['first.txt', 'second.txt'].map(path => ({ path, added: 1, removed: 0 }));
+  window.electron.workspacePanel = vi.fn().mockResolvedValueOnce({ gitFiles: files })
+    .mockResolvedValueOnce({ data: '@@ -0,0 +1 @@\n+first' })
+    .mockResolvedValueOnce({ data: '@@ -0,0 +1 @@\n+second' });
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'staged'}}}/>, {wrapper:IntlTestWrapper});
+    fireEvent.click(await screen.findByRole('button', { name: /first.txt/ }));
+    expect(await screen.findByText(diffText('+first'))).toBeVisible();
+    languages.mockClear();
+    fireEvent.click(screen.getByRole('button', { name: /second.txt/ }));
+    expect(await screen.findByText(diffText('+second'))).toBeVisible();
+    expect(languages).not.toHaveBeenCalledWith('first.txt');
+  } finally {
+    languages.mockRestore();
+    window.electron.workspacePanel = previous;
+  }
 });

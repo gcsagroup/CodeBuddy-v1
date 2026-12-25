@@ -8036,6 +8036,9 @@
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
   },
+  "planReview.feedback": {
+    "defaultMessage": "Suggest changes to the plan…"
+  },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
   },

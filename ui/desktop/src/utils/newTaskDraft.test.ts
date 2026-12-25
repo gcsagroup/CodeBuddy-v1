@@ -3,6 +3,8 @@ import type { DraftSnapshot } from '../drafts/types';
 import {
   initializeNewTaskDrafts,
   readNewTaskDraft,
+  readReviewDraft,
+  updateReviewDraft,
   updateNewTaskDraft,
   clearNewTaskDraft,
   getDraftRevision,
@@ -147,6 +149,8 @@ describe('draft persistence boundary', () => {
       updateNewTaskDraft(pending, { text: 'save in progress' });
       const old = 'session:closed-first';
       await loadSessionDraft(old);
+      const review = { sessionId: old, id: 'pending' };
+      updateReviewDraft(review, '保留审阅意见');
       for (let i = 0; i < 24; i++) await loadSessionDraft(`session:idle-${i}`);
       expect(readNewTaskDraft(old)).toEqual({});
       expect(readNewTaskDraft('session:idle-23').text).toBe('session:idle-23');
@@ -157,6 +161,7 @@ describe('draft persistence boundary', () => {
       expect(readNewTaskDraft(large).images?.[0].dataUrl).toBe(dataUrl);
       closeLarge();
       expect(readNewTaskDraft(large)).toEqual({});
+      expect(readReviewDraft(review)).toBe('保留审阅意见');
       expect(readNewTaskDraft('session:idle-23').text).toBe('session:idle-23');
       const reopen = retainSessionDraft(large);
       await loadSessionDraft(large);

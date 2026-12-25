@@ -49,6 +49,34 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it('paces a live plan after the preceding text, without replaying restored plans', () => {
+  const initial = [user];
+  const next = [user, assistant([{ type: 'text', text: prose }, command])];
+  const review = { id: 'review', plan: '# Plan\n' + prose.repeat(16) };
+  const { result, rerender } = renderHook(
+    ({ messages, live }) => useOrderedToolPresentation(messages, true, !live, messages === next ? review : undefined),
+    { initialProps: { messages: initial, live: true } }
+  );
+  rerender({ messages: next, live: true });
+  expect(result.current.planText).toBeUndefined();
+  let partial = false;
+  for (let frame = 0; frame < 90 && result.current.pending; frame++) {
+    act(() => vi.advanceTimersByTime(16));
+    const shown = result.current.planText;
+    if (shown && shown !== review.plan) {
+      expect(result.current.messages).toEqual(next);
+      expect(review.plan.startsWith(shown)).toBe(true);
+      partial = true;
+    }
+  }
+  expect(partial).toBe(true);
+  expect(result.current.planText).toBe(review.plan);
+  rerender({ messages: initial, live: true });
+  expect(result.current.planText).toBeUndefined();
+  rerender({ messages: next, live: false });
+  expect(result.current.planText).toBe(review.plan);
+});
+
 it('keeps the catch-up deadline when a frame runs after a new transcript commits', () => {
   const initial = [user, assistant([{ type: 'text', text: 'Start' }])];
   const next = [user, assistant([{ type: 'text', text: 'Start' + prose }])];

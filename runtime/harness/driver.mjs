@@ -644,7 +644,26 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     }
     // Read and release the native wait: Host keeps the timer; the desktop only
     // displays its remaining duration and never settles a second deadline.
-    return active.onUserQuestions({ ...request, ...(request.wait ? { wait: { ...request.wait, remainingMs } } : {}) });
+    const reply = await active.onUserQuestions({ ...request, ...(request.wait ? { wait: { ...request.wait, remainingMs } } : {}) });
+    // An explicit revision supersedes an older mode toggle queued for the next step.
+    // Let DSH cancel it via its own controller. Approval, dismissal and expiry stay native.
+    const question = request.questions.length === 1 ? request.questions[0] : undefined;
+    if (question?.intent?.kind === 'plan-review' && !request.signal?.aborted && reply?.answers?.length === 1) {
+      const answer = reply.answers[0];
+      const mode = ctx.planMode.get(request.agent);
+      const revise = answer.selected.length === 0 && Boolean(answer.custom?.trim());
+      const keep = answer.selected.length === 1 && answer.selected[0] !== question.intent.approve &&
+        question.options?.some(option => option.label === answer.selected[0]);
+      const skipped = answer.selected.length === 0 && !answer.custom;
+      const call = approvalCalls.get(`${request.agent.id}\0${question.intent.callId}`);
+      if (answer.id === question.id && mode.active && call?.name === 'exit_plan_mode' && !call.signal.aborted) {
+        if (mode.pending === false && (revise || keep)) ctx.planMode.set(request.agent, true);
+        // DSH returns a rejected exit for these decisions. Carry the decision
+        // on the existing call record without altering its native receipt.
+        if (revise || keep || skipped) call.planReviewDeclined = true;
+      }
+    }
+    return reply;
   });
   function userQuestions(session) {
     const run = runs.get(session.id);
@@ -1226,13 +1245,14 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       }
       if (fact && 'exit' in fact) executionFailed = hasFailedCommand([fact]);
     }
-    const stoppedApproval = approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.desktopOutcome === 'stopped';
-    if (stoppedApproval) desktopOutcomes.set(exec, 'stopped');
+    const call = approvalCalls.get(`${exec.agent.id}\0${exec.callId}`);
+    if (call?.desktopOutcome === 'stopped') desktopOutcomes.set(exec, 'stopped');
     approvalCalls.delete(`${exec.agent.id}\0${exec.callId}`);
     const metadata = mcpPlugin.takeMcpResultMetadata(exec, result);
     const presentationContent = !result.isError ? hostImageReceipts.get(exec) : undefined;
     hostImageReceipts.delete(exec);
     const receipt = { name: exec.name, arguments: exec.arguments, internalControl: isInternalControl(exec.agent, exec.name), structuredContent: result.value, error: result.error, ...metadata,
+      ...(call?.planReviewDeclined && result.isError && !exec.signal.aborted ? { planReviewDeclined: true } : {}),
       ...(executionFailed !== undefined ? { executionFailed } : {}),
       ...(desktopOutcomes.has(exec) ? { desktopOutcome: desktopOutcomes.get(exec) } : {}),
       ...(presentationContent ? { presentationContent } : {}),

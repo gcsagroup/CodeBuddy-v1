@@ -1,9 +1,14 @@
+import { useState } from 'react';
+import { ChatInputCard, ComposerTextarea } from './ChatInputCard';
+import { Button } from './ui/button';
 import { defineMessages, useIntl } from '../i18n';
 import MarkdownContent from './MarkdownContent';
 import JsonSchemaForm from './ui/JsonSchemaForm';
 import type { JsonSchema } from './ui/JsonSchemaForm';
 
 const messages = defineMessages({
+  feedback: { id: 'planReview.feedback', defaultMessage: 'Suggest changes to the plan…' },
+  stop: { id: 'chatInput.stop', defaultMessage: 'Stop' },
   hint: { id: 'planReview.hint', defaultMessage: 'Review the plan before implementation begins.' },
   approve: { id: 'planReview.approve', defaultMessage: 'Approve and implement' },
   keepPlanning: { id: 'planReview.keepPlanning', defaultMessage: 'Keep planning' },
@@ -56,6 +61,71 @@ export function getPlanReview(schema: JsonSchema): PlanReview | undefined {
   const keepPlanning = options.find((option) => option.const !== intent.approve)?.const;
   if (!keepPlanning) return;
   return { key, plan: field.description, approve: intent.approve, keepPlanning, feedbackKey };
+}
+
+export function PlanReviewComposer({
+  review, disabled, onSubmit, onCancel, onStop, initialFeedback, onFeedbackChange,
+}: {
+  initialFeedback: string;
+  onFeedbackChange: (text: string) => void;
+  review: PlanReview;
+  disabled: boolean;
+  onSubmit: (data: Record<string, unknown>) => void;
+  onCancel: () => void;
+  onStop: () => void;
+}) {
+  const intl = useIntl();
+  const [feedback, setFeedback] = useState(initialFeedback);
+  const editing = Boolean(feedback.trim());
+  // Free text travels only in the feedback field, even if it equals the approval label.
+  const respond = (choice: string) => {
+    if (!disabled) onSubmit({ [review.key]: choice, [review.feedbackKey]: choice ? '' : feedback });
+  };
+  return (
+    <ChatInputCard className="shell-composer flex flex-col p-3">
+      <ComposerTextarea
+        rows={1}
+        className="max-h-[20vh] [field-sizing:content]"
+        placeholder={intl.formatMessage(messages.feedback)}
+        aria-label={intl.formatMessage(messages.feedback)}
+        value={feedback}
+        disabled={disabled}
+        onChange={(e) => {
+          setFeedback(e.target.value);
+          onFeedbackChange(e.target.value);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || e.shiftKey || e.altKey || e.nativeEvent.isComposing) return;
+          e.preventDefault();
+          if (editing && !e.repeat) respond('');
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-2 pt-2">
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onStop}>
+          {intl.formatMessage(messages.stop)}
+        </Button>
+        <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={onCancel}>
+          {intl.formatMessage(messages.skip)}
+        </Button>
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
+          {editing ? (
+            <Button type="button" size="sm" disabled={disabled} onClick={() => respond('')}>
+              {intl.formatMessage(messages.send)}
+            </Button>
+          ) : (
+            <>
+              <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => respond(review.keepPlanning)}>
+                {intl.formatMessage(messages.keepPlanning)}
+              </Button>
+              <Button type="button" size="sm" disabled={disabled} onClick={() => respond(review.approve)}>
+                {intl.formatMessage(messages.approve)}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </ChatInputCard>
+  );
 }
 
 export default function PlanReviewForm({

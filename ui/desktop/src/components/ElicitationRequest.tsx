@@ -5,8 +5,9 @@ import { defineMessages, useIntl } from '../i18n';
 import { Button } from './ui/button';
 import JsonSchemaForm from './ui/JsonSchemaForm';
 import type { JsonSchema } from './ui/JsonSchemaForm';
+import { readReviewDraft, updateReviewDraft } from '../utils/newTaskDraft';
 import { cn } from '../utils';
-import PlanReviewForm, { getPlanReview } from './PlanReviewForm';
+import PlanReviewForm, { getPlanReview, PlanReviewComposer } from './PlanReviewForm';
 
 const i18n = defineMessages({
   question: { id: 'elicitationRequest.question', defaultMessage: 'Question' },
@@ -63,6 +64,8 @@ const i18n = defineMessages({
 
 interface ElicitationRequestProps {
   standalone?: boolean;
+  reviewOwner?: object;
+  onStopReview?: () => void;
   isCancelledMessage: boolean;
   isClicked: boolean;
   actionRequiredContent: ActionRequired & { type: 'actionRequired' };
@@ -85,6 +88,8 @@ export default function ElicitationRequest({
   actionRequiredContent,
   onSubmit,
   standalone = false,
+  onStopReview,
+  reviewOwner,
 }: ElicitationRequestProps) {
   const intl = useIntl();
   const headingId = useId();
@@ -171,6 +176,7 @@ export default function ElicitationRequest({
           ? await onSubmit(elicitationId, formData, action)
           : await onSubmit(elicitationId, formData);
       if (didSubmit) {
+        if (reviewOwner) updateReviewDraft(reviewOwner, '');
         setSubmitted(true);
       } else {
         setSubmitted(false);
@@ -253,6 +259,20 @@ export default function ElicitationRequest({
           <span>{intl.formatMessage(i18n.expired)}</span>
         </div>
       </div>
+    );
+  }
+
+  if (planReview && onStopReview) {
+    return (
+      <section aria-label={intl.formatMessage(i18n.planReview)}>
+        {submitError && <div role="alert" className="mb-2 text-sm text-red-500">{submitError}</div>}
+        <PlanReviewComposer review={planReview} disabled={isSubmitting} onSubmit={handleSubmit}
+          initialFeedback={reviewOwner ? readReviewDraft(reviewOwner) : ''}
+          onFeedbackChange={(text) => {
+            if (reviewOwner) updateReviewDraft(reviewOwner, text);
+          }}
+          onCancel={handleCancel} onStop={onStopReview} />
+      </section>
     );
   }
 

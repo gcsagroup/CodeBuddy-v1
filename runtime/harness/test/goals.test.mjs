@@ -1,3 +1,4 @@
+import { workStatusUpdates } from '../../work-status.mjs';
 import { replyToNoActionReview } from './review-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,6 +90,62 @@ for (const approved of [false, true]) {
   });
 }
 
+test('plan review revisions do not trigger consecutive tool failure advice', async t => {
+  const f = await fixture(t, ({ count, tool, text }) => {
+    if (count <= 5) tool('exit_plan_mode', { plan: '# Review ' + count });
+    else text('Done.');
+  });
+  const project = workStatusUpdates({ sessionId: f.sessionId });
+  const counts = [];
+  let reviews = 0;
+  await f.driver.prompt(f.sessionId, 'Prepare a plan', {
+    planMode: true,
+    onPermission: () => true,
+    onUserQuestions: ({ questions: [q] }) => {
+      reviews++;
+      if (reviews === 3) return { answers: [{ id: q.id, selected: [] }] };
+      if (reviews === 5) return { answers: [{ id: q.id, selected: [q.intent.approve] }] };
+      if (reviews === 2) return { answers: [{ id: q.id, selected: [q.options[1].label] }] };
+      return { answers: [{ id: q.id, selected: [], custom: 'Reduce the budget.' }] };
+    },
+    onEvent(event) {
+      const updates = project(event);
+      if (event.type === 'tool_result') counts.push(updates.at(-1)?.status.data.consecutive_tool_failures);
+    },
+  });
+  assert.equal(reviews, 5);
+  assert.deepEqual(counts, [0, 0, 0, 0, 0]);
+});
+
+for (const action of ['feedback', 'keep', 'skip']) {
+  test(`native plan review with a queued exit: ${action}`, { timeout: 20000 }, async t => {
+    const f = await fixture(t, ({ count, tool, text }) => {
+      if (count === 1 || (count === 2 && action !== 'skip')) {
+        tool('exit_plan_mode', { plan: '# Review\nBudget ' + (count === 1 ? 200 : 150) });
+      } else text('Done.');
+    });
+    let reviews = 0;
+    await f.driver.prompt(f.sessionId, 'Prepare a plan', {
+      planMode: true,
+      onPermission: () => true,
+      onUserQuestions: async ({ questions: [question] }) => {
+        reviews++;
+        const { id, intent, options } = question;
+        if (reviews === 1) {
+          await f.driver.setPlanMode(f.sessionId, false);
+          assert.equal((await f.driver.getPlanMode(f.sessionId)).pending, false);
+          if (action === 'feedback') return { answers: [{ id, selected: [], custom: 'Reduce to 150.' }] };
+          return { answers: [{ id, selected: action === 'keep' ? [options[1].label] : [] }] };
+        }
+        assert.equal((await f.driver.getPlanMode(f.sessionId)).active, true);
+        return { answers: [{ id, selected: [intent.approve] }] };
+      },
+    });
+    assert.equal(reviews, action === 'skip' ? 1 : 2);
+    assert.equal((await f.driver.getPlanMode(f.sessionId)).active, false);
+  });
+}
+
 for (const kind of ['skipped', 'feedback', 'expired']) {
   test(`native plan review cannot approve through ${kind}`, { timeout: 20000 }, async t => {
     const f = await fixture(t, async ({ count, tool, text }) => {
@@ -96,7 +153,13 @@ for (const kind of ['skipped', 'feedback', 'expired']) {
       else text('The plan remains under review.');
     });
     let reviews = 0;
+    const project = workStatusUpdates({ sessionId: f.sessionId });
+    let failures;
     await f.driver.prompt(f.sessionId, 'Review this plan', {
+      onEvent(event) {
+        const updates = project(event);
+        if (event.type === 'tool_result') failures = updates.at(-1)?.status.data.consecutive_tool_failures;
+      },
       planMode: true,
       onPermission: () => true,
       onUserQuestions: async ({ questions }) => {
@@ -107,6 +170,7 @@ for (const kind of ['skipped', 'feedback', 'expired']) {
       },
     });
     assert.equal(reviews, 1);
+    assert.equal(failures, kind === 'expired' ? 1 : 0);
     assert.equal((await f.driver.getPlanMode(f.sessionId)).active, true);
     assert.equal(f.effects.length, 0);
   });
@@ -170,11 +234,17 @@ test('UI creates the native goal, pauses it, and resumes the same revision throu
 test('official goal round cap returns blocked with its native reason without extra model rounds', { timeout: 15000 }, async t => {
   const f = await fixture(t, async ({ count, tool, text }) => {
     if (count === 1) tool('create_goal', { objective: 'Controlled unfinished objective', max_goal_rounds: 1 });
+    // An automatic round must take an action. Narration alone exercises
+    // goal-round recovery instead of reaching the native round boundary.
+    else if (count === 3) tool('get_goal', {});
     else text('Useful work remains.');
   });
   const result = await f.driver.prompt(f.sessionId, 'Create a one-round goal', { onPermission: () => true });
   assert.equal(result.goal.phase, 'blocked'); assert.equal(result.goal.blockedReason.code, 'round-limit');
-  assert.equal(result.goal.roundsStarted, 1); assert.equal(f.requests.length, 3);
+  assert.equal(result.goal.roundsStarted, 1);
+  assert.equal(f.requests.length, 4);
+  const history = await f.driver.history(f.sessionId);
+  assert.equal(history.events.filter(e => e.type === 'turn/end').length, 2);
 });
 
 test('prompt step limit disarms an active native goal before automatic continuation can run again', { timeout: 15000 }, async t => {

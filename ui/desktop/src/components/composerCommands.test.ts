@@ -100,6 +100,9 @@ describe('composer slash commands', () => {
     vi.mocked(setSessionPlanMode).mockResolvedValue({ active: false });
     await prepareComposerCommand(input('/plan off'), 's', false, intl);
     expect(setSessionPlanMode).toHaveBeenCalledWith('s', false);
+    vi.mocked(setSessionPlanMode).mockResolvedValue({ active: true, pending: false });
+    expect((await prepareComposerCommand(input('/plan off'), 's', true, intl)).notice)
+      .toContain('next model step');
   });
   it('exposes discoverable descriptions and keeps bare commands out of model requests', async () => {
     expect(composerCommandItems(intl).map((item) => item.relativePath)).toEqual([

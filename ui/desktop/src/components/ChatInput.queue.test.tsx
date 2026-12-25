@@ -50,6 +50,24 @@ it('keeps the committed IME caret when a reference editor is reattached during c
   expect(selection.anchorOffset).toBe(2);
 });
 
+it('keeps a live review interactive even if the ordinary chat draft cannot load', async () => {
+  const original = window.electron.newTaskDraft;
+  window.electron.newTaskDraft = vi.fn().mockRejectedValue(new Error('unreadable'));
+  const props = { sessionId: 'failed-review-draft', handleSubmit: vi.fn(), onStop: vi.fn(),
+    setView: vi.fn(), chatState: ChatState.Idle };
+  try {
+    const view = render(<ChatInput {...props} reviewSlot={<textarea aria-label="feedback" />} />,
+      { wrapper: IntlTestWrapper });
+    const feedback = screen.getByLabelText('feedback');
+    await userEvent.type(feedback, 'Revise');
+    expect(feedback).toHaveValue('Revise');
+    view.rerender(<ChatInput {...props} />);
+    expect(await screen.findByRole('button', { name: 'Retry' })).toBeVisible();
+  } finally {
+    window.electron.newTaskDraft = original;
+  }
+});
+
 it('restores per-session drafts and only clears accepted input, preserving edits during submission', async () => {
   window.electron.newTaskDraft = vi.fn(async request => request.action === 'read' && request.key
     ? { [request.key]: { text: request.key === 'session:queue-test' ? 'saved A' : 'saved B' } } : {});

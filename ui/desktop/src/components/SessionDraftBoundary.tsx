@@ -3,9 +3,10 @@ import { useIntl } from '../i18n';
 import { ChatInputCard } from './ChatInputCard';
 import { isSessionDraftLoaded, loadSessionDraft, retainSessionDraft } from '../utils/newTaskDraft';
 
-export function SessionDraftBoundary({ draftKey, children, onStop }: {
+export function SessionDraftBoundary({ draftKey, children, onStop, reviewing }: {
   draftKey: `session:${string}`;
   children: ReactNode;
+  reviewing?: boolean;
   onStop?: () => void;
 }) {
   const intl = useIntl();
@@ -27,6 +28,7 @@ export function SessionDraftBoundary({ draftKey, children, onStop }: {
     return () => { active = false; release(); };
   }, [draftKey, attempt]);
   if (state === 'ready') return children;
+  if (reviewing) return null;
   // Match the empty composer (one input line and its toolbar) and reserve the
   // stats row with padding so it cannot collapse with the parent margin.
   return <div className="pb-8">

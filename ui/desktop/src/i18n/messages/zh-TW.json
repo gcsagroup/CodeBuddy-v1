@@ -8036,6 +8036,9 @@
   "planReview.choose": {
     "defaultMessage": "你希望接下來如何進行？"
   },
+  "planReview.feedback": {
+    "defaultMessage": "補充修改意見…"
+  },
   "planReview.hint": {
     "defaultMessage": "請審閱以下計畫，批准後開始實作。"
   },

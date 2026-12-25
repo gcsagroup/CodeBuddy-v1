@@ -23,7 +23,8 @@ const THOUGHT_COLLAPSE_MS = 280;
 export function useOrderedToolPresentation(
   messages: Message[],
   active: boolean,
-  skipReplay = false
+  skipReplay = false,
+  review?: { id: string; plan: string }
 ) {
   const following = useContext(ScrollFollowingContext);
   const [reduced, setReduced] = useState(
@@ -41,11 +42,13 @@ export function useOrderedToolPresentation(
       document.removeEventListener('visibilitychange', visibility);
     };
   }, []);
+  const reviewId = review?.id;
+  const plan = review?.plan;
   const units = useMemo(() => {
     // Replayed fragments may share a source message/tool id. Each displayed
     // occurrence needs its own cursor, without rewriting execution identity.
     const occurrences = new Map<string, number>();
-    return messages.flatMap((message, index) =>
+    const ordered = messages.flatMap((message, index) =>
       message.role === 'assistant' && message.metadata.userVisible
         ? message.content.flatMap((content, part) => {
             if (content.type === 'toolResponse') return [];
@@ -76,7 +79,14 @@ export function useOrderedToolPresentation(
           })
         : []
     );
-  }, [messages]);
+    // The plan arrives in one question, after its tool call. Pace it with the
+    // same cursor, without inventing a transcript message or delaying consent.
+    if (reviewId && plan !== undefined) ordered.push({
+      key: JSON.stringify(['review', reviewId]), index: messages.length, part: 0,
+      kind: 'review', text: plan,
+    });
+    return ordered;
+  }, [messages, reviewId, plan]);
   let lastUserIndex = -1;
   messages.forEach((message, index) => {
     // Tool responses can also use role=user; they are not a new human turn.
@@ -204,6 +214,12 @@ export function useOrderedToolPresentation(
           let shown = state.shown.get(unit.key) ?? 0;
           if (shown >= length) continue;
           pending = true;
+          // A tool card may have consumed the whole catch-up window before the
+          // plan reaches the front. Give its first paint the normal text cadence.
+          if (unit.kind === 'review' && shown === 0 && catchUp) {
+            state.pendingSince = now;
+            break;
+          }
           if (unit.text !== undefined) {
             // Keep the existing paint cadence. Carry fractional characters so
             // the speed increase stays at 20%, rather than rounding up to 25%.
@@ -248,11 +264,14 @@ export function useOrderedToolPresentation(
     return () => cancelAnimationFrame(frame);
   }, [units, bypass]);
 
-  if (bypass) return { messages, pending: false };
+  if (bypass) return { messages, pending: false, planText: plan };
   const blocked = units.find(
     (unit) => (cursor.current.shown.get(unit.key) ?? 0) < (unit.text?.length ?? 1)
   );
-  if (!blocked) return { messages, pending: false };
+  if (!blocked) return { messages, pending: false, planText: plan };
+  if (blocked.kind === 'review') {
+    return { messages, pending: true, planText: plan?.slice(0, cursor.current.shown.get(blocked.key) ?? 0) };
+  }
   const visible = messages.slice(0, blocked.index);
   const message = messages[blocked.index];
   const content = message.content.slice(0, blocked.part);

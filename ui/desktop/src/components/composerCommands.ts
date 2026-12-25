@@ -251,7 +251,7 @@ export async function prepareComposerCommand(
   if (!sessionId) return say(name === 'plan' && argument !== 'off' ? 'planUsage' : 'noSession');
   if (name === 'plan') {
     const plan = await setSessionPlanMode(sessionId, argument !== 'off');
-    return say(plan.pending ? 'queued' : plan.active ? 'planOn' : 'planOffDone');
+    return say(plan.pending !== undefined ? 'queued' : plan.active ? 'planOn' : 'planOffDone');
   }
   const goal = await getSessionGoal(sessionId);
   if (!goal) return say('noGoal');

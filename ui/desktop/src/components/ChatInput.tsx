@@ -24,7 +24,7 @@ import {
 } from '../workspace-panel/workspaceFilePanel';
 import { getSessionExtensions, addSessionExtension } from '../acp/session-extensions';
 import React, { useRef, useState, useEffect, useMemo, useCallback } from 'react';
-import { ArrowUp, LoaderCircle, Play, Plus, ScrollText } from 'lucide-react';
+import { ArrowUp, Lightbulb, LoaderCircle, Play, Plus, ScrollText, Target } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from './ui/Tooltip';
 import { Button } from './ui/button';
 import type { View, ViewOptions } from '../utils/navigationUtils';
@@ -230,6 +230,7 @@ interface ChatInputProps {
   creationStatus?: string;
   submissionDisabled?: boolean;
   onOpenPermissions?: () => void;
+  reviewSlot?: React.ReactNode;
   modelToolbarSlot?: React.ReactNode;
   insertExampleRef?: React.Ref<(text: string) => void>;
   onComposerBusyChange?: (busy: boolean) => void;
@@ -334,8 +335,9 @@ export default function ChatInput({
     ? `session:${props.sessionId}` as const : undefined;
   return (
     <UsageContext.Provider value={usage}>
+      {props.reviewSlot}
       {draftKey ? (
-        <SessionDraftBoundary key={draftKey} draftKey={draftKey}
+        <SessionDraftBoundary key={draftKey} draftKey={draftKey} reviewing={!!props.reviewSlot}
           onStop={!loadingHistory && props.chatState !== ChatState.Idle ? props.onStop : undefined}>
           <Composer {...props} submissionDisabled={loadingHistory || props.submissionDisabled} deliveredId={deliveredId} hasMessages={hasMessages} newTaskDraftKey={draftKey} />
         </SessionDraftBoundary>
@@ -348,6 +350,7 @@ function ChatInputContent({
   creationStatus,
   submissionDisabled = false,
   onOpenPermissions,
+  reviewSlot,
   modelToolbarSlot,
   insertExampleRef,
   onComposerBusyChange,
@@ -502,6 +505,10 @@ function ChatInputContent({
   const [agentOpenRequest, setAgentOpenRequest] = useState(0);
   const [goalRefresh, setGoalRefresh] = useState(0);
   const [commandNotice, setCommandNotice] = useState<string | null>(null);
+  const reviewing = Boolean(reviewSlot);
+  useEffect(() => {
+    if (reviewing) setCommandNotice(null);
+  }, [reviewing]);
   const [attachmentNotice, setAttachmentNotice] = useState<{ text: string } | null>(null);
   useEffect(() => {
     if (!attachmentNotice) return;
@@ -620,6 +627,7 @@ function ChatInputContent({
   });
   const internalTextAreaRef = useRef<HTMLElement>(null);
   const textAreaRef = inputRef || internalTextAreaRef;
+  const hasInlineReferences = skills.length > 0 || compactText.editorValue.includes('@[') || (selectedFiles.size > 0 && compactText.editorValue.includes('"'));
   const mentionCursor = useRef<number | null>(null);
   React.useLayoutEffect(() => {
     const editor = textAreaRef.current;
@@ -628,6 +636,30 @@ function ChatInputContent({
     setEditorCursor(editor, mentionCursor.current - compactText.prefix.length);
     mentionCursor.current = null;
   }, [displayValue, compactText.prefix, textAreaRef]);
+  const modePrefixRef = useRef<HTMLButtonElement>(null);
+  const ModeIcon = composerMode === 'plan' ? Lightbulb : Target;
+  React.useLayoutEffect(() => {
+    const prefix = modePrefixRef.current;
+    const editor = textAreaRef.current;
+    if (!prefix || !editor) return;
+    // Only the first line shares space with the localized command label.
+    const measure = () => {
+      editor.style.textIndent = prefix.getBoundingClientRect().width + 'px';
+    };
+    const follow = () => {
+      prefix.style.transform = 'translateY(' + -editor.scrollTop + 'px)';
+    };
+    measure();
+    follow();
+    const observer = new ResizeObserver(measure);
+    observer.observe(prefix);
+    editor.addEventListener('scroll', follow);
+    return () => {
+      observer.disconnect();
+      editor.removeEventListener('scroll', follow);
+      editor.style.removeProperty('text-indent');
+    };
+  }, [composerMode, creationStatus, textAreaRef, hasInlineReferences]);
   React.useLayoutEffect(() => {
     // History can finish loading after the user has already opened a popover.
     if (!document.querySelector('[data-model-picker-list], .wp-float')) textAreaRef.current?.focus();
@@ -1902,6 +1934,7 @@ function ChatInputContent({
 
   const inputCard = (
     <ChatInputCard
+      style={reviewSlot ? { display: 'none' } : undefined}
       className={`shell-composer @container/composer flex min-w-0 flex-col relative h-auto p-3 transition-colors ${
         disableAnimation ? '' : 'page-transition'
       } z-10`}
@@ -2161,11 +2194,12 @@ function ChatInputContent({
         data-testid="composer-input-row"
         className="relative w-full min-w-0"
       >
-        <div className="relative flex w-full min-w-0 items-start">
+        <div className="relative flex w-full min-w-0 items-start overflow-hidden">
           {composerMode && !creationStatus && (
             <button
               type="button"
-              className="ml-3 mt-3 shrink-0 text-sm text-blue-500 hover:underline"
+              ref={modePrefixRef}
+              className="absolute start-2 top-2 z-10 inline-flex items-center gap-1 pe-1.5 text-sm font-medium text-blue-500 hover:underline"
               title={intl.formatMessage(composerMessages.cancelMode)}
               aria-label={intl.formatMessage(composerMessages.cancelMode)}
               onClick={() => {
@@ -2173,7 +2207,7 @@ function ChatInputContent({
                 textAreaRef.current?.focus();
               }}
             >
-              /
+              <ModeIcon aria-hidden="true" className="size-4 text-text-secondary" />
               {intl.formatMessage(
                 composerMode === 'plan' ? composerMessages.plan : composerMessages.goalPrefix
               )}
@@ -2347,6 +2381,7 @@ function ChatInputContent({
   return (
     <>
       {messageQueue}
+      {/* Keep draft, attachments and the toolbar observer attached during review. */}
       {inputCard}
       <UsageStrip sessionId={sessionId} chatState={chatState} handleSubmit={handleSubmit}
         effectiveProvider={effectiveProvider} effectiveModel={effectiveModel} />

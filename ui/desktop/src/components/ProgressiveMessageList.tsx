@@ -114,6 +114,7 @@ import { AnswerFilesProvider } from './AnswerFilesProvider';
 import { AnswerWorkspaceLinks } from './AnswerWorkspaceLinks';
 import { useConversationChangeMessages } from '../workspace-panel/WorkspaceSubagents';
 import LoadingGoose from './LoadingGoose';
+import MarkdownContent from './MarkdownContent';
 import { useOrderedToolPresentation } from './useOrderedToolPresentation';
 import { ScrollFollowingContext, ScrollLayoutAnchorContext } from './ui/scroll-follow-context';
 import { ChatType } from '../types/chat';
@@ -197,6 +198,7 @@ interface ProgressiveMessageListProps {
   sessionType?: import('../types/session').SessionType;
   readOnly?: boolean;
   skipReplay?: boolean;
+  review?: { id: string; plan: string; ref: React.RefObject<HTMLDivElement | null> };
   messageEditingDisabled?: boolean;
   chat: Pick<ChatType, 'sessionId'>;
   activeRunId?: string | null;
@@ -745,14 +747,15 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
   const presentation = useOrderedToolPresentation(
     visibleMessages,
     !!props.isStreamingMessage,
-    props.skipReplay
+    props.skipReplay,
+    props.review
   );
   const historyMessageCount = props.messages.length;
   const historySessionId = props.chat.sessionId;
   // Completion/navigation callbacks belong to this committed list, not each
   // historical body. Changing them must not rebuild unchanged message cards.
   const { onHistoryRendered, navigationTarget, onNavigationReady, active: _active,
-    skipReplay: _skipReplay, ...contentProps } = props;
+    skipReplay: _skipReplay, review, ...contentProps } = props;
   useLayoutEffect(() => {
     if (historyMessageCount > 0 && !presentation.pending) {
       onHistoryRendered?.(historySessionId);
@@ -788,6 +791,13 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
           presentationPending={!props.renderMessage && presentation.pending}
         />
       </PresentedTail.Provider>
+      {review && (
+        <div ref={review.ref} data-plan-review-body className="min-w-0 py-4 text-sm leading-6 [overflow-wrap:anywhere]">
+          {presentation.planText && (
+            <MarkdownContent content={presentation.planText} className="prose-h1:!text-lg prose-h2:!text-base prose-h3:!text-sm" />
+          )}
+        </div>
+      )}
     </HistoryViewport>
   );
 }

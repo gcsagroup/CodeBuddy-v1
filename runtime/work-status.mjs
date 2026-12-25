@@ -148,7 +148,7 @@ export function workStatusUpdates({ description, sessionId, sourceMessageId, run
       }
       if (event.type === 'tool_call' || event.type === 'assistant_end' ||
           event.type === 'model_diagnostic' && event.phase === 'end') modelRequestStartedAt = undefined;
-      if (event.type === 'tool_result' && !event.internalControl) {
+      if (event.type === 'tool_result' && !event.internalControl && !event.planReviewDeclined) {
         const failed = event.isError === true || event.executionFailed === true;
         consecutiveToolFailures = failed ? Math.min(consecutiveToolFailures + 1, 10_000) : 0;
         if (!failed) responseRetries = 0;

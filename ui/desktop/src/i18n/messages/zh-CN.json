@@ -8031,10 +8031,13 @@
     "defaultMessage": "传给提供商的隐藏指令，用于引导并为回复补充上下文。"
   },
   "planReview.approve": {
-    "defaultMessage": "批准并实施"
+    "defaultMessage": "开始实施"
   },
   "planReview.choose": {
     "defaultMessage": "你希望接下来如何进行？"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "补充修改意见…"
   },
   "planReview.hint": {
     "defaultMessage": "请审阅以下计划，批准后开始实施。"

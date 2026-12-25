@@ -21,6 +21,9 @@ import ProgressiveMessageList from './ProgressiveMessageList';
 import ConversationLoading from './ConversationLoading';
 import { revealHistoryTurns } from './revealHistoryTurns';
 import { ConversationTimeline } from './ConversationTimeline';
+import ElicitationRequest from './ElicitationRequest';
+import { getPlanReview } from './PlanReviewForm';
+import type { JsonSchema } from './ui/JsonSchemaForm';
 import ElicitationDock, { partitionElicitationMessages } from './ElicitationDock';
 import { elicitationContent } from '../acp/adapter/elicitations';
 import { MainPanelLayout } from './Layout/MainPanelLayout';
@@ -175,6 +178,10 @@ function visibleTurnPosition(viewport: HTMLElement) {
   return undefined;
 }
 
+// The ACP registry owns each live question until it is settled. Its object
+// survives navigation without retaining expired questions or persisting text.
+const presentedReviews = new WeakSet<object>();
+
 export default function BaseChat({
   setChat,
   renderHeader,
@@ -198,7 +205,7 @@ export default function BaseChat({
     referenceRequest.current++;
   }, [location.key, sessionId, isActiveSession]);
   const openReference = async (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!isActiveSession || !(event.target instanceof Element)) return;
+    if (!isActiveSession || !(event.target instanceof globalThis.Element)) return;
     const link = event.target.closest<HTMLButtonElement>('button[data-conversation-uri]');
     if (!link) return;
     event.stopPropagation();
@@ -769,6 +776,36 @@ export default function BaseChat({
     loadingHistory ||
     (!workspaceReconfirmation && hasHistory && readyHistory !== historyCommit);
 
+  // A live plan uses the transcript for reading and the composer for the decision.
+  // Other requests (including deferred questions) keep their normal dock.
+  const reviewRequest = !readonlyHistory && !showHistoryLoading && !workspaceReconfirmation &&
+    elicitationPresentation.requests.length === 1 ? elicitationPresentation.requests[0] : undefined;
+  const review = reviewRequest?.data.actionType === 'elicitation' && !reviewRequest.data.continued
+    ? getPlanReview((reviewRequest.data.requested_schema ?? {}) as JsonSchema)
+    : undefined;
+  const planRef = useRef<HTMLDivElement>(null);
+  const planId = review && reviewRequest?.data.id;
+  const reviewOwner = planId ? pendingElicitationRequests?.find(request => request.id === planId) : undefined;
+  const restoredReview = useMemo(() => !!reviewOwner && presentedReviews.has(reviewOwner), [reviewOwner]);
+  useLayoutEffect(() => {
+    if (reviewOwner && isActiveSession) presentedReviews.add(reviewOwner);
+  }, [reviewOwner, isActiveSession]);
+  useLayoutEffect(() => {
+    const scroll = scrollRef.current;
+    const viewport = scroll?.viewportRef.current;
+    const plan = planRef.current;
+    if (!planId || !plan || !scroll?.isFollowing || !viewport || !isActiveSession || searchActive) return;
+    // Keep the heading in view as the first screen fills, unless the reader has scrolled away.
+    const observer = new ResizeObserver(() => {
+      if (!scrollRef.current?.isFollowing || plan.offsetHeight <= viewport.clientHeight) return;
+      observer.disconnect();
+      const top = viewport.scrollTop + plan.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+      scroll.scrollToPosition({ top, behavior: 'auto' });
+    });
+    observer.observe(plan);
+    return () => observer.disconnect();
+  }, [planId, isActiveSession, searchActive]);
+
   const refreshing = showHistoryLoading && !!sameHistory;
   const rows = loadingHistory && sameHistory ? sameHistory.rows : presentedHistory;
 
@@ -1063,7 +1100,7 @@ export default function BaseChat({
                 <UserMessage message={preview} readOnly skipEntrance />
               </div>
             )}
-            {messages.length > 0 || recipe || (refreshing && rows.length > 0) ? (
+            {review || messages.length > 0 || recipe || (refreshing && rows.length > 0) ? (
               <>
                 <div
                   className={cn(
@@ -1085,7 +1122,8 @@ export default function BaseChat({
                       active={isActiveSession}
                       // The activation snapshot is history, even if a run is still live.
                       // Resume ordered animation only for arrivals after the first commit.
-                      skipReplay={showHistoryLoading}
+                      skipReplay={showHistoryLoading || restoredReview}
+                      review={review && planId ? { id: planId, plan: review.plan, ref: planRef } : undefined}
                       mainConversation={session?.global_conversation}
                       currentModel={sessionModel}
                       searchActive={searchActive}
@@ -1156,6 +1194,7 @@ export default function BaseChat({
             </button>
           )}
           {atLatest &&
+            !review &&
             !showHistoryLoading &&
             !readonlyHistory &&
             !acpRecovering &&
@@ -1198,7 +1237,7 @@ export default function BaseChat({
 
           {conversationLayout ? (
             <div data-chat-activity-bar className="codepro-chat-activity-bar mx-4">
-              {!acpRecovering &&
+              {!review && !acpRecovering &&
               !showHistoryLoading &&
               !cancelling &&
               !(promptActivity && !loadingHistory && !readonlyHistory && workStatus.advice) &&
@@ -1237,7 +1276,7 @@ export default function BaseChat({
             />
           )}
 
-          {conversationLayout && !readonlyHistory && (
+          {conversationLayout && !readonlyHistory && !review && (
             <CodeProPlanDock
               key={`plan:${sessionId}`}
               sessionId={sessionId}
@@ -1250,7 +1289,7 @@ export default function BaseChat({
             />
           )}
 
-          {!readonlyHistory && (
+          {!readonlyHistory && !review && !showHistoryLoading && (
             <ElicitationDock
               key={`elicitation:${sessionId}`}
               requests={elicitationPresentation.requests}
@@ -1264,7 +1303,7 @@ export default function BaseChat({
             </div>
           ) : (
             <>
-            {promptActivity && !acpRecovering && !loadingHistory && (
+            {!review && promptActivity && !acpRecovering && !loadingHistory && (
               <RunAdviceCard
                 key={sessionId}
                 advice={workStatus.advice}
@@ -1283,6 +1322,17 @@ export default function BaseChat({
               className="relative z-10 mx-4 mb-1"
             >
               <ChatInput
+                reviewSlot={review && reviewRequest ? (
+                  <ElicitationRequest
+                    key={JSON.stringify([sessionId, reviewRequest.data.id])}
+                    reviewOwner={reviewOwner}
+                    isCancelledMessage={false}
+                    isClicked={false}
+                    actionRequiredContent={reviewRequest}
+                    onSubmit={submitElicitationResponse}
+                    onStopReview={stopStreaming}
+                  />
+                ) : undefined}
                 externalModelOpenRequest={modelOpenRequest}
                 onOpenPermissions={openPermissions}
                 modelToolbarSlot={permissionControl}

@@ -91,6 +91,15 @@ export function retainSessionDraft(key?: NewTaskDraftKey): () => void {
   return () => { use.holders--; parkDraft(sessionKey, use); };
 }
 
+// Only live requests own review text. Session attachments and idle-draft
+// eviction must not discard a reply that cannot be recovered from disk.
+const reviewDrafts = new WeakMap<object, string>();
+export const readReviewDraft = (request: object) => reviewDrafts.get(request) ?? '';
+export function updateReviewDraft(request: object, text: string) {
+  if (text) reviewDrafts.set(request, text);
+  else reviewDrafts.delete(request);
+}
+
 export async function initializeNewTaskDrafts() {
   textWrites.clear();
   if (!window.electron?.newTaskDraft) return;

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
@@ -27,10 +27,12 @@ const schema: JsonSchema = {
   required: ['answer_0'],
 };
 
-function mount(onSubmit = vi.fn().mockResolvedValue(true)) {
+function mount(onSubmit = vi.fn().mockResolvedValue(true), onStopReview?: () => void, reviewOwner?: object, id = 'review-1') {
   render(
     <ElicitationRequest
       standalone
+      reviewOwner={reviewOwner}
+      onStopReview={onStopReview}
       isClicked={false}
       isCancelledMessage={false}
       actionRequiredContent={
@@ -38,7 +40,7 @@ function mount(onSubmit = vi.fn().mockResolvedValue(true)) {
           type: 'actionRequired',
           data: {
             actionType: 'elicitation',
-            id: 'review-1',
+            id,
             message: 'Approve this plan and leave plan mode?',
             requested_schema: schema,
           },
@@ -52,6 +54,27 @@ function mount(onSubmit = vi.fn().mockResolvedValue(true)) {
 }
 
 describe('native plan review', () => {
+  it('restores only the pending review after navigation and clears on accepted submission', async () => {
+    const pending = {};
+    const show = (owner: object, id: string, accepted = true) => {
+      cleanup();
+      mount(vi.fn().mockResolvedValue(accepted), vi.fn(), owner, id);
+      return screen.getByRole('textbox');
+    };
+    await userEvent.type(show(pending, 'one'), '降低预算');
+    expect(show({}, 'one')).toHaveValue('');
+    expect(show({}, 'two')).toHaveValue('');
+    const input = show(pending, 'one', false);
+    expect(input).toHaveValue('降低预算');
+    await userEvent.type(input, '{Enter}');
+    expect(await screen.findByRole('alert')).toBeVisible();
+    const retry = show(pending, 'one');
+    expect(retry).toHaveValue('降低预算');
+    await userEvent.type(retry, '{Enter}');
+    expect(await screen.findByText('Information submitted')).toBeVisible();
+    expect(show(pending, 'one')).toHaveValue('');
+  });
+
   it('retains native presentation hints through actual ACP SDK parsing', () => {
     const parsed = zCreateElicitationRequest.parse({
       mode: 'form',
@@ -103,6 +126,29 @@ describe('native plan review', () => {
     expect(submit).toHaveBeenCalledWith('review-1', { answer_0: 'Keep planning', feedback_0: '' });
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.getByRole('radio', { name: 'Approve and implement' })).toBeEnabled();
+  });
+
+  it('keeps the composer decision explicit and sends free text only as feedback', async () => {
+    const submit = mount(vi.fn().mockResolvedValue(false), vi.fn());
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
+    const input = screen.getByRole('textbox');
+    await userEvent.type(input, '{Enter}');
+    expect(submit).not.toHaveBeenCalled();
+    await userEvent.type(input, 'Approve{Enter}');
+    expect(submit).toHaveBeenCalledWith('review-1', { answer_0: '', feedback_0: 'Approve' });
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(input).toHaveValue('Approve');
+    expect(screen.queryByRole('button', { name: 'Approve and implement' })).toBeNull();
+  });
+
+  it.each([
+    ['Approve and implement', 'Approve'],
+    ['Keep planning', 'Keep planning'],
+  ])('submits the native decision once from %s', async (label, answer) => {
+    const submit = mount(undefined, vi.fn());
+    await userEvent.click(screen.getByRole('button', { name: label }));
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(submit).toHaveBeenCalledWith('review-1', { answer_0: answer, feedback_0: '' });
   });
 
   it('falls back for unrecognized intent, ambiguous options or missing feedback field', () => {

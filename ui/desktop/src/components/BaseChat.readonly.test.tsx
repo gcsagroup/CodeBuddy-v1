@@ -308,7 +308,7 @@ it('run advice waits for cancellation before opening model selection and never r
     promptAttemptId: 'a',
     sourceUserMessageId: 'u',
     startedAt: Date.now(),
-    execution: { phase: 'model', childCount: 0, consecutiveToolFailures: 3 },
+    execution: { phase: 'model', childCount: 0, responseRetries: 3 },
   };
   const tree = (id = 'imported') => (
     <MemoryRouter>
@@ -981,12 +981,12 @@ it('keeps the located answer in view after closing find while the transcript gro
     clientHeight: { value: 500 },
   });
   viewport.scrollTop = 4500;
-  viewport.scrollTo = vi.fn((options: ScrollToOptions) => {
+  viewport.scrollTo = vi.fn((options: globalThis.ScrollToOptions) => {
     viewport.scrollTop = Math.min(height - 500, options.top ?? 0);
   }) as typeof viewport.scrollTo;
   vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 500));
-  const original = Object.getOwnPropertyDescriptor(Range.prototype, 'getBoundingClientRect');
-  Object.defineProperty(Range.prototype, 'getBoundingClientRect', {
+  const original = Object.getOwnPropertyDescriptor(globalThis.Range.prototype, 'getBoundingClientRect');
+  Object.defineProperty(globalThis.Range.prototype, 'getBoundingClientRect', {
     configurable: true,
     value: () => new DOMRect(0, 1240 - viewport.scrollTop, 100, 20),
   });
@@ -1000,8 +1000,8 @@ it('keeps the located answer in view after closing find while the transcript gro
     await waitFor(() => expect(input).not.toBeInTheDocument());
     expect(viewport.scrollTop).toBe(1000);
   } finally {
-    if (original) Object.defineProperty(Range.prototype, 'getBoundingClientRect', original);
-    else Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
+    if (original) Object.defineProperty(globalThis.Range.prototype, 'getBoundingClientRect', original);
+    else Reflect.deleteProperty(globalThis.Range.prototype, 'getBoundingClientRect');
   }
 });
 

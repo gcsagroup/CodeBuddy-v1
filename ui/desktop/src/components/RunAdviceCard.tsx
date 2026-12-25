@@ -20,12 +20,6 @@ const labels = defineMessages({
     id: 'runAdvice.generationBody',
     defaultMessage: 'Generating for {seconds}s. You can wait or try another model.',
   },
-  tools: { id: 'runAdvice.tools', defaultMessage: 'Tool attempts failed' },
-  toolsBody: {
-    id: 'runAdvice.toolsBody',
-    defaultMessage:
-      '{count} recent attempts failed. Check tool results for permission or environment issues.',
-  },
   responses: {
     id: 'runAdvice.responses',
     defaultMessage: 'Response retried several times',
@@ -78,7 +72,6 @@ export function RunAdviceCard({
   const body = {
     waiting: labels.waitingBody,
     generation: labels.generationBody,
-    tools: labels.toolsBody,
     responses: labels.responsesBody,
   }[advice.kind];
   return (

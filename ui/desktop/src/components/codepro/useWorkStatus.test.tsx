@@ -59,9 +59,15 @@ describe('evidence-based run advice', () => {
   it('uses host counters, not model prose, and remains compatible with absent observations', () => {
     expect(selectRunAdvice({ ...input, stage: 'Everything failed' }, 1_001)).toBeUndefined();
     expect(selectRunAdvice({ ...input, activity: { ...input.activity, execution: undefined } }, 999_000)).toBeUndefined();
-    for (const [field, kind] of [['consecutiveToolFailures', 'tools'], ['responseRetries', 'responses']] as const) {
-      expect(selectRunAdvice({ ...input, activity: { ...input.activity, execution: { ...input.activity.execution, [field]: 3 } } }, 1_001)?.kind).toBe(kind);
-    }
+    const execution = { ...input.activity.execution, consecutiveToolFailures: 3 };
+    const activity = { ...input.activity, execution };
+    expect(selectRunAdvice({ ...input, activity }, 1_001)).toBeUndefined();
+    expect(selectRunAdvice({ ...input, activity: { ...activity, execution: {
+      phase: 'tool_result', childCount: 0, consecutiveToolFailures: 10,
+    } } }, 1_001)).toBeUndefined();
+    expect(selectRunAdvice({ ...input, activity: { ...activity, execution: {
+      ...execution, responseRetries: 3,
+    } } }, 1_001)).toEqual({ kind: 'responses', count: 3 });
   });
 });
 

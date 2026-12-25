@@ -8,7 +8,7 @@ describe('RunAdviceCard', () => {
     const stop = vi.fn();
     const view = render(
       <RunAdviceCard
-        advice={{ kind: 'tools', count: 3 }}
+        advice={{ kind: 'responses', count: 3 }}
         attemptId="a"
         stopping={false}
         onStopAndChoose={stop}
@@ -17,7 +17,7 @@ describe('RunAdviceCard', () => {
       { wrapper: IntlTestWrapper }
     );
     expect(stop).not.toHaveBeenCalled();
-    expect(screen.getByText(/permission or environment/)).toBeVisible();
+    expect(screen.getByText(/3 retries without/)).toBeVisible();
     expect(screen.getByText(/Retry 3\/5/)).not.toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(screen.getByText(/Retry 3\/5/)).toBeVisible();

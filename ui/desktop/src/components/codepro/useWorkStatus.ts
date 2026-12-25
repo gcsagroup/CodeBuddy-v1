@@ -84,8 +84,6 @@ export function selectRunAdvice(input: WorkStatusInput, now: number) {
   const execution = input.activity?.execution;
   if (!execution || execution.childCount > 0 || !['model', 'tool_result'].includes(execution.phase))
     return undefined;
-  if ((execution.consecutiveToolFailures ?? 0) >= 3)
-    return { kind: 'tools' as const, count: execution.consecutiveToolFailures! };
   if ((execution.responseRetries ?? 0) >= 3)
     return { kind: 'responses' as const, count: execution.responseRetries! };
   if (

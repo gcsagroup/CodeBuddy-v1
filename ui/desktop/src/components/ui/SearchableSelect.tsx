@@ -20,6 +20,8 @@ interface Props {
   pinDefault?: boolean;
   triggerLabel?: string;
   menuPortalTarget?: HTMLElement;
+  menuHeight?: number;
+  menuPlacement?: 'auto' | 'top' | 'bottom';
   className?: string;
   onValueChange: (value: string) => void;
   onMenuOpenChange?: (open: boolean) => void;
@@ -62,10 +64,11 @@ export function SearchableSelect({
   pinDefault,
   triggerLabel,
   menuPortalTarget,
+  menuHeight = 196,
+  menuPlacement,
   ...props
 }: Props) {
   const portaledSettings = Boolean(settingsMenu && menuPortalTarget);
-  const menuHeight = 196;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const searching = Boolean(query);
@@ -188,7 +191,7 @@ export function SearchableSelect({
       appearance={portaledSettings ? 'agent' : 'default'}
       maxMenuHeight={menuHeight}
       minMenuHeight={portaledSettings ? menuHeight : 80}
-      menuPlacement={settingsMenu && !menuPortalTarget ? 'bottom' : 'auto'}
+      menuPlacement={menuPlacement ?? (settingsMenu && !menuPortalTarget ? 'bottom' : 'auto')}
       menuShouldScrollIntoView
       tabSelectsValue={false}
       onMenuOpen={() => { setOpen(true); onMenuOpenChange?.(true); }}

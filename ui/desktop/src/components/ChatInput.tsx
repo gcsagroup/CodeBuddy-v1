@@ -528,7 +528,7 @@ function ChatInputContent({
     null
   ) as React.RefObject<HTMLDivElement>;
   const intl = useIntl();
-  const { currentModel: configModel, currentProvider: configProvider } = useModelAndProvider();
+  const { currentModel: configModel, currentProvider: configProvider, getCurrentModelAndProvider } = useModelAndProvider();
 
   // Local override for when the user changes the model in the modal,
   // before the session object is re-fetched from the backend.
@@ -1470,6 +1470,14 @@ function ChatInputContent({
         setPendingDraft(pending);
         const releaseDraft = retainSessionDraft(newTaskDraftKey);
         try {
+          // The welcome screen can be dismissed before the defaults have loaded.
+          if (!sessionId && newTaskDraftKey === 'codepro' && (!effectiveModel || !effectiveProvider)) {
+            const defaults = await getCurrentModelAndProvider().catch(() => null);
+            if (!defaults?.model || !defaults.provider) {
+              setModelOpenRequest((value) => value + 1);
+              return;
+            }
+          }
           const prepared = await prepareComposerCommand(
             { msg: textToSend, images: imageData },
             sessionId,
@@ -1502,7 +1510,7 @@ function ChatInputContent({
       }
     },
     [
-      submissionDisabled, composerMode,
+      submissionDisabled, composerMode, effectiveModel, effectiveProvider, getCurrentModelAndProvider,
       isFilePickerOpen,
       onOpenPermissions,
       sessionId,

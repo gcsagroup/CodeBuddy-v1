@@ -35,7 +35,7 @@ import { SearchableSelect } from '../ui/SearchableSelect';
 
 type Service = 'loop' | 'custom' | 'local';
 type Page = Service | 'other';
-type Props = { onConfigured: () => void };
+type Props = { onConfigured: () => void; onSkip?: () => void };
 const localAddress = 'http://127.0.0.1:11434';
 
 function useLabels() {
@@ -66,7 +66,7 @@ function BackButton({ onClick, disabled }: { onClick: () => void; disabled?: boo
   );
 }
 
-export default function ProviderSelector({ onConfigured }: Props) {
+export default function ProviderSelector({ onConfigured, onSkip }: Props) {
   const [page, setPage] = useState<Page>('loop');
   const labels = useLabels();
   const { t } = labels;
@@ -160,6 +160,7 @@ export default function ProviderSelector({ onConfigured }: Props) {
             service={page}
             onOther={() => setPage('other')}
             onConfigured={onConfigured}
+            onSkip={onSkip}
           />
         )}
       </div>
@@ -170,6 +171,7 @@ export default function ProviderSelector({ onConfigured }: Props) {
 function ConnectionForm({
   service,
   onConfigured,
+  onSkip,
   onOther,
 }: Props & { service: Service; onOther: () => void }) {
   const intl = useIntl();
@@ -179,6 +181,7 @@ function ConnectionForm({
   const [address, setAddress] = useState(isLoop ? loopApi.apiUrl : isLocal ? localAddress : '');
   const [key, setKey] = useState('');
   const [show, setShow] = useState(false);
+  const modelField = useRef<HTMLDivElement>(null);
   const [models, setModels] = useState<string[]>([]);
   const [selected, setSelected] = useState('');
   const [error, setError] = useState('');
@@ -336,6 +339,17 @@ function ConnectionForm({
   return (
     <form aria-busy={busy} onSubmit={submit} className="flex flex-col gap-4">
       {!isLoop && !created && <BackButton onClick={onOther} disabled={busy} />}
+      {onSkip && (
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={busy}
+          onClick={onSkip}
+          className="absolute right-4 top-4 text-[13px] text-control-muted hover:text-text-primary"
+        >
+          {t('Set up later', '稍后设置', '稍後設定')}
+        </Button>
+      )}
       {!isLoop && (
         <div className="space-y-2">
           <label className="block text-sm font-medium" htmlFor="setup-address">
@@ -427,12 +441,18 @@ function ConnectionForm({
         </div>
       )}
       {models.length > 1 && (
-        <div className="min-w-0 space-y-2">
+        <div ref={modelField} className="min-w-0 scroll-mt-[216px] scroll-mb-3 space-y-2">
           <label className="block text-sm font-medium" htmlFor="setup-model">
             {t('Choose a default model', '选择默认模型', '選擇預設模型')}
           </label>
           <SearchableSelect
             id="setup-model"
+            settingsMenu
+            menuHeight={216}
+            menuPlacement="top"
+            onMenuOpenChange={(open) => {
+              if (open) modelField.current?.scrollIntoView?.({ block: 'nearest' });
+            }}
             disabled={disabled}
             value={selected}
             menuPortalTarget={document.body}
@@ -482,14 +502,14 @@ function ConnectionForm({
       </Button>
       <p
         id="setup-note"
-        className="flex justify-center gap-1.5 text-xs leading-5 sm:text-[13px] text-control-muted"
+        className="flex justify-center gap-1.5 text-xs leading-5 sm:text-[13px] text-control-muted/90"
       >
         <LockKeyhole className="mt-0.5 size-3.5 shrink-0" aria-hidden />
         {isLoop
           ? t(
-              'Your key is stored on this device and used only with Loop API. Verification may incur a small charge.',
-              '密钥存于本机，仅发给 Loop API。验证可能产生费用。',
-              '金鑰存於本機，僅傳送給 Loop API。驗證可能產生費用。'
+              'Your key is stored on this device. Verification may incur a charge.',
+              '密钥存于本机，验证可能产生费用。',
+              '金鑰存於本機，驗證可能產生費用。'
             )
           : isLocal
             ? t(
@@ -509,10 +529,9 @@ function ConnectionForm({
           variant="ghost"
           disabled={busy}
           onClick={onOther}
-          className="-mt-1 self-center gap-1 text-sm text-control-muted"
+          className="-mt-1 self-center text-sm text-control-muted hover:text-text-primary"
         >
           {t('Use another model service', '使用其他模型服务', '使用其他模型服務')}
-          <ChevronRight className="size-3.5" aria-hidden />
         </Button>
       )}
     </form>

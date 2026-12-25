@@ -30,6 +30,20 @@ it('identifies an older backend by its structured unsupported-method response', 
   await screen.findByRole('status');
 });
 
+it('defers tool warnings until the main navigation mounts without losing the warning', async () => {
+  rpc.mockReset().mockResolvedValue({});
+  const props = { extensionWarnings: ['Computer Use unavailable'] };
+  const view = render(<RuntimeUpdateNotice {...props}><main /></RuntimeUpdateNotice>, { wrapper: IntlTestWrapper });
+  await waitFor(() => expect(rpc).toHaveBeenCalledOnce());
+  expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
+  view.rerender(<RuntimeUpdateNotice {...props}><RuntimeNotificationSlot /></RuntimeUpdateNotice>);
+  const bell = await screen.findByRole('button', { name: 'Notifications' });
+  expect(bell).toHaveTextContent('1');
+  fireEvent.click(bell);
+  expect(screen.getByText('Computer Use unavailable')).toBeVisible();
+  expect(rpc).toHaveBeenCalledOnce();
+});
+
 it('renders inventory once outside the composer with one status poll', async () => {
   rpc.mockReset().mockResolvedValue({ modelInventory: [{ providerId: 'p', providerName: 'P', failed: true, changes: [] }] });
   render(<RuntimeUpdateNotice><div data-testid="composer" /></RuntimeUpdateNotice>, { wrapper: IntlTestWrapper });

@@ -1,12 +1,28 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { MainConversationRow } from './MainConversationRow';
-import { clearMainConversation } from '../../pets/mainConversation';
+import { clearMainConversation, getMainConversation } from '../../pets/mainConversation';
+import { acpReadDefaults } from '../../acp/providers';
+vi.mock('../../acp/providers', () => ({ acpReadDefaults: vi.fn() }));
 import { acpChatSessionController } from '../../acp/chatSessionController';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 vi.mock('../../pets/mainConversation', () => ({ getMainConversation: vi.fn(async () => 'main'), clearMainConversation: vi.fn(async () => {}) }));
 vi.mock('../../acp/chatSessionController', () => ({ acpChatSessionController: { restoreSession: vi.fn(async () => {}) } }));
 beforeEach(() => vi.clearAllMocks());
+it('offers setup when main chat cannot start without defaults, but still opens existing history', async () => {
+  const onOpen = vi.fn(), onConfigure = vi.fn();
+  vi.mocked(getMainConversation).mockRejectedValueOnce(new Error('internal'));
+  vi.mocked(acpReadDefaults).mockResolvedValueOnce({ providerId: null, modelId: null });
+  render(<MainConversationRow onOpen={onOpen} onConfigure={onConfigure} />, { wrapper: IntlTestWrapper });
+  const button = screen.getByRole('button', { name: 'Main chat' });
+  fireEvent.click(button);
+  await waitFor(() => expect(onConfigure).toHaveBeenCalledOnce());
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(onOpen).not.toHaveBeenCalled();
+  fireEvent.click(button);
+  await waitFor(() => expect(onOpen).toHaveBeenCalledWith('main'));
+  expect(acpReadDefaults).toHaveBeenCalledOnce();
+});
 it('shows running, unread completion and read states without changing the navigation button name', () => {
   const onOpen = vi.fn();
   const view = render(<MainConversationRow onOpen={onOpen} taskState="working" />, { wrapper: IntlTestWrapper });

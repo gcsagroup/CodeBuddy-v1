@@ -792,7 +792,14 @@ export const Navigation: React.FC<NavigationProps> = ({
         ))}
       </div>
 
-      <MainConversationRow onOpen={handleSessionClick} active={mainActive} taskState={mainState} pendingPermission={mainPendingPermission} awaitingReply={Boolean(mainTask?.questions?.length)} />
+      <MainConversationRow
+        onOpen={handleSessionClick}
+        onConfigure={() => navigate(withWorkspaceMode('/settings', workspaceMode), { state: { section: 'models' } })}
+        active={mainActive}
+        taskState={mainState}
+        pendingPermission={mainPendingPermission}
+        awaitingReply={Boolean(mainTask?.questions?.length)}
+      />
       <div onDragOver={event => {
         if (event.dataTransfer.types.includes('application/x-codebuddy-session') &&
             (event.target as HTMLElement).closest('[data-project-drop], [data-task-drop]')) {

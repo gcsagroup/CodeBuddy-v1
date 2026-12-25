@@ -84,7 +84,11 @@ describe('ProviderSelector', () => {
       api_url: 'https://example.invalid/v1', api_key: '', requires_auth: false,
     }));
     expect(createProvider).not.toHaveBeenCalled();
-    await user.selectOptions(await screen.findByRole('combobox'), 'two');
+    const picker = await screen.findByRole('combobox');
+    await user.click(picker);
+    expect(picker).toHaveAttribute('aria-expanded', 'true');
+    await user.click(await screen.findByRole('option', { name: 'two' }));
+    expect(picker).toHaveAttribute('aria-expanded', 'false');
     await user.click(screen.getByText('验证并进入'));
     await waitFor(() => expect(done).toHaveBeenCalledOnce());
     expect(createProvider).toHaveBeenCalledWith(expect.objectContaining({
@@ -109,7 +113,8 @@ describe('ProviderSelector', () => {
     discoverModels.mockResolvedValue(['qwen3:8b', 'other', 'other']);
     await user.click(screen.getByText('验证并进入'));
     expect(createProvider).not.toHaveBeenCalled();
-    await user.selectOptions(await screen.findByRole('combobox'), 'other');
+    await user.click(await screen.findByRole('combobox'));
+    await user.click(await screen.findByRole('option', { name: 'other' }));
     await user.click(screen.getByText('验证并进入'));
     expect(createProvider).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -148,7 +153,7 @@ describe('ProviderSelector', () => {
   it('keeps the input on rejection, hides upstream text and retries defaults without a duplicate', async () => {
     const done = vi.fn();
     const user = userEvent.setup();
-    renderChinese(<ProviderSelector onConfigured={done} />);
+    renderChinese(<ProviderSelector onConfigured={done} onSkip={vi.fn()} />);
     const input = screen.getByLabelText(/Loop API 密钥/);
     await user.type(input, 'test-only');
     discoverModels
@@ -164,6 +169,7 @@ describe('ProviderSelector', () => {
     vi.mocked(acpSaveDefaults).mockRejectedValueOnce(new Error('offline'));
     await user.click(screen.getByText('验证并进入'));
     expect(await screen.findByRole('alert')).toHaveTextContent('连接已保存');
+    expect(screen.getByRole('button', { name: '稍后设置' })).toBeEnabled();
     expect(done).not.toHaveBeenCalled();
     await user.click(screen.getByText('重试'));
     expect(acpSaveDefaults).toHaveBeenCalledTimes(2);

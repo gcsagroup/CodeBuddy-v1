@@ -1,5 +1,6 @@
 import { defineMessages, useIntl } from '../../i18n';
 import { useState } from 'react';
+import { acpReadDefaults } from '../../acp/providers';
 import { MessageCircle, Trash2 } from 'lucide-react';
 import { clearMainConversation, getMainConversation } from '../../pets/mainConversation';
 import { acpChatSessionController } from '../../acp/chatSessionController';
@@ -19,7 +20,8 @@ const messages = defineMessages({
   cancel: { id: 'common.cancel', defaultMessage: 'Cancel' },
 });
 
-export function MainConversationRow({ onOpen, taskState, active, awaitingReply, pendingPermission }: {
+export function MainConversationRow({ onOpen, onConfigure, taskState, active, awaitingReply, pendingPermission }: {
+  onConfigure?: () => void;
   onOpen: (sessionId: string) => void;
   taskState?: PetTaskState;
   active?: boolean;
@@ -31,14 +33,30 @@ export function MainConversationRow({ onOpen, taskState, active, awaitingReply, 
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // A saved main chat is still readable without a default model.
+  const resolveMain = async () => {
+    try { return await getMainConversation(); }
+    catch (reason) {
+      const defaults = await acpReadDefaults().catch(() => null);
+      if (!onConfigure || !defaults || (defaults.providerId && defaults.modelId)) throw reason;
+      setConfirm(false);
+      onConfigure();
+      return null;
+    }
+  };
   const open = async () => {
-    try { onOpen(await getMainConversation()); }
+    setError('');
+    try {
+      const id = await resolveMain();
+      if (id) onOpen(id);
+    }
     catch (reason) { setError(String(reason)); }
   };
   const clear = async () => {
     setBusy(true); setError('');
     try {
-      const id = await getMainConversation();
+      const id = await resolveMain();
+      if (!id) return;
       await clearMainConversation(id);
       await acpChatSessionController.restoreSession(id);
       setConfirm(false);

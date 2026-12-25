@@ -113,6 +113,7 @@ export default function OnboardingGuard({
   if (checkState === 'empty') {
     return (
       <ProviderSelector
+        onSkip={() => setCheckState('ready')}
         onConfigured={() => {
           setCheckState('ready');
           onConnected?.();

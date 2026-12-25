@@ -46,7 +46,8 @@ export const settingsSelectComponents = {
         aria-hidden
         className={cn(
           'settings-select-chevron size-4 text-control-muted transition-transform duration-200 motion-reduce:transition-none',
-          props.selectProps.menuIsOpen && 'rotate-90 text-choice-text'
+          props.selectProps.menuIsOpen && 'text-choice-text',
+          props.selectProps.menuIsOpen && (props.selectProps.menuPlacement === 'top' ? '-rotate-90' : 'rotate-90')
         )}
       />
     </components.DropdownIndicator>

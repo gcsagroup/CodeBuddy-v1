@@ -86,6 +86,22 @@ describe('manual model onboarding', () => {
     expect(screen.getByPlaceholderText('Paste your Loop API key')).toHaveValue('');
   });
 
+  it('lets a new user explore without submitting credentials or prompting again on return', async () => {
+    const view = render(guard());
+    fireEvent.change(await screen.findByPlaceholderText('Paste your Loop API key'), {
+      target: { value: 'unsent' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Set up later' }));
+    expect(screen.getByText('chat')).toBeVisible();
+    view.rerender(guard(false));
+    view.rerender(guard());
+    expect(screen.getByText('chat')).toBeVisible();
+    expect(list).toHaveBeenCalledOnce();
+    expect(discover).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+  });
+
   it('shows only the mark until a slow start needs a recovery link', async () => {
     vi.useFakeTimers();
     let finish!: (providers: ProviderDetails[]) => void;

@@ -19,8 +19,11 @@ vi.mock('./ConfigContext', () => ({ useConfig: () => ({ extensionsList: [] }) })
 vi.mock('../hooks/useNavigation', () => ({ useNavigation: () => vi.fn() }));
 vi.mock('../codepro/startCodeProSession', () => ({ startCodeProSession: vi.fn() }));
 vi.mock('../sessions', () => ({ createSession: vi.fn() }));
+const defaults: { currentModel: string | null; currentProvider: string | null } = {
+  currentModel: 'model', currentProvider: 'provider',
+};
 vi.mock('./ModelAndProviderContext', () => ({
-  useModelAndProvider: () => ({ getCurrentModelAndProvider: async () => ({}) }),
+  useModelAndProvider: () => ({ ...defaults, getCurrentModelAndProvider: async () => ({}) }),
 }));
 vi.mock('./alerts', () => ({
   AlertType: { Error: 'error', Warning: 'warning', Info: 'info' },
@@ -28,7 +31,9 @@ vi.mock('./alerts', () => ({
 }));
 vi.mock('../hooks/useAudioRecorder', () => ({ useAudioRecorder: () => ({ isEnabled: false }) }));
 vi.mock('./custom-agents/AgentSelector', () => ({ AgentSelector: () => null }));
-vi.mock('./settings/models/bottom_bar/ModelsBottomBar', () => ({ default: () => null }));
+vi.mock('./settings/models/bottom_bar/ModelsBottomBar', () => ({
+  default: ({ openRequest }: { openRequest: number }) => openRequest ? <div>Choose model</div> : null,
+}));
 vi.mock('./bottom_menu/BottomMenuExtensionSelection', () => ({
   BottomMenuExtensionSelection: () => null,
 }));
@@ -140,6 +145,23 @@ describe('CodeProHub real composer setup', () => {
         selectedWorkingDir: 'D:\\project',
       })
     );
+  });
+
+  it.each(['', null])('keeps the draft before allocating a task with missing or loading defaults (%s)', async value => {
+    defaults.currentProvider = defaults.currentModel = value;
+    try {
+      render(<CodeProHub />, { wrapper: IntlTestWrapper });
+      const input = screen.getByTestId('chat-input');
+      fireEvent.change(input, { target: { value: 'draft before setup' } });
+      await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(await screen.findByText('Choose model')).toBeVisible();
+      expect(input).toHaveValue('draft before setup');
+      expect(window.electron.defaultCodeProWorkspacePath).not.toHaveBeenCalled();
+      expect(startCodeProSession).not.toHaveBeenCalled();
+    } finally {
+      defaults.currentModel = 'model';
+      defaults.currentProvider = 'provider';
+    }
   });
 
   it('selecting another folder preserves the draft and waits for Send', () => {

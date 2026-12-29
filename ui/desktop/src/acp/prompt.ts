@@ -48,7 +48,9 @@ export async function acpPromptSession(
   const meta = {
     'codebuddy/client-locale': currentLocale,
     ...(replyLocale ? { 'codebuddy/reply-locale': replyLocale } : {}),
-    ...(message.metadata.queuedWhileBusy === true && !turnRetry
+    ...(message.metadata.retryAnswerOnly && !turnRetry
+      ? { 'codebuddy/input-origin': 'retry-answer' }
+      : message.metadata.queuedWhileBusy === true && !turnRetry
       ? { 'codebuddy/input-origin': 'queued-while-busy' }
       : {}),
     ...(message.metadata.desktopGeneration !== undefined

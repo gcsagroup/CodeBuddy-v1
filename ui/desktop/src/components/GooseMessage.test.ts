@@ -242,6 +242,14 @@ describe('codeProTerminalPresentation', () => {
 });
 
 describe('isRetryableUserMessage', () => {
+  it('does not select steering or undelivered input as an independent retry', () => {
+    for (const extra of [{ steer: true }, { pendingDelivery: 'pending' as const }]) {
+      expect(isRetryableUserMessage({ id: 'extra', role: 'user', created: 1,
+        content: [{ type: 'text', text: 'Make it shorter' }],
+        metadata: { userVisible: true, agentVisible: true, ...extra } })).toBe(false);
+    }
+  });
+
   it('accepts an image-only user request', () => {
     expect(
       isRetryableUserMessage({

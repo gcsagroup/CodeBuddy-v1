@@ -233,10 +233,12 @@ export type MessageMetadata = {
   presentation?: {
     afterMessageId?: string;
     continuation?: true;
+    retryOf?: string;
     inlineSkills?: InlineSkill[];
     inlineFiles?: { token: string; directory: boolean }[];
   };
   resumedRequestId?: string;
+  retryAnswerOnly?: true;
   inference?: InferenceMetadata | null;
   steer?: boolean;
   // Read-only native transcript projection; never an execution or persistence fact.
@@ -422,6 +424,17 @@ export function getToolRequests(message: Message): (ToolRequest & { type: 'toolR
   return message.content.filter(
     (content): content is ToolRequest & { type: 'toolRequest' } => content.type === 'toolRequest'
   );
+}
+
+export function hasDirectToolOrigin(meta: unknown): boolean {
+  if (!meta || typeof meta !== 'object' || !('goose' in meta)) return false;
+  const origin = meta.goose;
+  return !!origin && typeof origin === 'object' && 'directToolCall' in origin && origin.directToolCall === true;
+}
+
+// Direct operations share the transcript, but do not belong to a model turn.
+export function getModelToolRequests(message: Message) {
+  return getToolRequests(message).filter(request => !hasDirectToolOrigin(request._meta));
 }
 
 export function getToolResponses(message: Message): (ToolResponse & { type: 'toolResponse' })[] {

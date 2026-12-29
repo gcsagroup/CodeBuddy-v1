@@ -14,7 +14,8 @@ import { acpErrorData, errorMessage } from '../utils/conversionUtils';
 import {
   createUserMessage,
   getTextAndImageContent,
-  getToolRequests,
+  getModelToolRequests,
+  isConversationTurnStart,
   type Message,
 } from '../types/message';
 import { getTurnTerminalRecord, stoppedRequestToContinue, type MessageEditType } from '../types/turnTerminal';
@@ -888,39 +889,55 @@ async function updateMessage(
       throw new Error('Only a visible user request can be retried');
     }
 
-    // Keep the native history and completed tool receipts. Replaying the source
-    // prompt (especially its attachments) starts the work over instead of resuming it.
-    let instruction = '请从当前对话已有的进度继续完成任务。保留已经完成的工作和工具结果；有执行结果不确定的操作，先检查状态，不要直接重复执行。';
-    let includeSourceImages = false;
-    if (resolvedEditType === 'resume_stopped') {
-      if (stoppedRequestToContinue(currentMessages) !== message.id) throw new Error('The stopped request has changed');
-      const stoppedTurn = currentMessages.slice(currentMessages.indexOf(message) + 1);
-      const corrections = stoppedTurn
-        .filter(item => item.role === 'user' && item.metadata.steer && !item.metadata.pendingDelivery)
-        .map(item => getTextAndImageContent(item).textContent).filter(Boolean);
-      const hasActions = stoppedTurn.some(item => {
-        const record = getTurnTerminalRecord(item);
-        return getToolRequests(item).length > 0 ||
-          (record?.source_user_message_id === message.id && (record?.tool_action_count ?? 0) > 0);
-      });
-      const partialAnswer = stoppedTurn.some(item => item.role === 'assistant' &&
-        item.content.some(block => block.type === 'text' && block.text.trim()));
-      // A stop can precede native model admission. In that case the model may
-      // only have the previous task in history; deliver this request verbatim.
-      const resumeHint = hasActions ? '继续完成下列请求。复用这轮已有的执行结果，仅核对这轮尚未确认的操作。\n' :
-        partialAnswer ? '接着本轮已经写出的回答，完成下面的要求。\n' : '';
-      instruction = resumeHint +
-        (sourceContent.textContent || (hasActions ? '见原消息的附件。' : '')) +
-        (corrections.length ? '\n本轮后来补充的要求（以最新为准）：\n' + corrections.join('\n') : '');
-      includeSourceImages = !hasActions;
+    const resuming = resolvedEditType === 'resume_stopped';
+    if (resuming && stoppedRequestToContinue(currentMessages) !== message.id) {
+      throw new Error('The stopped request has changed');
     }
-    const retryMessage = createUserMessage(instruction);
-    if (resolvedEditType === 'resume_stopped' && message.id) retryMessage.metadata.resumedRequestId = message.id;
-    if (includeSourceImages) retryMessage.content.push(...sourceImages);
+
+    // Keep native history, but only include delivered steering and receipts
+    // from the selected request. A retry can target an older response.
+    const start = currentMessages.indexOf(message) + 1;
+    let end = start;
+    while (end < currentMessages.length && !isConversationTurnStart(currentMessages[end])) end++;
+    const turn = currentMessages.slice(start, end);
+    const steering = turn.filter(item =>
+      item.role === 'user' && item.metadata.steer && !item.metadata.pendingDelivery);
+    const corrections = steering.map(item => getTextAndImageContent(item).textContent).filter(Boolean);
+    const hasActions = turn.some(item => {
+      const record = getTurnTerminalRecord(item);
+      return getModelToolRequests(item).length > 0 ||
+        (record?.source_user_message_id === message.id && (record?.tool_action_count ?? 0) > 0);
+    });
+
+    let hint = '';
+    if (resuming) {
+      // A stop before native admission needs the original request verbatim.
+      if (hasActions) hint = '继续完成下列请求。复用这轮已有的执行结果，仅核对这轮尚未确认的操作。\n';
+      else if (turn.some(item => item.role === 'assistant' &&
+        item.content.some(block => block.type === 'text' && block.text.trim()))) {
+        hint = '接着本轮已经写出的回答，完成下面的要求。\n';
+      }
+    } else {
+      hint = hasActions
+        ? '只重新回答下面这条请求。根据这轮已有的执行结果作答，必要时只读核实，不要重复执行操作。\n'
+        : '请重新回答下面这条用户请求，只处理这条请求及其补充。\n';
+    }
+    const retryMessage = createUserMessage(hint +
+      (sourceContent.textContent || (hasActions ? '见原消息的附件。' : '')) +
+      (corrections.length ? '\n本轮后来补充的要求（以最新为准）：\n' + corrections.join('\n') : ''));
+    if (resuming && message.id) retryMessage.metadata.resumedRequestId = message.id;
+    if (!resuming && hasActions) retryMessage.metadata.retryAnswerOnly = true;
+    if (!hasActions) {
+      retryMessage.content.push(...sourceImages);
+      if (!resuming) {
+        for (const item of steering) retryMessage.content.push(...item.content.filter(c => c.type === 'image'));
+      }
+    }
     retryMessage.metadata.userVisible = false;
     retryMessage.metadata.presentation = {
       afterMessageId: currentMessages[currentMessages.length - 1]?.id ?? message.id!,
       continuation: true,
+      ...(!resuming && message.id ? { retryOf: message.id } : {}),
     };
     acpChatSessionActions.setMessages(sessionId, [...currentMessages, retryMessage]);
     await submitMessage(sessionId, retryMessage, options);

@@ -1,7 +1,7 @@
 import {
   generateMessageId,
   getTextAndImageContent,
-  getToolRequests,
+  getModelToolRequests,
   isConversationTurnStart,
   type Message,
   type SystemNotificationContent,
@@ -230,7 +230,7 @@ export function createCancelledToolTurnTerminalMessage(
 
   const currentTurnMessages = messages.slice(sourceUserMessageIndex + 1);
   const toolActionCount = currentTurnMessages.reduce(
-    (count, message) => count + getToolRequests(message).length,
+    (count, message) => count + getModelToolRequests(message).length,
     0
   );
   if (toolActionCount === 0 || currentTurnMessages.some(getTurnTerminalRecord)) {

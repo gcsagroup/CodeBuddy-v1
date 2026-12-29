@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createCancelledToolTurnTerminalMessage, getTurnTerminalRecord } from '../../types/turnTerminal';
 import type { Message } from '../../types/message';
 import { ChatState } from '../../types/chatState';
 import type { Session } from '../../types/session';
@@ -1155,9 +1156,12 @@ describe('acpChatSessionController.updateMessage', () => {
       response,
       expect.objectContaining({
         role: 'user',
-        content: [{ type: 'text', text: expect.stringContaining('从当前对话已有的进度继续') }],
+        content: [
+          { type: 'text', text: expect.stringContaining('Fix the project') },
+          source.content[1],
+        ],
         metadata: expect.objectContaining({ userVisible: false,
-          presentation: { afterMessageId: response.id, continuation: true } }),
+          presentation: { afterMessageId: response.id, continuation: true, retryOf: source.id } }),
       }),
     ]);
     const retriedMessage = vi.mocked(acpPromptSession).mock.calls[0]?.[1];
@@ -1165,6 +1169,55 @@ describe('acpChatSessionController.updateMessage', () => {
     expect(acpPromptSession).toHaveBeenCalledWith(SESSION_ID, retriedMessage, undefined, undefined, undefined, expect.any(Function));
     expect(acpForkSession).not.toHaveBeenCalled();
     expect(acpTruncateSessionConversation).not.toHaveBeenCalled();
+  });
+
+  it('keeps attachments on retry after manual Git actions, but still protects model actions', async () => {
+    const source = userMessage();
+    const image = { type: 'image' as const, data: 'source-image', mimeType: 'image/png' };
+    source.content.push(image);
+    const manual: Message = { ...source, id: 'manual', role: 'assistant', content: [{
+      type: 'toolRequest', id: 'panel', toolCall: { status: 'success', value: { name: 'git_stage' } },
+      _meta: { goose: { directToolCall: true } },
+    }] };
+    const messages = [source, manual];
+    expect(createCancelledToolTurnTerminalMessage(SESSION_ID, 'cancelled', messages)).toBeUndefined();
+    const snapshot = { ...snapshotWithActivePrompt(null), session: loadedSession(), messages };
+    vi.mocked(acpChatSessionStore.getSnapshot).mockReturnValue(snapshot);
+    const retry = async () => {
+      await acpChatSessionController.updateMessage(SESSION_ID, source.id, '', 'retry',
+        { getCurrentSnapshot: () => snapshot, onFinish: vi.fn() });
+      const calls = vi.mocked(acpPromptSession).mock.calls;
+      return calls[calls.length - 1][1];
+    };
+    const ordinary = await retry();
+    expect(ordinary.metadata.retryAnswerOnly).toBeFalsy();
+    expect(ordinary.content).toContainEqual(image);
+    messages.splice(1, 0, { ...manual, id: 'model', content: [
+      { type: 'toolRequest', id: 'model-call', toolCall: { name: 'git_push' } },
+    ] });
+    const terminal = createCancelledToolTurnTerminalMessage(SESSION_ID, 'cancelled', messages);
+    expect(getTurnTerminalRecord(terminal!)?.tool_action_count).toBe(1);
+    expect((await retry()).metadata.retryAnswerOnly).toBe(true);
+  });
+
+  it('retries only the selected turn and its delivered steering, preserving tool receipts', async () => {
+    const source = userMessage();
+    const steer: Message = { ...source, id: 'steer', metadata: { ...source.metadata, steer: true },
+      content: [{ type: 'text', text: 'Only the short hash' }] };
+    const tool: Message = { ...source, id: 'receipt', role: 'assistant',
+      content: [{ type: 'toolRequest', id: 'call', toolCall: { name: 'git_push' } }] };
+    const later = { ...source, id: 'later' };
+    const messages = [source, tool, steer,
+      { ...steer, id: 'pending', metadata: { ...steer.metadata, pendingDelivery: 'pending' as const } },
+      later, { ...steer, id: 'unrelated' }];
+    const snapshot = { ...snapshotWithActivePrompt(null), session: loadedSession(), messages };
+    vi.mocked(acpChatSessionStore.getSnapshot).mockReturnValue(snapshot);
+    await acpChatSessionController.updateMessage(SESSION_ID, source.id, '', 'retry',
+      { getCurrentSnapshot: () => snapshot, onFinish: vi.fn() });
+    const retry = vi.mocked(acpPromptSession).mock.calls[0][1];
+    expect(JSON.stringify(retry.content).match(/Only the short hash/g)).toHaveLength(1);
+    expect(retry.metadata.retryAnswerOnly).toBe(true);
+    expect(acpChatSessionActions.setMessages).toHaveBeenCalledWith(SESSION_ID, [...messages, retry]);
   });
 
   it('resumes the stopped goal and its steering without redispatching the preceding task', async () => {

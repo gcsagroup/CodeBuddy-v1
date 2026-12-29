@@ -311,7 +311,8 @@ export function codeProRetryMode(
 }
 
 export function isRetryableUserMessage(message: Message): boolean {
-  if (message.role !== 'user' || !message.id || !message.metadata.userVisible) return false;
+  if (!message.id || !message.metadata.userVisible || message.metadata.pendingDelivery ||
+      !isConversationTurnStart(message) || message.role !== 'user') return false;
   const content = getTextAndImageContent(message);
   return content.textContent.trim().length > 0 || content.imagePaths.length > 0;
 }
@@ -638,7 +639,12 @@ export default function GooseMessage({
       );
     }
     for (let index = messageIndex - 1; index >= 0; index--) {
-      if (isRetryableUserMessage(messages[index])) return messages[index];
+      const candidate = messages[index];
+      const retryOf = candidate.metadata.presentation?.retryOf;
+      if (retryOf && candidate.role === 'user' && !candidate.metadata.userVisible) {
+        return messages.find(item => item.id === retryOf && isRetryableUserMessage(item));
+      }
+      if (isRetryableUserMessage(candidate)) return candidate;
     }
     return undefined;
   }, [messageIndex, messages, needsRetrySource, sourceUserMessageId]);

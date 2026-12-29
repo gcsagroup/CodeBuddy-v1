@@ -80,6 +80,16 @@ describe('acpPromptSession', () => {
     await acpPromptSession('parent', message, { schemaVersion: 1, sourceRunId: 'original-run', sourceUserMessageId: 'original-input', strategy: 'replay_user_request', checkpointId: null });
     expect(prompt.mock.calls[2][0]._meta).not.toHaveProperty('codebuddy/input-origin');
   });
+  it('marks a response retry without changing the text or a later prompt', async () => {
+    const prompt = vi.fn().mockResolvedValue({ stopReason: 'end_turn' });
+    vi.mocked(getAcpClient).mockResolvedValue({ prompt } as never);
+    const message: Message = { role: 'user', created: 1, content: [{ type: 'text', text: 'My answer' }],
+      metadata: { userVisible: false, agentVisible: true, retryAnswerOnly: true } };
+    await acpPromptSession('parent', message);
+    expect(prompt.mock.calls[0][0]._meta['codebuddy/input-origin']).toBe('retry-answer');
+    expect(prompt.mock.calls[0][0].prompt).toEqual(message.content);
+  });
+
   it('cancels locally before delivering a draft from an existing session', async () => {
     vi.mocked(window.electron.requestNetworkAccess).mockResolvedValueOnce(false);
     const message: Message = { role: 'user', created: 1, content: [{ type: 'text', text: 'hello' }],

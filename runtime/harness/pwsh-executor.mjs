@@ -77,6 +77,9 @@ export default class CodeBuddyPwshExecutor extends SandboxPwshExecutor {
   }
 
   async execute(spec) {
+    if (process.platform === 'win32' && process.env.CODEBUDDY_HARNESS_PREVIEW === '1' &&
+        !isBundledPowerShellCore(this.pwshPath))
+      throw new SandboxUnavailableError(this.sandboxMode, 'Prepare the pinned PowerShell runtime and restart the preview.');
     if (spec.sandboxPolicy) spec = { ...spec, sandboxPolicy: await projectSandboxPolicy(this.ctx, spec.sandboxPolicy) };
     const target = projectScriptInvocation(spec.command);
     if (!target) return super.execute(spec);

@@ -1,7 +1,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { spawnSync } = require('node:child_process');
+const { createRequire } = require('node:module');
 const { validatePowerShellPayload } = require('../runtime/powershell-runtime.cjs');
 
 async function preparePowerShell(repo = path.resolve(__dirname, '..'), archiveFile) {
@@ -24,12 +24,9 @@ async function preparePowerShell(repo = path.resolve(__dirname, '..'), archiveFi
   try {
     const archive = path.join(staging, 'powershell.zip'), payload = path.join(staging, 'payload');
     await fs.writeFile(archive, bytes);
-    const python = path.join(repo, 'runtime/py/dependencies/python/python.exe');
-    const result = spawnSync(python, ['-I', '-B', '-c',
-      'import sys,zipfile,pathlib\nwith zipfile.ZipFile(sys.argv[1]) as archive:\n for member in archive.infolist():\n  p=pathlib.PurePosixPath(member.filename.replace("\\\\","/"))\n  if p.is_absolute() or ".." in p.parts or any(":" in s for s in p.parts): raise ValueError("Unsafe PowerShell archive member")\n archive.extractall(sys.argv[2])',
-      archive, payload], { windowsHide: true, encoding: 'utf8' });
-    if (result.error) throw result.error;
-    if (result.status !== 0) throw Error(`PowerShell extraction failed: ${result.stderr}`);
+    // Use the same locked ZIP reader as the desktop preview, without Office Python.
+    const load = createRequire(require.resolve('electron', { paths: [path.resolve(__dirname, '../ui/desktop')] }));
+    await load('extract-zip')(archive, { dir: payload });
     await fs.writeFile(path.join(payload, '.codebuddy-runtime.json'), JSON.stringify(expected, null, 2) + '\n');
     validatePowerShellPayload(payload, expected);
     await fs.rename(payload, destination);

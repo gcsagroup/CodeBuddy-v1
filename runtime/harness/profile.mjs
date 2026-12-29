@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_SUBAGENT_LIMITS } from '../subagent-limits.mjs';
-import { powerShellRuntime } from '../powershell-runtime.cjs';
+import { hostPowerShellRuntime } from '../powershell-runtime.cjs';
 
 export const CODEBUDDY_BEHAVIOR = [
   'For explanations answer directly. For builds and changes deliver with tools and run relevant non-browser checks. When a site is ready, offer browser_control(operation=offer_acceptance) once with its actual entry or live URL. Await consent for browser, Playwright or delegated UI testing; honor prior explicit acceptance or refusal for this delivery. If the tool is unavailable ask via ask_user_question (timeout -1) before alternatives. On acceptance exercise the main flow and report observations. Link the verified URL or entry file with cwd and project-specific start/restart instructions. Disclose skipped checks and temporary previews.',
@@ -27,6 +27,10 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
   // Source checkouts may not have prepared the optional payload yet. Packaged
   // builds require it and verify execution; never borrow a system interpreter.
   const officeReady = existsSync(join(pythonRoot, 'runtime.json'));
+  const windows = process.platform === 'win32';
+  const pwshPath = windows && hostPowerShellRuntime();
+  const shellReady = !windows || !!pwshPath;
+  if (!shellReady) console.warn('PowerShell 未准备，预览已停用命令工具。请运行 node scripts/prepare-powershell-runtime.cjs 后重启。');
   return [
     entry('timer', 'cordis-plugin-timer'),
     entry('typert', 'dsh-typert-registry'),
@@ -108,8 +112,11 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
       ? { id: 'subprocess', name: new URL('./windows-shell-output.mjs', import.meta.url).href }
       : { id: 'subprocess', name: new URL('./subprocess.mjs', import.meta.url).href },
     entry('shell-env', 'dsh-shell-env'),
-    process.platform === 'win32'
-      ? { id: 'shell', name: new URL('./pwsh-executor.mjs', import.meta.url).href, config: { pwshPath: powerShellRuntime() } }
+    // Permission presets require the sandbox service even without shell tools.
+    // Never give DSH an empty path, which would select a system PowerShell.
+    windows
+      ? { id: 'shell', name: new URL('./pwsh-executor.mjs', import.meta.url).href,
+          config: { pwshPath: pwshPath ?? fileURLToPath(new URL('../assets/powershell/pwsh.exe', import.meta.url)) } }
       : entry('shell', 'dsh-bash-sandbox'),
     entry('approval', 'dsh-user-approval', { policy: 'ask' }),
     entry('permissions', 'dsh-permission-presets', { presets: {
@@ -117,7 +124,7 @@ export function profileEntries(dataDir, cwd, instructionsHome = dataDir, sharedS
       'workspace-write': { sandbox: 'workspace-write', approval: 'ask' },
       'danger-full-access': { sandbox: 'danger-full-access', approval: 'never' },
     }, defaultPreset: 'workspace-write' }),
-    entry('shell-tools', process.platform === 'win32' ? 'dsh-tool-pwsh' : 'dsh-tool-bash'),
+    ...(shellReady ? [entry('shell-tools', windows ? 'dsh-tool-pwsh' : 'dsh-tool-bash')] : []),
     entry('llm-retry', 'dsh-llm-retry'),
     entry('session-title', 'dsh-session-title', { fallbackMaxWords: 5, fallbackMaxBytes: 40, maxTitleBytes: 80 }),
     entry('agent-loop', 'dsh-agent-loop', { agents: [], maxParallelToolCalls: 4 }),

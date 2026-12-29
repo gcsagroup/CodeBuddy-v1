@@ -14,6 +14,8 @@ From the repository root:
 .\start-preview.ps1
 ```
 
+For Windows shell commands, after installing UI dependencies run `node scripts/prepare-powershell-runtime.cjs` to download and verify the pinned PowerShell. For offline setup pass `--archive <official ZIP path>`. A preview without this payload starts with shell tools disabled. Restart after preparation.
+
 The launcher uses existing dependencies and starts the runtime and Electron. Preview and packaged data default to `~/.CodeBuddy`, with launch logs under `logs/preview` and default workspaces under `workspaces`. Configure your model in Settings. Existing projects keep their locations. See the [storage layout](storage-layout.en.md) for overrides and migration.
 
 ## Windows package

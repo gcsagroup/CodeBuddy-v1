@@ -31,6 +31,8 @@ Pop-Location
 .\start-preview.ps1
 ```
 
+Windows 首次开发若要执行命令，安装 UI 依赖后运行 `node scripts/prepare-powershell-runtime.cjs` 下载并校验锁定的 PowerShell，离线可传入 `--archive <官方 ZIP 路径>`。缺包时开发预览仍能启动，命令工具停用，准备完成后重启即可。无需安装 Office Python。
+
 已有匹配版本 pnpm 时，可将 `corepack pnpm` 替换为 `pnpm.cmd`。UI、兼容服务和 Harness 是不同依赖目录；任一步失败先查看该步错误，不直接进入启动。不为绕过安装错误修改依赖版本或锁文件。
 
 以后依赖未变化时直接运行 `.\start-preview.ps1`。窗口未出现时，先检查数据根下的 `logs/preview/launch.json`、`prepare.log`、`runtime.log` 和 `electron.log`；进程启动成功不等于真实模型对话或工具已经验收。

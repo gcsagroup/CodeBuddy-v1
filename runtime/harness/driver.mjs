@@ -276,7 +276,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   ctx.systemPrompt.section({
     name: 'codebuddy:named-file', order: 2, interpolate: false,
     text: 'When asked to run a named file, run that exact file in this project unless the user specifies another location. Never search sibling/parent projects, guess or create a substitute. Report missing files promptly; ask for a relative path if ambiguous. Report executed path and outcome from the receipt.' +
-      (process.platform === 'win32' ? " For named project PowerShell scripts, call pwsh immediately with Invoke-CodeBuddyProjectScript -LiteralPath '<exact relative path>'. Its receipt fulfills run-and-report. Add -ContinueTask only for requested follow-up work; use -ArgumentList for literal arguments." : ''),
+      (process.platform === 'win32' && ctx.tools.get('pwsh') ? " For named project PowerShell scripts, call pwsh immediately with Invoke-CodeBuddyProjectScript -LiteralPath '<exact relative path>'. Its receipt fulfills run-and-report. Add -ContinueTask only for requested follow-up work; use -ArgumentList for literal arguments." : ''),
   });
   ctx.systemPrompt.section({
     name: 'codebuddy:conversation-language', order: 102, interpolate: false,

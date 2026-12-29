@@ -6,6 +6,6 @@
 
 采用固定载荷并复用 assets 分发；拒绝修改上游 DLL、增加管道代理、把用户加入 restricting SIDs 或扩大 Everyone 权限。这解决默认交付环境的兼容性，不宣称 .NET 11 已修好。PowerShell 为 MIT；7.6 LTS [官方支持期](https://learn.microsoft.com/en-us/lifecycle/products/powershell)至 2028 年。代价是 Windows 包体积增加及 LTS 安全更新维护。
 
-显式准备：`node scripts/prepare-powershell-runtime.cjs`，或 `node scripts/prepare-powershell-runtime.cjs --archive <官方ZIP路径>`。校验归档 SHA256，使用既有 Office Python 解压，不全局安装、不改 PATH、不覆盖不同载荷。来源和关键文件摘要在 `runtime/assets/powershell-runtime.json`，二进制在 Git 忽略的 `runtime/assets/powershell/`。profile 与 staging 校验，缺失/损坏明确失败，不退回宿主，也不自动下载。macOS 不变。
+显式准备：`node scripts/prepare-powershell-runtime.cjs`，或 `node scripts/prepare-powershell-runtime.cjs --archive <官方ZIP路径>`。校验归档 SHA256，复用桌面 Electron 依赖中的 extract-zip 解压，不全局安装、不改 PATH、不覆盖不同载荷。来源和关键文件摘要在 `runtime/assets/powershell-runtime.json`，二进制在 Git 忽略的 `runtime/assets/powershell/`。安装包和打包检查均要求完整载荷。仅 Windows 源码预览在载荷目录完全缺失时保留沙箱服务并停用命令工具。目录存在但校验失败时仍阻止启动。不退回宿主，也不自动下载。macOS 不变。
 
 会话、Agent 与权限数据无需迁移；重启后生效。显式自定义执行器配置沿用 SDK 规则，其他版本不在此固定载荷保证范围。回滚须使用匹配源码、manifest 和载荷。验证覆盖原后台重定向失败、服务检查与停止、协作、Unicode、read-only、其他会话 TEMP 和显式拒绝边界；以本批实际日志为准，不将准备成功当成项目验收。

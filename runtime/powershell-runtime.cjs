@@ -25,7 +25,7 @@ function isBundledPowerShellCore(executable) {
   return verifiedCorePath !== undefined && executable === verifiedCorePath;
 }
 
-function powerShellRuntime(runtime = __dirname, platform = process.platform, arch = process.arch) {
+function powerShellRuntime(runtime = __dirname, platform = process.platform, arch = process.arch, preview = false) {
   const bundled = runtime === __dirname && platform === process.platform && arch === process.arch;
   if (bundled) verifiedCorePath = undefined;
   if (platform !== 'win32') return undefined;
@@ -34,7 +34,11 @@ function powerShellRuntime(runtime = __dirname, platform = process.platform, arc
     if (expected.schemaVersion !== 1 || expected.platform !== platform || expected.arch !== arch ||
         !Array.isArray(expected.files) || !expected.files.some(entry => entry.path === 'pwsh.exe'))
       throw Error('PowerShell runtime target mismatch');
-    const executable = validatePowerShellPayload(path.join(runtime, 'assets/powershell'), expected);
+    const payload = path.join(runtime, 'assets/powershell');
+    // Only a completely absent development payload is optional. A damaged
+    // installation must still fail validation, including dangling symlinks.
+    if (preview && !fs.lstatSync(payload, { throwIfNoEntry: false })) return undefined;
+    const executable = validatePowerShellPayload(payload, expected);
     if (bundled && /^7\.\d+\.\d+$/.test(expected.version)) verifiedCorePath = executable;
     return executable;
   } catch (cause) {
@@ -42,4 +46,8 @@ function powerShellRuntime(runtime = __dirname, platform = process.platform, arc
   }
 }
 
-module.exports = { powerShellRuntime, validatePowerShellPayload, isBundledPowerShellCore };
+function hostPowerShellRuntime() {
+  return powerShellRuntime(__dirname, process.platform, process.arch, process.env.CODEBUDDY_HARNESS_PREVIEW === '1');
+}
+
+module.exports = { hostPowerShellRuntime, powerShellRuntime, validatePowerShellPayload, isBundledPowerShellCore };

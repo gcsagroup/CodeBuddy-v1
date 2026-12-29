@@ -1,3 +1,4 @@
+import { workspaceScope } from '../acp/chatSessionStore';
 import { readWorkbench, saveWorkbench, scopeKey } from './workspacePanelStore';
 import type { PanelRequest } from './workspacePanelTypes';
 export const BROWSER_TAB_EVENT = 'codebuddy:browser-tab';
@@ -9,6 +10,7 @@ export async function controlWorkspaceBrowser(
   if (params.action !== 'browser-control' || !params.scope || typeof params.scope !== 'object')
     throw new Error('Invalid browser request');
   const request = params as unknown as Extract<PanelRequest, { action: 'browser-control' }>;
+  request.scope = workspaceScope(request.scope.sessionId, request.scope.root);
   const key = scopeKey(request.scope);
   const announceTab = (id: string, closed = false) => window.dispatchEvent(
     new CustomEvent(BROWSER_TAB_EVENT, { detail: { scope: request.scope, id, closed } })

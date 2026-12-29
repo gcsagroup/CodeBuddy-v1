@@ -8,7 +8,7 @@ import { formatToolInputPreview } from '../ToolInputPreview';
 const labels = defineMessages({
   processing: { id: 'codeProActivity.processingTask', defaultMessage: 'Processing task' },
   first: { id: 'workStatus.first', defaultMessage: 'Waiting for an activity update' },
-  request: { id: 'workStatus.request', defaultMessage: 'Model call {number} 路 {status}' },
+  request: { id: 'workStatus.request', defaultMessage: 'Model call {number} · {status}' },
   preparing: { id: 'workStatus.preparing', defaultMessage: 'Getting ready' },
   connecting: { id: 'workStatus.connecting', defaultMessage: 'Connecting' },
   responseWait: {
@@ -43,11 +43,11 @@ const labels = defineMessages({
     defaultMessage:
       'The model service has not returned content yet. You can keep waiting or stop this request.',
   },
-  minutes: { id: 'workStatus.minutes', defaultMessage: '路 {minutes}m {seconds}s in this state' },
+  minutes: { id: 'workStatus.minutes', defaultMessage: '· {minutes}m {seconds}s in this state' },
   elapsed: { id: 'workStatus.elapsed', defaultMessage: '{seconds}s' },
   requestElapsed: {
     id: 'workStatus.requestElapsed',
-    defaultMessage: '路 {minutes, plural, =0 {} other {#m }}{seconds}s on this call',
+    defaultMessage: '· {minutes, plural, =0 {} other {#m }}{seconds}s on this call',
   },
 });
 

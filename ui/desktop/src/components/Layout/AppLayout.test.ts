@@ -73,6 +73,13 @@ describe('workspace split geometry', () => {
     expect(getCodeProPanelWidth(1200, 700)).toBe(700);
   });
 
+  it('follows a drag out of full view before enforcing the chat minimum on release', () => {
+    expect(getCodeProPanelWidth(1080, 1020, true)).toBe(1020);
+    expect(getCodeProPanelWidth(1080, 830, true)).toBe(830);
+    expect(getCodeProPanelWidth(1080, 830)).toBe(760);
+    expect(getCodeProPanelWidth(1080, 1090, true)).toBe(1080);
+  });
+
   it('uses a single pane when both absolute minimums cannot fit', () => {
     expect(getCodeProTaskPanelLayout(320)).toBe('drawer');
     expect(getCodeProTaskPanelLayout(659)).toBe('drawer');

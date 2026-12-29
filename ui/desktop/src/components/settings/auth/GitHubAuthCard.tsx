@@ -23,7 +23,7 @@ export default function GitHubAuthCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="px-4 @sm:px-5">
-        <RepositoryConnections />
+        <RepositoryConnections manageAccounts />
       </CardContent>
     </Card>
   );

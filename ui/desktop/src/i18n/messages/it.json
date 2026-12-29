@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Stima della sessione. I budget di input e output vengono verificati per il modello selezionato durante l'invio"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Soglia di compattazione automatica"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Sconosciuto"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Comprimi gruppo"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Sposta chat"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Ancora nessuna chat"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Espandi gruppo"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Questa chat continuerà a usare la cartella e il repository Git originali."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Rimuovi progetto"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Riporta nel progetto"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "Opzioni di {section}"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Crea progetto dalla cartella corrente"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Interrompi l’attività corrente prima di cambiarne l’area di lavoro."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Suggerisci modifiche al piano…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Azioni sessione"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Annulla"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Chiudi"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Rinomina sessione"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Rinomina sessione"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Sessione rinominata"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Salva"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Salvataggio in corso..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "Visualizza JSON della sessione"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "Il lead seleziona gli specialisti in base al rischio e verifica in modo indipendente le prove per questa versione. Segnala blocchi, difetti noti, controlli completati, lacune e note di rilascio. Nessuna pubblicazione automatica."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "Il responsabile può rispondere da solo oppure delegare e riassumere. La collaborazione tiene anche traccia dei passaggi di consegne e dei controlli indipendenti. Chiamate aggiuntive possono aumentare tempo e uso di token."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Limite attuale. Capacità del modello non confermata"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Questo modello non permette di disattivare il ragionamento. Il livello minimo è {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Finestra di contesto"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Predefinito del servizio"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Il modello sceglie il livello di ragionamento. Questo non disattiva il ragionamento."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Impossibile salvare il livello. Riprova."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "Leggi l’ultima bozza del team {id} e modificala: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Sposta in un progetto"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Sposta nelle attività"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Rinomina progetto"
   }
 }

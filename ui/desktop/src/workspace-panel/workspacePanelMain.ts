@@ -1,4 +1,7 @@
+import { addRecentDir } from '../utils/recentDirs';
+import { isDiskFull } from './gitErrors';
 import { readPanelGit } from './workspacePanelGit';
+import { cloneProject, githubProjects, pendingProject, publishProject } from './githubProjects';
 import { openWindowsAssociation, chooseWindowsApplication } from './workspaceWindowsAssociations';
 import {
   app,
@@ -20,7 +23,14 @@ import fs from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import { openCodeFile, chooseTargetApplication, launchCodeEditor, type CodeEditorSettings } from './workspaceCodeEditor';
+import {
+  browseApplication,
+  launchCodeEditor,
+  listTargetApplications,
+  openCodeFile,
+  type CodeEditorSettings,
+  type TargetApplication,
+} from './workspaceCodeEditor';
 import type { DocumentPreviewer } from '../../../../runtime/document-preview.mjs';
 import { MEDIA_SCHEME, PanelMediaRegistry, mediaRange } from './workspacePanelMedia';
 import type { IPty } from 'node-pty';
@@ -82,10 +92,11 @@ interface Owner {
   localSelections: Map<string, PanelLocalSelection>;
   terminals: Map<string, TerminalState>;
   browsers: Map<string, BrowserState>;
+  openMenu?: Map<string, { scope: string; target: string; directory: boolean; choice: TargetApplication }>;
   automationOpens?: Map<string, Promise<PanelReply>>;
   documentPreviewer?: Promise<DocumentPreviewer>;
   documentRequests?: Map<string, { scope: string; controller: AbortController }>;
-  repositionBrowsers?: () => void;
+  detachListeners?: () => void;
 }
 const owners = new Map<number, Owner>();
 let updatePending = false;
@@ -148,10 +159,9 @@ export function registerWorkspaceMediaSession(session: Session) {
 }
 
 function dispose(owner: Owner) {
-  if (owner.repositionBrowsers) {
-    owner.win.removeListener('resize', owner.repositionBrowsers);
-    owner.win.removeListener('restore', owner.repositionBrowsers);
-  }
+  if (owners.get(owner.id) !== owner) return;
+  owners.delete(owner.id);
+  owner.detachListeners?.();
   mediaFiles.revoke(owner.id);
   for (const request of owner.documentRequests?.values() ?? []) request.controller.abort();
   void owner.documentPreviewer?.then((previewer) => previewer.dispose()).catch(console.warn);
@@ -170,7 +180,6 @@ function dispose(owner: Owner) {
   }
   owner.terminals.clear();
   owner.browsers.clear();
-  if (owners.get(owner.id) === owner) owners.delete(owner.id);
 }
 
 function ownerFor(event: IpcMainInvokeEvent): Owner {
@@ -191,16 +200,26 @@ function ownerFor(event: IpcMainInvokeEvent): Owner {
     owners.set(event.sender.id, owner);
     registerWorkspaceMediaSession(event.sender.session);
     const current = owner;
-    current.repositionBrowsers = () => {
+    const contents = win.webContents;
+    const reposition = () => {
       for (const browser of current.browsers.values()) positionBrowser(current, browser);
     };
-    win.on('resize', current.repositionBrowsers);
-    win.on('restore', current.repositionBrowsers);
-    win.once('closed', () => dispose(current));
-    win.webContents.on('render-process-gone', () => dispose(current));
-    win.webContents.on('did-start-navigation', (_e, _url, inPlace, mainFrame) => {
-      if (mainFrame && !inPlace) dispose(current);
-    });
+    const release = () => dispose(current);
+    const onNavigation = (_event: unknown, _url: string, inPlace: boolean, mainFrame: boolean) => {
+      if (mainFrame && !inPlace) release();
+    };
+    win.on('resize', reposition);
+    win.on('restore', reposition);
+    win.once('closed', release);
+    contents.on('render-process-gone', release);
+    contents.on('did-start-navigation', onNavigation);
+    current.detachListeners = () => {
+      win.removeListener('resize', reposition);
+      win.removeListener('restore', reposition);
+      win.removeListener('closed', release);
+      contents.removeListener('render-process-gone', release);
+      contents.removeListener('did-start-navigation', onNavigation);
+    };
   }
   return owner;
 }
@@ -357,7 +376,26 @@ async function runtimeDirectory() {
             : path.resolve(app.getAppPath(), '../../runtime');
 }
 
+async function gitReader(root: string) {
+  const runtime = await runtimeDirectory();
+  const module = await import(
+    /* @vite-ignore */ pathToFileURL(path.join(runtime, 'git-extension.mjs')).href
+  );
+  return module.createGitReader(root);
+}
+
 async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply> {
+  // Project cards and new-chat drafts can inspect Git before a session exists.
+  // Never register a workspace for them or admit file, browser or write actions.
+  if (request.action === 'review-git' && request.scope?.sessionId === '' && !request.reference) {
+    if (!path.isAbsolute(request.scope.root)) throw Error('Expected an absolute project path');
+    const root = await fs.realpath(request.scope.root);
+    return readPanelGit(root, request, () => gitReader(root));
+  }
+  // Reserve the menu before any filesystem lookup. An older, slower request
+  // must never replace the choices for the file the user switched to.
+  const menu: Owner['openMenu'] = request.action === 'list-open-targets' ? new Map() : undefined;
+  if (menu) owner.openMenu = menu;
   const root = await bindScope(owner, request.scope);
   const scope = request.scope.sessionId;
   const selection = owner.localSelections.get(scope);
@@ -374,6 +412,7 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
       'reveal',
       'copy-path',
       'open-directory',
+      'list-open-targets',
       'open-target',
     ];
     if (!allowed.includes(request.action) || request.reference)
@@ -388,6 +427,7 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
     }
   }
   switch (request.action) {
+    case 'list-open-targets':
     case 'open-target': {
       const resolveTarget = async () => request.reference
         ? (await readPanelReference(root, request.path)).file
@@ -397,6 +437,7 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
       const directory = stat.isDirectory();
       if (!directory && (!stat.isFile() || !canOpenPanelFileExternally(target)))
         throw new Error('This file type can only be previewed in CodeBuddy');
+      const editorOnly = isPanelEditorFile(target);
       const validate = async () => {
         if (await resolveTarget() !== target || owners.get(owner.id) !== owner || owner.roots.get(scope) !== root)
           throw new Error('The file or conversation changed; open it again');
@@ -404,11 +445,36 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
         if (current.isDirectory() !== directory || current.isFile() !== stat.isFile())
           throw new Error('The selected file changed');
       };
-      const textFile = isPanelEditorFile(target) || (!isPanelDocument(target) && !panelMediaType(target));
-      const choice = request.choose
-        ? await chooseTargetApplication(owner.win, directory, textFile, codeEditorSettings, { file: target, editorOnly: isPanelEditorFile(target) })
-        : 'default';
-      if (!choice) return {};
+      if (request.action === 'list-open-targets') {
+        if (!menu || owner.openMenu !== menu) return {};
+        const textFile = editorOnly || (!isPanelDocument(target) && !panelMediaType(target));
+        const items = await listTargetApplications(directory, textFile, codeEditorSettings, {
+          file: target, editorOnly,
+        });
+        await validate();
+        if (owner.openMenu !== menu) return {};
+        return {
+          openItems: items.map(({ choice, label, icon, kind }) => {
+            if (!choice) return { label };
+            const id = randomUUID();
+            menu.set(id, { scope, target, directory, choice });
+            return { id, label, icon, kind };
+          }),
+        };
+      }
+
+      // Native application paths and Shell handler IDs never come from the renderer.
+      let choice: TargetApplication | null = 'default';
+      if (request.choiceId !== undefined) {
+        const selected = owner.openMenu?.get(request.choiceId);
+        if (!selected || selected.scope !== scope || selected.target !== target || selected.directory !== directory)
+          throw new Error('The file or conversation changed; open it again');
+        owner.openMenu = undefined;
+        choice = selected.choice === 'browse'
+          ? await browseApplication(owner.win, codeEditorSettings)
+          : selected.choice;
+        if (!choice) return {};
+      }
       await validate();
       if (choice === 'reveal') shell.showItemInFolder(target);
       else if (choice === 'system') {
@@ -416,7 +482,7 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
         await chooseWindowsApplication(target, handle.length === 8 ? Number(handle.readBigUInt64LE()) : handle.readUInt32LE());
       } else if (typeof choice === 'object' && 'associationId' in choice) await openWindowsAssociation(target, choice.associationId);
       else if (choice !== 'default') await launchCodeEditor(choice, target, directory ? undefined : request.line);
-      else if (!directory && isPanelEditorFile(target)) {
+      else if (!directory && editorOnly) {
         // Preserve the existing rule: opening source must not execute a script association.
         await openCodeFile(owner.win, target, request.line, false, codeEditorSettings, validate);
       } else {
@@ -452,13 +518,29 @@ async function dispatch(owner: Owner, request: PanelRequest): Promise<PanelReply
     }
     case 'review-git': {
       if (request.reference) throw new Error('Invalid repository scope');
-      return readPanelGit(root, request, async () => {
-        const runtime = await runtimeDirectory();
-        const module = await import(
-          /* @vite-ignore */ pathToFileURL(path.join(runtime, 'git-extension.mjs')).href
-        );
-        return module.createGitReader(root);
-      });
+      return readPanelGit(root, request, () => gitReader(root));
+    }
+    case 'github-link-status':
+    case 'github-publish': {
+      if (request.reference) throw new Error('Invalid repository scope');
+      const storage = path.join(app.getPath('userData'), 'pending-github-links');
+      if (request.action === 'github-link-status')
+        return { githubLink: { pending: await pendingProject(storage, root) } };
+      try {
+        const linked = await publishProject(root, request.slug, await gitReader(root), {
+          storage,
+          mode: request.mode,
+          stillBound: () => owners.get(owner.id) === owner && owner.roots.get(scope) === root,
+        });
+        return { githubLink: linked ? { linked } : { discarded: true } };
+      } catch (error) {
+        const pending = await pendingProject(storage, root);
+        const locked = await fs.lstat(path.join(root, '.git', 'config.lock')).then(() => true, () => false);
+        const changed = error instanceof Error && ['GitHub account changed', 'Repository changed',
+          'Workspace changed', 'Repository already linked or unsupported'].includes(error.message);
+        return { githubLink: { pending, failure: isDiskFull(error) ? 'disk' : changed ? 'changed' :
+          locked ? 'busy' : 'request' } };
+      }
     }
     case 'list':
       return listPanelFiles(root, request.path);
@@ -1021,6 +1103,16 @@ export function registerWorkspacePanel(editorSettings?: CodeEditorSettings) {
       return { fileAction: null, ...(tabAction ? { tabAction } : {}) };
     }
   );
+  ipcMain.handle('github-projects', (event, page: number) => {
+    ownerFor(event);
+    return githubProjects(page);
+  });
+  ipcMain.handle('github-clone', async (event, source: string) => {
+    ownerFor(event);
+    const cwd = await cloneProject(process.env.CODEBUDDY_WORKSPACE_ROOT || '', source, gitReader);
+    addRecentDir(cwd);
+    return cwd;
+  });
   ipcMain.handle('workspace-panel', (event, request: PanelRequest) =>
     dispatch(ownerFor(event), request)
   );

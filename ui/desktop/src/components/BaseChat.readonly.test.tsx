@@ -915,6 +915,10 @@ it('opens a cached conversation at the tail without overriding subsequent manual
   act(() => vi.advanceTimersToNextFrame());
   expect(viewport.scrollTop).toBe(7000);
   expect(viewport.scrollTo).not.toHaveBeenCalled();
+  view.rerender(tree(false));
+  view.rerender(tree(true));
+  expect(viewport.scrollTop).toBe(7000);
+  expect(viewport.scrollTo).not.toHaveBeenCalled();
 });
 
 it('retains normal conversation controls outside imported history', () => {

@@ -9,6 +9,7 @@ const sdk = vi.hoisted(() => {
   class MockGooseClient {
     readonly callbacks: GooseClientCallbacks;
     readonly initialize = initialize;
+    readonly goose = { toolsCall_unstable: vi.fn() };
     readonly extMethod = vi.fn(async () => ({ paused: false, revision: null, generation: 'current-desktop', owner: null, queue: [] }));
     readonly closed: Promise<void>;
     resolveClosed: () => void = () => undefined;
@@ -56,6 +57,44 @@ describe('ACP connection ownership', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it.each(['git_push', 'git_revert'] as const)('uses a reviewed %s once on the originating control transport only', async (name) => {
+    const { getAcpClient, getAcpControlClient, callConfirmedGitAction } = await import('../acpConnection');
+    const fallback = vi.spyOn(await import('../permissionRequests'), 'requestAcpPermission')
+      .mockResolvedValue({ outcome: { outcome: 'cancelled' } });
+    await getAcpClient();
+    await getAcpControlClient();
+    const [chat, panel] = sdk.instances;
+    const push = name === 'git_push';
+    const args = push
+      ? { remote: 'origin', branch: 'topic', preflight_id: 'a'.repeat(64) }
+      : { commit: 'c'.repeat(40), preflight_id: 'a'.repeat(64) };
+    const changes = push ? [{ remote: 'other' }, { branch: 'main' }] : [{ commit: 'd'.repeat(40) }, { extra: true }];
+    const request = {
+      sessionId: 'git-session',
+      _meta: { goose: { directToolCall: true, acceptPushConfirmation: push, acceptRevertConfirmation: !push } },
+      toolCall: { toolCallId: name, title: name, rawInput: args },
+      options: [{ kind: 'allow_once' as const, optionId: 'allow_once', name: 'Allow once' }],
+    };
+    const ask = panel.callbacks.requestPermission!;
+    panel.goose.toolsCall_unstable.mockImplementationOnce(async () => {
+      await chat.callbacks.requestPermission!(request);
+      await ask({ ...request, sessionId: 'other' });
+      await ask({ ...request, _meta: { goose: { directToolCall: true } } });
+      for (const change of [...changes, { preflight_id: 'b'.repeat(64) }]) {
+        await ask({ ...request, toolCall: { ...request.toolCall, rawInput: { ...args, ...change } } });
+      }
+      expect(fallback).toHaveBeenCalledTimes(6);
+      expect(await ask(request)).toEqual({ outcome: { outcome: 'selected', optionId: 'allow_once' } });
+      await ask(request);
+      expect(fallback).toHaveBeenCalledTimes(7);
+    });
+    await callConfirmedGitAction(request.sessionId, name, args);
+    panel.goose.toolsCall_unstable.mockRejectedValueOnce(new Error('disconnected'));
+    await expect(callConfirmedGitAction(request.sessionId, name, args)).rejects.toThrow('disconnected');
+    await ask(request);
+    expect(fallback).toHaveBeenCalledTimes(8);
   });
 
   it('shares one initialization between concurrent callers', async () => {

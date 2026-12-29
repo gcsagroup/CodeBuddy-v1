@@ -57,16 +57,6 @@ export function applyPermissionRequest(
     return messagesChange(state);
   }
 
-  const identity = toolIdentity(request.toolCall);
-  const prompt = permissionPrompt(request);
-  const permissionContext = parsePermissionContext(request._meta);
-  const businessApproval = request.options.some(
-    (option) => option.optionId === BUSINESS_SESSION_OPTION
-  )
-    ? readBusinessApproval(request._meta)
-    : undefined;
-  const availableActions = permissionActions(request, permissionContext.permissionClass);
-
   state.messages.push({
     id: `acp_permission_${toolCallId}`,
     role: 'assistant',
@@ -76,13 +66,7 @@ export function applyPermissionRequest(
         type: 'actionRequired',
         data: {
           actionType: 'toolConfirmation',
-          id: toolCallId,
-          toolName: identity.toolName ?? request.toolCall.title ?? toolCallId,
-          arguments: rawInputToArguments(request.toolCall.rawInput),
-          ...permissionContext,
-          ...(businessApproval ? { businessApproval } : {}),
-          availableActions,
-          ...(prompt ? { prompt } : {}),
+          ...permissionConfirmationData(request),
         },
       },
     ],
@@ -90,6 +74,24 @@ export function applyPermissionRequest(
   });
 
   return messagesChange(state);
+}
+
+export function permissionConfirmationData(request: RequestPermissionRequest) {
+  const { toolCall } = request;
+  const prompt = permissionPrompt(request);
+  const context = parsePermissionContext(request._meta);
+  const businessApproval = request.options.some(option => option.optionId === BUSINESS_SESSION_OPTION)
+    ? readBusinessApproval(request._meta)
+    : undefined;
+  return {
+    id: toolCall.toolCallId,
+    toolName: toolIdentity(toolCall).toolName ?? toolCall.title ?? toolCall.toolCallId,
+    arguments: rawInputToArguments(toolCall.rawInput),
+    ...context,
+    ...(businessApproval ? { businessApproval } : {}),
+    availableActions: permissionActions(request, context.permissionClass),
+    ...(prompt ? { prompt } : {}),
+  };
 }
 
 function parsePermissionContext(meta: unknown): {

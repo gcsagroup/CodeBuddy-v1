@@ -1,6 +1,6 @@
 import { chatTitle } from '../../i18n/chatTitle';
-import { acpChatSessionController } from '../../acp/chatSessionController';
-import { setSidebarProjectVisible } from '../../utils/sidebarProjects';
+import { acpListSessions } from '../../acp/sessions';
+import { listSidebarProjects, notifySidebarPlacement, setSidebarProjectVisible } from '../../utils/sidebarProjects';
 import { ProjectEditor, projectEditorMessages } from './ProjectEditor';
 import { ProjectFolderSummary } from './ProjectFolderSummary';
 import { ProjectHoverCard } from './ProjectHoverCard';
@@ -12,7 +12,7 @@ import { useNativeSchedules } from '../../acp/nativeSchedules';
 import { sessionHasPendingPermission, subscribeAcpPermissionRequests } from '../../acp/permissionRequests';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Archive, MoreHorizontal, Pin, MessagesSquare, Clock3, ChevronRight, Folder, FolderOpen, Pencil, MessageCirclePlus, FolderMinus } from 'lucide-react';
+import { Archive, MoreHorizontal, Pin, MessagesSquare, Clock3, ChevronRight, Folder, FolderOpen, Pencil, Settings, MessageCirclePlus, FolderMinus } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/collapsible';
@@ -34,6 +34,7 @@ import type { ProjectGroup } from '../../utils/projectSessions';
 import {
   getProjectAlias,
   saveProjectAlias,
+  PROJECT_ALIAS_MAX_LENGTH,
 } from '../../utils/projectAliases';
 import { defineMessages, useIntl } from '../../i18n';
 import type { WorkspaceMode } from '../../utils/navigationUtils';
@@ -43,9 +44,11 @@ import { UpdatePanel } from '../settings/app/UpdatePanel';
 import { setSessionPinned, useSessionPins } from '../../utils/sessionPins';
 import { setProjectPinned, useProjectPins } from '../../utils/projectPins';
 import { workspaceLabel, projectPathIdentity } from '../../utils/projectSessions';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../ui/dropdown-menu';
+import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenuSeparator, DropdownMenuPortal, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger } from '../ui/dropdown-menu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '../ui/dialog';
-import { acpListSessions } from '../../acp/sessions';
+import { InlineEditText } from '../common/InlineEditText';
 import { SessionActionsContextMenu } from '../SessionActionsHeader';
 import { ConversationTitle } from '../ConversationTitle';
 import { Tooltip, TooltipTrigger, TooltipContent } from '../ui/Tooltip';
@@ -125,6 +128,15 @@ const NavRow: React.FC<NavRowProps> = ({ item, active, onClick }) => {
   );
 };
 
+async function moveSession(sessionId: string, workingDir?: string) {
+  const client = await getAcpControlClient();
+  const destination = workingDir ? 'project' : 'tasks';
+  const result = await client.extMethod('_goose/unstable/session/navigation/move', {
+    sessionId, destination, workingDir,
+  }) as { sidebarProjectDir?: string };
+  notifySidebarPlacement(sessionId, destination, workingDir, result?.sidebarProjectDir);
+}
+
 interface SessionRowProps {
   awaitingReply?: boolean;
   nested?: boolean;
@@ -137,6 +149,8 @@ interface SessionRowProps {
   onClick: (id: string) => void;
   onRenamed: () => void;
   onForked?: (id: string) => void;
+  hasProject?: boolean;
+  projectMenu?: (session: SessionListItem) => React.ReactNode;
 }
 
 export const SessionRow = React.memo(function SessionRow({
@@ -151,6 +165,8 @@ export const SessionRow = React.memo(function SessionRow({
   onClick: selectSession,
   onRenamed,
   onForked,
+  hasProject,
+  projectMenu,
 }: SessionRowProps) {
   const onClick = () => selectSession(session.id);
   const intl = useIntl();
@@ -202,7 +218,14 @@ export const SessionRow = React.memo(function SessionRow({
   };
 
   return (
-    <SessionActionsContextMenu session={session} onSessionRenamed={onRenamed} onSessionForked={onForked}>
+    <SessionActionsContextMenu session={session} onSessionRenamed={onRenamed} onSessionForked={onForked}
+      placement={session.workingDir && !session.globalConversation && !session.readonlyHistory && !session.agentProfile ? {
+        inProject: nested,
+        hasProject,
+        projectMenu: () => projectMenu?.(session),
+        toggle: () => void moveSession(session.id, nested ? undefined : session.workingDir)
+          .catch(error => toast.error(errorMessage(error))),
+      } : undefined}>
       <SidebarTooltip onOpen={() => setCardOpenedAt(Date.now())}>
         <TooltipTrigger asChild>
           <div
@@ -225,11 +248,11 @@ export const SessionRow = React.memo(function SessionRow({
               onClick();
             }}
             className={cn(
-              'group/session-row relative flex min-h-7 items-center gap-1.5 py-0.5 rounded-[10px] cursor-pointer text-sm font-normal',
+              'group/session-row relative flex min-h-7 items-center gap-1.5 py-0.5 rounded-[10px] cursor-default text-sm font-normal',
               nested ? '-ml-3 mr-0 pl-6 pr-2' : 'ml-1 mr-0 min-h-8 px-3',
               !nested && hasSchedule && 'pl-7',
-              'hover:text-text-primary transition-colors',
-              active ? 'bg-background-tertiary' : 'hover:bg-background-tertiary'
+              'transition-colors',
+              active && 'bg-background-tertiary'
             )}
           >
             {hasSchedule && (
@@ -311,6 +334,7 @@ export const SessionRow = React.memo(function SessionRow({
 
 interface ProjectSessionGroupProps {
   onNewChat?: (path: string) => void;
+  onOpenGit?: (group: ProjectGroup) => void;
   group: ProjectGroup;
   activeCount?: number;
   renderSession: (session: SessionListItem) => React.ReactNode;
@@ -330,10 +354,12 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
   group,
   activeCount = 0,
   onNewChat,
+  onOpenGit,
 }: Omit<ProjectSessionGroupProps, 'renderSession'>) {
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
   const [displayName, setDisplayName] = useState(() => getProjectAlias(group.path, group.label));
+  const [isRenaming, setIsRenaming] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const projectPins = useProjectPins();
   const pinned = projectPins.includes(projectPathIdentity(group.path));
@@ -361,14 +387,9 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
     archiveInFlight.current = true;
     setArchiveBusy(true);
     try {
-      const ids = new Set<string>();
-      let cursor: string | null = null;
-      do {
-        const page = await acpListSessions(cursor, undefined, 'unified');
-        page.sessions.filter(s => !s.globalConversation && !s.archivedAt && projectPathIdentity(s.workingDir) === projectPathIdentity(group.path)).forEach(s => ids.add(s.id));
-        cursor = page.nextCursor;
-      } while (cursor);
-      setArchiveIds([...ids]);
+      const groups = await listSidebarProjects(acpListSessions);
+      const target = groups.find(item => projectPathIdentity(item.path) === projectPathIdentity(group.path));
+      setArchiveIds([...new Set(target?.sessions.map(s => s.id))]);
     } catch (error) { toast.error(errorMessage(error)); }
     finally { archiveInFlight.current = false; setArchiveBusy(false); }
   };
@@ -397,7 +418,16 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
 
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded} className="mb-1.5">
-      <div
+      {isRenaming ? (
+        <div className="flex min-h-7 items-center gap-2 px-2">
+          {expanded ? <FolderOpen className="size-4 shrink-0" /> : <Folder className="size-4 shrink-0" />}
+          <InlineEditText initiallyEditing value={displayName} maxLength={PROJECT_ALIAS_MAX_LENGTH}
+            editButtonLabel={intl.formatMessage({ id: 'navigationPanel.projectName', defaultMessage: 'Project name' })}
+            placeholder={group.label} allowEmpty
+            onSave={name => setDisplayName(saveProjectAlias(group.path, name, group.label))}
+            onEditEnd={() => setIsRenaming(false)} />
+        </div>
+      ) : <div
         data-workspace-row
         onContextMenu={event => { event.preventDefault(); setMenuOpen(true); }}
         className={cn(
@@ -424,7 +454,8 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
               <MessagesSquare className="size-4 shrink-0" aria-hidden="true" />
               {intl.formatMessage(activeCount ? i18n.workspaceChats : i18n.chatCount, { count: group.sessions.length, active: activeCount })}
             </div>
-            <ProjectFolderSummary cwd={group.path} onEdit={() => setIsEditing(true)} />
+            <ProjectFolderSummary cwd={group.path} onEdit={() => setIsEditing(true)}
+              onOpenGit={onOpenGit && (() => onOpenGit(group))} />
         </ProjectHoverCard>
 
         <div className="absolute right-2 flex items-center gap-1">
@@ -441,16 +472,21 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
                 {intl.formatMessage({ id: 'sessionActionsHeader.openFolder', defaultMessage: 'Open folder' })}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={togglePin}><Pin className="size-4" />{intl.formatMessage(pinned ? i18n.unpinProject : i18n.pinProject)}</DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setIsRenaming(true)}>
+                <Pencil className="size-4" />{intl.formatMessage({ id: 'navigationPanel.renameProject', defaultMessage: 'Rename project' })}
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setIsEditing(true)}>
-                <Pencil className="size-4" />{intl.formatMessage(projectEditorMessages.edit)}
+                <Settings className="size-4" />{intl.formatMessage(projectEditorMessages.edit)}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem disabled={archiveBusy} onSelect={() => void prepareArchive()}>
+                <Archive className="size-4" />{intl.formatMessage({ id: 'navigationPanel.archiveProjectChats', defaultMessage: 'Archive conversations in project' })}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => {
                 try { setSidebarProjectVisible(group.path, false); } catch (error) { toast.error(errorMessage(error)); }
               }}>
                 <FolderMinus className="size-4" aria-hidden="true" />{intl.formatMessage({ id: 'navigationPanel.removeProject', defaultMessage: 'Remove project' })}
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={archiveBusy} onSelect={() => void prepareArchive()}>
-                <Archive className="size-4" />{intl.formatMessage({ id: 'navigationPanel.archiveProjectChats', defaultMessage: 'Archive conversations in project' })}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -464,16 +500,21 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
             <MessageCirclePlus className="size-3.5" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </div>}
       <CollapsibleContent className="codepro-disclosure-content">
         <div className="ml-3 pl-2.5 pt-1">
-          <ProjectRowRenderer.Consumer>
-            {render => group.sessions.map(session => render(session))}
-          </ProjectRowRenderer.Consumer>
+          {group.sessions.length === 0 ? (
+            <div className="flex min-h-7 items-center pl-3 text-sm text-text-secondary">
+              {intl.formatMessage({ id: 'navigationPanel.emptyProject', defaultMessage: 'No chats yet' })}
+            </div>
+          ) : (
+            <ProjectRowRenderer.Consumer>
+              {render => group.sessions.map(session => render(session))}
+            </ProjectRowRenderer.Consumer>
+          )}
         </div>
       </CollapsibleContent>
-      {isEditing && <ProjectEditor cwd={group.path} name={displayName} onClose={() => setIsEditing(false)}
-        onSaveName={name => setDisplayName(saveProjectAlias(group.path, name, group.label))} />}
+      {isEditing && <ProjectEditor cwd={group.path} onClose={() => setIsEditing(false)} />}
       <Dialog open={archiveIds !== null} onOpenChange={open => { if (!open && !archiveBusy) setArchiveIds(null); }}>
         <DialogContent><DialogHeader>
           <DialogTitle>{intl.formatMessage({ id: 'navigationPanel.archiveProjectChats', defaultMessage: 'Archive conversations in project' })}</DialogTitle>
@@ -633,8 +674,8 @@ export const Navigation: React.FC<NavigationProps> = ({
     if (workingDir) setSidebarProjectVisible(workingDir, true);
     navigate(withWorkspaceMode('/pair', workspaceMode), { state: { draftOnly: true, workingDir } });
   }, [navigate, workspaceMode]);
-  const [creatingWorkspace, setCreatingWorkspace] = useState(false);
-  const chooseWorkspace = () => setCreatingWorkspace(true);
+  const [workspaceName, setWorkspaceName] = useState<string>();
+  const chooseWorkspace = () => setWorkspaceName('');
   const pinnedProjects = useProjectPins();
   const sortedProjects = [...recentSessionsByProject].sort((a, b) => {
     const rank = (path: string) => {
@@ -734,11 +775,59 @@ export const Navigation: React.FC<NavigationProps> = ({
   const mainState = taskStates?.get(mainId ?? '')?.state ??
     (mainId && sessionStatuses.get(mainId)?.streamState === 'streaming' ? 'working' : undefined);
 
+  const openProjectGit = useCallback((group: ProjectGroup) => {
+    const chats = group.sessions.filter(chat => projectPathIdentity(chat.workingDir) === projectPathIdentity(group.path) &&
+      (!chat.workspaceBinding || chat.workspaceBinding === 'writable_project'));
+    const target = chats.find(chat => chat.id === activeSessionId) ?? chats[0];
+    if (target) {
+      clearUnread(target.id);
+      handleSessionClick(target.id, group.path);
+    } else {
+      navigate('/codepro/pair', { state: { draftOnly: true, workingDir: group.path, projectGitRoot: group.path } });
+    }
+  }, [activeSessionId, navigate, handleSessionClick, clearUnread]);
   const selectSession = useCallback((id: string) => {
     clearUnread(id);
     handleSessionClick(id);
   }, [clearUnread, handleSessionClick]);
 
+  const [moveTarget, setMoveTarget] = useState<{ id: string; path: string; label?: string }>();
+  const [moving, setMoving] = useState(false);
+  const requestMove = (session: SessionListItem, path?: string) => {
+    if (!session.workingDir || session.globalConversation || session.readonlyHistory || session.agentProfile) return;
+    if (!path || projectPathIdentity(session.workingDir) === projectPathIdentity(path)) {
+      void moveSession(session.id, path).catch(error => toast.error(errorMessage(error)));
+      return;
+    }
+    if (['loading', 'streaming'].includes(streamStateFor(session.id))) {
+      toast.info(intl.formatMessage({ id: 'navigationPanel.stopBeforeMove', defaultMessage: 'Stop the current task before changing its workspace.' }));
+      return;
+    }
+    const target = sortedProjects.find(group => projectPathIdentity(group.path) === projectPathIdentity(path));
+    setMoveTarget({ id: session.id, path, label: target && getProjectAlias(target.path, target.label) });
+  };
+  const projectMenu = (session: SessionListItem) => {
+    const targets = sortedProjects.filter(group => projectPathIdentity(group.path) !== projectPathIdentity(session.sidebarProjectDir ?? session.workingDir)
+      && !group.sessions.some(item => item.agentProfile));
+    if (!targets.length) return null;
+    return (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger className="gap-2">
+          <FolderOpen className="size-4" />
+          {intl.formatMessage({ id: 'navigationPanel.moveToProject', defaultMessage: 'Move to project' })}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuPortal>
+          <DropdownMenuSubContent className="max-h-[min(50vh,24rem)] max-w-72 overflow-y-auto">
+            {targets.map(group => (
+              <DropdownMenuItem key={group.path} title={group.path} onSelect={() => requestMove(session, group.path)}>
+                <span className="truncate">{getProjectAlias(group.path, group.label)}</span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuSubContent>
+        </DropdownMenuPortal>
+      </DropdownMenuSub>
+    );
+  };
   const renderSession = (session: SessionListItem, nested = true) => {
     const task = taskStates?.get(session.id);
     const local = sessionStatuses.get(session.id);
@@ -756,6 +845,8 @@ export const Navigation: React.FC<NavigationProps> = ({
         onRenamed={fetchSessions}
         awaitingReply={Boolean(task?.questions?.length)}
         onForked={handleSessionClick}
+        hasProject={!nested && sortedProjects.some(group => projectPathIdentity(group.path) === projectPathIdentity(session.workingDir))}
+        projectMenu={projectMenu}
       />
     );
   };
@@ -775,7 +866,8 @@ export const Navigation: React.FC<NavigationProps> = ({
         className
       )}
     >
-      {creatingWorkspace && <ProjectCreator onClose={() => setCreatingWorkspace(false)} onCreated={openDraft} />}
+      {workspaceName !== undefined && <ProjectCreator initialName={workspaceName}
+        onReturn={setWorkspaceName} onClose={() => setWorkspaceName(undefined)} onCreated={openDraft} />}
       <NavigationHeaderSlot
         onNewChat={() => handleNavClick('/')}
         needsTrafficLightInset={needsTrafficLightInset}
@@ -815,23 +907,9 @@ export const Navigation: React.FC<NavigationProps> = ({
         const sessionId = event.dataTransfer.getData('application/x-codebuddy-session');
         if (!target || !sessionId) return;
         event.preventDefault();
-        void (async () => {
-          try {
-            const source = recentSessions.find(session => session.id === sessionId);
-            const directoryChange = target.hasAttribute('data-project-drop') && source &&
-              projectPathIdentity(source.workingDir) !== projectPathIdentity(target.dataset.projectDrop ?? '');
-            if (directoryChange && ['loading', 'streaming'].includes(streamStateFor(sessionId))) {
-              toast.info(intl.formatMessage({ id: 'navigationPanel.stopBeforeMove', defaultMessage: 'Stop the current task before changing its workspace.' }));
-              return;
-            }
-            const client = await getAcpControlClient();
-            await client.extMethod('_goose/unstable/session/navigation/move', { sessionId,
-              destination: target.hasAttribute('data-task-drop') ? 'tasks' : 'project',
-              workingDir: target.dataset.projectDrop });
-            window.dispatchEvent(new CustomEvent(AppEvents.SESSION_CONVERSATION_CHANGED, { detail: { sessionId } }));
-            if (directoryChange) await acpChatSessionController.restoreSession(sessionId);
-          } catch (error) { toast.error(errorMessage(error)); }
-        })();
+        const source = recentTaskSessions.find(s => s.id === sessionId)
+          ?? sortedProjects.flatMap(group => group.sessions).find(s => s.id === sessionId);
+        if (source) requestMove(source, target.dataset.projectDrop);
       }} className="sidebar-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2">
         {sortedProjects.length > 0 && (
           <NavigationChatsSection title={intl.formatMessage(i18n.workspaces)}
@@ -841,7 +919,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               <div key={group.path} data-project-drop={group.path}
                 data-drop-active={dropTarget === group.path || undefined}
                 className={cn('min-h-14 rounded-lg pb-3 transition-colors', dropTarget === group.path && 'bg-background-tertiary ring-1 ring-inset ring-blue-400')}><ProjectSessionGroup group={group}
-                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} renderSession={renderSession} onNewChat={openDraft} /></div>
+                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} renderSession={renderSession} onNewChat={openDraft} onOpenGit={workspaceMode === 'codepro' ? openProjectGit : undefined} /></div>
             ))}
           </NavigationChatsSection>
         )}
@@ -869,6 +947,25 @@ export const Navigation: React.FC<NavigationProps> = ({
         <SidebarUpdateAction openUpdate={() => setUpdateOpen(true)} />
         <UpdatePanel open={updateOpen} onOpenChange={setUpdateOpen} />
       </div>
+      {moveTarget && (
+        <ConfirmationModal isOpen
+          title={intl.formatMessage({ id: 'navigationPanel.moveToProject', defaultMessage: 'Move to project' })}
+          message={intl.formatMessage({ id: 'navigationPanel.moveWorkspaceNote', defaultMessage: 'This chat will keep using its original folder and Git repository.' })}
+          detail={moveTarget.label ? `${moveTarget.label} · ${moveTarget.path}` : moveTarget.path}
+          confirmLabel={intl.formatMessage({ id: 'navigationPanel.confirmMove', defaultMessage: 'Move chat' })}
+          isSubmitting={moving}
+          onCancel={() => { if (!moving) setMoveTarget(undefined); }}
+          onConfirm={async () => {
+            if (moving) return;
+            setMoving(true);
+            try {
+              await moveSession(moveTarget.id, moveTarget.path);
+              setMoveTarget(undefined);
+            } catch (error) { toast.error(errorMessage(error)); }
+            finally { setMoving(false); }
+          }}
+        />
+      )}
     </motion.div>
   );
 };

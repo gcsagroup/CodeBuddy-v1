@@ -1,7 +1,16 @@
+import type { IpcRendererEvent } from 'electron';
 import { useState } from 'react';
 import { render, screen, fireEvent, waitFor, act, within } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { IntlTestWrapper } from '../i18n/test-utils';
+import { IntlProvider } from 'react-intl';
+import { GitHubProjectButton } from './GitHubProjectButton';
+import * as git from '../acp/git';
+import * as sessions from '../acp/sessions';
+import * as connections from '../acp/acpConnection';
+import { ProjectGit } from './ProjectGit';
+import { requestAcpPermission } from '../acp/permissionRequests';
+import { WorkspaceGit } from './WorkspaceGit';
 import { WorkspacePanel, WorkspacePanelContent, WorkspaceSubagentProvider } from './WorkspacePanel';
 import type { PanelRequest } from './workspacePanelTypes';
 import type { Message } from '../types/message';
@@ -101,6 +110,21 @@ vi.mock('./dshDocumentRenderer', () => ({
   DshDocumentRenderer: ({ kind }: { kind: string }) => <div>interactive-{kind}</div>,
 }));
 const mediaState = vi.hoisted(() => ({ jobs: [] as MediaJob[] }));
+it('collapses only after the last workspace tab closes', async () => {
+  const expand = vi.fn();
+  const scope = { sessionId: 'last-tab', root: 'C:/fixture' };
+  render(<WorkspacePanelContent scope={scope} expanded width={560} onExpandedChange={expand} />,
+    { wrapper: IntlTestWrapper });
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
+  fireEvent.click(screen.getByRole('button', { name: /Workspace files.*Browse/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Close Files' }));
+  expect(screen.getByRole('tab', { name: 'GitHub' })).toHaveAttribute('aria-selected', 'true');
+  expect(expand).not.toHaveBeenCalledWith(false);
+  fireEvent.click(screen.getByRole('button', { name: 'Close GitHub' }));
+  expect(expand).toHaveBeenCalledWith(false);
+});
+
 it('shows a closable files tab and external-open controls only after entering files', async () => {
   const originalPanel = window.electron.workspacePanel;
   const ipc = vi.fn().mockResolvedValue({ entries: [] });
@@ -121,14 +145,14 @@ it('shows a closable files tab and external-open controls only after entering fi
     fireEvent.click(screen.getByRole('button', { name: 'Open in default application' }));
     await waitFor(() =>
       expect(ipc).toHaveBeenCalledWith(
-        expect.objectContaining({ scope, action: 'open-target', path: '', choose: false })
+        expect.objectContaining({ scope, action: 'open-target', path: '' })
       )
     );
     await waitFor(() => expect(screen.getByRole('button', { name: 'Open with' })).toBeEnabled());
-    fireEvent.click(screen.getByRole('button', { name: 'Open with' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Open with' }), { button: 0, ctrlKey: false });
     await waitFor(() =>
       expect(ipc).toHaveBeenCalledWith(
-        expect.objectContaining({ scope, action: 'open-target', path: '', choose: true })
+        expect.objectContaining({ scope, action: 'list-open-targets', path: '' })
       )
     );
     fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
@@ -225,6 +249,10 @@ const snapshotMock = vi.hoisted(() => ({
   root: '/Users/test/Projects',
 }));
 vi.mock('../acp/chatSessionStore', () => ({
+  workspaceScope: (sessionId: string, root: string) => ({ sessionId, root }),
+  acpChatSessionStore: { getSnapshot: vi.fn(), getActivePromptSourceUserMessageId: vi.fn() },
+  acpChatSessionActions: { applyPermissionRequest: vi.fn(), resolveUserInputRequest: vi.fn() },
+  acpPermissionUserInputRequestId: (id: string) => id,
   useAcpChatSessionSnapshot: () => ({
     session: {
       working_dir: snapshotMock.root,
@@ -236,11 +264,29 @@ vi.mock('../acp/chatSessionStore', () => ({
   }),
 }));
 vi.mock('react-router-dom', () => ({
+  useNavigate: () => vi.fn(),
+  useLocation: () => ({key: 'home'}),
   useSearchParams: () => [new URLSearchParams({ resumeSessionId: snapshotMock.sessionId })],
 }));
 vi.mock('./WorkspaceTerminal', () => ({
   WorkspaceTerminal: ({ id }: { id: string }) => <div>terminal:{id}</div>,
 }));
+it('scrolls overflowing tabs with a mouse wheel without doubling trackpad or modified gestures', () => {
+  render(
+    <WorkspacePanelContent scope={{ sessionId: 'tab-wheel', root: '' }} expanded width={340}
+      onExpandedChange={vi.fn()} />,
+    { wrapper: IntlTestWrapper }
+  );
+  const strip = screen.getByRole('tablist');
+  Object.defineProperties(strip, { clientWidth: { value: 220 }, scrollWidth: { value: 650 } });
+  fireEvent.wheel(strip, { deltaY: 120 });
+  expect(strip.scrollLeft).toBe(120);
+  fireEvent.wheel(strip, { deltaX: 20, deltaY: 2 });
+  fireEvent.wheel(strip, { shiftKey: true, deltaY: 120 });
+  fireEvent.wheel(strip, { ctrlKey: true, deltaY: 120 });
+  expect(strip.scrollLeft).toBe(120);
+});
+
 it('passes resize intent to the layout owner without imposing a second window clamp', () => {
   const onWidthChange = vi.fn(),
     onChatCollapsedChange = vi.fn(),
@@ -426,7 +472,11 @@ beforeEach(() => {
   snapshotMock.sessionId = 'container';
   snapshotMock.root = '/Users/test/Projects';
   invoke.mockReset();
-  Object.assign(window.electron, { workspacePanel: invoke, platform: 'win32' });
+  Object.assign(window.electron, {
+    workspacePanel: invoke,
+    platform: 'win32',
+    openExternal: vi.fn().mockResolvedValue(undefined),
+  });
   invoke.mockImplementation(async (r: PanelRequest) => {
     if (r.action === 'list')
       return { entries: [{ name: 'note.txt', path: 'note.txt', kind: 'file' }] };
@@ -681,7 +731,7 @@ it('opens document previews while preserving an edited file tab', async () => {
   expect(await screen.findByText('interactive-pdf')).toBeVisible();
   fireEvent.click(await screen.findByRole('button', { name: 'Open in default application' }));
   expect(invoke).toHaveBeenCalledWith(
-    expect.objectContaining({ scope, action: 'open-target', path: 'report.docx', choose: false })
+    expect.objectContaining({ scope, action: 'open-target', path: 'report.docx' })
   );
   fireEvent.click(screen.getByRole('tab', { name: /note.txt/ }));
   expect(screen.getByRole('textbox', { name: 'File editor' })).toHaveValue('unsaved user draft');
@@ -1179,6 +1229,61 @@ async function edit() {
     target: { value: 'local draft' },
   });
 }
+it('routes only a live panel Git decision to the active workspace and rejects on close', async () => {
+  const sessionId = snapshotMock.sessionId;
+  const request = (id: string, session: string, direct: boolean) => requestAcpPermission({
+    sessionId: session,
+    toolCall: { toolCallId: id, title: 'git_branch_switch' },
+    options: [
+      { optionId: 'yes', name: 'Allow', kind: 'allow_once' },
+      { optionId: 'no', name: 'Reject', kind: 'reject_once' },
+    ],
+    _meta: { goose: { directToolCall: direct } },
+  }, controller.signal);
+  const controller = new AbortController();
+  const other = request('other', 'another-session', true);
+  const model = request('model', sessionId, false);
+  const decision = request('panel', sessionId, true);
+  render(<WorkspaceSubagentProvider expanded><div /></WorkspaceSubagentProvider>, { wrapper: IntlTestWrapper });
+  const dialog = await screen.findByRole('dialog', { name: 'Switch branches' });
+  expect(document.querySelector('[data-slot="dialog-overlay"]')).toBeNull();
+  expect(document.body.style.pointerEvents).not.toBe('none');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await expect(decision).resolves.toEqual({ outcome: { outcome: 'selected', optionId: 'no' } });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  act(() => controller.abort());
+  for (const pending of [other, model])
+    await expect(pending).resolves.toMatchObject({ outcome: { outcome: 'cancelled' } });
+});
+
+it('revalidates clean files on tab return and focus, including deletion and restoration', async () => {
+  const { scope } = panel();
+  const open = (filePath: string) => fireEvent(window, new CustomEvent('codebuddy:open-workspace-file', {
+    detail: { sessionId: scope.sessionId, filePath },
+  }));
+  let content = 'first version';
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'read-reference' && r.action !== 'read') return {};
+    if (!content) throw new Error('ENOENT');
+    return { document: { path: r.path, content, version: content } };
+  });
+  open('one.txt');
+  await screen.findByText(content);
+  open('two.txt');
+  await screen.findByRole('tab', { name: 'two.txt' });
+  content = 'externally edited';
+  fireEvent.click(screen.getByRole('tab', { name: 'one.txt' }));
+  await screen.findByText(content);
+  content = '';
+  fireEvent.focus(window);
+  expect(await screen.findByRole('alert')).toHaveTextContent('moved or deleted');
+  expect(screen.queryByText('externally edited')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  content = 'restored';
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  await screen.findByText(content);
+});
+
 it('refreshes an open preview on matching writes but protects unsaved edits', async () => {
   const scope = { sessionId: 'auto-read', root: 'D:\\fixture' };
   const panelWith = (messages: Message[]) => <WorkspacePanelContent
@@ -1317,7 +1422,842 @@ it('leaves an already visible child untouched and only expands a closed panel', 
     expect(screen.getAllByRole('tab', { name: 'Reviewer' })).toHaveLength(1);
   } finally { save.mockRestore(); }
 });
-it('removes Git and review launchers while keeping files and conversation changes', () => {
+it('checks the live ref after an external change and never claims sync on a failed check', async () => {
+  let oid = 'aaa1111';
+  let checks = 0;
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [{ id: 'aaa1111', subject: 'Original commit' }], outgoing: ['aaa1111'] };
+    if (r.overview === 'github') {
+      checks++;
+      if (!oid) throw new Error('offline');
+      return {
+        githubBranch: 'main',
+        github: {
+          nameWithOwner: 'octo/demo', defaultBranchRef: { name: 'main' },
+          ref: { target: { oid } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+        },
+      };
+    }
+    return {
+      checkout: {
+        slug: 'octo/demo', branch: 'main', remote: 'origin', head: 'aaa1111', tracking: 'ccc3333',
+        status: {
+          repository_root: 'D:\\fixture', branch: 'main', detached: false, upstream: 'origin/main',
+          ahead: 1, behind: 0, entries: [], truncated: false,
+        },
+        conflicts: {
+          has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [],
+        },
+      },
+    };
+  });
+  panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  expect(await screen.findByText('Commits match')).toBeVisible();
+  expect(await screen.findByText('On GitHub')).toBeVisible();
+  expect(screen.queryByText('To push')).toBeNull();
+  const work = screen.getByRole('button', { name: 'Workspace' });
+  fireEvent.mouseDown(work, { button: 2 });
+  expect(work).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.mouseDown(work, { button: 0 });
+  expect(work).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(work);
+  expect(work).toHaveAttribute('aria-pressed', 'true');
+  await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
+  fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
+  await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
+  expect(checks).toBe(1);
+  oid = 'bbb2222';
+  fireEvent.click(screen.getByTitle('Refresh'));
+  expect(await screen.findByText(/Remote differs/)).toBeVisible();
+  expect(screen.getByText(/bbb2222/)).toBeVisible();
+  oid = '';
+  fireEvent.click(screen.getByTitle('Refresh'));
+  expect(await screen.findByText(/GitHub unavailable/)).toBeVisible();
+  expect(screen.queryByText(/bbb2222/)).toBeNull();
+  expect(screen.queryByText('On GitHub')).toBeNull();
+  expect(screen.getByText('Original commit')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /Close GitHub/ }));
+  expect(screen.queryByRole('tab', { name: 'GitHub' })).toBeNull();
+});
+
+it('restores the GitHub page for each chat but fetches fresh data on return', async () => {
+  const checkedCommit = 'c'.repeat(40);
+  let title = 'Original PR';
+  let statusCheckRollup: { state: string } | null = { state: 'FAILURE' };
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (r.overview === 'github') return {
+      githubBranch: 'main',
+      github: {
+        nameWithOwner: 'octo/demo', ref: { target: { oid: checkedCommit, statusCheckRollup } }, issues: { nodes: [] },
+        pullRequests: { nodes: [{ number: 1, title, headRefName: 'topic', baseRefName: 'main', headRefOid: 'bbb2222' }] },
+      },
+    };
+    if (!r.overview) return { branches: ['main'], commits: [] };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head: 'aaa1111', tracking: 'aaa1111',
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: 'origin/main',
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const first = panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'PR & checks' }));
+  expect(await screen.findByText(title)).toBeVisible();
+  expect(screen.getByText('Checks failed')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'View details' }));
+  expect(window.electron.openExternal).toHaveBeenCalledWith(
+    `https://github.com/octo/demo/commit/${checkedCommit}/checks`
+  );
+  first.unmount();
+  const other = panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  expect(await screen.findByRole('button', { name: 'Timeline' })).toHaveAttribute('aria-pressed', 'true');
+  other.unmount();
+  title = 'Updated PR';
+  statusCheckRollup = null;
+  panel(first.scope.sessionId);
+  expect(await screen.findByRole('button', { name: 'PR & checks' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await screen.findByText(title)).toBeVisible();
+  expect(screen.queryByText('Checks failed')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'View details' })).toBeNull();
+  expect(screen.queryByText('No checks on this branch')).toBeNull();
+});
+
+it('keeps the pull in progress until the new checkout is read even with an older poll in flight', async () => {
+  const old = 'a'.repeat(40);
+  const next = 'b'.repeat(40);
+  let reads = 0;
+  let finishPoll!: () => void, finishPullRead!: () => void;
+  const poll = new Promise<void>(resolve => { finishPoll = resolve; });
+  const pulled = new Promise<void>(resolve => { finishPullRead = resolve; });
+  const pull = vi.spyOn(git, 'pullGitBranch').mockResolvedValue({
+    branch: 'main', remote: 'origin', status: 'pulled', operation: 'pull',
+  });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git' || !r.overview) return {};
+    if (r.overview === 'github') return { githubBranch: 'main', github: {
+      nameWithOwner: 'octo/demo', ref: { target: { oid: next } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+    } };
+    const read = ++reads;
+    if (read === 2) await poll;
+    if (read >= 3) await pulled;
+    const head = read >= 3 ? next : old;
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head, tracking: head,
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: 'origin/main',
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'team', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    await screen.findByText(/Remote differs/);
+    fireEvent(window, new Event('focus'));
+    await waitFor(() => expect(reads).toBe(2));
+    const button = screen.getByRole('button', { name: 'Pull' });
+    await act(async () => { fireEvent.click(button); });
+    expect(pull).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Remote differs/)).toBeNull();
+    await act(async () => finishPoll());
+    await waitFor(() => expect(reads).toBeGreaterThanOrEqual(3));
+    expect(button).toBeDisabled();
+    expect(screen.queryByText(/Remote differs/)).toBeNull();
+    await act(async () => finishPullRead());
+    expect(await screen.findByText('Commits match')).toBeVisible();
+  } finally {
+    finishPoll();
+    finishPullRead();
+    pull.mockRestore();
+  }
+});
+
+it('offers tracking rather than a comparison for an empty local main', async () => {
+  const tip = 'b'.repeat(40);
+  const track = vi.spyOn(git, 'switchGitBranch').mockResolvedValue({ branch: 'main', created: true });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [], branches: [] };
+    if (r.overview === 'github') return { githubBranch: 'main', github: {
+      nameWithOwner: 'octo/demo', ref: { target: { oid: tip } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+    } };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head: '', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  try {
+    const { scope } = panel();
+    fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Get code' }));
+    await waitFor(() => expect(track).toHaveBeenCalledWith(scope.sessionId, 'main', { remote: 'origin', head: tip }));
+  } finally { track.mockRestore(); }
+});
+
+it('lists newly published remote branches without fetching and tracks only the selected tip', async () => {
+  const head = 'a'.repeat(40);
+  const peer = 'b'.repeat(40);
+  const switchBranch = vi.spyOn(git, 'switchGitBranch').mockResolvedValue({ branch: 'qa/peer', created: true });
+  let release!: () => void;
+  const wait = new Promise<void>(resolve => { release = resolve; });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [{ id: head, subject: 'Base' }], branches: ['main'] };
+    if (r.overview === 'branches') return {
+      remoteBranches: { slug: 'octo/demo', remote: 'origin', tips: [{ name: 'main', head }, { name: 'qa/peer', head: peer }] },
+    };
+    if (r.overview === 'github') {
+      await wait;
+      return { githubBranch: 'main', github: {
+        nameWithOwner: 'octo/demo', ref: { target: { oid: head } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+      } };
+    }
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head, tracking: head,
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: 'origin/main',
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'team', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    const picker = await screen.findByTitle('Switch or create branch · main');
+    expect(screen.getByRole('button', { name: 'Push' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Pull' })).toBeDisabled();
+    release();
+    await screen.findByText('Commits match');
+    fireEvent.click(picker);
+    await screen.findByText('qa/peer');
+    expect(screen.getByText('Local copy')).toBeVisible();
+    expect(switchBranch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Track & switch' }));
+    await waitFor(() => expect(switchBranch).toHaveBeenCalledWith('team', 'qa/peer', { remote: 'origin', head: peer }));
+  } finally { switchBranch.mockRestore(); }
+});
+
+it('separates inherited history on first publish and keeps the approval bound to the original preview', async () => {
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [{ id: 'aaa1111', subject: 'Latest' }], branches: ['topic', 'main'] };
+    if (r.overview === 'github') return { githubBranch: 'topic', github: {
+      nameWithOwner: 'octo/demo', ref: null, issues: { nodes: [] }, pullRequests: { nodes: [] },
+    } };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'topic', remote: 'origin', head: 'aaa1111', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'topic', detached: false, upstream: null,
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const fresh = { id: 'aaa1111', subject: 'New case' };
+  const old = { id: 'bbb2222', subject: 'Initial price' };
+  const preview = vi.spyOn(git, 'previewGitPush').mockResolvedValue({
+    remote: 'origin', remoteDestination: 'https://github.com/octo/demo.git',
+    branch: 'topic', head: fresh.id, outgoingCommitCount: 2, outgoingCommits: [fresh, old],
+    changedPaths: ['test.js', 'app.js'], pathsTruncated: false, sensitivePaths: [],
+    blockedReasons: [], preflightId: 'checked-snapshot',
+    firstPush: {
+      fresh: { commits: [fresh], count: 1, paths: ['test.js'], pathCount: 1 },
+      inherited: { commits: [old], count: 1, paths: ['app.js'], pathCount: 1 },
+    },
+  });
+  const push = vi.spyOn(git, 'pushGitBranch').mockRejectedValue(new Error('remote changed'));
+  try {
+    const { scope } = panel();
+    fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+    await screen.findByText('Branch not published');
+    fireEvent.click(screen.getByRole('button', { name: 'Push' }));
+    const dialog = within(await screen.findByRole('group', { name: 'Publish a new branch' }));
+    expect(dialog.getByText('github.com/octo/demo')).toBeVisible();
+    expect(dialog.getByText('topic')).toBeVisible();
+    expect(dialog.getByText('test.js')).toBeVisible();
+    expect(dialog.getByText('app.js')).not.toBeVisible();
+    fireEvent.click(dialog.getByText(/Already on remote/));
+    expect(dialog.getByText('app.js')).toBeVisible();
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: 'Publish branch' }));
+    await screen.findByText('remote changed');
+    expect(push).toHaveBeenCalledWith(scope.sessionId, {
+      branch: 'topic', remote: 'origin', preflightId: 'checked-snapshot',
+    });
+  } finally {
+    preview.mockRestore();
+    push.mockRestore();
+  }
+});
+
+it('blocks repeat pushes across a remount and until GitHub confirms the new tip', async () => {
+  const head = 'a'.repeat(40);
+  let finish!: () => void, verify!: () => void;
+  const sending = new Promise<void>(resolve => { finish = resolve; });
+  const checking = new Promise<void>(resolve => { verify = resolve; });
+  let sent = false;
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [{ id: head, subject: 'Latest' }], branches: ['main'] };
+    if (r.overview === 'github') {
+      if (sent) await checking;
+      return { githubBranch: 'main', github: {
+        nameWithOwner: 'octo/demo', ref: sent ? { target: { oid: head } } : null,
+        issues: { nodes: [] }, pullRequests: { nodes: [] },
+      } };
+    }
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head, tracking: '',
+      status: { repository_root: 'D:/push', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const preview = vi.spyOn(git, 'previewGitPush').mockResolvedValue({
+    remote: 'origin', remoteDestination: 'https://github.com/octo/demo.git',
+    branch: 'main', head, outgoingCommitCount: 1, outgoingCommits: [{ id: head, subject: 'Latest' }],
+    changedPaths: ['a.js'], pathsTruncated: false, sensitivePaths: [], blockedReasons: [], preflightId: 'snapshot',
+  });
+  const push = vi.spyOn(git, 'pushGitBranch').mockImplementation(async () => {
+    await sending;
+    sent = true;
+    return { remote: 'origin', branch: 'main', operation: 'push', status: 'ok' };
+  });
+  const show = (sessionId: string) => render(<WorkspaceGit active running={false} wide={false}
+    messages={[]} scope={{ sessionId, root: 'D:/push' }} />, { wrapper: IntlTestWrapper });
+  const button = () => screen.getByRole('button', { name: 'Push' });
+  try {
+    const original = show('a');
+    await screen.findByText('Branch not published');
+    fireEvent.click(button());
+    const dialog = within(await screen.findByRole('group', { name: 'Review push' }));
+    expect(dialog.getByText('main')).toBeVisible();
+    const confirm = dialog.getByRole('button', { name: 'Push' });
+    await waitFor(() => expect(confirm).toBeEnabled());
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+    original.unmount();
+    show('b');
+    await screen.findByTitle('Branch not published');
+    expect(button()).toBeDisabled();
+    fireEvent.click(button());
+    await act(async () => { finish(); await sending; });
+    expect(button()).toBeDisabled();
+    await act(async () => { verify(); await checking; });
+    await screen.findByText('Commits match');
+    expect(button()).toBeDisabled();
+    expect(preview).toHaveBeenCalledTimes(1);
+    expect(push).toHaveBeenCalledTimes(1);
+  } finally {
+    finish();
+    verify();
+    preview.mockRestore();
+    push.mockRestore();
+  }
+});
+
+it('isolates the chat checkout and commit draft when switching project repositories with identical refs', async () => {
+  const chat = { name: 'Chat', createdAt: '', updatedAt: '', messageCount: 1, sidebarPlacement: 'project' as const };
+  const list = vi.spyOn(sessions, 'acpListSessions').mockResolvedValue({ nextCursor: null, sessions: [
+    { ...chat, id: 'a', workingDir: 'D:/a', sidebarProjectDir: 'D:/b' },
+    { ...chat, id: 'b', workingDir: 'D:/b' },
+    { ...chat, id: 'other', workingDir: 'D:/other' },
+  ] });
+  const control = vi.spyOn(connections, 'getAcpControlClient').mockRejectedValue(Error('No linked folders'));
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (r.overview === 'project') return { repository: true };
+    return { checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: { repository_root: r.scope.root, branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: r.scope.root,
+        entries: [{ path: 'same.md', index_status: 'M', worktree_status: ' ', original_path: null }] },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  async function switchTo(path: string) {
+    fireEvent.pointerDown(await screen.findByRole('button', { name: 'Switch repository' }), { button: 0, ctrlKey: false });
+    fireEvent.click(await screen.findByRole('menuitem', { name: new RegExp(path) }));
+  }
+  try {
+    render(<ProjectGit active wide={false} scope={{ sessionId: 'a', root: 'D:/a' }}
+      draftRef={{ current: null }} initialPage="work" messages={[]} running={false} />, { wrapper: IntlTestWrapper });
+    const input = await screen.findByRole('textbox', { name: 'Commit message' });
+    fireEvent.change(input, { target: { value: 'A only' } });
+    await switchTo('D:/b');
+    expect(await screen.findByRole('button', { name: 'Open chat' })).toBeVisible();
+    expect(screen.queryByRole('textbox', { name: 'Commit message' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Unstage same.md' })).toBeDisabled();
+    await switchTo('D:/a');
+    expect(await screen.findByRole('textbox', { name: 'Commit message' })).toHaveValue('A only');
+    const roots = invoke.mock.calls.map(([r]) => r.scope).filter(Boolean);
+    expect(roots.some(s => s.root === 'D:/b' && s.sessionId === '')).toBe(true);
+    expect(roots.every(s => s.root === 'D:/a' || (s.root === 'D:/b' && !s.sessionId))).toBe(true);
+  } finally {
+    control.mockRestore();
+    list.mockRestore();
+  }
+});
+
+it('shows the commit form only while files are staged and restores its draft on restaging', async () => {
+  let staged = false;
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'snapshot',
+        entries: [{ path: 'README.md', index_status: staged ? 'M' : ' ', worktree_status: staged ? ' ' : 'M', original_path: null }],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [] });
+  const stage = vi.spyOn(git, 'stageGitPaths').mockImplementation(async (_, paths) => {
+    staged = true;
+    return { stagedPaths: paths };
+  });
+  const unstage = vi.spyOn(git, 'unstageGitPaths').mockImplementation(async (_, paths) => {
+    staged = false;
+    return { unstagedPaths: paths };
+  });
+  try {
+    render(
+      <WorkspaceGit scope={{ sessionId: 'draft-first', root: 'D:/fixture' }}
+        initialPage="work" active running={false} wide={false} messages={[]} />,
+      { wrapper: IntlTestWrapper }
+    );
+    expect(await screen.findByRole('button', { name: 'Stage all' })).toBeEnabled();
+    expect(screen.queryByRole('textbox', { name: 'Commit message' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Commit' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'All changes' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Stage README.md' }));
+    const field = await screen.findByRole('textbox', { name: 'Commit message' });
+    const submit = screen.getByRole('button', { name: 'Commit' });
+    expect(submit).toBeDisabled();
+    fireEvent.change(field, { target: { value: 'Update docs' } });
+    await waitFor(() => expect(submit).toBeEnabled());
+    expect(stage).toHaveBeenCalledWith('draft-first', ['README.md']);
+    expect(screen.getByRole('button', { name: 'Unstage all' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Unstage README.md' }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Commit message' })).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Stage all' }));
+    expect(await screen.findByRole('textbox', { name: 'Commit message' })).toHaveValue('Update docs');
+  } finally {
+    stage.mockRestore();
+    unstage.mockRestore();
+  }
+});
+
+it('keeps commit drafts per conversation until the checkout changes or the tab closes', async () => {
+  let head = 'aaaa111';
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head, tracking: '',
+      status: {
+        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'snapshot',
+        entries: [{ path: 'receipt.json', index_status: 'A', worktree_status: ' ', original_path: null }],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [] });
+  const first = panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Work.* 1/ }));
+  const field = () => screen.findByRole('textbox', { name: 'Commit message' });
+  fireEvent.change(await field(), { target: { value: 'Draft A' } });
+  first.unmount();
+  const second = panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  fireEvent.click(await screen.findByRole('button', { name: /Work.* 1/ }));
+  expect(await field()).toHaveValue('');
+  second.unmount();
+  const back = panel(first.scope.sessionId);
+  expect(await field()).toHaveValue('Draft A');
+  back.unmount();
+  head = 'bbbb222';
+  panel(first.scope.sessionId);
+  expect(await field()).toHaveValue('');
+});
+
+it('explains disk exhaustion on commit, keeps the draft and never retries automatically', async () => {
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'snapshot',
+        entries: [{ path: 'receipt.json', index_status: 'A', worktree_status: ' ', original_path: null }],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [{ id: 'aaaa111', subject: 'Initial' }] });
+  const commit = vi.spyOn(git, 'commitStagedGitChanges')
+    .mockRejectedValueOnce(new Error('ENOSPC: no space left on device, write'))
+    .mockRejectedValueOnce(new Error('Commit author missing'));
+  try {
+    const draftRef = { current: null };
+    const workingTree = (
+      <IntlProvider locale="zh-CN">
+        <WorkspaceGit scope={{ sessionId: 'disk-full', root: 'D:/fixture' }}
+          draftRef={draftRef} active running={false} wide={false} messages={[]} />
+      </IntlProvider>
+    );
+    const view = render(workingTree);
+    fireEvent.click(await screen.findByRole('button', { name: /工作区 1/ }));
+    const field = screen.getByPlaceholderText('简述这次改动');
+    fireEvent.change(field, { target: { value: '新增小票' } });
+    const submit = screen.getByRole('button', { name: '提交' });
+    fireEvent.click(submit);
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('磁盘空间不足');
+    expect(alert).not.toHaveTextContent('ENOSPC');
+    expect(field).toHaveValue('新增小票');
+    expect(commit).toHaveBeenCalledTimes(1);
+    fireEvent.click(submit);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Commit author missing');
+    // The right pane unmounts its contents when the collapse animation ends.
+    view.rerender(<></>);
+    view.rerender(workingTree);
+    fireEvent.click(await screen.findByRole('button', { name: /工作区 1/ }));
+    expect(await screen.findByRole('textbox', { name: '提交说明' })).toHaveValue('新增小票');
+    expect(commit).toHaveBeenCalledTimes(2);
+  } finally {
+    commit.mockRestore();
+  }
+});
+
+it('restores a repository draft only in its own chat until explicitly dismissed', async () => {
+  const old = window.electron;
+  window.electron = { ...old, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/book'] }) };
+  try {
+    const first = panel();
+    fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+    fireEvent.click(await screen.findByText('Link existing repository'));
+    const url = 'https://github.com/alice/book.git';
+    fireEvent.change(await screen.findByRole('textbox'), { target: { value: url } });
+    expect(await screen.findByRole('button', { name: 'alice/book', pressed: true })).toBeVisible();
+    first.unmount();
+    const other = panel();
+    fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+    await screen.findByText('Link existing repository');
+    expect(screen.queryByDisplayValue(url)).toBeNull();
+    other.unmount();
+    panel(first.scope.sessionId);
+    fireEvent.keyDown(await screen.findByDisplayValue(url), { key: 'Escape' });
+    fireEvent.click(await screen.findByText('Link existing repository'));
+    expect(await screen.findByRole('textbox')).toHaveValue('');
+  } finally { window.electron = old; }
+});
+
+it('reports an empty repository check without claiming a failed refresh succeeded', async () => {
+  const view = panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  await screen.findByText('Link existing repository');
+  const refresh = screen.getByRole('button', { name: 'Refresh' });
+  fireEvent.click(refresh);
+  await screen.findByText('Checked · No Git repository');
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action === 'review-git') throw Error('read failed');
+    return {};
+  });
+  fireEvent.click(refresh);
+  await screen.findByText('Cannot read this repository');
+  expect(screen.queryByText('Checked · No Git repository')).toBeNull();
+  view.unmount();
+});
+
+it('rechecks the local receipt when a closed link form finishes and on refresh', async () => {
+  let check!: () => void, retry!: () => void;
+  const receipt = new Promise<void>(resolve => { check = resolve; });
+  const linking = new Promise<void>(resolve => { retry = resolve; });
+  let pending: string | undefined;
+  let complete!: () => void;
+  const result = new Promise<void>(resolve => { complete = resolve; });
+  const old = window.electron;
+  window.electron = { ...old, githubCliStatus: vi.fn().mockResolvedValue({ state: 'connected', login: 'alice' }) };
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action === 'github-publish') {
+      await (r.mode === 'retry' ? linking : result);
+      pending = r.slug;
+      return { githubLink: { pending } };
+    }
+    if (r.action === 'github-link-status') {
+      await receipt;
+      return { githubLink: { pending } };
+    }
+    return {};
+  });
+  const draftRef = { current: null };
+  const show = () => render(<WorkspaceGit scope={{ sessionId: 'a', root: 'D:/link' }}
+    draftRef={draftRef} active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+  try {
+    const first = show();
+    await screen.findByText('No Git repository in this workspace');
+    expect(screen.queryByText('Create private repository')).toBeNull();
+    await act(async () => { check(); await receipt; });
+    fireEvent.click(await screen.findByText('Create private repository'));
+    const name = screen.getByPlaceholderText('Repository name');
+    await waitFor(() => expect(name.closest('label')).toHaveTextContent('alice/'));
+    fireEvent.change(name, { target: { value: 'demo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create and link' }));
+    expect(invoke).toHaveBeenCalledWith(expect.objectContaining({
+      action: 'github-publish', mode: 'create', slug: 'alice/demo',
+    }));
+    first.unmount();
+    const second = show();
+    await screen.findByText('No Git repository in this workspace');
+    expect(screen.queryByText('Create private repository')).toBeNull();
+    expect(screen.queryByText('Link existing repository')).toBeNull();
+    expect(screen.queryByDisplayValue('demo')).toBeNull();
+    await act(async () => { complete(); await result; });
+    fireEvent.click(await screen.findByText('Retry linking'));
+    second.unmount();
+    show();
+    await screen.findByText('No Git repository in this workspace');
+    expect(screen.queryByText('Create private repository')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Retry linking' })?.matches(':enabled')).toBeFalsy();
+    await act(async () => { retry(); await linking; });
+    expect(await screen.findByRole('button', { name: 'Retry linking' })).toBeEnabled();
+    expect(invoke.mock.calls.filter(([r]) => r.action === 'github-publish')).toHaveLength(2);
+    pending = undefined;
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await screen.findByText('Create private repository');
+  } finally { window.electron = old; }
+});
+
+it('keeps the actual clone result after closing its panel without opening another chat', async () => {
+  const old = window.electron;
+  let complete!: (value: string) => void;
+  const result = new Promise<string>(resolve => { complete = resolve; });
+  const open = vi.fn();
+  window.electron = {
+    ...old, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/test'] }),
+    githubClone: vi.fn(() => result),
+  };
+  const panel = () => render(<IntlProvider locale="zh-CN"><GitHubProjectButton onOpen={open} /></IntlProvider>);
+  try {
+    const first = panel();
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(screen.getByRole('button', { name: '克隆' }));
+    first.unmount();
+    panel();
+    expect(screen.getByRole('status')).toHaveTextContent('正在克隆');
+    await act(async () => { complete('D:/fixture/test-2'); await result; });
+    expect(screen.getByRole('status')).toHaveTextContent('test-2');
+    expect(screen.getByRole('button', { name: '打开项目' })).toBeEnabled();
+    expect(window.electron.githubClone).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '关闭提示' }));
+  } finally {
+    window.electron = old;
+  }
+});
+
+it('keeps another chat’s unsubmitted clone URL when dismissing a background result', async () => {
+  const old = window.electron;
+  window.electron = {
+    ...old, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/test'] }),
+    githubClone: vi.fn().mockResolvedValue('D:/fixture/test'),
+  };
+  const draft = { current: null };
+  const show = (saved?: typeof draft) => render(
+    <IntlProvider locale="zh-CN"><GitHubProjectButton draft={saved} /></IntlProvider>
+  );
+  try {
+    const other = show(draft);
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    const url = 'https://github.com/alice/book.git';
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: url } });
+    other.unmount();
+    const source = show();
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(screen.getByRole('button', { name: '克隆' }));
+    await screen.findByRole('button', { name: '打开项目' });
+    source.unmount();
+    const restored = show(draft);
+    fireEvent.click(screen.getByRole('button', { name: '关闭提示' }));
+    expect(screen.getByRole('textbox')).toHaveValue(url);
+    restored.unmount();
+    show(draft);
+    expect(screen.getByRole('textbox')).toHaveValue(url);
+    expect(window.electron.githubClone).toHaveBeenCalledTimes(1);
+  } finally { window.electron = old; }
+});
+
+it('opens the clone form immediately but does not list repositories when offline', async () => {
+  const old = window.electron;
+  const githubProjects = vi.fn();
+  window.electron = {
+    ...old, githubProjects,
+    requestNetworkAccess: vi.fn().mockResolvedValue(false),
+    getSetting: vi.fn().mockResolvedValue(false),
+  };
+  try {
+    render(<IntlProvider locale="zh-CN"><GitHubProjectButton /></IntlProvider>);
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    expect(screen.getByRole('textbox')).toBeVisible();
+    expect(await screen.findByRole('alert')).toHaveTextContent('联网已关闭');
+    expect(githubProjects).not.toHaveBeenCalled();
+  } finally { window.electron = old; }
+});
+
+it('drops old repository pages and ignores in-flight responses when the GitHub account changes', async () => {
+  const old = window.electron;
+  let changed!: () => void;
+  let finish!: (page: { login: string; repos: string[] }) => void;
+  const githubProjects = vi.fn()
+    .mockResolvedValueOnce({ login: 'alice', repos: Array.from({ length: 50 }, (_, i) => 'alice/repo-' + i) })
+    .mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }))
+    .mockResolvedValueOnce({ login: 'bob', repos: ['bob/book'] });
+  window.electron = {
+    ...old, githubProjects,
+    on: (channel, listener) => {
+      if (channel === 'github-account-changed') changed = () => listener({} as IpcRendererEvent);
+    },
+  };
+  try {
+    render(<IntlProvider locale="zh-CN"><GitHubProjectButton /></IntlProvider>);
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    fireEvent.click(await screen.findByRole('button', { name: '加载更多' }));
+    await waitFor(() => expect(githubProjects).toHaveBeenLastCalledWith(2));
+    act(() => changed());
+    expect(await screen.findByText('bob/book')).toBeVisible();
+    await act(async () => finish({ login: 'alice', repos: ['alice/late'] }));
+    expect(screen.queryByText(/^alice\//)).toBeNull();
+    expect(githubProjects).toHaveBeenLastCalledWith(1);
+  } finally { window.electron = old; }
+});
+
+it('leaves the clone form when opening the completed project without changing chats', async () => {
+  const old = window.electron;
+  const open = vi.fn();
+  window.electron = {
+    ...old, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/test'] }),
+    githubClone: vi.fn().mockResolvedValue('D:/fixture/test-3'),
+  };
+  try {
+    render(<IntlProvider locale="zh-CN"><GitHubProjectButton onOpen={open} /></IntlProvider>);
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(screen.getByRole('button', { name: '克隆' }));
+    fireEvent.click(await screen.findByRole('button', { name: '打开项目' }));
+    expect(open).toHaveBeenCalledWith('D:/fixture/test-3');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('button', { name: '克隆' })).toBeNull();
+    expect(window.electron.githubClone).toHaveBeenCalledTimes(1);
+  } finally { window.electron = old; }
+});
+
+it('explains disk exhaustion during a clone and leaves the URL ready to retry', async () => {
+  const old = window.electron;
+  window.electron = {
+    ...old,
+    githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/test'] }),
+    githubClone: vi.fn().mockRejectedValueOnce(new Error("Error invoking remote method 'github-clone': Error: ENOSPC: disk full"))
+      .mockResolvedValueOnce('D:/fixture/test'),
+  };
+  try {
+    render(<IntlProvider locale="zh-CN"><GitHubProjectButton /></IntlProvider>);
+    fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
+    fireEvent.click(await screen.findByText('alice/test'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '克隆' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('磁盘空间不足');
+    expect(screen.getByRole('textbox')).toHaveValue('alice/test');
+    fireEvent.click(screen.getByRole('button', { name: '克隆' }));
+    expect(await screen.findByRole('button', { name: '打开项目' })).toBeEnabled();
+    expect(window.electron.githubClone).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole('button', { name: '关闭提示' }));
+  } finally {
+    window.electron = old;
+  }
+});
+
+it('keeps history mounted when opening the branch picker or refreshing the same checkout', async () => {
+  let head = 'aaaa111';
+  let delay = false;
+  let release!: () => void;
+  const waiting = new Promise<void>(resolve => { release = resolve; });
+  let requests = 0;
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (r.range) return r.file ? { patch: '' } : {
+      gitFiles: ['one.md', 'two.md'].map(path => ({ path, added: 2, removed: 0 })),
+    };
+    if (!r.overview) {
+      requests++;
+      if (delay) return new Promise(() => {});
+      return { branches: ['main', 'topic'], commits: [{ id: head, subject: 'Original revision' }] };
+    }
+    await waiting;
+    return {
+      checkout: {
+        slug: '', branch: 'main', remote: '', head, tracking: '',
+        status: {
+          repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+          ahead: 0, behind: 0, entries: [], truncated: false,
+        },
+        conflicts: {
+          has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [],
+        },
+      },
+    };
+  });
+  panel();
+  fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+  await waitFor(() => expect(requests).toBe(1));
+  expect(screen.queryByText('Original revision')).toBeNull();
+  release();
+  expect(await screen.findByRole('button', { name: 'Timeline' })).toHaveAttribute('aria-pressed','true');
+  const original = await screen.findByText('Original revision');
+  expect(requests).toBe(1);
+  const list = original.closest('.wg-pane')!;
+  fireEvent.scroll(list, { target: { scrollTop: 245 } });
+  fireEvent.click(original);
+  const file = await screen.findByText('two.md');
+  fireEvent.click(file);
+  for (const tab of ['PR & checks', 'Issues', 'Workspace']) {
+    fireEvent.click(screen.getByRole('button', { name: tab }));
+    expect(file).not.toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
+    expect(file).toBeVisible();
+    expect(file.closest('button')).toHaveAttribute('aria-pressed', 'true');
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Back to timeline' }));
+  let row = await screen.findByText('Original revision');
+  expect(row.closest('.wg-pane')?.scrollTop).toBe(245);
+  const oldElectron = window.electron;
+  try {
+    window.electron = { ...oldElectron, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: [] }) };
+    fireEvent.click(screen.getByRole('button', { name: 'Clone from GitHub' }));
+    fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Search or paste a GitHub URL' }), { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Clone from GitHub' })).toHaveFocus();
+    row = screen.getByText('Original revision');
+    expect(row.closest('.wg-pane')?.scrollTop).toBe(245);
+  } finally {
+    window.electron = oldElectron;
+  }
+  delay = true;
+  fireEvent.click(screen.getByRole('button', { name: 'main' }));
+  expect(await screen.findByRole('dialog', { name: 'Branches' })).toHaveTextContent('topic');
+  expect(row).toBeVisible();
+  fireEvent.keyDown(document, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  fireEvent.click(screen.getByTitle('Refresh'));
+  await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
+  expect(row).toBeVisible();
+  head = 'bbbb222';
+  fireEvent.click(screen.getByTitle('Refresh'));
+  await waitFor(() => expect(screen.queryByText('Original revision')).toBeNull());
+});
+
+it('keeps the new GitHub panel separate from files and conversation changes', () => {
   panel();
   expect(screen.queryByRole('tab', { name: 'Git and review' })).toBeNull();
   expect(screen.queryByRole('button', { name: /Git and review\s*Inspect/ })).toBeNull();
@@ -1644,4 +2584,31 @@ it('retains recent child views across switches and releases closed or evicted vi
     detail: { sessionId: scope.sessionId },
   }));
   expect(screen.queryAllByText(/^child-conversation:/)).toHaveLength(0);
+});
+
+it('bounds large Git lists and restores the workspace after leaving the tab', async () => {
+  const entries = Array.from({ length: 500 }, (_, i) => ({
+    path: 'item-' + i, index_status: ' ', worktree_status: 'M', original_path: null,
+  }));
+  invoke.mockImplementation(async () => ({ checkout: {
+    slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+    status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+      ahead: 0, behind: 0, truncated: false, entries },
+    conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+  }}));
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+  try {
+    const view = (active: boolean) => <WorkspaceGit scope={{sessionId:'long', root:'D:/fixture'}}
+      initialPage="work" active={active} running={false} wide={false} messages={[]} />;
+    const {container, rerender} = render(view(true), { wrapper: IntlTestWrapper });
+    await screen.findByText('item-0');
+    const pane = container.querySelector('.wg-pane')!;
+    fireEvent.scroll(pane, { target: {scrollTop: 1280} });
+    rerender(view(false));
+    rerender(view(true));
+    expect(container.querySelector('.wg-pane')?.scrollTop).toBe(1280);
+    expect(container.querySelectorAll('.wg-file').length).toBeLessThan(100);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

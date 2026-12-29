@@ -32,6 +32,8 @@ import { cn } from '../utils';
 import {
   formatToolAction,
   formatToolCompleted,
+  gitActionLabel,
+  githubReadLabel,
   isTaskContractCheck,
   isWebSearchTool,
   toolFilePath,
@@ -47,8 +49,9 @@ import type { ContentBlock } from '../types/message';
 import { parseToolAuditReceipt } from '../acp/adapter/toolAudit';
 
 import ToolApprovalButtons from './ToolApprovalButtons';
+import { selectNativeText } from '../utils/nativeLocalization';
 import BusinessApprovalScope from './BusinessApprovalScope';
-import { ToolApprovalTarget } from './ToolCallConfirmation';
+import { ApprovalText, ToolApprovalTarget } from './ToolCallConfirmation';
 import { ToolAuditDetails, ToolAuditSummary } from './ToolAuditReceiptView';
 import { defineMessages, useIntl } from '../i18n';
 import { formatCodeProActivityState } from './codepro/codeProPresentation';
@@ -380,6 +383,8 @@ export default function ToolCallWithResponse({
   confirmationContent,
   isApprovalClicked,
 }: ToolCallWithResponseProps) {
+  const intl = useIntl();
+  const { locale } = intl;
   const liveApproval = useSyncExternalStore(
     subscribeAcpPermissionRequests,
     () =>
@@ -408,6 +413,9 @@ export default function ToolCallWithResponse({
   const shouldShowMcpContent = !isPendingApproval;
 
   const showInlineApproval = isPendingApproval && confirmationContent && sessionId;
+  const githubRead = showInlineApproval && githubReadLabel(locale, confirmationContent.toolName);
+  const gitAction = githubRead || (showInlineApproval && confirmationContent.extensionSource === 'builtin'
+    ? gitActionLabel(locale, confirmationContent.toolName) : undefined);
   const memoryApproval = confirmationContent
     ? parseProjectMemoryApproval(
         confirmationContent.toolName,
@@ -431,7 +439,11 @@ export default function ToolCallWithResponse({
               : 'rounded-lg border border-border-primary'
         )}
       >
-        <ToolCallView
+        {gitAction ? (
+          <div className="px-2 pt-2 text-sm font-semibold">
+            {selectNativeText(locale, `Allow CodeBuddy to ${gitAction[0].toLowerCase()+gitAction.slice(1)}?`, `是否允许${gitAction}？`, `是否允許${gitAction}？`)}
+          </div>
+        ) : <ToolCallView
           {...{
             computerTarget,
             sessionId,
@@ -450,7 +462,7 @@ export default function ToolCallWithResponse({
             notifications,
             isStreamingMessage,
           }}
-        />
+        />}
         {/* Inline approval UI */}
         {showGeneratedMedia && sessionId && !isPendingApproval && (
           <GeneratedMedia sessionId={sessionId} toolName={toolCall.name} response={toolResponse} />
@@ -458,9 +470,7 @@ export default function ToolCallWithResponse({
         {showInlineApproval && (
           <div className="px-2 pb-2">
             {confirmationContent.prompt && (
-              <div className="py-2 text-sm font-medium text-text-primary">
-                {confirmationContent.prompt}
-              </div>
+              <ApprovalText text={confirmationContent.prompt} />
             )}
             <div>
               <ToolApprovalTarget
@@ -474,6 +484,7 @@ export default function ToolCallWithResponse({
               <ToolApprovalButtons
                 data={{
                   id: confirmationContent.id,
+                  confirmLabel: gitAction && !githubRead ? selectNativeText(locale, 'Allow', '允许' + gitAction, '允許' + gitAction) : undefined,
                   toolName: confirmationContent.toolName,
                   prompt: confirmationContent.prompt ?? undefined,
                   sessionId,
@@ -1076,6 +1087,7 @@ function ToolCallView({
           )}
           {readable && (
             <CodeProToolContent
+              status={toolCallStatus}
               request={toolRequest}
               name={toolCall.name}
               args={toolCall.arguments ?? {}}
@@ -1130,6 +1142,7 @@ function ToolCallView({
       >
         {readable && (
           <CodeProToolContent
+            status={toolCallStatus}
             request={toolRequest}
             name={toolCall.name}
             args={toolCall.arguments ?? {}}

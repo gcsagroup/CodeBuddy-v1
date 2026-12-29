@@ -68,9 +68,18 @@ export function SessionSearchDialog({ open, onOpenChange, onSelect }: {
     return () => { active = false; window.clearTimeout(timer); };
   }, [open, query, retry]);
   useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest' }); }, [selected]);
-  const choose = (item: SessionListItem) => { onOpenChange(false); onSelect(item.id); };
+  const opener = useRef<HTMLElement | null>(null);
+  const choose = (item: SessionListItem) => { opener.current = null; onOpenChange(false); onSelect(item.id); };
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="sm:max-w-xl gap-3" onOpenAutoFocus={event => { event.preventDefault(); input.current?.focus(); }}>
+    <DialogContent className="sm:max-w-xl gap-3" onOpenAutoFocus={event => {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      event.preventDefault();
+      input.current?.focus();
+    }} onCloseAutoFocus={event => {
+      if (!opener.current?.isConnected) return;
+      event.preventDefault();
+      opener.current.focus({ preventScroll: true });
+    }}>
       <DialogTitle>{text('Search conversations', '搜索会话', '搜尋對話')}</DialogTitle>
       <DialogDescription>{text('Search titles and message text. Archived conversations are in Settings → Archived chats.', '搜索标题和聊天正文；归档会话请在「设置 → 已归档的聊天」中查看。', '搜尋標題與聊天內文；封存對話請在「設定 → 已封存的聊天」中查看。')}</DialogDescription>
       <div className="flex items-center gap-2 rounded-lg border border-border-primary px-3 py-2">

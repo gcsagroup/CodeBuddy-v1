@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "セッション推定。送信時に選択したモデルの入力・出力予算を確認します"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "自動圧縮のしきい値"
-  },
   "contextHint.unknown": {
     "defaultMessage": "不明"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "グループを折りたたむ"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "チャットを移動"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "チャットはまだありません"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "グループを展開"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "このチャットでは引き続き元のフォルダーと Git リポジトリを使用します。"
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "プロジェクトを一覧から外す"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "プロジェクトに戻す"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "{section} のオプション"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "現在のフォルダーからプロジェクトを作成"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "ワークスペースを変更する前に、現在のタスクを停止してください。"
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "プランの修正を提案…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "セッションの操作"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "キャンセル"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "閉じる"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "セッションの名前を変更"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "セッションの名前を変更"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "セッションの名前を変更しました"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "保存"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "保存中..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "セッションJSONを表示"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "リードはリスクに基づいて専門担当者を選び、このバージョンの根拠を独立して確認する。ブロッカー、既知の不具合、完了した確認、不足事項、リリースノートを報告する。自動公開はしない。"
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "リードは単独で回答するか、委任して要約できます。コラボレーションでは引き継ぎと独立したチェックも追跡します。追加の呼び出しにより、時間とトークン使用量が増える可能性があります。"
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "現在の上限。モデルの容量は未確認です"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "このモデルでは思考をオフにできません。最低レベルは {level} です。"
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "コンテキストウィンドウ"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "サービスの既定値"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "モデルが思考レベルを選択します。思考をオフにする設定ではありません。"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "推論の強度を保存できませんでした。再試行してください。"
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "チームの最新の下書き {id} を読み込んで調整してください："
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "プロジェクトに移動"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "タスクに移動"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "プロジェクト名を変更"
   }
 }

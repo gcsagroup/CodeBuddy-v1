@@ -764,13 +764,16 @@ export default function BaseChat({
           sessionId, messageId: saved.messageId, readingOffset: saved.readingOffset,
           request: ++navigationSequence.current,
         });
-      } else if (!sameHistory || scrollRef.current.isFollowing) scrollRef.current.scrollToBottom();
+      } else if (readyHistory?.sessionId !== sessionId || scrollRef.current.isFollowing) {
+        // A hidden cached chat keeps its viewport even when replay rows are released.
+        scrollRef.current.scrollToBottom();
+      }
       setReadyHistory(historyCommit);
     };
     historyCommit.positionAtTail = positionAtTail;
     if (historyCommit.rendered) positionAtTail();
     return () => { historyCommit.positionAtTail = undefined; };
-  }, [hasHistory, historyCommit, readyHistory, sameHistory, location.key, sessionId]);
+  }, [hasHistory, historyCommit, readyHistory, location.key, sessionId]);
 
   const showHistoryLoading =
     loadingHistory ||

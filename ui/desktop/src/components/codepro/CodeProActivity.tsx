@@ -887,7 +887,7 @@ export function CodeProActivityTimeline({
                 following.current =
                   element.scrollHeight - element.clientHeight - element.scrollTop <= 24;
               }}
-              className="mt-1 max-h-64 space-y-0.5 overflow-y-auto overscroll-contain pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
+              className="mt-1 max-h-64 space-y-0.5 overflow-y-auto overscroll-x-contain overscroll-y-auto pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
             >
               {activities.map((activity, index) => {
                 const summary = formatCodeProActivitySummary(intl, activity);

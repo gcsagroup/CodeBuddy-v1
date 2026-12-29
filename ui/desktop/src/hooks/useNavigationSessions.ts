@@ -58,6 +58,8 @@ export function sessionToListItem(s: Session): SessionListItem {
     hasRecipe: !!s.recipe,
     sessionType: s.session_type,
     workspaceBinding: s.extension_data.workspaceBinding as SessionListItem['workspaceBinding'],
+    workspaceSessionId: typeof s.extension_data.workspaceSessionId === 'string' ? s.extension_data.workspaceSessionId : undefined,
+    sidebarProjectDir: s.extension_data.sidebarProjectDir as string | undefined,
     sidebarPlacement: s.extension_data.sidebarPlacement as SessionListItem['sidebarPlacement'],
     workspaceOrigin:
       s.extension_data.workspaceOrigin === 'default' ||
@@ -90,10 +92,10 @@ export function useNavigationSessions() {
   );
   const sidebarProjects = useSidebarProjects();
   useEffect(() => {
-    try { rememberSidebarProjects(projects.map(project => project.path)); }
+    try { rememberSidebarProjects(projects); }
     catch { console.warn('Unable to save sidebar projects'); }
   }, [projects]);
-  const retained = useMemo(() => retainSidebarProjects(projects, sidebarProjects), [projects, sidebarProjects]);
+  const retained = useMemo(() => retainSidebarProjects(projects, sidebarProjects, tasks), [projects, sidebarProjects, tasks]);
   const recentSessionsByProject = retained.projects;
   const recentTaskSessions = [...tasks, ...retained.hiddenSessions];
   const lastSessionIdRef = useRef<string | null>(null);
@@ -124,7 +126,7 @@ export function useNavigationSessions() {
       setPinnedItems((items) => items.filter((item) => item.id !== id));
       void refresh();
     };
-    const events = [AppEvents.SESSION_ARCHIVED, AppEvents.SESSION_UNARCHIVED, AppEvents.SESSION_DELETED, AppEvents.SESSION_RENAMED];
+    const events = [AppEvents.SESSION_ARCHIVED, AppEvents.SESSION_UNARCHIVED, AppEvents.SESSION_DELETED, AppEvents.SESSION_RENAMED, AppEvents.SESSION_CONVERSATION_CHANGED];
     events.forEach((event) => window.addEventListener(event, changed));
     return () => { disposed = true; events.forEach((event) => window.removeEventListener(event, changed)); };
   }, [pinnedIds]);
@@ -139,9 +141,22 @@ export function useNavigationSessions() {
   }, [sessionWorkspaceMode]);
 
   useEffect(() => {
+    const moved = (event: Event) => {
+      const { sessionId, sidebarPlacement, sidebarProjectDir } = (event as CustomEvent<{
+        sessionId: string; sidebarPlacement: 'project' | 'tasks'; sidebarProjectDir?: string;
+      }>).detail;
+      const update = (items: SessionListItem[]) =>
+        items.map(item => item.id === sessionId ? { ...item, sidebarPlacement, sidebarProjectDir } : item);
+      setRecentSessions(update);
+      setPinnedItems(update);
+    };
+    window.addEventListener(AppEvents.SESSION_PLACEMENT_CHANGED, moved);
     const refresh = () => { void fetchSessions(); };
     window.addEventListener(AppEvents.SESSION_CONVERSATION_CHANGED, refresh);
-    return () => window.removeEventListener(AppEvents.SESSION_CONVERSATION_CHANGED, refresh);
+    return () => {
+      window.removeEventListener(AppEvents.SESSION_PLACEMENT_CHANGED, moved);
+      window.removeEventListener(AppEvents.SESSION_CONVERSATION_CHANGED, refresh);
+    };
   }, [fetchSessions]);
 
   useEffect(() => {
@@ -308,7 +323,7 @@ export function useNavigationSessions() {
   );
 
   const handleSessionClick = useCallback(
-    (sessionId: string) => {
+    (sessionId: string, projectGitRoot?: string) => {
       beginSessionLoadTiming(sessionId, 'sidebar');
       // Start the existing restore transaction before mounting the chat tree.
       // Its controller coalesces the subsequent mount and preserves validation.
@@ -318,7 +333,9 @@ export function useNavigationSessions() {
       // Start disk I/O alongside replay. The boundary joins this read and owns retry.
       void loadSessionDraft(`session:${sessionId}`).catch(() => {});
       const pairPath = workspaceMode === 'codepro' ? '/codepro/pair' : '/pair';
-      navigate(`${pairPath}?resumeSessionId=${sessionId}`);
+      const path = `${pairPath}?resumeSessionId=${sessionId}`;
+      if (projectGitRoot) navigate(path, { state: { projectGitRoot } });
+      else navigate(path);
     },
     [navigate, workspaceMode, recentSessions, pinnedSessions]
   );

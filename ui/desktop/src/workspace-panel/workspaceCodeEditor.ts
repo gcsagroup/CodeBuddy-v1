@@ -1,13 +1,11 @@
-import { app, dialog, Menu, nativeImage, type BrowserWindow } from 'electron';
-import {
-  queryWindowsAssociations,
-  type WindowsFileAssociations,
-} from './workspaceWindowsAssociations';
+import { app, dialog, Menu, type BrowserWindow } from 'electron';
+import { queryWindowsAssociations } from './workspaceWindowsAssociations';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import type { CodeEditorPreference } from '../utils/settings';
+import type { PanelOpenItem } from './workspacePanelTypes';
 
 export interface CodeEditorSettings {
   get(): unknown;
@@ -164,7 +162,7 @@ async function chooseEditor(
   return browseApplication(win, settings);
 }
 
-async function browseApplication(win: BrowserWindow, settings: CodeEditorSettings) {
+export async function browseApplication(win: BrowserWindow, settings: CodeEditorSettings) {
   const t = settings.t ?? ((english: string) => english);
   const result = await dialog.showOpenDialog(win, {
     title: t('Choose an application', '选择应用', '選擇應用程式'),
@@ -262,101 +260,89 @@ export type TargetApplication =
   | 'default'
   | 'reveal'
   | 'system'
-  | null;
+  | 'browse';
 
-export async function chooseTargetApplication(
-  win: BrowserWindow,
+async function fileIcon(file: string) {
+  try {
+    const icon = await app.getFileIcon(file, { size: 'small' });
+    return icon.isEmpty() ? undefined : icon.toDataURL();
+  } catch {
+    return undefined;
+  }
+}
+
+type ApplicationItem = Omit<PanelOpenItem, 'id'> & { choice?: TargetApplication };
+
+export async function listTargetApplications(
   directory: boolean,
   textFile: boolean,
   settings: CodeEditorSettings,
-  target?: { file: string; editorOnly: boolean }
-): Promise<TargetApplication> {
+  target: { file: string; editorOnly: boolean }
+): Promise<ApplicationItem[]> {
   const t = settings.t ?? ((english: string) => english);
-  const useAssociations =
-    process.platform === 'win32' && !directory && target && !target.editorOnly;
-  let associations: WindowsFileAssociations | undefined;
-  let lookupFailed = false;
-  if (useAssociations) {
-    try {
-      associations = await queryWindowsAssociations(target.file);
-    } catch {
-      lookupFailed = true;
-    }
-  }
-  const editors = directory || textFile ? await discoverCodeEditors() : [];
+  const useAssociations = process.platform === 'win32' && !directory && !target.editorOnly;
+  const [editors, associations] = await Promise.all([
+    directory || textFile ? discoverCodeEditors() : Promise.resolve<CodeEditorPreference[]>([]),
+    useAssociations ? queryWindowsAssociations(target.file).catch(() => undefined) : undefined,
+  ]);
   const current = settings.get();
-  if (
-    (directory || textFile) &&
-    (await available(current)) &&
-    !editors.some((item) => item.path === (current as CodeEditorPreference).path)
-  )
-    editors.unshift(current as CodeEditorPreference);
+  const preferred =
+    (directory || textFile) && (await available(current)) ? (current as CodeEditorPreference) : undefined;
+  if (preferred && !editors.some((item) => item.path === preferred.path)) editors.unshift(preferred);
+  const handlers = associations?.handlers ?? [];
   const choices = editors.filter(
     (editor) =>
       (!directory || ['vscode', 'sublime'].includes(editor.kind)) &&
-      !associations?.handlers.some(
+      !handlers.some(
         (handler) =>
-          handler.id.toLowerCase() === editor.path.toLowerCase() || handler.label === editor.label
+          handler.id.toLowerCase() === editor.path.toLowerCase() ||
+          editor.label.split(' / ').includes(handler.label)
       )
   );
-  const editorItems = await Promise.all(
-    choices.map(async (editor) => ({
+  const defaultHandler = handlers.find((item) => item.label === associations?.defaultLabel);
+  const iconPath = target.editorOnly && !directory ? preferred?.path : target.file;
+  const [defaultIcon, editorItems] = await Promise.all([
+    defaultHandler?.icon ?? (iconPath ? fileIcon(iconPath) : undefined),
+    Promise.all(choices.map(async (editor) => ({
       label: editor.label,
-      icon: await app.getFileIcon(editor.path, { size: 'small' }).catch(() => undefined),
-      click: () => editor,
-    }))
-  );
-  const selected = await new Promise<TargetApplication | 'browse'>((resolve) => {
-    Menu.buildFromTemplate([
-      {
-        label: directory
-          ? t('File manager (default)', '文件资源管理器（默认）', '檔案管理員（預設）')
-          : target?.editorOnly
-            ? t('Open in code editor', '用代码编辑器打开', '使用程式碼編輯器開啟')
-            : associations?.defaultLabel
-              ? `${associations.defaultLabel}${t(' (default)', '（默认）', '（預設）')}`
-              : t('Default application', '系统默认应用', '系統預設應用程式'),
-        click: () => resolve('default'),
-      },
-      ...(lookupFailed
-        ? [
-            {
-              label: t(
-                'System app list unavailable',
-                '暂时无法读取系统应用列表',
-                '暫時無法讀取系統應用程式清單'
-              ),
-              enabled: false,
-            },
-          ]
-        : []),
-      ...(associations?.handlers ?? [])
-        .filter((handler) => handler.label !== associations?.defaultLabel)
-        .map((handler) => ({
-          label: handler.label,
-          icon: handler.icon?.startsWith('data:image/png;base64,')
-            ? nativeImage.createFromDataURL(handler.icon)
-            : undefined,
-          click: () => resolve({ associationId: handler.id }),
-        })),
-      ...(associations?.handlers.length && editorItems.length
-        ? [{ type: 'separator' as const }]
-        : []),
-      ...editorItems.map((item, index) => ({ ...item, click: () => resolve(choices[index]) })),
-      ...(!directory
-        ? [
-            {
-              label: t('Choose another application…', '选择其他应用…', '選擇其他應用程式…'),
-              click: () => resolve(useAssociations ? 'system' : 'browse'),
-            },
-          ]
-        : []),
-      { type: 'separator' as const },
-      {
-        label: t('Show in folder', '显示文件位置', '顯示檔案位置'),
-        click: () => resolve('reveal'),
-      },
-    ]).popup({ window: win, callback: () => resolve(null) });
+      icon: await fileIcon(editor.path),
+      kind: 'editor' as const,
+      choice: editor,
+    }))),
+  ]);
+  const items: ApplicationItem[] = [{
+    icon: defaultIcon,
+    kind: directory ? 'folder' : target.editorOnly ? 'editor' : undefined,
+    label: directory
+      ? t('File manager (default)', '文件资源管理器（默认）', '檔案管理員（預設）')
+      : target.editorOnly
+        ? t('Open in code editor', '用代码编辑器打开', '使用程式碼編輯器開啟')
+        : associations?.defaultLabel
+          ? `${associations.defaultLabel}${t(' (default)', '（默认）', '（預設）')}`
+          : t('Default application', '系统默认应用', '系統預設應用程式'),
+    choice: 'default',
+  }];
+  if (useAssociations && !associations) {
+    items.push({
+      label: t('System app list unavailable', '暂时无法读取系统应用列表', '暫時無法讀取系統應用程式清單'),
+    });
+  }
+  for (const handler of handlers) {
+    if (handler.label !== associations?.defaultLabel)
+      items.push({ label: handler.label, icon: handler.icon, choice: { associationId: handler.id } });
+  }
+  items.push(...editorItems);
+  if (!directory) {
+    items.push({
+      label: t('Choose another application…', '选择其他应用…', '選擇其他應用程式…'),
+      kind: 'other',
+      choice: useAssociations ? 'system' : 'browse',
+    });
+  }
+  items.push({
+    label: t('Show in folder', '显示文件位置', '顯示檔案位置'),
+    kind: 'reveal',
+    choice: 'reveal',
   });
-  return selected === 'browse' ? browseApplication(win, settings) : selected;
+  return items;
 }

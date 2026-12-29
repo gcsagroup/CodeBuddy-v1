@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Oturum tahmini. Gönderirken seçili model için giriş ve çıkış bütçeleri kontrol edilir"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Otomatik sıkıştırma eşiği"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Bilinmiyor"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Grubu daralt"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Sohbeti taşı"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Henüz sohbet yok"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Grubu genişlet"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Bu sohbet, ilk klasörünü ve Git deposunu kullanmaya devam edecek."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Projeyi listeden kaldır"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Projeye geri taşı"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "{section} seçenekleri"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Geçerli klasörden proje oluştur"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Çalışma alanını değiştirmeden önce geçerli görevi durdurun."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Planda değişiklik öner…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Session actions"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Cancel"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Close"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Rename session"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Rename Session"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Session renamed"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Save"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Saving..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "View session JSON"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "Lider risklere göre uzmanları seçer ve bu sürümün kanıtlarını bağımsız olarak kontrol eder. Engelleyicileri, bilinen hataları, tamamlanan kontrolleri, eksikleri ve sürüm notlarını raporlayın. Otomatik yayımlama yok."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "Lider tek başına yanıtlayabilir veya devredip özetleyebilir. İş birliği ayrıca devirleri ve bağımsız kontrolleri izler. Ek çağrılar süreyi ve token kullanımını artırabilir."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Mevcut sınır. Model kapasitesi doğrulanmadı"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Bu model düşünmeyi kapatma seçeneği sunmuyor. En düşük düzeyi {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Bağlam penceresi"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Hizmet varsayılanı"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Model düşünme düzeyini kendisi seçer. Bu, düşünmeyi kapatmaz."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Düzey kaydedilemedi. Tekrar deneyin."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "En son ekip taslağını ({id}) oku ve düzenle: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Projeye taşı"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Görevlere taşı"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Projeyi yeniden adlandır"
   }
 }

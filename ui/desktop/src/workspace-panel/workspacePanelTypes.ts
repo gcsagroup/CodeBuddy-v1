@@ -1,5 +1,6 @@
 import type { BrowserControlInput } from './browserControl';
 export interface PanelScope {
+  workspaceSessionId?: string;
   sessionId: string;
   root: string;
 }
@@ -81,11 +82,14 @@ export interface WebLinkMenuRequest {
   labels: Record<WebLinkMenuChoice, string>;
 }
 export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: number } & (
+  | { action: 'github-link-status' }
+  | { action: 'github-publish'; slug: string; mode: 'create' | 'retry' | 'link' | 'discard' }
   | ({ action: 'browser-control'; reuseAutomationTab?: boolean } & BrowserControlInput)
-  | { action: 'review-git'; range?: GitRange; file?: string; previous?: string }
+  | { action: 'review-git'; range?: GitRange; groupUntracked?: boolean; file?: string; previous?: string; overview?: 'local' | 'github' | 'project' | 'files' | 'branches'; historyBranch?: string; historyBase?: string }
   | { action: 'list'; path: string }
   | { action: 'open-directory'; path: string }
-  | { action: 'open-target'; path: string; choose: boolean }
+  | { action: 'list-open-targets'; path: string }
+  | { action: 'open-target'; path: string; choiceId?: string }
   | { action: 'search'; query: string }
   | { action: 'read'; path: string }
   | { action: 'read-reference'; path: string }
@@ -122,11 +126,43 @@ export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: numb
 );
 export type GitRange = { kind: 'uncommitted' | 'unstaged' | 'staged' } | {kind: 'commit' | 'branch'; ref: string};
 export interface GitFileStat { path: string; previous?: string; added: number; removed: number; binary?: boolean; untracked?: boolean }
+export interface GitCheckout {
+  status: Record<string, unknown>;
+  conflicts: Record<string, unknown>;
+  head: string;
+  remote: string;
+  branch: string;
+  slug?: string;
+  tracking: string;
+  noRemotes?: boolean;
+}
+export interface GithubOverview {
+  nameWithOwner: string;
+  defaultBranchRef: { name: string } | null;
+  ref: { target: { oid: string; statusCheckRollup: { state: string } | null } } | null;
+  pullRequests: { nodes: { number: number; title: string; headRefName: string; headRefOid: string; baseRefName: string }[] };
+  issues: { nodes: { number: number; title: string }[] };
+}
+export interface PanelOpenItem {
+  id?: string;
+  label: string;
+  icon?: string;
+  kind?: 'editor' | 'folder' | 'other' | 'reveal';
+}
+
 export interface PanelReply {
+  openItems?: PanelOpenItem[];
+  githubLink?: { pending?: string; linked?: boolean; discarded?: boolean; failure?: 'disk' | 'busy' | 'changed' | 'request' };
+  projectGit?: { slug: string; branch: string | null };
+  checkout?: GitCheckout;
+  github?: GithubOverview;
+  githubBranch?: string;
   repository?: boolean;
   gitFiles?: GitFileStat[];
   branches?: string[];
-  commits?: {id: string; subject: string}[];
+  remoteBranches?: { slug: string; remote: string; tips: { name: string; head: string }[] };
+  commits?: {id: string; subject: string; author?: string; time?: number}[];
+  outgoing?: string[];
 
   reference?: { path: string; content: string };
   fileAction?: PanelFileMenuChoice | null;

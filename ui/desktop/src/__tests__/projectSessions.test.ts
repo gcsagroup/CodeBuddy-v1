@@ -23,6 +23,17 @@ describe('groupSessionsByProject', () => {
   it('keeps the persistent main conversation outside project groups', () => {
     expect(groupSessionsByProject([makeSession({ globalConversation: true })])).toEqual([]);
   });
+  it('groups a moved chat by the destination without renaming it or changing the checkout', () => {
+    const chat = makeSession({ id: 'moved', name: 'Mint', workingDir: '/managed/mint', workspaceOrigin: 'default',
+      sidebarPlacement: 'project', sidebarProjectDir: '/managed/task-bbaa1234' });
+    const owner = makeSession({ id: 'owner', name: 'Lemon', workingDir: '/managed/task-bbaa1234',
+      workspaceOrigin: 'default', sidebarPlacement: 'project' });
+    const { projects } = groupNavigationSessions([chat, owner], '/managed');
+    expect(projects).toHaveLength(1);
+    expect(projects[0]).toMatchObject({ label: 'Lemon', path: owner.workingDir });
+    expect(projects[0].sessions.find(s => s.id === chat.id)?.workingDir).toBe('/managed/mint');
+  });
+
   it('groups sessions by normalized working directory', () => {
     const groups = groupSessionsByProject([
       makeSession({ id: 'a', workingDir: '/tmp/goose' }),

@@ -20,6 +20,7 @@ export type WorkbenchTab =
       reading: ReadingPositions;
       title: string;
       document: PanelDocument;
+      readError?: string;
       draft: string;
       preview: boolean;
       line?: number;
@@ -34,10 +35,18 @@ export type WorkbenchTab =
       childSessionId: string;
       ancestorSessionIds?: string[];
     };
+export type CommitDraft = { branch: string; head?: string; text: string };
+export type ProjectDraft = { page: 'clone' | 'create' | 'link'; input: { current: string } };
+export type GitDraft = { current: CommitDraft | null; project?: ProjectDraft };
+export type GitPage = 'work' | 'history' | 'pr' | 'issues';
 export interface WorkbenchState {
+  gitOpen?: boolean;
+  gitPage?: GitPage;
+  gitDraft?: GitDraft;
   review?: ChangeReview;
   tabs: WorkbenchTab[];
   active: string;
+  recentTabs?: string[];
   mediaHidden?: boolean;
   filesOpen?: boolean;
 }
@@ -50,7 +59,7 @@ export interface ChangeReview {
   top?: number;
 }
 const sessions = new Map<string, WorkbenchState>();
-export const scopeKey = (scope: PanelScope) => JSON.stringify([scope.sessionId, scope.root]);
+export const scopeKey = (scope: PanelScope) => JSON.stringify([scope.workspaceSessionId ?? scope.sessionId, scope.root]);
 export function readWorkbench(key: string): WorkbenchState {
   const state = sessions.get(key) ?? { tabs: [], active: 'start' };
   return state.active === 'voice-call' ? { ...state, active: 'start' } : state;

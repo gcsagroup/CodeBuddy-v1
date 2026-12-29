@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "सेशन अनुमान. भेजते समय चयनित मॉडल के लिए इनपुट और आउटपुट बजट जाँचे जाते हैं"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "ऑटो-कम्पैक्शन सीमा"
-  },
   "contextHint.unknown": {
     "defaultMessage": "अज्ञात"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "समूह समेटें"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "चैट ले जाएँ"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "अभी कोई चैट नहीं"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "समूह फैलाएँ"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "इस चैट में पहले वाले फ़ोल्डर और Git रिपॉज़िटरी का इस्तेमाल जारी रहेगा।"
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "प्रोजेक्ट हटाएँ"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "प्रोजेक्ट में वापस ले जाएँ"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "{section} के विकल्प"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "मौजूदा फ़ोल्डर से प्रोजेक्ट बनाएँ"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "कार्यक्षेत्र बदलने से पहले मौजूदा कार्य रोकें।"
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "योजना में बदलाव सुझाएँ…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Session actions"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Cancel"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Close"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Rename session"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Rename Session"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Session renamed"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Save"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Saving..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "View session JSON"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "लीड जोखिम के आधार पर विशेषज्ञ चुनता है और इस वर्शन के साक्ष्य की स्वतंत्र रूप से जाँच करता है। ब्लॉकर, ज्ञात दोष, पूर्ण जाँचें, कमियाँ और रिलीज़ नोट्स रिपोर्ट करें। कोई स्वचालित प्रकाशन नहीं।"
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "लीड अकेले उत्तर दे सकता है या कार्य सौंपकर सारांश दे सकता है। सहयोग हैंडऑफ़ और स्वतंत्र जाँचों को भी ट्रैक करता है। अतिरिक्त कॉल समय और टोकन उपयोग बढ़ा सकते हैं।"
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "मौजूदा सीमा। मॉडल की क्षमता की पुष्टि नहीं हुई है"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "इस मॉडल में विचार बंद करने का विकल्प नहीं है। इसका सबसे कम स्तर {level} है।"
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "कॉन्टेक्स्ट विंडो"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "सेवा का डिफ़ॉल्ट"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "मॉडल अपना विचार स्तर चुनता है। इससे विचार बंद नहीं होता।"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "तर्क का स्तर सहेजा नहीं गया। फिर से कोशिश करें।"
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "टीम का नवीनतम ड्राफ़्ट {id} पढ़कर बदलाव करें: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "प्रोजेक्ट में ले जाएँ"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "टास्क में ले जाएँ"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "प्रोजेक्ट का नाम बदलें"
   }
 }

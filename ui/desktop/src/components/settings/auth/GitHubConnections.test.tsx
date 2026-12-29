@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getConfiguredExtensions, testConfigExtension } from '../../../acp/extensions';
 import { IntlTestWrapper } from '../../../i18n/test-utils';
 import GitHubConnections from './GitHubConnections';
-import { connectGitHubMcp } from '../../../acp/diagnostics';
-vi.mock('../../../acp/diagnostics', () => ({ connectGitHubMcp: vi.fn() }));
+import { connectGitHubMcp, disconnectGitHubMcp } from '../../../acp/diagnostics';
+vi.mock('../../../acp/diagnostics', () => ({ connectGitHubMcp: vi.fn(), disconnectGitHubMcp: vi.fn() }));
 vi.mock('../../../acp/extensions', () => ({
   getConfiguredExtensions: vi.fn(),
   testConfigExtension: vi.fn(),
@@ -108,6 +108,24 @@ describe('GitHubConnections', () => {
     expect(screen.getByText('GitHub: connected')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
     expect(await screen.findByText('ABCD-EFGH')).toBeInTheDocument();
+  });
+  it('switches the CLI and reconnects chat only for the verified login', async () => {
+    vi.mocked(window.electron.githubCliStatus).mockResolvedValue({ state: 'connected', login: 'one', otherLogins: ['two'] });
+    window.electron.githubCliSwitch = vi.fn().mockResolvedValue({ state: 'connected', login: 'two', otherLogins: ['one'] });
+    vi.mocked(disconnectGitHubMcp).mockResolvedValue(true);
+    render(<GitHubConnections allowLogin manageAccounts />, { wrapper: IntlTestWrapper });
+    const accounts = await screen.findByRole('combobox', { name: 'Switch account' });
+    await waitFor(() => expect(accounts).toBeEnabled());
+    fireEvent.change(accounts, { target: { value: 'two' } });
+    await waitFor(() => expect(connectGitHubMcp).toHaveBeenCalledExactlyOnceWith('two'));
+    expect(window.electron.githubCliSwitch).toHaveBeenCalledExactlyOnceWith('one', 'two');
+    expect(disconnectGitHubMcp).toHaveBeenCalledExactlyOnceWith('one');
+    expect(await screen.findByText('GitHub chat tools connected')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' }));
+    await waitFor(() => expect(disconnectGitHubMcp).toHaveBeenLastCalledWith('two'));
+    expect(screen.queryByText('GitHub chat tools connected')).not.toBeInTheDocument();
+    expect(screen.queryByText('Chat tools use separate GitHub credentials.')).not.toBeInTheDocument();
   });
   it('keeps the account visible when logout fails', async () => {
     vi.mocked(window.electron.githubCliStatus).mockResolvedValue({

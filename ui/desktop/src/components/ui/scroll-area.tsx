@@ -682,7 +682,7 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
             className={cn(paddingX ? `px-${paddingX}` : '', paddingY ? `py-${paddingY}` : '')}
           >
             <div ref={naturalContentRef}>
-              <ScrollFollowingContext.Provider value={!autoScroll || isFollowing}>
+              <ScrollFollowingContext.Provider value={isFollowing}>
                 <ScrollLayoutAnchorContext.Provider value={holdLayoutAnchor}>
                   <ScrollContents />
                 </ScrollLayoutAnchorContext.Provider>

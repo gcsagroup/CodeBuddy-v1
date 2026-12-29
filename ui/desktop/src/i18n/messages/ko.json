@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "세션 추정. 전송 시 선택한 모델의 입력 및 출력 예산이 확인됩니다"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "자동 압축 임계값"
-  },
   "contextHint.unknown": {
     "defaultMessage": "알 수 없음"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "그룹 접기"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "채팅 이동"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "아직 채팅이 없습니다"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "그룹 펼치기"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "이 채팅은 기존 폴더와 Git 저장소를 계속 사용합니다."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "목록에서 프로젝트 제거"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "프로젝트로 다시 이동"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "{section} 옵션"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "현재 폴더에서 프로젝트 만들기"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "작업 공간을 변경하기 전에 현재 작업을 중지하세요."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "계획 수정 제안…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "세션 작업"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "취소"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "닫기"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "세션 이름 변경"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "세션 이름 변경"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "세션 이름이 변경되었습니다"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "저장"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "저장 중..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "세션 JSON 보기"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "리드는 위험을 기준으로 전문가를 선택하고 이 버전의 증거를 독립적으로 확인합니다. 차단 요소, 알려진 결함, 완료된 검사, 누락, 릴리스 노트를 보고하세요. 자동 게시는 없습니다."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "리드는 단독으로 답하거나 위임하고 요약할 수 있습니다. 협업은 핸드오프와 독립 검증도 추적합니다. 추가 호출은 시간과 토큰 사용량을 늘릴 수 있습니다."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "현재 한도입니다. 모델 용량은 확인되지 않았습니다."
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "이 모델은 사고 끄기를 제공하지 않습니다. 최저 단계는 {level}입니다."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "컨텍스트 창"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "서비스 기본값"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "모델이 사고 수준을 선택합니다. 사고를 끄는 설정이 아닙니다."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "추론 강도를 저장하지 못했습니다. 다시 시도하세요."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "최신 팀 초안 {id}을 읽고 수정해 주세요: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "프로젝트로 이동"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "작업으로 이동"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "프로젝트 이름 변경"
   }
 }

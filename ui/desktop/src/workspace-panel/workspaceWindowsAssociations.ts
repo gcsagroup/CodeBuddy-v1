@@ -67,10 +67,26 @@ public static class FileAssociations {
     // Windows treats a leading-dot name as an association too, unlike Node extname.
     return extension.Length > 0 ? extension : (Path.GetFileName(file).StartsWith(".") ? Path.GetFileName(file) : "");
   }
+  [DllImport("shlwapi.dll", CharSet=CharSet.Unicode)]
+  static extern int SHLoadIndirectString(string source, StringBuilder output, uint length, IntPtr reserved);
   static string IconData(IHandler handler) {
     IntPtr[] icons = new IntPtr[1];
     try {
       string location; int index; handler.GetIconLocation(out location, out index);
+      // Packaged apps return an indirect logo resource, not an executable icon.
+      if (location.StartsWith("@{")) {
+        var buffer = new StringBuilder(2048);
+        if (SHLoadIndirectString(location, buffer, (uint)buffer.Capacity, IntPtr.Zero) != 0) return null;
+        string logo = buffer.ToString();
+        if (!Path.IsPathRooted(logo) || logo.StartsWith(@"\\") ||
+            !logo.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return null;
+        using (var source = Image.FromFile(logo))
+        using (var bitmap = new Bitmap(source, 16, 16))
+        using (var stream = new MemoryStream()) {
+          bitmap.Save(stream, ImageFormat.Png);
+          return "data:image/png;base64," + Convert.ToBase64String(stream.ToArray());
+        }
+      }
       if (ExtractIconEx(Environment.ExpandEnvironmentVariables(location), index, null, icons, 1) == 0) return null;
       using (var icon = Icon.FromHandle(icons[0]))
       using (var bitmap = icon.ToBitmap())
@@ -203,7 +219,27 @@ async function runAssociation(request: {
   });
 }
 
-export async function queryWindowsAssociations(file: string): Promise<WindowsFileAssociations> {
+// Only Shell discovery depends on the extension. Opening always resolves the
+// current file and handler again, even if the list was prepared earlier.
+const associations = new Map<string, { expires: number; result: Promise<WindowsFileAssociations> }>();
+
+export function queryWindowsAssociations(file: string): Promise<WindowsFileAssociations> {
+  const name = path.basename(file);
+  const key = (path.extname(name) || (name.startsWith('.') ? name : '')).toLowerCase();
+  const cached = associations.get(key);
+  if (cached && cached.expires > Date.now()) return cached.result;
+
+  const result = readWindowsAssociations(file);
+  associations.delete(key);
+  if (associations.size >= 16) associations.delete(associations.keys().next().value!);
+  associations.set(key, { expires: Date.now() + 60_000, result });
+  void result.catch(() => {
+    if (associations.get(key)?.result === result) associations.delete(key);
+  });
+  return result;
+}
+
+async function readWindowsAssociations(file: string): Promise<WindowsFileAssociations> {
   const result = (await runAssociation({ operation: 'query', file })) as WindowsFileAssociations;
   if (!result || !Array.isArray(result.handlers))
     throw new Error('Invalid system association list');

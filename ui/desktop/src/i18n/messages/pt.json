@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Estimativa da sessão. Os orçamentos de entrada e saída são verificados para o modelo selecionado ao enviar"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Limite de compactação automática"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Desconhecido"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Recolher grupo"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Mover conversa"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Ainda não há conversas"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Expandir grupo"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Esta conversa continuará usando a pasta e o repositório Git originais."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Remover projeto"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Mover de volta para o projeto"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "Opções de {section}"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Criar projeto a partir da pasta atual"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Pare a tarefa atual antes de alterar o espaço de trabalho."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Sugerir alterações no plano…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Ações da sessão"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Cancelar"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Fechar"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Renomear sessão"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Renomear sessão"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Sessão renomeada"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Guardar"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "A guardar..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "Ver JSON da sessão"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "O líder seleciona especialistas com base em risco e verifica de forma independente as evidências desta versão. Relate bloqueadores, defeitos conhecidos, verificações concluídas, lacunas e notas de versão. Sem publicação automática."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "O líder pode responder sozinho ou delegar e resumir. A colaboração também acompanha transferências e verificações independentes. Chamadas extras podem aumentar o tempo e o uso de tokens."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Limite atual. Capacidade do modelo não confirmada"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Este modelo não permite desativar o raciocínio. O nível mínimo é {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Janela de contexto"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Padrão do serviço"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "O modelo escolhe o nível de raciocínio. Isso não desativa o raciocínio."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Não foi possível salvar o nível. Tente novamente."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "Leia o rascunho mais recente da equipe {id} e ajuste-o: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Mover para um projeto"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Mover para tarefas"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Renomear projeto"
   }
 }

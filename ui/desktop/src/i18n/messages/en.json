@@ -635,9 +635,6 @@
   "agentConfiguration.disableSkill": {
     "defaultMessage": "Disable"
   },
-  "agentConfiguration.skillsDisabled": {
-    "defaultMessage": "{count} disabled"
-  },
   "agentConfiguration.disabledSkills": {
     "defaultMessage": "Disable inherited skills"
   },
@@ -884,14 +881,14 @@
   "agentConfiguration.saveApply": {
     "defaultMessage": "Save and apply"
   },
+  "agentConfiguration.saveAsCopy": {
+    "defaultMessage": "Save as copy"
+  },
   "agentConfiguration.saveDraft": {
     "defaultMessage": "Save agent draft"
   },
   "agentConfiguration.saveHint": {
     "defaultMessage": "Saving alone does not change existing conversations. Save and apply returns to the source conversation."
-  },
-  "agentConfiguration.saveAsCopy": {
-    "defaultMessage": "Save as copy"
   },
   "agentConfiguration.saveOnly": {
     "defaultMessage": "Save"
@@ -928,6 +925,9 @@
   },
   "agentConfiguration.selectedScope": {
     "defaultMessage": "Selected scope only"
+  },
+  "agentConfiguration.skillsDisabled": {
+    "defaultMessage": "{count} disabled"
   },
   "agentConfiguration.specialty": {
     "defaultMessage": "Specialty"
@@ -1445,6 +1445,9 @@
   "agentTeams.collaborationHint": {
     "defaultMessage": "Optional: describe handoffs and how results should be checked."
   },
+  "agentTeams.collapseList": {
+    "defaultMessage": "Collapse"
+  },
   "agentTeams.confirmDelete": {
     "defaultMessage": "Delete team"
   },
@@ -1646,9 +1649,6 @@
   "agentTeams.more": {
     "defaultMessage": "More actions for {name}"
   },
-  "agentTeams.collapseList": {
-    "defaultMessage": "Collapse"
-  },
   "agentTeams.moreButton": {
     "defaultMessage": "More"
   },
@@ -1772,11 +1772,11 @@
   "agentTeams.selectedItems": {
     "defaultMessage": "{count} selected"
   },
-  "agentTeams.singleUse": {
-    "defaultMessage": "Use separately"
-  },
   "agentTeams.showAll": {
     "defaultMessage": "Show all"
+  },
+  "agentTeams.singleUse": {
+    "defaultMessage": "Use separately"
   },
   "agentTeams.skills": {
     "defaultMessage": "Skills"
@@ -3941,6 +3941,9 @@
   "contextHint.preflight": {
     "defaultMessage": "Last request preflight ({source}) — input {input}, output cap {output}, window {window}"
   },
+  "contextHint.recorded": {
+    "defaultMessage": "Last recorded usage: {value}%"
+  },
   "contextHint.server": {
     "defaultMessage": "server count"
   },
@@ -3950,17 +3953,11 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Session estimate. Input and output budgets are checked for the selected model when sending"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Auto-compaction threshold"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Unknown"
   },
   "contextHint.usage": {
     "defaultMessage": "Context usage"
-  },
-  "contextHint.recorded": {
-    "defaultMessage": "Last recorded usage: {value}%"
   },
   "contextHint.used": {
     "defaultMessage": "{value}% used"
@@ -7670,11 +7667,26 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Collapse group"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Move chat"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "No chats yet"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Expand group"
   },
   "navigationPanel.justNow": {
     "defaultMessage": "Just now"
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Move to project"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Move to tasks"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "This chat will keep using its original folder and Git repository."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7709,8 +7721,17 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Remove project"
   },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Rename project"
+  },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Move back to project"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "{section} options"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Create project from current folder"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Stop the current task before changing its workspace."
@@ -8604,7 +8625,7 @@
     "defaultMessage": "Could not read this project turn."
   },
   "projectCreator.existing": {
-    "defaultMessage": "This folder already has a workspace configuration. Open Edit project to change it."
+    "defaultMessage": "This folder already has a workspace configuration. Open Project settings to change it."
   },
   "projectCreator.folders": {
     "defaultMessage": "Project folders"
@@ -8628,7 +8649,7 @@
     "defaultMessage": "Add folder"
   },
   "projectEditor.edit": {
-    "defaultMessage": "Edit project"
+    "defaultMessage": "Project settings"
   },
   "projectEditor.hint": {
     "defaultMessage": "Changes apply to new chats. Existing chats keep their original folders and permissions. Unlinking never deletes files."
@@ -9509,12 +9530,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Tool attempts failed"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "{count} recent attempts failed. Check tool results for permission or environment issues."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9986,9 +10001,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Session actions"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Cancel"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Close"
   },
@@ -10054,18 +10066,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Rename session"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Rename Session"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Session renamed"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Save"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Saving..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "View session JSON"
@@ -11201,9 +11201,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "The lead selects specialists based on risk and independently checks evidence for this version. Report blockers, known defects, completed checks, gaps and release notes. No automatic publishing."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "The lead can answer alone or delegate and summarize. Collaboration also tracks handoffs and independent checks. Extra calls can increase time and token use."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11291,17 +11288,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Current budget; model capacity unconfirmed"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "This model does not offer an off setting. Its lowest level is {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Context window"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Service default"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "The model chooses its thinking level. This does not turn thinking off."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Could not save thinking effort. Try again."

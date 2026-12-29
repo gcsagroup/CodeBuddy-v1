@@ -247,3 +247,87 @@ it('does not highlight an unchanged Git patch again when opening another file', 
     window.electron.workspacePanel = previous;
   }
 });
+
+it('expands new text files in place and keeps a fallback for binary files', async () => {
+  const previous = window.electron.workspacePanel;
+  const gitFiles = ['new.txt', 'empty.txt', 'file.bin'].map(path => ({ path, untracked: true, added: 0, removed: 0 }));
+  const read = vi.fn().mockImplementation(async r => r.action === 'review-git' ? { gitFiles } :
+    { document: { path: r.path, content: r.path === 'new.txt' ? 'hello\r\nworld\r\n' : '', binary: r.path === 'file.bin' } });
+  window.electron.workspacePanel = read;
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{ range: { kind: 'unstaged' } }} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByTitle('Expand all'));
+    expect(await screen.findByText(diffText('+world'))).toBeVisible();
+    expect(screen.getByText('Empty file')).toBeVisible();
+    expect(screen.getByText('Binary file · Open')).toBeVisible();
+    fireEvent.click(screen.getByTitle('Collapse all'));
+    expect(screen.queryByText(diffText('+world'))).toBeNull();
+  } finally { window.electron.workspacePanel = previous; }
+});
+
+it('keeps one patch open and explains the limit for large Git comparisons', async () => {
+  const previous = window.electron.workspacePanel;
+  const gitFiles = Array.from({ length: 50 }, (_, i) => ({ path: 'file-' + i + '.txt', added: 1, removed: 0 }));
+  window.electron.workspacePanel = vi.fn().mockResolvedValueOnce({ gitFiles })
+    .mockResolvedValue({ data: '@@ -0,0 +1 @@\n+change' });
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'staged'}}}/>, {wrapper:IntlTestWrapper});
+    const first = await screen.findByTitle('file-0.txt');
+    expect(screen.getByText(/one file at a time/i)).toBeVisible();
+    fireEvent.click(first);
+    expect(await screen.findByText(diffText('+change'))).toBeVisible();
+    fireEvent.click(screen.getByTitle('file-1.txt'));
+    expect(first).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByTitle('file-1.txt')).toHaveAttribute('aria-expanded', 'true');
+    expect(await screen.findByText(diffText('+change'))).toBeVisible();
+  } finally {
+    window.electron.workspacePanel = previous;
+  }
+});
+
+it('opens the clicked GitHub file without rescanning grouped folders or reopening it after collapse', async () => {
+  const previous = window.electron.workspacePanel;
+  const gitFiles = Array.from({ length: 50 }, (_, i) => ({ path: 'file-' + i + '.txt', added: 1, removed: 0 }));
+  let release!: (value: { gitFiles: typeof gitFiles }) => void;
+  const pending = new Promise<{ gitFiles: typeof gitFiles }>(resolve => { release = resolve; });
+  const read = vi.fn().mockReturnValueOnce(pending).mockResolvedValue({ data: '@@ -0,0 +1 @@\n+selected' });
+  window.electron.workspacePanel = read;
+  const review = {
+    selection: { range: { kind: 'unstaged' as const }, filePath: 'file-31.txt', groupUntracked: true },
+    expanded: new Map<string, boolean>(),
+  };
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]} review={review} />,
+      { wrapper: IntlTestWrapper });
+    expect(screen.getByTitle('Refresh')).toBeDisabled();
+    expect(screen.getByRole('status', { name: 'Loading changes' })).toBeVisible();
+    release({ gitFiles });
+    expect(await screen.findByText(diffText('+selected'))).toBeVisible();
+    expect(read).toHaveBeenNthCalledWith(1, expect.objectContaining({ groupUntracked: true }));
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(read).toHaveBeenLastCalledWith(expect.objectContaining({ file: 'file-31.txt' }));
+    fireEvent.click(screen.getByTitle('file-31.txt'));
+    expect(screen.queryByText(diffText('+selected'))).toBeNull();
+    expect(screen.getByTitle('Refresh')).toBeEnabled();
+  } finally { window.electron.workspacePanel = previous; }
+});
+
+it('mounts a distant Git target without constructing every file header', async () => {
+  const previous = window.electron.workspacePanel;
+  const gitFiles = Array.from({length: 500}, (_, i) => ({path: 'test-' + i + '.txt', added: 1, removed: 0}));
+  window.electron.workspacePanel = vi.fn().mockResolvedValueOnce({gitFiles})
+    .mockResolvedValue({data: '@@ -0,0 +1 @@\n+change'});
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'staged'}, filePath: 'test-498.txt'}}/>, {wrapper:IntlTestWrapper});
+    expect(await screen.findByTitle('test-498.txt')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByTitle('test-302.txt')).toBeNull();
+    expect(await screen.findByText(diffText('+change'))).toBeVisible();
+  } finally {
+    vi.unstubAllGlobals();
+    window.electron.workspacePanel = previous;
+  }
+});

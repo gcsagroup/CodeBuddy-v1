@@ -5,7 +5,7 @@ import type { BrowserWindow } from 'electron';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
   openCodeFile,
-  chooseTargetApplication,
+  listTargetApplications,
   type CodeEditorSettings,
 } from './workspaceCodeEditor';
 import type { CodeEditorPreference } from '../utils/settings';
@@ -23,7 +23,6 @@ vi.mock('node:child_process', () => ({ spawn: hooks.spawn, default: { spawn: hoo
 vi.mock('./workspaceWindowsAssociations', () => ({ queryWindowsAssociations: hooks.associations }));
 vi.mock('electron', () => ({
   app: { getFileIcon: hooks.icon },
-  nativeImage: { createFromDataURL: (value: string) => value },
   dialog: { showOpenDialog: hooks.choose },
   Menu: { buildFromTemplate: hooks.menu },
 }));
@@ -163,59 +162,50 @@ it('reports a launch failure without switching to a system file association', as
   expect(hooks.spawn).toHaveBeenCalledOnce();
 });
 
-it('offers installed editors for directories and text without changing preferences', async () => {
+it('offers installed editors for directories without launching or changing preferences', async () => {
   const prefs = settings();
-  pick = (items) => items.find((item) => item.label === 'VS Code')?.click?.();
-  expect(await chooseTargetApplication(win, true, false, prefs)).toEqual(editor);
-  expect(menu.some((item) => /Notepad/.test(item.label))).toBe(false);
+  const items = await listTargetApplications(true, false, prefs, { file: 'folder', editorOnly: false });
+  expect(items.find((item) => item.label === 'VS Code')?.choice).toEqual(editor);
+  expect(items.some((item) => /Notepad/.test(item.label))).toBe(false);
+  expect(items[0].choice).toBe('default');
   expect(prefs.set).not.toHaveBeenCalled();
-  pick = (items) => items.find((item) => item.label === 'Default application')?.click?.();
-  expect(await chooseTargetApplication(win, false, false, prefs)).toBe('default');
-  expect(menu.some((item) => item.label === 'VS Code')).toBe(false);
-  pick = () => {};
-  expect(await chooseTargetApplication(win, false, true, prefs)).toBeNull();
   expect(hooks.spawn).not.toHaveBeenCalled();
 });
 
 it.skipIf(process.platform !== 'win32')(
-  'uses type-specific Shell handlers and default labels without changing associations',
+  'keeps the default Shell icon, filters duplicate apps and offers the system chooser',
   async () => {
     const prefs = settings();
     hooks.associations.mockResolvedValue({
       defaultLabel: 'Picture viewer',
-      handlers: [{ id: 'packaged-photos', label: 'Photos', icon: 'data:image/png;base64,AA==' }],
+      handlers: [
+        { id: 'viewer', label: 'Picture viewer', icon: 'data:image/png;base64,AQ==' },
+        { id: 'packaged-photos', label: 'Photos', icon: 'data:image/png;base64,AA==' },
+      ],
     });
-    pick = (items) => items.find((item) => item.label === 'Photos')?.click?.();
-    expect(
-      await chooseTargetApplication(win, false, false, prefs, {
-        file: 'C:/image.png',
-        editorOnly: false,
-      })
-    ).toEqual({ associationId: 'packaged-photos' });
-    expect(menu[0].label).toBe('Picture viewer (default)');
-    expect(menu.some((item) => item.label === 'VS Code')).toBe(false);
-    hooks.associations.mockResolvedValue({ defaultLabel: 'Notepad', handlers: [] });
-    pick = (items) => items.find((item) => item.label === 'Choose another application…')?.click?.();
-    expect(
-      await chooseTargetApplication(win, false, true, prefs, {
-        file: 'C:/package.json',
-        editorOnly: false,
-      })
-    ).toBe('system');
-    expect(hooks.associations).toHaveBeenLastCalledWith('C:/package.json');
-    expect(menu[0].label).toBe('Notepad (default)');
+    const items = await listTargetApplications(false, false, prefs, {
+      file: 'C:/image.png',
+      editorOnly: false,
+    });
+    expect(items[0]).toMatchObject({
+      label: 'Picture viewer (default)', icon: 'data:image/png;base64,AQ==', choice: 'default',
+    });
+    expect(items.filter(item => item.label.includes('Picture viewer'))).toHaveLength(1);
+    expect(items.some((item) => item.label === 'VS Code')).toBe(false);
+    expect(items.find(item => item.label === 'Photos')?.choice).toEqual({ associationId: 'packaged-photos' });
+    expect(items.some(item => item.choice === 'system')).toBe(true);
     expect(prefs.set).not.toHaveBeenCalled();
   }
 );
 
 it('never discovers or launches script interpreters through file associations', async () => {
-  pick = () => {};
-  await chooseTargetApplication(win, false, true, settings(), {
+  const items = await listTargetApplications(false, true, settings(), {
     file: 'C:/script.ps1',
     editorOnly: true,
   });
   expect(hooks.associations).not.toHaveBeenCalled();
-  expect(menu[0].label).toBe('Open in code editor');
+  expect(items[0].label).toBe('Open in code editor');
+  expect(items.some(item => item.choice === 'system')).toBe(false);
   expect(hooks.spawn).not.toHaveBeenCalled();
 });
 
@@ -223,15 +213,13 @@ it.skipIf(process.platform !== 'win32')(
   'keeps the system chooser available when discovery fails',
   async () => {
     hooks.associations.mockRejectedValue(new Error('Unavailable'));
-    pick = (items) => items.find((item) => item.label === 'Choose another application…')?.click?.();
-    expect(
-      await chooseTargetApplication(win, false, false, settings(), {
-        file: 'C:/a.pdf',
-        editorOnly: false,
-      })
-    ).toBe('system');
-    expect(menu.some((item) => item.label === 'System app list unavailable' && !item.enabled)).toBe(
-      true
-    );
+    const items = await listTargetApplications(false, false, settings(), {
+      file: 'C:/a.pdf',
+      editorOnly: false,
+    });
+    expect(items.some(item => item.choice === 'system')).toBe(true);
+    expect(items.find(item => item.label === 'System app list unavailable')).toEqual({
+      label: 'System app list unavailable',
+    });
   }
 );

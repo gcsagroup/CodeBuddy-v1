@@ -1,9 +1,38 @@
-import { FileSearch, FileText, Film, Globe, ImagePlus, ListChecks, Monitor, Pencil, Search, Terminal, Wrench } from 'lucide-react';
+import {
+  ArrowDown, ArrowUp, CircleAlert, FileDiff, FileSearch, FileText, Film, GitBranch,
+  GitBranchPlus, GitCommitHorizontal, GitCompare, GitMerge, Globe, ImagePlus,
+  ListChecks, Minus, Monitor, Pencil, Plus, Search, Terminal, Undo2, Wrench,
+} from 'lucide-react';
+import { gitActionName } from './toolActionPresentation';
 import ThinkingIcon from './ThinkingIcon';
 import type { ToolCallStatus } from './ToolCallStatusIndicator';
 import { cn } from '../utils';
 
 const writingTools = new Set(['write', 'edit', 'apply_patch', 'write_file']);
+
+const gitIcons: Record<string, typeof GitBranch> = {
+  git_status: Search,
+  git_branches: GitBranch,
+  git_branch_create: GitBranchPlus,
+  git_branch_switch: GitBranch,
+  git_push_preview: GitCompare,
+  git_diff: FileDiff,
+  git_conflicts: CircleAlert,
+  git_stage: Plus,
+  git_unstage: Minus,
+  git_commit: GitCommitHorizontal,
+  git_push: ArrowUp,
+  git_pull: ArrowDown,
+  git_publish_private: Globe,
+  git_clone: ArrowDown,
+  git_restore_preview: FileDiff,
+  git_restore: Undo2,
+  git_revert_preview: GitCompare,
+  git_revert: Undo2,
+  git_conflict_continue: GitMerge,
+  git_conflict_abort_preview: FileDiff,
+  git_conflict_abort: Undo2,
+};
 
 function iconForTool(tool: string) {
   if (tool === 'generate_image') return ImagePlus;
@@ -26,7 +55,8 @@ export function ToolActivityIcon({ name, status, animated = true }: { name: stri
   const tool = name.split(/__|::/).pop() ?? '';
   // Individual operation failures keep their status text and original detail.
   // The icon describes the operation rather than a second task-level verdict.
-  const Icon = iconForTool(tool);
+  const git = gitActionName(name);
+  const Icon = git ? gitIcons[git] ?? GitBranch : iconForTool(tool);
   return (
     <Icon
       aria-hidden="true"

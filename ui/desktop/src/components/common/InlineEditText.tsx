@@ -25,7 +25,8 @@ const i18n = defineMessages({
 
 interface InlineEditTextProps {
   value: string;
-  onSave: (newValue: string) => Promise<void>;
+  onSave: (newValue: string) => Promise<void> | void;
+  initiallyEditing?: boolean;
   maxLength?: number;
   placeholder?: string;
   disabled?: boolean;
@@ -42,6 +43,7 @@ interface InlineEditTextProps {
 export const InlineEditText: React.FC<InlineEditTextProps> = ({
   value,
   onSave,
+  initiallyEditing = false,
   maxLength = 200,
   placeholder,
   disabled = false,
@@ -56,7 +58,7 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
 }) => {
   const intl = useIntl();
   const resolvedPlaceholder = placeholder ?? intl.formatMessage(i18n.enterText);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(initiallyEditing);
   const [editValue, setEditValue] = useState(value);
   const [isSaving, setIsSaving] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -125,6 +127,7 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
       if (e.key === 'Enter' && !isSaving) {
         e.preventDefault();
         handleSave();
@@ -171,6 +174,7 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
       <input
         ref={inputRef}
         type="text"
+        aria-label={editButtonLabel}
         value={editValue}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
@@ -179,10 +183,8 @@ export const InlineEditText: React.FC<InlineEditTextProps> = ({
         placeholder={resolvedPlaceholder}
         disabled={isSaving}
         className={`
-          w-full px-2 py-1 border rounded
-          bg-background-primary text-text-standard
-          border-blue-500 ring-2 ring-blue-500/20
-          focus:outline-none focus:ring-2 focus:ring-blue-500/40
+          h-7 w-full min-w-0 rounded-md border border-border-active px-2 text-sm
+          bg-background-primary text-text-primary focus:outline-none
           disabled:opacity-50 disabled:cursor-not-allowed
           ${editClassName}
         `}

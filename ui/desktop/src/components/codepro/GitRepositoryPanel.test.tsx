@@ -6,6 +6,7 @@ import { GitRepositoryPanel, type GitRepositoryPanelApi } from './GitRepositoryP
 const repository = {
   status: {
     repositoryRoot: 'D:/repo',
+    commitPreflightId: 'a'.repeat(64),
     branch: 'main',
     detached: false,
     upstream: 'origin/main',
@@ -281,7 +282,7 @@ describe('GitRepositoryPanel', () => {
       target: { value: 'focused change' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Commit 1 staged file' }));
-    await waitFor(() => expect(commit).toHaveBeenCalledWith('session-1', 'focused change'));
+    await waitFor(() => expect(commit).toHaveBeenCalledWith('session-1', 'focused change', 'a'.repeat(64)));
   });
 
   it('confirms and pulls the exact upstream with fast-forward-only semantics', async () => {

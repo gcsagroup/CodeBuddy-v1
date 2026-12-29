@@ -4,8 +4,20 @@ import { mkdtemp, writeFile, mkdir, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { readPanelGit } from './workspacePanelGit';
+import { githubSlug, readPanelGit } from './workspacePanelGit';
 import type { GitRange } from './workspacePanelTypes';
+
+test('only sends a public GitHub host and repository identity to the dashboard', () => {
+  expect(githubSlug('git@github.com:owner/project.git')).toBe('owner/project');
+  expect(githubSlug('https://github.com/owner/project')).toBe('owner/project');
+  for (const url of [
+    'https://user:secret@github.com/owner/project',
+    'https://github.com.local/owner/project',
+    'https://github.com/owner/../project',
+    'https://github.com/owner/project?token=secret',
+    'https://github.com/owner/project\nhttps://github.com/other/repo',
+  ]) expect(githubSlug(url)).toBeUndefined();
+});
 
 test('isolates repository scopes, staged reversals, renames and ignored files', async () => {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'cbd-review-')));
@@ -50,8 +62,42 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   git('mv', 'b.txt', '文 档.txt');
   await write('new.txt', 'new');
   await write('ignored', 'private');
+  const { checkout } = await readPanelGit(
+    root,
+    { scope: { sessionId: 'test', root }, action: 'review-git', overview: 'local' },
+    async () => createGitReader(root)
+  );
+  expect(checkout?.branch).toBe('topic');
+  expect(checkout?.head).toBe(git('rev-parse', 'HEAD').toString().trim());
+  expect(checkout?.status.commit_preflight_id).toBeTruthy();
+  expect(checkout?.slug).toBeUndefined();
+  const project = () => readPanelGit(root,
+    { scope: { sessionId: '', root }, action: 'review-git', overview: 'project' },
+    async () => ({ ...createGitReader(root), status: () => { throw Error('unexpected tree scan'); } }));
+  expect((await project()).projectGit).toBeUndefined();
+  const unlinked = await readPanelGit(
+    root,
+    { scope: { sessionId: 'test', root }, action: 'review-git', overview: 'github' },
+    async () => ({ ...createGitReader(root), status: () => { throw Error('unexpected tree scan'); } })
+  );
+  expect(unlinked).toEqual({ repository: true });
+  git('remote','add','origin','git@github.com:octo/demo.git');
+  expect((await project()).projectGit).toEqual({ slug:'octo/demo', branch:'topic' });
+  git('remote','remove','origin');
   const meta = await read();
   expect(meta.commits?.[0].subject).toBe('second');
+  const history = (options: { historyBase?: string; historyBranch?: string }) =>
+    readPanelGit(root, { scope: {sessionId:'test',root}, action:'review-git',...options },
+      async () => createGitReader(root));
+  const main = git('rev-parse','main').toString().trim();
+  const current = await history({ historyBase:main });
+  expect(current.outgoing).toEqual([checkout?.head]);
+  const preview = await history({historyBranch:'main'});
+  expect(preview.commits?.map(c=>c.id)).toEqual([main]);
+  expect(preview.commits?.[0].author).toBe('test');
+  await expect(history({ historyBranch:'main~1' })).rejects.toThrow('Branch unavailable');
+  await expect(history({ historyBase:'--all' })).rejects.toThrow('Invalid tracking revision');
+  expect(git('branch','--show-current').toString().trim()).toBe('topic');
   expect((await read({ kind: 'branch', ref: 'main' })).gitFiles?.map((f) => f.path)).toEqual([
     'b.txt',
   ]);
@@ -64,5 +110,28 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   expect(files.map((f) => f.path)).toEqual(['文 档.txt', 'new.txt']);
   expect(files[0].previous).toBe('b.txt');
   await mkdir(path.join(root, 'sub'));
+  await write('sub/new.txt', 'new');
+  const { gitFiles } = await readPanelGit(
+    root,
+    { scope: { sessionId: 'test', root }, action: 'review-git', range: { kind: 'unstaged' } },
+    async () => {
+      const reader = createGitReader(root);
+      return {
+        ...reader,
+        run: async (args: string[], options: object) => {
+          if (args[0] === 'ls-files' && !args.includes('--directory'))
+            throw Object.assign(new Error('timeout'), { cause: { killed: true } });
+          return reader.run(args, options);
+        },
+      };
+    }
+  );
+  expect(gitFiles?.some(file => file.path === 'sub/' && file.untracked)).toBe(true);
+  expect(gitFiles?.some(file => file.path === 'a.txt')).toBe(true);
+  const grouped = await readPanelGit(root, {
+    scope: { sessionId: 'test', root }, action: 'review-git', range: { kind: 'unstaged' }, groupUntracked: true,
+  }, async () => createGitReader(root));
+  expect(grouped.gitFiles?.map(file => file.path)).toContain('sub/');
+  expect(grouped.gitFiles?.map(file => file.path)).not.toContain('sub/new.txt');
   expect((await read(undefined, undefined, path.join(root, 'sub'))).repository).toBe(false);
 }, 30000);

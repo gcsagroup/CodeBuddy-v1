@@ -9,6 +9,7 @@ import { configureWindowRendering, maintainVisibleWindowFrames } from './utils/w
 import { TaskWakelock } from './taskWakelock';
 import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './pets/petMain';
 import { registerTrayLifecycle } from './utils/trayLifecycle';
+import { setGitHubNetworkCheck } from './github/githubCliAuth';
 import { registerGitHubCliAuth } from './github/githubCliMain';
 import { registerProductUpdates } from './update/main';
 import { handleInstallerExit, INSTALLER_EXIT_ARGUMENT } from './update/installerExit';
@@ -2264,10 +2265,12 @@ ipcMain.handle('open-external', async (_event, url: string) => {
 });
 
 ipcMain.handle('directory-chooser', async (_event, multiple = false) => {
-  return dialog.showOpenDialog({
+  const home = os.homedir();
+  const result = await dialog.showOpenDialog({
     properties: multiple === true ? ['openDirectory', 'multiSelections'] : ['openDirectory', 'createDirectory'],
-    defaultPath: os.homedir(),
+    defaultPath: home,
   });
+  return { ...result, selectedHome: result.filePaths.find(dir => !path.relative(home, dir)) };
 });
 
 ipcMain.handle('default-codepro-workspace-path', async (_event, name?: unknown) => {
@@ -2770,6 +2773,7 @@ ipcMain.handle('read-file', async (_event, filePath) => readFileResponse(expandT
 ipcMain.handle('discover-rule-files', () => discoverRuleFiles());
 
 registerPastedTextOpen();
+setGitHubNetworkCheck(() => getSettings().networkAccessAllowed === true);
 registerWorkspacePanel({
   get: () => getSettings().defaultCodeEditor,
   set: (editor) =>
@@ -2778,7 +2782,9 @@ registerWorkspacePanel({
     }),
   t: nativeT,
 });
-registerGitHubCliAuth();
+registerGitHubCliAuth(() => {
+  for (const win of applicationWindows()) win.webContents.send('github-account-changed');
+});
 
 ipcMain.handle('read-workspace-file', async (_event, workspaceRoot, requestedPath) => {
   try {

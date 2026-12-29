@@ -2,14 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Folder, FolderPlus, X } from 'lucide-react';
 import { getAcpControlClient } from '../../acp/acpConnection';
 import { defineMessages, useIntl } from '../../i18n';
-import { PROJECT_ALIAS_MAX_LENGTH } from '../../utils/projectAliases';
 import { getProjectLabel, projectPathIdentity } from '../../utils/projectSessions';
 import { errorMessage } from '../../utils/conversionUtils';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
 
 export const projectEditorMessages = defineMessages({
-  edit: { id: 'projectEditor.edit', defaultMessage: 'Edit project' },
+  edit: { id: 'projectEditor.edit', defaultMessage: 'Project settings' },
   main: { id: 'projectEditor.main', defaultMessage: 'Primary folder' },
   linked: { id: 'projectEditor.linked', defaultMessage: 'Additional folders' },
   add: { id: 'projectEditor.add', defaultMessage: 'Add folder' },
@@ -24,12 +23,11 @@ export const projectEditorMessages = defineMessages({
 interface LinkedFolder { path: string; access: 'reference' | 'write'; note?: string }
 interface FolderConfig { version: string; folders: LinkedFolder[] }
 
-export function ProjectEditor({ cwd, name, onClose, onSaveName }: {
-  cwd: string; name: string; onClose: () => void; onSaveName: (name: string) => void;
+export function ProjectEditor({ cwd, onClose }: {
+  cwd: string; onClose: () => void;
 }) {
   const intl = useIntl();
   const t = intl.formatMessage;
-  const [draft, setDraft] = useState(name);
   const [config, setConfig] = useState<FolderConfig>();
   const [folders, setFolders] = useState<LinkedFolder[]>([]);
   const [error, setError] = useState('');
@@ -75,7 +73,6 @@ export function ProjectEditor({ cwd, name, onClose, onSaveName }: {
         const updated = await client.extMethod('_codebuddy/project-folders/save', { cwd, version: config.version, folders });
         setConfig(updated as unknown as FolderConfig);
       }
-      onSaveName(draft);
       window.dispatchEvent(new Event('codebuddy-project-folders-changed'));
       onClose();
     } catch (reason) { setError(errorMessage(reason)); }
@@ -87,9 +84,6 @@ export function ProjectEditor({ cwd, name, onClose, onSaveName }: {
       <DialogHeader><DialogTitle>{t(projectEditorMessages.edit)}</DialogTitle>
         <DialogDescription>{t(projectEditorMessages.hint)}</DialogDescription></DialogHeader>
       <form className="grid gap-4" onSubmit={event => { event.preventDefault(); void save(); }}>
-        <label className="grid gap-1 text-sm">{intl.formatMessage({ id: 'navigationPanel.projectName', defaultMessage: 'Project name' })}
-          <input autoFocus disabled={saving} maxLength={PROJECT_ALIAS_MAX_LENGTH} className="rounded-lg border border-border-primary bg-background-primary px-3 py-2"
-            value={draft} onChange={event => setDraft(event.target.value)} /></label>
         <div className="grid gap-1 text-sm"><span>{t(projectEditorMessages.main)}</span>
           <div className="flex items-center gap-2 rounded-lg bg-background-secondary p-2"><Folder className="size-4 shrink-0" />
             <span className="break-all">{cwd}</span></div></div>

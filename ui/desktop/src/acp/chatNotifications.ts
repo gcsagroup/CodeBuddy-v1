@@ -1,5 +1,6 @@
 import type { GooseSessionNotification_unstable } from '@aaif/goose-sdk';
 import type { SessionNotification } from '@agentclientprotocol/sdk';
+import { notifySidebarPlacement } from '../utils/sidebarProjects';
 import { AppEvents } from '../constants/events';
 import { maybeHandlePlatformEvent } from '../utils/platform_events';
 import { toolNotificationEvent } from './adapter/toolNotifications';
@@ -29,6 +30,12 @@ export function handleAcpSessionNotification(
     : undefined;
   acpChatSessionActions.applyAcpSessionNotification(notification);
   const update = notification.update;
+  if (update.sessionUpdate === 'session_info_update') {
+    const placement = update._meta?.['codebuddy/sidebarPlacement'];
+    if (placement === 'project' || placement === 'tasks')
+      notifySidebarPlacement(notification.sessionId, placement, typeof update._meta?.cwd === 'string' ? update._meta.cwd : undefined,
+        typeof update._meta?.sidebarProjectDir === 'string' ? update._meta.sidebarProjectDir : undefined);
+  }
   if (update.sessionUpdate === 'config_option_update')
     patchAcpSessionProviderModel(notification.sessionId, extractAppliedSessionProviderModel(update.configOptions));
   if (update.sessionUpdate === 'session_info_update' && update._meta?.['codebuddy/agent-input'])

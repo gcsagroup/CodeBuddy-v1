@@ -25,8 +25,11 @@ const hooks = vi.hoisted(() => ({
   associationOpen: vi.fn(),
   systemChoose: vi.fn(),
 }));
-vi.mock('./workspaceWindowsAssociations', () => ({ openWindowsAssociation: hooks.associationOpen, chooseWindowsApplication: hooks.systemChoose }));
-vi.mock('./workspaceCodeEditor', () => ({ openCodeFile: hooks.codeOpen, chooseTargetApplication: hooks.targetChoice, launchCodeEditor: hooks.targetLaunch }));
+vi.mock('./workspaceWindowsAssociations', () => ({
+  openWindowsAssociation: hooks.associationOpen,
+  chooseWindowsApplication: hooks.systemChoose,
+}));
+vi.mock('./workspaceCodeEditor', () => ({ openCodeFile: hooks.codeOpen, listTargetApplications: hooks.targetChoice, launchCodeEditor: hooks.targetLaunch }));
 beforeEach(() => {
   vi.clearAllMocks();
   hooks.codeOpen.mockImplementation(async (...args) => {
@@ -52,6 +55,29 @@ vi.mock('electron', () => ({
   WebContentsView: vi.fn(),
 }));
 import { registerWorkspacePanel } from './workspacePanelMain';
+
+it('releases window and renderer callbacks on reload, crash and close', async () => {
+  const wc = Object.assign(new EventEmitter(), {
+    id: 300173, mainFrame: {}, session: { protocol: { handle: vi.fn() } },
+  });
+  const win = Object.assign(new EventEmitter(), { webContents: wc });
+  hooks.from.mockReturnValue(win);
+  registerWorkspacePanel();
+  const pick = hooks.ipc.mock.calls.find(([name]) => name === 'workspace-open-local')![1];
+  const event = { sender: wc, senderFrame: wc.mainFrame };
+  for (let i = 0; i < 12; i++) {
+    hooks.chooseApp.mockResolvedValueOnce({ canceled: true, filePaths: [] });
+    await pick(event, 'file');
+    wc.emit('did-start-navigation', {}, 'about:blank#hash', true, true);
+    wc.emit('did-start-navigation', {}, 'about:blank', false, false);
+    expect(win.listenerCount('closed')).toBe(1);
+    if (i === 11) win.emit('closed');
+    else if (i === 10) wc.emit('render-process-gone');
+    else wc.emit('did-start-navigation', {}, 'about:blank', false, true);
+    expect(win.eventNames()).toEqual([]);
+    expect(wc.eventNames()).toEqual([]);
+  }
+});
 
 it('opens native file/folder selections without changing session roots or granting sibling access', async () => {
   const base = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'cb-local-picker-')));
@@ -125,35 +151,46 @@ it('opens native file/folder selections without changing session roots or granti
     expect(
       (await ipc(event, { scope: original, action: 'read', path: 'other.txt' })).document.content
     ).toBe('sibling');
-    await ipc(event, { scope: folder.scope, action: 'open-target', path: '', choose: false });
+    await expect(ipc(event, { scope: selected.scope, action: 'list-open-targets', path: 'other.txt' }))
+      .rejects.toThrow('Only the selected');
+    await ipc(event, { scope: folder.scope, action: 'open-target', path: '' });
     expect(hooks.open).toHaveBeenLastCalledWith(root);
-    await ipc(event, { scope: selected.scope, action: 'open-target', path: selected.path, choose: false });
+    await ipc(event, { scope: selected.scope, action: 'open-target', path: selected.path });
     expect(hooks.open).toHaveBeenLastCalledWith(file);
-    hooks.targetChoice.mockResolvedValueOnce(null);
-    const beforeOpen = hooks.open.mock.calls.length;
-    await ipc(event, { scope: folder.scope, action: 'open-target', path: '', choose: true });
-    expect(hooks.open).toHaveBeenCalledTimes(beforeOpen);
     const appChoice = { path: 'C:/Apps/Code.exe', label: 'Code', kind: 'vscode' };
-    hooks.targetChoice.mockResolvedValueOnce(appChoice);
-    await ipc(event, { scope: folder.scope, action: 'open-target', path: '', choose: true });
+    hooks.targetChoice.mockResolvedValue([{ label: 'Code', choice: appChoice }]);
+    const list = { scope: folder.scope, action: 'list-open-targets', path: '' };
+    const first = await ipc(event, list);
+    const second = await ipc(event, list);
+    expect(JSON.stringify(second)).not.toContain('Code.exe');
+    expect(hooks.targetLaunch).not.toHaveBeenCalled();
+    const launch = { ...list, action: 'open-target', choiceId: second.openItems[0].id };
+    expect(launch.choiceId).toBeTruthy();
+    await expect(ipc(event, { ...launch, choiceId: first.openItems[0].id })).rejects.toThrow('changed');
+    await expect(ipc(event, { ...launch, choiceId: appChoice.path })).rejects.toThrow('changed');
+    await expect(ipc(event, { ...launch, path: 'other.txt' })).rejects.toThrow('changed');
+    await ipc(event, launch);
+    await expect(ipc(event, launch)).rejects.toThrow('changed');
+    expect(hooks.targetLaunch).toHaveBeenCalledOnce();
     expect(hooks.targetLaunch).toHaveBeenLastCalledWith(appChoice, root, undefined);
-    await expect(ipc(event, { scope: folder.scope, action: 'open-target', path: '../outside.txt', choose: false })).rejects.toThrow('outside');
-    await expect(ipc(event, { scope: selected.scope, action: 'open-target', path: 'other.txt', choose: false })).rejects.toThrow('Only the selected');
+    await expect(ipc(event, { scope: folder.scope, action: 'open-target', path: '../outside.txt' })).rejects.toThrow('outside');
+    await expect(ipc(event, { scope: selected.scope, action: 'open-target', path: 'other.txt' })).rejects.toThrow('Only the selected');
     await fs.writeFile(path.join(root, 'run.exe'), 'not an executable');
-    await expect(ipc(event, { scope: folder.scope, action: 'open-target', path: 'run.exe', choose: false })).rejects.toThrow('only be previewed');
+    await expect(ipc(event, { scope: folder.scope, action: 'open-target', path: 'run.exe' })).rejects.toThrow('only be previewed');
     await fs.writeFile(path.join(root, 'script.py'), 'print(1)');
-    await ipc(event, { scope: folder.scope, action: 'open-target', path: 'script.py', choose: false });
+    await ipc(event, { scope: folder.scope, action: 'open-target', path: 'script.py' });
     expect(hooks.codeOpen).toHaveBeenCalled();
     expect(hooks.open).not.toHaveBeenCalledWith(path.join(root, 'script.py'));
     for (const name of ['.gitignore', '.editorconfig']) {
       await fs.writeFile(path.join(root, name), 'fixture');
-      hooks.targetChoice.mockResolvedValueOnce({ associationId: 'installed-handler' });
-      await ipc(event, { scope: folder.scope, action: 'open-target', path: name, choose: true });
+      hooks.targetChoice.mockResolvedValueOnce([{ label: 'App', choice: { associationId: 'installed-handler' } }]);
+      const { openItems } = await ipc(event, { ...list, path: name });
+      await ipc(event, { ...launch, path: name, choiceId: openItems[0].id });
       expect(hooks.associationOpen).toHaveBeenLastCalledWith(path.join(root, name), 'installed-handler');
     }
     const launches = hooks.associationOpen.mock.calls.length;
-    hooks.targetChoice.mockImplementationOnce(async () => { win.emit('closed'); return {associationId:'installed-handler'}; });
-    await expect(ipc(event, { scope: folder.scope, action: 'open-target', path: '.gitignore', choose: true })).rejects.toThrow('changed');
+    hooks.targetChoice.mockImplementationOnce(async () => { win.emit('closed'); return []; });
+    await expect(ipc(event, { scope: folder.scope, action: 'list-open-targets', path: '.gitignore' })).rejects.toThrow('changed');
     expect(hooks.associationOpen).toHaveBeenCalledTimes(launches);
     expect(await fs.readFile(file, 'utf8')).toBe('本地文件验收');
     win.emit('closed');

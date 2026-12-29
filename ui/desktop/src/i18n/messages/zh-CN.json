@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "会话用量估算；发送时按当前模型另行核算输入和输出预算"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "自动压缩触发线"
-  },
   "contextHint.unknown": {
     "defaultMessage": "未知"
   },
@@ -7670,6 +7667,9 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "收起分组"
   },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "暂无聊天"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "展开分组"
   },
@@ -7702,6 +7702,27 @@
   },
   "navigationPanel.projectName": {
     "defaultMessage": "项目名称"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "移回普通任务"
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "移动到项目"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "仅移动聊天，仍使用原来的工作目录和 Git 仓库。"
+  },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "移动聊天"
+  },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "移回原项目"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "用当前文件夹新建项目"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "重命名项目"
   },
   "navigationPanel.removeProject": {
     "defaultMessage": "移除项目"
@@ -8604,7 +8625,7 @@
     "defaultMessage": "暂时无法读取这轮项目记录。"
   },
   "projectCreator.existing": {
-    "defaultMessage": "此文件夹已有工作区配置，请通过“编辑项目”修改。"
+    "defaultMessage": "此文件夹已有工作区配置，请通过“项目设置”修改。"
   },
   "projectCreator.folders": {
     "defaultMessage": "项目文件夹"
@@ -8628,7 +8649,7 @@
     "defaultMessage": "添加文件夹"
   },
   "projectEditor.edit": {
-    "defaultMessage": "编辑项目"
+    "defaultMessage": "项目设置"
   },
   "projectEditor.hint": {
     "defaultMessage": "修改应用于新对话，已有对话保留原目录与权限。移除关联不会删除文件。"
@@ -9509,12 +9530,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "正在停止…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "工具执行遇到问题"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "最近 {count} 次执行未成功，请检查工具回执中的权限或环境问题。"
-  },
   "runAdvice.wait": {
     "defaultMessage": "继续等待"
   },
@@ -9986,9 +10001,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "会话操作"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "取消"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "关闭"
   },
@@ -10053,19 +10065,7 @@
     "defaultMessage": "输入会话名称"
   },
   "sessionActionsHeader.renameSession": {
-    "defaultMessage": "重命名会话"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "重命名会话"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "会话已重命名"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "保存"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "正在保存…"
+    "defaultMessage": "重命名聊天"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "查看会话 JSON"
@@ -11192,9 +11192,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "负责人按风险安排成员并独立复核本版证据。列出交付阻碍、已知故障、实际检查、未测范围及版本说明，不自动发布。"
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "负责人可直接回答，或按需委派后汇总。团队协作还可查看任务交接与独立验收。额外调用可能增加时间和 Token 用量。"
-  },
   "technicalValue.collapse": {
     "defaultMessage": "收起{label}"
   },
@@ -11282,17 +11279,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "当前预算；模型容量未确认"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "该模型不支持关闭思考，最低档位为“{level}”。"
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "上下文窗口"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "默认"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "由模型决定思考强度，这不代表关闭思考。"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "思考强度保存失败，请重试。"

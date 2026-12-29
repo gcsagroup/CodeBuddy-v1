@@ -53,16 +53,20 @@ interface GooseSessionInfoMeta {
   lastMessageSnippet?: string;
   workspaceBinding?: 'unbound' | 'root_container' | 'project_container' | 'writable_project';
   rootContainerPath?: string;
+  workspaceSessionId?: string;
   sidebarPlacement?: 'tasks' | 'project';
+  sidebarProjectDir?: string;
   workspaceOrigin?: 'default' | 'selected';
 }
 
 export interface SessionListItem {
+  workspaceSessionId?: string;
   searchPreview?: SearchPreview;
   readonlyHistory?: boolean;
   globalConversation?: boolean;
   agentProfile?: Session['agent_profile'];
   sidebarPlacement?: 'tasks' | 'project';
+  sidebarProjectDir?: string;
   workspaceOrigin?: 'default' | 'selected';
   workspaceBinding?: GooseSessionInfoMeta['workspaceBinding'];
   id: string;
@@ -153,6 +157,8 @@ export function sessionInfoToSession(s: SessionInfo, loadMeta: LoadSessionMeta =
     last_message_at: meta.lastMessageAt,
     message_count: meta.messageCount ?? 0,
     extension_data: {
+      ...(typeof meta.workspaceSessionId === 'string' ? { workspaceSessionId: meta.workspaceSessionId } : {}),
+      ...(meta.sidebarProjectDir ? { sidebarProjectDir: meta.sidebarProjectDir } : {}),
       ...(meta.sidebarPlacement ? { sidebarPlacement: meta.sidebarPlacement } : {}),
       ...(meta.readonlyHistory === true ? { readonlyHistory: true } : {}),
       ...(meta.workspaceBinding ? { workspaceBinding: meta.workspaceBinding } : {}),
@@ -197,6 +203,8 @@ function sessionInfoToListItem(s: SessionInfo): SessionListItem {
     agentProfile: sessionInfoToSession(s).agent_profile,
     workspaceBinding: meta.workspaceBinding,
     sidebarPlacement: meta.sidebarPlacement,
+    sidebarProjectDir: meta.sidebarProjectDir,
+    workspaceSessionId: meta.workspaceSessionId,
     workspaceOrigin:
       meta.workspaceOrigin === 'default' || meta.workspaceOrigin === 'selected'
         ? meta.workspaceOrigin

@@ -9,6 +9,24 @@ describe('sidebar project lifetime', () => {
     expect(retainSidebarProjects([], readSidebarProjects()).projects).toEqual([{ ...group, sessions: [] }]);
     expect(JSON.parse(localStorage.getItem('codebuddy.sidebarProjects.v1')!)).toEqual([{ path: group.path }]);
   });
+  it('keeps the last project label when the chat has moved to another directory', () => {
+    const path = 'D:/workspace/2026-12-29/task-abcd1234';
+    rememberSidebarProjects([{ path, label: 'Lemon Todo' }]);
+    setSidebarProjectVisible(path, true);
+    expect(retainSidebarProjects([], readSidebarProjects()).projects[0]).toMatchObject({ path, label: 'Lemon Todo', sessions: [] });
+  });
+  it('keeps the project name when a different chat moves in, including after the last chat left', () => {
+    const path = 'D:/workspace/2026-12-29/task-abcd1234';
+    rememberSidebarProjects([{ path, label: 'Lemon Todo' }]);
+    const moved = { ...group, path, label: 'Mint Todo', sessions: [
+      { ...group.sessions[0], workspaceSessionId: 'new-scope', workspaceOrigin: 'default' as const },
+    ] };
+    rememberSidebarProjects([moved]);
+    const result = retainSidebarProjects([moved], readSidebarProjects());
+    expect(result.projects[0].label).toBe('Lemon Todo');
+    expect(result.hiddenSessions).toEqual([]);
+    expect(retainSidebarProjects([], readSidebarProjects()).projects[0].label).toBe('Lemon Todo');
+  });
   it('removal hides the project while keeping its chats accessible, without mutating their directory', () => {
     rememberSidebarProjects([group.path]); setSidebarProjectVisible(group.path, false);
     rememberSidebarProjects([group.path]);

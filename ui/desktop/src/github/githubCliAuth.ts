@@ -4,6 +4,16 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import type { GitHubCliChallenge, GitHubCliPoll, GitHubCliStatus } from './githubCliTypes';
 
+// Read the desktop's current setting at dispatch, including after a wait
+// for Git or another CLI operation. Background requests never grant consent.
+let networkAllowed = () => false;
+export function setGitHubNetworkCheck(check: () => boolean) {
+  networkAllowed = check;
+}
+export function requireGitHubNetwork() {
+  if (!networkAllowed()) throw new Error('GitHub network access is disabled');
+}
+
 const LIMIT = 64 * 1024;
 const LOGIN_TIMEOUT = 15 * 60 * 1000;
 export function githubCliExecutable(): string {
@@ -25,8 +35,9 @@ function cliEnvironment(): Record<string, string | undefined> {
   delete env.GH_FORCE_TTY;
   return env;
 }
-function run(args: string[]): Promise<string> {
+export function runGitHubCli(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
+    if (args[0] !== '--version') requireGitHubNetwork();
     execFile(
       githubCliExecutable(),
       args,
@@ -50,13 +61,13 @@ export function githubCliStatus(): Promise<GitHubCliStatus> {
 }
 async function inspectGitHubCliStatus(): Promise<GitHubCliStatus> {
   try {
-    await run(['--version']);
+    await runGitHubCli(['--version']);
   } catch {
     return { state: 'unavailable' };
   }
   try {
     const response = JSON.parse(
-      await run(['auth', 'status', '--hostname', 'github.com', '--json', 'hosts'])
+      await runGitHubCli(['auth', 'status', '--hostname', 'github.com', '--json', 'hosts'])
     );
     const accounts = response.hosts?.['github.com'] ?? (response.hosts ? [] : undefined);
     if (!Array.isArray(accounts)) throw new Error('Invalid status');
@@ -71,7 +82,11 @@ async function inspectGitHubCliStatus(): Promise<GitHubCliStatus> {
     ) {
       return { state: 'check_failed' };
     }
-    return { state: 'connected', login: active.login };
+    const otherLogins = accounts.flatMap((entry: { login?: string; state?: string }) =>
+      entry.state === 'success' && entry.login !== active.login && typeof entry.login === 'string' &&
+      /^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(entry.login) ? [entry.login] : []);
+    return { state: 'connected', login: active.login, ...(otherLogins.length && !process.env.GH_TOKEN &&
+      !process.env.GITHUB_TOKEN ? { otherLogins } : {}) };
   } catch {
     return { state: 'check_failed' };
   }
@@ -84,21 +99,30 @@ type Flow = {
   cancel: () => void;
 };
 let activeChild: ChildProcess | undefined;
-let signingOut = false;
+let changingAccount = false;
+export function githubCliSwitch(login: unknown, target: unknown) {
+  if (typeof target !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(target))
+    throw new Error('Invalid GitHub account');
+  return changeAccount(login, target);
+}
 
-export async function githubCliLogout(login: unknown): Promise<GitHubCliStatus> {
+export function githubCliLogout(login: unknown) {
+  return changeAccount(login);
+}
+
+async function changeAccount(login: unknown, target?: string): Promise<GitHubCliStatus> {
   if (typeof login !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(login)) {
     throw new Error('Invalid GitHub account');
   }
-  if (activeChild || signingOut) throw new Error('GitHub authentication is already active');
-  signingOut = true;
+  if (activeChild || changingAccount) throw new Error('GitHub authentication is already active');
+  changingAccount = true;
   try {
     // Environment credentials are owned by the launching process, not by gh's keychain.
     if (process.env.GH_TOKEN || process.env.GITHUB_TOKEN) {
       throw new Error('GitHub authentication is managed by the environment');
     }
     const response = JSON.parse(
-      await run(['auth', 'status', '--hostname', 'github.com', '--json', 'hosts'])
+      await runGitHubCli(['auth', 'status', '--hostname', 'github.com', '--json', 'hosts'])
     );
     const accounts = response.hosts?.['github.com'];
     if (
@@ -107,19 +131,22 @@ export async function githubCliLogout(login: unknown): Promise<GitHubCliStatus> 
     ) {
       throw new Error('GitHub account changed; refresh before signing out');
     }
-    await run(['auth', 'logout', '--hostname', 'github.com', '--user', login]);
+    if (target && (target === login || !accounts.some(account =>
+      account.login === target && account.state === 'success'))) throw new Error('GitHub account changed');
+    await runGitHubCli(['auth', target ? 'switch' : 'logout', '--hostname', 'github.com', '--user', target ?? login]);
     // gh may select another saved account after logout; show its actual state.
     statusCheck = undefined;
     return await githubCliStatus();
   } finally {
-    signingOut = false;
+    changingAccount = false;
   }
 }
 
 export class GitHubCliLogin {
   private flow?: Flow;
   async start(): Promise<GitHubCliChallenge> {
-    if (this.flow || activeChild || signingOut) throw new Error('GitHub login is already active');
+    if (this.flow || activeChild || changingAccount) throw new Error('GitHub login is already active');
+    requireGitHubNetwork();
     const child = spawn(
       githubCliExecutable(),
       [
@@ -202,7 +229,7 @@ export class GitHubCliLogin {
     if (this.flow !== flow) throw new Error('GitHub login was cancelled');
     this.flow = undefined;
     return status.state === 'connected'
-      ? { state: 'connected', login: status.login }
+      ? { ...status, state: 'connected' }
       : { state: 'failed' };
   }
   cancel(flowId?: string): void {

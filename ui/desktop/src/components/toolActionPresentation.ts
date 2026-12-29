@@ -1,4 +1,6 @@
 import type { IntlShape } from 'react-intl';
+import { gitActionLabel } from '../acp/gitActions';
+export { gitActionName, gitActionLabel } from '../acp/gitActions';
 import { defineMessages } from '../i18n';
 import { selectNativeText } from '../utils/nativeLocalization';
 import { snakeToTitleCase } from '../utils';
@@ -221,6 +223,34 @@ export function formatProgressAction(
   return formatToolAction(intl, call.name, omitTitle ? { ...args, description: undefined } : args, state, 'headline');
 }
 
+const githubActions: Record<string, [string, string, string]> = {
+  list_commits: ['Read GitHub commit history', '读取 GitHub 提交记录', '讀取 GitHub 提交紀錄'],
+  get_commit: ['View a GitHub commit', '查看 GitHub 提交详情', '查看 GitHub 提交詳情'],
+  list_branches: ['List GitHub branches', '查看 GitHub 分支', '查看 GitHub 分支'],
+  get_file_contents: ['Read a GitHub file', '读取 GitHub 文件', '讀取 GitHub 檔案'],
+  get_repository_tree: ['View the GitHub repository tree', '查看 GitHub 目录结构', '查看 GitHub 目錄結構'],
+  list_pull_requests: ['List GitHub pull requests', '查看 GitHub 拉取请求列表', '查看 GitHub 拉取請求清單'],
+  pull_request_read: ['View a GitHub pull request', '查看 GitHub 拉取请求', '查看 GitHub 拉取請求'],
+  list_issues: ['List GitHub issues', '查看 GitHub 问题列表', '查看 GitHub 問題清單'],
+  issue_read: ['View a GitHub issue', '查看 GitHub 问题', '查看 GitHub 問題'],
+  list_tags: ['List GitHub tags', '查看 GitHub 标签', '查看 GitHub 標籤'],
+  list_releases: ['List GitHub releases', '查看 GitHub 发布记录', '查看 GitHub 發佈紀錄'],
+  get_latest_release: ['View the latest GitHub release', '查看 GitHub 最新版本', '查看 GitHub 最新版本'],
+  get_me: ['View your GitHub profile', '查看你的 GitHub 账号信息', '查看你的 GitHub 帳號資訊'],
+  search_repositories: ['Search GitHub repositories', '搜索 GitHub 仓库', '搜尋 GitHub 儲存庫'],
+  search_code: ['Search GitHub code', '搜索 GitHub 代码', '搜尋 GitHub 程式碼'],
+  search_issues: ['Search GitHub issues', '搜索 GitHub 问题', '搜尋 GitHub 問題'],
+  search_pull_requests: ['Search GitHub pull requests', '搜索 GitHub 拉取请求', '搜尋 GitHub 拉取請求'],
+};
+
+export function githubReadLabel(locale: string, fullName: string) {
+  const prefix = 'mcp__github_official__';
+  if (!fullName.startsWith(prefix)) return;
+  const key = fullName.slice(prefix.length);
+  return Object.prototype.hasOwnProperty.call(githubActions, key)
+    ? selectNativeText(locale, ...githubActions[key]) : undefined;
+}
+
 export function formatToolAction(
   intl: IntlShape,
   fullName: string,
@@ -232,6 +262,14 @@ export function formatToolAction(
   response?: ToolResponseMessageContent
 ): string {
   const name = fullName.split(/__|::/).pop() ?? fullName;
+  if (fullName === 'set_chat_placement')
+    return args.destination === 'project'
+      ? selectNativeText(intl.locale, 'Show chat as a project', '将聊天设为项目', '將聊天設為專案')
+      : selectNativeText(intl.locale, 'Move chat to tasks', '移回普通任务', '移回一般任務');
+  const githubRead = githubReadLabel(intl.locale, fullName);
+  if (githubRead) return githubRead;
+  const gitAction = gitActionLabel(intl.locale, fullName);
+  if (gitAction) return gitAction;
   if (fullName === name && ['schedule_create', 'schedule_pause', 'schedule_resume'].includes(name)) {
     const scheduleActions: Record<string, [string, string, string]> = {
       schedule_create: [

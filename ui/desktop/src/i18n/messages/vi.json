@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Ước tính phiên. Ngân sách đầu vào và đầu ra được kiểm tra cho mô hình đã chọn khi gửi"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Ngưỡng tự động nén"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Không rõ"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Thu gọn nhóm"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Di chuyển cuộc trò chuyện"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Chưa có cuộc trò chuyện nào"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Mở rộng nhóm"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Cuộc trò chuyện này vẫn sẽ dùng thư mục và kho Git ban đầu."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Gỡ dự án khỏi danh sách"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Chuyển lại vào dự án"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "Tùy chọn {section}"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Tạo dự án từ thư mục hiện tại"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Hãy dừng tác vụ hiện tại trước khi đổi không gian làm việc."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Đề xuất thay đổi kế hoạch…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Hành động phiên"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Hủy"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Đóng"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Đổi tên phiên"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Đổi tên phiên"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Đã đổi tên phiên"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Lưu"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Đang lưu..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "Xem JSON của phiên"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "Trưởng nhóm chọn chuyên gia dựa trên rủi ro và kiểm tra độc lập bằng chứng cho phiên bản này. Báo cáo điểm chặn, lỗi đã biết, kiểm tra đã hoàn tất, khoảng trống và ghi chú phát hành. Không tự động xuất bản."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "Trưởng nhóm có thể tự trả lời hoặc giao việc và tóm tắt. Cộng tác cũng theo dõi bàn giao và kiểm tra độc lập. Các lệnh gọi thêm có thể làm tăng thời gian và lượng token sử dụng."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Giới hạn hiện tại. Chưa xác nhận dung lượng mô hình"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Mô hình này không có tùy chọn tắt suy luận. Mức thấp nhất là {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Cửa sổ ngữ cảnh"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Mặc định của dịch vụ"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Mô hình tự chọn mức suy luận. Thiết lập này không tắt suy luận."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Không lưu được mức suy luận. Hãy thử lại."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "Đọc bản nháp mới nhất của nhóm {id} và điều chỉnh: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Chuyển vào dự án"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Chuyển vào nhiệm vụ"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Đổi tên dự án"
   }
 }

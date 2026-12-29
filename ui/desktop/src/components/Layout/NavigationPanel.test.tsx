@@ -9,7 +9,7 @@ import { groupNavigationSessions } from '../../utils/projectSessions';
 import { IntlTestWrapper } from '../../i18n/test-utils';
 import { NAV_ITEMS, SETTINGS_NAV_ITEM } from '../../hooks/useNavigationItems';
 import { PROJECT_ALIAS_STORAGE_KEY } from '../../utils/projectAliases';
-import { acpListSessions, acpArchiveSession, type SessionListItem } from '../../acp/sessions';
+import { acpListSessions, acpArchiveSession, acpRenameSession, type SessionListItem } from '../../acp/sessions';
 import {
   NavigationHeaderSlot,
   ProjectSessionGroup,
@@ -25,6 +25,7 @@ vi.mock('../../acp/acpConnection', async importOriginal => ({
 
 vi.mock('../../acp/sessions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../acp/sessions')>()),
+  acpRenameSession: vi.fn().mockResolvedValue(undefined),
   acpArchiveSession: vi.fn().mockResolvedValue(undefined),
   acpListSessions: vi.fn(),
 }));
@@ -51,6 +52,30 @@ describe('chat row archive button', () => {
   };
 
   beforeEach(() => vi.clearAllMocks());
+
+  it('edits the chat in place without navigating or committing an IME selection', async () => {
+    const onClick = vi.fn();
+    const onRenamed = vi.fn();
+    render(<SessionRow session={session} active={false} onClick={onClick} onRenamed={onRenamed} />);
+    const begin = async () => {
+      fireEvent.contextMenu(screen.getByText(session.name));
+      await userEvent.click(screen.getByRole('menuitem', { name: 'Rename session' }));
+      const input = screen.getByRole<HTMLInputElement>('textbox', { name: 'Rename session' });
+      expect(input).toHaveFocus();
+      expect(input.selectionEnd).toBe(session.name.length);
+      fireEvent.change(input, { target: { value: ' 新的聊天 ' } });
+      return input;
+    };
+    const input = await begin();
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    await userEvent.keyboard('{Escape}');
+    expect(acpRenameSession).not.toHaveBeenCalled();
+    await begin();
+    await userEvent.keyboard('{Enter}');
+    expect(acpRenameSession).toHaveBeenCalledExactlyOnceWith(session.id, '新的聊天');
+    expect(onRenamed).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
 
   it('shows full title, update time and workspace on focus without opening the session', async () => {
     const onClick = vi.fn();
@@ -313,7 +338,7 @@ describe('project group label', () => {
     window.electron.directoryChooser = vi.fn().mockResolvedValue({ canceled: false, filePaths: ['D:/upstream', 'D:/api'] });
     render(<ProjectSessionGroup group={group} renderSession={() => null} />);
     fireEvent.contextMenu(screen.getByRole('button', { name: 'app' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit project' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Project settings' }));
     await userEvent.click(screen.getByRole('button', { name: 'Add folder' }));
     expect(screen.getByRole('combobox', { name: 'D:/upstream' })).toHaveValue('reference');
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'D:/api' }), 'write');
@@ -332,10 +357,12 @@ describe('project group label', () => {
     render(<ProjectSessionGroup group={group} renderSession={() => <div>项目分析测试</div>} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Project actions' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit project' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename project' }));
     const input = screen.getByRole('textbox', { name: 'Project name' });
+    expect(input).toHaveFocus();
+    expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.change(input, { target: { value: '旗舰项目' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.keyboard('{Enter}');
 
     expect(screen.getByText('旗舰项目')).toBeVisible();
     const folder = screen.getByRole('button', { name: '旗舰项目' });
@@ -357,19 +384,19 @@ describe('project group label', () => {
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Project actions' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit project' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename project' }));
     let input = screen.getByRole('textbox', { name: 'Project name' });
     fireEvent.change(input, { target: { value: '旗舰项目' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.keyboard('{Enter}');
     unmount();
 
     render(<ProjectSessionGroup group={group} renderSession={() => <div>项目分析测试</div>} />);
     expect(screen.getByText('旗舰项目')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Project actions' }));
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Edit project' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Rename project' }));
     input = screen.getByRole('textbox', { name: 'Project name' });
     fireEvent.change(input, { target: { value: '   ' } });
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await userEvent.keyboard('{Enter}');
 
     expect(screen.getByText('Code-Agent')).toBeVisible();
     expect(window.localStorage.getItem(PROJECT_ALIAS_STORAGE_KEY)).not.toContain('旗舰项目');
@@ -426,7 +453,9 @@ it('opens folder actions, pins locally, and creates a chat in the same directory
 
 it('collects all project pages before confirming archive and never archives another project', async () => {
   vi.mocked(acpListSessions).mockResolvedValueOnce({ sessions: [
-    { id: 'p1', workingDir: 'D:/Project' }, { id: 'other', workingDir: 'D:/Other' },
+    { id: 'p1', workingDir: 'D:/Other', sidebarPlacement: 'project', sidebarProjectDir: 'D:/Project' },
+    { id: 'other', workingDir: 'D:/Project', sidebarPlacement: 'project', sidebarProjectDir: 'D:/Other' },
+    { id: 'task', workingDir: 'D:/Project', sidebarPlacement: 'tasks' },
   ] as SessionListItem[], nextCursor: 'next' }).mockResolvedValueOnce({ sessions: [
     { id: 'p2', workingDir: 'd:\\project' }, { id: 'archived', workingDir: 'D:/Project', archivedAt: '2026-11-06' },
   ] as SessionListItem[], nextCursor: null });
@@ -440,6 +469,20 @@ it('collects all project pages before confirming archive and never archives anot
   await userEvent.click(screen.getByRole('button', { name: 'Archive session' }));
   await waitFor(() => expect(acpArchiveSession).toHaveBeenCalledTimes(2));
   expect(vi.mocked(acpArchiveSession).mock.calls.map(args => args[0])).toEqual(['p1', 'p2']);
+});
+
+it('shows the empty project hint only while the group is open and has no chats', async () => {
+  const group = { path: 'D:/Project', label: 'Project', sessions: [], lastActivityAt: '' };
+  const { rerender } = render(<ProjectSessionGroup group={group} renderSession={() => null} />);
+  const trigger = screen.getByRole('button', { name: 'Project' });
+  expect(screen.getByText('No chats yet')).toBeVisible();
+  await userEvent.click(trigger);
+  await waitFor(() => expect(screen.queryByText('No chats yet')).toBeNull());
+  await userEvent.click(trigger);
+  expect(screen.getByText('No chats yet')).toBeVisible();
+  const chat = { id: 'first', name: 'Chat', workingDir: group.path, createdAt: '', updatedAt: '', messageCount: 1 };
+  rerender(<ProjectSessionGroup group={{ ...group, sessions: [chat] }} renderSession={() => null} />);
+  expect(screen.queryByText('No chats yet')).toBeNull();
 });
 
 it('offers project removal in the existing right-click menu', async () => {

@@ -136,7 +136,7 @@ type ElectronAPI = {
   reactReady: () => void;
   getConfig: () => Record<string, unknown>;
   hideWindow: () => void;
-  directoryChooser: (multiple?: boolean) => Promise<Electron.OpenDialogReturnValue>;
+  directoryChooser: (multiple?: boolean) => Promise<Electron.OpenDialogReturnValue & { selectedHome?: string }>;
   defaultCodeProWorkspacePath: (name?: string) => Promise<string>;
   inspectCodeProWorkspace: (input: {
     prompt: string;
@@ -178,7 +178,10 @@ type ElectronAPI = {
   getSetting: <K extends SettingKey>(key: K) => Promise<Settings[K]>;
   setSetting: <K extends SettingKey>(key: K, value: Settings[K]) => Promise<void>;
   githubCliStatus: () => Promise<GitHubCliStatus>;
+  githubProjects: (page: number) => Promise<{ login: string; repos: string[] }>;
+  githubClone: (source: string) => Promise<string>;
   githubCliLogout: (login: string) => Promise<GitHubCliStatus>;
+  githubCliSwitch: (login: string, target: string) => Promise<GitHubCliStatus>;
   githubCliLoginStart: () => Promise<GitHubCliChallenge>;
   githubCliLoginPoll: (flowId: string) => Promise<GitHubCliPoll>;
   githubCliLoginCancel: (flowId: string) => Promise<void>;
@@ -242,6 +245,24 @@ type AppConfigAPI = {
   getAll: () => Record<string, unknown>;
 };
 
+// A repository write consumes one real click on the matching desktop action.
+// Do not turn the previous native confirmation into an unrestricted renderer IPC.
+// File/terminal/browser bindings are immutable for the lifetime of a directory fork.
+// Approval and chat events still use the public chat id.
+function workspaceRequest<T extends PanelRequest | PanelTabMenuRequest>(request: T) {
+  const scope = request.scope;
+  if (!scope?.sessionId || scope.sessionId.startsWith('desktop-files:') ||
+      !scope.workspaceSessionId?.startsWith('session-')) return request;
+  return { ...request, scope: { sessionId: scope.workspaceSessionId, root: scope.root } };
+}
+
+let gitClick: string | undefined;
+window.addEventListener('click', event => {
+  if (!event.isTrusted || !(event.target instanceof window.Element)) return;
+  gitClick = event.target.closest<HTMLButtonElement>('button[data-github-request]')?.dataset.githubRequest;
+  if (gitClick) setTimeout(() => { gitClick = undefined; }, 0);
+}, true);
+
 const electronAPI: ElectronAPI = {
   newTaskDraft: (request) => ipcRenderer.invoke('new-task-draft', request),
   desktopPet: (request) => ipcRenderer.invoke('desktop-pet', request),
@@ -257,9 +278,17 @@ const electronAPI: ElectronAPI = {
     ipcRenderer.on('desktop-control-cancel', listener);
     return () => ipcRenderer.removeListener('desktop-control-cancel', listener);
   },
-  workspacePanel: (request) => ipcRenderer.invoke('workspace-panel', request),
+  workspacePanel: (request) => {
+    if (request.action === 'github-publish') {
+      const click = gitClick;
+      gitClick = undefined;
+      if (click !== JSON.stringify([request.scope.sessionId, request.scope.root, request.mode, request.slug]))
+        return Promise.reject(new Error('Confirm this repository in the GitHub panel'));
+    }
+    return ipcRenderer.invoke('workspace-panel', workspaceRequest(request));
+  },
   openPastedText: (text) => ipcRenderer.invoke('open-pasted-text', text),
-  workspaceTabMenu: (request) => ipcRenderer.invoke('workspace-tab-menu', request),
+  workspaceTabMenu: (request) => ipcRenderer.invoke('workspace-tab-menu', workspaceRequest(request)),
   webLinkMenu: (request) => ipcRenderer.invoke('web-link-menu', request),
   platform: process.platform,
   arch: process.arch,
@@ -340,7 +369,10 @@ const electronAPI: ElectronAPI = {
     return ipcRenderer.invoke('set-setting', key, value);
   },
   githubCliStatus: () => ipcRenderer.invoke('github-cli-status'),
+  githubProjects: (page) => ipcRenderer.invoke('github-projects', page),
+  githubClone: (source) => ipcRenderer.invoke('github-clone', source),
   githubCliLogout: (login: string) => ipcRenderer.invoke('github-cli-logout', login),
+  githubCliSwitch: (login: string, target: string) => ipcRenderer.invoke('github-cli-switch', login, target),
   githubCliLoginStart: () => ipcRenderer.invoke('github-cli-login-start'),
   githubCliLoginPoll: (flowId: string) => ipcRenderer.invoke('github-cli-login-poll', flowId),
   githubCliLoginCancel: (flowId: string) => ipcRenderer.invoke('github-cli-login-cancel', flowId),

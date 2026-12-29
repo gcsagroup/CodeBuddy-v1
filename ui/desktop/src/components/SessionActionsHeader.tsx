@@ -1,9 +1,7 @@
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -17,12 +15,15 @@ import {
   Trash2,
   Download,
   FolderOpen,
+  FolderPlus,
+  FolderMinus,
   Edit2,
   FileJson,
   LoaderCircle,
 } from 'lucide-react';
 import { toast } from 'react-toastify';
 import { setSessionPinned, useSessionPins } from '../utils/sessionPins';
+import { InlineEditText } from './common/InlineEditText';
 import { AppEvents } from '../constants/events';
 import { defineMessages, useIntl } from '../i18n';
 import {
@@ -115,29 +116,9 @@ const i18n = defineMessages({
     id: 'sessionActionsHeader.viewJson',
     defaultMessage: 'View session JSON',
   },
-  renameTitle: {
-    id: 'sessionActionsHeader.renameTitle',
-    defaultMessage: 'Rename Session',
-  },
   renamePlaceholder: {
     id: 'sessionActionsHeader.renamePlaceholder',
     defaultMessage: 'Enter session name',
-  },
-  cancel: {
-    id: 'sessionActionsHeader.cancel',
-    defaultMessage: 'Cancel',
-  },
-  save: {
-    id: 'sessionActionsHeader.save',
-    defaultMessage: 'Save',
-  },
-  saving: {
-    id: 'sessionActionsHeader.saving',
-    defaultMessage: 'Saving...',
-  },
-  renamed: {
-    id: 'sessionActionsHeader.renamed',
-    defaultMessage: 'Session renamed',
   },
   renameFailed: {
     id: 'sessionActionsHeader.renameFailed',
@@ -198,6 +179,7 @@ interface SessionActionsContextMenuProps {
   children: ReactNode;
   onSessionRenamed?: () => void;
   onSessionForked?: (id: string) => void;
+  placement?: { inProject: boolean; hasProject?: boolean; toggle: () => void; projectMenu?: () => ReactNode };
 }
 
 interface ParsedSessionJson {
@@ -396,6 +378,7 @@ export function SessionActionsContextMenu({
   children,
   onSessionRenamed,
   onSessionForked,
+  placement,
 }: SessionActionsContextMenuProps) {
   const intl = useIntl();
   const pins = useSessionPins();
@@ -404,8 +387,6 @@ export function SessionActionsContextMenu({
   // retain the subtree for focus restoration, close animations and pending actions.
   const [menuOpen, setMenuOpen] = useState<boolean>();
   const [isRenameOpen, setIsRenameOpen] = useState(false);
-  const [renameValue, setRenameValue] = useState('');
-  const [isRenaming, setIsRenaming] = useState(false);
   const [isJsonOpen, setIsJsonOpen] = useState(false);
   const [jsonValue, setJsonValue] = useState<unknown>(null);
   const [jsonText, setJsonText] = useState('');
@@ -420,44 +401,19 @@ export function SessionActionsContextMenu({
   const [fullTextSelection, setFullTextSelection] = useState<FullTextSelection | null>(null);
   const jsonLoadRequestId = useRef(0);
 
-  useEffect(() => {
-    if (session && isRenameOpen) {
-      setRenameValue(session.name);
-    }
-  }, [isRenameOpen, session]);
-
-  const handleRename = useCallback(async () => {
-    if (!session || isRenaming) return;
-
-    const trimmedName = renameValue.trim();
-    if (!trimmedName) return;
-
-    if (trimmedName === session.name) {
-      setIsRenameOpen(false);
-      return;
-    }
-
-    setIsRenaming(true);
+  async function handleRename(name: string) {
     try {
-      await acpRenameSession(session.id, trimmedName);
-      onSessionRenamed?.();
-      window.dispatchEvent(
-        new CustomEvent(AppEvents.SESSION_RENAMED, {
-          detail: { sessionId: session.id, newName: trimmedName, userInitiated: true },
-        })
-      );
-      setIsRenameOpen(false);
-      toast.success(intl.formatMessage(i18n.renamed));
+      await acpRenameSession(session.id, name);
     } catch (error) {
-      toast.error(
-        intl.formatMessage(i18n.renameFailed, {
-          error: errorMessage(error, 'Unknown error'),
-        })
-      );
-    } finally {
-      setIsRenaming(false);
+      throw new Error(intl.formatMessage(i18n.renameFailed, { error: errorMessage(error) }));
     }
-  }, [intl, isRenaming, onSessionRenamed, renameValue, session]);
+    onSessionRenamed?.();
+    window.dispatchEvent(
+      new CustomEvent(AppEvents.SESSION_RENAMED, {
+        detail: { sessionId: session.id, newName: name, userInitiated: true },
+      })
+    );
+  }
 
   const handleDuplicate = useCallback(async () => {
     if (!session || isDuplicating || !canForkSession(session.sessionType)) return;
@@ -605,17 +561,19 @@ export function SessionActionsContextMenu({
     }
   }, []);
 
-  const handleRenameKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === 'Enter') {
-        void handleRename();
-      }
-    },
-    [handleRename]
-  );
-
   if (!session) {
     return null;
+  }
+
+  if (isRenameOpen) {
+    return (
+      <div className="flex min-h-7 items-center px-1">
+        <InlineEditText initiallyEditing value={session.name}
+          editButtonLabel={intl.formatMessage(i18n.renameSession)}
+          placeholder={intl.formatMessage(i18n.renamePlaceholder)}
+          onSave={handleRename} onEditEnd={() => setIsRenameOpen(false)} />
+      </div>
+    );
   }
 
   return (
@@ -656,6 +614,17 @@ export function SessionActionsContextMenu({
               <Edit2 className="size-4" />
               {intl.formatMessage(i18n.renameSession)}
             </DropdownMenuItem>
+            {placement && (
+              <DropdownMenuItem onSelect={placement.toggle}>
+                {placement.inProject ? <FolderMinus className="size-4" /> : <FolderPlus className="size-4" />}
+                {placement.inProject
+                  ? intl.formatMessage({ id: 'navigationPanel.moveToTasks', defaultMessage: 'Move to tasks' })
+                  : placement.hasProject
+                    ? intl.formatMessage({ id: 'navigationPanel.returnToProject', defaultMessage: 'Move back to project' })
+                    : intl.formatMessage({ id: 'navigationPanel.showAsProject', defaultMessage: 'Create project from current folder' })}
+              </DropdownMenuItem>
+            )}
+            {menuOpen && placement?.projectMenu?.()}
             {session.workingDir && (
               <DropdownMenuItem onSelect={() => void handleOpenFolder()}>
                 <FolderOpen className="size-4" />
@@ -729,36 +698,6 @@ export function SessionActionsContextMenu({
           onCancel={() => { if (!deleting.current) setDeleteTarget(null); }}
           onConfirm={() => void handleDelete()}
         />
-
-        <Dialog open={isRenameOpen} onOpenChange={setIsRenameOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>{intl.formatMessage(i18n.renameTitle)}</DialogTitle>
-            </DialogHeader>
-            <input
-              type="text"
-              value={renameValue}
-              onChange={(event) => setRenameValue(event.target.value)}
-              onKeyDown={handleRenameKeyDown}
-              placeholder={intl.formatMessage(i18n.renamePlaceholder)}
-              className="w-full rounded-lg border border-border-primary bg-background-primary p-3 text-text-primary outline-none focus:ring-2 focus:ring-border-active"
-              disabled={isRenaming}
-              maxLength={200}
-              autoFocus
-            />
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsRenameOpen(false)} disabled={isRenaming}>
-                {intl.formatMessage(i18n.cancel)}
-              </Button>
-              <Button
-                onClick={() => void handleRename()}
-                disabled={isRenaming || !renameValue.trim()}
-              >
-                {isRenaming ? intl.formatMessage(i18n.saving) : intl.formatMessage(i18n.save)}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
 
         <Dialog open={isJsonOpen} onOpenChange={handleJsonOpenChange}>
           <DialogContent className="grid max-h-[85vh] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-4xl">

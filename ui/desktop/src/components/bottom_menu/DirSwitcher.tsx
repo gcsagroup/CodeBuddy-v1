@@ -85,7 +85,7 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
   const intl = useIntl();
   const [isDirectoryChooserOpen, setIsDirectoryChooserOpen] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
+  const [workspaceName, setWorkspaceName] = useState<string>();
   const [recentDirs, setRecentDirs] = useState<string[]>([]);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const refreshVersionRef = useRef(0);
@@ -141,7 +141,7 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
   };
 
   const handleDirectoryChange = async () => {
-    if (!sessionId) { setIsMenuOpen(false); setCreating(true); return; }
+    if (!sessionId) { setIsMenuOpen(false); setWorkspaceName(''); return; }
     if (isDirectoryChooserOpen) return;
     setIsDirectoryChooserOpen(true);
 
@@ -300,7 +300,10 @@ export const DirSwitcher: React.FC<DirSwitcherProps> = ({
     </DropdownMenu>
   );
 
-  const creator = creating && <ProjectCreator onClose={() => setCreating(false)} onCreated={applyDirectoryChange} />;
+  const creator = workspaceName !== undefined && (
+    <ProjectCreator initialName={workspaceName} onReturn={setWorkspaceName}
+      onClose={() => setWorkspaceName(undefined)} onCreated={applyDirectoryChange} />
+  );
   if (!allowClear || sessionId) return <>{picker}{creator}</>;
   return (
     <span className="group/workspace relative inline-flex max-w-full rounded-lg hover:bg-background-tertiary/60 focus-within:bg-background-tertiary/60">

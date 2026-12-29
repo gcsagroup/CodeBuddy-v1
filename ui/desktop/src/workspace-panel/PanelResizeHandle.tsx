@@ -14,7 +14,7 @@ export function PanelResizeHandle({
   width: number;
   resizing?: boolean;
   chatCollapsed?: boolean;
-  onWidthChange?: (width: number, commit?: boolean) => void;
+  onWidthChange?: (width: number, commit?: boolean | 'cancel') => void;
   onChatCollapsedChange?: (collapsed: boolean) => void;
   onResetWidth?: () => void;
 }) {
@@ -28,7 +28,7 @@ export function PanelResizeHandle({
       aria-orientation="vertical"
       aria-valuenow={Math.round(width)}
       tabIndex={0}
-      className="no-drag group absolute left-0 top-0 bottom-0 z-30 w-1.5 cursor-col-resize touch-none outline-none"
+      className="no-drag group absolute left-0 top-0 bottom-0 z-30 w-2 cursor-col-resize touch-none outline-none"
       onKeyDown={(e) => {
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault();
@@ -49,27 +49,47 @@ export function PanelResizeHandle({
         target.setPointerCapture(pointerId);
         let requested = width;
         let moved = false;
+        let frame: number | undefined;
         // eslint-disable-next-line no-undef
         const move = (event: PointerEvent) => {
           if (event.pointerId !== pointerId) return;
+          if (!moved && Math.abs(start - event.clientX) < 3) return;
           moved = true;
           requested = width + start - event.clientX;
-          onWidthChange?.(requested, false);
+          frame ??= requestAnimationFrame(() => {
+            frame = undefined;
+            onWidthChange?.(requested, false);
+          });
         };
         const finish = (commit: boolean) => {
+          if (frame !== undefined) cancelAnimationFrame(frame);
           target.removeEventListener('pointermove', move);
           target.removeEventListener('pointerup', stop);
           target.removeEventListener('pointercancel', stop);
           target.removeEventListener('lostpointercapture', stop);
+          window.removeEventListener('keydown', escape, true);
+          window.removeEventListener('blur', cancel);
           resizeCleanup.current = undefined;
-          if (moved) onWidthChange?.(commit ? requested : width);
+          if (target.hasPointerCapture?.(pointerId)) target.releasePointerCapture(pointerId);
+          if (moved) onWidthChange?.(commit ? requested : width, commit || 'cancel');
         };
         // eslint-disable-next-line no-undef
         const stop = (event: PointerEvent) => {
-          if (event.pointerId === pointerId) finish(event.type === 'pointerup');
+          if (event.pointerId !== pointerId) return;
+          if (moved && event.type === 'pointerup') requested = width + start - event.clientX;
+          finish(event.type === 'pointerup');
         };
         // A removed handle may never receive lostpointercapture.
-        resizeCleanup.current = () => finish(false);
+        const cancel = () => finish(false);
+        const escape = (event: globalThis.KeyboardEvent) => {
+          if (event.key !== 'Escape') return;
+          event.preventDefault();
+          event.stopPropagation();
+          cancel();
+        };
+        resizeCleanup.current = cancel;
+        window.addEventListener('keydown', escape, true);
+        window.addEventListener('blur', cancel);
         target.addEventListener('pointermove', move);
         target.addEventListener('pointerup', stop);
         target.addEventListener('pointercancel', stop);

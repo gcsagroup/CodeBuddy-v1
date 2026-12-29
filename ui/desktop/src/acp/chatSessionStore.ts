@@ -1074,6 +1074,12 @@ export const acpChatSessionStore: AcpChatSessionStore = storeFromInternal(
   acpChatSessionStoreInternal
 );
 
+export function workspaceScope(sessionId: string, root: string) {
+  const session = acpChatSessionStore.getSnapshot(sessionId)?.session;
+  const workspaceSessionId = session?.working_dir === root && session.extension_data.workspaceSessionId;
+  return typeof workspaceSessionId === 'string' ? { sessionId, root, workspaceSessionId } : { sessionId, root };
+}
+
 export const acpChatSessionActions: AcpChatSessionActions = actionsFromStore(
   acpChatSessionStoreInternal
 );

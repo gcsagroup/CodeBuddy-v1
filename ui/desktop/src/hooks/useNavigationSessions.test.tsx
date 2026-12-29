@@ -24,6 +24,28 @@ vi.mock('../acp/sessions', () => ({
   sessionTypeMatchesWorkspace: () => true,
 }));
 import { useNavigationSessions } from './useNavigationSessions';
+import { notifySidebarPlacement } from '../utils/sidebarProjects';
+
+it('moves an active managed chat in place without reloading its conversation or directory', async () => {
+  localStorage.clear();
+  const task = { id: 'todo', name: 'Todo', workingDir: 'D:/tasks/task-abcd1234', workspaceOrigin: 'default' };
+  mocks.list.mockResolvedValue([task]);
+  const hook = renderHook(() => useNavigationSessions());
+  await act(async () => { await hook.result.current.fetchSessions(); });
+  mocks.load.mockClear();
+  mocks.list.mockClear();
+  act(() => notifySidebarPlacement(task.id, 'project', task.workingDir));
+  expect(hook.result.current.recentTaskSessions).toHaveLength(0);
+  expect(hook.result.current.recentSessionsByProject[0].sessions).toMatchObject([task]);
+  act(() => notifySidebarPlacement(task.id, 'tasks', task.workingDir));
+  expect(hook.result.current.recentTaskSessions).toMatchObject([task]);
+  expect(hook.result.current.recentSessionsByProject[0].label).toBe('Todo');
+  expect(hook.result.current.recentSessionsByProject.flatMap(group => group.sessions)).toHaveLength(0);
+  expect(mocks.load).not.toHaveBeenCalled();
+  expect(mocks.list).not.toHaveBeenCalled();
+  hook.unmount();
+  localStorage.clear();
+});
 
 it('starts restoring a clicked chat before navigation without waiting for replay', () => {
   mocks.list.mockResolvedValue([]);

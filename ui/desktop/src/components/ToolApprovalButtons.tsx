@@ -13,6 +13,7 @@ import {
   resolveAcpPermissionRequest,
   subscribeAcpPermissionRequests,
 } from '../acp/permissionRequests';
+import { selectNativeText } from '../utils/nativeLocalization';
 import { defineMessages, useIntl } from '../i18n';
 import type { BusinessApproval } from '../types/businessApproval';
 import { businessApprovalName } from './BusinessApprovalScope';
@@ -126,6 +127,7 @@ function approvalStateKey(sessionId: string, toolCallId: string): string {
 }
 
 export interface ToolApprovalData {
+  confirmLabel?: string;
   id: string;
   toolName: string;
   prompt?: string;
@@ -197,7 +199,8 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
   const moduleName = moduleGroup
     ? (localizedModule?.name ?? moduleGroup.displayName)
     : undefined;
-  const targetName = moduleGroup
+  const gitHub = moduleGroup && moduleGroup.name === 'github_official';
+  const targetName = gitHub ? 'GitHub' : moduleGroup
     ? localizedModule || moduleName === moduleGroup.name
       ? moduleName
       : moduleName + ' (' + moduleGroup.name + ')'
@@ -206,12 +209,14 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
         ? formatToolAction(intl, toolName, {}, undefined, 'name')
         : authorizationTarget
       : undefined;
-  const scopeLabel = businessApproval ? intl.formatMessage(i18n.allowBusiness, { business: businessApprovalName(intl, businessApproval) }) : webReadGroup ? intl.formatMessage(i18n.allowWebRead) : targetName
+  const scopeLabel = businessApproval ? intl.formatMessage(i18n.allowBusiness, { business: businessApprovalName(intl, businessApproval) }) : webReadGroup ? intl.formatMessage(i18n.allowWebRead)
+    : gitHub ? selectNativeText(intl.locale, 'Allow GitHub for this session', '本会话允许使用 GitHub', '本對話允許使用 GitHub')
+    : targetName
     ? intl.formatMessage(i18n.allowNamed, { name: targetName })
     : computerGroup
       ? intl.formatMessage(i18n.allowComputer)
       : intl.formatMessage(i18n.allowByScope, { scope: authorizationScope });
-  const scopeHint = businessApproval ? undefined : webReadGroup ? intl.formatMessage(i18n.webReadHint) : moduleGroup
+  const scopeHint = gitHub || businessApproval ? undefined : webReadGroup ? intl.formatMessage(i18n.webReadHint) : moduleGroup
     ? intl.formatMessage(i18n.moduleHint, { name: targetName })
     : computerGroup
       ? intl.formatMessage(i18n.computerHint)
@@ -289,7 +294,7 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
 
   return (
     <>
-      {(moduleGroup || computerGroup || webReadGroup) && canAllowScope && (
+      {scopeHint && (moduleGroup || computerGroup || webReadGroup) && canAllowScope && (
         <p className="mt-3 text-sm text-text-secondary">{scopeHint}</p>
       )}
       <div
@@ -305,7 +310,7 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
             variant="outline"
             onClick={() => handleAction('deny_once')}
           >
-            {intl.formatMessage(i18n.deny)}
+            {data.confirmLabel ? selectNativeText(intl.locale, 'Cancel', '取消', '取消') : intl.formatMessage(i18n.deny)}
           </Button>
         )}
         {actions.has('always_deny') && (
@@ -329,7 +334,7 @@ export default function ToolApprovalButtons({ data }: { data: ToolApprovalData }
             variant="outline"
             onClick={() => handleAction('allow_once')}
           >
-            {intl.formatMessage(i18n.allowOnce)}
+            {data.confirmLabel ?? intl.formatMessage(i18n.allowOnce)}
           </Button>
         )}
         {canAllowScope && (

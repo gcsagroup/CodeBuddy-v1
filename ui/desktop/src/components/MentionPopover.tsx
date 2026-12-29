@@ -1,3 +1,4 @@
+import { workspaceScope } from '../acp/chatSessionStore';
 import { composerCommandItems } from './composerCommands';
 import { createPortal } from 'react-dom';
 import {
@@ -322,7 +323,7 @@ const MentionPopover = forwardRef<
           tasks.push(
             window.electron
               .workspacePanel({
-                scope: sessionId ? { sessionId, root: currentWorkingDir } : draftScope,
+                scope: sessionId ? workspaceScope(sessionId, currentWorkingDir) : draftScope,
                 ...(query.trim()
                   ? { action: 'search' as const, query }
                   : { action: 'list' as const, path: '' }),

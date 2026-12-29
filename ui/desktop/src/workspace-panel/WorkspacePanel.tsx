@@ -1,8 +1,17 @@
 import { chatImageDrag } from './chatImageDrag';
 import { PanelResizeHandle } from './PanelResizeHandle';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { permissionConfirmationData } from '../acp/adapter/permissions';
+import { findPanelGitPermission, resolveAcpPermissionRequest, subscribeAcpPermissionRequests } from '../acp/permissionRequests';
+import { Dialog, DialogContent, DialogTitle } from '../components/ui/dialog';
+import { gitActionLabel } from '../acp/gitActions';
+import { ApprovalText } from '../components/ToolCallConfirmation';
+import ToolApprovalButtons from '../components/ToolApprovalButtons';
+import BusinessApprovalScope from '../components/BusinessApprovalScope';
+import { selectNativeText } from '../utils/nativeLocalization';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import { projectPathIdentity } from '../utils/projectSessions';
 import {
   ChevronDown,
   ChevronRight,
@@ -10,6 +19,7 @@ import {
   Folder,
   FolderOpen,
   Globe,
+  Github,
   Compass,
   Maximize2,
   Minimize2,
@@ -51,6 +61,8 @@ import {
   useSubagentCatalogState,
 } from './WorkspaceSubagents';
 import { ChatState } from '../types/chatState';
+import { CloneStatus, OPEN_PROJECT_CLONE, ProjectForm } from './GitHubProjectButton';
+import { ProjectGit } from './ProjectGit';
 import { WorkspaceChanges, changeMessages } from './WorkspaceChanges';
 import { OPEN_CONVERSATION_CHANGE, type ConversationChangeTarget } from './conversationChangePanel';
 import {
@@ -81,7 +93,9 @@ import {
   hasUnsavedWorkbenchFiles,
   readWorkbench,
   saveWorkbench,
+  type ProjectDraft,
   scopeKey,
+  type GitPage,
   type WorkbenchState,
   type WorkbenchTab,
 } from './workspacePanelStore';
@@ -105,10 +119,11 @@ export type WorkspacePanelLayout = 'inline' | 'overlay' | 'drawer';
 type Props = {
   expanded: boolean;
   layout?: WorkspacePanelLayout;
+  projectGit?: { key: string; root: string };
   onExpandedChange: (open: boolean) => void;
   width: number;
   resizing?: boolean;
-  onWidthChange?: (width: number, commit?: boolean) => void;
+  onWidthChange?: (width: number, commit?: boolean | 'cancel') => void;
   chatCollapsed?: boolean;
   onChatCollapsedChange?: (collapsed: boolean) => void;
   onResetWidth?: () => void;
@@ -125,14 +140,45 @@ function useWorkspaceScope() {
     binding === 'project_container' ||
     binding === 'root_container' ||
     binding === 'unbound';
+  const workspaceSessionId = snapshot?.session?.extension_data.workspaceSessionId;
   const scope = useMemo(
     () => ({
       sessionId: id,
+      ...(typeof workspaceSessionId === 'string' ? { workspaceSessionId } : {}),
       root: isContainer ? '' : (snapshot?.session?.working_dir ?? ''),
     }),
-    [id, snapshot?.session?.working_dir, isContainer]
+    [id, snapshot?.session?.working_dir, workspaceSessionId, isContainer]
   );
   return { scope, snapshot };
+}
+
+// Keep the live decision reachable even when the panel covers chat or changes tabs.
+function PanelGitApproval({ sessionId }: { sessionId: string }) {
+  const { locale } = useIntl();
+  const request = useSyncExternalStore(subscribeAcpPermissionRequests, () =>
+    findPanelGitPermission(sessionId)
+  );
+  if (!request) return null;
+  const data = permissionConfirmationData(request);
+  const action = gitActionLabel(locale, data.toolName) ?? data.toolName;
+  return (
+    <Dialog key={data.id} modal={false} open onOpenChange={open => {
+      if (!open) resolveAcpPermissionRequest(sessionId, data.id, 'deny_once');
+    }}>
+      <DialogContent
+        className="z-[81] top-16 right-3 left-auto w-[min(18rem,calc(100vw-1.5rem))] max-h-[calc(100vh-5rem)] translate-x-0 translate-y-0 overflow-y-auto gap-2 rounded-xl p-4 sm:max-w-none"
+        aria-describedby={undefined}
+        onInteractOutside={event => event.preventDefault()}
+      >
+        <DialogTitle className="pr-8 text-sm">
+          {selectNativeText(locale, action, '是否允许' + action + '？', '是否允許' + action + '？')}
+        </DialogTitle>
+        {data.prompt && <ApprovalText text={data.prompt} />}
+        {data.businessApproval && <BusinessApprovalScope approval={data.businessApproval} />}
+        <ToolApprovalButtons data={{ ...data, sessionId, confirmLabel: action }} />
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 export function WorkspaceSubagentProvider({
@@ -160,6 +206,7 @@ export function WorkspaceSubagentProvider({
         }
       >
         {children}
+        <PanelGitApproval sessionId={scope.sessionId} />
       </SubagentCatalogProvider>
     </MediaJobsProvider>
   );
@@ -167,12 +214,19 @@ export function WorkspaceSubagentProvider({
 
 export function WorkspacePanel(props: Props) {
   const { scope, snapshot } = useWorkspaceScope();
+  const { state, key } = useLocation();
+  const root = state?.projectGitRoot;
+  const matches = typeof root === 'string' && root && (scope.sessionId
+    ? projectPathIdentity(scope.root) === projectPathIdentity(root)
+    : state.draftOnly && state.workingDir === root);
   return (
     <WorkspacePanelContent
       key={scopeKey(scope)}
       {...props}
       scope={scope}
+      projectGit={matches ? { key, root } : undefined}
       messages={snapshot?.messages ?? EMPTY_MESSAGES}
+      running={!!snapshot && snapshot.chatState !== ChatState.Idle}
       loadSubagentsOnOpen={!!snapshot?.session && !scope.root && snapshot.chatState !== ChatState.LoadingConversation}
     />
   );
@@ -283,14 +337,17 @@ export function WorkspacePanelContent({
   expanded,
   onExpandedChange,
   width,
+  layout,
+  projectGit,
   resizing = false,
   onWidthChange,
   chatCollapsed = false,
   onChatCollapsedChange,
   onResetWidth,
   messages = EMPTY_MESSAGES,
+  running = false,
   loadSubagentsOnOpen = false,
-}: Props & { scope: PanelScope; messages?: Message[]; loadSubagentsOnOpen?: boolean }) {
+}: Props & { scope: PanelScope; messages?: Message[]; running?: boolean; loadSubagentsOnOpen?: boolean }) {
   const intl = useIntl(),
     key = scopeKey(scope);
   const catalogState = useSubagentCatalogState(scope.sessionId);
@@ -305,13 +362,12 @@ export function WorkspacePanelContent({
   }, [expanded]);
   const [state, setState] = useState(() => {
     const saved = readWorkbench(key);
-    return saved.active === 'git' ? { ...saved, active: 'start' } : saved;
+    return saved.active === 'git' ? { ...saved, gitOpen: true } : saved;
   });
   const [recentChildren, setRecentChildren] = useState(() =>
     state.tabs.filter(tab => tab.kind === 'subagent' && tab.id === state.active).map(tab => tab.id)
   );
   const readingPositions = useRef(new Map<string, number>());
-  const returnTabs = useRef(new Map<string, string>());
   useEffect(() => {
     if (childReveal && childReveal.id !== state.active) setChildReveal(undefined);
   }, [childReveal, state.active]);
@@ -341,8 +397,7 @@ export function WorkspacePanelContent({
   const [refresh, setRefresh] = useState(0);
   const alive = useRef(true),
     latest = useRef(state);
-  const fail = useCallback((e: unknown) => {
-    if (!alive.current) return;
+  const errorText = useCallback((e: unknown) => {
     const reason = (e instanceof Error ? e.message : String(e))
       .replace(/^Error invoking remote method '[^']+': /, '').replace(/^Error: /, '');
     const message = /ENOENT|ENOTDIR/.test(reason) ? m.fileMissing
@@ -351,34 +406,18 @@ export function WorkspacePanelContent({
       : /exceeds.*(?:limit|MB)|supports files up to/i.test(reason) ? m.fileTooLarge
       : /unsupported|not a supported|could not be loaded/i.test(reason) ? m.fileUnsupported
       : undefined;
-    setError(message ? intl.formatMessage(message) : reason);
+    return message ? intl.formatMessage(message) : reason;
   }, [intl]);
-  const withoutTab = useCallback((state: WorkbenchState, id: string) => {
-    const tabs = state.tabs.filter(tab => tab.id !== id);
-    const origin = returnTabs.current.get(id);
-    returnTabs.current.delete(id);
-    readingPositions.current.delete(id);
-    for (const [target, source] of returnTabs.current) {
-      if (source === id) returnTabs.current.delete(target);
-    }
-    const fallback = origin && (tabs.some(tab => tab.id === origin) ||
-      (origin === 'files' && state.filesOpen) ||
-      (origin === 'subagents' && catalogState === 'available') ||
-      (origin === 'media' && !state.mediaHidden)) ? origin : 'start';
-    return { ...state, tabs, active: state.active === id ? fallback : state.active };
-  }, [catalogState]);
+  const fail = useCallback((e: unknown) => {
+    if (alive.current) setError(errorText(e));
+  }, [errorText]);
   const update = useCallback(
     (apply: (s: WorkbenchState) => WorkbenchState) => {
       const previous = latest.current;
-      const next = apply(previous);
-      if (previous.active !== next.active) {
-        const source = next.tabs.find(tab => tab.id === previous.active);
-        if (next.active === 'changes') returnTabs.current.set('changes', previous.active);
-        const destination = next.tabs.find(tab => tab.id === next.active);
-        if (source?.kind === 'subagent' && destination &&
-            ['file', 'file-info', 'reference', 'browser'].includes(destination.kind)) {
-          returnTabs.current.set(next.active, source.id);
-        }
+      let next = apply(previous);
+      if (previous.active !== next.active && next.active !== 'start') {
+        const recent = next.recentTabs ?? [];
+        next = { ...next, recentTabs: [next.active, ...recent.filter(id => id !== next.active)] };
       }
       latest.current = next;
       saveWorkbench(key, next);
@@ -399,12 +438,12 @@ export function WorkspacePanelContent({
       if ((event as CustomEvent<{ sessionId: string }>).detail?.sessionId !== scope.sessionId)
         return;
       readingPositions.current.clear();
-      returnTabs.current.clear();
       // These native child addresses belong to the retired conversation.
       // Keep file tabs and unsaved drafts in the unchanged workspace.
       update((current) => ({
         ...current,
         review: undefined,
+        recentTabs: undefined,
         tabs: current.tabs.filter((tab) => tab.kind !== 'subagent'),
         active: current.active === 'changes' ? 'start' : current.tabs.some((tab) => tab.id === current.active && tab.kind === 'subagent')
           ? 'subagents'
@@ -454,12 +493,45 @@ export function WorkspacePanelContent({
     node.addEventListener('scroll', remember);
     return () => node.removeEventListener('scroll', remember);
   }, [expanded, reading, mode, linkedLine, linkedContent]);
-  useEffect(() => {
+  useLayoutEffect(() => {
+    if (!expanded) return;
+    // Keep the close button visible too, including when the panel shrinks.
     tabStrip.current
       ?.querySelector('[aria-selected="true"]')
+      ?.closest('.wb-tab')
       ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [state.active]);
+  }, [expanded, state.active, width]);
   const available = !!scope.root && !!scope.sessionId;
+  const previewRoot = !scope.sessionId ? projectGit?.root : undefined;
+  const gitScope = useMemo(() => previewRoot ? { sessionId: '', root: previewRoot } : scope, [scope, previewRoot]);
+  const showSubagents = catalogState === 'available' || catalogState === 'error' ||
+    (state.active === 'subagents' && catalogState === 'unknown');
+  const hasMedia = mediaJobs.length > 0 || !!previewJobId;
+  const canShowGit = available || !!previewRoot;
+  const closeTab = useCallback((id: string) => {
+    const current = latest.current;
+    const tabs = current.tabs.filter(tab => tab.id !== id);
+    const remaining = new Set(tabs.map(tab => tab.id));
+    if (current.gitOpen && canShowGit) remaining.add('git');
+    if (current.review) remaining.add('changes');
+    if (showSubagents) remaining.add('subagents');
+    if (current.filesOpen) remaining.add('files');
+    if (hasMedia && !current.mediaHidden) remaining.add('media');
+    remaining.delete(id);
+
+    readingPositions.current.delete(id);
+    const recentTabs = current.recentTabs?.filter(tab => tab !== id);
+    const fallback = recentTabs?.find(tab => remaining.has(tab)) ?? remaining.values().next().value;
+    update(s => ({
+      ...s, tabs, recentTabs,
+      active: s.active === id ? fallback ?? 'start' : s.active,
+      ...(id === 'git' && { gitOpen: false, gitPage: undefined, gitDraft: undefined }),
+      ...(id === 'changes' && { review: undefined }),
+      ...(id === 'files' && { filesOpen: false }),
+      ...(id === 'media' && { mediaHidden: true }),
+    }));
+    if (current.active === id && !fallback && alive.current) expandPanel.current(false);
+  }, [canShowGit, showSubagents, hasMedia, update]);
   useEffect(() => {
     const changed = (event: Event) => {
       const detail = (event as CustomEvent).detail;
@@ -469,32 +541,32 @@ export function WorkspacePanelContent({
         typeof detail.id !== 'string'
       )
         return;
+      if (detail.closed) {
+        closeTab(detail.id);
+        return;
+      }
       const savedTab = readWorkbench(key).tabs.find(
         (tab) => tab.id === detail.id && tab.kind === 'browser'
       );
-      update((s) =>
-        detail.closed
-          ? withoutTab(s, detail.id)
-          : {
-              ...s,
-              tabs: s.tabs.some((t) => t.id === detail.id)
-                ? s.tabs.map(t => t.id === detail.id && savedTab ? savedTab : t)
-                : [
-                    ...s.tabs,
-                    savedTab ?? {
-                      id: detail.id,
-                      kind: 'browser',
-                      title: intl.formatMessage(m.browser),
-                    },
-                  ],
-              active: detail.id,
-            }
-      );
-      if (!detail.closed) onExpandedChange(true);
+      update((s) => ({
+        ...s,
+        tabs: s.tabs.some((t) => t.id === detail.id)
+          ? s.tabs.map(t => t.id === detail.id && savedTab ? savedTab : t)
+          : [
+              ...s.tabs,
+              savedTab ?? {
+                id: detail.id,
+                kind: 'browser',
+                title: intl.formatMessage(m.browser),
+              },
+            ],
+        active: detail.id,
+      }));
+      onExpandedChange(true);
     };
     window.addEventListener(BROWSER_TAB_EVENT, changed);
     return () => window.removeEventListener(BROWSER_TAB_EVENT, changed);
-  }, [scope, key, update, withoutTab, intl, onExpandedChange]);
+  }, [scope, key, update, closeTab, intl, onExpandedChange]);
   useEffect(() => {
     let disposed = false;
     const open = (event: Event) => {
@@ -592,20 +664,51 @@ export function WorkspacePanelContent({
     (id: string) => {
       setError('');
       update((s) => ({
-        ...s, active: id, filesOpen: id === 'files' ? true : s.filesOpen,
+        ...s, active: id, gitOpen: id === 'git' ? true : s.gitOpen,
+        gitDraft: id === 'git' ? s.gitDraft ?? { current: null } : s.gitDraft,
+        filesOpen: id === 'files' ? true : s.filesOpen,
         review: id === 'changes' && !s.review ? { expanded: new Map() } : s.review,
       }));
     },
     [update]
   );
+  const revealClonedProject = () => {
+    if (!scope.sessionId && (layout === 'drawer' || chatCollapsed)) expandPanel.current(false);
+  };
+  const [clonePage, setClonePage] = useState<{ back?: () => void; draft: ProjectDraft }>();
+  useEffect(() => {
+    const open = (event: Event) => {
+      event.preventDefault();
+      activate('start');
+      const back = (event as CustomEvent<() => void>).detail;
+      setClonePage({ draft: { page: 'clone', input: { current: '' } }, back: typeof back === 'function' ? back : undefined });
+      expandPanel.current(true);
+    };
+    window.addEventListener(OPEN_PROJECT_CLONE, open);
+    return () => window.removeEventListener(OPEN_PROJECT_CLONE, open);
+  }, [activate]);
+  const rememberGitPage = useCallback((gitPage: GitPage) => {
+    update(current => ({ ...current, gitPage }));
+  }, [update]);
+  const openedGit = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!projectGit || openedGit.current === projectGit.key) return;
+    openedGit.current = projectGit.key;
+    activate('git');
+    if (!expanded) expandPanel.current(true);
+  }, [projectGit, activate, expanded]);
   useEffect(() => {
     if (state.active === 'subagents' && catalogState === 'empty') {
       update((current) => current.active === 'subagents' ? { ...current, active: 'start' } : current);
     }
   }, [catalogState, state.active, update]);
-  const reload = useCallback(async (tab: Extract<WorkbenchTab, { kind: 'file' }>, signal?: AbortSignal) => {
+  type FileTab = Extract<WorkbenchTab, { kind: 'file' }>;
+  const justOpened = useRef<FileTab['document'] | undefined>(undefined);
+  const reload = useCallback(async (tab: FileTab, signal?: AbortSignal) => {
     if (tab.draft !== tab.document.content && !(await confirm(intl.formatMessage(m.discard))))
       return;
+    const stillCurrent = (t: WorkbenchTab): t is FileTab =>
+      t.kind === 'file' && t.id === tab.id && t.document === tab.document && t.draft === tab.draft;
     try {
       const { document } = await window.electron.workspacePanel({
         scope,
@@ -613,23 +716,29 @@ export function WorkspacePanelContent({
         path: tab.document.path,
       });
       if (document && alive.current && !signal?.aborted) {
+        if (signal && !tab.readError && document.version && document.version === tab.document.version &&
+            document.content === tab.document.content) return;
         update((s) => ({
           ...s,
           tabs: s.tabs.map((t) =>
-            t.id === tab.id && t.kind === 'file' && t.document === tab.document && t.draft === tab.draft
-              ? { ...t, document, draft: document.content }
+            stillCurrent(t)
+              ? { ...t, document, draft: document.content, readError: undefined }
               : t
           ),
         }));
         if (!signal) setError('');
       }
     } catch (e) {
-      if (alive.current && !signal?.aborted) fail(e);
+      if (!alive.current || signal?.aborted) return;
+      if (tab.draft !== tab.document.content || tab.document.reference) return fail(e);
+      update(s => ({
+        ...s,
+        tabs: s.tabs.map(t => stillCurrent(t) ? { ...t, readError: errorText(e) } : t),
+      }));
     }
-  }, [scope, update, intl, fail, confirm]);
+  }, [scope, update, intl, fail, confirm, errorText]);
 
-  // Match only committed writes. A background tab catches up when selected;
-  // user edits and historical diff tabs never participate in automatic reloads.
+  // A checkout can replace the file without a file-edit receipt.
   const path = selected?.kind === 'file' && !selected.document.reference && expanded
     ? selected.document.path : undefined;
   const revision = useMemo(() => {
@@ -645,13 +754,24 @@ export function WorkspacePanelContent({
     return writes.length ? JSON.stringify(writes) : undefined;
   }, [changeSource, path, scope.root]);
   useEffect(() => {
-    if (!revision) return;
-    const tab = latest.current.tabs.find(t => t.id === latest.current.active);
-    if (tab?.kind !== 'file' || tab.document.path !== path || tab.draft !== tab.document.content) return;
-    const controller = new AbortController();
-    void reload(tab, controller.signal);
-    return () => controller.abort();
-  }, [revision, path, reload]);
+    if (!path) return;
+    let controller: AbortController | undefined;
+    const revalidate = () => {
+      const tab = latest.current.tabs.find(t => t.id === latest.current.active);
+      if (tab?.kind !== 'file' || tab.document.path !== path || tab.draft !== tab.document.content) return;
+      controller?.abort();
+      controller = new AbortController();
+      void reload(tab, controller.signal);
+    };
+    const current = latest.current.tabs.find(t => t.id === latest.current.active);
+    if (current?.kind === 'file' && current.document !== justOpened.current) revalidate();
+    justOpened.current = undefined;
+    window.addEventListener('focus', revalidate);
+    return () => {
+      controller?.abort();
+      window.removeEventListener('focus', revalidate);
+    };
+  }, [revision, path, state.active, reload]);
 
   const openFile = useCallback(
     async (entry: PanelEntry, newImageTab = false, referenceLink = false, line?: number) => {
@@ -666,6 +786,7 @@ export function WorkspacePanelContent({
             ) === fileIdentity(entry.path, scope.root)
         );
       if (existing && existing.kind !== 'reference') {
+        const alreadyActive = latest.current.active === existing.id;
         update((s) => ({
           ...s,
           active: existing.id,
@@ -679,7 +800,8 @@ export function WorkspacePanelContent({
               : t
           ),
         }));
-        if (existing.kind === 'file' && existing.draft === existing.document.content)
+        if (existing.kind === 'file' && (alreadyActive || existing.document.reference) &&
+            existing.draft === existing.document.content)
           await reload(existing);
         return;
       }
@@ -757,6 +879,7 @@ export function WorkspacePanelContent({
                 fileIdentity(t.document.path, scope.root) === fileIdentity(entry.path, scope.root)
             );
           if (duplicate) return { ...s, active: duplicate.id };
+          justOpened.current = document;
           const id = globalThis.crypto.randomUUID();
           return {
             ...s,
@@ -1088,7 +1211,7 @@ export function WorkspacePanelContent({
           action: tab.kind === 'terminal' ? 'terminal-close' : 'browser-close',
           id: tab.id,
         });
-      update(state => withoutTab(state, tab.id));
+      closeTab(tab.id);
       return true;
     } catch (e) {
       fail(e);
@@ -1187,21 +1310,39 @@ export function WorkspacePanelContent({
         onConfirm={() => resolveConfirmation(true)}
         onCancel={() => resolveConfirmation(false)}
       />
-      <PanelResizeHandle
-        width={width}
-        resizing={resizing}
-        chatCollapsed={chatCollapsed}
-        onWidthChange={onWidthChange}
-        onChatCollapsedChange={onChatCollapsedChange}
-        onResetWidth={onResetWidth}
-      />
+      {layout !== 'drawer' && (
+        <PanelResizeHandle
+          width={width}
+          resizing={resizing}
+          chatCollapsed={chatCollapsed}
+          onWidthChange={onWidthChange}
+          onChatCollapsedChange={onChatCollapsedChange}
+          onResetWidth={onResetWidth}
+        />
+      )}
       <header className="wb-header">
         <div
           ref={tabStrip}
           className="wb-tabs"
+          onWheel={(event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.deltaX || !event.deltaY) return;
+            const strip = event.currentTarget;
+            if (strip.scrollWidth <= strip.clientWidth) return;
+            const unit = event.deltaMode === 1 ? strip.clientHeight : event.deltaMode === 2 ? strip.clientWidth : 1;
+            strip.scrollLeft += event.deltaY * unit;
+          }}
           role="tablist"
           aria-label={intl.formatMessage(m.panel)}
         >
+          {state.gitOpen && canShowGit && (
+            <div className={`wb-tab ${state.active === 'git' ? 'is-active' : ''}`}>
+              <button role="tab" aria-selected={state.active === 'git'} aria-label="GitHub" className="wb-tab-label" onClick={() => activate('git')}>
+                <Github size={14} /><span>GitHub</span>
+              </button>
+              <button className="wb-tab-close" aria-label={intl.formatMessage(m.close) + ' GitHub'}
+                onClick={() => closeTab('git')}><X size={12}/></button>
+            </div>
+          )}
           {(state.review || state.active === 'changes') && (
             <div className={`wb-tab ${state.active === 'changes' ? 'is-active' : ''}`}>
               <button
@@ -1218,17 +1359,13 @@ export function WorkspacePanelContent({
               <button
                 className="wb-tab-close"
                 aria-label={`${intl.formatMessage(m.close)} ${intl.formatMessage(changeMessages.title)}`}
-                onClick={() => update((current) => ({
-                  ...withoutTab(current, 'changes'),
-                  review: undefined,
-                }))}
+                onClick={() => closeTab('changes')}
               >
                 <X size={12} />
               </button>
             </div>
           )}
-          {(catalogState === 'available' || catalogState === 'error' ||
-            (state.active === 'subagents' && catalogState === 'unknown')) && (
+          {showSubagents && (
             <button
               role="tab"
               aria-selected={state.active === 'subagents'}
@@ -1261,18 +1398,14 @@ export function WorkspacePanelContent({
                 aria-label={`${intl.formatMessage(m.close)} ${intl.formatMessage(m.filesTab)}`}
                 onClick={() => {
                   setTreeOpen(false);
-                  update((current) => ({
-                    ...current,
-                    filesOpen: false,
-                    active: current.active === 'files' ? 'start' : current.active,
-                  }));
+                  closeTab('files');
                 }}
               >
                 <X size={12} />
               </button>
             </div>
           )}
-          {(mediaJobs.length > 0 || previewJobId) && !state.mediaHidden && (
+          {hasMedia && !state.mediaHidden && (
             <div className={`wb-tab ${state.active === 'media' ? 'is-active' : ''}`}>
               <button
                 role="tab"
@@ -1285,13 +1418,7 @@ export function WorkspacePanelContent({
               <button
                 className="wb-tab-close"
                 aria-label={`${intl.formatMessage(m.close)} ${intl.formatMessage({ id: 'workspacePanel.generation', defaultMessage: 'Generation' })}`}
-                onClick={() =>
-                  update((current) => ({
-                    ...current,
-                    mediaHidden: true,
-                    active: current.active === 'media' ? 'start' : current.active,
-                  }))
-                }
+                onClick={() => closeTab('media')}
               >
                 <X size={12} />
               </button>
@@ -1365,6 +1492,11 @@ export function WorkspacePanelContent({
           )}
         </div>
         <div className="wb-header-actions">
+          {canShowGit && !state.gitOpen && (
+            <button className="wb-icon" title="GitHub" aria-label="GitHub" onClick={() => activate('git')}>
+              <Github size={16} />
+            </button>
+          )}
           <button
             className="wb-icon"
             title={intl.formatMessage(m.newTab)}
@@ -1418,7 +1550,15 @@ export function WorkspacePanelContent({
           </div>
         );
       })}
-      {selected?.kind === 'subagent' ? null : selected?.kind === 'local-files' ? (
+      {state.gitOpen && canShowGit && (
+        <ProjectGit key={scopeKey(gitScope)} wide={width >= 710} scope={gitScope}
+          draftRef={previewRoot ? undefined : state.gitDraft}
+          initialPage={previewRoot ? undefined : state.gitPage}
+          onPageChange={previewRoot ? undefined : rememberGitPage}
+          active={expanded && state.active === 'git'} messages={messages} running={running}
+          unsaved={state.tabs.some(tab => tab.kind === 'file' && tab.draft !== tab.document.content)} />
+      )}
+      {state.active === 'git' && (available || previewRoot) ? null : selected?.kind === 'subagent' ? null : selected?.kind === 'local-files' ? (
         <WorkspaceLocalFiles key={selected.id} selection={selected.selection} />
       ) : state.active === 'subagents' ? (
         <WorkspaceSubagents
@@ -1440,7 +1580,13 @@ export function WorkspacePanelContent({
         />
       ) : (!available && selected?.kind !== 'goal') ||
         state.active === 'start' ? (
-        <div className="wb-start">
+        clonePage ? <section className="wg wg-panel" aria-label="GitHub">
+          <ProjectForm page="clone" project={clonePage.draft} close={() => setClonePage(undefined)}
+            onBack={clonePage.back} onOpened={revealClonedProject} />
+        </section> :
+        <>
+          <CloneStatus retry={() => setClonePage({ draft: { page: 'clone', input: { current: '' } } })} onFinish={opened => { if (opened) revealClonedProject(); }} />
+          <div className="wb-start">
           <Compass className="wb-start-mark" size={38} strokeWidth={1.3} aria-hidden="true" />
           {[
             {
@@ -1464,6 +1610,13 @@ export function WorkspacePanelContent({
               icon: <Globe size={20} className="text-blue-500" />,
               click: () => void add('browser'),
             },
+            {
+              label: {id: 'workspacePanel.github', defaultMessage: 'GitHub'},
+              sub: m.gitHint,
+              shortcut: '',
+              icon: <Github size={20}/>,
+              click: () => activate('git'),
+            },
           ].map((card) => (
             <button
               key={card.label.id}
@@ -1478,7 +1631,7 @@ export function WorkspacePanelContent({
                   {intl.formatMessage(card.sub)}
                 </span>
               </span>
-              <kbd className="text-[10px] text-text-secondary">{card.shortcut}</kbd>
+              {card.shortcut && <kbd className="text-[10px] text-text-secondary">{card.shortcut}</kbd>}
             </button>
           ))}
           {mediaJobs.length > 0 && state.mediaHidden && (
@@ -1496,7 +1649,8 @@ export function WorkspacePanelContent({
               {intl.formatMessage(m.noWorkspace)}
             </p>
           )}
-        </div>
+          </div>
+        </>
       ) : (
         <div className="flex min-h-0 flex-1">
           {fileView && (state.active === 'files' || treeOpen) && (
@@ -1579,6 +1733,13 @@ export function WorkspacePanelContent({
                 }))
               }
             />
+          ) : selected?.kind === 'file' && selected.readError ? (
+            <div className="wb-empty">
+              <p role="alert" className="break-words">{selected.readError}</p>
+              <button className="mt-3 text-text-primary" onClick={() => void reload(selected)}>
+                {intl.formatMessage(m.refresh)}
+              </button>
+            </div>
           ) : selected?.kind === 'file' ? (
             <section className="flex min-w-0 flex-1 flex-col">
               <div className="wb-toolbar">

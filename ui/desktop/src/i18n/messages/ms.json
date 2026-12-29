@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Anggaran sesi. Bajet input dan output disemak untuk model yang dipilih semasa menghantar"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Ambang pemadatan automatik"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Tidak diketahui"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Runtuhkan kumpulan"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Alihkan sembang"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Belum ada sembang"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Kembangkan kumpulan"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Sembang ini akan terus menggunakan folder dan repositori Git asalnya."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Keluarkan projek daripada senarai"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Alihkan kembali ke projek"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "Pilihan {section}"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Cipta projek daripada folder semasa"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Hentikan tugas semasa sebelum menukar ruang kerjanya."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Cadangkan perubahan pada rancangan…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Tindakan sesi"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Batal"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Tutup"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Namakan semula sesi"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Namakan Semula Sesi"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Sesi dinamakan semula"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Simpan"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Menyimpan..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "Lihat JSON sesi"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "Ketua memilih pakar berdasarkan risiko dan menyemak bukti untuk versi ini secara bebas. Laporkan penghalang, kecacatan diketahui, semakan selesai, jurang dan nota keluaran. Tiada penerbitan automatik."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "Ketua boleh menjawab sendiri atau menugaskan dan meringkaskan. Kerjasama juga menjejak serahan dan semakan bebas. Panggilan tambahan boleh meningkatkan masa dan penggunaan token."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Had semasa. Kapasiti model belum disahkan"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Model ini tidak menyediakan pilihan untuk mematikan penaakulan. Tahap terendahnya ialah {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Tetingkap konteks"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "Lalai perkhidmatan"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Model memilih tahap penaakulannya sendiri. Ini tidak mematikan penaakulan."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Tahap penaakulan tidak dapat disimpan. Cuba lagi."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "Baca draf pasukan terkini {id} dan laraskannya: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Alihkan ke projek"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Alihkan ke tugas"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Namakan semula projek"
   }
 }

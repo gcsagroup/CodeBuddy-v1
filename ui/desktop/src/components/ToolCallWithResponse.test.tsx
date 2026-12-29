@@ -114,6 +114,49 @@ describe('tool response completion evidence', () => {
       expect(screen.queryByText('未成功')).not.toBeInTheDocument();
     }
   );
+  it('opens a long saved Git branch receipt without raw tool or preflight data', async () => {
+    const branches = Array.from({ length: 83 }, (_, index) => ({
+      name: index === 0 ? 'main' : 'origin/qa/' + 'x'.repeat(144) + index,
+      current: index === 0,
+      commit: 'ab102fc'.padEnd(40, '0'),
+    }));
+    render(
+      <IntlProvider locale="zh-CN" messages={chineseMessages}>
+        <ToolCallWithResponse
+          compact
+          isCancelledMessage={false}
+          isPendingApproval={false}
+          toolRequest={{
+            type: 'toolRequest',
+            id: 'saved-branches',
+            toolCall: { status: 'success', value: { name: 'git_branches', arguments: {} } },
+          }}
+          toolResponse={{
+            type: 'toolResponse',
+            id: 'saved-branches',
+            toolResult: {
+              status: 'success',
+              value: {
+                content: [
+                  { type: 'text', text: JSON.stringify({ branches, preflight_id: 'internal-only' }) },
+                ],
+              },
+            },
+          }}
+        />
+      </IntlProvider>
+    );
+    const button = screen.getByRole('button', { name: /查看分支/ });
+    await userEvent.click(button);
+    const detail = screen.getByTestId('readable-tool-content');
+    expect(detail).toHaveTextContent('当前');
+    expect(detail).toHaveTextContent(branches[82].name);
+    expect(detail).not.toHaveTextContent(/internal-only|git_branches|preflight_id/);
+    expect(detail.querySelector('pre')).toHaveTextContent('ab102fc');
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('passes a custom module through the actual compact card', () => {
     render(
       <IntlProvider locale="zh-CN" messages={chineseMessages}>
@@ -542,6 +585,36 @@ describe('tool response completion evidence', () => {
     expect(screen.queryByText('Pending')).not.toBeInTheDocument();
     expect(screen.getByText('Unknown status')).toBeVisible();
   });
+  it.each([
+    ['list_commits', 'read GitHub commit history', { sha: 'topic' }, 'topic'],
+    ['get_commit', 'view a GitHub commit', { sha: 'b'.repeat(40) }, 'b'.repeat(40)],
+    ['pull_request_read', 'view a GitHub pull request', { pullNumber: 29 }, '#29'],
+    ['get_file_contents', 'read a GitHub file', { path: 'src/ui.ts' }, 'src/ui.ts'],
+  ] as const)('describes %s separately from the wider GitHub session grant', (tool, action, args, target) => {
+    const name = 'mcp__github_official__' + tool;
+    render(
+      <IntlProvider locale="en" messages={{}}>
+        <ToolCallWithResponse compact sessionId="gh" isCancelledMessage={false} isPendingApproval
+          toolRequest={{ type: 'toolRequest', id: 'history', toolCall: { status: 'success', value: { name, arguments: {} } } }}
+          confirmationContent={{
+            id: 'history', toolName: name, arguments: { owner: 'octo', repo: 'shop', ...args },
+            authorizationScope: 'session', authorizationGroup: 'mcp_module',
+            authorizationModule: { name: 'github_official', displayName: 'github_official' },
+            availableActions: ['allow_once', 'always_allow', 'deny_once'],
+          }} />
+      </IntlProvider>
+    );
+    expect(screen.getByText('Allow CodeBuddy to ' + action + '?')).toBeVisible();
+    expect(screen.getByText('octo/shop')).toBeVisible();
+    expect(screen.getByText(target)).toBeVisible();
+    expect(screen.getByRole('button', {name: 'Allow Once'})).toBeVisible();
+    const sessionButton = screen.getByRole('button', {name: 'Allow GitHub for this session'});
+    expect(sessionButton).toBeVisible();
+    expect(sessionButton).not.toHaveAttribute('title');
+    expect(screen.queryByText(/other GitHub tools and resources/)).toBeNull();
+    expect(screen.queryByText(/github_official/)).toBeNull();
+  });
+
   it.each([
     ['read', { file_path: 'D:\\fixture\\采购清单.txt' }, 'D:\\fixture\\采购清单.txt'],
     [

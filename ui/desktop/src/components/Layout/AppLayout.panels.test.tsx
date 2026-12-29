@@ -140,7 +140,7 @@ it('previews the panel width during a drag and saves only the final width', asyn
   for (let i = 1; i <= 30; i++) {
     fireEvent.pointerMove(handle, { pointerId: 1, clientX: 700 - i * 4 });
   }
-  expect(handle).toHaveAttribute('aria-valuenow', '540');
+  await waitFor(() => expect(handle).toHaveAttribute('aria-valuenow', '540'));
   expect(writes()).toHaveLength(0);
   fireEvent.pointerUp(handle, { pointerId: 1, clientX: 580 });
   expect(writes()).toEqual([[key, '540']]);
@@ -153,6 +153,12 @@ it('previews the panel width during a drag and saves only the final width', asyn
   }
   fireEvent.keyDown(handle, { key: 'ArrowLeft' });
   expect(window.localStorage.getItem(key)).toBe('572');
+  fireEvent.pointerDown(handle, { button: 0, pointerId: 3, clientX: 600 });
+  fireEvent.pointerMove(handle, { pointerId: 3, clientX: 680 });
+  fireEvent.keyDown(window, { key: 'Escape' });
+  fireEvent.pointerUp(handle, { pointerId: 3, clientX: 680 });
+  expect(handle).toHaveAttribute('aria-valuenow', '572');
+  expect(window.localStorage.getItem(key)).toBe('572');
   fireEvent.doubleClick(handle);
   expect(window.localStorage.getItem(key)).toBeNull();
 });
@@ -164,7 +170,7 @@ it('drops a pending width if a workspace file replaces the schedule during a dra
   handle.setPointerCapture = vi.fn();
   fireEvent.pointerDown(handle, { button: 0, pointerId: 1, clientX: 700 });
   fireEvent.pointerMove(handle, { pointerId: 1, clientX: 600 });
-  expect(handle).toHaveAttribute('aria-valuenow', '520');
+  await waitFor(() => expect(handle).toHaveAttribute('aria-valuenow', '520'));
   fireEvent.click(screen.getByRole('button', { name: 'Open generated image' }));
   await screen.findByText('cat-book.png');
   act(() => openNativeSchedule('task-a'));

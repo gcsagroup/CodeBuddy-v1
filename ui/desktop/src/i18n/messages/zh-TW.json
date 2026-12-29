@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "對話用量估算，傳送時依目前模型另行計算輸入及輸出預算"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "自動壓縮門檻"
-  },
   "contextHint.unknown": {
     "defaultMessage": "未知"
   },
@@ -7670,6 +7667,9 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "收合群組"
   },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "暫無聊天"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "展開群組"
   },
@@ -7702,6 +7702,27 @@
   },
   "navigationPanel.projectName": {
     "defaultMessage": "專案名稱"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "移回一般任務"
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "移動到專案"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "僅移動聊天，仍使用原來的工作目錄和 Git 儲存庫。"
+  },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "移動聊天"
+  },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "移回原專案"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "用目前資料夾建立專案"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "重新命名專案"
   },
   "navigationPanel.removeProject": {
     "defaultMessage": "移除專案"
@@ -8604,7 +8625,7 @@
     "defaultMessage": "暫時無法讀取這輪專案記錄。"
   },
   "projectCreator.existing": {
-    "defaultMessage": "此資料夾已有工作區設定，請透過「編輯專案」修改。"
+    "defaultMessage": "此資料夾已有工作區設定，請透過「專案設定」修改。"
   },
   "projectCreator.folders": {
     "defaultMessage": "專案資料夾"
@@ -8628,7 +8649,7 @@
     "defaultMessage": "新增資料夾"
   },
   "projectEditor.edit": {
-    "defaultMessage": "編輯專案"
+    "defaultMessage": "專案設定"
   },
   "projectEditor.hint": {
     "defaultMessage": "修改套用至新對話，既有對話保留原目錄與權限。移除關聯不會刪除檔案。"
@@ -9509,12 +9530,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "正在停止…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "工具執行遇到問題"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "最近 {count} 次執行未成功，請檢查工具回執中的權限或環境問題。"
-  },
   "runAdvice.wait": {
     "defaultMessage": "繼續等待"
   },
@@ -9986,9 +10001,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "工作階段動作"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "取消"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "關閉"
   },
@@ -10054,18 +10066,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "重新命名工作階段"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "重新命名工作階段"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "工作階段已重新命名"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "儲存"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "正在儲存…"
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "檢視工作階段 JSON"
@@ -11192,9 +11192,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "負責人依風險安排成員並獨立複核本版證據。列出交付阻礙、已知故障、實際檢查、未測範圍與版本說明，不自動發布。"
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "負責人可直接回答，或按需委派後彙整。團隊協作還能查看任務交接與獨立驗收。額外呼叫可能增加時間和 Token 用量。"
-  },
   "technicalValue.collapse": {
     "defaultMessage": "收合{label}"
   },
@@ -11282,17 +11279,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "目前預算；模型容量未確認"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "此模型不支援關閉思考，最低檔位為「{level}」。"
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "上下文視窗"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "服務預設"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "由模型決定思考強度，這不代表關閉思考。"
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "思考強度儲存失敗，請重試。"

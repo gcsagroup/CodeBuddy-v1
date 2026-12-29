@@ -17,6 +17,13 @@ describe('ToolActivityIcon', () => {
     expect(iconClass('generate_image')).toContain('lucide-image-plus');
   });
 
+  it('distinguishes the main Git actions and keeps unrelated MCP names separate', () => {
+    const actions = ['git_stage', 'git_commit', 'git_push', 'git_pull', 'git_branches'];
+    expect(new Set(actions.map((name) => iconClass(name, 'success'))).size).toBe(actions.length);
+    expect(iconClass('git__git_push')).toBe(iconClass('git_push'));
+    expect(iconClass('mcp__custom__git_push')).not.toBe(iconClass('git_push'));
+  });
+
   it('uses the same operation icon after completion', () => {
     expect(iconClass('developer__shell', 'loading')).toContain('lucide-terminal');
     expect(iconClass('developer__shell', 'success')).toContain('lucide-terminal');

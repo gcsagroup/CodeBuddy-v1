@@ -64,7 +64,7 @@ export function groupSessionsByProject(sessions: SessionListItem[]): ProjectGrou
 
   for (const session of sessions) {
     if (session.globalConversation) continue;
-    const path = normalizeProjectPath(session.workingDir);
+    const path = normalizeProjectPath(session.sidebarProjectDir ?? session.workingDir);
     const identity = projectPathIdentity(path);
     const existing = groups.get(identity);
     if (existing) {
@@ -80,10 +80,12 @@ export function groupSessionsByProject(sessions: SessionListItem[]): ProjectGrou
         new Date(getSessionActivityTime(b)).getTime() -
         new Date(getSessionActivityTime(a)).getTime()
     );
+    // Activity orders chats. Only a chat created here can name a generated folder.
+    const original = [...sortedSessions].reverse().find(session => !session.sidebarProjectDir && !session.workspaceSessionId && session.workspaceOrigin === 'default');
     return {
       path,
-      label: sortedSessions[0].workspaceOrigin === 'default'
-        ? workspaceLabel(path, 'default', sortedSessions[0].name, sortedSessions[0].agentProfile?.name)
+      label: original
+        ? workspaceLabel(path, 'default', original.name, original.agentProfile?.name)
         : projectSessions.find(session => session.agentProfile)?.agentProfile?.name || getProjectLabel(path),
       sessions: sortedSessions,
       lastActivityAt: getSessionActivityTime(

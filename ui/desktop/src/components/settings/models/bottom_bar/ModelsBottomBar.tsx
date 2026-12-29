@@ -173,6 +173,7 @@ export default function ModelsBottomBar({
   const [loadError, setLoadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshResult, setRefreshResult] = useState<RefreshResult | null>(null);
+  const returnToModelButton = useRef(false);
   const refreshInFlight = useRef(false);
   const loadVersion = useRef(0);
   const [switchError, setSwitchError] = useState<{
@@ -414,6 +415,15 @@ export default function ModelsBottomBar({
             sideOffset={8}
             collisionPadding={12}
             data-model-picker-list
+            onEscapeKeyDown={() => { returnToModelButton.current = true; }}
+            onCloseAutoFocus={event => {
+              if (!returnToModelButton.current) return;
+              returnToModelButton.current = false;
+              const trigger = dropdownRef.current?.querySelector('button');
+              if (!trigger) return;
+              event.preventDefault();
+              trigger.focus({ preventScroll: true });
+            }}
             className="composer-menu-surface z-[100] flex max-h-[var(--radix-popover-content-available-height)] w-[min(17.6rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-md border border-border-primary p-[5px] text-text-primary shadow-md"
           >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">

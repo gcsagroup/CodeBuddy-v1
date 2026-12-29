@@ -59,3 +59,13 @@ it('uses short titles without copying a long prompt or path and avoids reserved 
   expect(taskTitleHint('长'.repeat(80))).toBeUndefined();
   expect(path.basename(await proposeTaskPath(root, 'CON', day))).toMatch(/^CON-[a-f0-9]{8}$/);
 });
+
+it('retains full repository names and numbers collisions without changing task names', async () => {
+  const name = 'cbd-cafe.ledger-1228-2012-more';
+  const first = await proposeTaskPath(root, name, day, 'repository');
+  expect(path.basename(first)).toBe(name);
+  await fs.mkdir(first);
+  expect(await proposeTaskPath(root, name, day, 'repository')).toBe(first + '-2');
+  expect(path.basename(await proposeTaskPath(root, name, day))).toHaveLength(24);
+  expect(path.basename(await proposeTaskPath(root, 'CON.txt', day, 'repository'))).toBe('_CON.txt');
+});

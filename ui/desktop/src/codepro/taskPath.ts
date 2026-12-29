@@ -15,7 +15,7 @@ async function isDirectory(directory: string) {
   }
 }
 
-export async function proposeTaskPath(root: string, name: unknown, now = new Date()) {
+export async function proposeTaskPath(root: string, name: unknown, now = new Date(), kind: 'task' | 'repository' = 'task') {
   await fs.mkdir(root, { recursive: true });
   const canonical = await fs.realpath(root);
   const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
@@ -29,7 +29,9 @@ export async function proposeTaskPath(root: string, name: unknown, now = new Dat
     if (!isFileSystemError(error, 'EEXIST')) throw error;
   }
   const grouped = (await isDirectory(daily)) && (await isDirectory(path.join(daily, marker)));
-  const label =
+  // Repository names are already validated. Keep dots and the full name (including leading dots).
+  const label = kind === 'repository' && typeof name === 'string' && /^[\w.-]{1,100}$/.test(name) && !name.endsWith('.')
+    ? name :
     typeof name === 'string'
       ? Array.from(
           name
@@ -43,8 +45,8 @@ export async function proposeTaskPath(root: string, name: unknown, now = new Dat
           .trim()
       : '';
   const stem = (grouped ? '' : date + '-') + (label || 'task');
-  const needsSuffix = !label || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])$/iu.test(stem);
-  const base = needsSuffix ? stem + '-' + randomUUID().slice(0, 8) : stem;
+  const needsSuffix = !label || /^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\.|$)/iu.test(stem);
+  const base = needsSuffix ? (kind === 'repository' ? '_' + stem : stem + '-' + randomUUID().slice(0, 8)) : stem;
   // Only propose a missing child. ACP still performs the exclusive mkdir.
   for (let ordinal = 1; ; ordinal++) {
     const leaf = ordinal === 1 ? base : base + '-' + ordinal;

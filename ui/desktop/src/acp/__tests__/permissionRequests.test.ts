@@ -97,6 +97,28 @@ async function expectStillPending(promise: Promise<RequestPermissionResponse>): 
 }
 
 describe('ACP permission requests', () => {
+  it('keeps panel Git confirmation live without pausing chat or restoring it as model input', async () => {
+    const request = permissionRequest('session-1', 'manual');
+    request.toolCall.title = 'git_branch_switch';
+    request._meta = { goose: { directToolCall: true } };
+    const panel = requestAcpPermission(request);
+    expect(isAcpPermissionRequestPending('session-1', 'manual')).toBe(true);
+    expect(sessionHasPendingPermission('session-1')).toBe(false);
+    restoreAcpPermissionRequestsForSession('session-1');
+    expect(acpChatSessionActions.applyPermissionRequest).not.toHaveBeenCalled();
+    const model = requestAcpPermission({
+      ...request, _meta: {}, toolCall: { ...request.toolCall, toolCallId: 'model' },
+    });
+    expect(sessionHasPendingPermission('session-1')).toBe(true);
+    expireAcpPermissionRequestsForTurn('session-1', 'run', 'user-1');
+    await expect(model).resolves.toEqual({ outcome: { outcome: 'cancelled' } });
+    expect(sessionHasPendingPermission('session-1')).toBe(false);
+    await expectStillPending(panel);
+    expect(resolveAcpPermissionRequest('session-1', 'manual', 'deny_once')).toBe(true);
+    await expect(panel).resolves.toEqual({ outcome: { outcome: 'selected', optionId: 'reject-once' } });
+    expect(acpChatSessionActions.resolveUserInputRequest).toHaveBeenCalledTimes(1);
+  });
+
   it('requires a complete business scope before resolving the business-session option', async () => {
     for (const valid of [false, true]) {
       const request = permissionRequest('session-1', 'business-option');

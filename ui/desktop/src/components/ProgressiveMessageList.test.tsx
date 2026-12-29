@@ -315,7 +315,45 @@ const sourceUserMessage: Message = {
   metadata: { userVisible: true, agentVisible: true },
 };
 
-it('keeps selection while returning to latest, then releases and reloads earlier turns', async () => {
+it('fills a short streaming viewport before the first wheel and keeps its history on returning', async () => {
+  const earlier = { ...sourceUserMessage, id: 'older' };
+  const rows = [earlier, message(1), sourceUserMessage, message(2)];
+  const list = (following: boolean) => (
+    <div data-radix-scroll-area-viewport="" ref={node => {
+      if (!node) return;
+      Object.defineProperties(node, {
+        clientHeight: { configurable: true, value: 540 },
+        scrollHeight: { configurable: true, value: 540 },
+      });
+    }}>
+      <ScrollFollowingContext.Provider value={following}>
+        <ProgressiveMessageList messages={rows} chat={{ sessionId: 'short-live' }} maxVisibleMessages={2}
+          isStreamingMessage isUserMessage={item => item.role === 'user'} />
+      </ScrollFollowingContext.Provider>
+    </div>
+  );
+  let measure: (() => void) | undefined;
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(private readonly callback: () => void) {}
+    observe(element: Element) {
+      if (element.hasAttribute('data-radix-scroll-area-viewport')) measure = this.callback;
+    }
+    disconnect() {}
+    unobserve() {}
+  });
+  try {
+    const view = render(list(true), { wrapper: IntlTestWrapper });
+    act(() => measure?.());
+    expect(await screen.findByText('message 1')).toBeVisible();
+    view.rerender(list(false));
+    view.rerender(list(true));
+    expect(screen.getByText('message 1')).toBeVisible();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+it('keeps loaded history when scrolling back to latest, releasing it only after new work settles', async () => {
   let load: IntersectionObserverCallback | undefined;
   vi.stubGlobal('IntersectionObserver', class {
     constructor(private readonly callback: IntersectionObserverCallback) {}
@@ -326,19 +364,20 @@ it('keeps selection while returning to latest, then releases and reloads earlier
   });
   const earlier = { ...sourceUserMessage, id: 'earlier' };
   const oldest = { ...sourceUserMessage, id: 'oldest' };
-  const rows = [oldest, message(1), earlier, message(2), sourceUserMessage, message(4)];
+  let rows = [oldest, message(1), earlier, message(2), sourceUserMessage, message(4)];
   let position = 0;
   const anchors: [number, boolean][] = [];
   const hold = () => {
     anchors.push([position, !!screen.queryByText('message 2')]);
     return () => anchors.push([position, !!screen.queryByText('message 2')]);
   };
-  const list = (following: boolean, searchActive = false) => (
+  const list = (following: boolean, searchActive = false, streaming = false) => (
     <ScrollLayoutAnchorContext.Provider value={hold}>
       <ScrollFollowingContext.Provider value={following}>
         <ProgressiveMessageList
           messages={rows}
           chat={{ sessionId: 'read-back' }}
+          isStreamingMessage={streaming}
           maxVisibleMessages={2}
           searchActive={searchActive}
           isUserMessage={(item) => item.role === 'user'}
@@ -389,11 +428,16 @@ it('keeps selection while returning to latest, then releases and reloads earlier
     }
     view.rerender(list(false));
     view.rerender(list(true));
+    expect(screen.getByText('message 1')).toBeVisible();
+    expect(screen.getByText('message 2')).toBeVisible();
+    rows = [...rows, { ...sourceUserMessage, id: 'new-turn' }, message(5)];
+    view.rerender(list(true, false, true));
+    view.rerender(list(true));
+    expect(await screen.findByText('message 5')).toBeInTheDocument();
     expect(screen.queryByText('message 2')).toBeNull();
-    expect(screen.getByText('message 4')).toBeInTheDocument();
     view.rerender(list(false));
     reveal();
-    expect(screen.getByText('message 2')).toBeInTheDocument();
+    expect(await screen.findByText('message 4')).toBeInTheDocument();
   } finally {
     selection.removeAllRanges();
     vi.unstubAllGlobals();
@@ -1091,6 +1135,23 @@ describe('work / answer presentation boundary', () => {
     />
   );
 
+  it('folds the prior reply only when a retry has a new answer and keeps it retrievable', async () => {
+    const retry: Message = { ...sourceUserMessage, id: 'retry',
+      metadata: { userVisible: false, agentVisible: true,
+        presentation: { afterMessageId: stage.id!, continuation: true, retryOf: sourceUserMessage.id! } } };
+    const trace = [sourceUserMessage, stage, retry];
+    const view = render(show(trace), { wrapper: IntlTestWrapper });
+    expect(screen.getByText('Checking the saved changes.')).toBeVisible();
+    view.rerender(show([...trace, boundary('retry'), answer], false));
+    expect(await screen.findByText(
+      (_, element) => element?.tagName === 'P' && element.textContent === 'The result and its limitations.',
+      {}, { timeout: 3000 }
+    )).toBeVisible();
+    expect(screen.queryByText('Checking the saved changes.')).not.toBeInTheDocument();
+    openTurnHistory();
+    expect(screen.getByText('Checking the saved changes.')).toBeVisible();
+  });
+
   it('folds stage text with settled work and keeps the answer outside during streaming', async () => {
     const view = render(show(work), { wrapper: IntlTestWrapper });
     expect(screen.getByText('Checking the saved changes.')).toBeVisible();
@@ -1205,6 +1266,45 @@ describe('work / answer presentation boundary', () => {
       expect(JSON.stringify(trace)).toBe(original);
     }
   );
+
+  it('leaves model Git steps in chat but excludes manual Git steps on replay', () => {
+    const call = (index: number, id: string, direct: boolean) => {
+      const request = toolTransportMessage(index, id, 'request');
+      request.content = request.content.map(part => ({
+        ...part, toolCall: { name: 'git__git_stage', arguments: {} },
+        _meta: { goose: { directToolCall: direct } },
+      }));
+      return [request, toolTransportMessage(index + 1, id, 'response')];
+    };
+    const view = render(show([sourceUserMessage, ...call(190, 'model', false),
+      ...call(192, 'manual', true)], false), { wrapper: IntlTestWrapper });
+    openProcess();
+    expect(view.container.querySelector('[data-tool-call-id="model"]')).not.toBeNull();
+    expect(view.container.querySelector('[data-tool-call-id="manual"]')).toBeNull();
+  });
+
+  it('keeps the final reply visible after a direct panel action on replay', async () => {
+    const direct = toolTransportMessage(210, 'panel-action', 'request');
+    direct.content = direct.content.map(part => ({
+      ...part, _meta: { goose: { directToolCall: true } },
+    }));
+    const terminal = terminalMessage('not_available');
+    terminal.content = terminal.content.map(part =>
+      part.type === 'systemNotification' && isTurnTerminalRecord(part.data)
+        ? { ...part, data: { ...part.data, session_id: 'phase-session', status: 'completed',
+            last_response_text_available: true } }
+        : part
+    );
+    const panel = [direct, toolTransportMessage(211, 'panel-action', 'response')];
+    const view = render(show([...work, boundary(), answer, ...panel, terminal], false), {
+      wrapper: IntlTestWrapper,
+    });
+    expect(await screen.findByText('The result and its limitations.')).toBeVisible();
+    expect(screen.queryByText('Checking the saved changes.')).not.toBeInTheDocument();
+    view.rerender(show([...work, boundary(), answer, terminal, ...panel], false));
+    expect(screen.getByText('The result and its limitations.')).toBeVisible();
+    expect(screen.queryByText('Checking the saved changes.')).not.toBeInTheDocument();
+  });
 
   it('does not let an older terminal hide an active run or a later tool request', () => {
     const terminal = terminalMessage('not_available');
@@ -2030,6 +2130,33 @@ describe('CodePro ordinary tool message presentation', () => {
       screen.getByRole('button', { name: 'Completed 1 operation Read 1 file' })
     ).toHaveAttribute('aria-expanded', 'false');
     expect(compactGroups()).toHaveLength(2);
+  });
+
+  it('stops sweeping a finished group with an earlier failure when a steer starts new work', () => {
+    const failed = toolTransportMessage(2, 'lookup', 'response');
+    failed.content = [{
+      type: 'toolResponse', id: 'lookup',
+      toolResult: { status: 'success', value: { content: [], isError: true } },
+    }];
+    const check = toolTransportMessage(3, 'check', 'request');
+    check.content = [{
+      type: 'toolRequest', id: 'check',
+      toolCall: { status: 'success', value: { name: 'git_push_preview', arguments: {} } },
+    }];
+    const steer: Message = {
+      ...sourceUserMessage, id: 'steer-now', created: 5,
+      metadata: { ...sourceUserMessage.metadata, steer: true },
+    };
+    render(renderTrace([
+      sourceUserMessage, toolTransportMessage(1, 'lookup', 'request'), failed, check,
+      toolTransportMessage(4, 'check', 'response'), steer,
+      toolTransportMessage(6, 'next', 'request'),
+    ], ['next']), { wrapper: IntlTestWrapper });
+    const [previous, current] = compactGroups();
+    expect(previous.querySelector('.codepro-group-heading')).not.toHaveClass('codepro-running-label');
+    expect(current.querySelector('.codepro-group-heading')).toHaveClass('codepro-running-label');
+    fireEvent.click(within(previous).getByRole('button', { name: 'Check remote branch' }));
+    expect(screen.getByText('Unsuccessful')).toBeVisible();
   });
 
   it('includes unsuccessful receipts beside successful work in a mixed group', () => {

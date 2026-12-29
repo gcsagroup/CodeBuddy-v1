@@ -54,6 +54,6 @@ it('shows all linked folders with access labels and an actionable edit entry', a
   expect(screen.getByText('D:/api')).toBeVisible();
   expect(within(screen.getByText('D:/main').parentElement!).getByText('Primary folder')).toBeVisible();
   expect(screen.getByText('Reference only')).toBeVisible();
-  await userEvent.click(screen.getByRole('button', { name: 'Edit project' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Project settings' }));
   expect(edit).toHaveBeenCalledOnce();
 });

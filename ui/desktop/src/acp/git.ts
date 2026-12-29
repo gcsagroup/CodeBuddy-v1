@@ -1,4 +1,4 @@
-import { getAcpControlClient } from './acpConnection';
+import { callConfirmedGitAction, getAcpControlClient } from './acpConnection';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -15,6 +15,7 @@ export interface GitStatusEntry {
 }
 
 export interface GitStatus {
+  commitPreflightId?: string;
   repositoryRoot: string;
   branch: string;
   detached: boolean;
@@ -142,6 +143,10 @@ export interface GitRemoteReceipt {
 }
 
 export interface GitPushPreview {
+  firstPush?: {
+    fresh: GitPushGroup;
+    inherited: GitPushGroup;
+  };
   remote: string;
   remoteDestination: string;
   branch: string;
@@ -259,14 +264,11 @@ async function executeGitTool(
   args: JsonRecord = {}
 ): Promise<JsonRecord> {
   if (!sessionId) throw new Error('Git requires an active session');
-  const client = await getAcpControlClient();
   let response;
   try {
-    response = await client.goose.toolsCall_unstable({
-      sessionId,
-      name,
-      arguments: args,
-    });
+    response = name === 'git_push' || name === 'git_revert'
+      ? await callConfirmedGitAction(sessionId, name, args)
+      : await (await getAcpControlClient()).goose.toolsCall_unstable({ sessionId, name, arguments: args });
   } catch (error) {
     throw actionableAcpError(error);
   }
@@ -281,8 +283,9 @@ async function executeGitTool(
   }
 }
 
-function parseStatus(value: JsonRecord): GitStatus {
+export function parseStatus(value: JsonRecord): GitStatus {
   return {
+    commitPreflightId: typeof value.commit_preflight_id === 'string' ? value.commit_preflight_id : undefined,
     repositoryRoot: string(value.repository_root, 'repository_root'),
     branch: string(value.branch, 'branch'),
     detached: boolean(value.detached, 'detached'),
@@ -326,7 +329,7 @@ function parseDiff(value: JsonRecord): GitDiff {
   };
 }
 
-function parseConflicts(value: JsonRecord): GitConflicts {
+export function parseConflicts(value: JsonRecord): GitConflicts {
   return {
     hasConflicts: boolean(value.has_conflicts, 'has_conflicts'),
     operation: string(value.operation, 'operation'),
@@ -486,10 +489,13 @@ export async function abortGitConflict(
 async function mutateGitBranch(
   sessionId: string,
   tool: 'git_branch_create' | 'git_branch_switch',
-  name: string
+  name: string,
+  tracking?: { remote: string; head: string }
 ): Promise<GitBranchReceipt> {
   if (!name.trim()) throw new Error('Branch name is required');
-  const value = await callGitTool(sessionId, tool, { name: name.trim() });
+  const value = await callGitTool(sessionId, tool, { name: name.trim(),
+    ...(tracking && { remote: tracking.remote, expected_head: tracking.head }),
+  });
   return {
     branch: string(value.branch, 'branch'),
     created: boolean(value.created, 'created'),
@@ -500,15 +506,18 @@ export function createGitBranch(sessionId: string, name: string): Promise<GitBra
   return mutateGitBranch(sessionId, 'git_branch_create', name);
 }
 
-export function switchGitBranch(sessionId: string, name: string): Promise<GitBranchReceipt> {
-  return mutateGitBranch(sessionId, 'git_branch_switch', name);
+export function switchGitBranch(
+  sessionId: string, name: string, tracking?: { remote: string; head: string }
+): Promise<GitBranchReceipt> {
+  return mutateGitBranch(sessionId, 'git_branch_switch', name, tracking);
 }
 
 export async function commitStagedGitChanges(
   sessionId: string,
-  message: string
+  message: string,
+  preflightId: string
 ): Promise<GitCommitReceipt> {
-  const value = await callGitTool(sessionId, 'git_commit', { message });
+  const value = await callGitTool(sessionId, 'git_commit', { message, preflight_id: preflightId });
   return {
     commit: string(value.commit, 'commit'),
     branch: string(value.branch, 'branch'),
@@ -521,7 +530,7 @@ export async function commitStagedGitChanges(
 
 export async function pullGitBranch(
   sessionId: string,
-  input: { remote: string; branch: string }
+  input: { remote: string; branch: string; expected_head?: string }
 ): Promise<GitRemoteReceipt> {
   const value = await callGitTool(sessionId, 'git_pull', input);
   return {
@@ -532,21 +541,53 @@ export async function pullGitBranch(
   };
 }
 
+interface GitPushGroup {
+  commits: GitPushPreview['outgoingCommits'];
+  count: number;
+  paths: string[];
+  pathCount: number;
+}
+
+function pushCommits(entries: unknown) {
+  return array(entries, 'commits').map((entry) => {
+    const item = record(entry, 'outgoing commit');
+    return { id: string(item.id, 'id'), subject: string(item.subject, 'subject') };
+  });
+}
+
+function firstPushGroups(input: unknown, total: number) {
+  if (!input) return;
+  const data = record(input, 'first_push');
+  const fresh = {
+    commits: pushCommits(data.new_commits),
+    count: number(data.new_count, 'new_count'),
+    paths: array(data.new_paths, 'new_paths').map(path => string(path, 'path')),
+    pathCount: number(data.new_path_count, 'new_path_count'),
+  };
+  const inherited = {
+    commits: pushCommits(data.inherited_commits),
+    count: number(data.inherited_count, 'inherited_count'),
+    paths: array(data.historical_paths, 'historical_paths').map(path => string(path, 'path')),
+    pathCount: number(data.historical_path_count, 'historical_path_count'),
+  };
+  if (fresh.count + inherited.count === total) return { fresh, inherited };
+  return undefined;
+}
+
 export async function previewGitPush(
   sessionId: string,
   input: { remote: string; branch: string }
 ): Promise<GitPushPreview> {
   const value = await callGitTool(sessionId, 'git_push_preview', input);
+  const outgoingCommitCount = number(value.outgoing_commit_count, 'outgoing_commit_count');
   return {
     remote: string(value.remote, 'remote'),
     remoteDestination: string(value.remote_destination, 'remote_destination'),
     branch: string(value.branch, 'branch'),
     head: string(value.head, 'head'),
-    outgoingCommitCount: number(value.outgoing_commit_count, 'outgoing_commit_count'),
-    outgoingCommits: array(value.outgoing_commits, 'outgoing_commits').map((entry) => {
-      const item = record(entry, 'outgoing commit');
-      return { id: string(item.id, 'id'), subject: string(item.subject, 'subject') };
-    }),
+    outgoingCommitCount,
+    outgoingCommits: pushCommits(value.outgoing_commits),
+    firstPush: value.remote_head === null ? firstPushGroups(value.first_push, outgoingCommitCount) : undefined,
     changedPaths: array(value.changed_paths, 'changed_paths').map((path) => string(path, 'path')),
     pathsTruncated: boolean(value.paths_truncated, 'paths_truncated'),
     sensitivePaths: array(value.sensitive_paths, 'sensitive_paths').map((path) =>
@@ -557,6 +598,22 @@ export async function previewGitPush(
     ),
     preflightId: string(value.preflight_id, 'preflight_id'),
   };
+}
+
+export async function previewGitRevert(sessionId: string, commit: string) {
+  const value = await callGitTool(sessionId, 'git_revert_preview', { commit });
+  return {
+    commit: string(value.commit, 'commit'),
+    subject: string(value.subject, 'subject'),
+    paths: array(value.paths, 'paths').map(path => string(path, 'path')),
+    blockedReasons: array(value.blocked_reasons, 'blocked_reasons').map(reason => string(reason, 'reason')),
+    preflightId: string(value.preflight_id, 'preflight_id'),
+  };
+}
+
+export async function revertGitCommit(sessionId: string, commit: string, preflightId: string) {
+  const value = await callGitTool(sessionId, 'git_revert', { commit, preflight_id: preflightId });
+  return string(value.status, 'status');
 }
 
 export async function pushGitBranch(

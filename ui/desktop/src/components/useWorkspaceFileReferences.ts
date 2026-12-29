@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useAcpChatSessionSnapshot } from '../acp/chatSessionStore';
+import { useAcpChatSessionSnapshot, workspaceScope } from '../acp/chatSessionStore';
 import type { PanelFileInfo } from '../workspace-panel/workspacePanelTypes';
 import { fileIdentity } from './codepro/conversationChanges';
 
@@ -74,7 +74,7 @@ export function useWorkspaceFileReferences({
     void Promise.allSettled(
       missing.map((path) =>
         window.electron.workspacePanel({
-          scope: { sessionId, root },
+          scope: workspaceScope(sessionId, root),
           action: 'inspect',
           path,
         })

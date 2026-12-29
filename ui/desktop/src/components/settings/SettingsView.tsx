@@ -174,6 +174,7 @@ export default function SettingsView({
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [importFooter, setImportFooter] = useState<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const compactNavButton = useRef<HTMLButtonElement>(null);
   const [subagentDirty, setSubagentDirty] = useState(false);
   const hasTrackedInitialPage = useRef(false);
@@ -267,6 +268,14 @@ export default function SettingsView({
     >
       <DialogContent
         data-testid="settings-dialog"
+        onOpenAutoFocus={() => {
+          opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={event => {
+          if (!opener.current?.isConnected) return;
+          event.preventDefault();
+          opener.current.focus({ preventScroll: true });
+        }}
         data-settings-center
         aria-describedby={undefined}
         onEscapeKeyDown={(event) => {

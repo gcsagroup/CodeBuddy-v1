@@ -3950,9 +3950,6 @@
   "contextHint.sessionEstimate": {
     "defaultMessage": "Оценка сеанса. Бюджеты ввода и вывода проверяются для выбранной модели при отправке"
   },
-  "contextHint.threshold": {
-    "defaultMessage": "Порог автокомпакта"
-  },
   "contextHint.unknown": {
     "defaultMessage": "Неизвестно"
   },
@@ -7670,8 +7667,17 @@
   "navigationPanel.collapseGroup": {
     "defaultMessage": "Свернуть группу"
   },
+  "navigationPanel.confirmMove": {
+    "defaultMessage": "Переместить чат"
+  },
+  "navigationPanel.emptyProject": {
+    "defaultMessage": "Пока нет чатов"
+  },
   "navigationPanel.expandGroup": {
     "defaultMessage": "Развернуть группу"
+  },
+  "navigationPanel.moveWorkspaceNote": {
+    "defaultMessage": "Чат продолжит использовать исходную папку и исходный репозиторий Git."
   },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
@@ -7706,8 +7712,14 @@
   "navigationPanel.removeProject": {
     "defaultMessage": "Убрать проект из списка"
   },
+  "navigationPanel.returnToProject": {
+    "defaultMessage": "Вернуть в проект"
+  },
   "navigationPanel.sectionActions": {
     "defaultMessage": "Параметры раздела «{section}»"
+  },
+  "navigationPanel.showAsProject": {
+    "defaultMessage": "Создать проект из текущей папки"
   },
   "navigationPanel.stopBeforeMove": {
     "defaultMessage": "Остановите текущую задачу, прежде чем менять её рабочую область."
@@ -8035,6 +8047,9 @@
   },
   "planReview.choose": {
     "defaultMessage": "How would you like to proceed?"
+  },
+  "planReview.feedback": {
+    "defaultMessage": "Предложить изменения в плане…"
   },
   "planReview.hint": {
     "defaultMessage": "Review the plan before implementation begins."
@@ -9506,12 +9521,6 @@
   "runAdvice.stopping": {
     "defaultMessage": "Stopping…"
   },
-  "runAdvice.tools": {
-    "defaultMessage": "Several tool attempts have not succeeded"
-  },
-  "runAdvice.toolsBody": {
-    "defaultMessage": "The last {count} tool attempts failed. Check the recent receipts for argument, permission or environment problems before deciding whether to change models."
-  },
   "runAdvice.wait": {
     "defaultMessage": "Keep waiting"
   },
@@ -9983,9 +9992,6 @@
   "sessionActionsHeader.actionsLabel": {
     "defaultMessage": "Session actions"
   },
-  "sessionActionsHeader.cancel": {
-    "defaultMessage": "Cancel"
-  },
   "sessionActionsHeader.close": {
     "defaultMessage": "Close"
   },
@@ -10051,18 +10057,6 @@
   },
   "sessionActionsHeader.renameSession": {
     "defaultMessage": "Rename session"
-  },
-  "sessionActionsHeader.renameTitle": {
-    "defaultMessage": "Rename Session"
-  },
-  "sessionActionsHeader.renamed": {
-    "defaultMessage": "Session renamed"
-  },
-  "sessionActionsHeader.save": {
-    "defaultMessage": "Save"
-  },
-  "sessionActionsHeader.saving": {
-    "defaultMessage": "Saving..."
   },
   "sessionActionsHeader.viewJson": {
     "defaultMessage": "View session JSON"
@@ -11189,9 +11183,6 @@
   "teamDisplay.release.summary": {
     "defaultMessage": "Руководитель выбирает специалистов с учётом рисков и независимо проверяет доказательства для этой версии. Сообщите о блокерах, известных дефектах, выполненных проверках, пробелах и примечаниях к выпуску. Без автоматической публикации."
   },
-  "teamModePicker.theLeadCanAnswerAloneOrDelegate": {
-    "defaultMessage": "Ведущий может ответить сам или делегировать и обобщить. Совместная работа также отслеживает передачи и независимые проверки. Дополнительные вызовы могут увеличить время и расход токенов."
-  },
   "technicalValue.collapse": {
     "defaultMessage": "Collapse {label}"
   },
@@ -11279,17 +11270,11 @@
   "thinkingEffortPicker.budget": {
     "defaultMessage": "Текущий лимит. Вместимость модели не подтверждена"
   },
-  "thinkingEffortPicker.cannotDisable": {
-    "defaultMessage": "Эта модель не позволяет отключить рассуждения. Минимальный уровень — {level}."
-  },
   "thinkingEffortPicker.context": {
     "defaultMessage": "Окно контекста"
   },
   "thinkingEffortPicker.default": {
     "defaultMessage": "По умолчанию сервиса"
-  },
-  "thinkingEffortPicker.defaultNotice": {
-    "defaultMessage": "Модель сама выбирает уровень рассуждений. Это не отключает рассуждения."
   },
   "thinkingEffortPicker.error": {
     "defaultMessage": "Не удалось сохранить уровень. Повторите попытку."
@@ -13204,5 +13189,14 @@
   },
   "teamCreation.adjust": {
     "defaultMessage": "Прочитай последнюю версию черновика команды {id} и измени её: "
+  },
+  "navigationPanel.moveToProject": {
+    "defaultMessage": "Переместить в проект"
+  },
+  "navigationPanel.moveToTasks": {
+    "defaultMessage": "Переместить в задачи"
+  },
+  "navigationPanel.renameProject": {
+    "defaultMessage": "Переименовать проект"
   }
 }

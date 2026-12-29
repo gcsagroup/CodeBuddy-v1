@@ -48,6 +48,73 @@
   width: 100%;
 }
 
+/* Keep identifiers together when they fit, even in a narrow chat or table cell. */
+.codepro-chat-history .codepro-assistant-prose :is(.bg-inline-code, a) {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.codepro-chat-history .codepro-assistant-prose .bg-inline-code {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: 0.06em 0.25em;
+  border-radius: 4px;
+  font-family: Consolas, 'Cascadia Mono', var(--font-mono);
+  font-size: 0.9em;
+  background-color: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+.codepro-chat-history .codepro-assistant-prose strong {
+  color: inherit;
+}
+
+.codepro-chat-history .codepro-assistant-prose a {
+  color: #0169cc;
+  font-size: 0.96em;
+  font-weight: 400;
+  text-decoration: none;
+  text-underline-offset: 0.16em;
+}
+
+.codepro-chat-history .codepro-assistant-prose strong a {
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.dark .codepro-chat-history .codepro-assistant-prose a {
+  color: var(--color-text-info);
+}
+
+.codepro-chat-history .codepro-assistant-prose a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
+.codepro-chat-history .codepro-assistant-prose :where(p + p, pre + p) {
+  margin-top: 0.95em;
+}
+
+.codepro-chat-history .codepro-assistant-prose ul {
+  padding-inline-start: 1.45em;
+}
+
+.codepro-chat-history .codepro-assistant-prose ul > li {
+  padding-inline-start: 0.25em;
+}
+
+.codepro-conversation .codepro-chat-history .codepro-assistant-prose ul > li::marker {
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  font-size: 0.83em;
+}
+
+.codepro-chat-history .codepro-assistant-prose :where(li + li) {
+  margin-top: 0.55em;
+}
+
+.codepro-chat-history .codepro-assistant-prose
+  :where(:is(ul, ol) + p, :is(h1, h2, h3, h4):not(:first-child)) {
+  margin-top: 1.35em;
+}
+
 .codepro-conversation .codepro-chat-history :is(h1, h2, h3, h4, h5, h6, strong) {
   font-weight: 600;
 }
@@ -59,6 +126,28 @@
 /* Expanding a record must not shrink its body text. */
 .codepro-conversation .codepro-chat-history .codepro-operation-details .prose {
   font-size: var(--conversation-text-size);
+}
+
+/* Keep the command frame as the single scroll viewport for Git results. */
+.codepro-chat-history .codepro-git-output > .sticky {
+  --git-surface: color-mix(in srgb, var(--color-background-secondary) 40%, var(--color-background-primary));
+  background-color: var(--git-surface);
+}
+
+.codepro-chat-history .codepro-git-output > .sticky::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 100%;
+  height: 0.6rem;
+  background: linear-gradient(var(--git-surface), transparent);
+  pointer-events: none;
+}
+
+.codepro-chat-history .codepro-git-output > .sticky:last-child::after {
+  top: auto;
+  bottom: 100%;
+  transform: rotate(180deg);
 }
 
 /* Match workbench code, including diff line numbers nested in code blocks. */

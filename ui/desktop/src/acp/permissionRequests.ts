@@ -1,4 +1,5 @@
 import type { RequestPermissionRequest, RequestPermissionResponse } from '@agentclientprotocol/sdk';
+import { isPanelGitCall } from './gitActions';
 import type { Permission } from '../types/permissions';
 import { BUSINESS_SESSION_OPTION, readBusinessApproval } from '../types/businessApproval';
 import {
@@ -9,6 +10,7 @@ import {
 
 interface PendingPermissionRequest {
   token: string;
+  panelGit: boolean;
   request: RequestPermissionRequest;
   resolve: (response: RequestPermissionResponse) => void;
   runId: string | null;
@@ -42,9 +44,16 @@ export function isAcpPermissionRequestPending(sessionId: string, toolCallId: str
   return pendingRequests.has(permissionRequestKey(sessionId, toolCallId));
 }
 
+export function findPanelGitPermission(sessionId: string) {
+  for (const { request, panelGit } of pendingRequests.values()) {
+    if (panelGit && request.sessionId === sessionId) return request;
+  }
+  return undefined;
+}
+
 export function sessionHasPendingPermission(sessionId: string): boolean {
   for (const pending of pendingRequests.values()) {
-    if (pending.request.sessionId === sessionId) return true;
+    if (!pending.panelGit && pending.request.sessionId === sessionId) return true;
   }
   return false;
 }
@@ -62,7 +71,7 @@ function notifyListeners(): void {
 // live. Re-project only those requests, without resolving or reissuing them.
 export function restoreAcpPermissionRequestsForSession(sessionId: string): void {
   for (const pending of pendingRequests.values()) {
-    if (pending.request.sessionId === sessionId) {
+    if (!pending.panelGit && pending.request.sessionId === sessionId) {
       acpChatSessionActions.applyPermissionRequest(pending.request);
     }
   }
@@ -86,6 +95,7 @@ export async function requestAcpPermission(
   return new Promise<RequestPermissionResponse>((resolve) => {
     const pending: PendingPermissionRequest = {
       token: crypto.randomUUID(),
+      panelGit: isPanelGitCall(request._meta, request.toolCall.title),
       request,
       resolve,
       runId: acpChatSessionStore.getSnapshot(request.sessionId)?.activeRunId ?? null,
@@ -99,7 +109,8 @@ export async function requestAcpPermission(
       signal.addEventListener('abort', abort, { once: true });
       pending.dispose = () => signal.removeEventListener('abort', abort);
     }
-    acpChatSessionActions.applyPermissionRequest(request);
+    // Panel decisions share the RPC lifecycle but do not belong to a chat turn.
+    if (!pending.panelGit) acpChatSessionActions.applyPermissionRequest(request);
     notifyListeners();
   });
 }
@@ -132,10 +143,12 @@ function settlePermissionRequest(
   if (pendingRequests.get(key) !== pending) return;
   pendingRequests.delete(key);
   pending.dispose?.();
-  acpChatSessionActions.resolveUserInputRequest(
-    pending.request.sessionId,
-    acpPermissionUserInputRequestId(pending.request.toolCall.toolCallId)
-  );
+  if (!pending.panelGit) {
+    acpChatSessionActions.resolveUserInputRequest(
+      pending.request.sessionId,
+      acpPermissionUserInputRequestId(pending.request.toolCall.toolCallId)
+    );
+  }
   pending.resolve(response);
   notifyListeners();
 }
@@ -175,6 +188,7 @@ export function expireAcpPermissionRequestsForTurn(
 ): void {
   for (const [key, pending] of pendingRequests) {
     if (
+      !pending.panelGit &&
       pending.request.sessionId === sessionId &&
       (pending.runId === null || pending.runId === runId) &&
       pending.sourceUserMessageId === sourceUserMessageId

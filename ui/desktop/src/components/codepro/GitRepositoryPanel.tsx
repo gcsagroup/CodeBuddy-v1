@@ -776,9 +776,10 @@ export function GitRepositoryPanel({
                 conflictOperationActive ||
                 repository.status.detached ||
                 stagedCount === 0 ||
+                !repository.status.commitPreflightId ||
                 commitMessage.trim().length === 0
               }
-              onClick={() => void execute(() => api.commit(sessionId, commitMessage.trim()))}
+              onClick={() => void execute(() => api.commit(sessionId, commitMessage.trim(), repository.status.commitPreflightId!))}
               className="w-full rounded-md bg-text-primary px-2 py-1.5 text-xs font-medium text-background-primary disabled:opacity-50"
             >
               {intl.formatMessage(i18n.commitScope, { count: stagedCount })}

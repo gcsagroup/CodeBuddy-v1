@@ -139,7 +139,9 @@ export function getGooseMessageMeta(update: { _meta?: unknown }): GooseMessageMe
   const hints = isRecord(goose.presentation) ? goose.presentation : undefined;
   const anchor = typeof hints?.afterMessageId === 'string' && hints.afterMessageId.length > 0 &&
     hints.afterMessageId.length <= 2048 ? { afterMessageId: hints.afterMessageId,
-      ...(hints.continuation === true ? { continuation: true as const } : {}) } : undefined;
+      ...(hints.continuation === true ? { continuation: true as const } : {}),
+      ...(hints.continuation === true && typeof hints.retryOf === 'string' && hints.retryOf.length > 0 &&
+        hints.retryOf.length <= 2048 ? { retryOf: hints.retryOf } : {}) } : undefined;
   const inlineSkills = Array.isArray(hints?.inlineSkills) ? hints.inlineSkills.filter(skill =>
     isRecord(skill) && typeof skill.name === 'string' && typeof skill.label === 'string' &&
     typeof skill.token === 'string' && isInlineSkillToken(skill.name, skill.token)) : [];
@@ -176,10 +178,7 @@ export function getGooseActiveRunId(update: { _meta?: unknown }): string | null 
     : undefined;
 }
 
-export function hasDirectToolOrigin(meta: unknown): boolean {
-  if (!isRecord(meta)) return false;
-  return isRecord(meta.goose) && meta.goose.directToolCall === true;
-}
+export { hasDirectToolOrigin } from '../../types/message';
 
 export function rawInputToArguments(rawInput: unknown): Record<string, unknown> {
   return isRecord(rawInput) ? rawInput : {};

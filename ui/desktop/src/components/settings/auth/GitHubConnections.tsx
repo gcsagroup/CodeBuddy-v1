@@ -6,7 +6,7 @@ import type { GitHubCliChallenge, GitHubCliStatus } from '../../../github/github
 import { defineMessages, useIntl } from '../../../i18n';
 import { Button } from '../../ui/button';
 import { ConfirmationModal } from '../../ui/ConfirmationModal';
-import { connectGitHubMcp } from '../../../acp/diagnostics';
+import { connectGitHubMcp, disconnectGitHubMcp } from '../../../acp/diagnostics';
 import { selectNativeText } from '../../../utils/nativeLocalization';
 
 const messages = defineMessages({
@@ -95,7 +95,7 @@ function hasLoginBridge(): boolean {
 function isMissingLoginHandler(error: unknown): boolean {
   return (
     error instanceof Error &&
-    /No handler registered for ['"]github-cli-(?:status|login-start|login-poll|login-cancel|logout)['"]/.test(
+    /No handler registered for ['"]github-cli-(?:status|login-start|login-poll|login-cancel|logout|switch)['"]/.test(
       error.message
     )
   );
@@ -103,10 +103,12 @@ function isMissingLoginHandler(error: unknown): boolean {
 
 export default function GitHubConnections({
   allowLogin,
+  manageAccounts = false,
   onConnected,
   onBusyChange,
 }: {
   allowLogin: boolean;
+  manageAccounts?: boolean;
   onConnected?: () => void;
   onBusyChange?: (busy: boolean) => void;
 }) {
@@ -122,7 +124,7 @@ export default function GitHubConnections({
   const [starting, setStarting] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutAccount, setLogoutAccount] = useState<string | null>(null);
-  const [logoutFailed, setLogoutFailed] = useState(false);
+  const [accountError, setAccountError] = useState('');
   const logoutPending = useRef(false);
   const [challenge, setChallenge] = useState<GitHubCliChallenge | null>(null);
   const [failed, setFailed] = useState(false);
@@ -255,11 +257,24 @@ export default function GitHubConnections({
         }
         flow.current = null;
         setChallenge(null);
-        if (result.state !== 'connected') {
+        if (result.state !== 'connected' || !result.login) {
           setFailed(true);
           return;
         }
-        setStatus({ state: 'connected', login: result.login });
+        setStatus({ ...result, state: 'connected' });
+        if (status?.login && status.login !== result.login) {
+          setMcp(null);
+          setChecking(true);
+          try {
+            await disconnectGitHubMcp(status.login);
+          } catch {
+            if (mounted.current) {
+              setChecking(false);
+              setAccountError('sync');
+            }
+            return;
+          }
+        }
         // This login was explicitly started by Connect GitHub. Finish the same
         // connection flow without requiring a second credentials setup step.
         await connectAccount(result.login);
@@ -277,13 +292,14 @@ export default function GitHubConnections({
       disposed = true;
       clearTimeout(timer);
     };
-  }, [challenge, connectAccount]);
+  }, [challenge, connectAccount, status?.login]);
   const start = async () => {
     if (!hasLoginBridge()) {
       setStatus({ state: 'restart_required' });
       setFailed(false);
       return;
     }
+    setAccountError('');
     setStarting(true);
     setFailed(false);
     try {
@@ -317,9 +333,10 @@ export default function GitHubConnections({
         if (mounted.current) setFailed(true);
       });
   };
-  const logout = async () => {
-    if (!logoutAccount || logoutPending.current || mcpConnectPending.current) return;
-    if (typeof window.electron.githubCliLogout !== 'function') {
+  const changeAccount = async (login: string, target?: string) => {
+    if (logoutPending.current || mcpConnectPending.current) return;
+    const operation = target ? window.electron.githubCliSwitch : window.electron.githubCliLogout;
+    if (typeof operation !== 'function') {
       setStatus({ state: 'restart_required' });
       setLogoutAccount(null);
       return;
@@ -327,14 +344,33 @@ export default function GitHubConnections({
     logoutPending.current = true;
     ++generation.current;
     setSigningOut(true);
-    setLogoutFailed(false);
+    setAccountError('');
+    let changed = false;
     try {
-      const next = await window.electron.githubCliLogout(logoutAccount);
-      if (mounted.current) setStatus(next);
+      const next = target
+        ? await window.electron.githubCliSwitch(login, target)
+        : await window.electron.githubCliLogout(login);
+      changed = true;
+      if (mounted.current) {
+        setStatus(next);
+        setMcpConnectError(null);
+      }
+      const removed = await disconnectGitHubMcp(login);
+      if (mounted.current && removed) setMcp('missing');
+      if (target) {
+        if (next.state !== 'connected' || next.login !== target) {
+          if (mounted.current) setAccountError('switch');
+        } else {
+          await connectAccount(target);
+        }
+      }
     } catch (error) {
       if (mounted.current) {
-        if (isMissingLoginHandler(error)) setStatus({ state: 'restart_required' });
-        else setLogoutFailed(true);
+        if (changed) {
+          setMcp(null);
+          setAccountError('sync');
+        } else if (isMissingLoginHandler(error)) setStatus({ state: 'restart_required' });
+        else setAccountError(target ? 'switch' : 'logout');
       }
     } finally {
       logoutPending.current = false;
@@ -344,6 +380,7 @@ export default function GitHubConnections({
       }
     }
   };
+  const busy = checking || starting || signingOut || connectingMcp;
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-3 py-4 text-sm">
       <div aria-live="polite" className="min-w-0 flex-1 basis-56 break-words">
@@ -373,7 +410,11 @@ export default function GitHubConnections({
           (mcp === 'connected' || status?.state === 'connected') && (
             <p className="mt-1 text-text-secondary">
               {mcp === 'connected'
-                ? t('GitHub: connected', 'GitHub：已连接', 'GitHub：已連線')
+                ? manageAccounts
+                  ? status?.state === 'disconnected'
+                    ? t('Chat tools use separate GitHub credentials.', '聊天工具仍通过独立凭据连接 GitHub。', '聊天工具仍透過獨立憑證連線 GitHub。')
+                    : t('GitHub chat tools connected', 'GitHub 聊天工具已连接', 'GitHub 聊天工具已連線')
+                  : t('GitHub: connected', 'GitHub：已连接', 'GitHub：已連線')
                 : mcp === 'off'
                   ? t('GitHub: not connected', 'GitHub：未连接', 'GitHub：未連線')
                   : mcp === 'missing'
@@ -412,6 +453,8 @@ export default function GitHubConnections({
                       '账号已变化，请检查连接后重试。',
                       '帳號已變更，請檢查連線後重試。'
                     )
+                  : mcpConnectError === 'independent_credentials'
+                    ? t('Chat uses separate GitHub credentials. Manage them in Toolbox.', '聊天使用独立的 GitHub 凭据，可在工具箱管理。', '聊天使用獨立的 GitHub 憑證，可在工具箱管理。')
                   : mcpConnectError === 'endpoint_changed'
                     ? t(
                         'This extension uses a custom endpoint. Configure it in Toolbox.',
@@ -468,13 +511,32 @@ export default function GitHubConnections({
               {intl.formatMessage(checking ? messages.checking : messages.check)}
             </Button>
           )}
+          {manageAccounts && allowLogin && status?.state === 'connected' && status.login && (
+            <>
+              {!!status.otherLogins?.length && (
+                <select
+                  aria-label={t('Switch account', '切换账号', '切換帳號')}
+                  className="max-w-48 truncate rounded-lg border border-border-primary bg-transparent px-2 text-sm"
+                  disabled={busy}
+                  value=""
+                  onChange={(event) => void changeAccount(status.login!, event.target.value)}
+                >
+                  <option disabled value="">{t('Switch account', '切换账号', '切換帳號')}</option>
+                  {status.otherLogins.map(login => <option key={login} value={login}>{login}</option>)}
+                </select>
+              )}
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => void start()}>
+                {t('Add account', '添加账号', '新增帳號')}
+              </Button>
+            </>
+          )}
           {status?.state === 'connected' && status.login && (
             <Button
               size="sm"
               variant="outline"
               disabled={checking || starting || signingOut || connectingMcp}
               onClick={() => {
-                setLogoutFailed(false);
+                setAccountError('');
                 setLogoutAccount(status.login!);
               }}
             >
@@ -510,9 +572,13 @@ export default function GitHubConnections({
           {intl.formatMessage(messages.loginFailed)}
         </p>
       )}
-      {logoutFailed && (
+      {accountError && (
         <p role="alert" className="w-full text-red-700 dark:text-red-300">
-          {intl.formatMessage(messages.logoutFailed)}
+          {accountError === 'switch'
+            ? t('Could not switch GitHub accounts. Check the active account.', '切换失败，请核对当前 GitHub 账号。', '切換失敗，請核對目前的 GitHub 帳號。')
+            : accountError === 'sync'
+              ? t('GitHub account changed. Recheck the chat connection.', 'GitHub 账号已更改，请重新检查聊天连接。', 'GitHub 帳號已變更，請重新檢查聊天連線。')
+              : intl.formatMessage(messages.logoutFailed)}
         </p>
       )}
       <ConfirmationModal
@@ -522,7 +588,7 @@ export default function GitHubConnections({
         confirmLabel={intl.formatMessage(messages.logout)}
         cancelLabel={intl.formatMessage(messages.dismiss)}
         isSubmitting={signingOut}
-        onConfirm={() => void logout()}
+        onConfirm={() => { if (logoutAccount) void changeAccount(logoutAccount); }}
         onCancel={() => {
           if (!logoutPending.current) setLogoutAccount(null);
         }}

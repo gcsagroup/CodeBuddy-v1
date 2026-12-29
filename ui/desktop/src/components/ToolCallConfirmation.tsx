@@ -1,7 +1,8 @@
 import type { ActionRequired } from '../types/message';
+import { selectNativeText } from '../utils/nativeLocalization';
 import { AlertTriangle } from 'lucide-react';
 import { defineMessages, useIntl } from '../i18n';
-import { formatToolAction } from './toolActionPresentation';
+import { formatToolAction, githubReadLabel } from './toolActionPresentation';
 import ToolApprovalButtons from './ToolApprovalButtons';
 import { ToolActivityIcon } from './ToolActivityIcon';
 import BusinessApprovalScope, { businessApprovalName } from './BusinessApprovalScope';
@@ -99,7 +100,7 @@ function approvalTarget(
 ): ApprovalTarget | undefined {
   const toolNameParts = toolName.split('__');
   const localToolName = (toolNameParts[toolNameParts.length - 1] ?? toolName).toLowerCase();
-  if (localToolName === 'shell' || localToolName === 'bash') {
+  if (['shell', 'bash', 'pwsh', 'powershell'].includes(localToolName)) {
     const command = argumentsValue.command;
     return typeof command === 'string' && command.trim()
       ? { kind: 'command', value: command }
@@ -116,6 +117,26 @@ function approvalTarget(
   return typeof path === 'string' && path.trim() ? { kind: 'path', value: path } : undefined;
 }
 
+export function ApprovalText({ text, command = false }: { text: string; command?: boolean }) {
+  const { locale } = useIntl();
+  // Keep the destination and branch visible even if a single line is very long.
+  const long = text.split('\n', 5).length > 4;
+  const content = (
+    <div className={`max-h-48 overflow-y-auto py-2 whitespace-pre-wrap [overflow-wrap:anywhere] ${command ? 'font-mono text-xs' : 'text-sm text-text-secondary'}`}>
+      {text}
+    </div>
+  );
+  if (!long) return content;
+  return (
+    <details className="my-2 text-sm">
+      <summary className="cursor-pointer text-text-secondary [overflow-wrap:anywhere]">
+        {text.split('\n', 1)[0].slice(0, 80)}… · {selectNativeText(locale, 'Details', '查看详情', '查看詳情')}
+      </summary>
+      {content}
+    </details>
+  );
+}
+
 export function ToolApprovalTarget({
   toolName,
   argumentsValue,
@@ -125,6 +146,22 @@ export function ToolApprovalTarget({
 }) {
   const intl = useIntl();
   const target = approvalTarget(toolName, argumentsValue);
+  if (githubReadLabel(intl.locale, toolName)) {
+    const { owner, repo, sha, ref, path, author, pullNumber, issue_number, query } = argumentsValue;
+    const number = pullNumber ?? issue_number;
+    const revision = sha || ref || (typeof number === 'number' ? '#' + number : undefined);
+    const scope = revision || (toolName === 'mcp__github_official__list_commits'
+      ? selectNativeText(intl.locale, 'Default branch', '默认分支', '預設分支') : undefined);
+    return (
+      <div className="mt-2 max-h-40 space-y-1 overflow-auto text-sm text-text-secondary [overflow-wrap:anywhere]">
+        {typeof owner === 'string' && typeof repo === 'string' &&
+          <div><bdi>{owner}/{repo}</bdi>{typeof scope === 'string' && scope && <> · <bdi>{scope}</bdi></>}</div>}
+        {typeof query === 'string' && query && <div className="max-h-24 overflow-auto"><bdi>{query}</bdi></div>}
+        {typeof path === 'string' && path && <div><bdi>{path}</bdi></div>}
+        {typeof author === 'string' && author && <div>{selectNativeText(intl.locale, 'Author', '作者', '作者')} · <bdi>{author}</bdi></div>}
+      </div>
+    );
+  }
   if (toolName === 'install_mcp_extension' || toolName === 'developer__install_mcp_extension') {
     const { command, args, url } = argumentsValue;
     const stdio = typeof command === 'string' && Array.isArray(args) && args.every(arg => typeof arg === 'string');
@@ -187,9 +224,7 @@ export function ToolApprovalTarget({
       <h3 className="text-xs font-medium text-text-secondary">
         {intl.formatMessage(target.kind === 'command' ? i18n.command : i18n.path)}
       </h3>
-      <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-all text-sm text-text-primary">
-        {target.value}
-      </pre>
+      <ApprovalText text={target.value} command />
     </section>
   );
 }
@@ -311,7 +346,7 @@ export default function ToolConfirmation({
             </div>
           ))}
         </dl>
-        {prompt && <p className="mt-3 text-sm text-text-secondary">{prompt}</p>}
+        {prompt && <ApprovalText text={prompt} />}
         {businessApproval && <BusinessApprovalScope approval={businessApproval} />}
         {taskWorkspaceRoot && (
           <p className="mt-3 text-sm text-text-secondary" data-testid="task-workspace-grant-scope">

@@ -4,7 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { execFile, spawn } from 'node:child_process';
 import {
   GitHubCliLogin,
+  runGitHubCli,
+  setGitHubNetworkCheck,
   githubCliLogout,
+  githubCliSwitch,
   githubCliStatus,
 } from './githubCliAuth';
 vi.mock('node:child_process', () => {
@@ -31,12 +34,36 @@ function child() {
 describe('GitHub CLI account connection', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    setGitHubNetworkCheck(() => true);
     vi.stubEnv('GH_TOKEN', '');
     vi.stubEnv('GITHUB_TOKEN', '');
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllEnvs();
+  });
+  it('blocks background API requests and interactive login when access is unset or revoked', async () => {
+    let allowed: boolean | undefined;
+    setGitHubNetworkCheck(() => allowed === true);
+    await expect(runGitHubCli(['api', 'graphql'])).rejects.toThrow(/disabled/);
+    allowed = true;
+    commandResults(['ok']);
+    expect(await runGitHubCli(['api', 'user'])).toBe('ok');
+    allowed = false;
+    await expect(runGitHubCli(['api', 'user/repos'])).rejects.toThrow(/disabled/);
+    await expect(new GitHubCliLogin().start()).rejects.toThrow(/disabled/);
+    expect(execFile).toHaveBeenCalledTimes(1);
+    expect(spawn).not.toHaveBeenCalled();
+  });
+  it('switches only between verified accounts and reports the actual active login', async () => {
+    const accounts = (active: string) => JSON.stringify({ hosts: { 'github.com':
+      ['one', 'two', 'invalid'].map(login => ({ login, active: login === active, state: login === 'invalid' ? 'error' : 'success' }))
+    } });
+    commandResults(['gh', accounts('one'), accounts('one'), accounts('one'), '', 'gh', accounts('two')]);
+    expect(await githubCliStatus()).toEqual({ state: 'connected', login: 'one', otherLogins: ['two'] });
+    await expect(githubCliSwitch('one', 'invalid')).rejects.toThrow();
+    expect(await githubCliSwitch('one', 'two')).toEqual({ state: 'connected', login: 'two', otherLogins: ['one'] });
+    expect(vi.mocked(execFile).mock.calls[4][1]).toEqual(['auth', 'switch', '--hostname', 'github.com', '--user', 'two']);
   });
   it('signs out only the confirmed account and reads the resulting state', async () => {
     commandResults([

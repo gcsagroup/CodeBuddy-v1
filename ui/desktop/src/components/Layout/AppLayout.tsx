@@ -78,11 +78,11 @@ export function getCodeProTaskPanelLayout(viewportWidth: number): CodeProTaskPan
 // CSS pixels: the essential composer controls must fit independently of ratios.
 export const CODEPRO_CHAT_MIN_WIDTH = 320;
 export const CODEPRO_PANEL_MIN_WIDTH = 340;
-export function getCodeProPanelWidth(available: number, preferred: number | null): number {
+export function getCodeProPanelWidth(available: number, preferred: number | null, dragging = false): number {
   if (available < CODEPRO_CHAT_MIN_WIDTH + CODEPRO_PANEL_MIN_WIDTH) return available;
   return Math.max(
     CODEPRO_PANEL_MIN_WIDTH,
-    Math.min(available - CODEPRO_CHAT_MIN_WIDTH, preferred ?? available / 3)
+    Math.min(dragging ? available : available - CODEPRO_CHAT_MIN_WIDTH, preferred ?? available / 3)
   );
 }
 
@@ -141,6 +141,12 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
   const { id: nativeScheduleId, close: closeNativeSchedule } = useNativeSchedulePanel();
   const isSchedulesRoute = location.pathname.endsWith('/schedules');
   const showNativeSchedule = Boolean(nativeScheduleId) && (isSchedulesRoute || isOnPairRoute);
+  const gitNavigation = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!isOnPairRoute || !location.state?.projectGitRoot || gitNavigation.current === location.key) return;
+    gitNavigation.current = location.key;
+    if (showNativeSchedule) closeNativeSchedule();
+  }, [location, isOnPairRoute, showNativeSchedule, closeNativeSchedule]);
   const [pendingWorkspaceOpen, setPendingWorkspaceOpen] = useState<{
     type: string;
     detail: WorkspaceFileTarget | WorkspaceWebTarget | GenerationJobTarget;
@@ -196,7 +202,8 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
     return next;
   });
   const [codeProTaskPanelWidth, setCodeProTaskPanelWidth] = useState(taskPanelPreferences.width);
-  const [isPanelResizing, setIsPanelResizing] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState<number>();
+  const isPanelResizing = previewWidth !== undefined;
   const workAreaRef = useRef<HTMLDivElement>(null);
   const [availableWidth, setAvailableWidth] = useState(() =>
     typeof window === 'undefined' ? 1440 : window.innerWidth
@@ -227,9 +234,6 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
   }, []);
 
   useEffect(() => {
-    // Move events update the layout live. Persist even when pointer-up only
-    // ends the gesture without changing the last previewed width.
-    if (isPanelResizing) return;
     try {
       if (codeProTaskPanelWidth !== null) {
         window.localStorage.setItem(CODEPRO_TASK_PANEL_WIDTH_KEY, String(codeProTaskPanelWidth));
@@ -237,7 +241,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
     } catch {
       // Preferences are optional when storage is unavailable.
     }
-  }, [codeProTaskPanelWidth, isPanelResizing]);
+  }, [codeProTaskPanelWidth]);
 
   const { isNavExpanded, setIsNavExpanded } = useNavigationContext();
   const navigationToggleRef = useRef<HTMLButtonElement>(null);
@@ -267,12 +271,21 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
     !showNativeSchedule &&
     shouldShowCodeProTaskPanel(workspaceMode, isOnPairRoute || location.pathname === '/codepro');
   const codeProTaskPanelLayout = getCodeProTaskPanelLayout(availableWidth);
-  const splitWidth = getCodeProPanelWidth(availableWidth, codeProTaskPanelWidth);
+  // During a drag the clipped chat keeps its minimum layout width underneath.
+  const splitWidth = getCodeProPanelWidth(
+    availableWidth, previewWidth ?? codeProTaskPanelWidth, isPanelResizing && !showNativeSchedule
+  );
+  // Crossing a limit by a few pixels should only clamp the split, not close either pane.
+  const snapDistance = 72;
+  const fullThreshold = isChatCollapsed
+    ? availableWidth - 12
+    : availableWidth - CODEPRO_CHAT_MIN_WIDTH + snapDistance;
   const chatHidden =
     (showNativeSchedule && codeProTaskPanelLayout === 'drawer') ||
     (showCodeProTaskPanel &&
       isCodeProTaskPanelExpanded &&
-      (isChatCollapsed || codeProTaskPanelLayout === 'drawer'));
+      ((isChatCollapsed && !isPanelResizing) ||
+        codeProTaskPanelLayout === 'drawer'));
   const panelWidth = chatHidden ? availableWidth : splitWidth;
   const chatInset = getCodeProChatInset(
     showCodeProTaskPanel || showNativeSchedule,
@@ -283,14 +296,15 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
   const changeChatCollapsed = (collapsed: boolean) => {
     setPanelMode(collapsed ? 'full' : codeProTaskPanelLayout === 'drawer' ? undefined : 'split');
   };
-  const resizePanel = (requested: number, commit = true) => {
-    setIsPanelResizing(!commit);
-    if (commit && requested < CODEPRO_PANEL_MIN_WIDTH) {
+  const resizePanel = (requested: number, commit: boolean | 'cancel' = true) => {
+    setPreviewWidth(commit === false ? requested : undefined);
+    if (commit !== true) return;
+    if (!showNativeSchedule && requested < CODEPRO_PANEL_MIN_WIDTH - snapDistance) {
       setPanelMode();
-    } else if (commit && requested > availableWidth - CODEPRO_CHAT_MIN_WIDTH) {
+    } else if (!showNativeSchedule && requested > fullThreshold) {
       setPanelMode('full');
     } else {
-      if (requested <= availableWidth - CODEPRO_CHAT_MIN_WIDTH) setPanelMode('split');
+      if (!showNativeSchedule) setPanelMode('split');
       setCodeProTaskPanelWidth(getCodeProPanelWidth(availableWidth, requested));
     }
   };
@@ -368,7 +382,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
               <div
                 style={{
                   // Without a split pane, fill the canvas even before ResizeObserver catches up.
-                  width: chatHidden ? 0 : chatInset ? availableWidth - chatInset : undefined,
+                  width: chatHidden ? 0 : chatInset ? Math.max(0, availableWidth - chatInset) : undefined,
                 }}
                 className="h-full min-w-0 overflow-hidden min-h-0"
                 aria-hidden={chatHidden}
@@ -378,7 +392,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
                   need a separate row so their own headings never sit underneath it. */}
                 <div
                   className={cn('h-full', !isNavExpanded && !isOnPairRoute && 'pt-10')}
-                  style={{ minWidth: CODEPRO_CHAT_MIN_WIDTH }}
+                  style={{ minWidth: chatInset ? CODEPRO_CHAT_MIN_WIDTH : 0 }}
                 >
                   <React.Suspense fallback={<SuspenseLoader />}>
                     <Outlet />
@@ -411,10 +425,7 @@ const AppLayoutContent: React.FC<AppLayoutContentProps> = ({ activeSessions }) =
                     <PanelResizeHandle
                       width={panelWidth}
                       resizing={isPanelResizing}
-                      onWidthChange={(requested, commit = true) => {
-                        setIsPanelResizing(!commit);
-                        setCodeProTaskPanelWidth(getCodeProPanelWidth(availableWidth, requested));
-                      }}
+                      onWidthChange={resizePanel}
                       onResetWidth={resetPanelWidth}
                     />
                   )}

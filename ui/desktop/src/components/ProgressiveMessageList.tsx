@@ -34,7 +34,7 @@ import {
 import isEqual from 'lodash/isEqual';
 import ThinkingIcon from './ThinkingIcon';
 import { AgentDraftCard, AgentDraftCards, agentDraftReceipt } from './custom-agents/AgentDraftCard';
-import { UserRound, UsersRound } from 'lucide-react';
+import { List, UserRound, UsersRound } from 'lucide-react';
 import { MainConversationAuthor } from './MainConversationAuthor';
 import { defineMessages, useIntl } from '../i18n';
 import MessageCopyLink from './MessageCopyLink';
@@ -46,6 +46,8 @@ import GooseMessage, {
 } from './GooseMessage';
 import { resolveToolLoadingStatus } from './ToolCallWithResponse';
 import { parseToolAuditReceipt } from '../acp/adapter/toolAudit';
+import { isPanelGitCall } from '../acp/gitActions';
+import { hasDirectToolOrigin } from '../acp/adapter/shared';
 import { computerToolOutcome } from './computerToolOutcome';
 import { computerActionTargets } from './computerActionTargets';
 import {
@@ -61,6 +63,7 @@ import { CodeProWorkStep } from './codepro/CodeProWorkStep';
 import {
   formatToolAction,
   formatToolActionSummary,
+  gitActionName,
   isTaskContractCheck,
 } from './toolActionPresentation';
 import { ToolActivityIcon } from './ToolActivityIcon';
@@ -443,15 +446,36 @@ class HistoryViewport extends Component<HistoryViewportProps> {
   }
 }
 
+const HISTORY_PRELOAD_PX = 1200;
+
 function EarlierHistorySentinel({ onLoad, preload = false }: { onLoad: () => void; preload?: boolean }) {
   const target = useRef<HTMLDivElement>(null);
   const following = useContext(ScrollFollowingContext);
   useEffect(() => {
     const element = target.current;
-    // Initial layout and tail following can expose the sentinel before the
-    // viewport reaches the bottom. Only a reader leaving the tail loads history.
-    if (following || !element || typeof IntersectionObserver === 'undefined') return;
+    if (!element) return;
     let requested = false;
+    if (following) {
+      // Match the browsing buffer so the first wheel doesn't resize the scroll range.
+      // During streaming, fill just one wheel after tools fold.
+      const viewport = element.closest('[data-radix-scroll-area-viewport]');
+      if (!viewport) return;
+      const fill = () => {
+        if (!requested && viewport.clientHeight && viewport.scrollHeight - viewport.clientHeight < (preload ? HISTORY_PRELOAD_PX : 180)) {
+          requested = true;
+          onLoad();
+        }
+      };
+      if (typeof ResizeObserver === 'undefined') {
+        fill();
+        return;
+      }
+      const resize = new ResizeObserver(fill);
+      resize.observe(viewport);
+      if (viewport.firstElementChild) resize.observe(viewport.firstElementChild);
+      return () => { requested = true; resize.disconnect(); };
+    }
+    if (typeof IntersectionObserver === 'undefined') return;
     const observer = new IntersectionObserver((entries) => {
       if (!requested && entries.some((entry) => entry.isIntersecting)) {
         requested = true;
@@ -459,7 +483,7 @@ function EarlierHistorySentinel({ onLoad, preload = false }: { onLoad: () => voi
       }
     }, preload ? {
       root: element.closest('[data-radix-scroll-area-viewport]'),
-      rootMargin: '1200px 0px 0px',
+      rootMargin: `${HISTORY_PRELOAD_PX}px 0px 0px`,
     } : undefined);
     observer.observe(element);
     return () => {
@@ -589,31 +613,31 @@ function createMessageProjection(sessionId: string) {
       const receipts = new Map(
         turn.flatMap(getToolResponses).map((response) => [response.id, response])
       );
-      const statusReads = new Set(
+      // Panel Git actions have their own result and approval surfaces. Keep their
+      // receipts in the session, without attributing them to the last model turn.
+      const hiddenCalls = new Set(
         turn
           .flatMap(getToolRequests)
-          .filter(
-            (request) =>
-              presentedToolCall(request)?.name === 'list_agents' &&
-              receipts.get(request.id)?.toolResult.status === 'success'
-          )
+          .filter((request) => {
+            const name = presentedToolCall(request)?.name;
+            return isPanelGitCall(request._meta, name) ||
+              (name === 'list_agents' && receipts.get(request.id)?.toolResult.status === 'success');
+          })
           .map((request) => request.id)
       );
-      // Successful internal discovery stays in the native transcript and sidebar.
-      // Pending approvals and errors remain visible; public prose is never hidden.
       const presented = turn.flatMap((message) => {
         const requests = getToolRequests(message);
-        const onlyStatusReads =
-          requests.length > 0 && requests.every((request) => statusReads.has(request.id));
-        const content = message.content.filter(
-          (item) =>
-            !(
-              (item.type === 'toolRequest' || item.type === 'toolResponse') &&
-              statusReads.has(item.id)
-            )
-        );
+        const onlyHiddenCalls =
+          requests.length > 0 && requests.every((request) => hiddenCalls.has(request.id));
+        const content = message.content.filter((item) => {
+          if (item.type === 'toolRequest' || item.type === 'toolResponse' || item.type === 'toolConfirmationRequest')
+            return !hiddenCalls.has(item.id);
+          if (item.type === 'actionRequired' && item.data.actionType === 'toolConfirmation')
+            return !hiddenCalls.has(item.data.id);
+          return true;
+        });
         if (
-          onlyStatusReads &&
+          onlyHiddenCalls &&
           content.every(
             (item) => item.type === 'thinking' || (item.type === 'text' && !item.text.trim())
           )
@@ -682,21 +706,22 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
   const holdAnchor = useContext(ScrollLayoutAnchorContext);
   const firstVisibleId = useRef<string | null | undefined>(undefined);
   const windowed = props.foldTurns !== false && !props.renderMessage;
-  // Release older DOM only on returning to the live edge, never while reading history.
-  const wasFollowing = useRef(following);
+  // Returning to the bottom must preserve measured history and the scrollbar range.
+  // WorkHistoryWindow recycles offscreen turns. Trim the input only after a run.
+  const wasStreaming = useRef(props.isStreamingMessage);
   useLayoutEffect(() => {
-    const resumed = following && !wasFollowing.current;
-    wasFollowing.current = following;
+    const finished = wasStreaming.current && !props.isStreamingMessage;
+    wasStreaming.current = props.isStreamingMessage;
     const limit = props.maxVisibleMessages ?? 40;
     // Queue the reset even if the larger window is still rendering in a transition.
-    if (!resumed || !windowed || props.searchActive ||
+    if (!finished || !following || !windowed || props.searchActive ||
         props.navigationTarget || sessionHasPendingPermission(props.chat.sessionId)) return;
     const root = navigationRoot.current;
     if (!root || root.contains(root.ownerDocument.activeElement)) return;
     const selection = root.ownerDocument.getSelection();
     if (selection && !selection.isCollapsed && selection.rangeCount && selection.getRangeAt(0).intersectsNode(root)) return;
     setVisibleLimit(limit);
-  }, [following, windowed, visibleLimit, props.maxVisibleMessages, props.searchActive,
+  }, [following, props.isStreamingMessage, windowed, props.maxVisibleMessages, props.searchActive,
     props.navigationTarget, props.chat.sessionId]);
   const project = useMemo(() => createMessageProjection(props.chat.sessionId), [props.chat.sessionId]);
   const projectedMessages = useMemo(
@@ -717,7 +742,7 @@ function OrderedMessageList(props: ProgressiveMessageListProps) {
       }
     }
     if (turnStart >= 0) startIndex = turnStart;
-    if (!following && firstVisibleId.current) {
+    if ((!following || props.isStreamingMessage) && firstVisibleId.current) {
       const previous = projectedMessages.findIndex(
         (message) => message.id === firstVisibleId.current
       );
@@ -1782,6 +1807,12 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 : intl.formatMessage(thinkingNow ? i18n.thinkingLive : i18n.thinking);
           // A closed history may contain unsuccessful receipts. Use the same
           // display boundary as folding without treating those receipts as success.
+          // Failed records can stay open after work stops. Only animate live activity.
+          const groupRunning =
+            thinkingNow ||
+            (headlineStatus === 'loading' && !awaitingApproval) ||
+            mediaStates.some((state) => state.active) ||
+            headlineLifecycle?.phase === 'start';
           const processClosed =
             processSettled ||
             settled ||
@@ -1817,6 +1848,8 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                     <ToolActivityIcon name="thinking" status="loading" />
                   ) : headlineLifecycle ? (
                     <UsersRound className="size-4" aria-hidden />
+                  ) : processClosed && groupRequests.length > 1 && headlineCall && gitActionName(headlineCall.name) ? (
+                    <List className="size-4" aria-hidden />
                   ) : !headlineCall ? (
                     <ThinkingIcon />
                   ) : (
@@ -1848,7 +1881,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
                 collapseOnSettle={processClosed}
                 resetOnSettle
                 autoExpandOnReading={false}
-                live={!processClosed && (isStreamingMessage || presentationPending)}
+                live={!processClosed && groupRunning && (isStreamingMessage || presentationPending)}
               >
                 <div
                   data-testid="tool-message-group"
@@ -2290,16 +2323,18 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
             (message) =>
               message.role === 'user' && message.metadata.presentation?.continuation === true
           );
-          const continued = continuations.length > 0;
           const source = continuations[continuations.length - 1] ?? turn[0];
           const sourceUserId = source.id ?? turn[0]?.id;
           let lastReplyIndex = -1;
           let terminalIndex = -1;
+          // Other direct calls do not reopen the model turn either.
+          const isRunTool = (request: ReturnType<typeof getToolRequests>[number]) =>
+            !hasDirectToolOrigin(request._meta);
           let lastToolIndex = -1;
           let answerBoundaryIndex = -1;
           let answerMessageId: string | undefined;
           turn.forEach((message, index) => {
-            if (getToolRequests(message).length > 0) lastToolIndex = index;
+            if (getToolRequests(message).some(isRunTool)) lastToolIndex = index;
             const record = getTurnTerminalRecord(message);
             if (
               message.role === 'assistant' &&
@@ -2352,7 +2387,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           ) {
             const message = sourceMessages[index];
             if (isConversationTurnStart(message)) break;
-            if (getToolRequests(message).length > 0) {
+            if (getToolRequests(message).some(isRunTool)) {
               laterToolReceived = true;
               break;
             }
@@ -2361,7 +2396,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
           // the final reply outside. It never executes or seals a turn.
           const awaitingNativePermission = turn
             .flatMap(getToolRequests)
-            .some((request) => livePermissions.has(request.id));
+            .some((request) => isRunTool(request) && livePermissions.has(request.id));
           const settled =
             !laterToolReceived &&
             !awaitingNativePermission &&
@@ -2421,7 +2456,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
               let afterTool = 0;
               if (index === lastToolIndex)
                 message.content.forEach((part, offset) => {
-                  if (part.type === 'toolRequest') afterTool = offset + 1;
+                  if (part.type === 'toolRequest' && isRunTool(part)) afterTool = offset + 1;
                 });
               const start = message.content.findIndex(
                 (part, offset) =>
@@ -2434,8 +2469,11 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
               }
             });
           }
-          // A continuation extends the existing reply. Keep its earlier prose
-          // in place rather than folding it away when the next run completes.
+          // Only a replacement answer can fold the previous reply. A stopped
+          // retry, a different request or a continuation keeps the earlier text.
+          const replaced = !!turn[0].id && source.metadata.presentation?.retryOf === turn[0].id &&
+            answerIndex > turn.indexOf(source) && (!terminal || terminal.status === 'completed');
+          const continued = continuations.length > 0 && !replaced;
           const historyEnd = continued
             ? userEnd
             : answerIndex >= 0

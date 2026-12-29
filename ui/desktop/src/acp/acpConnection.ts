@@ -20,7 +20,7 @@ import { requestAcpPermission } from './permissionRequests';
 import { requestAcpRecipeParams } from './recipeParamRequests';
 import { requestSkillManagementConfirmation } from './skillConfirmationRequests';
 import { controlWorkspaceBrowser } from '../workspace-panel/browserControlClient';
-import { hasDirectToolOrigin } from './adapter/shared';
+import { hasDirectToolOrigin, isRecord } from './adapter/shared';
 import {
   applyCodeProRunNotification,
   applyCodeProRunSnapshot,
@@ -61,6 +61,38 @@ export async function getAcpClient(): Promise<GooseClient> {
  */
 export async function getAcpControlClient(): Promise<GooseClient> {
   return (await getControlConnection()).client;
+}
+
+// A click in a Git preview answers only the corresponding control request.
+// Never share confirmations with a replacement connection or a model turn.
+const confirmedGitActions = new WeakMap<AbortSignal, Set<string>>();
+type ReviewedGitAction = 'git_push' | 'git_revert';
+
+function gitConfirmationKey(sessionId: string, name: ReviewedGitAction, input: unknown) {
+  if (!isRecord(input) ||
+      typeof input.preflight_id !== 'string' || !/^[0-9a-f]{64}$/.test(input.preflight_id)) return;
+  if (name === 'git_revert') {
+    if (Object.keys(input).length !== 2 || typeof input.commit !== 'string' ||
+        !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(input.commit)) return;
+    return JSON.stringify([sessionId, name, input.commit, input.preflight_id]);
+  }
+  if (Object.keys(input).length !== 3 ||
+      typeof input.remote !== 'string' || typeof input.branch !== 'string') return;
+  return JSON.stringify([sessionId, name, input.remote, input.branch, input.preflight_id]);
+}
+
+export async function callConfirmedGitAction(sessionId: string, name: ReviewedGitAction, args: Record<string, unknown>) {
+  const { client, pendingRequests: { signal } } = await getControlConnection();
+  const key = gitConfirmationKey(sessionId, name, args);
+  if (!key || signal.aborted) throw new Error('Review the Git operation again');
+  const confirmations = confirmedGitActions.get(signal) ?? new Set<string>();
+  confirmedGitActions.set(signal, confirmations);
+  confirmations.add(key);
+  try {
+    return await client.goose.toolsCall_unstable({ sessionId, name, arguments: args });
+  } finally {
+    confirmations.delete(key);
+  }
 }
 
 export async function getAcpInitializeResponse(): Promise<InitializeResponse> {
@@ -358,7 +390,20 @@ function createClientCallbacks(
       if (method === '_goose/unstable/native-schedules/changed')
         window.dispatchEvent(new Event(NATIVE_SCHEDULE_CHANGED));
     },
-    requestPermission: (request) => requestAcpPermission(request, signal),
+    requestPermission: async (request) => {
+      const meta = request._meta?.goose;
+      const name = request.toolCall.title;
+      if (controlOnly && !signal.aborted && hasDirectToolOrigin(request._meta) &&
+          isRecord(meta) && ((name === 'git_push' && meta.acceptPushConfirmation === true) ||
+                            (name === 'git_revert' && meta.acceptRevertConfirmation === true)) &&
+          request.options.some(o => o.kind === 'allow_once' && o.optionId === 'allow_once')) {
+        const key = gitConfirmationKey(request.sessionId, name, request.toolCall.rawInput);
+        if (key && confirmedGitActions.get(signal)?.delete(key)) {
+          return { outcome: { outcome: 'selected', optionId: 'allow_once' } };
+        }
+      }
+      return requestAcpPermission(request, signal);
+    },
     unstable_createElicitation: (request) => requestAcpElicitation(request, signal),
     // A form can only answer the transport which requested it. A replacement
     // connection must never leave an obsolete form offering a dead submit.

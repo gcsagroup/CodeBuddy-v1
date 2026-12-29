@@ -1,3 +1,4 @@
+import { workspaceScope } from '../../acp/chatSessionStore';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { selectNativeText } from '../../utils/nativeLocalization';
 import { FileCode2, ChevronRight } from 'lucide-react';
@@ -47,7 +48,7 @@ function useMissingPaths(turn?: ConversationChangeTurn, sessionId?: string, root
   useEffect(() => {
     const element = card.current;
     if (!sessionId || !root || !element || !window.electron?.workspacePanel) return;
-    const scope = { sessionId, root };
+    const scope = workspaceScope(sessionId, root);
     const groups = new Map<string, string[]>();
     for (const path of JSON.parse(paths) as string[]) {
       const relative = displayChangePath(path, root).replace(/^\.\//, '');
@@ -154,11 +155,11 @@ export function CodeProConversationFiles({
       onOpenChange={setExpanded}
       className="my-4 overflow-hidden rounded-xl border border-border-subtle"
     >
-      <div className="flex items-center pr-3">
+      <div className="flex flex-wrap items-center pr-3 pb-2">
         <CollapsibleTrigger
           disabled={!files.length}
           data-disclosure-heading=""
-          className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left text-text-primary"
+          className="flex min-w-0 grow basis-56 items-center gap-3 px-3 pt-3 pb-1 text-left text-text-primary"
           aria-label={files.length ? title : note}
         >
           <span
@@ -186,7 +187,7 @@ export function CodeProConversationFiles({
         {sessionId && (
           <button
             type="button"
-            className="shrink-0 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs text-text-secondary hover:bg-background-secondary hover:text-text-primary"
+            className="ml-auto mt-2 shrink-0 rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs text-text-secondary hover:bg-background-secondary hover:text-text-primary"
             onClick={() => open(turn.files.length === 1 ? turn.files[0].path : undefined)}
           >
             {intl.formatMessage(i18n.viewChanges)}

@@ -348,7 +348,10 @@ body:is([data-ui-font='system'], [data-ui-font='serif']) .font-sans {
 }
 @layer components {
   .app-nav-link {
-    @apply flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm leading-5 text-text-primary transition-colors hover:bg-background-tertiary focus-visible:ring-2 focus-visible:ring-ring;
+    @apply flex min-h-9 items-center gap-3 rounded-lg px-3 py-2 text-left text-sm leading-5 text-text-primary transition-colors focus-visible:ring-2 focus-visible:ring-ring;
+  }
+  .app-nav-link:not(.shell-navigation *) {
+    @apply hover:bg-background-tertiary;
   }
   .app-nav-link > svg { transition: transform 180ms ease, color 180ms ease; }
   .app-nav-link:hover > svg, .app-nav-link:focus-visible > svg { transform: translateY(-1px) scale(1.08); }

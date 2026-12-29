@@ -7,8 +7,10 @@ import { openWindowsAssociation, queryWindowsAssociations } from './workspaceWin
 it.skipIf(process.platform !== 'win32')(
   'queries real Shell associations by type, treating quoted Unicode paths only as data',
   async () => {
+    const lookup = queryWindowsAssociations("C:/中文 $(& 'do-not-execute').json");
+    expect(queryWindowsAssociations('C:/fixture.JSON')).toBe(lookup);
+    const quoted = await lookup;
     const plain = await queryWindowsAssociations('C:/fixture.json');
-    const quoted = await queryWindowsAssociations("C:/中文 $(& 'do-not-execute').json");
     expect(quoted.defaultLabel).toBe(plain.defaultLabel);
     expect(quoted.handlers.map((item) => item.id)).toEqual(plain.handlers.map((item) => item.id));
     for (const file of ['C:/.gitignore', 'C:/fixture.png', 'C:/fixture.unknown_codebuddy_test']) {

@@ -191,12 +191,21 @@ export class WorkspaceService {
       const file = this.folderConfigPath(cwd);
       // Freeze legacy chats before changing a reusable workspace. New chats
       // already carry a snapshot; edits must not widen an existing chat's scope.
-      if (this.store.update) await this.store.update(state => {
-        for (const session of state.sessions ?? []) {
-          if (session.cwd && workspaceIdentity(session.cwd) === workspaceIdentity(cwd) &&
-              session.projectFoldersSnapshot === undefined) session.projectFoldersSnapshot = current;
+      if (this.store.update) {
+        const key = workspaceIdentity(cwd);
+        const needsSnapshot = session => session.cwd && workspaceIdentity(session.cwd) === key &&
+          session.projectFoldersSnapshot === undefined;
+        // Most new projects have no legacy chats. A projected read avoids copying and
+        // serializing every transcript just to discover there is nothing to migrate.
+        const rows = this.store.read(['sessions'], { sessionFields: ['cwd', 'projectFoldersSnapshot'] });
+        if (rows.sessions.some(needsSnapshot)) {
+          await this.store.update(state => {
+            for (const session of state.sessions) {
+              if (needsSnapshot(session)) session.projectFoldersSnapshot = current;
+            }
+          }, ['sessions'], { skipUnchanged: true });
         }
-      });
+      }
       await mkdir(path.dirname(file), { recursive: true });
       const next = { version: randomUUID(), main, folders: entries };
       const temporary = file + '.' + next.version + '.tmp';
@@ -356,16 +365,6 @@ export class WorkspaceService {
       this.pending.delete(lease.id);
       this.sessions.set(sessionId, lease);
       return publicLease(lease);
-    });
-  }
-
-  changeSessionDirectory(sessionId, cwd, operation) {
-    return this.serial(async () => {
-      const snapshot = await directorySnapshot(absoluteDirectory(cwd));
-      const result = await operation();
-      // Only a successful native rebind replaces the previous workspace lease.
-      this.sessions.set(sessionId, { id: randomUUID(), snapshot, created: false, expectedEmpty: false });
-      return result;
     });
   }
 

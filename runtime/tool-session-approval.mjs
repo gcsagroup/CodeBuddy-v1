@@ -42,8 +42,8 @@ export function businessPresentationForClient(business, version) {
 const registrations = new WeakMap();
 const mcpRegistrations = new WeakMap();
 const mcpScopes = new WeakSet();
-export function registerToolSessionApproval(tool, { key, dependencies = [], accepts = () => true, business }) {
-  const scope = Object.freeze({ key, dependencies: Object.freeze([...dependencies]), accepts,
+export function registerToolSessionApproval(tool, { key, dependencies = [], accepts = () => true, business, groupOnly = false, contextKey }) {
+  const scope = Object.freeze({ key, dependencies: Object.freeze([...dependencies]), accepts, groupOnly, contextKey,
     ...(business ? { business: businessPresentation(business) } : {}) });
   registrations.set(tool, { name: tool.name, execute: tool.execute, scope });
   return tool;
@@ -53,7 +53,7 @@ export function toolSessionApprovalScope(tool) {
   return entry && tool.name === entry.name && tool.execute === entry.execute ? entry.scope : undefined;
 }
 export function sameToolSessionScope(a, b) {
-  return Boolean(a && b && a.key === b.key && a.dependencies.length === b.dependencies.length &&
+  return Boolean(a && b && a.key === b.key && a.groupOnly === b.groupOnly && a.dependencies.length === b.dependencies.length &&
     a.dependencies.every((value, index) => value === b.dependencies[index]) && isDeepStrictEqual(a.business, b.business));
 }
 

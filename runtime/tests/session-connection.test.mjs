@@ -16,6 +16,17 @@ test('delivery fans out once only to observers of this session and survives loss
   connection.dispose();
 });
 
+test('a session broadcaster cannot recursively deliver its own notifications', () => {
+  const desktop = client('todo');
+  const observers = new Set([desktop]);
+  const delivery = createSessionConnection({ sessionId: 'todo', initial: desktop, observers: () => observers });
+  delivery.sessionIds = new Set(['todo']);
+  observers.add(delivery);
+  delivery.notify('session/update', { sessionId: 'todo' });
+  assert.equal(desktop.received.length, 1);
+  delivery.dispose();
+});
+
 test('a disconnected approval waits and is presented on the loaded replacement without executing twice', async () => {
   const gone = Promise.withResolvers(), requested = Promise.withResolvers();
   const a = client('pet', async () => { requested.resolve(); return gone.promise; });

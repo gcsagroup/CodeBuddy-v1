@@ -217,6 +217,31 @@ test('cancelled or superseded approval never grants later queries, and native co
 });
 
 
+test('in-place placement only skips the default prompt for the foreground root chat', async () => {
+  const session = { id: 'chat', type: 'code_pro' };
+  let permission, requiresApproval = false;
+  const host = Object.assign(Object.create(Compat.prototype), {
+    active: new Map(), toolAvailable: async () => true,
+    store: { readSession: () => session, read: () => ({ toolPermissions: { set_chat_placement: permission } }) },
+    safety: { inspect: async () => ({ requiresApproval }) },
+  });
+  const gate = async (extra = {}, foreground = true) => (await host.toolPolicy(session, {
+    sandboxMode: 'workspace-write', name: 'set_chat_placement', arguments: { destination: 'project' }, ...extra,
+  }, undefined, foreground)).kind;
+  assert.equal(await gate(), 'allow');
+  assert.notEqual(await gate({ delegated: true }), 'allow');
+  assert.notEqual(await gate({}, false), 'allow');
+  assert.notEqual(await gate({ sandboxMode: 'read-only' }), 'allow');
+  assert.equal(await gate({ name: 'git_push' }), 'ask');
+  requiresApproval = true;
+  assert.equal(await gate(), 'ask');
+  requiresApproval = false;
+  permission = 'ask_before';
+  assert.equal(await gate(), 'ask');
+  permission = 'never_allow';
+  assert.equal(await gate(), 'deny');
+});
+
 test('uncertain safety checks escalate to the parent user and never silently authorize or block the whole turn', async () => {
   const root = await mkdtemp(join(tmpdir(), 'codebuddy-safety-fallback-'));
   const store = await openStore(root);

@@ -4,6 +4,12 @@ import { join } from 'node:path';
 import { isModelInvocable } from '@deepseek-ai/dsh-skill';
 import { searchMetadata } from '../metadata-search.mjs';
 
+// Least recent first. When @code, clone or MCP tools compete for the 16 slots,
+// evict optional branch and recovery actions before the edit/review workflow.
+const gitWorkflow = ['git_revert_preview', 'git_revert', 'git_branch_create', 'git_branch_switch',
+  'git_pull', 'git_branches', 'git_push_preview', 'git_push', 'git_stage', 'git_commit',
+  'git_diff', 'git_status'];
+
 // Optional adapter capabilities share Harness's registry and logged assembly.
 // The canonical registry, authorization, execution and inventory stay unchanged.
 const optionalNative = new Set(['browser_control', 'generate_image', 'create_desktop_pet', 'write', 'edit', 'glob', 'grep', 'pwsh', 'bash', 'read_image', 'working_directory',
@@ -18,7 +24,7 @@ const deliveryTools = new Set(['write', 'edit', 'browser_control', 'install_mcp_
 for (const name of deliveryTools) optionalNative.add(name);
 // A thin configuration index makes deferred authoring discoverable without
 // publishing the proposal schema or occupying the per-turn discovery cache.
-const residentTools = new Set(['read_agent_catalog']);
+const residentTools = new Set(['read_agent_catalog', 'set_chat_placement']);
 const goalLifecycleTools = new Set(['get_goal', 'update_goal']);
 const continuationTools = new Set(['send_message', 'list_agents']);
 // Both prompt variants must retain the execution boundary before skill loading.
@@ -197,6 +203,13 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     selected.add(name);
     if (selected.size > 16) selected.delete(selected.values().next().value);
   }
+  // Publish and push share the same preview contract. Keep it in the bounded
+  // selection even when the model discovers just one operation by exact name.
+  function selectGitContinuation(name, visible) {
+    if (!['git_publish_private', 'git_push', 'git_push_preview'].includes(name)) return;
+    for (const next of ['git_push_preview', 'git_push'])
+      if (visible.has(next) && applicable(next)) select(next);
+  }
   const available = () => ctx.tools.schemas(agent).filter(tool => discoverable(tool.name) && applicable(tool.name));
   // A filename mention makes the existing shell schema discoverable on the
   // first step. It never selects an action or grants a tool permission.
@@ -248,7 +261,10 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       if (correctionName) select(correctionName);
     } else if (code === 'INVALID_ARGS' && names.includes(exec.name)) correctionName = exec.name;
     else if (!result.isError && exec.name === correctionName) correctionName = undefined;
-    if (names.includes(exec.name)) select(exec.name);
+    if (names.includes(exec.name)) {
+      select(exec.name);
+      selectGitContinuation(exec.name, visible);
+    }
     // Once the model successfully uses a native file tool, offer the scoped
     // file-tool family rather than requiring a discovery-only continuation.
     // Schema visibility neither selects an action nor grants write permission.
@@ -356,13 +372,20 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       // Ranking proposes candidates only. Semantic selection belongs to the
       // model; weak word overlap must never add full schemas to its context.
       const codeGroup = compact && terms.includes('@code');
-      const requestedNames = !names.length && codeGroup ? codeTools : names;
+      // Models can request a single group through either discovery field.
+      // Never broaden an explicit server scope or a mixed list of exact names.
+      const gitGroup = !servers.length && (names.length === 1 && names[0] === '@git' ||
+        !names.length && ['@git', 'git'].includes(query.trim().toLowerCase()));
+      const requestedNames = gitGroup ? gitWorkflow.filter(name => tools.some(tool => tool.name === name))
+        : !names.length && codeGroup ? codeTools : names;
+      if (gitGroup && !requestedNames.length)
+        return { discoveryOnly: true, tools: [], guidance: 'Git workflow unavailable in this scope.' };
       const matches = requestedNames.length ? tools.filter(tool => requestedNames.includes(tool.name))
         : exact.length ? exact
         // A localized query may miss every description on a named server.
         // Offer the already scoped catalog as candidates, never auto-load it.
         : !ranked.length && servers.length ? tools : ranked;
-      const page = matches.slice(offset, offset + 5);
+      const page = gitGroup ? matches.slice(offset) : matches.slice(offset, offset + 5);
       // A single explicitly requested service can fit in one discovery page.
       // Keep fuzzy queries and bulky catalogs on the candidate-only path.
       const smallServer = servers.length === 1 && !query.trim() && !names.length && !offset &&
@@ -372,7 +395,17 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       // definitions. Return those canonical schemas instead of another bare
       // acknowledgement; do not infer or execute the intended next action.
       const repeated = load ? page.filter(tool => selected.has(tool.name) || resident.has(tool.name)) : [];
-      if (load) for (const tool of page) select(tool.name);
+      if (load) {
+        const visible = ctx.tools.view(agent).visible;
+        if (gitGroup) {
+          for (const name of gitWorkflow) if (page.some(tool => tool.name === name)) select(name);
+        } else {
+          for (const tool of page) {
+            select(tool.name);
+            selectGitContinuation(tool.name, visible);
+          }
+        }
+      }
       return { discoveryOnly: true, stage: load ? 'schemas_loaded' : 'candidates',
         ...(repeated.length ? { schemas: repeated.map(project) } : {}),
         ...(load ? { guidance: 'Tool definitions only; none of these tools has executed. Call the loaded tool with its schema, then use its actual result. Never report values from schema discovery as service results.' } : {}),
@@ -386,6 +419,18 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   ctx.systemPrompt.section({ name: 'codebuddy:mcp-discovery', order: 99, interpolate: false,
     text: () => {
       const catalog = available();
+      const git = gitWorkflow.filter(name => catalog.some(tool => tool.name === name));
+      const gitHint = git.length ? [
+        'For repository work load query:"@git" once for the available built-in Git operations. Use the loaded tools directly instead of shell or GitHub MCP.',
+        catalog.some(tool => tool.name === 'git_clone') && 'For cloning a public GitHub project load git_clone by exact name. It creates a real checkout in the empty task root. Do not substitute a shell command or source archive.',
+        catalog.some(tool => tool.name === 'git_publish_private') && 'For a new personal private repository from a clone load git_publish_private by exact name before pushing. It preserves the source as upstream.',
+        git.includes('git_commit') && 'Review git_status after staging. Use its commit_preflight_id as git_commit preflight_id. Stop if unexpected files are staged.',
+        catalog.some(tool => tool.name === 'git_revert') && catalog.some(tool => tool.name === 'git_revert_preview') &&
+          'To undo a commit use git_revert_preview then git_revert. Preserve later changes. Stop on conflict, never reset or force push.',
+        git.includes('git_push_preview') && 'Before pushing, call git_push_preview with remote and branch. Pass the same remote, branch and returned preflight_id to git_push. Verify with a fresh preview (head vs remote_head).',
+        git.includes('git_pull') && 'Use git_pull for fast-forward updates.',
+        'GitHub MCP is for PRs, issues and checks. Host handles authentication. Never retrieve tokens or bypass a refusal. Report blockers.',
+      ].filter(Boolean).join(' ') : '';
       const count = catalog.length;
       const states = mcpServerStates(agent);
       const pending = states.filter(s => s.status === 'connecting').map(s => s.serverName);
@@ -426,9 +471,10 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
           const readers = catalog.filter(tool => ['mcp__qwen_computer__get_app_state', 'mcp__qwen_computer__list_apps'].includes(tool.name));
           if (readers.length) hints.push('Desktop observation: load by exact names ' + JSON.stringify(readers.map(tool => tool.name)) + '. Use the same window_title throughout.');
         }
+        if (gitHint) hints.push(gitHint);
         return hints.join('\n');
       }
-      return (unavailable ? unavailable + '\n' : '') + (pending.length ? `Selected MCP servers connecting in the background: ${JSON.stringify(pending)}. Their tools are not missing or disabled. To use one, call search_mcp_tools with servers containing its exact name; this waits for its actual catalog. ` : '') + (count ? `${count} tools are available through search_mcp_tools. Call tools already present in the current tool schemas directly; search only for missing schemas. Native names: ${available().filter(t => optionalNative.has(t.name)).map(t => t.name).join(', ')}. Search other capabilities by keywords; use English names/keywords for discovery.${pending.includes('qwen_computer') || available().some(t => t.name.startsWith('mcp__qwen_computer__')) ? ' ' + desktopTaskGuidance : ''}` : '');
+      return (gitHint ? gitHint + '\n' : '') + (unavailable ? unavailable + '\n' : '') + (pending.length ? `Selected MCP servers connecting in the background: ${JSON.stringify(pending)}. Their tools are not missing or disabled. To use one, call search_mcp_tools with servers containing its exact name; this waits for its actual catalog. ` : '') + (count ? `${count} tools are available through search_mcp_tools. Call tools already present in the current tool schemas directly; search only for missing schemas. Native names: ${available().filter(t => optionalNative.has(t.name)).map(t => t.name).join(', ')}. Search other capabilities by keywords; use English names/keywords for discovery.${pending.includes('qwen_computer') || available().some(t => t.name.startsWith('mcp__qwen_computer__')) ? ' ' + desktopTaskGuidance : ''}` : '');
     },
   });
   ctx.systemPrompt.section({ name: 'codebuddy:desktop-availability', order: 100, interpolate: false,

@@ -73,6 +73,112 @@ async function fixture(t, { initialCommit = true } = {}) {
   return { root, cwd, file, git, tools, call };
 }
 
+test("a managed task cannot read or stage in its enclosing repository, and clone requires an empty task", async t => {
+  const f = await fixture(t);
+  const cwd = path.join(f.cwd, "2026-12-29", "task");
+  await mkdir(cwd, { recursive: true });
+  const tools = gitTools(cwd, { managedWorkspaceRoot: f.cwd });
+  const tool = name => tools.find(t => t.name === name);
+  await assert.rejects(tool("git_status").execute({}), /当前任务/);
+  await assert.rejects(tool("git_stage").execute({ paths: [f.file] }), /当前任务/);
+  const moved = gitTools(cwd, { requireWorkspaceRoot: true });
+  await assert.rejects(moved.find(t => t.name === "git_status").execute({}), /当前任务/);
+  const clone = tool("git_clone");
+  const args = { repository: "dwyl/javascript-todo-list-tutorial" };
+  assert.deepEqual(await clone.beforeApproval(args), { clone: { repository: args.repository, directory: cwd } });
+  for (const repository of ["../repo", "me/..", "me/.", "me/a/b", "https://evil.test/x/y", "me/x?ref=a", "-o/x", "a/a.git"]) {
+    await assert.rejects(clone.beforeApproval({ repository }));
+  }
+  await assert.rejects(clone.beforeApproval({ ...args, directory: "../" }));
+  await assert.rejects(gitTools(cwd).find(t => t.name === "git_clone").beforeApproval(args));
+  await writeFile(path.join(cwd, ".hidden"), "existing");
+  await assert.rejects(clone.execute(args), /非空/);
+  assert.equal(await readFile(path.join(cwd, ".hidden"), "utf8"), "existing");
+  execFileSync("git", ["init", "-q", cwd]);
+  assert.equal((await tool("git_status").execute({})).repository_root.replaceAll("\\", "/"), cwd.replaceAll("\\", "/"));
+  assert.equal(f.git("diff", "--cached", "--name-only"), "");
+});
+
+test("private publication rejects an arbitrary existing checkout and new remotes before creation", async t => {
+  const f = await fixture(t);
+  const publish = f.tools.find(tool => tool.name === "git_publish_private");
+  const args = { name: "personal-todo" };
+  await assert.rejects(publish.beforeApproval(args), /自动创建/);
+  const cwd = path.join(f.cwd, "2026-12-29", "task");
+  await mkdir(cwd, { recursive: true });
+  const git = (...args) => f.git("-C", cwd, ...args);
+  git("init", "--initial-branch=main");
+  git("remote", "add", "origin", "https://github.com/source/todo.git");
+  const managed = gitTools(cwd, { managedWorkspaceRoot: f.cwd, ghCommand: "missing-qa-gh" })
+    .find(tool => tool.name === "git_publish_private");
+  await assert.rejects(managed.beforeApproval({ name: "owner/repo" }), /GitHub/);
+  await assert.rejects(managed.beforeApproval({ ...args, private: false }), /arguments/);
+  git("remote", "add", "upstream", "https://github.com/source/todo.git");
+  await assert.rejects(managed.execute(args), /单一 GitHub/);
+  assert.equal(git("remote", "get-url", "origin").trim(), "https://github.com/source/todo.git");
+});
+
+test("private publication binds the approved account and preserves source history without pushing", async t => {
+  const f = await fixture(t);
+  const cwd = path.join(f.cwd, "2026-12-29", "personal");
+  await mkdir(cwd, { recursive: true });
+  const git = (...args) => f.git("-C", cwd, ...args).trim();
+  git("init", "--initial-branch=main");
+  git("remote", "add", "origin", "https://github.com/source/todo.git");
+  git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "--allow-empty", "-m", "base");
+  const head = git("rev-parse", "HEAD");
+  git("update-ref", "refs/remotes/origin/main", head);
+  git("branch", "--set-upstream-to=origin/main");
+  // Run a local fixture as the CLI. No credentials or external network.
+  await writeFile(path.join(cwd, "api"), `
+    const fs = require("node:fs");
+    const account = fs.existsSync("other-account") ? 8 : 9;
+    if (process.argv[4] === "user") console.log(JSON.stringify({login: "tester", id: account, node_id: "U_" + account}));
+    else if (process.argv[4] === "repos/tester/my-todo") {
+      console.log(JSON.stringify({id:fs.existsSync("replaced") ? 22 : 21,
+        full_name:"tester/my-todo", private:!fs.existsSync("public"), ownerId:account}));
+    } else {
+      if (process.argv[4] !== "graphql" || !process.argv.includes("owner=U_9") ||
+          !process.argv.some(arg => arg.includes("ownerId: $owner") && arg.includes("visibility: PRIVATE"))) process.exit(1);
+      fs.appendFileSync("attempts","1");
+      fs.writeFileSync("created", "once", { flag: "wx" });
+      console.log(JSON.stringify({id:21,full_name:"tester/my-todo",private:true,ownerId:9}));
+    }
+  `);
+  const tool = gitTools(cwd, { managedWorkspaceRoot: f.cwd, ghCommand: process.execPath })
+    .find(t => t.name === "git_publish_private");
+  const args = { name: "my-todo" };
+  const { publish } = await tool.beforeApproval(args);
+  await assert.rejects(tool.execute(args, { approvedPublish: { ...publish, accountId: 8 } }), /重新确认/);
+  const lock = path.join(cwd, ".git", "config.lock");
+  await writeFile(lock, "", { flag: "wx" });
+  await assert.rejects(tool.execute(args, { approvedPublish: publish }), /已创建/);
+  await rm(lock);
+  const retry = gitTools(cwd, { managedWorkspaceRoot: f.cwd, ghCommand: process.execPath })
+    .find(t => t.name === "git_publish_private");
+  const { publish: recovery } = await retry.beforeApproval(args);
+  await assert.rejects(retry.execute(args, { approvedPublish: publish }), /重新确认/);
+  for (const marker of ["other-account", "replaced", "public"]) {
+    await writeFile(path.join(cwd, marker), "");
+    await assert.rejects(retry.execute(args, { approvedPublish: recovery }), /账号|私仓/);
+    assert.equal(git("remote", "get-url", "origin"), "https://github.com/source/todo.git");
+    await rm(path.join(cwd, marker));
+  }
+  git("switch", "-c", "other");
+  await assert.rejects(retry.beforeApproval(args), /仓库/);
+  git("switch", "main");
+  await assert.rejects(retry.execute(args, { approvedPublish: recovery }), /重新确认/);
+  const refreshed = await retry.beforeApproval(args);
+  const result = await retry.execute(args, { approvedPublish: refreshed.publish });
+  assert.equal(await readFile(path.join(cwd, "attempts"), "utf8"), "1");
+  assert.equal(result.pushed, false);
+  assert.deepEqual(result.push_preview_args, { remote: "origin", branch: "main" });
+  assert.equal(git("remote", "get-url", "origin"), "https://github.com/tester/my-todo.git");
+  assert.equal(git("remote", "get-url", "upstream"), "https://github.com/source/todo.git");
+  assert.equal(git("rev-parse", "upstream/main"), head);
+  assert.equal(git("for-each-ref", "--format=%(upstream)", "refs/heads/main"), "");
+});
+
 async function renderer(t, f) {
   const key = `gitWriteFixture${randomUUID()}`;
   globalThis[key] = {
@@ -110,7 +216,9 @@ async function renderer(t, f) {
             namespace: "fixture",
           }));
           builder.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
-            contents: `export const getAcpControlClient = async () => globalThis[${JSON.stringify(key)}];`,
+            contents: `export const getAcpControlClient = async () => globalThis[${JSON.stringify(key)}];
+              export const callConfirmedGitAction = async (sessionId, name, args) =>
+                (await getAcpControlClient()).goose.toolsCall_unstable({ sessionId, name, arguments: args });`,
             loader: "js",
           }));
         },
@@ -166,6 +274,7 @@ test("original renderer parses five real local Git write receipts; commit contai
   const receipt = await ui.commitStagedGitChanges(
     "isolated-fixture",
     "  中文提交\n\nPreserve body  ",
+    (await ui.loadGitRepository("isolated-fixture")).status.commitPreflightId,
   );
   assert.equal(receipt.commit, f.git("rev-parse", "HEAD").trim());
   assert.equal(receipt.branch, "main");
@@ -260,6 +369,7 @@ test("initial commit works while invalid messages, missing branches, dirty check
   const unborn = await fixture(t, { initialCommit: false });
   await unborn.call("git_stage", { paths: [unborn.file] });
   await unborn.call("git_commit", {
+    preflight_id: (await unborn.call("git_status")).commit_preflight_id,
     message: "First commit in isolated fixture",
   });
   await assert.rejects(
@@ -286,7 +396,10 @@ test("initial commit works while invalid messages, missing branches, dirty check
   await unborn.call("git_branch_create", { name: "fixture/change" });
   await writeFile(path.join(unborn.cwd, unborn.file), "other branch\n");
   await unborn.call("git_stage", { paths: [unborn.file] });
-  await unborn.call("git_commit", { message: "Change in fixture branch" });
+  await unborn.call("git_commit", {
+    message: "Change in fixture branch",
+    preflight_id: (await unborn.call("git_status")).commit_preflight_id,
+  });
   await unborn.call("git_branch_switch", { name: "main" });
   await writeFile(
     path.join(unborn.cwd, unborn.file),
@@ -318,6 +431,7 @@ test("repository hooks stay disabled and filter/signing configurations fail expl
   await writeFile(path.join(f.cwd, f.file), "without hook\n");
   await f.call("git_stage", { paths: [f.file] });
   await f.call("git_commit", {
+    preflight_id: (await f.call("git_status")).commit_preflight_id,
     message: "Hooks remain disabled as in original host",
   });
   await assert.rejects(readFile(marker), { code: "ENOENT" });
@@ -402,9 +516,10 @@ test("writes across session adapters serialize with snapshots and failed operati
     f.git("diff", "--cached", "--name-only", "-z").split("\0").filter(Boolean),
     ["a.txt", "b.txt"],
   );
+  const { commit_preflight_id: preflight_id } = await f.call("git_status");
   const simultaneous = await Promise.allSettled([
-    f.call("git_commit", { message: "One real commit" }),
-    other("git_commit", { message: "Second sees empty index" }),
+    f.call("git_commit", { message: "One real commit", preflight_id }),
+    other("git_commit", { message: "Second sees empty index", preflight_id }),
   ]);
   assert.equal(
     simultaneous.filter((result) => result.status === "fulfilled").length,
@@ -430,6 +545,27 @@ test("writes across session adapters serialize with snapshots and failed operati
     f.git("show-ref", "--heads").includes("fixture/cancelled"),
     false,
   );
+});
+
+test("a clean switch is bound to both tips and protects ignored local files", async (t) => {
+  const f = await fixture(t);
+  f.git("branch", "other");
+  const tool = f.tools.find(tool => tool.name === "git_branch_switch");
+  const args = { name: "other" };
+  const { cleanBase } = await tool.beforeApproval(args);
+  assert.ok(cleanBase);
+  await writeFile(path.join(f.cwd, "later.txt"), "local");
+  await assert.rejects(tool.execute(args, { cleanBranchBase: cleanBase }), /checkout changed/);
+  f.git("add", "later.txt");
+  const tree = f.git("write-tree").trim();
+  f.git("restore", "--staged", "later.txt");
+  await writeFile(path.join(f.cwd, ".git", "info", "exclude"), "later.txt\n");
+  f.git("branch", "-f", "other", f.git("commit-tree", tree, "-p", "HEAD", "-m", "other").trim());
+  await assert.rejects(tool.execute(args, { cleanBranchBase: cleanBase }), /checkout changed/);
+  await writeFile(path.join(f.cwd, "later.txt"), "ignored data");
+  await assert.rejects(tool.execute(args), /failed/);
+  assert.equal(f.git("branch", "--show-current").trim(), "main");
+  assert.equal(await readFile(path.join(f.cwd, "later.txt"), "utf8"), "ignored data");
 });
 
 test("actual child processes receive fixed argv, no shell and only Git runtime environment", async (t) => {

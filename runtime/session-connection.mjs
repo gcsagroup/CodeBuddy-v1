@@ -35,7 +35,7 @@ export function createSessionConnection({ sessionId, initial, observers, signal,
     background: false,
     notify(method, params) {
       for (const client of observers()) {
-        if (client.background || !client.sessionIds?.has(sessionId)) continue;
+        if (client === connection || client.background || !client.sessionIds?.has(sessionId)) continue;
         try { client.notify(method, params); }
         catch { /* Display delivery cannot cancel or overwrite task facts. */ }
       }

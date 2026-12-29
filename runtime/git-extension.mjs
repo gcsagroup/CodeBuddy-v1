@@ -1,8 +1,11 @@
+import { createPrivateRepoFields } from "./github-create.mjs";
 import { execFile } from "node:child_process";
+import { lstatSync } from "node:fs";
+import { registerToolSessionApproval } from "./tool-session-approval.mjs";
 import { createHash, randomUUID } from "node:crypto";
-import { lstat, realpath, readFile, readlink } from "node:fs/promises";
+import { lstat, mkdir, readdir, realpath, readFile, readlink, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { promisify } from "node:util";
+import { isDeepStrictEqual, promisify } from "node:util";
 import { ensureGitEnvironment } from "./git-environment.mjs";
 
 const exec = promisify(execFile);
@@ -18,16 +21,20 @@ export const GIT_READ_TOOL_NAMES = Object.freeze([
   "git_branches",
   "git_diff",
   "git_restore_preview",
+  "git_revert_preview",
   "git_push_preview",
   "git_conflict_abort_preview",
 ]);
 export const GIT_WRITE_TOOL_NAMES = Object.freeze([
+  "git_clone",
+  "git_publish_private",
   "git_stage",
   "git_unstage",
   "git_commit",
   "git_branch_create",
   "git_branch_switch",
   "git_restore",
+  "git_revert",
   "git_pull",
   "git_push",
   "git_conflict_continue",
@@ -38,6 +45,24 @@ export const GIT_TOOL_NAMES = Object.freeze([
   ...GIT_WRITE_TOOL_NAMES,
 ]);
 const repositoryQueues = new Map();
+
+// Only grant a reusable scope for a concrete checkout. Nested workspaces,
+// gitfiles and unusual layouts retain operation-by-operation approval.
+const localCommitTools = ["git_stage", "git_unstage", "git_commit"];
+function checkoutKey(cwd, { includeHead = true } = {}) {
+  try {
+    const dir = path.join(cwd, ".git");
+    const git = lstatSync(dir, { bigint: true });
+    if (!git.isDirectory()) return;
+    const head = lstatSync(path.join(dir, "HEAD"), { bigint: true });
+    if (!head.isFile() || !head.ino || !git.ino) return;
+    const identity = [git.dev, git.ino, git.birthtimeNs];
+    if (includeHead) identity.push(head.dev, head.ino, head.mtimeNs);
+    return JSON.stringify([cwd, ...identity.map(String)]);
+  } catch {
+    return undefined;
+  }
+}
 const pathsSchema = {
   type: "object",
   properties: {
@@ -79,17 +104,21 @@ const operationSchema = {
   additionalProperties: false,
 };
 const preflightField = { type: "string", pattern: "^[0-9a-f]{64}$" };
+const revertTarget = { type: "string", pattern: "^(HEAD|[0-9a-fA-F]{7,64})$" };
 const commitSchema = {
   type: "object",
-  properties: { message: { type: "string", minLength: 1, maxLength: 4096 } },
-  required: ["message"],
+  properties: {
+    message: { type: "string", minLength: 1, maxLength: 4096 },
+    preflight_id: preflightField,
+  },
+  required: ["message", "preflight_id"],
   additionalProperties: false,
 };
 const diffSchema = {
   type: "object",
   properties: {
     scope: { type: "string", enum: ["working_tree", "staged", "base"] },
-    base: { type: ["string", "null"] },
+    base: { oneOf: [{ type: "string" }, { type: "null" }] },
     paths: {
       type: "array",
       maxItems: 256,
@@ -183,7 +212,7 @@ function boundedDiff(scope, bytes) {
   };
 }
 
-function parseStatus(bytes, repositoryRoot) {
+function parseStatus(bytes, repositoryRoot, includeHead) {
   const records = bytes.toString("utf8").split("\0");
   let branch = "",
     detached = false,
@@ -192,6 +221,11 @@ function parseStatus(bytes, repositoryRoot) {
     ahead = 0,
     behind = 0;
   const entries = [];
+  const counts = { total: 0, staged: 0, unstaged: 0, untracked: 0, untracked_directories: 0, conflicted: 0 };
+  const add = (entry) => {
+    counts.total++;
+    if (entries.length < 2000) entries.push(entry);
+  };
   for (let i = 0; i < records.length; i++) {
     const record = records[i];
     if (!record) continue;
@@ -217,7 +251,9 @@ function parseStatus(bytes, repositoryRoot) {
     }
     if (record.startsWith("# ")) continue;
     if (record.startsWith("? ")) {
-      entries.push({
+      counts.untracked++;
+      if (record.endsWith("/")) counts.untracked_directories++;
+      add({
         path: record.slice(2),
         original_path: null,
         index_status: "?",
@@ -235,7 +271,14 @@ function parseStatus(bytes, repositoryRoot) {
       original = records[++i];
       if (!original) throw Error("Incomplete Git rename record");
     }
-    entries.push({
+    // XY can describe both an index and a worktree edit on a single path.
+    // Unmerged records have stage masks, not normal index/worktree states.
+    if (type === "u") counts.conflicted++;
+    else {
+      if (fields[1][0] !== ".") counts.staged++;
+      if (fields[1][1] !== ".") counts.unstaged++;
+    }
+    add({
       path: fields.slice(count).join(" "),
       original_path: original,
       index_status: fields[1][0].replace(".", " "),
@@ -246,13 +289,15 @@ function parseStatus(bytes, repositoryRoot) {
   if (detached) branch = oid.slice(0, 12);
   return {
     repository_root: repositoryRoot,
+    ...(includeHead && { head: oid }),
     branch,
     detached,
     upstream,
     ahead,
     behind,
-    truncated: entries.length > 2000,
-    entries: entries.slice(0, 2000),
+    counts,
+    truncated: counts.total > entries.length,
+    entries,
   };
 }
 
@@ -331,6 +376,9 @@ function createGitAdapter(
     ghCommand = "gh",
     environment = process.env,
     timeoutMs = 30_000,
+    managedWorkspaceRoot,
+    dataDir = managedWorkspaceRoot,
+    requireWorkspaceRoot = Boolean(managedWorkspaceRoot),
   } = {},
   includeWrites = false,
 ) {
@@ -355,6 +403,9 @@ function createGitAdapter(
     if (binary === "git") await ensureGitEnvironment(environment);
     signal?.throwIfAborted();
     const env = repositoryEnvironment(environment);
+    // An automatically allocated task can be inside the developer checkout.
+    // Git must never discover that enclosing repository, even after a race.
+    if (requireWorkspaceRoot) env.GIT_CEILING_DIRECTORIES = path.dirname(directory);
     try {
       const pending = exec(binary, args, {
         cwd: directory,
@@ -381,6 +432,9 @@ function createGitAdapter(
           exitCode: error.code,
         };
       if (error.code === "ENOENT" || signal?.aborted) throw error;
+      // Keep only the storage error category across the process boundary.
+      if (error.code === "ENOSPC" || /no space left on device|not enough space on the disk|磁盘空间不足/i.test(String(error.stderr ?? "")))
+        throw Object.assign(new Error("ENOSPC: disk full"), { code: "ENOSPC" });
       // Do not echo raw command output: a repository or CLI error may contain credentials.
       throw new Error(
         `${path.basename(binary)} ${operation} failed (${error.killed ? "terminated or timed out" : (error.code ?? "process error")})`,
@@ -419,6 +473,13 @@ function createGitAdapter(
     );
   async function repository(signal, configure = true) {
     const directory = await realpath(cwd);
+    if (requireWorkspaceRoot) {
+      const marker = await lstat(path.join(directory, ".git")).catch(error => {
+        if (error.code !== "ENOENT") throw error;
+      });
+      if (!marker || marker.isSymbolicLink())
+        throw Error("当前任务没有 Git 仓库。请在空任务中克隆仓库，或打开已有项目。");
+    }
     const { stdout } = await git(["rev-parse", "--show-toplevel"], {
       directory,
       signal,
@@ -428,6 +489,7 @@ function createGitAdapter(
       throw Error("Git returned an invalid repository root");
     root = await realpath(root);
     const relative = path.relative(root, directory);
+    if (requireWorkspaceRoot && relative) throw Error("当前任务的仓库目录已改变");
     if (
       path.isAbsolute(relative) ||
       relative === ".." ||
@@ -459,22 +521,219 @@ function createGitAdapter(
     ]);
     return root;
   }
-  async function status(root, signal) {
-    return parseStatus(
-      (
-        await git(
-          [
-            "status",
-            "--porcelain=v2",
-            "--branch",
-            "-z",
-            "--untracked-files=all",
-          ],
-          { directory: root, signal },
-        )
-      ).stdout,
-      root,
-    );
+  function validateGithubSlug(slug) {
+    if (typeof slug !== "string" || !/^[a-z0-9][a-z0-9-]{0,38}\/[\w.-]{1,100}$/i.test(slug) ||
+        /\/(?:\.|\.\.)$|\.git$/i.test(slug))
+      throw Error("请提供 GitHub 仓库的所有者和名称，例如 owner/repo。");
+  }
+
+  async function managedDirectory() {
+    if (!managedWorkspaceRoot) throw Error("仅支持当前自动创建的任务目录。");
+    const base = await realpath(managedWorkspaceRoot);
+    const directory = await realpath(cwd);
+    const relative = path.relative(managedWorkspaceRoot, cwd);
+    if (!/^\d{4}-\d{2}-\d{2}[\\/][^\\/]+$/.test(relative) ||
+        path.relative(base, directory) !== relative || (await lstat(cwd)).isSymbolicLink())
+      throw Error("当前任务目录已改变，请重新打开任务。");
+    return directory;
+  }
+
+  async function reviewClone(args) {
+    assertArguments(args, ["repository"]);
+    const slug = args.repository;
+    validateGithubSlug(slug);
+    const directory = await managedDirectory();
+    if ((await readdir(directory)).length) throw Error("当前任务目录非空。请新建空任务再克隆，以保留现有文件。");
+    return { repository: slug, directory };
+  }
+
+  async function githubApi(route, fields, signal) {
+    const result = await command(ghCommand, ["api", "--hostname", "github.com", route, ...fields],
+      { signal, operation: "GitHub" });
+    return JSON.parse(result.stdout.toString("utf8"));
+  }
+
+  async function githubAccount(signal) {
+    const user = await githubApi("user", ["--jq", "{login,id,node_id}"], signal);
+    if (!Number.isSafeInteger(user.id) || !/^[a-z0-9][a-z0-9-]{0,38}$/i.test(user.login))
+      throw Error("无法核实当前 GitHub 账号。");
+    return user;
+  }
+
+  async function configureAuthor(user, signal) {
+    for (const [key, value] of [["user.name", user.login],
+      ["user.email", user.id + "+" + user.login + "@users.noreply.github.com"]]) {
+      const existing = await git(["config", "--get", key], { signal, allowedExitCodes: [1] });
+      if (existing.exitCode) await git(["config", "--local", key, value], { signal });
+    }
+  }
+
+  // Keep the verified GitHub receipt outside the cloned task. A matching
+  // repository name alone never authorizes attaching an existing repository.
+  function publishReceipt(root, name) {
+    return path.join(dataDir, "pending-github-publishes", fingerprint(root, name.toLowerCase()) + ".json");
+  }
+
+  async function reviewPublish(root, args, signal) {
+    assertArguments(args, ["name"]);
+    if (typeof args.name !== "string") throw Error("请指定新仓库名称。");
+    validateGithubSlug("user/" + args.name);
+    const checkout = checkoutKey(root);
+    if (root !== await managedDirectory() || !checkout)
+      throw Error("请确认当前任务的仓库。");
+    const branch = await currentBranch(root, signal);
+    const saved = await readFile(publishReceipt(root, args.name), "utf8").then(JSON.parse, error => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    const names = (await git(["remote"], { signal })).stdout.toString().trim().split(/\r?\n/);
+    const renamed = !!saved && names.includes("upstream");
+    const remote = { remote: renamed ? "upstream" : "origin", branch };
+    const [fetch, push] = await Promise.all([
+      remoteTarget(root, remote, signal, false), remoteTarget(root, remote, signal, true),
+    ]);
+    const source = /^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\.git$/.exec(fetch.destination)?.[1];
+    if (!source || push.destination !== fetch.destination ||
+        names.some(name => name !== remote.remote && !(renamed && name === "origin")))
+      throw Error("仅支持单一 GitHub 来源的克隆仓库，未更改远端。");
+    validateGithubSlug(source);
+    const user = await githubAccount(signal);
+    const target = user.login + "/" + args.name;
+    if (source.toLowerCase() === target.toLowerCase()) throw Error("请使用与来源仓库不同的名称。");
+    // Switching back recreates HEAD. Only an individual approval is bound
+    // to that file; recovery still requires the original .git and branch.
+    const identity = { source, target, branch, accountId: user.id,
+      repository: checkoutKey(root, { includeHead: false }) };
+    if (!identity.repository || checkoutKey(root) !== checkout) throw Error("仓库已改变，请重新确认。");
+    const review = { ...identity, checkout, ownerNodeId: user.node_id };
+    if (saved === undefined) return review;
+    if (!Number.isSafeInteger(saved?.repoId) || !isDeepStrictEqual(saved.review, identity))
+      throw Error("仓库或 GitHub 账号已改变，请切回创建私仓时的账号和工作目录。");
+    const linked = renamed && names.includes("origin");
+    if (linked) {
+      for (const push of [false, true]) {
+        const origin = await remoteTarget(root, { remote: "origin", branch }, signal, push);
+        if (origin.destination !== "https://github.com/" + target + ".git")
+          throw Error("本地 origin 已改变，未更改远端。");
+      }
+    }
+    return { ...review, repoId: saved.repoId, renamed, linked };
+  }
+
+  async function publishPrivate(root, args, signal, reviewed, approved) {
+    if (!approved || !reviewed.checkout || !isDeepStrictEqual(reviewed, approved))
+      throw Error("仓库或 GitHub 账号已改变，请重新确认。");
+    const url = "https://github.com/" + reviewed.target + ".git";
+    const resolved = await git(["ls-remote", "--get-url", "--", url], { signal });
+    if (resolved.stdout.toString().trim() !== url) throw Error("Git 配置重写了仓库地址。");
+    const file = publishReceipt(root, args.name);
+    const fields = ["--jq", "{id,full_name,private,ownerId:.owner.id}"];
+    const retry = reviewed.repoId !== undefined;
+    if (!retry) await mkdir(path.dirname(file), { recursive: true });
+    const result = retry
+      ? await githubApi("repos/" + reviewed.target, fields, signal)
+      : await githubApi("graphql", createPrivateRepoFields(reviewed.ownerNodeId, args.name), signal);
+    if (result.full_name !== reviewed.target || result.private !== true || result.ownerId !== reviewed.accountId ||
+        !Number.isSafeInteger(result.id) || (retry && result.id !== reviewed.repoId))
+      throw Error("未能核实目标私仓，未更改本地远端。");
+    try {
+      if (!retry) {
+        const { checkout, ownerNodeId, ...identity } = reviewed;
+        await writeFile(file, JSON.stringify({ review: identity, repoId: result.id }),
+          { flag: "wx", mode: 0o600, flush: true });
+      }
+      const current = await reviewPublish(root, args, signal);
+      if (!isDeepStrictEqual(current, retry ? reviewed :
+          { ...reviewed, repoId: result.id, renamed: false, linked: false })) throw Error("Repository changed");
+      await configureAuthor({ login: reviewed.target.split("/")[0], id: reviewed.accountId }, signal);
+      const helper = "credential." + url + ".helper";
+      const helpers = await git(["config", "--local", "--null", "--get-all", helper],
+        { signal, allowedExitCodes: [1] });
+      const cliHelper = "!gh auth git-credential";
+      if (!helpers.stdout.toString().endsWith("\0" + cliHelper + "\0")) {
+        await git(["config", "--local", "--add", helper, ""], { signal });
+        await git(["config", "--local", "--add", helper, cliHelper], { signal });
+      }
+      if (!current.renamed) await git(["remote", "rename", "origin", "upstream"], { signal });
+      // Finish an interrupted rename without replacing an unrelated origin.
+      if (!current.linked) {
+        try {
+          await git(["remote", "add", "origin", url]);
+        } catch (error) {
+          if (!current.renamed) await git(["remote", "rename", "upstream", "origin"]);
+          throw error;
+        }
+      }
+      await git(["branch", "--unset-upstream", reviewed.branch], { allowedExitCodes: [128] });
+      await unlink(file);
+      return { origin: reviewed.target, upstream: reviewed.source, branch: reviewed.branch, pushed: false,
+        push_preview_args: { remote: "origin", branch: reviewed.branch } };
+    } catch {
+      throw Error("私有仓库 " + reviewed.target + " 已创建，本地关联未完成。请用原账号和相同仓库名重试关联。");
+    }
+  }
+
+  // Share the desktop clone path. Only the desktop supplies account setup.
+  // Chat downloads public HTTPS repositories without a credential helper.
+  async function cloneGithub(slug, configure, signal) {
+    const url = "https://github.com/" + slug + ".git";
+    const directory = await realpath(cwd);
+    const options = { directory, signal, timeout: 120000 };
+    const helper = "credential.https://github.com.helper=";
+    const args = ["-c", helper, ...(configure ? ["-c", helper + "!gh auth git-credential"] : []),
+      "-c", "protocol.allow=never", "-c", "protocol.https.allow=always"];
+    if (!configure) {
+      const resolved = await git(["ls-remote", "--get-url", "--", url], options);
+      if (resolved.stdout.toString("utf8").trim() !== url) throw Error("Git 配置重写了克隆地址。");
+      args.push("-c", "http.followRedirects=false");
+    }
+    await git([...args, "clone", "--no-checkout", "--no-recurse-submodules", "--", url, "."], options);
+    // Apply existing filter and hook restrictions before materialising files.
+    if (path.relative(directory, await repository(signal))) throw Error("Repository changed");
+    if (configure) await configure();
+    const run = (command, allowedExitCodes = []) =>
+      git(["--git-dir=.git", "--work-tree=.", ...command], { ...options, allowedExitCodes });
+    const head = await run(["rev-parse", "--verify", "--quiet", "HEAD"], [1]);
+    if (!head.exitCode) await run(["read-tree", "-m", "-u", "HEAD"]);
+    return { repository_root: directory, repository: slug, head: head.stdout.toString("utf8").trim() || null };
+  }
+
+  async function status(root, signal, { includeHead = false, compact = false, timeout } = {}) {
+    const bytes = (
+      await git(
+        ["status", "--porcelain=v2", "--branch", "-z", compact ? "--untracked-files=normal" : "--untracked-files=all"],
+        { directory: root, signal, timeout },
+      )
+    ).stdout;
+    const state = parseStatus(bytes, root, includeHead);
+    // Collapsed untracked directories are display-only. Never mint a commit
+    // preflight from a different status stream than the write path checks.
+    if (compact && state.entries.some(e => e.index_status === "?" && e.path.endsWith("/"))) return state;
+    // Porcelain v2 includes HEAD, branch, staged modes and full object IDs.
+    if (
+      !state.truncated &&
+      !state.detached &&
+      state.entries.some((entry) => ![" ", "?"].includes(entry.index_status))
+    )
+      state.commit_preflight_id = fingerprint(
+        root,
+        await realpath(cwd),
+        bytes.toString("base64"),
+      );
+    return state;
+  }
+  async function statusForReview(root, signal) {
+    const summary = await status(root, signal, { compact: true });
+    // Only a staged review needs the same complete input as reviewCommit.
+    // A collapsed directory can describe the tree, never authorize a write.
+    if (summary.truncated || summary.commit_preflight_id ||
+        !summary.entries.some(e => ![" ", "?"].includes(e.index_status)) ||
+        !summary.entries.some(e => e.index_status === "?" && e.path.endsWith("/"))) return summary;
+    try {
+      return await status(root, signal);
+    } catch (error) {
+      if (error.cause?.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") throw error;
+      return { ...summary, truncated: true };
+    }
   }
   async function conflicts(root, signal) {
     const result = parseConflicts(
@@ -497,6 +756,7 @@ function createGitAdapter(
       throw Error("Git returned an invalid state directory");
     let operation = result.has_conflicts ? "unknown" : "none";
     outer: for (const [name, markers] of [
+      ["unknown", ["sequencer/todo"]],
       ["rebase", ["rebase-merge", "rebase-apply"]],
       ["merge", ["MERGE_HEAD"]],
       ["cherry_pick", ["CHERRY_PICK_HEAD"]],
@@ -756,11 +1016,13 @@ function createGitAdapter(
   }
   async function currentBranch(root, signal) {
     const { stdout, exitCode } = await git(
-      ["symbolic-ref", "--quiet", "--short", "HEAD"],
+      ["symbolic-ref", "--quiet", "HEAD"],
       { directory: root, signal, allowedExitCodes: [1] },
     );
-    if (exitCode) throw Error("A checked-out local branch is required");
-    return stdout.toString("utf8").trim();
+    const ref = stdout.toString("utf8").trim();
+    if (exitCode || !ref.startsWith("refs/heads/"))
+      throw Error("A checked-out local branch is required");
+    return ref.slice("refs/heads/".length);
   }
   const oid = async (root, signal, ref = "HEAD") =>
     (
@@ -831,12 +1093,24 @@ function createGitAdapter(
     }
     return { remote: args.remote, branch: args.branch, destination };
   }
+  // Git expands insteadOf once. Give it a unique alias for the already
+  // resolved URL so a later config edit cannot redirect the reviewed target.
+  function pinnedRemote(destination) {
+    const name = "cbd-" + randomUUID();
+    const alias = name + "://";
+    const base = destination.split("=", 1)[0]; // -c splits at the first '='
+    const url = alias + destination.slice(base.length);
+    return { name, config: ["-c", `url.${base}.insteadOf=${alias}`,
+      "-c", `remote.${name}.url=${url}`, "-c", `remote.${name}.pushurl=${url}`] };
+  }
+
   async function remoteHead(root, target, signal) {
+    const pinned = pinnedRemote(target.destination);
     const result = await git(
       [
-        "ls-remote",
+        ...pinned.config, "ls-remote",
         "--refs",
-        target.destination,
+        pinned.name,
         `refs/heads/${target.branch}`,
       ],
       { directory: root, signal },
@@ -856,7 +1130,46 @@ function createGitAdapter(
       throw Error("Invalid remote branch receipt");
     return id;
   }
-  async function preparePush(root, args, signal) {
+  async function historyPaths(range, options) {
+    // Include intermediate edits and merge resolutions, not unchanged parent files.
+    const { stdout } = await git([
+      "log", "--diff-merges=combined", "--no-renames", "--root", "--format=",
+      "--name-only", "-z", ...range, "--",
+    ], options);
+    return [...new Set(stdout.toString("utf8").split("\0").filter(Boolean))];
+  }
+  // Presentation only. Never use tracking refs or a guessed default branch to
+  // hide a commit. The complete history still controls preflight and safety.
+  async function firstPushSummary(target, head, outgoing, changed, options) {
+    const pinned = pinnedRemote(target.destination);
+    const { stdout } = await git([...pinned.config, "ls-remote", "--refs", pinned.name, "refs/heads/*"], options);
+    const tips = new Set(stdout.toString("utf8").split("\n").flatMap(line => {
+      const [id, ref] = line.split("\t");
+      return ref?.startsWith("refs/heads/") && id.length === head.length && /^[0-9a-f]+$/.test(id)
+        ? [id] : [];
+    }));
+    if (!tips.size) return;
+    const remaining = await git(
+      ["--no-lazy-fetch", "rev-list", "--ignore-missing", "--stdin", head, "--"],
+      { ...options, input: [...tips].map(id => `^${id}\n`).join("") },
+    );
+    const ids = new Set(remaining.stdout.toString("utf8").split(/\s+/).filter(Boolean));
+    const inherited = outgoing.filter(commit => !ids.has(commit.id));
+    if (!inherited.length) return;
+    const fresh = outgoing.filter(commit => ids.has(commit.id));
+    const paths = fresh.length ? await historyPaths(["--no-walk=unsorted", "--stdin"], {
+      ...options, input: fresh.map(commit => commit.id + "\n").join(""),
+    }) : [];
+    const touched = new Set(paths);
+    const earlier = changed.filter(file => !touched.has(file));
+    return {
+      new_commits: fresh.slice(0, 100), new_count: fresh.length,
+      new_paths: paths.slice(0, 1000), new_path_count: paths.length,
+      inherited_commits: inherited.slice(0, 100), inherited_count: inherited.length,
+      historical_paths: earlier.slice(0, 1000), historical_path_count: earlier.length,
+    };
+  }
+  async function preparePush(root, args, signal, includeTime = false) {
     assertArguments(args, ["remote", "branch"]);
     const target = await remoteTarget(root, args, signal, true),
       options = { directory: root, signal };
@@ -898,19 +1211,7 @@ function createGitAdapter(
     const outgoing = [];
     for (let i = 0; i + 1 < commits.length; i += 2)
       outgoing.push({ id: commits[i], subject: commits[i + 1] });
-    const changed = [
-      ...new Set(
-        (
-          await git(
-            ["log", "--format=", "--name-only", "-z", range, "--"],
-            options,
-          )
-        ).stdout
-          .toString("utf8")
-          .split("\0")
-          .filter(Boolean),
-      ),
-    ];
+    const changed = await historyPaths([range], options);
     const sensitive = changed.filter((file) =>
       /(^|\/)(\.env(?:\.(?!example$|sample$)[^/]+)?|id_rsa|id_ed25519|distribution-credentials\.json)$/.test(
         file,
@@ -924,7 +1225,9 @@ function createGitAdapter(
       remote: target.remote,
       remote_destination: target.destination,
       branch: target.branch,
+      local_branch: branch,
       head,
+      remote_head: remote,
       outgoing_commit_count: outgoing.length,
       outgoing_commits: outgoing.slice(0, 100),
       changed_paths: changed.slice(0, 1000),
@@ -932,8 +1235,24 @@ function createGitAdapter(
       sensitive_paths: sensitive,
       blocked_reasons: blocked,
     };
+    let summary;
+    if (includeTime && !remote && !blocked.length) {
+      try {
+        summary = await firstPushSummary(target, head, outgoing, changed, options);
+      } catch {
+        signal?.throwIfAborted(); // Older Git or unavailable refs: keep the full preview.
+      }
+    }
     return {
       ...preview,
+      ...(summary ? { first_push: summary } : {}),
+      // Report only the object verified by ls-remote. Never substitute a stale
+      // tracking ref, or make this optional display field part of write approval.
+      ...(includeTime && baseKnown ? {
+        remote_committed_at: (await git(
+          ["log", "-1", "--no-show-signature", "--format=%cI", remote, "--"], options,
+        )).stdout.toString("utf8").trim(),
+      } : {}),
       preflight_id: fingerprint(
         root,
         await realpath(cwd),
@@ -944,6 +1263,405 @@ function createGitAdapter(
         changed,
       ),
     };
+  }
+  async function prepareRevert(root, commit, signal) {
+    if (
+      typeof commit !== "string" ||
+      !new RegExp(revertTarget.pattern).test(commit)
+    )
+      throw new TypeError(
+        "Specify HEAD or one commit hash (at least 7 hex digits)",
+      );
+    const options = { directory: root, signal };
+    const head = await oid(root, signal);
+    const target = commit === "HEAD" ? head : await oid(root, signal, commit);
+    if (commit !== "HEAD" && !target.startsWith(commit.toLowerCase()))
+      throw Error("Provide a commit hash, not a named ref");
+    const state = await status(root, signal);
+    const blocked = [];
+    if (state.detached) blocked.push("Check out a local branch first");
+    if (state.truncated || state.entries.some((e) => e.index_status !== "?"))
+      blocked.push("Preserve staged and tracked changes before reverting");
+    if ((await conflicts(root, signal)).operation !== "none")
+      blocked.push("Finish or abort the current Git operation first");
+    if (
+      (
+        await git(["merge-base", "--is-ancestor", target, head], {
+          ...options,
+          allowedExitCodes: [1],
+        })
+      ).exitCode
+    )
+      blocked.push("Target is not in the checked-out branch history");
+    const [parents, subject] = (
+      await git(["show", "-s", "--format=%P%x00%s", target], options)
+    ).stdout
+      .toString("utf8")
+      .trimEnd()
+      .split("\0");
+    if (parents.includes(" "))
+      blocked.push("Merge commits require a mainline choice");
+    const paths = (
+      await git(
+        [
+          "diff-tree",
+          "--root",
+          "--no-renames",
+          "--no-commit-id",
+          "--name-only",
+          "-r",
+          "-z",
+          target,
+        ],
+        options,
+      )
+    ).stdout
+      .toString("utf8")
+      .split("\0")
+      .filter(Boolean);
+    if (!paths.length || paths.length > 1000)
+      blocked.push("No bounded single-commit change to revert");
+    // Git can silently overwrite ignored files when undoing a deletion. Keep
+    // untracked directories collapsed, including ignored build trees.
+    const others = (
+      await git(["ls-files", "--others", "--directory", "-z"], options)
+    ).stdout
+      .toString("utf8")
+      .split("\0")
+      .filter(Boolean);
+    const local = new Set(
+      others.map((file) => file.toLowerCase().replace(/\/$/, "")),
+    );
+    if (
+      paths.some((file) => {
+        let key = file.toLowerCase();
+        while (key !== ".") {
+          if (local.has(key)) return true;
+          key = path.posix.dirname(key);
+        }
+        return false;
+      })
+    )
+      blocked.push("An untracked or ignored path overlaps this revert");
+    if (!blocked.length)
+      await requireNoExternalFilters(root, null, signal, null, parents || null);
+    // Do not let repository-defined drivers execute on the host during a merge.
+    if (
+      !(
+        await git(
+          ["config", "--name-only", "--get-regexp", "^merge\\..*\\.driver$"],
+          { ...options, allowedExitCodes: [1] },
+        )
+      ).exitCode
+    )
+      blocked.push("Custom merge drivers require the original Git workflow");
+    if (
+      (
+        await git(["config", "--bool", "--get", "commit.gpgsign"], {
+          ...options,
+          allowedExitCodes: [1],
+        })
+      ).stdout
+        .toString()
+        .trim() === "true"
+    )
+      blocked.push("Use the configured commit-signing workflow");
+    const preview = {
+      branch: state.branch,
+      head,
+      commit: target,
+      subject,
+      paths: paths.slice(0, 1000),
+      blocked_reasons: blocked,
+    };
+    return {
+      ...preview,
+      preflight_id: fingerprint(root, await realpath(cwd), preview),
+    };
+  }
+  async function reviewRevert(root, args, signal) {
+    assertArguments(args, ["commit", "preflight_id"]);
+    const preview = await prepareRevert(root, args.commit, signal);
+    if (preview.blocked_reasons.length)
+      throw Error(preview.blocked_reasons.join("; "));
+    if (args.preflight_id !== preview.preflight_id)
+      throw Error(
+        "Git revert preview is stale; review the current branch and target again",
+      );
+    return preview;
+  }
+  async function reviewPush(root, args, signal) {
+    assertArguments(args, ["remote", "branch", "preflight_id"]);
+    const preview = await preparePush(
+      root,
+      { remote: args.remote, branch: args.branch },
+      signal,
+    );
+    if (preview.blocked_reasons.length)
+      throw Error(`Git push blocked: ${preview.blocked_reasons.join("; ")}`);
+    if (preview.preflight_id !== args.preflight_id)
+      throw Error(
+        "Git push preview is stale; call git_push_preview for this remote and branch and use its preflight_id, not commit_preflight_id",
+      );
+    return preview;
+  }
+  function requireRemoteHead(value) {
+    if (typeof value !== "string" || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value))
+      throw Error("Invalid remote branch receipt");
+  }
+  async function reviewPull(root, args, signal) {
+    assertArguments(args, ["remote", "branch", "expected_head"]);
+    const target = await remoteTarget(root, args, signal, false);
+    const state = await status(root, signal, { includeHead: true });
+    if (state.detached) throw Error("A checked-out local branch is required");
+    if (args.expected_head !== undefined) {
+      requireRemoteHead(args.expected_head);
+      if (state.upstream !== `${args.remote}/${args.branch}`)
+        throw Error("The upstream branch changed; refresh the repository and try again");
+    }
+    if (state.entries.length || (await conflicts(root, signal)).operation !== "none")
+      throw Error("Commit or restore local changes before pulling");
+    await requireNoExternalFilters(root, null, signal);
+    return { ...target, base: fingerprint(root, checkoutKey(root), state.branch, state.head, state.upstream) };
+  }
+  async function reviewConflict(root, args, signal, name) {
+    const options = { directory: root, signal };
+    assertArguments(
+      args,
+      name === "git_conflict_abort"
+        ? ["operation", "preflight_id"]
+        : ["operation"],
+    );
+    if (!["merge", "rebase", "cherry_pick", "revert"].includes(args.operation))
+      throw new TypeError("Invalid Git conflict operation");
+    const current = await conflicts(root, signal);
+    if (current.operation !== args.operation)
+      throw Error("Git operation changed; refresh the repository");
+    if (name === "git_conflict_abort") {
+      const preview = await prepareAbort(root, signal);
+      if (preview.blocked_reasons.length)
+        throw Error(preview.blocked_reasons.join("; "));
+      if (preview.preflight_id !== args.preflight_id)
+        throw Error(
+          "Git abort preview is stale. Run git_conflict_abort_preview and use its operation and preflight_id.",
+        );
+    } else {
+      if (current.has_conflicts)
+        throw Error(
+          "Resolve and stage all conflicting files before continuing",
+        );
+      const signing = await git(
+        ["config", "--bool", "--get", "commit.gpgsign"],
+        { ...options, allowedExitCodes: [1] },
+      );
+      if (signing.stdout.toString("utf8").trim() === "true")
+        throw Error("Use the configured commit-signing workflow to continue");
+      await requireNoExternalFilters(root, null, signal);
+      if (args.operation === "rebase") {
+        const dir = (
+          await git(["rev-parse", "--absolute-git-dir"], options)
+        ).stdout
+          .toString("utf8")
+          .trim();
+        try {
+          const todo = await readFile(
+            path.join(dir, "rebase-merge/git-rebase-todo"),
+            "utf8",
+          );
+          if (
+            todo.split(/\r?\n/).some((line) => /^(exec|x)\s/.test(line.trim()))
+          )
+            throw Error(
+              "Continue this scripted rebase in its original workflow",
+            );
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      }
+    }
+  }
+  async function reviewRestore(root, args, signal) {
+    assertArguments(args, ["paths", "preflight_id"]);
+    if (
+      typeof args.preflight_id !== "string" ||
+      !/^[0-9a-f]{64}$/.test(args.preflight_id)
+    )
+      throw new TypeError(
+        "Run git_restore_preview before confirming a restore",
+      );
+    const preview = await prepareRestore(root, { paths: args.paths }, signal);
+    if (preview.blocked_reasons.length)
+      throw Error(
+        `Git restore blocked: ${preview.blocked_reasons.join("; ")}`,
+      );
+    if (preview.preflight_id !== args.preflight_id)
+      throw Error(
+        "Git restore preview is stale; preview current contents again",
+      );
+    return preview;
+  }
+  async function reviewBranch(root, args, signal, create) {
+    const tracking = !create && args?.remote !== undefined;
+    assertArguments(args, tracking ? ["name", "remote", "expected_head"] : ["name"]);
+    if (
+      typeof args.name !== "string" ||
+      args.name.length > 200 ||
+      !/^[A-Za-z0-9/_.-]+$/.test(args.name) ||
+      args.name.startsWith("-") ||
+      args.name.includes("..")
+    )
+      throw new TypeError("Invalid Git branch name");
+    await git(["check-ref-format", "--branch", args.name], {
+      directory: root,
+      signal,
+    });
+    const ref = await git(
+      ["show-ref", "--verify", "--quiet", `refs/heads/${args.name}`],
+      { directory: root, signal, allowedExitCodes: [1] },
+    );
+    if (tracking) {
+      if (!ref.exitCode) throw Error("Git branch already exists");
+      if (args.name === "HEAD") throw Error("Invalid remote branch receipt");
+      requireRemoteHead(args.expected_head);
+      return reviewPull(root, { remote: args.remote, branch: args.name }, signal);
+    }
+    if (create && !ref.exitCode) throw Error("Git branch already exists");
+    if (!create && ref.exitCode) throw Error("Requested local Git branch does not exist");
+    await requireNoExternalFilters(
+      root,
+      null,
+      signal,
+      create ? null : args.name,
+    );
+  }
+  async function cleanBranchBase(root, signal, name, args, reviewed) {
+    if (name === "git_pull" && !args.expected_head) return;
+    const checkout = checkoutKey(cwd);
+    if (!checkout || root !== cwd) return;
+    const state = await status(root, signal);
+    if (state.truncated || state.detached || state.entries.length || (await conflicts(root, signal)).operation !== "none") return;
+    const head = await git(["rev-parse", "--verify", "--quiet", "HEAD"], {
+      directory: root, signal, allowedExitCodes: [1],
+    });
+    if (head.exitCode) return;
+    const tip = name === "git_branch_switch" && !reviewed
+      ? await oid(root, signal, `refs/heads/${args.name}`) : null;
+    if (checkout === checkoutKey(cwd))
+      return fingerprint(checkout, head.stdout.toString(), name, args, tip, reviewed?.destination);
+  }
+  async function reviewCommit(root, args, signal) {
+    assertArguments(args, ["message", "preflight_id"]);
+    if (
+      typeof args.message !== "string" ||
+      !args.message.trim() ||
+      [...args.message.trim()].length > 4096 ||
+      args.message.includes("\0")
+    )
+      throw new TypeError(
+        "Commit message must contain 1 to 4096 characters without NUL",
+      );
+    const branch = await currentBranch(root, signal);
+    const signing = await git(["config", "--bool", "--get", "commit.gpgsign"], {
+      directory: root,
+      signal,
+      allowedExitCodes: [1],
+    });
+    if (signing.stdout.toString("utf8").trim() === "true")
+      throw Error(
+        "Commit signing is configured; complete the commit using the configured signing workflow",
+      );
+    if ((await conflicts(root, signal)).operation !== "none")
+      throw Error("Finish the Git operation through its conflict workflow");
+    const snapshot = await status(root, signal);
+    if (snapshot.truncated)
+      throw Error("Cannot review a truncated staging area");
+    if (!snapshot.commit_preflight_id)
+      throw Error("No staged Git changes to commit");
+    if (snapshot.commit_preflight_id !== args.preflight_id)
+      throw Error(
+        "Staging area or branch changed. Review git_status again before committing.",
+      );
+    return branch;
+  }
+  async function reviewPaths(root, args, signal, name) {
+    const files = await selectedPaths(root, args, signal);
+    if (name === "git_stage") await requireNoExternalFilters(root, files, signal);
+    return files;
+  }
+  async function revertCommit(root, preview, signal) {
+    const { exitCode } = await git(
+      ["-c", "rerere.enabled=false", "revert", "--no-edit", preview.commit],
+      { directory: root, signal, allowedExitCodes: [1] },
+    );
+    const head = await oid(root, signal);
+    if (exitCode) {
+      const state = await conflicts(root, signal);
+      if (state.operation !== "revert" || !state.has_conflicts)
+        throw Error(
+          "No revert commit created. Inspect status and operation before retrying",
+        );
+      return {
+        status: "conflict",
+        head,
+        target: preview.commit,
+        ...state,
+        guidance:
+          "No commit created. Stop for a decision. To cancel, call git_conflict_abort_preview then git_conflict_abort with its operation and preflight_id. To continue, resolve and stage conflicts then call git_conflict_continue.",
+      };
+    }
+    if (head === preview.head) throw Error("Git created no revert commit");
+    return {
+      status: "reverted",
+      head,
+      target: preview.commit,
+      branch: preview.branch,
+    };
+  }
+  // ort records the result before manual edits in AUTO_MERGE, including
+  // cleanly merged files. The current index alone cannot identify that scope.
+  async function conflictScopeBlocks(root, signal) {
+    const options = { directory: root, signal };
+    const auto = await git(
+      ["rev-parse", "--verify", "--quiet", "AUTO_MERGE^{tree}"],
+      { ...options, allowedExitCodes: [1] },
+    );
+    if (auto.exitCode)
+      return [
+        "Cannot verify the original conflict scope. Use the original Git client.",
+      ];
+    // Git moves resolved stages into its resolve-undo records. A binary
+    // conflict can initially be byte-identical to HEAD.
+    const scope = parseConflicts(
+      (await git(["ls-files", "--unmerged", "--resolve-undo", "-z"], options))
+        .stdout,
+    );
+    if (scope.truncated) return ["Cannot verify a truncated conflict scope"];
+    const resolutions = new Set(scope.conflicts.map((entry) => entry.path));
+    const extra = (
+      await git(
+        [
+          "diff",
+          "--cached",
+          "--name-only",
+          "--no-renames",
+          "--no-textconv",
+          "--no-ext-diff",
+          "-z",
+          auto.stdout.toString().trim(),
+          "--",
+        ],
+        options,
+      )
+    ).stdout
+      .toString("utf8")
+      .split("\0")
+      .filter((file) => file && !resolutions.has(file));
+    return extra.length
+      ? [
+          "Unrelated staged changes outside the conflict. Stop and preserve them before continuing or aborting: " +
+            extra.slice(0, 10).join(", "),
+        ]
+      : [];
   }
   async function prepareAbort(root, signal) {
     const options = { directory: root, signal },
@@ -1029,7 +1747,7 @@ function createGitAdapter(
       blocked_reasons: ["merge", "rebase", "cherry_pick", "revert"].includes(
         conflict.operation,
       )
-        ? []
+        ? await conflictScopeBlocks(root, signal)
         : ["No supported Git operation is in progress"],
     };
     return {
@@ -1046,67 +1764,51 @@ function createGitAdapter(
       ),
     };
   }
-  async function remoteMutation(root, name, args, signal) {
+  async function remoteMutation(root, name, args, signal, target) {
     const options = { directory: root, signal };
     if (name === "git_push") {
-      assertArguments(args, ["remote", "branch", "preflight_id"]);
-      const preview = await preparePush(
-        root,
-        { remote: args.remote, branch: args.branch },
-        signal,
-      );
-      if (preview.blocked_reasons.length)
-        throw Error(`Git push blocked: ${preview.blocked_reasons.join("; ")}`);
-      if (preview.preflight_id !== args.preflight_id)
-        throw Error(
-          "Git push preview is stale; review current commits and destination again",
-        );
-      const branch = await currentBranch(root, signal);
-      await git(
-        [
-          "-c",
-          `remote.${args.remote}.mirror=false`,
-          "-c",
-          "push.followTags=false",
-          "push",
-          "--porcelain",
-          "--recurse-submodules=no",
-          "--set-upstream",
-          args.remote,
-          `refs/heads/${branch}:refs/heads/${args.branch}`,
-        ],
-        options,
-      );
-      return {
-        operation: "push",
-        remote: args.remote,
-        branch: args.branch,
-        status: "pushed",
+      const ref = `refs/heads/${target.branch}`;
+      const tracking = `refs/remotes/${target.remote}/${target.branch}`;
+      const checkout = checkoutKey(root);
+      const stillCurrent = async () => {
+        const [branch, head, remote] = await Promise.all([
+          currentBranch(root, signal), oid(root, signal), remoteTarget(root, target, signal, true),
+        ]);
+        return branch === target.local_branch && head === target.head &&
+          remote.destination === target.remote_destination && checkoutKey(root) === checkout;
       };
+      const { name: pinned, config } = pinnedRemote(target.remote_destination);
+      const [resolved, previous, valid] = await Promise.all([
+        git([...config, "ls-remote", "--get-url", "--", pinned], options),
+        git(["rev-parse", "--verify", "--quiet", tracking], { ...options, allowedExitCodes: [1] }),
+        stillCurrent(),
+      ]);
+      if (!valid || resolved.stdout.toString().trim() !== target.remote_destination)
+        throw Error("Git push preview is stale; review the branch and remote again");
+      // preparePush has already required a fast-forward. Also require the exact
+      // reviewed old tip (or absence for a new branch) at the remote transaction.
+      const pushed = await git([...config, "-c", "push.followTags=false", "push", "--porcelain",
+        "--recurse-submodules=no", `--force-with-lease=${ref}:${target.remote_head ?? ""}`,
+        pinned, `${target.head}:${ref}`], { ...options, allowedExitCodes: [1] });
+      if (pushed.exitCode) throw Error("未能确认推送成功。请刷新远端分支，核对提交和推送权限后再试。");
+
+      // SHA refspecs cannot use -u. Never overwrite a concurrent fetch or
+      // report a failed push just because refreshing local tracking failed.
+      const receipt = { operation: "push", remote: target.remote, branch: target.branch, status: "pushed" };
+      try {
+        if (target.branch !== "HEAD" && await stillCurrent()) {
+          await git(["update-ref", "--no-deref", tracking, target.head, previous.stdout.toString().trim()], options);
+          await git(["branch", "--set-upstream-to=" + tracking, "--", target.local_branch], options);
+          return receipt;
+        }
+      } catch {
+        // The remote accepted the push. Only local tracking is incomplete.
+      }
+      return { ...receipt, tracking_updated: false };
     }
-    assertArguments(args, ["remote", "branch"]);
-    const target = await remoteTarget(root, args, signal, false);
-    await currentBranch(root, signal);
-    if (
-      (await status(root, signal)).entries.length ||
-      (await conflicts(root, signal)).operation !== "none"
-    )
-      throw Error("Commit or restore local changes before pulling");
-    await requireNoExternalFilters(root, null, signal);
-    const tracking = `refs/remotes/${args.remote}/${args.branch}`;
-    await git(
-      [
-        "fetch",
-        "--no-tags",
-        "--no-recurse-submodules",
-        target.destination,
-        `+refs/heads/${args.branch}:${tracking}`,
-      ],
-      options,
-    );
-    await requireNoExternalFilters(root, null, signal, null, tracking);
+    const { tip } = await fetchBranch(root, target, signal, args.expected_head);
     // Fetch records the remote state even when a divergent local branch rejects the merge.
-    await git(["merge", "--ff-only", "--no-edit", tracking], options);
+    await git(["merge", "--ff-only", "--no-overwrite-ignore", "--no-edit", tip], options);
     return {
       operation: "pull",
       remote: args.remote,
@@ -1114,64 +1816,47 @@ function createGitAdapter(
       status: "pulled",
     };
   }
-  async function conflictMutation(root, name, args, signal) {
-    assertArguments(
-      args,
-      name === "git_conflict_abort"
-        ? ["operation", "preflight_id"]
-        : ["operation"],
+  async function fetchBranch(root, target, signal, expectedHead, createTracking = false) {
+    const options = { directory: root, signal };
+    const tracking = `refs/remotes/${target.remote}/${target.branch}`;
+    // A second fetch can overwrite the tracking ref before our first read.
+    // Only merge a tip verified against this source, never the ref itself.
+    const verifiedTip = expectedHead ?? await remoteHead(root, target, signal);
+    if (!verifiedTip) throw Error("Remote branch not found; refresh the branch list and try again");
+    // Reuse the push path's pinned transport so a concurrent insteadOf
+    // change cannot redirect a previously reviewed URL.
+    const pinned = pinnedRemote(target.destination);
+    await git(
+      [
+        ...pinned.config, "fetch",
+        "--no-tags",
+        "--no-recurse-submodules",
+        pinned.name,
+        `+refs/heads/${target.branch}:${tracking}`,
+      ],
+      options,
     );
-    if (!["merge", "rebase", "cherry_pick", "revert"].includes(args.operation))
-      throw new TypeError("Invalid Git conflict operation");
-    const current = await conflicts(root, signal),
-      options = { directory: root, signal };
-    if (current.operation !== args.operation)
-      throw Error("Git operation changed; refresh the repository");
-    if (name === "git_conflict_abort") {
-      const preview = await prepareAbort(root, signal);
-      if (
-        preview.blocked_reasons.length ||
-        preview.preflight_id !== args.preflight_id
-      )
-        throw Error(
-          "Git abort preview is stale; preview current changes again",
-        );
-    } else {
-      if (current.has_conflicts)
-        throw Error(
-          "Resolve and stage all conflicting files before continuing",
-        );
-      const signing = await git(
-        ["config", "--bool", "--get", "commit.gpgsign"],
-        { ...options, allowedExitCodes: [1] },
-      );
-      if (signing.stdout.toString("utf8").trim() === "true")
-        throw Error("Use the configured commit-signing workflow to continue");
-      await requireNoExternalFilters(root, null, signal);
-      if (args.operation === "rebase") {
-        const dir = (
-          await git(["rev-parse", "--absolute-git-dir"], options)
-        ).stdout
-          .toString("utf8")
-          .trim();
-        try {
-          const todo = await readFile(
-            path.join(dir, "rebase-merge/git-rebase-todo"),
-            "utf8",
-          );
-          if (
-            todo.split(/\r?\n/).some((line) => /^(exec|x)\s/.test(line.trim()))
-          )
-            throw Error(
-              "Continue this scripted rebase in its original workflow",
-            );
-        } catch (error) {
-          if (error.code !== "ENOENT") throw error;
-        }
-      }
-    }
+    const tip = await oid(root, signal, tracking);
+    if (tip !== verifiedTip)
+      throw Error("Remote branch changed; refresh the branch list and try again");
+    await requireNoExternalFilters(root, null, signal, null, tip);
+    // Check the local checkout and configured source again after network I/O.
+    const current = await reviewPull(root, { remote: target.remote, branch: target.branch,
+      ...(!createTracking && expectedHead && { expected_head: expectedHead }) }, signal);
+    if (!isDeepStrictEqual(current, target))
+      throw Error("Checkout or remote changed during fetch; refresh the repository and try again");
+    if (await oid(root, signal, tracking) !== tip)
+      throw Error("Remote branch changed; refresh the branch list and try again");
+    return { tracking, tip };
+  }
+  async function conflictMutation(root, name, args, signal) {
+    const options = { directory: root, signal };
     const operation =
       args.operation === "cherry_pick" ? "cherry-pick" : args.operation;
+    if (name === "git_conflict_continue") {
+      const blocks = await conflictScopeBlocks(root, signal);
+      if (blocks.length) throw Error(blocks.join("; "));
+    }
     await git(
       [
         "-c",
@@ -1187,29 +1872,14 @@ function createGitAdapter(
       head: await oid(root, signal),
     };
   }
-  async function mutate(root, name, args, signal) {
+  async function mutate(root, name, args, signal, reviewed) {
+    if (name === "git_revert") return revertCommit(root, reviewed, signal);
     if (["git_push", "git_pull"].includes(name))
-      return remoteMutation(root, name, args, signal);
+      return remoteMutation(root, name, args, signal, reviewed);
     if (["git_conflict_continue", "git_conflict_abort"].includes(name))
       return conflictMutation(root, name, args, signal);
     if (name === "git_restore") {
-      assertArguments(args, ["paths", "preflight_id"]);
-      if (
-        typeof args.preflight_id !== "string" ||
-        !/^[0-9a-f]{64}$/.test(args.preflight_id)
-      )
-        throw new TypeError(
-          "Run git_restore_preview before confirming a restore",
-        );
-      const preview = await prepareRestore(root, { paths: args.paths }, signal);
-      if (preview.blocked_reasons.length)
-        throw Error(
-          `Git restore blocked: ${preview.blocked_reasons.join("; ")}`,
-        );
-      if (preview.preflight_id !== args.preflight_id)
-        throw Error(
-          "Git restore preview is stale; preview current contents again",
-        );
+      const preview = reviewed;
       await git(["restore", "--worktree", "--", ...preview.paths], {
         directory: root,
         signal,
@@ -1217,9 +1887,8 @@ function createGitAdapter(
       return { restored_paths: preview.changed_paths };
     }
     if (name === "git_stage" || name === "git_unstage") {
-      const files = await selectedPaths(root, args, signal);
+      const files = reviewed;
       if (name === "git_stage") {
-        await requireNoExternalFilters(root, files, signal);
         await git(["add", "--", ...files], { directory: root, signal });
         return { staged_paths: files };
       }
@@ -1242,71 +1911,76 @@ function createGitAdapter(
       return { unstaged_paths: files };
     }
     if (name === "git_branch_create" || name === "git_branch_switch") {
-      assertArguments(args, ["name"]);
-      if (
-        typeof args.name !== "string" ||
-        args.name.length > 200 ||
-        !/^[A-Za-z0-9/_.-]+$/.test(args.name) ||
-        args.name.startsWith("-") ||
-        args.name.includes("..")
-      )
-        throw new TypeError("Invalid Git branch name");
-      await git(["check-ref-format", "--branch", args.name], {
-        directory: root,
-        signal,
-      });
-      const create = name === "git_branch_create";
-      if (!create) {
-        const ref = await git(
-          ["show-ref", "--verify", "--quiet", `refs/heads/${args.name}`],
-          { directory: root, signal, allowedExitCodes: [1] },
-        );
-        if (ref.exitCode)
-          throw Error("Requested local Git branch does not exist");
+      if (reviewed) {
+        const { tracking } = await fetchBranch(root, reviewed, signal, args.expected_head, true);
+        await git(["switch", "--no-guess", "--no-overwrite-ignore", "--track", "-c", args.name, tracking],
+          { directory: root, signal });
+        return { branch: await currentBranch(root, signal), created: true };
       }
-      await requireNoExternalFilters(
-        root,
-        null,
-        signal,
-        create ? null : args.name,
-      );
+      const create = name === "git_branch_create";
       await git(
         create
           ? ["switch", "--no-guess", "-c", args.name]
-          : ["switch", "--no-guess", "--", args.name],
+          : ["switch", "--no-guess", "--no-overwrite-ignore", "--", args.name],
         { directory: root, signal },
       );
       return { branch: await currentBranch(root, signal), created: create };
     }
-    assertArguments(args, ["message"]);
+    const branch = reviewed;
+    const options = { directory: root, signal };
+    const parent = (
+      await git(["rev-parse", "--verify", "--quiet", "HEAD"], {
+        ...options,
+        allowedExitCodes: [1],
+      })
+    ).stdout
+      .toString()
+      .trim();
+    // Commit an immutable tree. A later git add in another client must stay staged.
+    const tree = (await git(["write-tree"], options)).stdout.toString().trim();
     if (
-      typeof args.message !== "string" ||
-      !args.message.trim() ||
-      [...args.message.trim()].length > 4096 ||
-      args.message.includes("\0")
+      (await status(root, signal)).commit_preflight_id !== args.preflight_id ||
+      (await currentBranch(root, signal)) !== branch
     )
-      throw new TypeError(
-        "Commit message must contain 1 to 4096 characters without NUL",
-      );
-    const branch = await currentBranch(root, signal);
-    const signing = await git(["config", "--bool", "--get", "commit.gpgsign"], {
-      directory: root,
-      signal,
-      allowedExitCodes: [1],
-    });
-    if (signing.stdout.toString("utf8").trim() === "true")
       throw Error(
-        "Commit signing is configured; complete the commit using the configured signing workflow",
+        "Staging area or branch changed. Review git_status again before committing.",
       );
+    const commit = (
+      await git(
+        [
+          "commit-tree",
+          tree,
+          ...(parent ? ["-p", parent] : []),
+          "-m",
+          args.message.trim(),
+        ],
+        options,
+      ).catch(async error => {
+        if (error.cause?.code === 128) {
+          for (const field of ["GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"]) {
+            const check = await git(["var", field], { ...options, allowedExitCodes: [128] });
+            if (check.exitCode === 128)
+              throw Error("Git cannot determine the commit identity. Ask the user to configure their Git name and email. Do not invent an identity or edit Git configuration.");
+          }
+        }
+        throw error;
+      })
+    ).stdout
+      .toString()
+      .trim();
     const staged = (
       await git(
         [
-          "diff",
-          "--cached",
+          "diff-tree",
+          "--root",
+          "--no-commit-id",
+          "--no-renames",
+          "-r",
           "--name-only",
           "--no-ext-diff",
           "--no-textconv",
           "-z",
+          commit,
         ],
         { directory: root, signal },
       )
@@ -1315,12 +1989,19 @@ function createGitAdapter(
       .split("\0")
       .filter(Boolean);
     if (!staged.length) throw Error("No staged Git changes to commit");
-    await git(["commit", "-m", args.message.trim()], {
-      directory: root,
-      signal,
-    });
+    await git(
+      [
+        "update-ref",
+        "-m",
+        "commit: " + args.message.trim().split(/\r?\n/)[0],
+        "refs/heads/" + branch,
+        commit,
+        parent || "0".repeat(commit.length),
+      ],
+      options,
+    );
     const details = (
-      await git(["show", "--no-patch", "--format=%H%x00%s", "HEAD"], {
+      await git(["show", "--no-patch", "--format=%H%x00%s", commit], {
         directory: root,
         signal,
       })
@@ -1337,9 +2018,24 @@ function createGitAdapter(
       committed_paths: staged,
     };
   }
-  async function execute(name, args, signal) {
+  // Both passes hold the repository lock only while checking the checkout.
+  // Never retain a reviewed result or a lock while waiting for the user.
+  const reviews = {
+    git_publish_private: reviewPublish,
+    git_push: reviewPush, git_pull: reviewPull, git_commit: reviewCommit,
+    git_stage: reviewPaths, git_unstage: reviewPaths, git_restore: reviewRestore,
+    git_revert: reviewRevert, git_conflict_abort: reviewConflict, git_conflict_continue: reviewConflict,
+    git_branch_create: (root, args, signal) => reviewBranch(root, args, signal, true),
+    git_branch_switch: (root, args, signal) => reviewBranch(root, args, signal, false),
+  };
+  async function execute(name, args, signal, { reviewOnly, cleanBase, approvedPublish, approvedPull } = {}) {
     if (
-      !["git_diff", "git_restore_preview", "git_push_preview"].includes(name) &&
+      ![
+        "git_diff",
+        "git_restore_preview",
+        "git_push_preview",
+        "git_revert_preview",
+      ].includes(name) &&
       !GIT_WRITE_TOOL_NAMES.includes(name)
     )
       assertArguments(args, []);
@@ -1367,27 +2063,69 @@ function createGitAdapter(
         login_command: "gh auth login --hostname github.com --web",
       };
     }
+    if (name === "git_clone") {
+      const clone = await reviewClone(args);
+      if (reviewOnly) return { clone };
+      return withRepositoryLock(clone.directory, signal, async () => {
+        const current = await reviewClone(args);
+        if (current.directory !== clone.directory) throw Error("当前任务目录已改变");
+        const result = await cloneGithub(current.repository, undefined, signal);
+        const user = await githubAccount(signal).catch(() => undefined);
+        if (user) await configureAuthor(user, signal);
+        return result;
+      });
+    }
+    const initialCheckout = localCommitTools.includes(name) && checkoutKey(cwd);
     const root = await repository(signal, false);
     return withRepositoryLock(root, signal, async () => {
+      if (initialCheckout && checkoutKey(cwd) !== initialCheckout)
+        throw Error("Git checkout changed while waiting; review the current branch again");
       // Re-resolve after queueing: a retargeted session path must not mutate another repository.
       if ((await repository(signal)) !== root)
         throw Error(
           "Git repository changed while waiting; refresh the session",
         );
-      if (GIT_WRITE_TOOL_NAMES.includes(name))
-        return mutate(root, name, args, signal);
-      if (name === "git_status") return status(root, signal);
+      if (GIT_WRITE_TOOL_NAMES.includes(name)) {
+        const reviewed = await reviews[name](root, args, signal, name);
+        if (name === "git_publish_private") return reviewOnly ? { publish: reviewed }
+          : publishPrivate(root, args, signal, reviewed, approvedPublish);
+        if (reviewOnly) {
+          if (name === "git_branch_create" || name === "git_branch_switch" || name === "git_pull")
+            return {
+              cleanBase: await cleanBranchBase(root, signal, name, args, reviewed),
+              ...(name === "git_pull" && { pull: reviewed }),
+            };
+          if (name === "git_push") return { push: reviewed };
+          if (name === "git_revert") return { revert: reviewed };
+          return;
+        }
+        if (approvedPull && !isDeepStrictEqual(approvedPull, reviewed))
+          throw Error("Checkout or remote changed after approval; review the pull again");
+        if (cleanBase && cleanBase !== await cleanBranchBase(root, signal, name, args, reviewed))
+          throw Error("The checkout changed before switching branches. Review git_status again.");
+        return mutate(root, name, args, signal, reviewed);
+      }
+      if (name === "git_status") {
+        const state = await statusForReview(root, signal);
+        // An incomplete review cannot authorize a commit. Keep the model's
+        // sample small without shrinking the workbench or a staged review.
+        return state.truncated ? { ...state, entries: state.entries.slice(0, 32) } : state;
+      }
       if (name === "git_conflicts") return conflicts(root, signal);
       if (name === "git_branches") return branches(root, signal);
       if (name === "git_diff") return diff(root, args, signal);
       if (name === "git_restore_preview")
         return prepareRestore(root, args, signal);
-      if (name === "git_push_preview") return preparePush(root, args, signal);
+      if (name === "git_push_preview") return preparePush(root, args, signal, true);
+      if (name === "git_revert_preview") {
+        assertArguments(args, ["commit"]);
+        return prepareRevert(root, args.commit, signal);
+      }
       if (name === "git_conflict_abort_preview")
         return prepareAbort(root, signal);
       const [state, conflictState, branchState, working, staged] =
         await Promise.all([
-          status(root, signal),
+          statusForReview(root, signal),
           conflicts(root, signal),
           branches(root, signal),
           diff(root, { scope: "working_tree" }, signal),
@@ -1403,16 +2141,22 @@ function createGitAdapter(
     });
   }
   const descriptions = {
+    git_publish_private: "Create a NEW private GitHub repository in the signed-in account for this cloned task. Retry the same name to resume an interrupted link. Name only. Preserve original origin as upstream. Does not push. If requested, use push_preview_args for git_push_preview first.",
+    git_clone: "Clone a public GitHub repository by owner/repo into the current empty default task. Retains Git history and origin. No destination argument. Never use ZIP as a replacement.",
+    git_revert_preview:
+      "Review undoing one committed change by hash or HEAD, including an older commit. Shows original paths, not a conflict prediction. Review blocked_reasons before git_revert.",
+    git_revert:
+      "Create a new inverse commit with git revert using the reviewed commit and preflight_id. Does not push. On conflict stop and report paths; use git_conflict_continue or preview abort only after a decision.",
     git_push_preview:
-      "Inspect the configured remote and outgoing commits without pushing. Review the destination and content-bound preflight_id before approval.",
+      "Live remote check, including after push. remote_committed_at is the commit time when the verified remote object is available locally. Compare local head to remote_head (null if branch absent). Review outgoing commits and preflight_id before push. No write.",
     git_push:
-      "Push only the reviewed branch after approval of a current git_push_preview. Never force-push or push tags.",
+      "Call git_push_preview for this remote and branch first. Pass its preflight_id unchanged, never the commit_preflight_id from git_status. Never force-push or push tags.",
     git_pull:
       "Fetch the selected remote branch and fast-forward the current clean branch only. Reject divergence without replacing local commits.",
     git_conflict_abort_preview:
       "Preview the current Git operation and working/index changes before explicitly aborting. No files are changed.",
     git_conflict_abort:
-      "Abort only the current previewed Git operation after approval. Reject stale content and operation identity.",
+      "First call git_conflict_abort_preview with no arguments. Abort only with its current operation and preflight_id, never a restore, push or revert preview.",
     git_conflict_continue:
       "Continue the matching merge, rebase, cherry-pick or revert after all conflicts are resolved and staged.",
     git_runtime_status:
@@ -1422,13 +2166,13 @@ function createGitAdapter(
     git_repository_snapshot:
       "Read repository status, conflicts, branches, working diff and staged diff. Does not run a code review.",
     git_status:
-      "Read repository-relative file changes and branch tracking status.",
+      "Read changes and branch tracking. counts covers all status paths even when entries are sampled. Staged and unstaged tracked paths can overlap. Untracked paths are separate and include grouped directories ending in /. Use git_diff with paths for individual examples. After staging, review all staged entries and use commit_preflight_id for git_commit.",
     git_conflicts:
       "Read actual unmerged index stages and the current Git conflict operation.",
     git_branches:
       "Read existing local and remote branches without creating or switching a branch.",
     git_diff:
-      "Read a bounded working tree, staged, or commit-base diff. Untracked contents are not part of Git diff.",
+      "Read a bounded working tree, staged, or commit-base diff. Use git_status for counts. Untracked contents are not part of Git diff.",
     git_restore_preview:
       "Preview restoring explicitly selected working-tree files from the index, preserving staging. Return a content-bound preflight_id and blocking reasons without modifying files.",
     git_restore:
@@ -1438,20 +2182,40 @@ function createGitAdapter(
     git_unstage:
       "Unstage only the selected index entries, preserving working files. Before the first commit, remove these entries from the index; otherwise restore them from HEAD.",
     git_commit:
-      "Commit the current staging area on the checked-out local branch. Does not stage other changes or run repository hooks.",
+      "Commit only the reviewed index. Call git_status after staging, verify all staged paths, then pass its commit_preflight_id as preflight_id. Stop on unexpected changes.",
     git_branch_create:
       "Create and switch to a named local branch without discarding local changes.",
     git_branch_switch:
-      "Switch to an existing local branch without forcing or discarding local changes.",
+      "Switch to a local branch, or fetch and track a new branch with remote and expected_head. Never force or discard changes.",
   };
   const schemas = {
+    git_publish_private: { type: "object", properties: { name: { type: "string", description: "New repository name without owner" } },
+      required: ["name"], additionalProperties: false },
+    git_clone: { type: "object", properties: { repository: { type: "string", description: "owner/repo" } },
+      required: ["repository"], additionalProperties: false },
+    git_revert_preview: {
+      ...empty,
+      properties: { commit: revertTarget },
+      required: ["commit"],
+    },
+    git_revert: {
+      ...empty,
+      properties: { commit: revertTarget, preflight_id: preflightField },
+      required: ["commit", "preflight_id"],
+    },
     git_push_preview: remoteSchema,
     git_push: {
       ...remoteSchema,
       properties: { ...remoteSchema.properties, preflight_id: preflightField },
       required: ["remote", "branch", "preflight_id"],
     },
-    git_pull: remoteSchema,
+    git_pull: {
+      ...remoteSchema,
+      properties: {
+        ...remoteSchema.properties,
+        expected_head: { type: "string", description: "Verified full commit ID of the current upstream" },
+      },
+    },
     git_conflict_continue: operationSchema,
     git_conflict_abort: {
       ...operationSchema,
@@ -1475,23 +2239,49 @@ function createGitAdapter(
     },
     git_commit: commitSchema,
     git_branch_create: branchSchema,
-    git_branch_switch: branchSchema,
+    git_branch_switch: {
+      ...branchSchema,
+      properties: {
+        ...branchSchema.properties,
+        remote: { type: "string", description: "Configured remote for a new tracking branch only" },
+        expected_head: { type: "string", description: "Verified full remote commit ID, required with remote" },
+      },
+    },
   };
   const tools = (includeWrites ? GIT_TOOL_NAMES : GIT_READ_TOOL_NAMES).map(
     (name) => ({
       name,
       description: descriptions[name],
       inputSchema: schemas[name] ?? empty,
+      ...(reviews[name] || name === "git_clone" ? { beforeApproval: (args, signal) => execute(name, args, signal, { reviewOnly: true }) } : {}),
       annotations: {
         readOnlyHint: !GIT_WRITE_TOOL_NAMES.includes(name),
         destructiveHint: GIT_WRITE_TOOL_NAMES.includes(name),
-        openWorldHint: name === "github_runtime_status",
+        openWorldHint: name === "github_runtime_status" || name === "git_clone" || name === "git_publish_private",
       },
       execute: (args = {}, execution = {}) =>
-        execute(name, args, execution.signal),
+        execute(name, args, execution.signal, { cleanBase: execution.cleanBranchBase, approvedPublish: execution.approvedPublish, approvedPull: execution.approvedPull }),
     }),
   );
-  return { tools, run: git, root: repository };
+  if (includeWrites) {
+    for (const tool of tools.filter(({ name }) => localCommitTools.includes(name))) {
+      registerToolSessionApproval(tool, {
+        key: cwd,
+        dependencies: [gitCommand, environment],
+        groupOnly: true,
+        contextKey: () => checkoutKey(cwd),
+        business: {
+          version: 2, id: "git-local-commit", name: "Git 本地提交",
+          description: "允许本对话在此仓库暂存、取消暂存和本地提交。不包含推送、回滚、切换分支或执行 Shell 命令。",
+          details: [{ label: "仓库", value: cwd }],
+          tools: localCommitTools,
+        },
+      });
+    }
+  }
+  // The workbench reads the same status and commit preflight as the agent,
+  // without queuing a second agent call during a running turn.
+  return { tools, run: git, root: repository, status, conflicts, cloneGithub };
 }
 
 export const createGitReader = (cwd, options) => createGitAdapter(cwd, options);

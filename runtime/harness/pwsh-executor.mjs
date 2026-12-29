@@ -5,6 +5,7 @@ import { SandboxUnavailableError } from '@deepseek-ai/dsh-sandbox';
 import { shellOutput } from './windows-shell-output.mjs';
 import { projectScriptCall, projectScriptInvocation, resolveProjectScript } from './project-script.mjs';
 import { preparePwshCodec, pwshCodec, windowsPwshCodec } from './windows-pwsh-codec.mjs';
+import { isGitInspection } from './git-shell.mjs';
 import { projectSandboxPolicy } from './project-sandbox-policy.mjs';
 import { windowsProcessCleanup } from './windows-process-cleanup.mjs';
 
@@ -65,6 +66,8 @@ export default class CodeBuddyPwshExecutor extends SandboxPwshExecutor {
 
   async confine(spec, policy, signal) {
     if (!this.ctx.sandbox[windowsPwshCodec]) return super.confine(spec, policy, signal);
+    if (policy.mode === 'workspace-write' && await isGitInspection(spec.command, signal))
+      policy = { ...policy, mode: 'read-only' };
     const argv = await preparePwshCodec(this, spec, policy, signal);
     const prepared = await this.ctx.sandbox.confine(argv, policy, signal);
     prepared.argv[pwshCodec] = argv[pwshCodec];

@@ -27,10 +27,10 @@ import { parseGoalRequest } from './goal-request.mjs';
 import { createHash, randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from 'node:util';
 import path from "node:path";
-import { mkdir } from "node:fs/promises";
+import { mkdir, stat } from "node:fs/promises";
 import { contextUpdates, unfinishedCompactions, recoveredCompactionUpdates, publicErrorUpdate } from "./context-updates.mjs";
 import { workStatusUpdates } from "./work-status.mjs";
-import { connectGithubMcp } from './github-mcp.mjs';
+import { connectGithubMcp, disconnectGithubMcp } from './github-mcp.mjs';
 import {
   invalid,
   requireString,
@@ -114,7 +114,7 @@ import {
 const prefix = "_goose/unstable/";
 const sessionInfoFields = ['id', 'cwd', 'title', 'updatedAt', 'createdAt', 'messageCount',
   'providerId', 'modelId', 'type', 'agentProfile', 'agentSelection', 'workspaceBinding', 'projectId', 'scheduleId',
-  'readonlyHistory', 'userSetName', 'archivedAt', 'sidebarPlacement', 'workspaceOrigin', 'managementRequestId', 'globalConversation'];
+  'readonlyHistory', 'userSetName', 'archivedAt', 'sidebarPlacement', 'sidebarProjectDir', 'workspaceOrigin', 'directoryChanges', 'managementRequestId', 'globalConversation'];
 // Tool policy needs the current agent profile and extension selection, which
 // also supplies the identity checked by the extension snapshot.
 const toolPolicySessionFields = ['id', 'type', 'globalConversation', 'agentProfile',
@@ -174,6 +174,38 @@ const preferenceKeys = [
   "voiceDictationProvider",
   "voiceDictationPreferredMic",
 ];
+// Only the registered Git adapter supplies a reviewed target. Never use a
+// model-provided description for the destination or the commit being undone.
+function gitApprovalPrompt(tool) {
+  if (!tool.gitReview) return;
+  const { push, pull, revert, clone, publish } = tool.gitReview;
+  if (publish?.repoId) return `继续关联已创建的私有仓库 ${publish.target}。\n保留原仓库 ${publish.source} 为 upstream，不会推送代码。`;
+  if (publish) return `创建私有仓库 ${publish.target} 并设为 origin。\n保留原仓库 ${publish.source} 为 upstream，代码将在推送时上传。`;
+  if (clone) return `从 GitHub 克隆 ${clone.repository} 到当前空任务目录，保留提交历史。\n${clone.directory}`;
+  const args = tool.arguments;
+  if (push) {
+    const destination = push.remote_destination.replace(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\.git$/, 'GitHub · $1');
+    const action = push.remote_head === null
+      ? `将当前提交发布到新分支 ${push.branch}。`
+      : `将 ${push.outgoing_commit_count} 个提交推送到分支 ${push.branch}。`;
+    return `${action}\n${destination}\n最新提交  ${push.head.slice(0, 7)}`;
+  }
+  if (pull) return `从 ${pull.destination} 的 ${pull.branch} 分支拉取更新，合入当前分支。`;
+  if (revert) return `在 ${revert.branch} 上新建一次提交，撤销 ${revert.commit.slice(0, 7)} 的改动。\n${revert.subject}`;
+  switch (tool.name) {
+    case 'git_branch_create': return `新建并切换到本地分支 ${args.name}，保留工作区内的修改。`;
+    case 'git_branch_switch': return args.remote
+      ? `从 ${args.remote}/${args.name} 获取代码，创建并切换到本地跟踪分支 ${args.name}。`
+      : `将当前工作区切换到本地分支 ${args.name}。`;
+    case 'git_commit': return `将暂存区的改动提交到本地仓库。\n${args.message}`;
+    case 'git_stage': return `将以下 ${args.paths.length} 个文件加入本次提交。\n${args.paths.join('\n')}`;
+    case 'git_unstage': return `将以下 ${args.paths.length} 个文件移出本次提交，保留文件修改。\n${args.paths.join('\n')}`;
+    case 'git_restore': return `丢弃以下 ${args.paths.length} 个文件未暂存的修改，此操作无法撤销。\n${args.paths.join('\n')}`;
+    case 'git_conflict_continue': return `使用暂存的冲突解决结果继续 ${args.operation}。`;
+    case 'git_conflict_abort': return `中止 ${args.operation}，可能丢失解决冲突时的修改。`;
+  }
+}
+
 const modes = {
   currentModeId: "workspace-write",
   availableModes: [
@@ -297,7 +329,6 @@ function replayTranscript(session) {
   return { updates, usageUpdates, remapped };
 }
 
-const NAVIGATION_WORKSPACE_MOVE = Symbol('navigation-workspace-move');
 const queuePrompt = item => [
   ...(item.content.trim() ? [{ type: 'text', text: item.content }] : []),
   ...item.images.map(image => ({ type: 'image', data: image.data, mimeType: image.mimeType })),
@@ -904,6 +935,9 @@ export class Compat {
         globalConversation: s.globalConversation === true,
         agentProfile: (() => { const profile = sessionAgentSelection(s).profile; return profile ? { id: profile.id, name: profile.name, avatar: profile.avatar, revision: profile.revision } : undefined; })(),
         sidebarPlacement: s.sidebarPlacement,
+        sidebarProjectDir: s.sidebarProjectDir,
+        // Editing a message may fork again without changing the workspace.
+        workspaceSessionId: s.directoryChanges?.at(-1)?.nativeSessionId,
         workspaceOrigin: s.workspaceOrigin ?? (s.projectId && s.managementRequestId ? 'selected' : undefined),
         projectId: s.projectId,
         activeRunId: this.runs.latestId(s.id, state),
@@ -1260,6 +1294,21 @@ export class Compat {
         ...enabledAgentDraftTools,
         ...(await toolEnabled(s, this.settings, 'web_audit', resolvedExtensions) ? [webAuditTool({ cwd: s.cwd })] : []),
         ...(s.globalConversation ? managementTools(this, s) : []),
+        ...(!s.globalConversation && !s.scheduleId && !s.readonlyHistory && !s.agentProfile && s.type === 'code_pro' ? [{
+          name: 'set_chat_placement', rootOnly: true,
+          description: 'Only when requested: show this chat as a sidebar project (project) or return it to ordinary tasks (tasks). Cloning alone does not change sidebar placement. Keeps the same directory, history and remotes.',
+          inputSchema: { type: 'object', properties: { destination: { type: 'string', enum: ['project', 'tasks'] } },
+            additionalProperties: false, required: ['destination'] },
+          annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
+          execute: async ({ destination }) => {
+            const connection = this.active.get(s.id)?.connection;
+            if (!connection || connection.background) throw Error('请在当前聊天中操作。');
+            // A run's delivery connection already broadcasts to registered clients.
+            // Sending it back through request() registers the broadcaster as its own observer.
+            await this.moveSidebarSession(s.id, destination, connection);
+            return { destination, directory: s.cwd };
+          },
+        }] : []),
         ...(s.globalConversation && this.driver.memory ? [workspaceMemoryTool(this, s)] : []),
         ...(browserEnabled ? [browserTool({ sessionId: s.id, cwd: s.cwd, requestOwner: this,
           locale: this.clientLocales.get(s.id)?.display ?? preferences.locale,
@@ -1275,7 +1324,11 @@ export class Compat {
           ? this.memory.tools(s)
           : []),
         ...(extensions.some((e) => extensionName(e.extension) === "git")
-          ? gitTools(s.cwd)
+          ? gitTools(s.cwd, s.workspaceOrigin === 'default' &&
+              workspaceIdentity(s.directoryChanges?.[0]?.previousCwd ?? s.cwd) === workspaceIdentity(s.cwd)
+              ? { managedWorkspaceRoot: this.managedWorkspaceRoot, dataDir: this.store.directory }
+              // A different managed task still cannot inherit the enclosing checkout.
+              : { requireWorkspaceRoot: workspaceIdentity(s.cwd).startsWith(workspaceIdentity(this.managedWorkspaceRoot) + path.sep) })
           : []),
       ].filter(tool => agentAllowsTool(s.agentProfile, tool.name)),
     };
@@ -1295,6 +1348,35 @@ export class Compat {
     const result = (this.mainChangeTail ?? Promise.resolve()).then(operation);
     this.mainChangeTail = result.catch(() => {});
     return result;
+  }
+  async moveSidebarSession(sessionId, destination, connection, workingDir) {
+    const session = this.session(sessionId, { fields: ['id', 'cwd', 'globalConversation', 'readonlyHistory', 'archivedAt', 'agentProfile'] });
+    if (session.globalConversation || session.readonlyHistory || session.archivedAt || session.agentProfile)
+      throw invalid("This conversation cannot be moved");
+    if (destination !== 'tasks' && destination !== 'project')
+      throw invalid("Invalid sidebar destination");
+    if (destination === 'project' && workingDir !== undefined) {
+      if (typeof workingDir !== 'string' || !path.isAbsolute(workingDir) ||
+          !await stat(workingDir).then(entry => entry.isDirectory(), () => false))
+        throw invalid("Choose an existing absolute workspace directory");
+      if (await workspaceAgent(this.store, workingDir)) throw invalid("Start a new conversation in the agent workspace");
+      if (workspaceIdentity(session.cwd) !== workspaceIdentity(workingDir) && this.active.has(sessionId))
+        throw invalid("Stop the current turn before moving this chat");
+    }
+    // Sidebar membership never changes the native session, its lease or its folder grants.
+    await this.store.updateSession(sessionId, row => {
+      row.sidebarPlacement = destination;
+      if (destination === 'tasks' || (workingDir && workspaceIdentity(row.cwd) === workspaceIdentity(workingDir)))
+        delete row.sidebarProjectDir;
+      else if (workingDir) row.sidebarProjectDir = path.normalize(workingDir);
+    });
+    const saved = this.session(sessionId, { fields: ['cwd', 'updatedAt', 'sidebarProjectDir'] });
+    connection?.notify("session/update", {
+      sessionId,
+      update: { sessionUpdate: "session_info_update", updatedAt: saved.updatedAt,
+        _meta: { 'codebuddy/sidebarPlacement': destination, cwd: saved.cwd, sidebarProjectDir: saved.sidebarProjectDir } },
+    });
+    return { sidebarProjectDir: saved.sidebarProjectDir };
   }
   async setChatPermission(id, mode) {
     return this.mutateSession(id, async () => {
@@ -1368,6 +1450,8 @@ export class Compat {
       tool.sessionApproval?.publicSearch === true ||
       (tool.sandboxMode === 'workspace-write' && (
        (tool.pendingDraft === true && !tool.delegated) ||
+       (!tool.delegated && tool.sessionApproval?.groupOnly && tool.sessionApproval.extensionSource === 'builtin' &&
+         tool.sessionApproval.business?.presentation.id === 'git-local-commit') ||
        (tool.sessionApproval?.group === 'web_read' && tool.sessionApproval.extensionSource === 'builtin')));
     const allow = (approvedOnce = false) => {
       if (!tool.roleMember) return { kind: 'allow' };
@@ -1450,8 +1534,15 @@ export class Compat {
       }
       return { kind: 'ask', reason };
     };
-    if (safety.requiresApproval || permission === 'ask_before')
+    const githubSetup = tool.name === 'git_clone' || tool.name === 'git_publish_private';
+    if (githubSetup && (tool.delegated || !['workspace-write', 'danger-full-access'].includes(tool.sandboxMode) || !desktopNetworkAllowed()))
+      return { kind: 'deny', reason: '此操作需要在允许联网、可写的主聊天中执行。' };
+    if (safety.requiresApproval || permission === 'ask_before' || githubSetup)
       return ask(safety.explanation ?? 'The configured tool rule requires approval.');
+    // The root chat can only change its own sidebar placement, never its directory.
+    if (tool.name === 'set_chat_placement' && foreground && !tool.delegated &&
+        tool.sandboxMode === 'workspace-write' && s.type === 'code_pro' && !s.agentProfile && !s.globalConversation)
+      return allow();
     if (this.toolGrant(tool)?.allowed || this.businessGrant(tool)?.allowed || permission === 'always_allow' ||
       implicitWorkspaceAccess || tool.nativeCapability || tool.readOnly || tool.delegationControl || tool.sandboxMode === 'danger-full-access')
       return allow();
@@ -1467,7 +1558,13 @@ export class Compat {
     }
     // Remote MCP and host capabilities do not acquire file-sandbox protection
     // merely by being exposed as tools. Ask through DSH's canonical pipeline.
-    return ask('This operation runs outside the native file and command sandbox.');
+    const decision = ask('This operation runs outside the native file and command sandbox.');
+    // Only the native adapter can attest to a clean checkout. Explicit rules
+    // and safety findings have already returned above.
+    if (tool.sandboxMode === 'workspace-write' && !tool.delegated &&
+        (tool.name === 'git_branch_create' || tool.name === 'git_branch_switch' || tool.name === 'git_pull'))
+      decision.allowCleanBranch = true;
+    return decision;
   }
   async toolAvailable(s, tool, operation = {}) {
     const current = this.store.readSession(s.id, { fields: toolPolicySessionFields });
@@ -1528,10 +1625,12 @@ export class Compat {
       if (policy.permission !== 'ask_before') return true;
     }
     const toolGrant = this.toolGrant(tool), businessGrant = this.businessGrant(tool);
-    const reusable = Boolean(toolGrant && !safety.requiresApproval && currentPolicy().permission !== 'ask_before');
+    const canPresentGroup = businessGrant && (!directToolCall || approval.groupOnly) &&
+      businessPresentationForClient(approval.business.presentation, this.businessApprovalClients?.get(connection));
+    const reusable = Boolean(toolGrant && !safety.requiresApproval && currentPolicy().permission !== 'ask_before' &&
+      (!approval.groupOnly || canPresentGroup));
     if (reusable && (toolGrant?.allowed || businessGrant?.allowed)) return true;
-    const businessPresentation = reusable && businessGrant && !directToolCall
-      ? businessPresentationForClient(approval.business.presentation, this.businessApprovalClients?.get(connection)) : undefined;
+    const businessPresentation = reusable && canPresentGroup;
     const business = businessPresentation ? approval.business : undefined;
     const grant = business ? businessGrant : toolGrant;
 
@@ -1548,6 +1647,12 @@ export class Compat {
       } finally { if (cancel) signal?.removeEventListener('abort', cancel); }
       return this.approveTool(s, tool, connection, signal, directToolCall);
     }
+    const { push, revert } = tool.gitReview ?? {};
+    const acceptPreview = directToolCall && (push || revert) && !safety.requiresApproval &&
+      currentPolicy().permission !== 'ask_before';
+    const gitPrompt = tool.name === 'set_chat_placement'
+      ? (tool.arguments.destination === 'project' ? '将当前聊天设为项目，保留原文件夹和聊天记录。' : '将当前聊天移回普通任务，保留原文件夹和聊天记录。')
+      : gitApprovalPrompt(tool);
     const decision = reusable ? Promise.withResolvers() : null;
     if (decision) grant.pending = decision.promise;
     try {
@@ -1556,7 +1661,13 @@ export class Compat {
         {
           sessionId: s.id,
           _meta: {
-            ...(directToolCall ? { goose: { directToolCall: true } } : {}),
+            ...(directToolCall ? { goose: {
+              directToolCall: true,
+              ...(acceptPreview && push ? { acceptPushConfirmation: true } : {}),
+              ...(acceptPreview && revert ? { acceptRevertConfirmation: true } : {}),
+            } } : {}),
+            ...(gitPrompt && !reusable ? { codepro: { extensionSource: 'builtin',
+              permissionClass: push || tool.gitReview?.publish ? 'external_write' : 'workspace_write', authorizationScope: 'task' } } : {}),
             ...(reusable ? { codepro: { authorizationScope: 'session', authorizationTarget: approval.targetOrigin ?? tool.name, extensionSource: business ? 'builtin' : approval.extensionSource,
               ...(business ? { permissionClass: 'external_write', businessApproval: businessPresentation } : {}),
               ...(approval.group && !business ? { authorizationGroup: approval.group } : {}),
@@ -1569,7 +1680,7 @@ export class Compat {
             status: "pending",
             kind: "execute",
             rawInput: tool.arguments,
-            ...(!reusable || approval?.targetOrigin || approval?.group === 'web_read'
+            ...(gitPrompt || !reusable || approval?.targetOrigin || approval?.group === 'web_read'
               ? {
                   content: [
                     {
@@ -1579,11 +1690,7 @@ export class Compat {
                         ...(approval?.group === 'web_read' ? [reusable
                           ? '允许本会话匿名读取公开网页；不包括登录、提交、携带凭据或访问内网。'
                           : '本次操作仅访问公开网页；不包括登录、提交、携带凭据或访问内网。'] : []),
-                        ...(!reusable ? [currentPolicy().permission === 'ask_before'
-                          ? '该工具设置为每次确认。本次允许仅适用于当前操作。'
-                          : safety.requiresApproval
-                            ? '本次操作触发了额外安全确认；此次允许不会授权后续操作。'
-                            : '本次允许仅适用于当前操作；后续调用仍需按当前权限规则确认。'] : []),
+                        ...(gitPrompt ? [gitPrompt] : []),
                         ...(approval?.targetOrigin
                           ? [reusable
                               ? `会话许可仅覆盖 ${approval.targetOrigin}（匿名网页读取，仅此站点；不包括其他站点、登录或提交）。`
@@ -2804,41 +2911,23 @@ export class Compat {
         this.initialized.delete(s.id);
         return {};
       }
+      case 'github/mcp/disconnect': return disconnectGithubMcp(this, p.login);
       case 'github/mcp/connect': {
         if (this.githubMcpConnecting) return { success: false, code: 'busy' };
         this.githubMcpConnecting = true;
         try { return await connectGithubMcp(this, p.login); }
         finally { this.githubMcpConnecting = false; }
       }
-      case "session/navigation/move": {
-        const session = this.session(p.sessionId);
-        if (session.globalConversation || session.readonlyHistory || session.archivedAt)
-          throw invalid("This conversation cannot be moved");
-        if (p.destination !== 'tasks' && p.destination !== 'project')
-          throw invalid("Invalid sidebar destination");
-        if (p.destination === 'project') {
-          if (typeof p.workingDir !== 'string' || !path.isAbsolute(p.workingDir))
-            throw invalid("Choose an existing absolute workspace directory");
-          if (workspaceIdentity(session.cwd) !== workspaceIdentity(p.workingDir))
-          await this.request('_goose/unstable/session/working-dir/update', {
-            sessionId: p.sessionId, workingDir: p.workingDir, [NAVIGATION_WORKSPACE_MOVE]: true,
-          }, connection);
-        }
-        await this.store.updateSession(p.sessionId, row => {
-          row.sidebarPlacement = p.destination;
-        });
-        connection?.notify("session/update", {
-          sessionId: p.sessionId,
-          update: { sessionUpdate: "session_info_update", updatedAt: this.session(p.sessionId).updatedAt },
-        });
-        return {};
-      }
+      case "session/navigation/move":
+        if (p.destination === 'project' && p.workingDir === undefined)
+          throw invalid("Choose an existing absolute workspace directory");
+        return this.moveSidebarSession(p.sessionId, p.destination, connection, p.workingDir);
       case "session/working-dir/update": {
         const s = this.session(p.sessionId);
         if (s.globalConversation) throw invalid("The main conversation is not a project workspace");
         if (s.agentProfile || await workspaceAgent(this.store, p.workingDir)) throw invalid("Start a new conversation in the agent workspace");
         if (s.readonlyHistory) throw invalid("Imported history is read-only");
-        if (s.type === "code_pro" && !p[NAVIGATION_WORKSPACE_MOVE])
+        if (s.type === "code_pro")
           throw invalid(
             "CodePro workspaces remain bound to their task; start a new task for another project",
           );
@@ -2852,10 +2941,7 @@ export class Compat {
           !this.driver.forkWorkingDirectory
         )
           throw unsupported("session workspace change");
-        const confirmedWorkspace = operation => s.type === 'code_pro'
-          ? this.workspaces.changeSessionDirectory(s.id, p.workingDir, operation)
-          : operation();
-        return this.mutateSession(s.id, () => confirmedWorkspace(() =>
+        return this.mutateSession(s.id, () =>
           this.driver.withConversationLock(s.id, async () => {
             if (this.active.has(s.id))
               throw invalid(
@@ -2914,7 +3000,7 @@ export class Compat {
               },
             });
             return {};
-          })),
+          }),
         );
       }
       case "session/extensions/add":
@@ -3212,24 +3298,38 @@ export class Compat {
       }
       case "session/info":
         return { session: this.info(this.session(p.sessionId, { fields: sessionInfoFields })) };
-      case "session/rename":
       case "session/archive":
+        // Preparation itself checks the mutation lock. Let it settle first.
+        await this.initializing.get(p.sessionId);
+        return this.mutateSession(p.sessionId, () => {
+          const archive = async () => {
+            if (this.active.has(p.sessionId))
+              throw invalid("Stop the active turn before archiving");
+            // As on session/close, release idle stdio tools that hold the
+            // working directory. Keep the workspace and conversation on disk.
+            await this.releaseSession(this.session(p.sessionId));
+            await this.store.updateSession(p.sessionId, (s) => {
+              s.archivedAt = s.updatedAt = new Date().toISOString();
+            });
+            if (this.nativeScheduling)
+              await this.driver.nativeScheduleRequest('stop-session', { sessionId: p.sessionId });
+            return {};
+          };
+          return this.driver.withConversationLock
+            ? this.driver.withConversationLock(p.sessionId, archive)
+            : archive();
+        });
+      case "session/rename":
       case "session/unarchive": {
         this.session(p.sessionId, { fields: ['id'] });
         if (name === "session/rename") requireString(p.title, "title");
-        if (name === "session/archive" && this.active.has(p.sessionId))
-          throw invalid("Stop the active turn before archiving");
         await this.store.updateSession(p.sessionId, (s) => {
           if (name === "session/rename") {
             s.title = p.title.trim();
             s.userSetName = true;
-          } else
-            s.archivedAt =
-              name === "session/archive" ? new Date().toISOString() : null;
+          } else s.archivedAt = null;
           s.updatedAt = new Date().toISOString();
         });
-        if (name === "session/archive" && this.nativeScheduling)
-          await this.driver.nativeScheduleRequest('stop-session', { sessionId: p.sessionId });
         return {};
       }
       case "defaults/read":
@@ -3577,7 +3677,9 @@ export class Compat {
     const afterMessageId = hints?.afterMessageId;
     const presentation = typeof afterMessageId === 'string' && afterMessageId.length > 0 &&
       afterMessageId.length <= 2048 && afterMessageId !== userId ? { afterMessageId,
-        ...references, ...(hints.continuation === true ? { continuation: true } : {}) } : references;
+        ...references, ...(hints.continuation === true ? { continuation: true } : {}),
+        ...(hints.continuation === true && typeof hints.retryOf === 'string' && hints.retryOf.length > 0 &&
+          hints.retryOf.length <= 2048 && hints.retryOf !== userId ? { retryOf: hints.retryOf } : {}) } : references;
     const users = (queueBatch ? queueBatch.flatMap(item => queuePrompt(item).map(content => ({ content, id: item.id, presentation: item.presentation })))
       : p.prompt.map(content => ({ content, id: userId, presentation }))).map(({ content, id, presentation }) => ({
       sessionUpdate: "user_message_chunk",
@@ -3750,7 +3852,11 @@ export class Compat {
           : ["paused", "blocked"].includes(nativeGoal?.phase)
           ? { resumeGoal: { goalId: nativeGoal.id, revision: nativeGoal.revision } }
           : {}),
-        onToolPolicy: tool => desktopTurn.admit(tool, signal => this.toolPolicy(s, tool, signal, Boolean(connection?.ask && !connection.background))),
+        // A response retry may consult existing results but cannot repeat effects.
+        // Only the host's registered read-only tools proceed to normal admission.
+        onToolPolicy: tool => p._meta?.['codebuddy/input-origin'] === 'retry-answer' && tool.readOnly !== true
+          ? { kind: 'deny', reason: 'This response retry is read-only. Use the existing results.' }
+          : desktopTurn.admit(tool, signal => this.toolPolicy(s, tool, signal, Boolean(connection?.ask && !connection.background))),
         onDesktopTool: (tool, next) => desktopTurn.execute(tool, next),
         desktopMetadata: () => desktopTurn.metadata(),
         onPermission: tool => desktopTurn.admit(tool, signal => this.approveTool(s, tool, connection, signal)),

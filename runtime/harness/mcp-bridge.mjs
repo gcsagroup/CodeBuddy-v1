@@ -12,6 +12,7 @@ import { scopeOf, scopeChainOf } from '@deepseek-ai/dsh-scope';
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { isMcpSessionApprovalScope } from '../tool-session-approval.mjs';
+import { isGithubRepositorySearch } from '../github-mcp.mjs';
 import { agentPolicyFor } from './agent-policy.mjs';
 import { mcpDiagnostic } from './mcp-diagnostics.mjs';
 import { createNavigationJob } from './code-navigation-job.mjs';
@@ -362,7 +363,8 @@ async function applyConnection(ctx, config, navigation) {
           sourceTool: tool,
           // Match the live bundled transport and exact search operation, never a
           // remote readOnlyHint or a local command with the same display name.
-          publicSearch: config.transport === 'streamable-http' && config.serverName === 'exa' &&
+          publicSearch: isGithubRepositorySearch(config, tool) ||
+            config.transport === 'streamable-http' && config.serverName === 'exa' &&
             config.url === 'https://mcp.exa.ai/mcp' && !Object.keys(config.headers ?? {}).length &&
             config.selectedTools?.length === 1 && config.selectedTools[0] === 'web_search_exa' &&
             tool.name === 'web_search_exa' && tool.annotations?.readOnlyHint !== false,

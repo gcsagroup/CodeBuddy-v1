@@ -732,7 +732,10 @@ test("session rename, archive, search and provider removal preserve readable res
 });
 
 test('archived conversations survive restart, restore their original messages, and delete without removing workspace files', async t => {
-  const fixture = await setup(t);
+  const driver = controlledDriver();
+  const released = [];
+  driver.releaseNativeSessionCapabilities = async id => released.push(id);
+  const fixture = await setup(t, driver);
   let client = fixture.client;
   await configure(client);
   const sessionId = await newSession(client, fixture.dataDir);
@@ -741,6 +744,7 @@ test('archived conversations survive restart, restore their original messages, a
   await client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'Archive retention fixture' }] });
   const before = await client.request(ext('session/export'), { sessionId });
   await client.request(ext('session/archive'), { sessionId });
+  assert.deepEqual(released, [sessionId]);
   client = await fixture.restart();
   assert.equal((await client.request('session/list')).sessions.some(s => s.sessionId === sessionId), false);
   const archive = (await client.request('session/list', { _meta: { includeArchived: true } })).sessions.find(s => s.sessionId === sessionId);
@@ -755,6 +759,24 @@ test('archived conversations survive restart, restore their original messages, a
   assert.equal((await client.request('session/list', { _meta: { includeArchived: true } })).sessions.some(s => s.sessionId === sessionId), false);
   await assert.rejects(client.request(ext('session/unarchive'), { sessionId }));
   assert.equal(await readFile(file, 'utf8'), 'Keep my project file');
+});
+
+test('answer retry allows native reads but never replays writes, including with full access', async t => {
+  const decisions = [];
+  const driver = controlledDriver(async (_id, _content, { onToolPolicy }) => {
+    for (const name of ['read', 'git_commit', 'git_push', 'pwsh']) {
+      decisions.push((await onToolPolicy({ id: name, name, arguments: {}, nativeCapability: true, readOnly: name === 'read' })).kind);
+    }
+    return { stopReason: 'end_turn' };
+  });
+  const { client, dataDir } = await setup(t, driver); await configure(client);
+  const sessionId = await newSession(client, dataDir);
+  await client.request('session/set_mode', { sessionId, modeId: 'danger-full-access' });
+  const prompt = [{ type: 'text', text: 'Retry this response' }];
+  await client.request('session/prompt', { sessionId, prompt, _meta: { 'codebuddy/input-origin': 'retry-answer' } });
+  assert.deepEqual(decisions.splice(0), ['allow', 'deny', 'deny', 'deny']);
+  await client.request('session/prompt', { sessionId, prompt });
+  assert.deepEqual(decisions, ['allow', 'allow', 'allow', 'allow']);
 });
 
 test('native mode selection changes during a prompt without a second product approval decision', async t => {

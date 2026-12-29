@@ -1,8 +1,61 @@
 import test from 'node:test';
+import { join } from 'node:path';
+import { workspaceIdentity } from '../workspaces.mjs';
 import assert from 'node:assert/strict';
 import { fixture, messageText } from './fixtures/agent-member-harness.mjs';
 
 const names = body => body.tools?.map(tool => tool.function.name) ?? [];
+
+test('Git publishing reveals the actual push and preview arguments on the next request', { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const cwd = join(f.root, 'project');
+  const lease = await f.request('_goose/unstable/workspace/lease/acquire', {
+    requestedPath: cwd, expectedState: 'missing', expectedIdentity: workspaceIdentity(cwd),
+  });
+  const { sessionId } = await f.request('session/new', { cwd, mcpServers: [],
+    _meta: { workspaceMode: 'codepro', workspaceLeaseId: lease.leaseId } });
+  await f.prompt(sessionId, f.plan([{ name: 'search_mcp_tools', arguments: { names: ['git_publish_private'] } }]));
+  const tools = f.requests.at(-1).tools.map(tool => tool.function);
+  const required = name => tools.find(tool => tool.name === name)?.parameters.required;
+  assert.deepEqual(required('git_publish_private'), ['name']);
+  assert.deepEqual(required('git_push_preview'), ['remote', 'branch']);
+  assert.deepEqual(required('git_push'), ['remote', 'branch', 'preflight_id']);
+  assert.ok(names(f.requests[0]).includes('set_chat_placement'));
+  assert.ok(!names(f.requests[0]).includes('git_push'));
+  assert.ok(!names(f.requests.at(-1)).includes('git_pull'));
+});
+
+test('Git discovery loads only scoped schemas without executing or granting writes', { timeout: 45000 }, async t => {
+  const f = await fixture(t);
+  const ask = { name: 'search_mcp_tools', arguments: { query: '@git' } };
+  const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.prompt(sessionId, f.plan([ask]));
+  assert.match(f.requests[0].messages.map(messageText).join('\n'), /@git/);
+  assert.ok(!names(f.requests[0]).includes('git_push'));
+  for (const name of ['git_stage', 'git_status', 'git_commit', 'git_push_preview', 'git_push', 'git_branches', 'git_branch_create', 'git_pull', 'git_revert_preview', 'git_revert'])
+    assert.ok(names(f.requests.at(-1)).includes(name), name);
+  const second = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.prompt(second.sessionId, f.plan([{ ...ask, arguments: { names: ['@git'] } }]));
+  assert.ok(names(f.requests.at(-1)).includes('git_push_preview'));
+  const third = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  await f.prompt(third.sessionId, f.plan([{ ...ask, arguments: { query: 'git' } },
+    { ...ask, arguments: { names: ['read', 'write', 'edit', process.platform === 'win32' ? 'pwsh' : 'bash'] } }]));
+  for (const tool of ['git_status', 'git_diff', 'git_push', 'read', 'write', 'edit'])
+    assert.ok(names(f.requests.at(-1)).includes(tool), tool);
+  const mixed = await f.request('session/new', { cwd: f.root, mcpServers: [] });
+  const load = names => ({ name: 'search_mcp_tools', arguments: { names } });
+  await f.prompt(mixed.sessionId, f.plan([ask,
+    { ...ask, arguments: { query: '@code' } },
+    load(['git_clone', 'skill', 'web_fetch']),
+  ]));
+  const diff = f.requests.at(-1).tools.find(t => t.function.name === 'git_diff');
+  assert.deepEqual(diff?.function.parameters.required, ['scope']);
+  assert.ok(names(f.requests.at(-1)).includes('git_status'));
+  const restricted = await f.createRole({ name: 'Reader', capabilities: 'selected', tools: ['read'], skills: [] });
+  await f.prompt(restricted.sessionId, f.plan([ask]));
+  assert.ok(!names(f.requests.at(-1)).some(name => name.startsWith('git_')));
+  assert.ok(!names(f.requests.at(-1)).includes('set_chat_placement'));
+});
 
 for (const main of ['default', 'saved coordinator'])
 test(`${main} receives the scoped delegation entry and guidance when needed`, { timeout: 45000 }, async t => {

@@ -7,6 +7,7 @@ import {
   readFile,
   writeFile,
   realpath,
+  rm,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -46,8 +47,45 @@ async function fixture() {
   });
   const call = (name, args = {}, execution) =>
     tools.find((tool) => tool.name === name).execute(args, execution);
-  return { root, cwd, name, git, tools, call };
+  return { root, cwd, name, git, tools, call, env };
 }
+
+test("chat counts the entire status before bounding the preview and never authorizes a partial index", async (t) => {
+  const f = await fixture();
+  t.after(() => rm(f.root, { recursive: true, force: true }));
+  const oid = f.git("rev-parse", ":" + f.name).trim();
+  // Index-only additions are also missing in the working tree (AD).
+  execFileSync("git", ["update-index", "--index-info"], {
+    cwd: f.cwd, env: f.env, windowsHide: true,
+    input: Array.from({ length: 2000 }, (_, i) => `100644 ${oid}\titem-${i}\n`).join(""),
+  });
+  const state = await f.call("git_status");
+  assert.deepEqual(state.counts, {
+    total: 2002, staged: 2001, unstaged: 2001, untracked: 1, untracked_directories: 0, conflicted: 0,
+  });
+  assert.equal(state.truncated, true);
+  assert.ok(state.entries.length > 0 && state.entries.length < 100);
+  assert.equal(state.commit_preflight_id, undefined);
+  const panel = await createGitReader(f.cwd).status(f.cwd);
+  assert.equal(panel.entries.length, 2000);
+});
+
+test("chat status groups untracked directories, while staged reviews still use complete paths", async (t) => {
+  const f = await fixture();
+  t.after(() => rm(f.root, { recursive: true, force: true }));
+  await mkdir(path.join(f.cwd, "cache"));
+  await writeFile(path.join(f.cwd, "cache", "entry.txt"), "untracked");
+  f.git("config", "status.showUntrackedFiles", "all");
+  const staged = await f.call("git_status");
+  assert.ok(staged.commit_preflight_id);
+  assert.ok(staged.entries.some(e => e.path === "cache/entry.txt"));
+  f.git("rm", "--cached", "-f", "--", f.name);
+  for (const state of [await f.call("git_status"), (await f.call("git_repository_snapshot")).status]) {
+    assert.equal(state.counts.untracked_directories, 1);
+    assert.ok(state.entries.some(e => e.path === "cache/" && e.index_status === "?"));
+    assert.equal(state.commit_preflight_id, undefined);
+  }
+});
 
 test("real unborn repository snapshot matches frozen renderer and keeps index, HEAD and files unchanged", async (t) => {
   const f = await fixture();
@@ -126,7 +164,9 @@ test("real unborn repository snapshot matches frozen renderer and keeps index, H
             namespace: "fixture",
           }));
           builder.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
-            contents: `export const getAcpControlClient = async () => globalThis[${JSON.stringify(key)}];`,
+            contents: `export const getAcpControlClient = async () => globalThis[${JSON.stringify(key)}];
+              export const callConfirmedGitAction = async (sessionId, name, args) =>
+                (await getAcpControlClient()).goose.toolsCall_unstable({ sessionId, name, arguments: args });`,
             loader: "js",
           }));
         },
@@ -288,7 +328,10 @@ test("conflict stages are read from the actual index without making a commit or 
       { path: f.name, code: "UU", kind: "both_modified", stages: [1, 2, 3] },
     ],
   });
-  assert.equal((await f.call("git_status")).entries[0].index_status, "U");
+  const status = await f.call("git_status");
+  assert.equal(status.entries[0].index_status, "U");
+  assert.equal(status.counts.conflicted, 1);
+  assert.equal(status.counts.staged, 0);
   assert.deepEqual(await readFile(path.join(f.cwd, ".git/index")), index);
   assert.equal(f.git("for-each-ref").trim(), "");
 });

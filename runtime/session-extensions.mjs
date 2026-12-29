@@ -1,4 +1,5 @@
 import { protectSecret, revealSecret } from "./secrets.mjs";
+import { matchesActiveGithubCli } from "./github-mcp.mjs";
 import path from "node:path";
 import { invalid } from "./providers.mjs";
 import { mcpToolCallTimeoutMs } from './mcp-settings.mjs';
@@ -199,7 +200,13 @@ export async function harnessMcpServer(
   for (const key of ext.envKeys ?? [])
     if (!Object.hasOwn(resolved, key)) {
       const entry = state.config[key];
-      if (entry?.secret) resolved[key] = await revealSecret(entry.secret);
+      if (entry?.secret) {
+        const value = await revealSecret(entry.secret);
+        if (key === "CODEBUDDY_GITHUB_MCP_TOKEN" && entry.githubCliLogin &&
+            (server.command || server.name !== "github_official" || server.url !== "https://api.githubcopilot.com/mcp/" ||
+             !await matchesActiveGithubCli(value))) continue;
+        resolved[key] = value;
+      }
       else if (typeof entry?.value === "string") resolved[key] = entry.value;
     }
   const pattern = server.command

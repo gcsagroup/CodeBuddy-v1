@@ -5,8 +5,19 @@ import os from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
 import { Compat } from '../compat.mjs';
-import { connectGithubMcp } from '../github-mcp.mjs';
+import { connectGithubMcp, disconnectGithubMcp, matchesActiveGithubCli } from '../github-mcp.mjs';
 import { revealSecret } from '../secrets.mjs';
+
+test('only repository search on the official live GitHub transport qualifies for automatic search', async () => {
+  const { isGithubRepositorySearch } = await import('../github-mcp.mjs');
+  const config = { serverName: 'github_official', transport: 'streamable-http', url: 'https://api.githubcopilot.com/mcp/' };
+  const search = { name: 'search_repositories', annotations: { readOnlyHint: true } };
+  assert.equal(isGithubRepositorySearch(config, search), true);
+  for (const change of [{ serverName: 'mirror' }, { transport: 'stdio' }, { url: 'https://example.org/mcp/' }])
+    assert.equal(isGithubRepositorySearch({ ...config, ...change }, search), false);
+  for (const change of [{ name: 'get_file_contents' }, { name: 'create_repository' }, { annotations: { destructiveHint: true } }, { annotations: { readOnlyHint: false } }])
+    assert.equal(isGithubRepositorySearch(config, { ...search, ...change }), false);
+});
 
 async function fixture() {
   const root = await mkdtemp(path.join(os.tmpdir(), 'codebuddy-github-mcp-'));
@@ -38,6 +49,29 @@ test('explicit GitHub connection verifies the official endpoint and atomically s
   assert.equal(store.read().extensions.find(e => e.configKey === 'github_official').enabled, true);
   assert.ok(!(await readFile(path.join(root, 'state.json'), 'utf8')).includes(token));
 });
+test('sign-out revokes only the managed account and cancels in-flight verification', async () => {
+  const { host, store } = await fixture();
+  const run = async args => args[1] === 'status' ? account('octocat') : token;
+  host.testExtension = async () => ({ tools: [] });
+  assert.equal((await connectGithubMcp(host, 'octocat', { run })).success, true);
+  assert.equal(await matchesActiveGithubCli(token, run), true);
+  assert.equal(await matchesActiveGithubCli(token, async () => 'other'), false);
+  assert.equal(await matchesActiveGithubCli(token, async () => { throw Error(); }), false);
+  const revision = host.settings.extensionRevision;
+  assert.equal((await disconnectGithubMcp(host, 'other')).removed, false);
+  assert.equal(store.read().config.CODEBUDDY_GITHUB_MCP_TOKEN.githubCliLogin, 'octocat');
+  assert.equal((await disconnectGithubMcp(host, 'octocat')).removed, true);
+  assert.equal(store.read().config.CODEBUDDY_GITHUB_MCP_TOKEN, undefined);
+  assert.ok(host.settings.extensionRevision > revision);
+  host.testExtension = async () => { await disconnectGithubMcp(host, 'octocat'); };
+  assert.equal((await connectGithubMcp(host, 'octocat', { run })).success, false);
+  assert.equal(store.read().config.CODEBUDDY_GITHUB_MCP_TOKEN, undefined);
+  await store.update(state => { state.config.CODEBUDDY_GITHUB_MCP_TOKEN = { value: 'manual' }; });
+  assert.equal((await connectGithubMcp(host, 'octocat', { run })).code, 'independent_credentials');
+  assert.equal((await disconnectGithubMcp(host, 'octocat')).removed, false);
+  assert.equal(store.read().config.CODEBUDDY_GITHUB_MCP_TOKEN.value, 'manual');
+});
+
 test('failed verification, changed account and custom endpoints never save or leak credentials', async () => {
   const { host, store } = await fixture();
   host.testExtension = async () => { throw new Error(token); };

@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import cp, { execFileSync } from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
+import { promisify } from "node:util";
 import {
   mkdtemp,
   mkdir,
@@ -56,6 +58,316 @@ async function fixture(t) {
   return { root, local, peer, remote, git, call };
 }
 
+test("an empty linked folder tracks the verified remote main without overwriting local files", async (t) => {
+  const { local, peer, git } = await fixture(t);
+  git(local, "push", "origin", "main");
+  const args = { name: "main", remote: "origin", expected_head: git(local, "rev-parse", "HEAD") };
+  const track = gitTools(peer).find(tool => tool.name === "git_branch_switch");
+  const file = path.join(peer, "file.txt");
+  await writeFile(file, "mine");
+  await assert.rejects(track.execute(args, {}), /local changes/);
+  assert.equal(await readFile(file, "utf8"), "mine");
+  await rm(file);
+  await assert.rejects(track.execute({ ...args, expected_head: "a".repeat(40) }, {}), /Remote branch changed/);
+  assert.equal(git(peer, "branch", "--list"), "");
+  await track.execute(args, {});
+  assert.equal(git(peer, "rev-parse", "--abbrev-ref", "@{u}"), "origin/main");
+  assert.equal(git(peer, "rev-parse", "HEAD"), args.expected_head);
+  assert.equal(await readFile(file, "utf8"), "baseline\n");
+});
+
+test("switching to a teammate's branch tracks only the selected tip without overwriting local work", async (t) => {
+  const { local, peer, git, call } = await fixture(t);
+  git(local, "push", "origin", "main");
+  git(peer, "fetch", "origin");
+  git(peer, "switch", "-c", "qa/shared", "origin/main");
+  await writeFile(path.join(peer, "peer.txt"), "from peer");
+  git(peer, "add", "peer.txt");
+  git(peer, "commit", "-m", "peer");
+  git(peer, "push", "origin", "qa/shared");
+  const args = { name: "qa/shared", remote: "origin", expected_head: git(peer, "rev-parse", "HEAD") };
+  await assert.rejects(call("git_branch_switch", { ...args, expected_head: git(local, "rev-parse", "HEAD") }), /Remote branch changed/);
+  assert.equal(git(local, "branch", "--show-current"), "main");
+  await writeFile(path.join(local, "file.txt"), "local work");
+  await assert.rejects(call("git_branch_switch", args), /local changes/);
+  assert.equal(await readFile(path.join(local, "file.txt"), "utf8"), "local work");
+  await writeFile(path.join(local, "file.txt"), "baseline\n");
+  assert.deepEqual(await call("git_branch_switch", args), { branch: args.name, created: true });
+  assert.equal(git(local, "rev-parse", "--abbrev-ref", "@{u}"), "origin/qa/shared");
+  assert.equal(git(local, "rev-parse", "HEAD"), args.expected_head);
+  assert.equal(await readFile(path.join(local, "peer.txt"), "utf8"), "from peer");
+  await writeFile(path.join(peer, "peer.txt"), "updated");
+  git(peer, "commit", "-am", "update");
+  git(peer, "push", "origin", "qa/shared");
+  const pull = { remote: "origin", branch: args.name, expected_head: args.expected_head };
+  await assert.rejects(call("git_pull", pull), /Remote branch changed/);
+  assert.equal(git(local, "rev-parse", "HEAD"), args.expected_head);
+  pull.expected_head = git(peer, "rev-parse", "HEAD");
+  await assert.rejects(call("git_pull", { ...pull, branch: "main" }), /upstream/);
+  assert.equal((await call("git_pull", pull)).status, "pulled");
+  assert.equal(git(local, "rev-parse", "HEAD"), pull.expected_head);
+  git(local, "switch", "main");
+  await assert.rejects(call("git_branch_switch", args), /already exists/);
+  assert.equal(git(local, "branch", "--show-current"), "main");
+});
+
+test("revert binds the branch and HEAD, preserves later edits and rejects dirty tracked files", async (t) => {
+  const { local, git, call } = await fixture(t);
+  const file = path.join(local, "file.txt");
+  const contents = (price, city) =>
+    [price, 1, 2, 3, 4, 5, 6, 7, city, ""].join("\n");
+  const save = async (price, city) => {
+    await writeFile(file, contents(price, city));
+    git(local, "commit", "-am", city);
+  };
+  await save(5, "London");
+  await save(8, "London");
+  const commit = git(local, "rev-parse", "HEAD");
+  const inspect = () =>
+    call("git_revert_preview", { commit: commit.slice(0, 9) });
+  const apply = ({ preflight_id }) =>
+    call("git_revert", { commit, preflight_id });
+  const early = await inspect();
+  await save(8, "Paris");
+  await assert.rejects(apply(early), /stale/);
+  const review = await inspect();
+  git(local, "switch", "-c", "another");
+  await assert.rejects(apply(review), /stale/);
+  git(local, "switch", "main");
+  await writeFile(file, "mine");
+  await assert.rejects(apply(review), /tracked/);
+  assert.equal(await readFile(file, "utf8"), "mine");
+  await writeFile(file, contents(8, "Paris"));
+  const result = await apply(review);
+  assert.equal(result.status, "reverted");
+  assert.equal(git(local, "rev-parse", "HEAD^"), review.head);
+  assert.equal(await readFile(file, "utf8"), contents(5, "Paris"));
+  await assert.rejects(apply(review), /stale/);
+  await assert.rejects(
+    call("git_revert_preview", { commit: "--all" }),
+    /commit hash/,
+  );
+});
+
+test("revert cannot overwrite ignored local content created after preview", async (t) => {
+  const { local, git, call } = await fixture(t);
+  git(local, "rm", "file.txt");
+  git(local, "commit", "-m", "remove file");
+  const { commit, preflight_id } = await call("git_revert_preview", {
+    commit: "HEAD",
+  });
+  await writeFile(path.join(local, ".git/info/exclude"), "file.txt\n");
+  const file = path.join(local, "file.txt");
+  await writeFile(file, "mine");
+  assert.equal(git(local, "status", "--porcelain"), "");
+  await assert.rejects(call("git_revert", { commit, preflight_id }), /ignored/);
+  assert.equal(await readFile(file, "utf8"), "mine");
+});
+
+test("commit refuses index drift, even for a previously reviewed path", async (t) => {
+  const { local, git, call } = await fixture(t);
+  const file = path.join(local, "file.txt");
+  const head = git(local, "rev-parse", "HEAD");
+  await writeFile(file, "reviewed\n");
+  await call("git_stage", { paths: ["file.txt"] });
+  const { commit_preflight_id: preflight_id } = await call("git_status");
+  const commit = () =>
+    call("git_commit", { message: "only reviewed", preflight_id });
+  await writeFile(path.join(local, "other.txt"), "colleague\n");
+  git(local, "add", "other.txt");
+  await assert.rejects(commit(), /changed/);
+  assert.equal(git(local, "show", ":other.txt"), "colleague");
+  git(local, "restore", "--staged", "other.txt");
+  await writeFile(file, "replaced\n");
+  git(local, "add", "file.txt");
+  await assert.rejects(commit(), /changed/);
+  assert.equal(git(local, "rev-parse", "HEAD"), head);
+});
+
+test("commit updates only the checked-out branch when a tag shares its name", async (t) => {
+  const { local, git, call } = await fixture(t);
+  const head = git(local, "rev-parse", "HEAD");
+  git(local, "tag", "main");
+  git(local, "branch", "heads/main", head);
+  await writeFile(path.join(local, "file.txt"), "new\n");
+  git(local, "add", "file.txt");
+  const { commit_preflight_id: preflight_id } = await call("git_status");
+  const receipt = await call("git_commit", { message: "test", preflight_id });
+  assert.equal(receipt.commit, git(local, "rev-parse", "refs/heads/main"));
+  assert.equal(git(local, "rev-parse", "refs/heads/heads/main"), head);
+  assert.equal(git(local, "rev-parse", "refs/tags/main"), head);
+});
+
+test("a conflicting revert stays local and flows through existing abort and continue", async (t) => {
+  const { local, git, call } = await fixture(t);
+  const file = path.join(local, "file.txt");
+  const clean = path.join(local, "clean.txt");
+  await writeFile(clean, "one");
+  git(local, "add", "clean.txt");
+  git(local, "commit", "-m", "original");
+  await writeFile(clean, "two");
+  await writeFile(file, "two\n");
+  git(local, "commit", "-am", "two");
+  const commit = git(local, "rev-parse", "HEAD");
+  await writeFile(file, "three\n");
+  git(local, "commit", "-am", "three");
+  const head = git(local, "rev-parse", "HEAD");
+  const attempt = async () => {
+    const { preflight_id } = await call("git_revert_preview", { commit });
+    const result = await call("git_revert", { commit, preflight_id });
+    assert.equal(result.status, "conflict");
+    assert.equal(result.operation, "revert");
+    assert.equal(result.conflicts[0].path, "file.txt");
+    assert.equal(git(local, "rev-parse", "HEAD"), head);
+  };
+  await attempt();
+  const unrelated = path.join(local, "mine.txt");
+  await writeFile(unrelated, "keep me");
+  git(local, "add", "mine.txt");
+  const blocked = await call("git_conflict_abort_preview");
+  assert.match(blocked.blocked_reasons.join(), /mine.txt/);
+  await assert.rejects(
+    call("git_conflict_abort", {
+      operation: "revert",
+      preflight_id: blocked.preflight_id,
+    }),
+    /Unrelated/,
+  );
+  assert.equal(git(local, "show", ":mine.txt"), "keep me");
+  assert.equal(await readFile(unrelated, "utf8"), "keep me");
+  git(local, "restore", "--staged", "mine.txt");
+  await writeFile(clean, "extra edit");
+  git(local, "add", "clean.txt");
+  const changed = await call("git_conflict_abort_preview");
+  assert.match(changed.blocked_reasons.join(), /clean.txt/);
+  git(local, "restore", "--staged", "--worktree", "--source=AUTO_MERGE", "clean.txt");
+  const { preflight_id } = await call("git_conflict_abort_preview");
+  await call("git_conflict_abort", { operation: "revert", preflight_id });
+  assert.equal(await readFile(file, "utf8"), "three\n");
+  await attempt();
+  await writeFile(file, "resolved\n");
+  await call("git_stage", { paths: ["file.txt"] });
+  git(local, "add", "mine.txt");
+  await assert.rejects(
+    call("git_conflict_continue", { operation: "revert" }),
+    /Unrelated/,
+  );
+  assert.equal(git(local, "rev-parse", "HEAD"), head);
+  assert.equal(git(local, "show", ":mine.txt"), "keep me");
+  git(local, "restore", "--staged", "mine.txt");
+  await rm(unrelated);
+  await call("git_conflict_continue", { operation: "revert" });
+  assert.equal(git(local, "rev-parse", "HEAD^"), head);
+  assert.equal(git(local, "status", "--porcelain"), "");
+});
+
+test("push checks files introduced only in merge resolutions even if later removed", async (t) => {
+  const { local, git, call } = await fixture(t);
+  git(local, "switch", "-c", "side");
+  await writeFile(path.join(local, "side"), "branch");
+  git(local, "add", "side");
+  git(local, "commit", "-m", "side");
+  git(local, "switch", "main");
+  git(local, "merge", "--no-ff", "--no-commit", "side");
+  await writeFile(path.join(local, ".env"), "fixture only");
+  git(local, "add", "-f", ".env");
+  git(local, "commit", "-m", "merge resolution");
+  const target = { remote: "origin", branch: "main" };
+  const merged = await call("git_push_preview", target);
+  assert.deepEqual(merged.sensitive_paths, [".env"]);
+  git(local, "rm", ".env");
+  git(local, "commit", "-m", "remove again");
+  const preview = await call("git_push_preview", target);
+  assert.deepEqual(preview.sensitive_paths, [".env"]);
+  assert.ok(preview.blocked_reasons.length);
+  await assert.rejects(
+    call("git_push", { ...target, preflight_id: preview.preflight_id }),
+  );
+});
+
+test("first publish separates already reachable history, including non-default branches and repeated paths", async (t) => {
+  const { local, git, call } = await fixture(t);
+  git(local, "push", "origin", "main");
+  git(local, "switch", "-c", "release");
+  await writeFile(path.join(local, "old.txt"), "release\n");
+  git(local, "add", "old.txt");
+  git(local, "commit", "-m", "release");
+  git(local, "push", "origin", "release");
+  git(local, "switch", "-c", "topic");
+  const target = { remote: "origin", branch: "topic" };
+  const same = await call("git_push_preview", target);
+  assert.equal(same.first_push.new_count, 0);
+  assert.equal(same.first_push.inherited_count, 2);
+  await writeFile(path.join(local, "file.txt"), "topic\n");
+  git(local, "commit", "-am", "topic");
+  // A stale tracking ref must not cause the new commit to disappear.
+  git(local, "update-ref", "refs/remotes/origin/release", "HEAD");
+  const preview = await call("git_push_preview", target);
+  assert.equal(preview.outgoing_commit_count, 3);
+  assert.deepEqual(preview.first_push.new_commits.map(c => c.subject), ["topic"]);
+  assert.deepEqual(preview.first_push.new_paths, ["file.txt"]);
+  assert.deepEqual(preview.first_push.historical_paths, ["old.txt"]);
+  assert.equal(preview.first_push.inherited_count, 2);
+  await call("git_push", { ...target, preflight_id: preview.preflight_id });
+  assert.equal((await call("git_push_preview", target)).first_push, undefined);
+});
+
+test("chat pull binds the approved destination and local branch even without expected_head", async t => {
+  const { local, peer, remote, git } = await fixture(t);
+  git(local, "push", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  git(peer, "commit", "--allow-empty", "-m", "unexpected");
+  const before = git(local, "rev-parse", "HEAD");
+  const pull = gitTools(local).find(tool => tool.name === "git_pull");
+  const args = { remote: "origin", branch: "main" };
+  const { pull: approvedPull } = await pull.beforeApproval(args);
+  git(local, "remote", "set-url", "origin", peer);
+  await assert.rejects(pull.execute(args, { approvedPull }), /changed after approval/);
+  assert.equal(git(local, "rev-parse", "origin/main"), before);
+  assert.equal(git(local, "rev-parse", "HEAD"), before);
+  git(local, "remote", "set-url", "origin", remote);
+  git(local, "switch", "-c", "different");
+  await assert.rejects(pull.execute(args, { approvedPull }), /changed after approval/);
+  const next = await pull.beforeApproval(args);
+  assert.equal((await pull.execute(args, { approvedPull: next.pull })).status, "pulled");
+});
+
+test("push never follows a changed checkout or remote after confirmation", async t => {
+  // Inject a competing Git client at the last possible boundary before spawn.
+  const original = cp.execFile;
+  const exec = promisify(original);
+  let beforePush;
+  cp.execFile = (...args) => original(...args);
+  cp.execFile[promisify.custom] = (binary, args, options) => {
+    if (args.includes("push")) beforePush();
+    return exec(binary, args, options);
+  };
+  let isolated;
+  try {
+    syncBuiltinESMExports();
+    isolated = await import("../git-extension.mjs?push-race");
+  } finally {
+    cp.execFile = original;
+    syncBuiltinESMExports();
+  }
+  const { root, local, remote, git, call } = await fixture(t);
+  const other = path.join(root, "other.git");
+  git(root, "init", "--bare", other);
+  const target = { remote: "origin", branch: "main" };
+  const preview = await call("git_push_preview", target);
+  beforePush = () => {
+    git(local, "commit", "--allow-empty", "-m", "not approved");
+    git(local, "remote", "set-url", "origin", other);
+    git(local, "config", `url.${other}.insteadOf`, remote);
+  };
+  const push = isolated.gitTools(local).find(tool => tool.name === "git_push");
+  await push.execute({ ...target, preflight_id: preview.preflight_id });
+  assert.notEqual(git(local, "rev-parse", "HEAD"), preview.head);
+  assert.equal(git(other, "for-each-ref"), "");
+  assert.equal(git(remote, "rev-parse", "main"), preview.head);
+  assert.equal(git(local, "for-each-ref", "refs/remotes/origin"), "");
+});
+
 test("real remote lifecycle: preview, first push, tracking, incoming pull, divergence refusal and stale push", async (t) => {
   const f = await fixture(t);
   const { local, peer, remote, git, call } = f;
@@ -63,7 +375,12 @@ test("real remote lifecycle: preview, first push, tracking, incoming pull, diver
   const initial = await call("git_push_preview", target);
   assert.deepEqual(initial.blocked_reasons, []);
   assert.equal(initial.outgoing_commit_count, 1);
+  assert.equal(initial.remote_head, null);
   await call("git_push", { ...target, preflight_id: initial.preflight_id });
+  const published = await call("git_push_preview", target);
+  assert.equal(published.remote_head, git(remote, "rev-parse", "main"));
+  assert.equal(published.head, published.remote_head);
+  assert.equal(published.remote_committed_at, git(remote, "log", "-1", "--format=%cI", "main"));
   assert.equal(
     git(remote, "rev-parse", "main"),
     git(local, "rev-parse", "HEAD"),
@@ -77,6 +394,9 @@ test("real remote lifecycle: preview, first push, tracking, incoming pull, diver
   git(peer, "add", ".");
   git(peer, "commit", "-m", "incoming");
   git(peer, "push", "origin", "main");
+  const incoming = await call("git_push_preview", target);
+  assert.equal(incoming.remote_head, git(peer, "rev-parse", "main"));
+  assert.equal(incoming.remote_committed_at, undefined);
   await call("git_pull", target);
   assert.equal(
     await readFile(path.join(local, "incoming.txt"), "utf8"),
@@ -84,7 +404,10 @@ test("real remote lifecycle: preview, first push, tracking, incoming pull, diver
   );
   await writeFile(path.join(local, "file.txt"), "local update\n");
   await call("git_stage", { paths: ["file.txt"] });
-  await call("git_commit", { message: "local update" });
+  await call("git_commit", {
+    message: "local update",
+    preflight_id: (await call("git_status")).commit_preflight_id,
+  });
   const preview = await call("git_push_preview", target);
   assert.equal(preview.outgoing_commit_count, 1);
   await call("git_branch_create", { name: "fixture/feature" });

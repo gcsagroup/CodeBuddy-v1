@@ -31,6 +31,7 @@ import { fallbackSessionTitle, normalizeSessionTitle } from '@deepseek-ai/dsh-se
 import { isPlaceholderTitle } from '../session-titles.mjs';
 
 import { ensureGitEnvironment } from '../git-environment.mjs';
+import { checkGitShell } from './git-shell.mjs';
 import { mountNativeSchedule } from './native-schedule.mjs';
 import { SCHEDULE_CONTROL_TOOLS, parseSchedulePauseRequest } from './native-schedule-controls.mjs';
 import { TYPERT as NATIVE_SCHEDULE_RPC } from '@deepseek-ai/dsh-schedule/typert';
@@ -186,6 +187,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const approvalOwners = new WeakMap();
   const builtinApprovals = new WeakMap();
   const builtinDefinitions = new WeakMap();
+  const approvalChecks = new WeakMap();
   const builtinBusinessApprovals = new WeakMap();
   const initialPermissions = new Map();
   const approvalCalls = new Map();
@@ -425,6 +427,15 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const teamWorkspace = createTeamWorkspace(ctx);
   installTeamFileObservation(ctx, settingsFor);
   installMemberFileLimits(ctx, memberBindings);
+  // Use the native resolved target, including for edits made by a child agent.
+  // A file edit must not substitute for a Git operation or change its config.
+  const guardGitMetadata = (target, actor, next) => {
+    if (actor?.agent && ctx.fs.processPath(target).split(/[\\/]/).some(part => /^\.git[. ]*$/i.test(part)))
+      throw new Error('Direct edits to Git metadata are unavailable. Use the Git tools or ask the user to configure Git.');
+    return next();
+  };
+  ctx.on('fs/write-intent', guardGitMetadata, { prepend: true });
+  ctx.on('fs/edit-intent', guardGitMetadata, { prepend: true });
   const goalOwner = ctx.goals[symbols.original];
   const completeGoal = goalOwner.complete;
   goalOwner.complete = function(agent, ref) {
@@ -481,7 +492,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     };
   }
 
-  function builtinBusinessApproval(exec, rootAgent, registration, binding) {
+  function builtinBusinessApproval(exec, rootAgent, registration, binding, context) {
     const presentation = registration.scope.business;
     if (!presentation) return undefined;
     const names = presentation.tools ?? [exec.name];
@@ -501,8 +512,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     let groups = builtinBusinessApprovals.get(rootAgent);
     if (!groups) { groups = new Map(); builtinBusinessApprovals.set(rootAgent, groups); }
     let group = groups.get(presentation.id);
-    if (!group || group.bindings.length !== bindings.length || bindings.some((member, index) => group.bindings[index] !== member)) {
-      group = { identity: presentation.tools ? Object.freeze({}) : binding.identity, bindings };
+    if (!group || group.context !== context || group.bindings.length !== bindings.length || bindings.some((member, index) => group.bindings[index] !== member)) {
+      group = { identity: presentation.tools ? Object.freeze({}) : binding.identity, bindings, context };
       groups.set(presentation.id, group);
     }
     return { identity: group.identity, presentation,
@@ -518,11 +529,18 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (!registration || !binding || !sameToolSessionScope(registration.scope, binding.scope) ||
       toolSessionApprovalScope(registration.tool) !== registration.scope || !(await registration.scope.accepts(exec.arguments))) return undefined;
     exec.signal.throwIfAborted();
-    const business = builtinBusinessApproval(exec, rootAgent, registration, binding);
+    // A checkout can change without the host rebuilding the session tools.
+    const { groupOnly, contextKey } = registration.scope;
+    if (groupOnly && exec.agent !== rootAgent) return undefined;
+    const context = contextKey?.();
+    if (contextKey && !context) return undefined;
+    const business = builtinBusinessApproval(exec, rootAgent, registration, binding, context);
+    if (groupOnly && !business) return undefined;
     return {
       identity: binding.identity, extensionSource: 'builtin',
+      groupOnly,
       ...(business ? { business } : {}),
-      isCurrent: () => builtinApprovals.get(rootAgent)?.get(exec.name) === binding &&
+      isCurrent: () => contextKey?.() === context && builtinApprovals.get(rootAgent)?.get(exec.name) === binding &&
         ctx.tools.get(exec.name, exec.agent) === definition && toolSessionApprovalScope(registration.tool) === registration.scope,
     };
   }
@@ -953,6 +971,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       let owner = approvalOwners.get(rootAgent);
       if (!owner) { owner = Object.freeze({}); approvalOwners.set(rootAgent, owner); }
       sessionApproval = {
+        ...(binding.groupOnly ? { groupOnly: true } : {}),
         owner, tool: inherited?.identity ?? (business ? binding.identity : (binding.group?.identity ?? binding.identity)), extensionSource: binding.extensionSource,
         ...(binding.group && !business ? { group: binding.group.kind, module: { name: binding.group.name, displayName: binding.group.displayName } } : {}),
         ...(business ? { business } : {}),
@@ -1036,7 +1055,12 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       await abortable(active.events, exec.signal);
       // Refresh a stale Windows PATH only when a native shell needs it. Git
       // tools also check their own environment before executing the binary.
+      let shellGate;
       if (process.platform === 'win32' && nativeShells.has(ctx.tools.get(exec.name, exec.agent))) {
+        if (exec.name === 'pwsh') {
+          shellGate = await checkGitShell(exec.arguments.command, exec.signal);
+          if (shellGate?.kind === 'deny') return shellGate;
+        }
         await abortable(active.gitEnvironment ??= ensureGitEnvironment(), exec.signal);
         if (active.cancelRequested || exec.signal.aborted) return { kind: 'cancel' };
       }
@@ -1070,6 +1094,26 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
       if (!['allow', 'ask', 'deny', 'cancel'].includes(gate?.kind) ||
         (gate.kind === 'deny' && (typeof gate.reason !== 'string' || !gate.reason)))
         return { kind: 'deny', reason: 'The tool policy returned an invalid decision.' };
+      if (gate.kind === 'allow' && shellGate?.kind === 'ask') gate = shellGate;
+      if (gate.kind === 'ask') {
+        const check = approvalChecks.get(ctx.tools.get(exec.name, exec.agent));
+        if (check) {
+          try {
+            const review = await check(exec.arguments, exec.signal);
+            call.gitReview = review ?? {};
+            // Only a direct panel action expresses the user's choice to replace the checkout.
+            if (gate.allowCleanBranch && review?.cleanBase &&
+                (exec.name === 'git_branch_create' ||
+                 ((exec.name === 'git_branch_switch' || exec.name === 'git_pull') && directCalls.has(exec.callId)))) {
+              call.cleanBranchBase = review.cleanBase;
+              gate = { kind: 'allow' };
+            }
+          } catch (error) {
+            if (exec.signal.aborted || active.cancelRequested) return { kind: 'cancel' };
+            return { kind: 'deny', reason: error.message || 'Tool preflight failed.' };
+          }
+        }
+      }
       if (call.roleMember && gate.kind === 'ask' && gate.afterApproval)
         gate = await requestMemberApproval(exec, active, call, gate);
       if (call.roleMember && gate.kind === 'allow' && typeof gate.assertCurrent === 'function')
@@ -1125,6 +1169,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     }
     const dispatch = async () => {
       await active?.onToolStart?.(call);
+      if (call.sessionApproval?.groupOnly && !call.sessionApproval.isCurrent())
+        throw new Error('The checkout changed before dispatch. Review the Git status and request approval again.');
       if (!directCalls.has(exec.callId) && exec.agent?.codebuddyHasPendingSteering?.()) return ctx.tools.cancellationResult(exec);
       const teamReason = teamDelegationReason(exec.agent, mainAgentRoles.get(exec.agent)?.configuration(), settingsFor(exec.agent)?.agentMemberSource, exec.name, exec.arguments);
       if (teamReason) throw new Error(teamReason);
@@ -1894,18 +1940,25 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
         for (const tool of settings.tools ?? []) {
           if (tool.rootOnly && agent.session.header.origin === 'subagent') continue;
           if (registrationFilter && ((registrationFilter.allow && !registrationFilter.allow.includes(tool.name)) || registrationFilter.deny.includes(tool.name))) continue;
+          const parameters = tool.inputSchema ?? tool.parameters ?? { type: 'object', properties: {} };
+          const validateArguments = args => {
+            const issues = validateJsonSchemaValue(parameters, args);
+            if (issues.length) throw new TypeError(`Invalid tool arguments: ${issues.join('; ')}`);
+          };
           const definition = {
-            name: tool.name, description: tool.description ?? '', parameters: tool.inputSchema ?? tool.parameters ?? { type: 'object', properties: {} },
+            name: tool.name, description: tool.description ?? '', parameters,
             output: {
               schema: { type: 'object', additionalProperties: true },
               render: (_args, value) => Array.isArray(value.content) ? value.content : [{ type: 'text', text: JSON.stringify(value) }],
             },
             async execute(args, exec) {
-              const issues = validateJsonSchemaValue(tool.inputSchema ?? tool.parameters ?? { type: 'object', properties: {} }, args);
-              if (issues.length) throw new TypeError(`Invalid tool arguments: ${issues.join('; ')}`);
+              validateArguments(args);
               const active = directCalls.get(exec.callId) ?? runFor(exec.agent);
               await active?.events;
               const context = { sessionId: exec.agent.id, signal: exec.signal, callId: exec.callId,
+                approvedPull: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.gitReview?.pull,
+                approvedPublish: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.gitReview?.publish,
+                cleanBranchBase: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.cleanBranchBase,
                 ...(tool.agentDraftProposal === true ? { prepareAgentDraft: () => prepareAgentDraftOrigin(ctx, exec) } : {}),
                 ...(tool.name === 'code_navigation' && tool.codeNavigation ? {
                   queryCodeNavigation: (operation, args, workspace, signal) => queryCodeNavigation(exec.agent,
@@ -2022,6 +2075,12 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           }
           if (tool.agentDraftProposal === true && tool.rootOnly === true)
             draftDefinitions.add(capabilityCtx.tools.get(tool.name, capabilities.key));
+          if (typeof tool.beforeApproval === 'function') {
+            approvalChecks.set(capabilityCtx.tools.get(tool.name, capabilities.key), (args, signal) => {
+              validateArguments(args);
+              return tool.beforeApproval(args, signal);
+            });
+          }
           const builtinScope = toolSessionApprovalScope(tool);
           if (builtinScope) builtinDefinitions.set(capabilityCtx.tools.get(tool.name, capabilities.key), { tool, scope: builtinScope });
         }

@@ -6,6 +6,13 @@ import { protectSecret } from './secrets.mjs';
 const endpoint = 'https://api.githubcopilot.com/mcp/';
 const key = 'CODEBUDDY_GITHUB_MCP_TOKEN';
 const extensionKey = 'github_official';
+// Only the connected GitHub repository catalogue is covered, never a module grant.
+export function isGithubRepositorySearch(config, tool) {
+  return config.transport === 'streamable-http' && config.serverName === extensionKey &&
+    config.url === endpoint && tool.name === 'search_repositories' &&
+    tool.annotations?.readOnlyHint !== false && tool.annotations?.destructiveHint !== true;
+}
+
 const fingerprint = state => JSON.stringify([state.config[key], state.extensions.find(entry => entry.configKey === extensionKey)]);
 
 async function runCli(args) {
@@ -20,11 +27,39 @@ async function runCli(args) {
     (error, stdout) => error ? reject(new Error('github_cli_unavailable')) : resolve(stdout)));
 }
 
+async function changed(host) {
+  host.settings.extensionRevision++;
+  host.settings.decodedExtensions.clear();
+  await host.settings.changed({ extensionConfigKeys: [extensionKey] });
+}
+
+// Do not let a previously authenticated transport follow a CLI account change.
+// Missing credentials use the ordinary unavailable-extension path.
+export async function matchesActiveGithubCli(token, run = runCli) {
+  try {
+    return !!token && (await run(['auth', 'token', '--hostname', 'github.com'])).trim() === token;
+  } catch { return false; }
+}
+
+export async function disconnectGithubMcp(host, login) {
+  if (typeof login !== 'string' || !login) throw Error('Invalid GitHub account');
+  // Invalidate a connection still verifying the old account, even on first login.
+  host.githubAccountGeneration = (host.githubAccountGeneration ?? 0) + 1;
+  const removed = await host.store.update(state => {
+    if (state.config[key]?.githubCliLogin !== login) return false;
+    delete state.config[key];
+    return true;
+  }, ['config'], { skipUnchanged: true });
+  if (removed) await changed(host);
+  return { success: true, removed };
+}
+
 // Invoked only by the explicit account-connect action. No token reaches the
 // renderer, command arguments, diagnostics, or a user-supplied MCP endpoint.
 export async function connectGithubMcp(host, login, { run = runCli } = {}) {
   if (typeof login !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9-]{0,38}$/.test(login))
     return { success: false, code: 'account_changed' };
+  const generation = host.githubAccountGeneration;
   const initial = host.store.read(['config', 'extensions']);
   const expected = fingerprint(initial);
   const existing = initial.extensions.find(entry => entry.configKey === extensionKey);
@@ -40,6 +75,10 @@ export async function connectGithubMcp(host, login, { run = runCli } = {}) {
     if (extension.type !== 'mcp' || extension.server?.name !== extensionKey ||
       extension.server.command || extension.server.url !== endpoint)
       return { success: false, code: 'endpoint_changed' };
+    // Older and manually configured credentials have no managed owner.
+    if (initial.config[key] && !initial.config[key].githubCliLogin)
+      return { success: false, code: 'independent_credentials' };
+    if (existing && !existing.enabled) return { success: false, code: 'disabled' };
     const verifyAccount = async () => {
       const status = JSON.parse(await run(['auth', 'status', '--hostname', 'github.com', '--json', 'hosts']));
       return status.hosts?.['github.com']?.some(account => account.active === true && account.state === 'success' && account.login === login);
@@ -57,15 +96,14 @@ export async function connectGithubMcp(host, login, { run = runCli } = {}) {
     if (!await verifyAccount()) return { success: false, code: 'account_changed' };
     const [secret, protectedExtension] = await Promise.all([protectSecret(token), protectSecret(JSON.stringify(extension))]);
     await host.store.update(state => {
-      if (fingerprint(state) !== expected) throw new Error('settings_changed');
-      state.config[key] = { secret };
+      if (generation !== host.githubAccountGeneration || fingerprint(state) !== expected)
+        throw new Error('settings_changed');
+      state.config[key] = { secret, githubCliLogin: login };
       const entry = { configKey: extensionKey, enabled: true, protected: protectedExtension };
       const index = state.extensions.findIndex(value => value.configKey === extensionKey);
       if (index < 0) state.extensions.push(entry); else state.extensions[index] = entry;
     });
-    host.settings.extensionRevision++;
-    host.settings.decodedExtensions.clear();
-    await host.settings.changed({ extensionConfigKeys: [extensionKey] });
+    await changed(host);
     return { success: true, login };
   } catch {
     // CLI/keychain errors may contain stdout; expose only a fixed diagnostic.

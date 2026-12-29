@@ -57,6 +57,24 @@ async function fixture(t, pwshPath) {
   return { ctx, root, shell, policy, execute };
 }
 
+test('standalone Git reads use the restricted read-only runner, mixed commands retain workspace preparation', windows, async t => {
+  const { ctx, root } = await fixture(t);
+  const policy = { mode: 'workspace-write', workspaceRoot: root, sessionId: 'git-labels' };
+  const confine = t.mock.method(ctx.sandbox, 'confine');
+  const run = async command => {
+    const spec = ctx.shell.resolve({ command, workdir: root, sandboxPolicy: policy });
+    const result = await (await ctx.shell.execute(spec)).result();
+    assert.equal(result.exitCode, 0, result.stderr.text);
+    assert.equal(policy.mode, 'workspace-write');
+    return confine.mock.calls.at(-1).arguments[1].mode;
+  };
+  assert.equal(await run('git --version'), 'read-only');
+  assert.equal(await run('git --version; Set-Content mixed.txt ok'), 'workspace-write');
+  await access(join(root, 'mixed.txt'));
+  assert.equal(await run('git --version > output.txt'), 'workspace-write');
+  await access(join(root, 'output.txt'));
+});
+
 test('a failed codec preload returns the native runner failure before a writable user command runs', windows, async t => {
   const { ctx, root, shell } = await fixture(t);
   const argv = [shell, '-NoLogo', '-NoProfile', '-Command', "Set-Content -LiteralPath 'user-started.txt' -Value started"];

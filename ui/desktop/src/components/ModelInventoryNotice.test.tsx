@@ -90,6 +90,7 @@ it('shows the specific HTTP failure and dismisses when clicking elsewhere', () =
 it('keeps loading and retry feedback in the same notification center', async () => {
   const view = render(<ModelInventoryNotice refresh={async () => {}} notices={[{ providerId: 'p', providerName: 'Lab', loading: true, changes: [] }]} />, { wrapper: IntlTestWrapper });
   expect(screen.queryByRole('status')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Model connection notifications' })).toHaveTextContent(/^$/);
   fireEvent.click(screen.getByRole('button', { name: 'Model connection notifications' }));
   expect(screen.getByRole('status')).toHaveTextContent('Refreshing model connections');
   fireEvent.click(screen.getByRole('button', { name: 'Hide for now' }));
@@ -164,6 +165,28 @@ it('refreshes diagnostics after a rejected retry and scopes feedback to that con
   expect(screen.getByText(/Refresh completed/)).toBeInTheDocument();
 });
 
+it('counts only unseen notifications, without dismissing a saved model change', () => {
+  rpc.mockClear();
+  const notice = { providerId: 'p', providerName: 'Lab', noticeId: '1',
+    changes: [{ kind: 'removed' as const, model: 'old' }] };
+  const props = { notices: [notice], extensionWarnings: ['offline'], refresh: async () => {} };
+  const view = render(<ModelInventoryNotice {...props} />, { wrapper: IntlTestWrapper });
+  const bell = screen.getByRole('button', { name: 'Notifications' });
+  expect(bell).toHaveTextContent('2');
+  fireEvent.click(bell);
+  expect(bell).toHaveTextContent(/^$/);
+  fireEvent.keyDown(document, { key: 'Escape' });
+  view.rerender(<ModelInventoryNotice {...props} notices={[{ ...notice, loading: true }]} />);
+  view.rerender(<ModelInventoryNotice {...props} notices={[{ ...notice }]} />);
+  expect(bell).toHaveTextContent(/^$/);
+  view.rerender(<ModelInventoryNotice {...props} notices={[{ ...notice, noticeId: '2' }]} />);
+  expect(bell).toHaveTextContent('1');
+  fireEvent.click(screen.getByRole('button', { name: 'View details' }));
+  expect(bell).toHaveTextContent(/^$/);
+  expect(screen.getByText(/old is no longer/)).toBeVisible();
+  expect(rpc).not.toHaveBeenCalled();
+});
+
 it('keeps repeated tool warnings in the bell without a toast and removes recovered ones', () => {
   const props = { notices: [], refresh: async () => {} };
   const message = 'Computer Use 暂不可用，其他功能不受影响。';
@@ -173,7 +196,14 @@ it('keeps repeated tool warnings in the bell without a toast and removes recover
   expect(screen.queryByText(message)).toBeNull();
   fireEvent.click(bell);
   expect(screen.getByText(message)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  view.rerender(<ModelInventoryNotice {...props} extensionWarnings={[message]} />);
+  expect(bell).toHaveTextContent(/^$/);
+  fireEvent.click(bell);
+  expect(screen.getByText(message)).toBeVisible();
   view.rerender(<ModelInventoryNotice {...props} extensionWarnings={[]} />);
   expect(screen.queryByText(message)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Notifications' })).toBeNull();
+  view.rerender(<ModelInventoryNotice {...props} extensionWarnings={[message]} />);
+  expect(screen.getByRole('button', { name: 'Notifications' })).toHaveTextContent('1');
 });

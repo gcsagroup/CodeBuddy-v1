@@ -44,6 +44,9 @@ export function ModelInventoryNotice({ notices, refresh, extensionWarnings = [] 
   const [toastFocused, setToastFocused] = useState(false);
   const toastPaused = toastHovered || toastFocused;
   const previousNotices = useRef(new Map<string, string>());
+  const read = useRef(new Set<string>());
+  const [unread, setUnread] = useState(0);
+  const warningState = JSON.stringify(warnings);
   const root = useRef<HTMLDivElement>(null);
   // Polls create new objects; only meaningful notification changes should announce.
   const notificationState = JSON.stringify(notices.map(notice => ({
@@ -68,13 +71,20 @@ export function ModelInventoryNotice({ notices, refresh, extensionWarnings = [] 
       if (key !== prior) incoming.push(notice);
     }
     previousNotices.current = current;
+    // Reading the bell doesn't acknowledge changes on the provider. Forget
+    // recovered warnings so a later recurrence is unread again.
+    const keys = [...current].map(([id, key]) => JSON.stringify([id, key]));
+    for (const message of JSON.parse(warningState) as string[]) keys.push('tool:' + message);
+    if (speech.error) keys.push('speech:' + JSON.stringify([speech.id, speech.error]));
+    read.current = new Set(collapsed ? keys.filter(key => read.current.has(key)) : keys);
+    setUnread(keys.length - read.current.size);
     if (!snapshot.length || !collapsed) setToast([]);
     else if (incoming.length) setToast(incoming);
     else setToast(previous => {
       const remaining = previous.filter(notice => current.has(notice.providerId));
       return remaining.length === previous.length ? previous : remaining;
     });
-  }, [notificationState, collapsed]);
+  }, [notificationState, collapsed, warningState, speech.id, speech.error]);
   useEffect(() => {
     if (!toast.length || toastPaused) return;
     const timer = window.setTimeout(() => setToast([]), 5000);
@@ -170,7 +180,7 @@ export function ModelInventoryNotice({ notices, refresh, extensionWarnings = [] 
     <button className="model-connection-trigger" aria-label={speech.error || warnings.length ? selectNativeText(intl.locale, 'Notifications', '通知', '通知') : selectNativeText(intl.locale, 'Model connection notifications', '模型连接通知', '模型連線通知')}
       aria-expanded={!collapsed} onClick={() => { setToast([]); setCollapsed(!collapsed); }}>
       {loading ? <RefreshCw size={17} className="model-inventory-spinning" /> : <Bell size={17} />}
-      <span className="model-connection-count">{count}</span>
+      {collapsed && unread > 0 && <span className="model-connection-count">{unread}</span>}
     </button>
     <div className="model-connection-panels">
     {!collapsed && warnings.map(message => (

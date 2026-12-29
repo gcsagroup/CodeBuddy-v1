@@ -46,7 +46,7 @@ import {
 import { pathToFileURL, format as formatUrl, URLSearchParams } from 'node:url';
 import { createRequire } from 'node:module';
 import { isChatInForeground, showCompletionNotification } from './completionPopupMain';
-import { previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
+import { cachePreviewIcon, previewToastActivator, registerPreviewShortcut } from './utils/previewShortcut';
 import { Buffer } from 'node:buffer';
 import fs from 'node:fs/promises';
 import fsSync from 'node:fs';
@@ -1058,6 +1058,16 @@ async function handleFileOpen(filePath: string): Promise<boolean> {
 
 declare var MAIN_WINDOW_VITE_DEV_SERVER_URL: string;
 declare var MAIN_WINDOW_VITE_NAME: string;
+declare const PREVIEW_PRELOAD_DIR: string | undefined;
+let windowIconPath = path.join(
+  app.isPackaged ? process.resourcesPath : path.join(process.cwd(), 'src'),
+  'images',
+  windowIconFileName(process.platform)
+);
+const windowPreload = path.join(
+  typeof PREVIEW_PRELOAD_DIR === 'string' ? PREVIEW_PRELOAD_DIR : __dirname,
+  'preload.js'
+);
 
 function getAppUrl(): URL {
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
@@ -1501,15 +1511,11 @@ const createChat = async (
       minWidth: 480,
       minHeight: 600,
       resizable: true,
-      icon: path.join(
-        app.isPackaged ? process.resourcesPath : path.join(process.cwd(), 'src'),
-        'images',
-        windowIconFileName(process.platform)
-      ),
+      icon: windowIconPath,
       webPreferences: {
         spellcheck: settings.spellcheckEnabled ?? true,
         zoomFactor: settings.windowZoom / 100,
-        preload: path.join(__dirname, 'preload.js'),
+        preload: windowPreload,
         webSecurity: true,
         nodeIntegration: false,
         contextIsolation: true,
@@ -1550,11 +1556,7 @@ const createChat = async (
     // https://www.electronjs.org/docs/latest/api/base-window#winsetappdetailsoptions-windows
     mainWindow.setAppDetails({
       appId: windowsAppUserModelId(app.isPackaged),
-      appIconPath: path.join(
-        app.isPackaged ? process.resourcesPath : path.join(process.cwd(), 'src'),
-        'images',
-        'icon.ico'
-      ),
+      appIconPath: windowIconPath,
       appIconIndex: 0,
     });
   }
@@ -1866,7 +1868,7 @@ const createLauncher = () => {
     transparent: process.platform === 'darwin',
     backgroundColor: process.platform === 'darwin' ? '#00000000' : '#ffffff',
     webPreferences: {
-      preload: path.join(__dirname, 'preload.js'),
+      preload: windowPreload,
       nodeIntegration: false,
       contextIsolation: true,
       additionalArguments: [
@@ -3582,7 +3584,7 @@ async function appMain() {
         resizable: gooseApp.resizable ?? true,
         useContentSize: true,
         webPreferences: {
-          preload: path.join(__dirname, 'preload.js'),
+          preload: windowPreload,
           nodeIntegration: false,
           contextIsolation: true,
           webSecurity: true,
@@ -3671,7 +3673,15 @@ app.whenReady().then(async () => {
   try {
     if (process.platform === 'win32' && !app.isPackaged && !started) {
       try {
-        const register = () => registerPreviewShortcut(shell, app.getPath('appData'), process.cwd(), process.execPath);
+        const cache = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'CodeBuddy', 'Preview', 'Cache');
+        windowIconPath = cachePreviewIcon(windowIconPath, cache);
+      } catch (error) {
+        log.warn('Could not cache the preview icon', error);
+      }
+      try {
+        const register = () => registerPreviewShortcut(
+          shell, app.getPath('appData'), process.cwd(), process.execPath, windowIconPath
+        );
         register();
         // Initializing Electron's Windows presenter asynchronously creates an extra Electron.lnk.
         // Reconcile the newly generated preview-owned shortcut before the first user notification.
@@ -3743,7 +3753,7 @@ app.whenReady().then(async () => {
         });
       },
       onWorkingChange: (working) => taskWakelock.setWorking(working),
-      preload: path.join(__dirname, 'preload.js'),
+      preload: windowPreload,
       rendererUrl: formatUrl(getAppUrl()),
       builtinDirectory: path.join(
         app.isPackaged ? process.resourcesPath : app.getAppPath(),

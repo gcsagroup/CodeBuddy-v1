@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Shell, ShortcutDetails } from 'electron';
@@ -5,14 +6,30 @@ import { windowsAppUserModelId } from './appIcons';
 
 export const previewToastActivator = '{45B4ED33-C00E-4A23-A251-0B536E1819F8}';
 
+// Explorer can show a blank document for shortcuts pointing at a Low-labelled
+// workspace icon. Create a separate file in the preview cache, leaving ACLs alone.
+export function cachePreviewIcon(source: string, cache: string): string {
+  const bytes = fs.readFileSync(source);
+  const key = createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+  const icon = path.join(cache, `codebuddy-${key}.ico`);
+  fs.mkdirSync(cache, { recursive: true });
+  try {
+    fs.writeFileSync(icon, bytes, { flag: 'wx' });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !fs.readFileSync(icon).equals(bytes)) {
+      throw error;
+    }
+  }
+  return icon;
+}
+
 // Windows reads the notification sender's label and icon from its Start menu identity.
 export function registerPreviewShortcut(
   shell: Pick<Shell, 'readShortcutLink' | 'writeShortcutLink'>,
-  appData: string, desktopDir: string, electronExe: string
+  appData: string, desktopDir: string, electronExe: string, icon: string
 ): boolean {
   const repo = path.resolve(desktopDir, '../..');
   const launcher = path.join(repo, 'start-preview.ps1');
-  const icon = path.join(desktopDir, 'src/images/icon.ico');
   if (!fs.existsSync(launcher) || !fs.existsSync(icon)) return false;
   const programs = path.join(appData, 'Microsoft/Windows/Start Menu/Programs');
   const shortcut = path.join(programs, 'CodeBuddy Preview', 'CodeBuddy.lnk');

@@ -181,6 +181,22 @@ it('does not attribute an earlier edit to a later chat-only turn', () => {
   expect(screen.queryByText(diffText('+updated'))).toBeNull();
 });
 
+it('keeps a staged deletion and an untracked replacement at the same path independent', async () => {
+  const previous = window.electron.workspacePanel;
+  window.electron.workspacePanel = vi.fn().mockResolvedValueOnce({
+    gitFiles: [{path:'draft.txt', added:0, removed:1}, {path:'draft.txt', added:0, removed:0, untracked:true}],
+  }).mockResolvedValueOnce({data:'@@ -1 +0,0 @@\n-old'});
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'uncommitted'}}}/>, {wrapper:IntlTestWrapper});
+    const rows = await screen.findAllByRole('button', {name:/draft.txt/});
+    fireEvent.click(rows[0]);
+    expect(rows[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(rows[1]).toHaveAttribute('aria-expanded', 'false');
+    expect(await screen.findByText(diffText('-old'))).toBeVisible();
+  } finally { window.electron.workspacePanel = previous; }
+});
+
 it('shows Git files separately and loads the selected patch only after expansion', async () => {
   const previous = window.electron.workspacePanel;
   const read = vi.fn().mockResolvedValueOnce({

@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useMemo, useLayoutEffect, useState, useRef, useCallback } from 'react';
 import { parseStatus, parseConflicts } from '../acp/git';
-import { getToolRequests, getToolResponses, type Message } from '../types/message';
+import { gitActionName } from '../acp/gitActions';
+import { getModelToolRequests, getToolResponses, isConversationTurnStart, type Message } from '../types/message';
 import type { PanelScope, GithubOverview, GitCheckout } from './workspacePanelTypes';
 
 export function branchRelation(checkout: GitCheckout, remote: GithubOverview) {
@@ -15,14 +16,27 @@ export function branchRelation(checkout: GitCheckout, remote: GithubOverview) {
   return ahead ? 'ahead' : 'changed';
 }
 
-function latestOperation(messages: Message[]) {
+// ACP can append a response to an earlier group. Match by call ID within
+// this turn, independently of which operation happens to render last.
+function turnReceipts(messages: Message[]) {
+  const replies = new Set<string>();
+  const pushes = new Set<string>();
+  let receipt: string | undefined;
   for (let i = messages.length - 1; i >= 0; i--) {
-    const responses = getToolResponses(messages[i]);
-    const result = responses[responses.length - 1];
-    if (result) return result.id;
-    if (getToolRequests(messages[i]).length) break;
+    const message = messages[i];
+    if (message.metadata && isConversationTurnStart(message)) break;
+    const results = getToolResponses(message);
+    receipt ??= results[results.length - 1]?.id;
+    for (const result of results) replies.add(result.id);
+    for (const request of getModelToolRequests(message)) {
+      const call = request.toolCall.status === 'success' ? request.toolCall.value : request.toolCall;
+      if (call && typeof call === 'object' && 'name' in call &&
+          typeof call.name === 'string' && gitActionName(call.name) === 'git_push')
+        pushes.add(request.id);
+    }
   }
-  return undefined;
+  for (const id of pushes) if (!replies.has(id)) pushes.delete(id);
+  return { receipt, pushes };
 }
 
 function remoteKey(c: GitCheckout) {
@@ -90,7 +104,7 @@ export function useGitOverview(
     if (invalidateRemote) setCloud(undefined);
     return request.current?.(true, invalidateRemote);
   }, []);
-  const receipt = active && latestOperation(messages);
+  const { receipt, pushes } = useMemo(() => turnReceipts(messages), [messages]);
   // The file list needs more detail, not a new remote subscription.
   const files = useRef(includeFiles);
   useEffect(() => {
@@ -211,14 +225,22 @@ export function useGitOverview(
       request.current = undefined;
     };
   }, [scope, active]);
-  const previous = useRef({ receipt, running, active });
-  useEffect(() => {
+  const previous = useRef({ receipt, pushes, running, active });
+  const scheduled = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useLayoutEffect(() => {
     const prior = previous.current;
-    previous.current = { receipt, running, active };
-    if (!active || !prior.active || (prior.running === running && prior.receipt === receipt)) return;
-    const timer = setTimeout(() => request.current?.(!running), 250);
-    return () => clearTimeout(timer);
-  }, [receipt, running, active]);
+    previous.current = { receipt, pushes, running, active };
+    const pushed = [...pushes].some(id => !prior.pushes.has(id));
+    if (!pushed && prior.active === active && prior.running === running && prior.receipt === receipt) return;
+    clearTimeout(scheduled.current);
+    if (pushed) {
+      if (active && prior.active) void refresh(true);
+      else setCloud(undefined); // Reopening already schedules a fresh lookup.
+    } else if (active && prior.active) {
+      scheduled.current = setTimeout(() => request.current?.(!running), 250);
+    }
+  }, [pushes, receipt, running, active, refresh]);
+  useEffect(() => () => clearTimeout(scheduled.current), []);
   const c = local?.checkout;
   const verified = c && cloud?.key === remoteKey(c) ? cloud : undefined;
   return { local, cloud: verified, error, refresh, pending };

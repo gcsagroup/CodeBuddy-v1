@@ -83,7 +83,7 @@ export interface WebLinkMenuRequest {
 }
 export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: number } & (
   | { action: 'github-link-status' }
-  | { action: 'github-publish'; slug: string; mode: 'create' | 'retry' | 'link' | 'discard' }
+  | { action: 'github-publish'; slug: string; mode: 'create' | 'retry' | 'link' | 'discard' | 'local' }
   | ({ action: 'browser-control'; reuseAutomationTab?: boolean } & BrowserControlInput)
   | { action: 'review-git'; range?: GitRange; groupUntracked?: boolean; file?: string; previous?: string; overview?: 'local' | 'github' | 'project' | 'files' | 'branches'; historyBranch?: string; historyBase?: string }
   | { action: 'list'; path: string }
@@ -124,7 +124,7 @@ export type PanelRequest = { scope: PanelScope; reference?: boolean; line?: numb
     }
   | { action: 'browser-close'; id: string }
 );
-export type GitRange = { kind: 'uncommitted' | 'unstaged' | 'staged' } | {kind: 'commit' | 'branch'; ref: string};
+export type GitRange = { kind: 'uncommitted' | 'unstaged' | 'staged' } | {kind: 'commit'; ref: string} | {kind: 'branch'; ref: string; compare?: 'incoming' | 'tips'};
 export interface GitFileStat { path: string; previous?: string; added: number; removed: number; binary?: boolean; untracked?: boolean }
 export interface GitCheckout {
   status: Record<string, unknown>;
@@ -135,6 +135,7 @@ export interface GitCheckout {
   slug?: string;
   tracking: string;
   noRemotes?: boolean;
+  separatePushTarget?: boolean;
 }
 export interface GithubOverview {
   nameWithOwner: string;
@@ -159,6 +160,8 @@ export interface PanelReply {
   githubBranch?: string;
   repository?: boolean;
   gitFiles?: GitFileStat[];
+  stagedCount?: number;
+  unrelatedHistories?: boolean;
   branches?: string[];
   remoteBranches?: { slug: string; remote: string; tips: { name: string; head: string }[] };
   commits?: {id: string; subject: string; author?: string; time?: number}[];

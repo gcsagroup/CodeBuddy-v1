@@ -474,6 +474,7 @@ beforeEach(() => {
   invoke.mockReset();
   Object.assign(window.electron, {
     workspacePanel: invoke,
+    newTaskDraft: vi.fn().mockResolvedValue({}),
     platform: 'win32',
     openExternal: vi.fn().mockResolvedValue(undefined),
   });
@@ -1507,7 +1508,7 @@ it('restores the GitHub page for each chat but fetches fresh data on return', as
   fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
   fireEvent.click(await screen.findByRole('button', { name: 'PR & checks' }));
   expect(await screen.findByText(title)).toBeVisible();
-  expect(screen.getByText('Checks failed')).toBeVisible();
+  expect(screen.getByText('Checks failed').parentElement).toHaveTextContent(checkedCommit.slice(0, 7));
   fireEvent.click(screen.getByRole('button', { name: 'View details' }));
   expect(window.electron.openExternal).toHaveBeenCalledWith(
     `https://github.com/octo/demo/commit/${checkedCommit}/checks`
@@ -1693,6 +1694,35 @@ it('separates inherited history on first publish and keeps the approval bound to
   }
 });
 
+it('rechecks GitHub on a chat push receipt before the turn ends even if tracking stays stale', async () => {
+  const head = 'b'.repeat(40);
+  let published = false;
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (r.overview === 'github') return { githubBranch: 'topic', github: {
+      nameWithOwner: 'octo/demo', ref: published ? { target: { oid: head } } : null,
+      issues: { nodes: [] }, pullRequests: { nodes: [] },
+    } };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'topic', remote: 'origin', head, tracking: '',
+      status: { repository_root: 'D:/chat', branch: 'topic', detached: false, upstream: null,
+        ahead: 0, behind: 0, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const scope = { sessionId: 'chat-push', root: 'D:/chat' };
+  const view = (messages: Message[]) => <WorkspaceGit scope={scope} initialPage="work" active running wide={false} messages={messages} />;
+  const screenView = render(view([]), { wrapper: IntlTestWrapper });
+  await screen.findByText('Branch not published');
+  published = true;
+  screenView.rerender(view([
+    ...fileOperation('sent', 'git_push', ''),
+    ...fileOperation('checked', 'git_status', ''),
+  ]));
+  await waitFor(() => expect(screen.queryByText('Branch not published')).toBeNull());
+  expect(await screen.findByText('Commits match')).toBeVisible();
+});
+
 it('blocks repeat pushes across a remount and until GitHub confirms the new tip', async () => {
   const head = 'a'.repeat(40);
   let finish!: () => void, verify!: () => void;
@@ -1784,8 +1814,9 @@ it('isolates the chat checkout and commit draft when switching project repositor
   }
   try {
     render(<ProjectGit active wide={false} scope={{ sessionId: 'a', root: 'D:/a' }}
-      draftRef={{ current: null }} initialPage="work" messages={[]} running={false} />, { wrapper: IntlTestWrapper });
+      draftRef={{}} initialPage="work" messages={[]} running={false} />, { wrapper: IntlTestWrapper });
     const input = await screen.findByRole('textbox', { name: 'Commit message' });
+    await waitFor(() => expect(input).not.toHaveAttribute('readonly'));
     fireEvent.change(input, { target: { value: 'A only' } });
     await switchTo('D:/b');
     expect(await screen.findByRole('button', { name: 'Open chat' })).toBeVisible();
@@ -1851,13 +1882,15 @@ it('shows the commit form only while files are staged and restores its draft on 
   }
 });
 
-it('keeps commit drafts per conversation until the checkout changes or the tab closes', async () => {
+it('isolates commit drafts by chat, checkout and branch and offers recovery on a new HEAD', async () => {
   let head = 'aaaa111';
+  let branch = 'main';
+  let root = 'D:/fixture';
   invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
     checkout: {
-      slug: '', branch: 'main', remote: '', head, tracking: '',
+      slug: '', branch, remote: '', head, tracking: '',
       status: {
-        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        repository_root: root, branch, detached: false, upstream: null,
         ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'snapshot',
         entries: [{ path: 'receipt.json', index_status: 'A', worktree_status: ' ', original_path: null }],
       },
@@ -1878,9 +1911,24 @@ it('keeps commit drafts per conversation until the checkout changes or the tab c
   const back = panel(first.scope.sessionId);
   expect(await field()).toHaveValue('Draft A');
   back.unmount();
+  branch = 'feature/a';
+  const topic = panel(first.scope.sessionId);
+  expect(await field()).toHaveValue('');
+  fireEvent.change(await field(), { target: { value: 'Draft B' } });
+  topic.unmount();
+  root = 'D:/another';
+  const other = panel(first.scope.sessionId);
+  expect(await field()).toHaveValue('');
+  other.unmount();
+  root = 'D:/fixture';
+  branch = 'main';
   head = 'bbbb222';
   panel(first.scope.sessionId);
   expect(await field()).toHaveValue('');
+  expect(await field()).toHaveAttribute('readonly');
+  fireEvent.change(await field(), { target: { value: 'x' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Restore draft' }));
+  expect(await field()).toHaveValue('Draft A');
 });
 
 it('explains disk exhaustion on commit, keeps the draft and never retries automatically', async () => {
@@ -1899,7 +1947,7 @@ it('explains disk exhaustion on commit, keeps the draft and never retries automa
     .mockRejectedValueOnce(new Error('ENOSPC: no space left on device, write'))
     .mockRejectedValueOnce(new Error('Commit author missing'));
   try {
-    const draftRef = { current: null };
+    const draftRef = {};
     const workingTree = (
       <IntlProvider locale="zh-CN">
         <WorkspaceGit scope={{ sessionId: 'disk-full', root: 'D:/fixture' }}
@@ -1925,6 +1973,15 @@ it('explains disk exhaustion on commit, keeps the draft and never retries automa
     fireEvent.click(await screen.findByRole('button', { name: /工作区 1/ }));
     expect(await screen.findByRole('textbox', { name: '提交说明' })).toHaveValue('新增小票');
     expect(commit).toHaveBeenCalledTimes(2);
+    expect(window.electron.newTaskDraft).not.toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'update', patch: { text: '' } })
+    );
+    commit.mockResolvedValueOnce({ branch: 'main', commit: 'bbbb222', subject: '新增小票', committedPaths: ['receipt.json'] });
+    fireEvent.click(screen.getByRole('button', { name: '提交' }));
+    await waitFor(() => expect(screen.getByRole('textbox', { name: '提交说明' })).toHaveValue(''));
+    expect(window.electron.newTaskDraft).toHaveBeenLastCalledWith({
+      action: 'update', key: expect.stringMatching(/^git-commit:/), patch: { text: '' }, expectedText: expect.any(String),
+    });
   } finally {
     commit.mockRestore();
   }
@@ -1951,6 +2008,22 @@ it('restores a repository draft only in its own chat until explicitly dismissed'
     fireEvent.click(await screen.findByText('Link existing repository'));
     expect(await screen.findByRole('textbox')).toHaveValue('');
   } finally { window.electron = old; }
+});
+
+it('initializes Git only on the selected local directory without requesting network access', async () => {
+  const network = vi.mocked(window.electron.requestNetworkAccess).mockClear();
+  const view = panel();
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
+    const initialize = await screen.findByText('Initialize local Git repository');
+    fireEvent.click(initialize);
+    expect(invoke).toHaveBeenCalledWith(expect.objectContaining({
+      scope: view.scope, action: 'github-publish', mode: 'local', slug: '',
+    }));
+    expect(network).not.toHaveBeenCalled();
+  } finally {
+    view.unmount();
+  }
 });
 
 it('reports an empty repository check without claiming a failed refresh succeeded', async () => {
@@ -1991,7 +2064,7 @@ it('rechecks the local receipt when a closed link form finishes and on refresh',
     }
     return {};
   });
-  const draftRef = { current: null };
+  const draftRef = {};
   const show = () => render(<WorkspaceGit scope={{ sessionId: 'a', root: 'D:/link' }}
     draftRef={draftRef} active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
   try {
@@ -2064,7 +2137,7 @@ it('keeps another chat’s unsubmitted clone URL when dismissing a background re
     ...old, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: ['alice/test'] }),
     githubClone: vi.fn().mockResolvedValue('D:/fixture/test'),
   };
-  const draft = { current: null };
+  const draft = {};
   const show = (saved?: typeof draft) => render(
     <IntlProvider locale="zh-CN"><GitHubProjectButton draft={saved} /></IntlProvider>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, CircleAlert, CircleCheck, Folder, Download, Github, Link2, LoaderCircle, LockKeyhole, X } from 'lucide-react';
+import { FolderGit2, ArrowLeft, ChevronRight, CircleAlert, CircleCheck, Folder, Download, Github, Link2, LoaderCircle, LockKeyhole, X } from 'lucide-react';
 import { Button } from '../components/ui/button';
 import { getWorkspaceModeFromPath, withWorkspaceMode } from '../utils/navigationUtils';
 import { setSidebarProjectVisible } from '../utils/sidebarProjects';
@@ -47,21 +47,28 @@ export function CloneStatus(props: CloneActions) {
   return job ? <CloneResult job={job} {...props} /> : null;
 }
 
-function CloneResult({ job, onOpen, retry, onFinish }: CloneActions & { job: Clone }) {
-  const t = useReviewText();
+function useOpenProject(onOpen?: (cwd: string) => void) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { cwd, source, failure } = job;
-  function open() {
-    if (!cwd) return;
+  return (cwd: string) => {
     setSidebarProjectVisible(cwd, true);
     window.dispatchEvent(new Event('codebuddy-project-folders-changed'));
-    updateClone();
-    onFinish?.(true);
     if (onOpen) onOpen(cwd);
     else navigate(withWorkspaceMode('/pair', getWorkspaceModeFromPath(location.pathname)), {
       state: { draftOnly: true, workingDir: cwd },
     });
+  };
+}
+
+function CloneResult({ job, onOpen, retry, onFinish }: CloneActions & { job: Clone }) {
+  const t = useReviewText();
+  const openProject = useOpenProject(onOpen);
+  const { cwd, source, failure } = job;
+  function open() {
+    if (!cwd) return;
+    updateClone();
+    onFinish?.(true);
+    openProject(cwd);
   }
   const name = cwd?.split(/[\\/]/).pop() || source;
   // Keep the local copy suffix visible even in a narrow panel.
@@ -95,6 +102,7 @@ type Options = {
   disabled?: boolean;
   revision?: number;
   linking?: boolean;
+  beginLocal?: () => (() => Promise<void>) | undefined;
   beginLink?: () => (() => Promise<void>) | undefined;
   empty?: boolean;
   onOpen?: (cwd: string) => void;
@@ -102,7 +110,58 @@ type Options = {
   onBack?: () => void;
 };
 
-export function useGitHubProject({ draft, scope, disabled, revision, linking, beginLink, empty, onOpen, onDismiss, onBack }: Options) {
+function LocalRepository({ scope, disabled, beginLocal }: Options & { scope: PanelScope }) {
+  const t = useReviewText();
+  const open = useOpenProject();
+  const [problem, setProblem] = useState('');
+  const selection = useRef(0);
+  const choose = async (button: HTMLButtonElement) => {
+    const current = ++selection.current;
+    setProblem('');
+    try {
+      const result = await window.electron.directoryChooser();
+      const root = result.filePaths[0];
+      if (result.canceled || !root || current !== selection.current || !button.isConnected) return;
+      const reply = await window.electron.workspacePanel({
+        action: 'review-git', scope: { sessionId: '', root }, overview: 'project',
+      });
+      if (!button.isConnected || current !== selection.current) return;
+      if (reply.repository) open(root);
+      else setProblem(t('Choose a Git repository root.', '请选择包含 .git 的仓库根目录。', '請選擇包含 .git 的儲存庫根目錄。'));
+    } catch {
+      if (current !== selection.current || !button.isConnected) return;
+      setProblem(t('Could not open the repository.', '无法打开所选仓库。', '無法開啟所選儲存庫。'));
+    }
+  };
+  const initialize = async () => {
+    const finish = beginLocal?.();
+    if (!finish) return;
+    selection.current++;
+    setProblem('');
+    try {
+      const result = await window.electron.workspacePanel({ scope, action: 'github-publish', mode: 'local', slug: '' });
+      if (!result.githubLink?.linked) throw Error('Git initialization failed');
+    } catch {
+      setProblem(t('Could not initialize Git. Refresh the folder.', '初始化未完成，请刷新当前目录。', '初始化未完成，請重新整理目前目錄。'));
+    } finally {
+      await finish();
+    }
+  };
+  return <>
+    <button className="wg-setup-action" disabled={disabled} onClick={e => void choose(e.currentTarget)}>
+      <Folder size={17} /><span>{t('Open local repository', '打开本地仓库', '開啟本機儲存庫')}
+      <small>{t('In a subfolder? Choose the repository root.', '如果当前是子目录，请选择仓库根目录', '若目前為子目錄，請選擇儲存庫根目錄')}</small></span><ChevronRight size={15} />
+    </button>
+    <button className="wg-setup-action" disabled={disabled} onClick={initialize}
+      data-github-request={JSON.stringify([scope.sessionId, scope.root, 'local', ''])}>
+      <FolderGit2 size={17} /><span>{t('Initialize local Git repository', '初始化本地 Git 仓库', '初始化本機 Git 儲存庫')}
+      <small>{t('Create .git here without uploading files', '仅在当前目录创建 .git，不上传文件', '僅在目前目錄建立 .git，不上傳檔案')}</small></span><ChevronRight size={15} />
+    </button>
+    {problem && <p role="alert" className="wg-error">{problem}</p>}
+  </>;
+}
+
+export function useGitHubProject({ draft, scope, disabled, revision, linking, beginLocal, beginLink, empty, onOpen, onDismiss, onBack }: Options) {
   const t = useReviewText();
   const [project, setProject] = useState(() => draft?.project);
   const page = project?.page;
@@ -182,6 +241,7 @@ export function useGitHubProject({ draft, scope, disabled, revision, linking, be
       ) : receipt.failed ? (
         <p role="alert" className="p-2 text-sm">{t('Could not check the link. Refresh to retry.', '无法读取关联状态，请刷新重试。', '無法讀取關聯狀態，請重新整理。')}</p>
       ) : <>
+        {empty && <LocalRepository scope={scope} disabled={disabled || checking} beginLocal={beginLocal} />}
         {action('create', LockKeyhole, t('Create private repository', '创建私有仓库', '建立私有倉庫'),
           t('Create an empty repository for this project', '为当前项目新建空仓库', '為目前專案建立空儲存庫'))}
         {action('link', Link2, t('Link existing repository', '关联已有仓库', '關聯現有儲存庫'),

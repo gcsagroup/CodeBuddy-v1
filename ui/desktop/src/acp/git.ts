@@ -151,6 +151,7 @@ export interface GitPushPreview {
   remoteDestination: string;
   branch: string;
   head: string;
+  remoteHead?: string;
   outgoingCommitCount: number;
   outgoingCommits: Array<{ id: string; subject: string }>;
   changedPaths: string[];
@@ -585,6 +586,7 @@ export async function previewGitPush(
     remoteDestination: string(value.remote_destination, 'remote_destination'),
     branch: string(value.branch, 'branch'),
     head: string(value.head, 'head'),
+    remoteHead: typeof value.remote_head === 'string' ? value.remote_head : undefined,
     outgoingCommitCount,
     outgoingCommits: pushCommits(value.outgoing_commits),
     firstPush: value.remote_head === null ? firstPushGroups(value.first_push, outgoingCommitCount) : undefined,

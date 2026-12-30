@@ -34,9 +34,9 @@ export async function githubProjects(page: number) {
 
 // Never let local checkout operations discover a parent if .git disappears.
 const checkoutArgs = ['--git-dir=.git', '--work-tree=.'];
-function gitAt(reader: Reader, directory: string, flags: string[] = checkoutArgs) {
+function gitAt(reader: Reader, directory: string, flags: string[] = checkoutArgs, expectedDirectory?: string) {
   return async (args: string[], allowedExitCodes: number[] = []) =>
-    (await reader.run([...flags, ...args], { directory, allowedExitCodes, timeout: 120000 })).stdout
+    (await reader.run([...flags, ...args], { directory, allowedExitCodes, timeout: 120000, expectedDirectory })).stdout
       .toString('utf8')
       .trim();
 }
@@ -98,7 +98,7 @@ type Receipt = {
   repoId: number;
 };
 type LinkOptions = {
-  mode: 'create' | 'link' | 'retry' | 'discard';
+  mode: 'create' | 'link' | 'retry' | 'discard' | 'local';
   storage: string;
   stillBound: () => boolean;
 };
@@ -160,10 +160,10 @@ export async function publishProject(root: string, slug: string, reader: Reader,
 
 async function linkProject(root: string, slug: string, reader: Reader,
   { mode, storage, stillBound }: LinkOptions) {
-  if (!['create', 'retry', 'link'].includes(mode) || identity(slug) !== slug)
+  if (mode === 'local' ? slug !== '' : !['create', 'retry', 'link'].includes(mode) || identity(slug) !== slug)
     throw Error('Invalid repository name');
   const directory = await directoryId(root);
-  const git = gitAt(reader, root);
+  const git = gitAt(reader, root, checkoutArgs, directory);
   async function check(linkedUrl?: string) {
     if (!stillBound() || await directoryId(root) !== directory) throw Error('Workspace changed');
     const marker = await lstat(path.join(root, '.git'), { bigint: true }).catch((e) => {
@@ -177,10 +177,23 @@ async function linkProject(root: string, slug: string, reader: Reader,
       throw Error('Repository already linked or unsupported');
     return `${marker.dev}:${marker.ino}`;
   }
+  async function initialize() {
+    await reader.run(['init', '--initial-branch=main', '.'], {
+      directory: root, expectedDirectory: directory, stillBound, timeout: 120000,
+    });
+    const created = await check();
+    if (!created) throw Error('Git initialization failed');
+    return created;
+  }
   let checkout = await check();
   const saved = await readReceipt(storage, root);
   if (mode === 'retry' ? !saved || saved.slug !== slug || saved.checkout !== checkout : !!saved)
     throw Error('Repository changed');
+  if (mode === 'local') {
+    if (checkout || await check()) throw Error('Repository changed');
+    await initialize();
+    return true;
+  }
   const user = await account();
   if ((mode !== 'link' && slug.split('/')[0] !== user.login) ||
       (saved && user.id !== saved.accountId)) throw Error('GitHub account changed');
@@ -204,9 +217,7 @@ async function linkProject(root: string, slug: string, reader: Reader,
   if (current.id !== user.id || current.login !== user.login) throw Error('GitHub account changed');
   if (checkout !== await check()) throw Error('Workspace changed');
   if (!checkout) {
-    await gitAt(reader, root, [])(['init', '--initial-branch=main', '.']);
-    checkout = await check();
-    if (!checkout) throw Error('Git initialization failed');
+    checkout = await initialize();
     if (mode !== 'link') await saveReceipt(file, { ...receipt, checkout });
   }
   const url = 'https://github.com/' + slug + '.git';

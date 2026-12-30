@@ -59,6 +59,9 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   await write('a.txt', 'index');
   git('add', 'a.txt');
   await write('a.txt', 'base');
+  expect(await read({ kind: 'uncommitted' })).toMatchObject({ gitFiles: [], stagedCount: 1 });
+  expect((await read({ kind: 'branch', ref: 'main', compare: 'incoming' })).gitFiles).toEqual([]);
+  expect((await read({ kind: 'branch', ref: 'main', compare: 'tips' })).gitFiles?.[0].path).toBe('b.txt');
   git('mv', 'b.txt', '文 档.txt');
   await write('new.txt', 'new');
   await write('ignored', 'private');
@@ -83,6 +86,13 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   expect(unlinked).toEqual({ repository: true });
   git('remote','add','origin','git@github.com:octo/demo.git');
   expect((await project()).projectGit).toEqual({ slug:'octo/demo', branch:'topic' });
+  git('remote', 'set-url', '--push', 'origin', 'https://github.com/octo/fork.git');
+  const split = await readPanelGit(
+    root,
+    { scope: { sessionId: 'test', root }, action: 'review-git', overview: 'local' },
+    async () => createGitReader(root)
+  );
+  expect(split.checkout).toMatchObject({ slug: 'octo/demo', separatePushTarget: true });
   git('remote','remove','origin');
   const meta = await read();
   expect(meta.commits?.[0].subject).toBe('second');

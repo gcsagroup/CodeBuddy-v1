@@ -1,3 +1,4 @@
+import { useCommitDraft } from './useCommitDraft';
 import { GitFileRows } from './GitFileRows';
 import * as Popover from '@radix-ui/react-popover';
 import { memo, useState, useEffect, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react';
@@ -43,7 +44,7 @@ import { ReviewLoading } from './ReviewGit';
 import './workspaceGit.css';
 import { CommitDetail, GitTimeline } from './GitTimeline';
 import { useGitHubProject } from './GitHubProjectButton';
-import { isDiskFull } from './gitErrors';
+import { gitFailure, isDiskFull } from './gitErrors';
 
 type Props = {
   picker?: (name: ReactNode) => ReactNode;
@@ -181,7 +182,12 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
   }>();
   const [branches, setBranches] = useState(false);
   const [name, setName] = useState('');
-  const [message, setMessage] = useState('');
+  const [verifiedPush, setVerifiedPush] = useState<{ version: string; target: string }>();
+  useEffect(() => {
+    if (!verifiedPush) return;
+    const timer = window.setTimeout(() => setVerifiedPush(undefined), 6000);
+    return () => window.clearTimeout(timer);
+  }, [verifiedPush]);
   const [recheck, setRecheck] = useState(0);
   const afterAction = useCallback((invalidateRemote: boolean) => {
     setRecheck(n => n + 1);
@@ -217,6 +223,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     disabled: running || !!action,
     revision: recheck,
     linking,
+    beginLocal: () => begin(t('Initializing Git…', '正在初始化 Git…', '正在初始化 Git…'), false),
     beginLink: () => begin(t('Connecting repository…', '正在处理仓库关联…', '正在處理儲存庫關聯…'), true),
     empty: !local,
   });
@@ -224,14 +231,14 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
   const slug = checkout?.slug, remoteName = checkout?.remote;
   useEffect(() => {
     setRemoteList(undefined);
-    if (!active || !branches || !slug) return;
+    if (!active || !branches || !slug || !cloud || cloud.blocked) return;
     let cancelled = false;
     window.electron.workspacePanel({ scope, action: 'review-git', overview: 'branches' })
       .then(({ remoteBranches: list }) => {
         if (!cancelled) setRemoteList(list?.slug === slug && list.remote === remoteName ? list : null);
       }, () => { if (!cancelled) setRemoteList(null); });
     return () => { cancelled = true; };
-  }, [scope, active, branches, slug, remoteName, recheck]);
+  }, [scope, active, branches, slug, remoteName, recheck, cloud]);
   // A single review returns both branches and commits. Keep the last successful
   // response visible during a refresh only while the checkout is unchanged.
   const historyBase =
@@ -299,17 +306,8 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     setDrill(false);
     setBranches(false);
   }, [branch]);
-  useEffect(() => {
-    if (!branch) return;
-    const saved = draftRef?.current;
-    const matches = saved && saved.branch === branch && saved.head === head;
-    if (draftRef && !matches) draftRef.current = null;
-    setMessage(matches ? saved.text : '');
-  }, [branch, head, draftRef]);
-  const editMessage = (text: string) => {
-    if (draftRef && branch) draftRef.current = text ? { branch, head, text } : null;
-    setMessage(text);
-  };
+  const draft = useCommitDraft(id, status, head);
+  const { message, recoverable, editMessage } = draft;
   // GitHub CLI auth never supplies cookies to the embedded webview. Follow the
   // existing PR/Issues panels and open GitHub in the user's browser.
   const web = (url: string) => {
@@ -330,6 +328,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     return () => window.clearTimeout(timer);
   }, [manualCheck, checking, recheck]);
   const reload = async () => {
+    setVerifiedPush(undefined);
     setManualCheck(!local);
     if (slug) await window.electron.requestNetworkAccess().catch(() => false);
     setProblem('');
@@ -380,11 +379,13 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
   const { checkout: c, status: s, conflicts } = local;
   const remote = cloud?.data;
   const relation = remote ? branchRelation(c, remote) : undefined;
+  const unresolved = new Set(conflicts.conflicts.map(f => f.path));
   const changed = s.entries.filter((f) => f.worktreeStatus !== ' ');
-  const staged = s.entries.filter((f) => ![' ', '?'].includes(f.indexStatus));
+  const staged = s.entries.filter((f) => !unresolved.has(f.path) && ![' ', '?'].includes(f.indexStatus));
   const conflict = conflicts.operation !== 'none';
   const blocked = !id || !!action || running;
-  const grouped = changed.some(f => f.indexStatus === '?' && f.path.endsWith('/'));
+  const folders = changed.filter(f => f.indexStatus === '?' && f.path.endsWith('/')).length;
+  const grouped = folders > 0;
   const visible = chosen ?? (split ? metadata?.commits?.[0] : undefined);
   const detail = visible && (split || drill) && (
     <CommitDetail
@@ -407,6 +408,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     c.remote,
     c.branch,
     c.slug,
+    c.separatePushTarget,
     s.commitPreflightId,
     conflicts.operation,
   ]);
@@ -414,6 +416,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     if (!id || running) return;
     const finish = begin(label);
     if (!finish) return;
+    setVerifiedPush(undefined);
     setProblem('');
     try {
       await op();
@@ -428,9 +431,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
               '磁盘空间不足。请释放空间后刷新仓库，确认操作结果。',
               '磁碟空間不足。請釋出空間後重新整理儲存庫，確認操作結果。'
             )
-          : /^(?:Error: )?Invalid Git branch name$/.test(message)
-            ? t('Invalid branch name. Try feature/login.', '分支名格式有误，试试 feature/login。', '分支名稱格式有誤，試試 feature/login。')
-            : message
+          : gitFailure(message, t) ?? message
       );
     } finally {
       await finish(invalidateRemote);
@@ -452,6 +453,11 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
       if (v.blockedReasons.length) throw Error(v.blockedReasons.join(' · '));
       if (!trigger.isConnected) return;
       const repository = v.remoteDestination.replace(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\.git$/, 'github.com/$1');
+      if (v.head && v.head === v.remoteHead) {
+        // A push URL can point at a fork. Never substitute it for the fetched ref.
+        setVerifiedPush({ version, target: repository + ' · ' + v.branch });
+        return;
+      }
       setDecision({
         trigger,
         title: v.firstPush ? t('Publish a new branch', '发布新分支', '發佈新分支') : t('Review push', '确认推送', '確認推送'),
@@ -542,6 +548,10 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                           '遠端未核實，檢查 GitHub 登入'
                         )
                       : t('Checking GitHub…', '正在核对 GitHub…', '正在核對 GitHub…');
+  const offline = cloud?.blocked ? <small className="wg-muted">
+    {cloud.blocked === 'disabled' ? relationLabel :
+      <button className="wg-link" onClick={reload}>{relationLabel}</button>}
+  </small> : null;
   const busyReason = !id ? t('Read-only preview', '只读预览', '唯讀預覽')
     : action ? t('Wait for the current operation', '请等待当前操作完成', '請等待目前操作完成')
     : running ? t('Wait for the task to finish', '请等待当前任务结束', '請等待目前任務結束')
@@ -561,7 +571,9 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     : relation === 'ahead' ? t('Nothing to pull', '远端没有新提交', '遠端沒有新提交')
     : relation === 'unpublished' ? t('Remote branch not found', '远端没有这个分支', '遠端沒有這個分支')
     : saveReason);
+  const pushUpToDate = upToDate && !c.separatePushTarget;
   const pushReason = syncReason || (!head ? t('Make the first commit first', '请先创建首次提交', '請先建立首次提交')
+    : c.separatePushTarget ? undefined
     : relation === 'diverged' ? t('Resolve diverging changes first', '请先合并双方的修改', '請先合併雙方的修改')
     : relation === 'behind' ? t('Pull remote changes first', '请先拉取远端更新', '請先拉取遠端更新')
     : undefined);
@@ -585,7 +597,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     : synced ? CheckCircle2
     : relation ? GitCompare
     : !s.detached && c.slug ? AlertCircle : GitBranch;
-  const showComposer = !!id && staged.length > 0 && !conflict;
+  const showComposer = !!id && staged.length > 0 && !conflict && !s.detached;
   const title = c.slug || folder;
   const repoName = (
     <span className="min-w-0">
@@ -594,7 +606,9 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     </span>
   );
   const commitReason = busyReason || (
-    s.truncated ? t('Refresh to load all changes', '请刷新并加载完整变更', '請重新整理並載入完整變更')
+    draft.unreadable ? t('Could not restore the draft', '无法恢复提交说明', '無法恢復提交說明')
+    : draft.loading ? t('Loading…', '加载中…', '載入中…')
+    : s.truncated ? t('Refresh to load all changes', '请刷新并加载完整变更', '請重新整理並載入完整變更')
     : !staged.length ? t('Stage files to commit first', '请先暂存要提交的文件', '請先暫存要提交的檔案')
     : !message.trim() ? t('Enter a commit message', '请填写提交说明', '請填寫提交說明')
     : !s.commitPreflightId ? t('Refresh to verify staged changes', '请刷新以核对暂存内容', '請重新整理以核對暫存內容')
@@ -610,6 +624,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     const label = index ? t('Staged', '已暂存', '已暫存') : t('Unstaged', '未暂存', '未暫存');
     const button = index ? t('Unstage', '取消暂存', '取消暫存') : t('Stage', '暂存', '暫存');
     const update = index ? git.unstageGitPaths : git.stageGitPaths;
+    const batch = list.filter(f => !unresolved.has(f.path));
     return (
       list.length > 0 && (
         <Collapsible defaultOpen className="wg-files">
@@ -620,9 +635,9 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
               <span className="wg-count">{list.length}</span>
             </CollapsibleTrigger>
             <button
-              disabled={blocked || s.truncated || (!index && grouped) || list.length > 100}
+              disabled={blocked || s.truncated || conflicts.truncated || (!index && grouped) || !batch.length || batch.length > 100}
               className="wg-link ml-auto"
-              onClick={() => void run(button, () => update(id, list.map((f) => f.path)))}
+              onClick={() => void run(button, () => update(id, batch.map((f) => f.path)))}
             >
               {index
                 ? t('Unstage all', '取消全部暂存', '取消全部暫存')
@@ -639,7 +654,8 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
               );
               const code = index ? f.indexStatus : f.worktreeStatus;
               const [StatusIcon, status, color] =
-                code === 'D' ? [Minus, t('Deleted', '删除', '刪除'), 'wg-danger'] as const
+                unresolved.has(f.path) ? [AlertCircle, t('Conflict', '冲突', '衝突'), 'wg-danger'] as const
+                : code === 'D' ? [Minus, t('Deleted', '删除', '刪除'), 'wg-danger'] as const
                 : code === '?' || code === 'A' ? [Plus, t('Added', '新增', '新增'), 'wg-ok'] as const
                 : code === 'R' ? [ArrowRightLeft, t('Renamed', '重命名', '重新命名'), 'wg-blue'] as const
                 : [Pencil, t('Edited', '修改', '修改'), 'wg-edited'] as const;
@@ -708,6 +724,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     <div className="wg-row wg-checks wg-muted">
       <check.icon size={15} className={check.tone} aria-hidden />
       <span title={c.branch} className={check.tone}>{check.label}</span>
+      <small title={remoteHead}>{remoteHead.slice(0, 7)}</small>
       <button className="wg-link ml-auto" onClick={() => web(`${origin}/commit/${remoteHead}/checks`)}>
         {t('View details', '查看详情', '檢視詳情')} <ArrowUpRight size={14} aria-hidden />
       </button>
@@ -799,14 +816,14 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                   {initialTip ? t('Get code', '获取代码', '取得程式碼') : pull}
                 </button>
               </ActionHint>
-              <ActionHint side="bottom" reason={upToDate ? undefined : pushReason}>
+              <ActionHint side="bottom" reason={pushUpToDate ? undefined : pushReason}>
                 <button
                   className={
                     relation === 'ahead' || relation === 'unpublished'
                       ? 'wg-btn wg-blue'
                       : 'wg-btn'
                   }
-                  disabled={upToDate || !!pushReason}
+                  disabled={pushUpToDate || !!pushReason}
                   onClick={(e) => void pushPreview(e.currentTarget)}
                 >
                   <ArrowUp size={14} />
@@ -899,7 +916,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                   ))}
                 {c.slug && <>
                   <strong className="wg-section">{t('Remote branches', '远端分支', '遠端分支')} · {c.remote}</strong>
-                  {remoteList === undefined ? (
+                  {offline ?? (remoteList === undefined ? (
                     <small className="wg-row"><LoaderCircle size={14} className="motion-safe:animate-spin" />
                       {t('Checking GitHub…', '正在核对 GitHub…', '正在核對 GitHub…')}</small>
                   ) : !remoteList ? (
@@ -932,7 +949,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                         )}
                       </div>
                     );
-                  })}
+                  }))}
                 </>}
               </div>
             </Popover.Content>
@@ -971,8 +988,10 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                   {t('Local', '本地', '本機')} {head?.slice(0, 7) || '—'}
                 </small>
                 <small>
-                  {t('Remote', '远端', '遠端')} {remoteHead?.slice(0, 7) ||
-                    (c.slug && !s.detached && !cloud ? t('Checking…', '核对中', '核對中') : '—')}
+                  {!c.slug && c.tracking
+                    ? t('Last fetched', '上次获取', '上次取得') + ' ' + c.tracking.slice(0, 7)
+                    : t('Remote', '远端', '遠端') + ' ' + (remoteHead?.slice(0, 7) ||
+                    (c.slug && !s.detached && !cloud ? t('Checking…', '核对中', '核對中') : '—'))}
                 </small>
                 {compareUrl && (
                   <button
@@ -1036,6 +1055,11 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
           </Popover.Portal>
         </Popover.Root>
       </div>
+        {verifiedPush?.version === version && (!synced || c.separatePushTarget) && (
+          <small className="wg-muted break-all">
+            {t('Push target up to date', '推送目标已是最新', '推送目標已是最新')} · {verifiedPush.target}
+          </small>
+        )}
         {problem && !branches && (
           <div className="wg-error" role="alert">
             <button
@@ -1052,8 +1076,15 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
           <div className="wg-group">
             <div className="wg-row">
               <AlertCircle size={15} />
-              {t('Resolve conflicts', '处理冲突', '處理衝突')} · {conflicts.totalConflicts}
+              {conflicts.hasConflicts
+                ? t('Resolve conflicts', '处理冲突', '處理衝突') + ' · ' + conflicts.totalConflicts
+                : <button className="wg-link wg-blue" onClick={() => review({ kind: 'staged' })}>
+                    {t('Review staged content before continuing', '继续前请核对暂存内容', '繼續前請核對暫存內容')}
+                  </button>}
             </div>
+            {conflicts.hasConflicts && <small className="wg-muted">
+              {t('Stage resolved files individually. Stage all skips conflicts.', '处理后请逐个暂存冲突文件，暂存全部会跳过它们。', '處理後請逐個暫存衝突檔案，全部暫存會跳過它們。')}
+            </small>}
             {git.GIT_CONFLICT_OPERATIONS.map(
               (op) =>
                 op === conflicts.operation && (
@@ -1061,7 +1092,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                     <button
                       disabled={blocked || conflicts.hasConflicts}
                       className="wg-btn"
-                      onClick={() => void run(op, () => git.continueGitConflict(id, op))}
+                      onClick={() => void run(t('Continuing…', '正在继续…', '正在繼續…'), () => git.continueGitConflict(id, op))}
                     >
                       {t('Continue', '继续', '繼續')}
                     </button>
@@ -1101,7 +1132,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
             [
               [
                 'work',
-                t('Workspace', '工作区', '工作區') + (s.entries.length ? ' ' + s.entries.length + (grouped || s.truncated ? '+' : '') : ''),
+                t('Workspace', '工作区', '工作區') + (grouped ? ' •' : s.entries.length ? ' ' + s.entries.length + (s.truncated ? '+' : '') : ''),
               ],
               ['history', t('Timeline', '时间线', '時間線')],
               ['pr', t('PR & checks', 'PR 与检查', 'PR 與檢查')],
@@ -1142,13 +1173,34 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
               )}
               <Collapsible open={showComposer}>
                 <CollapsibleContent className="codepro-disclosure-content" inert={!showComposer}>
+                  {draft.unreadable ? (
+                    <div role="alert" className="wg-row text-xs">
+                      {t('Could not restore the draft', '无法恢复提交说明', '無法恢復提交說明')}
+                      {draft.corrupt
+                        ? <button className="wg-link" onClick={() => editMessage('')}>{t('Discard', '丢弃', '捨棄')}</button>
+                        : <button className="wg-link wg-blue" onClick={draft.retry}>{t('Retry', '重试', '重試')}</button>}
+                    </div>
+                  ) : draft.unsaved && (
+                    <div role="alert" className="text-xs">
+                      {t('Draft not saved. Edit to retry.', '提交说明未保存，修改后会重试。', '提交說明未儲存，修改後會重試。')}
+                    </div>
+                  )}
+                  {recoverable && (
+                    <div className="wg-row flex-wrap gap-y-0 text-xs">
+                      <span className="wg-muted">{t('Branch updated', '分支已更新', '分支已更新')}</span>
+                      <div className="wg-row ml-auto shrink-0">
+                        <button className="wg-link wg-blue" onClick={() => editMessage(recoverable)}>{t('Restore draft', '恢复草稿', '復原草稿')}</button>
+                        <button className="wg-link" onClick={() => editMessage('')}>{t('Discard', '丢弃', '捨棄')}</button>
+                      </div>
+                    </div>
+                  )}
                   <div className="wg-composer">
                     <textarea
                       value={message}
-                      readOnly={!!action}
+                      readOnly={!!action || draft.loading || draft.unreadable || !!recoverable}
                       aria-label={t('Commit message', '提交说明', '提交說明')}
                       rows={1}
-                      onChange={(e) => editMessage(e.target.value)}
+                      onChange={(e) => { if (!e.currentTarget.readOnly) editMessage(e.target.value); }}
                       placeholder={t('Commit message', '简述这次改动', '簡述本次變更')}
                     />
                     <div className="wg-row">
@@ -1163,7 +1215,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                           onClick={() =>
                             void run(t('Committing', '正在提交', '正在提交'), async () => {
                               await git.commitStagedGitChanges(id, message, s.commitPreflightId!);
-                              editMessage('');
+                              draft.committed();
                             })
                           }
                         >
@@ -1215,7 +1267,8 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                 current={!preview}
                 selected={visible?.id}
                 total={s.entries.length}
-                truncated={s.truncated || grouped}
+                folders={folders}
+                truncated={s.truncated}
                 blocked={blocked || conflict || s.detached}
                 onWork={() => setTab('work')}
                 onSelect={(item) => {
@@ -1227,8 +1280,11 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
             </>
           ) : !c.slug ? (
             browse
-          ) : (
+          ) : offline ?? (
             <>
+              {isPR && createUrl && (relation === 'ahead' || relation === 'diverged') && <p className="wg-muted">
+                {t('This PR excludes local commits until pushed.', '尚未推送的 ' + s.ahead + ' 个提交不会包含在此 PR 中。', '尚未推送的 ' + s.ahead + ' 個提交不會包含在此 PR 中。')}
+              </p>}
               {emptyList ? (
                 <>
                   <div className="wg-clean">

@@ -160,6 +160,9 @@ const ChangeHeader = memo(function ChangeHeader({
             {file}
           </bdi>
         </span>
+        {'deleted' in entry && entry.deleted === true && (
+          <span className="text-xs text-text-secondary">{t('Staged deletion', '已暂存删除', '已暫存刪除')}</span>
+        )}
         {gitFile?.untracked ? (
           <span className="text-xs text-green-700">{t('New', '新增', '新增')}</span>
         ) : (
@@ -236,6 +239,8 @@ export function WorkspaceChanges({
   });
   const loading = !!range && !comparison;
   const gitFiles = comparison?.reply?.gitFiles;
+  const stagedCount = comparison?.reply?.stagedCount;
+  const unrelated = comparison?.reply?.unrelatedHistories;
 
   const gitId = range && JSON.stringify(range);
   const target = range ? undefined : selection?.turnId || callId ? selectedTurn : turns[0];
@@ -252,7 +257,12 @@ export function WorkspaceChanges({
         ];
   const git = useMemo(() => {
     if (!gitId || !gitFiles) return;
-    const files = gitFiles.map((f) => ({ ...f, key: f.path, reviewKey: reviewKey(gitId, f.path) }));
+    const newPaths = new Set(gitFiles.filter(f => f.untracked).map(f => f.path));
+    const files = gitFiles.map(f => {
+      // A staged deletion can coexist with an untracked replacement at the same path.
+      const key = f.untracked ? '\0' + f.path : f.path;
+      return { ...f, key, reviewKey: reviewKey(gitId, key), deleted: !f.untracked && newPaths.has(f.path) };
+    });
     if (sorted) files.sort((a, b) => a.path.localeCompare(b.path));
     return {
       files,
@@ -429,6 +439,21 @@ export function WorkspaceChanges({
           </>
         )}
       </div>
+      {range?.kind === 'branch' && (
+        <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle px-3 py-2 text-xs">
+          <select className="min-w-0 max-w-full bg-transparent" value={range.compare ?? 'current'}
+            aria-label={t('Compare branches', '比较分支', '比較分支')}
+            onChange={e => {
+              const mode = e.target.value;
+              openConversationChange({ sessionId, range: { kind: 'branch', ref: range.ref,
+                compare: mode === 'incoming' || mode === 'tips' ? mode : undefined } });
+            }}>
+            <option value="current">{t('Common base → current', '共同祖先 → 当前分支', '共同祖先 → 目前分支')}</option>
+            <option value="incoming">{t('Common base → selected', '共同祖先 → 所选分支', '共同祖先 → 所選分支')}</option>
+            <option value="tips">{t('Selected tip → current tip', '所选分支 → 当前分支（最新版本）', '所選分支 → 目前分支（最新版本）')}</option>
+          </select>
+        </div>
+      )}
       {singlePatch && (
         <div className="flex items-center gap-2 border-b border-border-subtle px-3 py-2 text-xs text-text-secondary">
           <Info size={15} className="shrink-0 text-blue-500" aria-hidden />
@@ -464,7 +489,13 @@ export function WorkspaceChanges({
         {loading && <ReviewLoading />}
         {range && !loading && !files.length && (
           <p className="p-3 text-text-secondary">
-            {gitFiles
+            {unrelated ? t('No common ancestor. Compare the two tips instead.', '没有共同祖先，请选择比较两个分支的最新版本。', '沒有共同祖先，請選擇比較兩個分支的最新版本。')
+              : stagedCount ? <>
+                {t('Working files match the last commit.', '工作区文件与上次提交一致。', '工作區檔案與上次提交一致。')}
+                <button className="ms-1 underline" onClick={() => openConversationChange({ sessionId, range: { kind: 'staged' } })}>
+                  {t(`Review staged files (${stagedCount})`, `查看已暂存的 ${stagedCount} 个文件`, `檢視已暫存的 ${stagedCount} 個檔案`)}
+                </button>
+              </> : gitFiles
               ? t('No changes', '暂无变更', '暫無變更')
               : t('Unable to load changes', '无法加载变更', '無法載入變更')}
           </p>

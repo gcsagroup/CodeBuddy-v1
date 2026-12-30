@@ -665,7 +665,7 @@ export function WorkspacePanelContent({
       setError('');
       update((s) => ({
         ...s, active: id, gitOpen: id === 'git' ? true : s.gitOpen,
-        gitDraft: id === 'git' ? s.gitDraft ?? { current: null } : s.gitDraft,
+        gitDraft: id === 'git' ? s.gitDraft ?? {} : s.gitDraft,
         filesOpen: id === 'files' ? true : s.filesOpen,
         review: id === 'changes' && !s.review ? { expanded: new Map() } : s.review,
       }));

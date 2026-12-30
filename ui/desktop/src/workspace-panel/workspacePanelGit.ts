@@ -12,7 +12,7 @@ export interface Reader {
   cloneGithub(slug: string, configure: () => Promise<void>): Promise<unknown>;
   run(
     args: string[],
-    options: { directory: string; allowedExitCodes?: number[]; timeout?: number }
+    options: { directory: string; allowedExitCodes?: number[]; timeout?: number; expectedDirectory?: string; stillBound?: () => boolean }
   ): Promise<{ stdout: Buffer; exitCode: number }>;
 }
 
@@ -75,9 +75,9 @@ export async function readPanelGit(
   if (path.relative(root, await reader.root())) throw Error('Repository changed');
   const run = async (args: string[], allowedExitCodes = [0], timeout?: number) =>
     (await reader.run(args, { directory: root, allowedExitCodes, timeout })).stdout.toString('utf8');
-  const remoteSlug = async (remote: string) => {
+  const remoteSlug = async (remote: string, push = false) => {
     if (!/^[\w][\w.-]*$/.test(remote)) return undefined;
-    const url = await run(['remote', 'get-url', '--all', remote], [0, 2, 128]);
+    const url = await run(['remote', 'get-url', ...(push ? ['--push'] : []), '--all', remote], [0, 2, 128]);
     return githubSlug(url.trim());
   };
   if (overview === 'project' || overview === 'github' || overview === 'branches') {
@@ -132,9 +132,10 @@ export async function readPanelGit(
     const split = upstream.indexOf('/');
     const remote = split > 0 ? upstream.slice(0,split) : 'origin';
     const branch = split > 0 ? upstream.slice(split+1) : String(status.branch);
-    const slug = await remoteSlug(remote);
+    const [slug, pushSlug] = await Promise.all([remoteSlug(remote), remoteSlug(remote, true)]);
+    const separatePushTarget = !!slug && slug.toLowerCase() !== pushSlug?.toLowerCase();
     const noRemotes = !slug && !(await run(['remote'])).trim();
-    return {repository:true, checkout:{status,conflicts,head:head.trim(),tracking:upstream ? tracking.trim() : '',slug,branch,remote,noRemotes}};
+    return {repository:true, checkout:{status,conflicts,head:head.trim(),tracking:upstream ? tracking.trim() : '',slug,branch,remote,noRemotes,separatePushTarget}};
   }
   if (!range) {
     const [refs, current] = await Promise.all([
@@ -196,11 +197,19 @@ export async function readPanelGit(
       args.splice(0, 1, 'show', '--format=', '--first-parent', '--diff-merges=first-parent');
       args.push(range.ref);
       break;
-    case 'branch':
+    case 'branch': {
       if (typeof range.ref !== 'string' || !range.ref || range.ref.length > 1024)
         throw Error('Invalid branch');
-      args.push((await run(['merge-base', 'refs/heads/' + range.ref, 'HEAD'])).trim(), 'HEAD');
+      const ref = 'refs/heads/' + range.ref;
+      await run(['check-ref-format', ref]);
+      if (range.compare === 'tips') args.push(ref, 'HEAD');
+      else {
+        const base = (await run(['merge-base', ref, 'HEAD'], [0, 1])).trim();
+        if (!base) return { unrelatedHistories: true };
+        args.push(base, range.compare === 'incoming' ? ref : 'HEAD');
+      }
       break;
+    }
     default:
       throw Error('Unknown comparison');
   }
@@ -232,6 +241,11 @@ export async function readPanelGit(
         });
     for (const name of others.split('\0'))
       if (name) gitFiles.push({ path: name, added: 0, removed: 0, untracked: true });
+  }
+  // Net changes can cancel out even though the index still contains a commit.
+  if (range.kind === 'uncommitted' && !gitFiles.length) {
+    const staged = await run(['diff', '--cached', '--no-ext-diff', '--no-textconv', '--name-only', '-z', '--']);
+    if (staged) return { gitFiles, stagedCount: staged.split('\0').filter(Boolean).length };
   }
   return { gitFiles };
 }

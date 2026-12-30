@@ -41,6 +41,7 @@ export function GitTimeline({
   current,
   selected,
   total,
+  folders = 0,
   truncated,
   blocked,
   onWork,
@@ -52,6 +53,7 @@ export function GitTimeline({
   current: boolean;
   selected?: string;
   total: number;
+  folders?: number;
   truncated: boolean;
   blocked: boolean;
   onWork: () => void;
@@ -97,13 +99,12 @@ export function GitTimeline({
         <button className="wg-main wg-draft" onClick={onWork}>
           <Files size={16} />
           <span className="flex-1">
-            {total}
-            {truncated ? '+' : ''}{' '}
-            {t(
-              total === 1 ? 'uncommitted file' : 'uncommitted files',
-              '个文件未提交',
-              '個檔案未提交'
-            )}
+            {folders ? t(`Uncommitted changes · ${folders} new folders`, `未提交的修改 · 含 ${folders} 个新目录`, `未提交的修改 · 含 ${folders} 個新目錄`)
+              : total + (truncated ? '+ ' : ' ') + t(
+                  total === 1 ? 'uncommitted file' : 'uncommitted files',
+                  '个文件未提交',
+                  '個檔案未提交'
+                )}
           </span>
           <ChevronRight size={14} />
         </button>

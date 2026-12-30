@@ -35,9 +35,8 @@ export type WorkbenchTab =
       childSessionId: string;
       ancestorSessionIds?: string[];
     };
-export type CommitDraft = { branch: string; head?: string; text: string };
 export type ProjectDraft = { page: 'clone' | 'create' | 'link'; input: { current: string } };
-export type GitDraft = { current: CommitDraft | null; project?: ProjectDraft };
+export type GitDraft = { project?: ProjectDraft };
 export type GitPage = 'work' | 'history' | 'pr' | 'issues';
 export interface WorkbenchState {
   gitOpen?: boolean;

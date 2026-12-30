@@ -9,6 +9,21 @@ import { runGitHubCli } from '../github/githubCliAuth';
 
 vi.mock('../github/githubCliAuth', () => ({ runGitHubCli: vi.fn(), requireGitHubNetwork: vi.fn() }));
 const { createGitReader } = createRequire(import.meta.url)('../../../../runtime/git-extension.mjs');
+test('local initialization is bound to the chosen folder and does not contact GitHub or overwrite a checkout', async () => {
+  const root = await realpath(await mkdtemp(path.join(tmpdir(), 'cbd-local-init-')));
+  const reader = createGitReader(root);
+  const options = { mode: 'local' as const, storage: root, stillBound: () => true };
+  await expect(publishProject(root, '', reader, { ...options, stillBound: () => false })).rejects.toThrow();
+  await expect(publishProject(root, 'alice/test', reader, options)).rejects.toThrow();
+  await writeFile(path.join(root, 'draft.txt'), 'local');
+  expect(await publishProject(root, '', reader, options)).toBe(true);
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  expect(git('status', '--short')).toBe('?? draft.txt');
+  expect(git('remote')).toBe('');
+  await expect(publishProject(root, '', reader, options)).rejects.toThrow();
+  expect(runGitHubCli).not.toHaveBeenCalled();
+});
+
 test('rejects arbitrary clone destinations and non-GitHub hosts before network access', async () => {
   for (const url of [
     '../path',

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { access, mkdtempDisposable } from 'node:fs/promises';
+import { access, mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -56,6 +56,50 @@ async function fixture(t, pwshPath) {
   const execute = signal => ctx.shell.execute(ctx.shell.resolve({ command: 'Write-Output USER_PAYLOAD', signal }));
   return { ctx, root, shell, policy, execute };
 }
+
+test('workspace npm uses private session TEMP and preserves explicit cache settings', {
+  ...windows, timeout: 60000,
+}, async t => {
+  const { ctx, root } = await fixture(t, (await import('../powershell-runtime.cjs')).powerShellRuntime());
+  const workdir = join(root, 'project'), home = join(root, 'home');
+  await mkdir(workdir); await mkdir(home);
+  await writeFile(join(workdir, 'package.json'), '{"private":true}');
+  const run = async (sessionId, env = {}, mode = 'workspace-write', command = 'npm config get cache') => {
+    const spec = ctx.shell.resolve({ workdir, sandboxPolicy: { mode, workspaceRoot: root, sessionId },
+      command: mode === 'workspace-write' ? `Write-Output $env:TEMP; ${command}`
+        : 'Write-Output "cache=$env:npm_config_cache;global=$env:npm_config_globalconfig"',
+      env: { USERPROFILE: home, APPDATA: home, HOME: home, NPM_CONFIG_CACHE: undefined,
+        NPM_CONFIG_PREFIX: undefined, NPM_CONFIG_USERCONFIG: undefined, NPM_CONFIG_GLOBALCONFIG: undefined, ...env } });
+    const result = await (await ctx.shell.execute(spec)).result();
+    assert.equal(result.exitCode, 0, result.stderr.text);
+    return result.stdout.text.trim().split(/\r?\n/);
+  };
+  const [temp, cache] = await run('one');
+  assert.equal(cache, join(temp, 'npm-cache'));
+  assert.deepEqual(await run('one'), [temp, cache]);
+  const [other, second] = await run('two');
+  assert.notEqual(temp, other);
+  assert.equal(second, join(other, 'npm-cache'));
+  for (const mode of ['read-only', 'danger-full-access'])
+    assert.deepEqual(await run('one', {}, mode), ['cache=;global=']);
+  assert.equal((await run('one', { NPM_CONFIG_CACHE: join(workdir, 'env-cache') }))[1], join(workdir, 'env-cache'));
+  const web = join(workdir, 'web');
+  await mkdir(web);
+  await writeFile(join(web, 'package.json'), '{"private":true}');
+  const nestedCache = join(web, 'nested-cache');
+  await writeFile(join(web, '.npmrc'), 'cache=./nested-cache\n');
+  const nested = await run('one', {}, 'workspace-write',
+    'Set-Location web; npm config get cache; Set-Location ..; npm config get cache; npm --prefix web config get cache');
+  // Relative cache paths resolve against the process cwd, even with --prefix.
+  assert.deepEqual(nested, [temp, nestedCache, cache, join(workdir, 'nested-cache')]);
+  const globalConfig = join(home, 'custom.npmrc');
+  await writeFile(globalConfig, 'cache=./global-cache\n');
+  assert.equal((await run('one', { NPM_CONFIG_GLOBALCONFIG: globalConfig }))[1], join(workdir, 'global-cache'));
+  await writeFile(join(home, '.npmrc'), 'cache=./user-cache\n');
+  assert.equal((await run('one'))[1], join(workdir, 'user-cache'));
+  await writeFile(join(workdir, '.npmrc'), 'cache=./project-cache\n');
+  assert.equal((await run('one'))[1], join(workdir, 'project-cache'));
+});
 
 test('standalone Git reads use the restricted read-only runner, mixed commands retain workspace preparation', windows, async t => {
   const { ctx, root } = await fixture(t);

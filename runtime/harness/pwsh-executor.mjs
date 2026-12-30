@@ -9,6 +9,34 @@ import { isGitInspection } from './git-shell.mjs';
 import { projectSandboxPolicy } from './project-sandbox-policy.mjs';
 import { windowsProcessCleanup } from './windows-process-cleanup.mjs';
 
+// npm resolves its project on each invocation (including cd and --prefix).
+// Supply a fallback below project and user settings, inside the ACL child's
+// session TEMP. Never replace an existing global configuration.
+const windowsNpmCache = String.raw`
+& {
+  if (!$env:TEMP -or $env:npm_config_cache -or $env:npm_config_userconfig -or
+      $env:npm_config_globalconfig -or $env:npm_config_prefix -or $env:PREFIX) { return }
+  try {
+    $configs = @("$HOME\.npmrc", "$env:APPDATA\npm\etc\npmrc")
+    if ($env:HOME) { $configs += "$env:HOME\.npmrc" }
+    for ($dir = Get-Item -LiteralPath $PWD -Force; $dir; $dir = $dir.Parent) {
+      $configs += Join-Path $dir.FullName '.npmrc'
+    }
+    if ((Test-Path -LiteralPath $configs) -contains $true) { return }
+    $defaults = Join-Path $env:TEMP 'codebuddy-defaults.npmrc'
+    $content = 'cache=$' + '{TEMP}/npm-cache'
+    if (!(Test-Path -LiteralPath $defaults)) {
+      New-Item -Path $defaults -ItemType File -Value $content -ErrorAction SilentlyContinue | Out-Null
+    }
+    # Other jobs in this session can write to TEMP. Ignore replaced defaults.
+    $file = Get-Item -LiteralPath $defaults -Force
+    if (!$file.LinkType -and $file.Length -eq $content.Length -and [IO.File]::ReadAllText($defaults) -ceq $content) {
+      $env:npm_config_globalconfig = $defaults
+    }
+  } catch { return }
+}
+`;
+
 // DSH passes argv through both its Job runner and the ACL runner. Reserve
 // room for the outer runner, including Windows quoting of quotes/backslashes.
 function transportLongCommand(spec) {
@@ -68,6 +96,8 @@ export default class CodeBuddyPwshExecutor extends SandboxPwshExecutor {
     if (!this.ctx.sandbox[windowsPwshCodec]) return super.confine(spec, policy, signal);
     if (policy.mode === 'workspace-write' && await isGitInspection(spec.command, signal))
       policy = { ...policy, mode: 'read-only' };
+    if (policy.mode === 'workspace-write' && policy.sessionId !== undefined)
+      spec = { ...spec, command: windowsNpmCache + spec.command };
     const argv = await preparePwshCodec(this, spec, policy, signal);
     const prepared = await this.ctx.sandbox.confine(argv, policy, signal);
     prepared.argv[pwshCodec] = argv[pwshCodec];

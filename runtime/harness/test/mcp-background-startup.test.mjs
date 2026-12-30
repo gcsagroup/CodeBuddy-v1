@@ -69,7 +69,7 @@ test('first reply bypasses a gated MCP; targeted discovery waits, cancellation a
   assert.equal(f.calls.length, 1);
 });
 
-test('compact requests retain skill summaries and refresh the connected MCP directory without loading all schemas', { timeout: 20000 }, async t => {
+test('compact requests retain skill summaries and load a small MCP only when explicitly selected', { timeout: 20000 }, async t => {
   const f = await fixture(t);
   const folder = path.join(f.root, '.dsh', 'skills', 'inventory-review');
   await mkdir(folder, { recursive: true });
@@ -86,8 +86,9 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   assert.doesNotMatch(JSON.stringify(f.requests[0].messages), /PRIVATE_SKILL_BODY_ONLY_AFTER_LOADING/);
   f.release();
   const result = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'] }, { onPermission: async () => true });
-  assert.deepEqual(result.value.tools, []);
-  assert.deepEqual(result.value.candidates.map(tool => tool.name), ['mcp__slow__probe'], 'browsing only returns scoped summaries');
+  assert.equal(result.value.stage, 'schemas_loaded');
+  assert.deepEqual(result.value.tools.map(tool => tool.name), ['mcp__slow__probe']);
+  assert.equal(f.calls.length, 0, 'loading the schema does not run the probe');
   const scopedQuery = await f.driver.callTool(sessionId, 'search_mcp_tools', { servers: ['slow'], query: 'probe tool' }, { onPermission: async () => true });
   assert.deepEqual(scopedQuery.value.tools, []);
   assert.deepEqual(scopedQuery.value.candidates.map(tool => tool.name), ['mcp__slow__probe'], 'keywords must not broaden an explicitly scoped server search');
@@ -101,9 +102,10 @@ test('compact requests retain skill summaries and refresh the connected MCP dire
   const messages = JSON.stringify(f.requests.at(-1).messages.filter(message => message.role === 'system'));
   assert.match(messages, /\bslow\b/);
   assert.doesNotMatch(messages, /mcp__slow__probe|Controlled probe/, 'tool metadata should stay in explicit discovery');
-  assert.ok(f.requests.at(-1).tools.every(tool => tool.function.name !== 'mcp__slow__probe'));
+  assert.ok(f.requests.at(-1).tools.some(tool => tool.function.name === 'mcp__slow__probe'));
   await f.driver.configureSession(sessionId, { backgroundMcp: true, mcpServers: [], mainAgentRole: role });
   await f.driver.prompt(sessionId, 'Reply without external tools again');
+  assert.ok(f.requests.at(-1).tools.every(tool => tool.function.name !== 'mcp__slow__probe'));
   assert.doesNotMatch(JSON.stringify(f.requests.at(-1).messages.filter(message => message.role === 'system')), /\bslow\b/);
   assert.equal(f.calls.length, 0, 'metadata discovery must never execute a business tool');
 });

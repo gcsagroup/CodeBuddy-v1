@@ -147,16 +147,25 @@ test('cancelling an explicit approval after steering never executes its proposal
 });
 
 test('Compat preserves an applicable session grant even with an obsolete supplemental marker', async () => {
-  const scope = { isCurrent: () => true };
+  const scope = { owner: {}, tool: {}, isCurrent: () => true };
   const host = Object.assign(Object.create(Compat.prototype), {
-    store: { readSession: () => ({}), read: () => ({ toolPermissions: { write: 'always_allow' } }) },
-    toolAvailable: async () => true, toolGrant: () => ({ allowed: true }), businessGrant: () => ({ allowed: true }),
+    store: { readSession: () => ({}), read: () => ({}) },
+    toolAvailable: async () => true,
   });
   const proposal = { id: 'call', name: 'write', arguments: { file_path: 'once.txt', content: 'duplicate' },
     sessionApproval: scope, supplementReview: { receipts: [{ path: 'once.txt' }] } };
-  const accepted = await host.approveTool({ id: 'session' }, proposal,
-    { ask: async () => { throw Error('An applicable existing grant must be reused'); } }, new AbortController().signal);
-  assert.equal(accepted, true);
+  const connection = { ask: async () => { throw Error('An applicable existing grant must be reused'); } };
+  const invoke = () => host.approveTool({ id: 'session' }, proposal, connection, new AbortController().signal);
+  const grant = host.toolGrant(proposal);
+  grant.allowed = true;
+  assert.equal(await invoke(), true);
+  grant.allowed = false;
+  host.businessApprovalClients = new WeakMap([[connection, 2]]);
+  scope.business = { identity: {}, isCurrent: () => true, presentation: {
+    version: 2, id: 'fixture-files', name: 'Fixture files', description: 'Fixture only', tools: ['write', 'edit'],
+  } };
+  host.businessGrant(proposal).allowed = true;
+  assert.equal(await invoke(), true);
 });
 
 test('Compat offers normal session approval after steering but retains explicit ask and scope checks', async () => {

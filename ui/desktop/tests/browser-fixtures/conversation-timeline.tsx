@@ -8,6 +8,7 @@ import { ScrollArea, type ScrollAreaHandle } from '../../src/components/ui/scrol
 import type { Message } from '../../src/types/message';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import '../../src/styles/main.css';
+import '../../src/styles/desktop-shell.css';
 
 applyThemeTokens('light');
 Object.assign(window, {
@@ -43,25 +44,27 @@ function Fixture() {
   const [target, setTarget] = useState<{ messageId: string; request: number }>();
   return (
     <IntlProvider locale="en" messages={{}}>
-      <div className="relative flex flex-col h-screen">
-        <ScrollArea ref={scrollRef} autoScroll className="flex-1 min-h-0" paddingX={8}>
-          <ProgressiveMessageList
-            messages={messages}
-            chat={{ sessionId: 'timeline-browser' }}
-            isUserMessage={(m) => m.role === 'user'}
-            navigationTarget={target}
-            onNavigationReady={(element) => {
-              const viewport = scrollRef.current!.viewportRef.current!;
-              scrollRef.current!.scrollToPosition({
-                top:
-                  viewport.scrollTop +
-                  element.getBoundingClientRect().top -
-                  viewport.getBoundingClientRect().top -
-                  12,
-                behavior: 'auto',
-              });
-            }}
-          />
+      <div className="shell-work-canvas relative flex flex-col h-screen" data-chat-split="false">
+        <ScrollArea ref={scrollRef} autoScroll className="flex-1 min-h-0" paddingX={0} paddingY={0}>
+          <div className="codepro-chat-history mx-auto w-full max-w-[47rem] chat-reading-frame px-6">
+            <ProgressiveMessageList
+              messages={messages}
+              chat={{ sessionId: 'timeline-browser' }}
+              isUserMessage={(m) => m.role === 'user'}
+              navigationTarget={target}
+              onNavigationReady={(element) => {
+                const viewport = scrollRef.current!.viewportRef.current!;
+                scrollRef.current!.scrollToPosition({
+                  top:
+                    viewport.scrollTop +
+                    element.getBoundingClientRect().top -
+                    viewport.getBoundingClientRect().top -
+                    12,
+                  behavior: 'auto',
+                });
+              }}
+            />
+          </div>
         </ScrollArea>
         <ConversationTimeline
           messages={messages}

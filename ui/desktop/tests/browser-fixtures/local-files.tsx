@@ -14,6 +14,9 @@ Object.assign(window, {
     off: () => {},
     getSetting: async () => false,
     workspacePanel: async (request: PanelRequest) => {
+      if (request.action === 'list-open-targets') {
+        return { openItems: [{ id: request.path ? 'file-editor' : 'folder-editor', label: 'Test editor', kind: 'editor' }] };
+      }
       if (request.action === 'open-target') {
         document.documentElement.dataset.openReceipt = JSON.stringify(request);
         return {};

@@ -19,7 +19,10 @@ for (const action of ['完成', '停止']) {
       await expect(timer).not.toHaveText(before!);
       await page.getByRole('button', { name: action, exact: true }).click();
       await expect(timer).toHaveCount(0);
-      const finalTime = page.getByText(action === '停止' ? /^已停止，用时/ : /^用时 \d/);
+      const stopped = page.getByText('已停止', { exact: true });
+      if (action === '停止') await expect(stopped).toBeVisible();
+      else await expect(stopped).toHaveCount(0);
+      const finalTime = page.getByText(/^用时 \d/);
       await expect(finalTime).toBeVisible();
       const frozen = await finalTime.textContent();
       await page.clock.fastForward(5000);
@@ -67,29 +70,29 @@ test('file controls belong to the file view and open the current target at every
     await expect(page.getByRole('tab', { name: 'Files', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: /Workspace files.*Browse/ }).click();
     await expect(page.getByRole('tab', { name: 'Files', exact: true })).toBeVisible();
-    await expect(page.getByRole('tab').nth(0)).toHaveAccessibleName('Changes');
-    await expect(page.getByRole('tab').nth(1)).toHaveAccessibleName('Subagents');
-    await expect(page.getByRole('tab').nth(2)).toHaveAccessibleName('Files');
+    // A fresh session has neither a review nor an active subagent.
+    await expect(page.getByRole('tab')).toHaveCount(1);
+    await expect(page.getByRole('tab', { name: 'Files' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('textbox')).toHaveCount(0);
     await page.getByRole('button', { name: 'Refresh', exact: true }).click();
     if (width === 600)
       await page.screenshot({
         path: '../../.local/right-panel-acceptance-20261104/narrow-files.png',
       });
+    const receipt = () => page.evaluate(() => JSON.parse(document.documentElement.dataset.openReceipt!));
+    const openWithEditor = async () => {
+      await page.getByRole('button', { name: 'Open with', exact: true }).click();
+      await page.getByRole('menuitem', { name: 'Test editor' }).click();
+    };
     await page.getByRole('button', { name: 'Open in default application' }).click();
-    await expect
-      .poll(() => page.evaluate(() => JSON.parse(document.documentElement.dataset.openReceipt!)))
-      .toMatchObject({ action: 'open-target', path: '', choose: false });
-    await page.getByRole('button', { name: 'Open with', exact: true }).click();
-    await expect
-      .poll(() => page.evaluate(() => JSON.parse(document.documentElement.dataset.openReceipt!)))
-      .toMatchObject({ path: '', choose: true });
+    await expect.poll(receipt).toMatchObject({ action: 'open-target', path: '' });
+    expect(await receipt()).not.toHaveProperty('choiceId');
+    await openWithEditor();
+    await expect.poll(receipt).toMatchObject({ path: '', choiceId: 'folder-editor' });
     await page.getByRole('button', { name: '中文测试文件.txt', exact: true }).click();
     await expect(page.getByText('FILE-PREVIEW-OK')).toBeVisible();
-    await page.getByRole('button', { name: 'Open with', exact: true }).click();
-    await expect
-      .poll(() => page.evaluate(() => JSON.parse(document.documentElement.dataset.openReceipt!)))
-      .toMatchObject({ path: '中文测试文件.txt', choose: true });
+    await openWithEditor();
+    await expect.poll(receipt).toMatchObject({ path: '中文测试文件.txt', choiceId: 'file-editor' });
     await page.getByRole('button', { name: 'Workspace file tree', exact: true }).click();
     // Every toolbar control must remain in its pane, including split file previews.
     const overflow = await page.locator('.wb-toolbar').evaluateAll((bars) =>
@@ -116,7 +119,7 @@ test('file controls belong to the file view and open the current target at every
 });
 
 test('timeline previews and jumps to an old unmounted turn without covering narrow chat content', async () => {
-  const page = await browser.newPage({ viewport: { width: 600, height: 720 } });
+  const page = await browser.newPage({ viewport: { width: 900, height: 720 } });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(
@@ -136,8 +139,14 @@ test('timeline previews and jumps to an old unmounted turn without covering narr
   await expect(anchor).toBeVisible();
   await expect.poll(async () => (await anchor.boundingBox())!.y).toBeGreaterThanOrEqual(0);
   await expect.poll(async () => (await anchor.boundingBox())!.y).toBeLessThan(40);
-  // At desktop width three complete/partial turns fit; all their ticks must be dark.
-  await expect(page.locator('.conversation-timeline-tick[data-visible="true"]')).toHaveCount(3);
+  const visibleTurns = () => page.locator('[data-chat-turn-id]').evaluateAll(elements =>
+    elements.filter(el => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 0 && box.top < window.innerHeight;
+    }).length
+  );
+  expect(await visibleTurns()).toBeGreaterThan(1);
+  await expect(page.locator('.conversation-timeline-tick[data-visible="true"]')).toHaveCount(await visibleTurns());
   const initialHighlights = await page
     .locator('.conversation-timeline-tick[data-visible="true"]')
     .evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-label')));
@@ -152,15 +161,19 @@ test('timeline previews and jumps to an old unmounted turn without covering narr
         .evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-label')))
     )
     .not.toEqual(initialHighlights);
-  await page.setViewportSize({ width: 360, height: 640 });
-  await expect(page.locator('.conversation-timeline-tick[data-visible="true"]')).toHaveCount(2);
   await first.focus();
   await expect(page.getByRole('tooltip')).toContainText('Question 1');
   await expect(page.locator('.conversation-timeline-preview')).toHaveCSS('opacity', '1');
   await page.screenshot({
     path: '../../.local/right-panel-acceptance-20261104/conversation-timeline.png',
   });
+  await page.setViewportSize({ width: 360, height: 640 });
+  await expect(page.getByRole('navigation', { name: 'Conversation timeline' })).toHaveCount(0);
+  await expect(page.getByRole('tooltip')).toHaveCount(0);
+  await expect(page.locator('[data-chat-turn-id="message-48"]')).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.setViewportSize({ width: 900, height: 720 });
+  await expect(first).toBeVisible();
   expect(errors).toEqual([]);
   await page.close();
 });

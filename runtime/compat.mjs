@@ -1360,13 +1360,13 @@ export class Compat {
           !await stat(workingDir).then(entry => entry.isDirectory(), () => false))
         throw invalid("Choose an existing absolute workspace directory");
       if (await workspaceAgent(this.store, workingDir)) throw invalid("Start a new conversation in the agent workspace");
-      if (workspaceIdentity(session.cwd) !== workspaceIdentity(workingDir) && this.active.has(sessionId))
+      if (this.active.has(sessionId) && (!session.cwd || workspaceIdentity(session.cwd) !== workspaceIdentity(workingDir)))
         throw invalid("Stop the current turn before moving this chat");
     }
     // Sidebar membership never changes the native session, its lease or its folder grants.
     await this.store.updateSession(sessionId, row => {
       row.sidebarPlacement = destination;
-      if (destination === 'tasks' || (workingDir && workspaceIdentity(row.cwd) === workspaceIdentity(workingDir)))
+      if (destination === 'tasks' || (workingDir && row.cwd && workspaceIdentity(row.cwd) === workspaceIdentity(workingDir)))
         delete row.sidebarProjectDir;
       else if (workingDir) row.sidebarProjectDir = path.normalize(workingDir);
     });
@@ -1917,7 +1917,7 @@ export class Compat {
         options,
       });
       if (!unpublished) this.assertSessionAvailable(s.id);
-      if (s.permissionOverride || permissionPresets.includes(this.store.read(['preferences']).preferences.gooseMode))
+      if (s.permissionOverride || s.directoryChanges?.length || permissionPresets.includes(this.store.read(['preferences']).preferences.gooseMode))
         await this.permissionModes(s);
       extensions.assertCurrent(unpublished ? s : this.session(s.id));
       if (configurationRevision !== this.configurationRevision)
@@ -2919,23 +2919,37 @@ export class Compat {
         finally { this.githubMcpConnecting = false; }
       }
       case "session/navigation/move":
-        if (p.destination === 'project' && p.workingDir === undefined)
-          throw invalid("Choose an existing absolute workspace directory");
-        return this.moveSidebarSession(p.sessionId, p.destination, connection, p.workingDir);
       case "session/working-dir/update": {
+        const moving = name === "session/navigation/move";
+        if (moving) {
+          if (p.destination === 'project' && p.workingDir === undefined)
+            throw invalid("Choose an existing absolute workspace directory");
+          if (p.workspaceLeaseId === undefined)
+            return this.moveSidebarSession(p.sessionId, p.destination, connection, p.workingDir);
+          if (p.destination !== 'project' || !p.workspaceLeaseId)
+            throw invalid("A workspace switch requires a confirmed project folder");
+        }
         const s = this.session(p.sessionId);
+        if (typeof p.workingDir !== "string" || !path.isAbsolute(p.workingDir))
+          throw invalid("Choose an existing absolute workspace directory");
+        if (moving && (s.archivedAt || s.scheduleId || !['user', 'code_pro'].includes(s.type) ||
+            ['root_container', 'project_container'].includes(s.workspaceBinding)))
+          throw invalid("This conversation cannot change its working directory");
         if (s.globalConversation) throw invalid("The main conversation is not a project workspace");
         if (s.agentProfile || await workspaceAgent(this.store, p.workingDir)) throw invalid("Start a new conversation in the agent workspace");
         if (s.readonlyHistory) throw invalid("Imported history is read-only");
-        if (s.type === "code_pro")
+        if (s.type === "code_pro" && !moving)
           throw invalid(
             "CodePro workspaces remain bound to their task; start a new task for another project",
           );
         if (this.active.has(s.id))
           throw invalid("Stop the current turn before changing its workspace");
-        if (typeof p.workingDir !== "string" || !path.isAbsolute(p.workingDir))
-          throw invalid("Choose an existing absolute workspace directory");
-        await this.ensureSession(s);
+        // Like session/load, a local move only needs the native history and
+        // permission state. Model and MCP initialization belongs to the next turn.
+        if (moving) {
+          await this.initializing.get(s.id);
+          await this.permissionModes(s);
+        } else await this.ensureSession(s);
         if (
           !this.driver.withConversationLock ||
           !this.driver.forkWorkingDirectory
@@ -2950,39 +2964,69 @@ export class Compat {
             const current = this.session(s.id);
             const previousNativeSessionId =
               current.nativeSessionId ?? current.id;
-            const fork = await this.driver.forkWorkingDirectory(
-              s.id,
-              p.workingDir,
-            );
-            if (
-              fork.sessionId === previousNativeSessionId &&
-              fork.cwd === current.cwd
-            )
-              return {};
-            await this.store.update((state) => {
-              const session = state.sessions.find((item) => item.id === s.id);
+            if (moving && (current.archivedAt || p.previousCwd !== (current.workspaceBinding === 'unbound' ? '' : current.cwd) ||
+                (p.previousWorkspaceSessionId ?? null) !== (current.directoryChanges?.at(-1)?.nativeSessionId ?? null)))
+              throw invalid("The chat workspace changed. Choose the project again.");
+            if (!moving && current.cwd === p.workingDir) return {};
+            const targetIdentity = workspaceIdentity(p.workingDir);
+            const project = moving && (await this.workspaces.listProjects({ reuseMetadata: true }))
+              .find(entry => entry.properties?.workingDirs?.some(dir => workspaceIdentity(dir) === targetIdentity));
+            const switchDirectory = async config => {
+              if (moving && (config?.version ?? '') !== p.folderVersion)
+                throw invalid("Project settings changed. Select the project again.");
+              const fork = await this.driver.forkWorkingDirectory(
+                s.id,
+                p.workingDir,
+              );
               if (
-                !session ||
-                (session.nativeSessionId ?? session.id) !==
-                  previousNativeSessionId ||
-                session.cwd !== current.cwd
+                fork.sessionId === previousNativeSessionId &&
+                fork.cwd === current.cwd
               )
-                throw invalid(
-                  "Session changed before the workspace switch could be saved",
-                );
-              session.nativeSessionId = fork.sessionId;
-              session.cwd = fork.cwd;
-              session.updatedAt = new Date().toISOString();
-              session.directoryChanges ??= [];
-              session.directoryChanges.push({
-                previousNativeSessionId,
-                nativeSessionId: fork.sessionId,
-                previousCwd: current.cwd,
-                cwd: fork.cwd,
-                changedAt: session.updatedAt,
+                throw invalid("Choose a different workspace");
+              if (workspaceIdentity(fork.cwd) !== targetIdentity)
+                throw invalid("Workspace changed while switching");
+              await this.store.update((state) => {
+                const session = state.sessions.find((item) => item.id === s.id);
+                if (
+                  !session ||
+                  (session.nativeSessionId ?? session.id) !==
+                    previousNativeSessionId ||
+                  session.cwd !== current.cwd
+                )
+                  throw invalid(
+                    "Session changed before the workspace switch could be saved",
+                  );
+                session.nativeSessionId = fork.sessionId;
+                session.cwd = fork.cwd;
+                session.projectFoldersSnapshot = config;
+                if (moving) {
+                  session.workspaceBinding = 'writable_project';
+                  session.workspaceOrigin = 'selected';
+                  session.projectId = project?.name ?? null;
+                  session.sidebarPlacement = 'project';
+                  delete session.sidebarProjectDir;
+                }
+                session.updatedAt = new Date().toISOString();
+                session.directoryChanges ??= [];
+                session.directoryChanges.push({
+                  previousNativeSessionId,
+                  nativeSessionId: fork.sessionId,
+                  previousCwd: current.cwd,
+                  cwd: fork.cwd,
+                  changedAt: session.updatedAt,
+                });
               });
-            });
+            };
+            if (moving) {
+              await this.workspaces.consumeLease(
+                { leaseId: p.workspaceLeaseId, cwd: p.workingDir, sessionId: s.id }, connection, switchDirectory,
+              );
+            } else {
+              await switchDirectory(null);
+            }
             this.initialized.delete(s.id);
+            this.routing.delete(s.id);
+            this.thinking.delete(s.id);
             try {
               await this.driver.releaseNativeSessionCapabilities?.(
                 previousNativeSessionId,
@@ -2999,7 +3043,7 @@ export class Compat {
                 updatedAt: this.session(s.id).updatedAt,
               },
             });
-            return {};
+            return moving ? { session: this.info(this.session(s.id)) } : {};
           }),
         );
       }

@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Mở rộng nhóm"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Cuộc trò chuyện này sẽ dùng thư mục dự án. Các tệp sẽ không bị di chuyển."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Dùng các thư mục của dự án này"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Cuộc trò chuyện này vẫn sẽ dùng thư mục và kho Git ban đầu."
   },

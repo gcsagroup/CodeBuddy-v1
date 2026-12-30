@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "समूह फैलाएँ"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "यह चैट अब प्रोजेक्ट फ़ोल्डर में काम करेगी। फ़ाइलें अपनी जगह पर रहेंगी।"
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "इस प्रोजेक्ट के फ़ोल्डर इस्तेमाल करें"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "इस चैट में पहले वाले फ़ोल्डर और Git रिपॉज़िटरी का इस्तेमाल जारी रहेगा।"
   },

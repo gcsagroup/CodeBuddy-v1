@@ -128,6 +128,10 @@ const NavRow: React.FC<NavRowProps> = ({ item, active, onClick }) => {
   );
 };
 
+function canMoveSession(session: SessionListItem) {
+  return !session.globalConversation && !session.readonlyHistory && !session.agentProfile && !session.archivedAt;
+}
+
 async function moveSession(sessionId: string, workingDir?: string) {
   const client = await getAcpControlClient();
   const destination = workingDir ? 'project' : 'tasks';
@@ -219,24 +223,19 @@ export const SessionRow = React.memo(function SessionRow({
 
   return (
     <SessionActionsContextMenu session={session} onSessionRenamed={onRenamed} onSessionForked={onForked}
-      placement={session.workingDir && !session.globalConversation && !session.readonlyHistory && !session.agentProfile ? {
+      placement={canMoveSession(session) ? {
         inProject: nested,
         hasProject,
         projectMenu: () => projectMenu?.(session),
-        toggle: () => void moveSession(session.id, nested ? undefined : session.workingDir)
+        toggle: !nested && !session.workingDir ? undefined : () => void moveSession(session.id, nested ? undefined : session.workingDir)
           .catch(error => toast.error(errorMessage(error))),
       } : undefined}>
       <SidebarTooltip onOpen={() => setCardOpenedAt(Date.now())}>
         <TooltipTrigger asChild>
           <div
             data-session-row
-            draggable={!session.globalConversation}
-            // The outer menu cancels pointer defaults; keep native drag initiation.
+            data-move-session={canMoveSession(session) ? session.id : undefined}
             onPointerDown={event => event.stopPropagation()}
-            onDragStart={event => {
-              event.dataTransfer.setData('application/x-codebuddy-session', session.id);
-              event.dataTransfer.effectAllowed = 'move';
-            }}
             onKeyDown={event => {
               // Radix's surrounding menu trigger consumes Enter/Space. Let each
               // nested button receive its native keyboard activation instead.
@@ -791,11 +790,26 @@ export const Navigation: React.FC<NavigationProps> = ({
     handleSessionClick(id);
   }, [clearUnread, handleSessionClick]);
 
-  const [moveTarget, setMoveTarget] = useState<{ id: string; path: string; label?: string }>();
+  const [moveTarget, setMoveTarget] = useState<{
+    session: SessionListItem; path: string; label?: string; switchFolder: boolean;
+  }>();
+  const [folderConfig, setFolderConfig] = useState<{
+    version: string; folders: { path: string; access: 'write' | 'reference' }[];
+  }>();
+  const movePath = moveTarget?.path;
+  useEffect(() => {
+    if (!movePath) return;
+    let live = true;
+    void getAcpControlClient().then(client => client.extMethod('_codebuddy/project-folders/get', { cwd: movePath }))
+      .then(config => { if (live) setFolderConfig(config as typeof folderConfig); })
+      .catch(error => { if (live) { setMoveTarget(undefined); toast.error(errorMessage(error)); } });
+    return () => { live = false; };
+  }, [movePath]);
   const [moving, setMoving] = useState(false);
   const requestMove = (session: SessionListItem, path?: string) => {
-    if (!session.workingDir || session.globalConversation || session.readonlyHistory || session.agentProfile) return;
-    if (!path || projectPathIdentity(session.workingDir) === projectPathIdentity(path)) {
+    if (!canMoveSession(session)) return;
+    if (!path || (!session.workingDir && !session.workspaceBinding) ||
+        projectPathIdentity(session.workingDir) === projectPathIdentity(path)) {
       void moveSession(session.id, path).catch(error => toast.error(errorMessage(error)));
       return;
     }
@@ -804,7 +818,65 @@ export const Navigation: React.FC<NavigationProps> = ({
       return;
     }
     const target = sortedProjects.find(group => projectPathIdentity(group.path) === projectPathIdentity(path));
-    setMoveTarget({ id: session.id, path, label: target && getProjectAlias(target.path, target.label) });
+    if (!target || target.sessions.some(item => item.agentProfile)) return;
+    if (session.sessionType === 'scheduled' || session.workspaceBinding === 'root_container' ||
+        session.workspaceBinding === 'project_container') {
+      void moveSession(session.id, path).catch(error => toast.error(errorMessage(error)));
+      return;
+    }
+    setFolderConfig(undefined);
+    setMoveTarget({ session, path, label: getProjectAlias(target.path, target.label),
+      switchFolder: session.workspaceOrigin === 'default' || !session.workingDir });
+  };
+  // As with chat image drags, keep internal moves in the renderer. Windows
+  // can finish a short native drag before Chromium delivers its first dragover.
+  const dragged = useRef(false);
+  const startMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    dragged.current = false;
+    if (event.button !== 0 || event.pointerType === 'touch') return;
+    const origin = event.target as HTMLElement;
+    const row = origin.closest<HTMLElement>('[data-move-session]');
+    if (!row || origin.closest('button[aria-label]')) return;
+    const { currentTarget: list, pointerId, clientX, clientY } = event;
+    const controller = new AbortController();
+    const options = { signal: controller.signal, capture: true };
+    const clear = () => {
+      controller.abort();
+      setDropTarget(null);
+    };
+    const targetAt = (e: globalThis.PointerEvent) => {
+      const zone = document.elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-project-drop], [data-task-drop]');
+      if (!zone || !list.contains(zone) || zone.contains(row)) return null;
+      return zone.dataset.projectDrop ?? 'tasks';
+    };
+    window.addEventListener('pointermove', e => {
+      if (e.pointerId !== pointerId) return;
+      if (!row.isConnected || !(e.buttons & 1)) return clear();
+      if (!dragged.current) {
+        if (Math.hypot(e.clientX - clientX, e.clientY - clientY) < 5) return;
+        dragged.current = true;
+        list.setPointerCapture(pointerId);
+      }
+      const bounds = list.getBoundingClientRect();
+      if (e.clientY < bounds.top + 20) list.scrollBy(0, -12);
+      if (e.clientY > bounds.bottom - 20) list.scrollBy(0, 12);
+      setDropTarget(targetAt(e));
+    }, options);
+    list.addEventListener('lostpointercapture', clear, options);
+    window.addEventListener('pointercancel', clear, options);
+    window.addEventListener('blur', clear, { signal: controller.signal });
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') clear(); }, options);
+    window.addEventListener('pointerup', e => {
+      if (e.pointerId !== pointerId) return;
+      clear();
+      if (!dragged.current || !row.isConnected) return;
+      const target = targetAt(e);
+      const source = recentTaskSessions.find(s => s.id === row.dataset.moveSession)
+        ?? sortedProjects.flatMap(group => group.sessions).find(s => s.id === row.dataset.moveSession);
+      if (target && source) requestMove(source, target === 'tasks' ? undefined : target);
+    }, options);
   };
   const projectMenu = (session: SessionListItem) => {
     const targets = sortedProjects.filter(group => projectPathIdentity(group.path) !== projectPathIdentity(session.sidebarProjectDir ?? session.workingDir)
@@ -892,31 +964,19 @@ export const Navigation: React.FC<NavigationProps> = ({
         pendingPermission={mainPendingPermission}
         awaitingReply={Boolean(mainTask?.questions?.length)}
       />
-      <div onDragOver={event => {
-        if (event.dataTransfer.types.includes('application/x-codebuddy-session') &&
-            (event.target as HTMLElement).closest('[data-project-drop], [data-task-drop]')) {
-          event.preventDefault(); event.dataTransfer.dropEffect = 'move';
-          const target = (event.target as HTMLElement).closest<HTMLElement>('[data-project-drop], [data-task-drop]')!;
-          setDropTarget(target.hasAttribute('data-task-drop') ? 'tasks' : target.dataset.projectDrop ?? null);
-        }
-      }} onDragLeave={event => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDropTarget(null);
-      }} onDragEndCapture={() => setDropTarget(null)} onDrop={event => {
-        setDropTarget(null);
-        const target = (event.target as HTMLElement).closest<HTMLElement>('[data-project-drop], [data-task-drop]');
-        const sessionId = event.dataTransfer.getData('application/x-codebuddy-session');
-        if (!target || !sessionId) return;
-        event.preventDefault();
-        const source = recentTaskSessions.find(s => s.id === sessionId)
-          ?? sortedProjects.flatMap(group => group.sessions).find(s => s.id === sessionId);
-        if (source) requestMove(source, target.dataset.projectDrop);
-      }} className="sidebar-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden pb-2">
+      <div onPointerDownCapture={startMove}
+        onClickCapture={event => {
+          if (dragged.current && event.detail) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
+        }} className="sidebar-scrollbar flex min-h-0 flex-1 select-none flex-col overflow-y-auto overflow-x-hidden pb-2">
         {sortedProjects.length > 0 && (
           <NavigationChatsSection title={intl.formatMessage(i18n.workspaces)}
             newChat={{ label: intl.formatMessage(i18n.newWorkspaceChat), open: chooseWorkspace }}
             menuItems={<DropdownMenuItem onSelect={chooseWorkspace}>{intl.formatMessage(i18n.newWorkspaceChat)}</DropdownMenuItem>}>
             {sortedProjects.map((group: ProjectGroup) => (
-              <div key={group.path} data-project-drop={group.path}
+              <div key={group.path} data-project-drop={group.sessions.some(item => item.agentProfile) ? undefined : group.path}
                 data-drop-active={dropTarget === group.path || undefined}
                 className={cn('min-h-14 rounded-lg pb-3 transition-colors', dropTarget === group.path && 'bg-background-tertiary ring-1 ring-inset ring-blue-400')}><ProjectSessionGroup group={group}
                 activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} renderSession={renderSession} onNewChat={openDraft} onOpenGit={workspaceMode === 'codepro' ? openProjectGit : undefined} /></div>
@@ -950,16 +1010,38 @@ export const Navigation: React.FC<NavigationProps> = ({
       {moveTarget && (
         <ConfirmationModal isOpen
           title={intl.formatMessage({ id: 'navigationPanel.moveToProject', defaultMessage: 'Move to project' })}
-          message={intl.formatMessage({ id: 'navigationPanel.moveWorkspaceNote', defaultMessage: 'This chat will keep using its original folder and Git repository.' })}
-          detail={moveTarget.label ? `${moveTarget.label} · ${moveTarget.path}` : moveTarget.path}
+          message={moveTarget.switchFolder
+            ? intl.formatMessage({ id: 'navigationPanel.moveWorkspaceSwitch', defaultMessage: 'This chat will work in the project folder. Files stay where they are.' })
+            : intl.formatMessage({ id: 'navigationPanel.moveWorkspaceNote', defaultMessage: 'This chat will keep using its original folder and Git repository.' })}
+          detail={<div className="grid gap-2">
+            <strong className="text-text-default">{moveTarget.label}</strong>
+            <div>{moveTarget.path}</div>
+            {moveTarget.switchFolder && folderConfig?.folders.map(folder => (
+              <div key={folder.path}>{intl.formatMessage(projectEditorMessages[folder.access])} · {folder.path}</div>
+            ))}
+            {moveTarget.session.workingDir && (
+              <label className="flex items-center gap-2 text-text-default">
+                <input type="checkbox" checked={moveTarget.switchFolder} disabled={moving}
+                  onChange={event => setMoveTarget({ ...moveTarget, switchFolder: event.target.checked })} />
+                {intl.formatMessage({ id: 'navigationPanel.useTargetFolder', defaultMessage: 'Use this project’s folders' })}
+              </label>
+            )}
+          </div>}
+          cancelLabel={intl.formatMessage({ id: 'common.cancel', defaultMessage: 'Cancel' })}
           confirmLabel={intl.formatMessage({ id: 'navigationPanel.confirmMove', defaultMessage: 'Move chat' })}
-          isSubmitting={moving}
+          isSubmitting={moving || (moveTarget.switchFolder && !folderConfig)}
           onCancel={() => { if (!moving) setMoveTarget(undefined); }}
           onConfirm={async () => {
             if (moving) return;
             setMoving(true);
             try {
-              await moveSession(moveTarget.id, moveTarget.path);
+              if (moveTarget.switchFolder) {
+                if (!folderConfig) return;
+                const { moveChatWorkspace } = await import('../../acp/moveChatWorkspace');
+                await moveChatWorkspace(moveTarget.session, moveTarget.path, folderConfig.version);
+              } else {
+                await moveSession(moveTarget.session.id, moveTarget.path);
+              }
               setMoveTarget(undefined);
             } catch (error) { toast.error(errorMessage(error)); }
             finally { setMoving(false); }

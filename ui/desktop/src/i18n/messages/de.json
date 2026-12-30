@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Gruppe ausklappen"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Dieser Chat arbeitet künftig im Projektordner. Die Dateien bleiben an ihrem bisherigen Ort."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Ordner dieses Projekts verwenden"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Dieser Chat verwendet weiterhin den ursprünglichen Ordner und das ursprüngliche Git-Repository."
   },

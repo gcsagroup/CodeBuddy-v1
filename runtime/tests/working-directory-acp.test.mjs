@@ -26,7 +26,7 @@ async function connect(url) {
 
 // Allow cumulative native Keychain latency across directory changes and restart;
 // individual ACP request deadlines remain unchanged.
-test('ordinary ACP directory switch rebinds tools, project memory and stdio MCP, preserves history after restart and rejects CodePro/read-only/active changes', { timeout: process.platform === 'darwin' ? 180_000 : 60_000 }, async t => {
+test('ordinary ACP directory switch rebinds tools, project memory and stdio MCP, preserves history after restart and requires confirmed leases for CodePro moves', { timeout: process.platform === 'darwin' ? 180_000 : 60_000 }, async t => {
   const root = await realpath(await mkdtemp(path.join(tmpdir(), 'codebuddy-directory-acp-'))), dirA = path.join(root, 'a'), dirB = path.join(root, 'b');
   await mkdir(dirA); await mkdir(dirB);
   const script = path.join(root, 'mcp.mjs');
@@ -115,6 +115,49 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\n');});`);
   await assert.rejects(client.request(ext('session/navigation/move'), { sessionId: code.sessionId, destination: 'project', workingDir: missing }), /existing absolute/);
   await assert.rejects(client.request(ext('session/working-dir/update'), { sessionId: code.sessionId, workingDir: dirB }), /remain bound/);
   await client.request('session/prompt', { sessionId: code.sessionId, prompt: [{ type: 'text', text: 'AFTER_CODEPRO_DIRECTORY_CHANGE' }] });
+  const target = await client.request(ext('workspace/lease/acquire'), {
+    requestedPath: dirB, expectedState: 'non-empty-directory', expectedIdentity: workspaceIdentity(dirB),
+  });
+  const switchProject = overrides => client.request(ext('session/navigation/move'), {
+    sessionId: code.sessionId, destination: 'project', workingDir: dirB, previousCwd: codeDir,
+    workspaceLeaseId: target.leaseId, folderVersion: '', ...overrides,
+  });
+  await assert.rejects(switchProject({ previousCwd: dirA }), /chat workspace changed/);
+  await assert.rejects(switchProject({ folderVersion: 'stale' }), /Project settings changed/);
+  await assert.rejects(switchProject({ workingDir: dirA }), /does not match its lease/);
+  await client.request('session/prompt', { sessionId: code.sessionId, prompt: [{ type: 'text', text: 'OLD_LEASE_STILL_VALID' }] });
+  const { session: changed } = await switchProject();
+  assert.equal(changed.cwd, dirB);
+  assert.equal(changed._meta.sidebarPlacement, 'project');
+  assert.equal(changed._meta.sidebarProjectDir, undefined);
+  assert.ok(changed._meta.workspaceSessionId);
+  await assert.rejects(switchProject(), /chat workspace changed/);
+  await client.request(ext('session/navigation/move'), { sessionId: code.sessionId, destination: 'tasks' });
+  await client.request('session/prompt', { sessionId: code.sessionId, prompt: [{ type: 'text', text: 'NEW_DIRECTORY_TURN' }] });
+  assert.match(JSON.stringify(requests.at(-1).messages), /OLD_LEASE_STILL_VALID/);
+  const write = await client.request(ext('tools/call'), { sessionId: code.sessionId, name: 'developer__write',
+    arguments: { file_path: 'moved.txt', content: 'in project B' } });
+  assert.equal(write.isError, false);
+  assert.equal(await readFile(path.join(dirB, 'moved.txt'), 'utf8'), 'in project B');
+  await assert.rejects(access(path.join(codeDir, 'moved.txt')));
+  const config = await client.request('_codebuddy/project-folders/save', {
+    cwd: dirA, version: '', folders: [{ path: codeDir, access: 'reference' }],
+  });
+  const second = await client.request(ext('workspace/lease/acquire'), {
+    requestedPath: dirA, expectedState: 'non-empty-directory', expectedIdentity: workspaceIdentity(dirA),
+  });
+  const back = {
+    previousCwd: dirB, previousWorkspaceSessionId: changed._meta.workspaceSessionId,
+    workingDir: dirA, workspaceLeaseId: second.leaseId, folderVersion: config.version,
+  };
+  await assert.rejects(switchProject({ ...back, previousWorkspaceSessionId: 'obsolete' }), /chat workspace changed/);
+  const { session: movedBack } = await switchProject(back);
+  assert.equal(movedBack.cwd, dirA);
+  const bound = await client.request('_codebuddy/project-folders/get', { cwd: dirA, sessionId: code.sessionId });
+  assert.deepEqual(bound.folders, config.folders);
+  await assert.rejects(client.request('session/set_mode', { sessionId: code.sessionId, modeId: 'danger-full-access' }), /reference-only/);
+  await client.request('session/prompt', { sessionId: code.sessionId, prompt: [{ type: 'text', text: 'AFTER_SECOND_MOVE' }] });
+  assert.match(JSON.stringify(requests.at(-1).messages), /NEW_DIRECTORY_TURN/);
   const running = client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'SLOW_DIRECTORY_TURN' }] }); await slow.promise;
   await place('tasks');
   await place('project', dirB);

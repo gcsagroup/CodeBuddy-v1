@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "グループを展開"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "今後はプロジェクトのフォルダーで作業します。既存のファイルは移動しません。"
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "このプロジェクトのフォルダーを使用する"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "このチャットでは引き続き元のフォルダーと Git リポジトリを使用します。"
   },

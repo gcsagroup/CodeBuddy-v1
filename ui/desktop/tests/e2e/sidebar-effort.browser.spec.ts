@@ -177,7 +177,7 @@ test('scoped pins, folder actions and deferred thinking changes work with real b
   } finally { await page.close(); }
 });
 
-test('empty workspaces disappear and the selected main chat uses the same full-row gray as tasks', async () => {
+test('empty workspaces disappear and only the selected chat has a full-row highlight', async () => {
   const page = await browser.newPage();
   try {
     await page.exposeFunction('fixtureRequest', () => ({}));
@@ -188,20 +188,37 @@ test('empty workspaces disappear and the selected main chat uses the same full-r
     await expect(main).toHaveAttribute('aria-current', 'page');
     await expect(task).toBeVisible();
     await expect(page.getByRole('button', { name: '工作区', exact: true })).toHaveCount(0);
-    await task.hover();
-    const gray = 'rgb(227, 230, 234)';
-    await expect(task.locator('..')).toHaveCSS('background-color', gray);
     const row = main.locator('..');
+    const taskRow = page.locator('[data-session-row]').filter({ has: task });
+    const pin = taskRow.getByRole('button', { name: '置顶会话', exact: true });
+    const archive = taskRow.getByRole('button', { name: '归档会话', exact: true });
+    const transparent = 'rgba(0, 0, 0, 0)';
+    const gray = 'rgb(227, 230, 234)';
+    await task.hover();
+    await expect(pin).toBeVisible();
+    await expect(archive).toBeVisible();
+    await expect(taskRow).toHaveCSS('background-color', transparent);
     await expect(row).toHaveCSS('background-color', gray);
-    await expect(main).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(main).toHaveCSS('background-color', transparent);
     await row.hover();
+    await expect(pin).toBeHidden();
+    await expect(archive).toBeHidden();
     await expect(row.getByRole('button', { name: '清空主对话历史' })).toHaveCSS('opacity', '1');
     await page.locator('.shell-navigation').screenshot({ path: test.info().outputPath('main-chat-sidebar.png') });
+    await task.focus();
+    await page.keyboard.press('Tab');
+    await expect(pin).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(task).toBeFocused();
+    await expect(task).not.toHaveCSS('outline-style', 'none');
+    await expect(main).toHaveAttribute('aria-current', 'page');
     await task.click();
     await expect(task).toHaveAttribute('aria-current', 'page');
+    await expect(main).not.toHaveAttribute('aria-current', 'page');
     await main.focus();
     await page.mouse.move(800, 400);
-    await expect(task.locator('..')).toHaveCSS('background-color', gray);
+    await expect(row).toHaveCSS('background-color', transparent);
+    await expect(taskRow).toHaveCSS('background-color', gray);
   } finally { await page.close(); }
 });
 
@@ -297,7 +314,7 @@ test('leaving a chat dismisses its tooltip while a project card remains interact
     const project = page.getByRole('button', { name: 'Alpha', exact: true });
     const card = page.getByRole('dialog', { name: 'Alpha' });
     await project.hover();
-    await card.getByRole('button', { name: '编辑项目' }).hover();
+    await card.getByRole('button', { name: '项目设置', exact: true }).hover();
     await expect(card).toBeVisible();
     await page.mouse.move(900, 500);
     await expect(card).toHaveCount(0, { timeout: 1500 });
@@ -330,7 +347,11 @@ test('reopening history preserves running indicators independently for two sideb
     await expect(spinner(project).locator('.conversation-loading-spinner')).toBeVisible();
     await expect(spinner(project).locator('.activity-dots')).toHaveCount(0);
     await page.screenshot({ path: test.info().outputPath('sidebar-running-icons.png') });
+    await page.getByRole('button', { name: 'Alpha', exact: true }).hover();
+    const card = page.getByRole('dialog', { name: 'Alpha' });
+    await expect(card.getByText('2 个最近对话 · 1 个运行中', { exact: true })).toBeVisible();
     await status('a-new', 'idle');
+    await expect(card.getByText('2 个对话', { exact: true })).toBeVisible();
     await expect(spinner(project)).toHaveCount(0);
     await expect(spinner(task)).toBeVisible();
     await status('t-old', 'idle');
@@ -371,7 +392,7 @@ for (const dark of [false, true]) test(`workspace card, long and short folder na
     await expect(text).toHaveCSS('animation-delay', '0s');
     const card = page.getByRole('dialog', { name, exact: true });
     await expect(card).toContainText('D:/工作区/' + name);
-    await expect(card).toContainText('2 个最近对话 · 0 个运行中');
+    await expect(card.getByText('2 个对话', { exact: true })).toBeVisible();
     const box = (await card.boundingBox())!;
     const row = page.locator('[data-workspace-row]').filter({ has: folder });
     const action = (await row.getByRole('button', { name: '在项目中新建对话' }).boundingBox())!;
@@ -407,6 +428,14 @@ test('sidebar accepts drops in task whitespace and project padding, with destina
     await page.mouse.move(box.x + 40, box.y + box.height - 30, {steps: 10});
     await page.mouse.move(box.x + 41, box.y + box.height - 29);
     await expect(tasks).toHaveAttribute('data-drop-active', 'true');
+    await page.keyboard.press('Escape');
+    await page.mouse.up();
+    await expect(tasks).not.toHaveAttribute('data-drop-active', 'true');
+    expect(requests.some(r => r.method === 'navigation-move')).toBe(false);
+    // Windows may deliver just one move before pointerup during a quick drag.
+    await page.mouse.move(start.x + 5, start.y + 12);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 40, box.y + box.height - 30);
     await page.mouse.up();
     await expect.poll(() => requests.filter(r => r.method === 'navigation-move').map(r => r.input)).toContainEqual({sessionId:'a-new',destination:'tasks'});
     await expect(tasks).not.toHaveAttribute('data-drop-active', 'true');

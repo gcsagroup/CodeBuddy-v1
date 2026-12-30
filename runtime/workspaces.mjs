@@ -237,7 +237,10 @@ export class WorkspaceService {
   }
 
   async executionFolders(cwd, sessionId) {
-    const config = await this.sessionFolderConfig(cwd, sessionId);
+    return this.checkedFolders(cwd, await this.sessionFolderConfig(cwd, sessionId));
+  }
+
+  async checkedFolders(cwd, config) {
     if (!config) return { writable: [], reference: [] };
     if (!sameSnapshot(config.main, await directorySnapshot(cwd))) throw invalid('The primary folder changed. Select the workspace again.');
     const writable = [], reference = [];
@@ -341,7 +344,7 @@ export class WorkspaceService {
     });
   }
 
-  consumeLease({ leaseId, cwd, sessionId }, connection) {
+  consumeLease({ leaseId, cwd, sessionId }, connection, beforeBind) {
     return this.serial(async () => {
       await this.prune();
       const lease = this.pending.get(leaseId);
@@ -362,6 +365,13 @@ export class WorkspaceService {
       const entries = await readdir(snapshot.canonical);
       if ((entries.length === 0) !== lease.expectedEmpty)
         throw invalid("Workspace contents changed since confirmation");
+      // A failed directory change must leave the original session lease usable.
+      if (beforeBind) {
+        if (lease.created) throw invalid("Select an existing project folder");
+        const config = await this.readFolderConfig(cwd);
+        await this.checkedFolders(cwd, config);
+        await beforeBind(config);
+      }
       this.pending.delete(lease.id);
       this.sessions.set(sessionId, lease);
       return publicLease(lease);

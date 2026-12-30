@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Развернуть группу"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Чат продолжит работу в папке проекта. Файлы останутся на месте."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Использовать папки этого проекта"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Чат продолжит использовать исходную папку и исходный репозиторий Git."
   },

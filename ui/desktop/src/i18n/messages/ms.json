@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Kembangkan kumpulan"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Sembang ini akan menggunakan folder projek. Fail tidak akan dipindahkan."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Gunakan folder projek ini"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Sembang ini akan terus menggunakan folder dan repositori Git asalnya."
   },

@@ -7709,6 +7709,12 @@
   "navigationPanel.moveToProject": {
     "defaultMessage": "移動到專案"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "後續對話將在專案資料夾中進行，原有檔案不會移動。"
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "使用此專案的資料夾"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "僅移動聊天，仍使用原來的工作目錄和 Git 儲存庫。"
   },

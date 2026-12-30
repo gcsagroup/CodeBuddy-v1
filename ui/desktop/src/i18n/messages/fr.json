@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Développer le groupe"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Cette conversation utilisera le dossier du projet. Les fichiers resteront à leur emplacement actuel."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Utiliser les dossiers de ce projet"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Cette discussion continuera à utiliser son dossier et son dépôt Git d’origine."
   },

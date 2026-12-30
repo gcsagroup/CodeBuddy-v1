@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Expandir grupo"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Esta conversa usará a pasta do projeto. Os arquivos não serão movidos."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Usar as pastas deste projeto"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Esta conversa continuará usando a pasta e o repositório Git originais."
   },

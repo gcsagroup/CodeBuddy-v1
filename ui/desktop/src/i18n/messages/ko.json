@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "그룹 펼치기"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "이 채팅은 앞으로 프로젝트 폴더에서 작업합니다. 기존 파일은 이동하지 않습니다."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "이 프로젝트의 폴더 사용"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "이 채팅은 기존 폴더와 Git 저장소를 계속 사용합니다."
   },

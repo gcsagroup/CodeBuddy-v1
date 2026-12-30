@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Perluas grup"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Obrolan ini akan menggunakan folder proyek. File tidak akan dipindahkan."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Gunakan folder proyek ini"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Obrolan ini akan tetap menggunakan folder dan repositori Git asalnya."
   },

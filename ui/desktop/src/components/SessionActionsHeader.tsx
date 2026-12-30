@@ -179,7 +179,7 @@ interface SessionActionsContextMenuProps {
   children: ReactNode;
   onSessionRenamed?: () => void;
   onSessionForked?: (id: string) => void;
-  placement?: { inProject: boolean; hasProject?: boolean; toggle: () => void; projectMenu?: () => ReactNode };
+  placement?: { inProject: boolean; hasProject?: boolean; toggle?: () => void; projectMenu?: () => ReactNode };
 }
 
 interface ParsedSessionJson {
@@ -614,7 +614,7 @@ export function SessionActionsContextMenu({
               <Edit2 className="size-4" />
               {intl.formatMessage(i18n.renameSession)}
             </DropdownMenuItem>
-            {placement && (
+            {placement?.toggle && (
               <DropdownMenuItem onSelect={placement.toggle}>
                 {placement.inProject ? <FolderMinus className="size-4" /> : <FolderPlus className="size-4" />}
                 {placement.inProject

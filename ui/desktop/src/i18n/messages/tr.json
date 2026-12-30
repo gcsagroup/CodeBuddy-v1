@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Grubu genişlet"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Bu sohbet proje klasöründe çalışacak. Dosyalar taşınmayacak."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Bu projenin klasörlerini kullan"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Bu sohbet, ilk klasörünü ve Git deposunu kullanmaya devam edecek."
   },

@@ -7676,6 +7676,12 @@
   "navigationPanel.expandGroup": {
     "defaultMessage": "Espandi gruppo"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "Questa chat userà la cartella del progetto. I file non verranno spostati."
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Usa le cartelle di questo progetto"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "Questa chat continuerà a usare la cartella e il repository Git originali."
   },

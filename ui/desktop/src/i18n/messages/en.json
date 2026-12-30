@@ -7688,6 +7688,9 @@
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "This chat will keep using its original folder and Git repository."
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "This chat will work in the project folder. Files stay where they are."
+  },
   "navigationPanel.newProjectChat": {
     "defaultMessage": "New conversation in project"
   },
@@ -7744,6 +7747,9 @@
   },
   "navigationPanel.untitledSession": {
     "defaultMessage": "Untitled session"
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "Use this project’s folders"
   },
   "navigationPanel.workspaceChats": {
     "defaultMessage": "{count,plural,one{# recent conversation · {active} running} other{# recent conversations · {active} running}}"

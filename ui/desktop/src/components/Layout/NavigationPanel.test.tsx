@@ -163,10 +163,10 @@ describe('chat row archive button', () => {
     fireEvent.click(screen.getByText('Original chat'));
     expect(onClick).toHaveBeenCalledOnce();
   });
-  it('allows native drag initiation without the outer menu cancelling pointer defaults', () => {
+  it('keeps movable chats available to the sidebar without the outer menu cancelling pointer defaults', () => {
     const view = render(<div onPointerDown={event => event.preventDefault()}><SessionRow session={session} active onClick={vi.fn()} onRenamed={vi.fn()} /></div>);
     const row = view.container.querySelector('[data-session-row]')!;
-    expect(row).toHaveAttribute('draggable', 'true');
+    expect(row).toHaveAttribute('data-move-session', session.id);
     expect(fireEvent.pointerDown(row, { button: 0 })).toBe(true);
   });
   it('keeps the automation clock visible independently of chat activity', () => {

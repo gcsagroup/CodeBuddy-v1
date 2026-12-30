@@ -7709,6 +7709,12 @@
   "navigationPanel.moveToProject": {
     "defaultMessage": "移动到项目"
   },
+  "navigationPanel.moveWorkspaceSwitch": {
+    "defaultMessage": "后续对话将在项目文件夹中工作，原有文件不会移动。"
+  },
+  "navigationPanel.useTargetFolder": {
+    "defaultMessage": "使用此项目的文件夹"
+  },
   "navigationPanel.moveWorkspaceNote": {
     "defaultMessage": "仅移动聊天，仍使用原来的工作目录和 Git 仓库。"
   },

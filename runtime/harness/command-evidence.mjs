@@ -6,19 +6,62 @@ function foregroundStatus(value) {
     signal: value.signal, denied: Boolean(value.sandbox?.denied), runnerFailed: Boolean(value.sandbox?.runnerFailed) };
 }
 
+// A server banner is untrusted output. It can select a diagnostic, never a
+// trusted destination, a network request or a change to the native job state.
+function previewHint(value, shell) {
+  const job = shell === 'job_output' && value?.job;
+  if (shell === 'pwsh' && value?.kind === 'background' && value.jobId)
+    return `Read output with the job_output tool ({"job_id":"${value.jobId}"}), not a PowerShell command. For previews wait for its server address before connecting.`;
+  const output = job?.kind === 'pwsh' && job.status === 'running' ? value.text
+    : shell === 'pwsh' && value?.kind === 'promoted' ? value.output : undefined;
+  const local = output?.match(/\bLocal:[ \t]+https?:\/\/(localhost|127\.0\.0\.1|\[::1\]):\d+\//i);
+  if (!local) return;
+  const address = local[1] === '127.0.0.1'
+    ? 'Use this job’s exact loopback address and port.'
+    : 'localhost can reach another project over IPv4 while this job listens on IPv6. For a temporary Vite preview, restart only your own job with --host 127.0.0.1 --port 0 if allowed.';
+  return address + ' Check a project-specific page or asset against local source before interaction. HTTP 200 alone cannot identify a project.';
+}
+
 // Render native process facts. stdout can be empty or claim success
 // on a nonzero exit; a background acknowledgement isn't a finished process.
-export function processReceiptText(value, reference, { shell } = {}) {
+export function processReceiptText(value, reference, { shell, platform = process.platform } = {}) {
   const background = shell === 'job_output' && backgroundProcessReceipt(value);
-  if (background) return 'Process receipt: ' + JSON.stringify({ ...background, ...(reference ? { reference } : {}) });
-  if (value?.kind !== 'foreground') return;
+  if (background) {
+    const receipt = 'Process receipt: ' + JSON.stringify({ ...background, ...(reference ? { reference } : {}) });
+    if (platform === 'win32' && value.job.kind === 'pwsh' && Number.isInteger(background.exit) && background.exit !== 0 &&
+        !background.interrupted && !background.denied && !background.runnerFailed &&
+        /\bPort \d+ is already in use\b|\bEADDRINUSE\b/i.test(value.text))
+      return receipt + '\nDo not test the occupied port or stop its listener. If the port is flexible, start a new preview on a free loopback port (Vite: --host 127.0.0.1 --port 0).';
+    return receipt;
+  }
+  if (value?.kind !== 'foreground') return platform === 'win32' ? previewHint(value, shell) : undefined;
   const { exit, ...flags } = foregroundStatus(value);
   const receipt = 'Process receipt: ' + JSON.stringify({ exit: exit ?? null,
     ...(reference ? { reference } : {}),
     ...Object.fromEntries(Object.entries(flags).filter(([, v]) => v)) });
   // This explains the executor's existing fail-fast behavior, not the cause of
   // an arbitrary command failure. Never inspect command text or replay it here.
-  if (shell !== 'pwsh' || !Number.isInteger(exit) || exit === 0 || Object.values(flags).some(Boolean)) return receipt;
+  if (shell !== 'pwsh' || !Number.isInteger(exit) || exit === 0 || value.stopped || Object.values(flags).some(Boolean)) return receipt;
+  // A worker spawn can fail inside Node after pwsh launched successfully.
+  // Untrusted stack frames can only select a hint, never a denial or retry.
+  if (platform === 'win32' && ['workspace-write', 'read-only'].includes(value.sandbox?.mode)) {
+    // npm prefixes each frame and Vitest renders its own stack separators.
+    const trace = [value.stderr?.text, value.stdout?.text].find(text =>
+      typeof text === 'string' && /\bspawn(?:Sync [^\r\n]+)? EPERM\r?\n(?:npm error)?[ \t]+(?:at |❯ )(?:(?:ChildProcess|Object)\.)?spawn(?:Sync)? \(?node:(?:internal\/)?child_process:/.test(text));
+    if (trace) {
+      const hint = 'Windows sandbox: Node may have failed to create piped stdio for a child process. ' +
+        'This alone does not establish a code defect. Do not edit project settings, repeat side effects or request broader access just for diagnosis. ';
+      let next = 'Continue independent checks within current permissions. ';
+      if (trace.includes('node:internal/test_runner/')) {
+        next = 'If allowed, check a self-contained test file with node --test --test-isolation=none <file> where supported. Verify test counts and failures. ';
+      } else if (trace.includes('[vitest-pool]') && trace.includes('forks worker')) {
+        next = 'For tests compatible with threads, try the Vitest CLI flag --pool=threads once without changing project files. Check counts and failures. ';
+      } else if (/\besbuild[\\/]lib[\\/]main\.js:/.test(trace)) {
+        next = 'Changing test workers cannot fix esbuild startup. For a simple preview only, an existing native esbuild CLI may work directly with a separate output directory. ';
+      }
+      return receipt + '\n' + hint + next + 'Report the failed command separately; other checks do not prove it passed.';
+    }
+  }
   return receipt + '\nPowerShell diagnosis: this executor stops on errors; on PowerShell 7 a native nonzero exit stops later statements. ' +
     'Buffered pipelines (for example Select-Object -Last) can hide output when they abort. ' +
     'If you redirected output, read that existing log in a separate call before rerunning. ' +

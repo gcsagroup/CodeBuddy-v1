@@ -10,13 +10,18 @@ import {createHarnessDriver} from '../index.mjs';
 // Load native SDK consumers after the same serialized bootstrap as the driver.
 const {installToolDiscovery, projectOptionalValues} = await import('../tool-discovery.mjs');
 
+// Resolve the scoped catalog at lookup time so registration and role changes are visible.
+function registry(schemas) {
+  return { schemas, view: agent => ({ visible: new Map(schemas(agent).map(tool => [tool.name, tool])) }) };
+}
+
 test('interactive discovery defers schemas while preserving native skill summary ownership', async () => {
   const hooks = new Map();
   const catalog = ['read', 'write', 'edit', 'skill', 'pwsh'].map(name => ({ name, description: 'usable with pwsh', parameters: { type: 'object' } }));
   const agent = { id: 'main', session: { log: [], requestHeader: () => undefined } };
   let search;
   installToolDiscovery({
-    tools: { schemas: () => catalog, register: tool => { search = tool; }, get: () => search },
+    tools: { ...registry(() => catalog), register: tool => { search = tool; }, get: () => search },
     systemPrompt: { section() {} }, on: (name, handler) => hooks.set(name, handler),
   }, agent, undefined, name => name !== 'edit', true, undefined, [], undefined, () => true);
   const assemble = async () => hooks.get('system-prompt/assemble')({}, {}, async () => ({
@@ -62,7 +67,7 @@ test('interactive discovery defers schemas while preserving native skill summary
   assert.deepEqual((await search.execute({ names: ['write'] })).tools.map(t => t.name), ['write']);
 });
 
-test('completed file operations offer scoped continuation schemas without execution or permission changes', async () => {
+test('file operations and shell jobs offer scoped continuation schemas without execution or permission changes', async () => {
   const hooks = new Map(), agent = { id: 'owner', session: { log: [], requestHeader() {} } };
   const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
   const catalog = ['read', 'write', 'edit', shell, 'browser_control', 'skill'].map(name => ({ name }));
@@ -98,6 +103,19 @@ test('completed file operations offer scoped continuation schemas without execut
   assert.deepEqual(await shown(), ['read', 'skill', 'search_mcp_tools']);
   result('read', { isError: false });
   assert.deepEqual(await shown(), ['read', 'write', 'edit', shell, 'skill', 'search_mcp_tools']);
+  catalog.push({ name: 'job_output' });
+  for (const kind of ['background', 'promoted']) {
+    reset();
+    const started = { isError: false, value: { kind, jobId: 'pwsh-4' } };
+    result(shell, started, { id: 'another-agent' });
+    result(shell, { isError: true, value: started.value });
+    result(shell, { value: { kind: 'foreground', exitCode: 0 } });
+    assert.ok(!(await shown()).includes('job_output'));
+    result(shell, started);
+    assert.ok((await shown()).includes('job_output'));
+  }
+  reset();
+  assert.ok(!(await shown()).includes('job_output'));
 });
 
 for (const compact of [false, true]) test(`agent authoring keeps only its thin scoped catalog resident (compact=${compact})`, async () => {
@@ -193,7 +211,7 @@ test('discovery avoids weak keyword matches without losing exact names or pagina
   ];
   const agent = { id: 'owner', session: { log: [], requestHeader() {} } }, hooks = new Map();
   let search;
-  installToolDiscovery({ tools: { schemas: () => catalog, register: t => { search = t; }, get: () => search },
+  installToolDiscovery({ tools: { ...registry(() => catalog), register: t => { search = t; }, get: () => search },
     systemPrompt: { section() {} }, on: (n, h) => hooks.set(n, h) }, agent, undefined, () => true, true);
   assert.deepEqual((await search.execute({ query: 'skill office-xlsx' })).tools.map(t => t.name), ['skill']);
   hooks.get('session/event')(agent.session, { type: 'turn/end' });
@@ -216,7 +234,7 @@ test('a vague delivery search cannot silently load a browser schema', async () =
   const browser = { name: 'browser_control', description: 'Present a browser page to the user; open a local file for acceptance.', parameters: { type: 'object', properties: { operation: { type: 'string' } } } };
   const hooks = new Map(); let search;
   const agent = { id: 'owner', session: { log: [], requestHeader() {} } };
-  installToolDiscovery({ tools: { schemas: () => [browser], register: t => { search = t; }, get: () => search },
+  installToolDiscovery({ tools: { ...registry(() => [browser]), register: t => { search = t; }, get: () => search },
     systemPrompt: { section() {} }, on: (n,h) => hooks.set(n,h) }, agent, undefined, () => true, true);
   const found = await search.execute({ query: 'present final deliverable file to user' });
   assert.deepEqual(found.tools, []);
@@ -394,7 +412,7 @@ test('Ollama optional-value declarations preserve required nulls, payload data a
  const original = structuredClone(parameters);
  const catalog = [{name:'mcp__queries__weather',parameters}];
  let hook,search,endpoint='https://ollama.com/v1';
- const ctx={tools:{schemas:()=>catalog,get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
+ const ctx={tools:{...registry(()=>catalog),get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
  installToolDiscovery(ctx,{session:{requestHeader:()=>undefined}},()=>endpoint);
  const found = await search.execute({names:[catalog[0].name]});
  const projected = found.tools[0].parameters;
@@ -450,7 +468,7 @@ test('native capabilities and guidance are loaded on demand without removing the
  const names=['read','pwsh','edit','skill','project_memory','create_goal','subagent','job_list','web_fetch','load_workspace_dependencies'];
  const catalog=names.map(name=>({name,description:name,parameters:{type:'object',properties:{}}}));
  let hook,search;
- const ctx={tools:{schemas:()=>catalog,get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
+ const ctx={tools:{...registry(()=>catalog),get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
  installToolDiscovery(ctx,{session:{requestHeader:()=>undefined}});
  const assembly=()=>({tools:catalog,sections:['tool:read','tool:pwsh','tool:edit','tool:goal','tool:subagent','codebuddy:subagent-reuse','tool:jobs','tool:web_fetch','tool:load_workspace_dependencies','sandbox'].map(name=>({name,text:name}))});
  const initial=await hook({}, {}, async()=>assembly());
@@ -469,7 +487,7 @@ test('native capabilities and guidance are loaded on demand without removing the
 test('delivery tools are present in the first request only when the scoped registry allows them', async () => {
  let hook;
  let catalog = ['read', 'write', 'edit', 'browser_control', 'pwsh'].map(name => ({ name }));
- installToolDiscovery({ tools: { schemas: () => catalog, get() {}, register() {} },
+ installToolDiscovery({ tools: { ...registry(() => catalog), get() {}, register() {} },
    systemPrompt: { section() {} }, on(_name, callback) { hook = callback; } },
    { session: { requestHeader: () => undefined } });
  const assemble = () => hook({}, {}, async () => ({ tools: catalog }));
@@ -483,7 +501,7 @@ for (const compact of [false, true]) test(`existing native children keep continu
   let children = [], allowed = true, readable = true, canCreate = true;
   const catalog = ['subagent', 'send_message', 'list_agents', 'interrupt_agent'].map(name => ({ name }));
   installToolDiscovery({
-    tools: { schemas: () => catalog, get() {}, register() {} }, systemPrompt: { section() {} },
+    tools: { ...registry(() => catalog), get() {}, register() {} }, systemPrompt: { section() {} },
     on(name, hook) { hooks.set(name, hook); },
     sessionProjections: { snapshot(session, names) {
       assert.equal(session, agent.session);
@@ -523,7 +541,7 @@ test('automatic continuation schemas leave the sixteen explicit selections intac
   function install(previous) {
     let hook, search;
     const agent = { session: { requestHeader: () => previous } };
-    installToolDiscovery({ tools: { schemas: () => catalog, get: () => search, register(t) { search = t; } },
+    installToolDiscovery({ tools: { ...registry(() => catalog), get: () => search, register(t) { search = t; } },
       systemPrompt: { section() {} }, on(name, callback) { if (name === 'system-prompt/assemble') hook = callback; },
       sessionProjections: { snapshot: () => ({ values: { subagentCatalog: children } }) },
     }, agent);
@@ -550,7 +568,7 @@ test('compact delegation entries survive cache eviction and recovery without rev
     const hooks = new Map(); let search;
     const scoped = () => registered ? catalog : catalog.filter(tool => tool.name !== 'subagent');
     const agent = { id: 'root', session: { log: [{ type: 'turn/start' }], requestHeader: () => previous } };
-    installToolDiscovery({ tools: { schemas: scoped, get: () => search, register(tool) { search = tool; } },
+    installToolDiscovery({ tools: { ...registry(scoped), get: () => search, register(tool) { search = tool; } },
       systemPrompt: { section() {} }, on(name, hook) { hooks.set(name, hook); } },
     agent, undefined, name => admissible || name !== 'subagent', true);
     return { search: () => search, reset: () => hooks.get('session/event')(agent.session, { type: 'turn/end' }),
@@ -581,7 +599,7 @@ test('compact delegation entries survive cache eviction and recovery without rev
 test('legacy full-catalog headers are not restored as selected tools', async () => {
  const catalog=Array.from({length:200},(_,i)=>({name:'mcp__old__tool_'+i}));
  let assemble;
- installToolDiscovery({tools:{schemas:()=>catalog,get(){},register(){}},systemPrompt:{section(){}},on(_name,hook){assemble=hook;}},
+ installToolDiscovery({tools:{...registry(()=>catalog),get(){},register(){}},systemPrompt:{section(){}},on(_name,hook){assemble=hook;}},
   {session:{requestHeader:()=>({tools:catalog})}});
  assert.deepEqual((await assemble({}, {}, async()=>({tools:catalog}))).tools,[]);
 });
@@ -589,7 +607,7 @@ test('legacy full-catalog headers are not restored as selected tools', async () 
 test('optional Git and role tools load through the same registry and restore only selected declarations', async()=>{
  const catalog=['read','git_status','subagent_coder'].map(name=>({name,description:name,parameters:{type:'object',properties:{}}}));
  let hook,search;
- const ctx={tools:{schemas:()=>catalog,get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
+ const ctx={tools:{...registry(()=>catalog),get:()=>search,register(t){search=t;}},systemPrompt:{section(){}},on(_n,h){hook=h;}};
  installToolDiscovery(ctx,{session:{requestHeader:()=>undefined}});
  const assembly=()=>({tools:catalog,sections:[{name:'mcp:unused',text:'UNNEEDED_SERVER_GUIDANCE'},{name:'sandbox',text:'PRESERVE_POLICY'}]});
  assert.deepEqual((await hook({}, {}, async()=>assembly())).tools.map(t=>t.name),['read']);

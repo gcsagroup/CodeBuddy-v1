@@ -39,6 +39,26 @@ test('compact receipts distinguish unfinished processes and preserve the previou
   assert.equal(facts(executionReceiptContext({ log: second }, [], { boundaryOnly: true, queuedWhileBusy: true })).inputOrigin, 'queued-while-busy');
 });
 
+test('preview diagnostics separate job submission, live output and an occupied port without certifying a URL', () => {
+  const shell = value => processReceiptText(value, undefined, { shell: 'pwsh', platform: 'win32' });
+  const read = (text, changes = {}) => processReceiptText({ text, job: {
+    id: 'pwsh-4', kind: 'pwsh', status: 'running', ...changes,
+  } }, undefined, { shell: 'job_output', platform: 'win32' });
+  assert.match(shell({ kind: 'background', jobId: 'pwsh-4' }), /job_output.*pwsh-4/);
+  const output = '  ➜  Local:   http://127.0.0.1:50675/\n';
+  assert.match(read(output), /project-specific/);
+  assert.match(shell({ kind: 'promoted', jobId: 'pwsh-4', output }), /project-specific/);
+  assert.match(read('  ➜  Local:   http://localhost:5173/'), /another project/);
+  assert.equal(read(output, { kind: 'other' }), undefined);
+  assert.equal(read('tests passed'), undefined);
+  const failed = { status: 'completed', finishedAt: 20, startedAt: 10, codebuddyProcess: { exit: 1 } };
+  const result = read(output + 'Error: Port 5173 is already in use', failed);
+  assert.equal(JSON.parse(result.split('\n')[0].slice('Process receipt: '.length)).exit, 1);
+  assert.match(result, /occupied port/);
+  assert.doesNotMatch(result, /50675/);
+  assert.equal(read(output, { status: 'killed' }), undefined);
+});
+
 test('PowerShell diagnostic guidance preserves native failure and excludes interruptions and other shells', () => {
   const value = { kind: 'foreground', exitCode: 7 };
   const reference = { sessionId: 'member', callId: 'failed-test' };
@@ -51,6 +71,40 @@ test('PowerShell diagnostic guidance preserves native failure and excludes inter
     assert.doesNotMatch(processReceiptText({ ...value, ...changed }, reference, { shell: 'pwsh' }), /PowerShell diagnosis/);
   }
   assert.doesNotMatch(processReceiptText(value, reference, { shell: 'bash' }), /PowerShell diagnosis/);
+});
+
+test('confined Node spawn diagnostics keep the failed receipt and distinguish test workers from builds', () => {
+  const trace = "Error: spawn EPERM\r\n    at ChildProcess.spawn (node:internal/child_process:458:11)\r\n";
+  const failed = { kind: 'foreground', exitCode: 1, sandbox: { mode: 'workspace-write', denied: false } };
+  const render = (changes, platform = 'win32') =>
+    processReceiptText({ ...failed, ...changes }, undefined, { shell: 'pwsh', platform });
+  const worker = { stdout: { text: trace + '    at runTestFile (node:internal/test_runner/runner:1013:25)' } };
+  const build = { stderr: { text: trace + '    at ensureServiceIsRunning (esbuild/lib/main.js:2268:29)' } };
+  const hint = render(worker);
+  assert.equal(hint.split('\n')[0], 'Process receipt: {"exit":1}');
+  assert.match(hint, /--test-isolation=none/);
+  assert.match(render({ ...build, sandbox: { mode: 'read-only', denied: false } }), /piped stdio/);
+  assert.doesNotMatch(render(build), /--test-isolation/);
+  assert.match(render(build), /esbuild CLI/);
+  const vitest = { stderr: { text: 'Error: [vitest-pool]: Failed to start forks worker\n' +
+    'Caused by: Error: spawn EPERM\n ❯ ChildProcess.spawn node:internal/child_process:458:11' } };
+  assert.match(render(vitest), /--pool=threads/);
+  assert.doesNotMatch(render({ ...vitest, sandbox: { mode: 'danger-full-access' } }), /--pool=threads/);
+  assert.doesNotMatch(render({ stderr: { text: 'Error: [vitest-pool]: Failed to start forks worker\n' +
+    'Error: EPERM: operation not permitted, open .vite-temp' } }), /--pool=threads|piped stdio/);
+  assert.match(render({ stderr: { text: 'npm error Error: spawn EPERM\nnpm error     at ChildProcess.spawn (node:internal/child_process:458:11)' } }), /piped stdio/);
+  const install = { stderr: { text: 'Error: spawnSync C:\\Program Files\\nodejs\\node.exe EPERM\r\n' +
+    '    at Object.spawnSync (node:internal/child_process:1160:20)\r\n    at validateBinaryVersion (node_modules\\esbuild\\install.js:99:2)' } };
+  assert.match(render(install), /piped stdio/);
+  assert.doesNotMatch(render(install), /--pool=threads|--test-isolation/);
+  for (const change of [{ exitCode: 0 }, { timedOut: true }, { aborted: true }, { stopped: 'user' }, { signal: 'SIGTERM' },
+    { sandbox: { mode: 'workspace-write', denied: true } }, { sandbox: { mode: 'workspace-write', runnerFailed: true } },
+    { sandbox: { mode: 'danger-full-access' } }, { sandbox: undefined },
+    { stdout: { text: 'Error: EPERM: operation not permitted, open' } },
+    { stdout: { text: 'AssertionError: expected spawn EPERM' } }]) {
+    assert.doesNotMatch(render({ ...worker, ...change }), /piped stdio|--test-isolation/);
+  }
+  assert.doesNotMatch(render(worker, 'linux'), /--test-isolation/);
 });
 
 test('interactive boundary follows queued input and new turns without replaying closed tool receipts', () => {
@@ -106,6 +160,13 @@ test('interactive shell outputs carry real exit codes without rewriting the requ
     options: { mainAgentRole: { baseline: () => null, input: () => null } } });
   await driver.prompt(sessionId, 'Run the checks for entry.txt.', { onPermission: () => true });
   assert.equal(requests.length, 3);
+  if (shell === 'pwsh') {
+    const pwsh = requests[0].tools.find(t => t.function.name === shell).function;
+    assert.ok(!pwsh.parameters.required.includes('description'));
+    assert.match(pwsh.description, /--test-isolation=none/);
+    assert.match(pwsh.description, /--pool=threads/);
+    assert.match(pwsh.description, /--host 127\.0\.0\.1 --port 0/);
+  }
   const system = request => request.messages.filter(m => m.role === 'system');
   for (const request of requests.slice(1)) assert.deepEqual(system(request), system(requests[0]));
   const results = requests.at(-1).messages.filter(m => m.role === 'tool');
@@ -122,6 +183,12 @@ test('interactive shell outputs carry real exit codes without rewriting the requ
     .map(e => e.data.meta.codebuddyDelivery);
   assert.deepEqual(persisted.map(r => r.exit), [7, 0], 'Structured process outcomes survive in native history independently of stdout');
   assert.ok(persisted.every(r => r.kind === 'process' && r.cwd && r.command));
+  if (shell === 'pwsh') {
+    await driver.permissions(sessionId, { preset: 'danger-full-access' });
+    await driver.prompt(sessionId, 'Run the checks for entry.txt.');
+    const pwsh = requests.at(-1).tools.find(t => t.function.name === shell).function;
+    assert.doesNotMatch(pwsh.description, /--pool=threads|--test-isolation=none|--host 127\.0\.0\.1/);
+  }
 });
 
 test('failed native PowerShell output is recoverable from its existing log without replaying side effects',

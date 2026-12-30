@@ -147,8 +147,24 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
         `Short task title in ${replyLanguage} unless explicitly overridden.`;
       tool = { ...tool, parameters };
     }
-    if (['pwsh', 'bash'].includes(tool.name) && tool.parameters?.required?.includes('description')) tool = { ...tool,
-      description: 'Required call shape: ' + tool.name + '({"description":"Brief action label","command":"..."}). Run a single focused command, inspect its exit and output before proposing another. Group related checks in one invocation. Never generate a sequence of speculative shell probes. If the sandbox denies a test runner child process, do not repeatedly launch it. When allowed, use the runner’s supported in-process mode and disclose the limitation. For a self-contained node:test file use node <test-file> directly, verify the test count and failures, and report process isolation as unverified. ' + tool.description };
+    // The display label is optional in the pinned SDK adapter. Test guidance
+    // belongs to the shell capability regardless of that label's requiredness.
+    if (['pwsh', 'bash'].includes(tool.name) && tool.parameters?.properties?.command) {
+      const shape = tool.parameters.required?.includes('description')
+        ? 'Required call shape: ' + tool.name + '({"description":"Brief action label","command":"..."}). Run a single focused command, inspect its exit and output before proposing another. Group related checks in one invocation. Never generate a sequence of speculative shell probes. '
+        : '';
+      const confined = tool.name === 'pwsh' && process.platform === 'win32' && tool.parameters.properties.sandbox_permissions &&
+        ['workspace-write', 'read-only'].includes(ctx.sandboxPolicy?.resolve({ session: agent.session }).mode);
+      const tests = confined
+        ? 'Windows sandbox: Node child processes with piped stdio can fail (spawn EPERM). Preserve requested commands, existing dependencies and scripts. ' +
+          'For new Vite projects prefer Vite 8 with compatible plugins where supported. ' +
+          'For temporary Vite previews use npm run dev -- --host 127.0.0.1 --port 0 in background (OS-assigned port). Preserve required hosts/ports and project config. ' +
+          'Before browsing, read that job’s actual Local URL via job_output. Never guess a port or substitute localhost: it can reach a different project. Verify project-specific content before interacting. ' +
+          'For independent tests that allow it, prefer one-off CLI flags over config edits: ' +
+          'Vitest --pool=threads (e.g. npm test -- --pool=threads for a Vitest script), Jest --runInBand, or node --test --test-isolation=none <file> for standalone node:test. Verify test counts and failures; disclose changes to isolation. '
+        : shape ? 'If the sandbox denies a test runner child process, do not repeatedly launch it. When allowed, use the runner’s supported in-process mode and disclose the limitation. For a self-contained node:test file use node <test-file> directly, verify the test count and failures, and report process isolation as unverified. ' : '';
+      if (shape || tests) tool = { ...tool, description: shape + tests + tool.description };
+    }
     // Reflect the native edit validator in the advertised schema. Creation is
     // a separate write operation; never turn an invalid edit into a write.
     if (tool.name === 'edit' && tool.parameters?.properties?.old_string) tool = {
@@ -265,6 +281,11 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       select(exec.name);
       selectGitContinuation(exec.name, visible);
     }
+    // An actual shell job needs its reader on the next step. The scoped
+    // registry still decides visibility, ownership and permission.
+    if (!result.isError && ['pwsh', 'bash'].includes(exec.name) && visible.has(exec.name) && applicable(exec.name) &&
+        ['background', 'promoted'].includes(result.value?.kind) && result.value.jobId && names.includes('job_output'))
+      select('job_output');
     // Once the model successfully uses a native file tool, offer the scoped
     // file-tool family rather than requiring a discovery-only continuation.
     // Schema visibility neither selects an action nor grants write permission.

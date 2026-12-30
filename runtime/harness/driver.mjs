@@ -1881,7 +1881,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     }
     const fiber = agent.ctx.isolate('compaction').isolate('codebuddyCompactionFallbacks').isolate('codebuddyCompactionRequestConfig').plugin({
       name: 'codebuddy-session-capabilities',
-      inject: ['skills', 'workingDirectory'],
+      inject: ['skills', 'workingDirectory', 'sandboxPolicy'],
       async apply(scoped) {
         bindAgentPolicy(agent, settings.agentProfile);
         // Shadow only the deployment identity; shared behavior and tool policies remain.

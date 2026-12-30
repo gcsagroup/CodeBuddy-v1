@@ -6,7 +6,8 @@ import type { Message } from '../types/message';
 import { IntlTestWrapper } from '../i18n/test-utils';
 import type { PanelReply, PanelRequest } from '../workspace-panel/workspacePanelTypes';
 
-vi.mock('../acp/chatSessionStore', () => ({
+vi.mock('../acp/chatSessionStore', async (original) => ({
+  ...(await original<typeof import('../acp/chatSessionStore')>()),
   useAcpChatSessionSnapshot: () => ({
     session: { working_dir: 'D:\\fixture', extension_data: { workspaceBinding: 'bound' } },
   }),

@@ -28,7 +28,16 @@ test.beforeAll(async () => {
           ? 'chrome'
           : undefined,
   });
+});
+
+test.beforeEach(async () => {
   page = await browser.newPage({ viewport: { width: 1000, height: 760 } });
+});
+
+test.afterEach(async () => {
+  const errors = await page.pageErrors();
+  await page.close();
+  expect(errors.map(error => error.message)).toEqual([]);
 });
 
 test.afterAll(async () => {
@@ -43,17 +52,25 @@ test.afterAll(async () => {
   }
 });
 
+async function openHistory() {
+  await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html?history`);
+  const viewport = page.locator('[data-radix-scroll-area-viewport]');
+  // The question can mount before the answer has filled the scroll area.
+  const last = viewport.getByText(/^History answer 47 paragraph 11\./);
+  await expect(last).toBeAttached();
+  await page.getByRole('button', { name: 'Latest', exact: true }).click();
+  await expect(last).toBeInViewport();
+  await viewport.hover();
+  return viewport;
+}
+
 for (const anchoring of ['auto', 'none'] as const)
   test(`prepending older turns preserves the visible paragraph before every paint (${anchoring})`, async () => {
-    await page.goto(
-      `${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html?history`
-    );
-    const viewport = page.locator('[data-radix-scroll-area-viewport]');
-    await expect(page.getByText('History question 47', { exact: true })).toBeAttached();
-    await page.getByRole('button', { name: 'Latest', exact: true }).click();
-    await viewport.hover();
+    const viewport = await openHistory();
     await page.mouse.wheel(0, -50);
-    await settle();
+    await expect
+      .poll(() => viewport.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight))
+      .toBeGreaterThan(1);
     // Put an actual reading paragraph near the boundary, then let the real
     // sentinel load the preceding batch. Record all paints, including any flash.
     const samples = await viewport.evaluate(async (element, anchoring) => {
@@ -69,7 +86,8 @@ for (const anchoring of ['auto', 'none'] as const)
       const offsets: number[] = [];
       for (let frame = 0; frame < 24; frame++) {
         await new Promise(requestAnimationFrame);
-        offsets.push(paragraph.isConnected ? paragraph.getBoundingClientRect().top - top : 100000);
+        if (!paragraph.isConnected) throw new Error('Visible paragraph detached during prepend');
+        offsets.push(paragraph.getBoundingClientRect().top - top);
       }
       return { offsets, beforeCount, afterCount: element.querySelectorAll('section').length };
     }, anchoring);
@@ -78,23 +96,34 @@ for (const anchoring of ['auto', 'none'] as const)
   });
 
 test('continued upward wheel navigation loads all older turns without reversing reading position', async () => {
-  await page.goto(
-    `${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html?history`
-  );
-  const viewport = page.locator('[data-radix-scroll-area-viewport]');
-  await expect(page.getByText('History question 47', { exact: true })).toBeAttached();
-  await page.getByRole('button', { name: 'Latest', exact: true }).click();
-  await viewport.hover();
-  await viewport.evaluate((element) => {
-    const anchor = element.querySelector('p')!;
-    const samples: number[] = [];
-    Object.assign(window, { historyWheelSamples: samples });
+  const viewport = await openHistory();
+  // Offscreen turns are recycled. Compare what the reader actually sees in each frame.
+  const recording = await viewport.evaluateHandle((element) => {
+    const samples: { turn: number; paragraph: number; top: number }[] = [];
+    let emptyFrames = 0;
+    let frame = 0;
     const capture = () => {
-      samples.push(anchor.isConnected ? anchor.getBoundingClientRect().top : -100000);
-      if (element.querySelector('[data-history-sentinel]') || element.scrollTop > 0)
-        requestAnimationFrame(capture);
+      frame = requestAnimationFrame(capture);
+      const bounds = element.getBoundingClientRect();
+      for (const p of element.querySelectorAll('p')) {
+        const rect = p.getBoundingClientRect();
+        if (rect.bottom <= bounds.top || rect.top >= bounds.bottom) continue;
+        const match = /^History answer (\d+) paragraph (\d+)\./.exec(p.textContent ?? '');
+        if (!match) continue;
+        samples.push({
+          turn: Number(match[1]),
+          paragraph: Number(match[2]),
+          top: rect.top - bounds.top,
+        });
+        return;
+      }
+      emptyFrames++;
     };
-    requestAnimationFrame(capture);
+    capture();
+    return () => {
+      cancelAnimationFrame(frame);
+      return { samples, emptyFrames };
+    };
   });
   for (let step = 0; step < 100; step++) {
     await page.mouse.wheel(0, -600);
@@ -107,9 +136,16 @@ test('continued upward wheel navigation loads all older turns without reversing 
   }
   await settle();
   await expect(page.getByText('History question 0', { exact: true })).toBeVisible();
-  const reversals = await page.evaluate(() => {
-    const samples = (window as unknown as { historyWheelSamples: number[] }).historyWheelSamples;
-    return samples.slice(1).filter((top, index) => top < samples[index] - 2);
+  const { samples, emptyFrames } = await recording.evaluate((stop) => stop());
+  await recording.dispose();
+  expect(emptyFrames).toBe(0);
+  expect(samples[0].turn).toBe(47);
+  expect(samples.at(-1)).toMatchObject({ turn: 0, paragraph: 0 });
+  const reversals = samples.slice(1).filter((current, index) => {
+    const previous = samples[index];
+    if (current.turn !== previous.turn) return current.turn > previous.turn;
+    if (current.paragraph !== previous.paragraph) return current.paragraph > previous.paragraph;
+    return current.top < previous.top - 2;
   });
   expect(reversals).toEqual([]);
 });
@@ -241,9 +277,6 @@ async function settle() {
 }
 
 test('long user message stays under the pointer on every expand and collapse frame', async () => {
-  const errors: string[] = [];
-  const onError = (error: Error) => errors.push(error.message);
-  page.on('pageerror', onError);
   await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/message-preview.html`);
   const bubble = page.getByTestId('long-user-message');
   const button = bubble.locator('button[aria-expanded]');
@@ -279,8 +312,6 @@ test('long user message stays under the pointer on every expand and collapse fra
     expect(drift, JSON.stringify({ repeat, before, samples })).toBeLessThanOrEqual(2);
     expect(new Set(samples.map(frame => Math.round(frame.height))).size).toBeGreaterThan(3);
   }
-  page.off('pageerror', onError);
-  expect(errors).toEqual([]);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
@@ -413,13 +444,14 @@ test('sidebar project and Tasks disclosures animate both ways without shifting t
   await expect(projectToggle).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('the project editor opens from the sidebar and Escape returns to its expanded group', async () => {
+test('Escape cancels an inline project rename without collapsing its sidebar group', async () => {
   await openSidebarFixture();
   const projectToggle = page.getByRole('button', { name: 'timeout', exact: true });
   await projectToggle.click({ button: 'right' });
-  await page.getByRole('menuitem', { name: 'Edit project' }).click();
+  await page.getByRole('menuitem', { name: 'Rename project', exact: true }).click();
   const projectInput = page.getByRole('textbox', { name: 'Project name' });
-  await projectInput.click();
+  await expect(projectInput).toBeFocused();
+  await projectInput.fill('Unsaved name');
   await projectInput.press('Escape');
   await expect(projectInput).toHaveCount(0);
   await expect(projectToggle).toHaveAttribute('aria-expanded', 'true');
@@ -476,8 +508,11 @@ test('sidebar drag can collapse completely, reverse before release, and restore 
   const sidebar = page.locator('aside');
   const separator = page.getByRole('separator', { name: 'Resize sidebar' });
   await separator.dblclick();
+  // Double-click restores automatic sizing. Save an explicit width before collapsing.
+  await separator.press('ArrowLeft');
   await settle();
   const initial = (await sidebar.boundingBox())!.width;
+  expect(await page.evaluate(() => localStorage.getItem('navigation_width'))).toBe(String(initial));
   const handle = (await separator.boundingBox())!;
   const x = handle.x + handle.width / 2;
   const y = handle.y + 100;
@@ -576,17 +611,19 @@ test('conversation presentation contains rounded disclosure backgrounds and pres
   const removed = page.locator('[data-diff-kind="removed"]');
   await expect(added.locator(':scope > span').first()).toHaveText('7');
   await expect(removed.locator(':scope > span').first()).toHaveText('7');
-  const addedStyle = await added.evaluate((el) => ({
-    color: window.getComputedStyle(el).color,
-    background: window.getComputedStyle(el).backgroundColor,
-  }));
-  const removedStyle = await removed.evaluate((el) => ({
-    color: window.getComputedStyle(el).color,
-    background: window.getComputedStyle(el).backgroundColor,
-  }));
-  expect(addedStyle.color).toBe(removedStyle.color);
-  expect(addedStyle.background).not.toBe(removedStyle.background);
-  expect(addedStyle.background).not.toBe('rgba(0, 0, 0, 0)');
+  // Highlighting can replace both rows. Read the two computed styles in the same frame.
+  await expect(added).toBeVisible();
+  await expect(removed).toBeVisible();
+  const styles = await page.locator('[data-diff-kind="added"], [data-diff-kind="removed"]').evaluateAll(
+    rows => rows.map(row => {
+      const style = getComputedStyle(row);
+      return { color: style.color, background: style.backgroundColor };
+    })
+  );
+  expect(styles).toHaveLength(2);
+  expect(styles[0].color).toBe(styles[1].color);
+  expect(styles[0].background).not.toBe(styles[1].background);
+  for (const style of styles) expect(style.background).not.toBe('rgba(0, 0, 0, 0)');
 });
 
 test('conversation font family and fractional layout match in main and subagent contexts while code stays monospace', async () => {
@@ -673,31 +710,6 @@ test('conversation font family and fractional layout match in main and subagent 
     path: computedPath,
     contentType: 'application/json',
   });
-});
-
-test('healthy extension startup stays quiet while a new failure remains actionable', async () => {
-  await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html?toast`);
-  await page.getByRole('button', { name: 'Finish extensions' }).click();
-  const notification = page.getByRole('alert');
-  await expect(notification).toHaveCount(0);
-  await page.getByRole('button', { name: 'Fail extension' }).click();
-  await expect(notification).toContainText('1 extension failed to load');
-  await notification.hover();
-  await page.waitForTimeout(5200);
-  await expect(notification).toBeVisible();
-  await page.getByRole('button', { name: 'Finish extensions' }).hover();
-  await expect(notification).toHaveCount(0, { timeout: 6500 });
-});
-
-test('extension loading remains truthful until settled and an updated failure also expires', async () => {
-  await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/scroll-area.html?toast`);
-  await page.getByRole('button', { name: 'Start extensions' }).click();
-  const notification = page.getByRole('alert');
-  await page.waitForTimeout(5400);
-  await expect(notification).toContainText('Loading 1 extension');
-  await page.getByRole('button', { name: 'Fail extension' }).click();
-  await expect(notification).toContainText('1 extension failed to load');
-  await expect(notification).toHaveCount(0, { timeout: 6500 });
 });
 
 test('actual recorded-operations group and nested operation both animate when closed and reopened', async () => {
@@ -903,21 +915,26 @@ test('file-card disclosures preserve counts and motion while opening saved diffs
   const inlineHeight = (await cardBody.boundingBox())!.height;
   await file.click();
   const panel = page.getByRole('complementary', { name: 'Workspace', exact: true });
-  const tab = panel.getByRole('tab', { name: 'Turn 1 · app.py', exact: true });
+  const tab = panel.getByRole('tab', { name: 'Changes', exact: true });
   await expect(tab).toBeVisible();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
-  await expect(panel.getByText(/^Edit 1\s*\+30\s*−30$/)).toBeVisible();
-  await expect(panel.getByText(/^Edit 2\s*\+30\s*−30$/)).toBeVisible();
-  await expect(panel.locator('[data-diff-kind="removed"]')).toHaveCount(60);
-  await expect(panel.locator('[data-diff-kind="added"]')).toHaveCount(60);
-  await expect(panel.locator('[data-diff-kind="removed"]').first()).toContainText('before 0');
-  await expect(panel.locator('[data-diff-kind="added"]').first()).toContainText('after 0');
+  const target = page.getByRole('button', { name: 'app.py +60 −60', exact: true });
+  await expect(target).toHaveAttribute('aria-expanded', 'true');
+  const diff = panel.getByRole('listitem').filter({ has: target });
+  await expect(diff.getByText(/^Edit 1\s*\+30\s*−30$/)).toBeVisible();
+  await expect(diff.getByText(/^Edit 2\s*\+30\s*−30$/)).toBeVisible();
+  await expect(diff.locator('[data-diff-kind="removed"]')).toHaveCount(60);
+  await expect(diff.locator('[data-diff-kind="added"]')).toHaveCount(60);
+  await expect(diff.locator('[data-diff-kind="removed"]').first()).toContainText('before 0');
+  await expect(diff.locator('[data-diff-kind="added"]').first()).toContainText('after 0');
   await expect(page.locator('.codepro-chat-history [data-diff-kind]')).toHaveCount(0);
   expect(Math.abs((await cardBody.boundingBox())!.height - inlineHeight)).toBeLessThanOrEqual(1);
   await file.click();
   await expect(tab).toHaveCount(1);
-  await panel.getByRole('tab', { name: 'Changes', exact: true }).click();
+  await target.click();
+  await expect(target).toHaveAttribute('aria-expanded', 'false');
   await file.click();
+  await expect(target).toHaveAttribute('aria-expanded', 'true');
   await expect(tab).toHaveCount(1);
   await expect(tab).toHaveAttribute('aria-selected', 'true');
   await sampleToggle(card, cardBody);

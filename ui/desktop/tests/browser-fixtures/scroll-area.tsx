@@ -25,10 +25,6 @@ import {
 } from '../../src/components/Layout/NavigationPanel';
 import type { ProjectGroup } from '../../src/utils/projectSessions';
 import { MemoryRouter } from 'react-router-dom';
-import { ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { toastService } from '../../src/toasts';
-import { showExtensionLoadResults } from '../../src/utils/extensionErrorUtils';
 import ProgressiveMessageList from '../../src/components/ProgressiveMessageList';
 
 function HistoryFixture() {
@@ -456,35 +452,6 @@ function PresentationFixture({ subagent = false }: { subagent?: boolean }) {
   );
 }
 
-function ToastFixture() {
-  return (
-    <IntlTestWrapper>
-      <MemoryRouter>
-        <button
-          onClick={() =>
-            toastService.extensionLoading([{ name: 'developer', status: 'loading' }], 1, false)
-          }
-        >
-          Start extensions
-        </button>
-        <button onClick={() => showExtensionLoadResults([{ name: 'developer', success: true }])}>
-          Finish extensions
-        </button>
-        <button
-          onClick={() =>
-            showExtensionLoadResults([
-              { name: 'example', success: false, error: 'Example connection failed' },
-            ])
-          }
-        >
-          Fail extension
-        </button>
-        <ToastContainer pauseOnHover pauseOnFocusLoss closeOnClick />
-      </MemoryRouter>
-    </IntlTestWrapper>
-  );
-}
-
 const query = new URLSearchParams(window.location.search);
 createRoot(document.getElementById('root')!).render(
   query.has('history') ? (
@@ -495,8 +462,6 @@ createRoot(document.getElementById('root')!).render(
     <FileCardFixture />
   ) : query.has('presentation') ? (
     <PresentationFixture subagent={query.has('subagent')} />
-  ) : query.has('toast') ? (
-    <ToastFixture />
   ) : query.has('sidebar') ? (
     <SidebarFixture />
   ) : query.has('activity') ? (

@@ -335,7 +335,7 @@ it('fills a short streaming viewport before the first wheel and keeps its histor
   let measure: (() => void) | undefined;
   vi.stubGlobal('ResizeObserver', class {
     constructor(private readonly callback: () => void) {}
-    observe(element: Element) {
+    observe(element: HTMLElement) {
       if (element.hasAttribute('data-radix-scroll-area-viewport')) measure = this.callback;
     }
     disconnect() {}

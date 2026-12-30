@@ -490,12 +490,16 @@ describe('Harness conversation presentation', () => {
     expect(screen.getByText('Stage 117')).toBeVisible();
     expect(screen.getByText('Inspect stage 117')).toBeVisible();
 
-    // Only a real return to the live edge releases older pages. Scrolling
-    // back up must restore the same turn without duplicating it.
+    // Following an active reply keeps the measured history until the turn ends.
     view.rerender(chat(true, true));
+    expect(screen.getByText('Result 114')).toBeVisible();
+    expect(history).toHaveAttribute('aria-expanded', 'true');
+    const completed = [...live, terminal('latest')];
+    view.rerender(<SearchableHistory messages={completed} following />);
     expect(screen.queryByText('Result 114')).not.toBeInTheDocument();
     expect(screen.getByText('Result 119')).toBeVisible();
-    view.rerender(chat(false, true));
+    expect(screen.getByText('Live feedback')).toBeVisible();
+    view.rerender(<SearchableHistory messages={completed} following={false} />);
     loadEarlier();
     expect(screen.getByText('Result 114')).toBeVisible();
     expect(screen.queryByText('Result 113')).not.toBeInTheDocument();

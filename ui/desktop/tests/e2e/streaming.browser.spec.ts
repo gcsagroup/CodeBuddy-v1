@@ -131,15 +131,26 @@ test('scrolling up cancels automatic following while text keeps arriving', async
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await page.clock.runFor(1000);
   const viewport = page.locator('[data-radix-scroll-area-viewport]');
+  const readTop = () => viewport.evaluate((el) => el.scrollTop);
+  // The second chunk mounts before the follow-to-bottom animation frame runs.
+  await expect(page.getByTestId('body').getByRole('heading', { level: 2 })).toBeAttached();
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(16);
+      return viewport.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+    })
+    .toBeLessThan(2);
   await viewport.hover();
-  const followingTop = await viewport.evaluate((el) => el.scrollTop);
+  const followingTop = await readTop();
   await page.mouse.wheel(0, -220);
+  // Native wheel scrolling runs independently of the paused page clock.
+  await expect.poll(readTop).toBeLessThan(followingTop);
   await page.clock.runFor(250);
-  const before = await viewport.evaluate((el) => el.scrollTop);
+  const before = await readTop();
   expect(before).toBeLessThan(followingTop);
   const textBefore = Number(await page.getByTestId('body').getAttribute('data-visible'));
   await page.clock.runFor(2100);
-  expect(Math.abs((await viewport.evaluate((el) => el.scrollTop)) - before)).toBeLessThan(2);
+  expect(Math.abs((await readTop()) - before)).toBeLessThan(2);
   expect(Number(await page.getByTestId('body').getAttribute('data-visible'))).toBeGreaterThan(
     textBefore
   );
@@ -166,7 +177,8 @@ test('completed copy and token usage stay visible and aligned without hover', as
   await expect(page.getByText('Finished answer', { exact: true })).toBeVisible();
   await expect(group).toHaveCount(1);
   await expect(group.getByText('Output 340')).toBeVisible();
-  await page.getByRole('button', { name: /Stopped after/ }).click();
+  await expect(page.getByText('Stopped', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Time spent \d/ }).click();
   await expect(page.getByText('Checking the workspace', { exact: true })).toBeVisible();
   await expect(group).toHaveCount(1);
 });

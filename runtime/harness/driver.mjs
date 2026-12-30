@@ -1956,6 +1956,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
               const active = directCalls.get(exec.callId) ?? runFor(exec.agent);
               await active?.events;
               const context = { sessionId: exec.agent.id, signal: exec.signal, callId: exec.callId,
+                approvedConflict: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.gitReview?.conflict,
                 approvedPull: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.gitReview?.pull,
                 approvedPublish: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.gitReview?.publish,
                 cleanBranchBase: approvalCalls.get(`${exec.agent.id}\0${exec.callId}`)?.cleanBranchBase,

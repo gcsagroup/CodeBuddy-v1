@@ -393,6 +393,10 @@ test("initial commit works while invalid messages, missing branches, dirty check
     unborn.call("git_branch_switch", { name: "missing" }),
     /does not exist/,
   );
+  await unborn.call("git_branch_create", { name: "feature/发布-123" });
+  await unborn.call("git_branch_switch", { name: "main" });
+  await unborn.call("git_branch_switch", { name: "feature/发布-123" });
+  assert.equal(unborn.git("branch", "--show-current").trim(), "feature/发布-123");
   await unborn.call("git_branch_create", { name: "fixture/change" });
   await writeFile(path.join(unborn.cwd, unborn.file), "other branch\n");
   await unborn.call("git_stage", { paths: [unborn.file] });

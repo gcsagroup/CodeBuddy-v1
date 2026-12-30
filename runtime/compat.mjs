@@ -178,7 +178,7 @@ const preferenceKeys = [
 // model-provided description for the destination or the commit being undone.
 function gitApprovalPrompt(tool) {
   if (!tool.gitReview) return;
-  const { push, pull, revert, clone, publish } = tool.gitReview;
+  const { push, pull, revert, clone, publish, conflict } = tool.gitReview;
   if (publish?.repoId) return `继续关联已创建的私有仓库 ${publish.target}。\n保留原仓库 ${publish.source} 为 upstream，不会推送代码。`;
   if (publish) return `创建私有仓库 ${publish.target} 并设为 origin。\n保留原仓库 ${publish.source} 为 upstream，代码将在推送时上传。`;
   if (clone) return `从 GitHub 克隆 ${clone.repository} 到当前空任务目录，保留提交历史。\n${clone.directory}`;
@@ -201,7 +201,14 @@ function gitApprovalPrompt(tool) {
     case 'git_stage': return `将以下 ${args.paths.length} 个文件加入本次提交。\n${args.paths.join('\n')}`;
     case 'git_unstage': return `将以下 ${args.paths.length} 个文件移出本次提交，保留文件修改。\n${args.paths.join('\n')}`;
     case 'git_restore': return `丢弃以下 ${args.paths.length} 个文件未暂存的修改，此操作无法撤销。\n${args.paths.join('\n')}`;
-    case 'git_conflict_continue': return `使用暂存的冲突解决结果继续 ${args.operation}。`;
+    case 'git_conflict_continue': {
+      const action = { merge: '完成合并', rebase: '继续变基', cherry_pick: '继续拣选提交', revert: '继续撤销提交' }[args.operation];
+      if (!conflict) return action;
+      const target = conflict.branch ?? conflict.head.slice(0, 7);
+      const files = conflict.paths.map(file => JSON.stringify(file).slice(1, -1)).join('\n');
+      return [`在 ${target} 上${action}。已暂存 ${conflict.staged} 个文件。`, files,
+        conflict.staged > conflict.paths.length && `另有 ${conflict.staged - conflict.paths.length} 个文件`].filter(Boolean).join('\n');
+    }
     case 'git_conflict_abort': return `中止 ${args.operation}，可能丢失解决冲突时的修改。`;
   }
 }

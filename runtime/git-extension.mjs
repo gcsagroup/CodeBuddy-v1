@@ -385,6 +385,7 @@ function createGitAdapter(
   if (typeof cwd !== "string" || !path.isAbsolute(cwd))
     throw new TypeError("Git requires an absolute session working directory");
   let repositorySettings = [];
+  let verifiedRoot;
   let configuredFilters = [];
   const hooksPath = path.join(cwd, `.codebuddy-no-hooks-${randomUUID()}`);
   async function command(
@@ -396,6 +397,9 @@ function createGitAdapter(
       allowedExitCodes = [],
       timeout = timeoutMs,
       input,
+      stableDiagnostics = false,
+      expectedDirectory,
+      stillBound,
       operation = args[0] ?? "command",
     } = {},
   ) {
@@ -403,9 +407,25 @@ function createGitAdapter(
     if (binary === "git") await ensureGitEnvironment(environment);
     signal?.throwIfAborted();
     const env = repositoryEnvironment(environment);
+    if (stableDiagnostics) env.LC_ALL = "C";
     // An automatically allocated task can be inside the developer checkout.
     // Git must never discover that enclosing repository, even after a race.
-    if (requireWorkspaceRoot) env.GIT_CEILING_DIRECTORIES = path.dirname(directory);
+    if (requireWorkspaceRoot || verifiedRoot === directory)
+      env.GIT_CEILING_DIRECTORIES = path.dirname(directory);
+    // Recheck after asynchronous environment setup, immediately before spawning.
+    if (expectedDirectory !== undefined) {
+      const info = lstatSync(directory, { bigint: true });
+      if ((stillBound && !stillBound()) || !info.isDirectory() || String(info.dev) + ":" + info.ino !== expectedDirectory)
+        throw Error("Workspace changed");
+      if (operation === "init") {
+        try {
+          lstatSync(path.join(directory, ".git"));
+          throw Error("Repository changed");
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      }
+    }
     try {
       const pending = exec(binary, args, {
         cwd: directory,
@@ -500,6 +520,7 @@ function createGitAdapter(
       );
     }
     if (!configure) return root;
+    verifiedRoot = root;
     repositorySettings = [];
     const filters = await git(
       [
@@ -697,17 +718,20 @@ function createGitAdapter(
     return { repository_root: directory, repository: slug, head: head.stdout.toString("utf8").trim() || null };
   }
 
-  async function status(root, signal, { includeHead = false, compact = false, timeout } = {}) {
-    const bytes = (
+  async function statusBytes(root, signal, { compact, timeout } = {}) {
+    return (
       await git(
         ["status", "--porcelain=v2", "--branch", "-z", compact ? "--untracked-files=normal" : "--untracked-files=all"],
         { directory: root, signal, timeout },
       )
     ).stdout;
+  }
+  async function status(root, signal, { includeHead = false, ...options } = {}) {
+    const bytes = await statusBytes(root, signal, options);
     const state = parseStatus(bytes, root, includeHead);
     // Collapsed untracked directories are display-only. Never mint a commit
     // preflight from a different status stream than the write path checks.
-    if (compact && state.entries.some(e => e.index_status === "?" && e.path.endsWith("/"))) return state;
+    if (options.compact && state.entries.some(e => e.index_status === "?" && e.path.endsWith("/"))) return state;
     // Porcelain v2 includes HEAD, branch, staged modes and full object IDs.
     if (
       !state.truncated &&
@@ -1163,9 +1187,10 @@ function createGitAdapter(
     const touched = new Set(paths);
     const earlier = changed.filter(file => !touched.has(file));
     return {
-      new_commits: fresh.slice(0, 100), new_count: fresh.length,
+      new_count: fresh.length, inherited_count: inherited.length,
+      new_commits: fresh.slice(0, 100),
       new_paths: paths.slice(0, 1000), new_path_count: paths.length,
-      inherited_commits: inherited.slice(0, 100), inherited_count: inherited.length,
+      inherited_commits: inherited.slice(0, 100),
       historical_paths: earlier.slice(0, 1000), historical_path_count: earlier.length,
     };
   }
@@ -1244,8 +1269,8 @@ function createGitAdapter(
       }
     }
     return {
-      ...preview,
       ...(summary ? { first_push: summary } : {}),
+      ...preview,
       // Report only the object verified by ls-remote. Never substitute a stale
       // tracking ref, or make this optional display field part of write approval.
       ...(includeTime && baseKnown ? {
@@ -1457,27 +1482,29 @@ function createGitAdapter(
       if (signing.stdout.toString("utf8").trim() === "true")
         throw Error("Use the configured commit-signing workflow to continue");
       await requireNoExternalFilters(root, null, signal);
-      if (args.operation === "rebase") {
-        const dir = (
-          await git(["rev-parse", "--absolute-git-dir"], options)
-        ).stdout
-          .toString("utf8")
-          .trim();
-        try {
-          const todo = await readFile(
-            path.join(dir, "rebase-merge/git-rebase-todo"),
-            "utf8",
-          );
-          if (
-            todo.split(/\r?\n/).some((line) => /^(exec|x)\s/.test(line.trim()))
-          )
-            throw Error(
-              "Continue this scripted rebase in its original workflow",
-            );
-        } catch (error) {
-          if (error.code !== "ENOENT") throw error;
-        }
-      }
+      // Git clears the unmerged index entries on add, even for an untouched
+      // conflict. Check the index (not the working copy) and ignore whitespace.
+      const check = await git(
+        ["diff", "--cached", "--check", "--no-ext-diff", "--no-textconv", "--"],
+        { ...options, stableDiagnostics: true, allowedExitCodes: [2] },
+      );
+      const markers = [...check.stdout.toString("utf8").matchAll(/^(.+):(\d+): leftover conflict marker\r?$/gm)];
+      if (markers.length) await checkConflictMarkers(options, markers);
+      const metadata = await conflictMetadata(options);
+      const todo = metadata.find(([file]) => file === "rebase-merge/git-rebase-todo");
+      if (todo && Buffer.from(todo[1], "base64").toString("utf8")
+        .split(/\r?\n/).some(line => /^(exec|x)\s/.test(line.trim())))
+        throw Error("Continue this scripted rebase in its original workflow");
+      // Rebase detaches HEAD. Bind the review to the complete porcelain output
+      // even when a normal commit preflight cannot be issued.
+      const bytes = await statusBytes(root, signal, { compact: true });
+      const snapshot = parseStatus(bytes, root, true);
+      return {
+        operation: args.operation, branch: snapshot.detached ? null : snapshot.branch,
+        head: snapshot.head, staged: snapshot.counts.staged,
+        paths: snapshot.entries.filter(e => ![" ", "?"].includes(e.index_status)).slice(0, 5).map(e => e.path),
+        preflight: fingerprint(root, bytes.toString("base64"), metadata),
+      };
     }
   }
   async function reviewRestore(root, args, signal) {
@@ -1506,15 +1533,15 @@ function createGitAdapter(
     if (
       typeof args.name !== "string" ||
       args.name.length > 200 ||
-      !/^[A-Za-z0-9/_.-]+$/.test(args.name) ||
+      !/^[\p{L}\p{M}\p{N}/_.-]+$/u.test(args.name) ||
       args.name.startsWith("-") ||
       args.name.includes("..")
     )
       throw new TypeError("Invalid Git branch name");
-    await git(["check-ref-format", "--branch", args.name], {
-      directory: root,
-      signal,
+    const valid = await git(["check-ref-format", "--branch", args.name], {
+      directory: root, signal, allowedExitCodes: [1, 128],
     });
+    if (valid.exitCode) throw new TypeError("Invalid Git branch name");
     const ref = await git(
       ["show-ref", "--verify", "--quiet", `refs/heads/${args.name}`],
       { directory: root, signal, allowedExitCodes: [1] },
@@ -1617,6 +1644,39 @@ function createGitAdapter(
       branch: preview.branch,
     };
   }
+  // Git flags a Markdown underline exactly like a conflict separator. Use
+  // zero-context hunks to locate untouched lines in Git's pre-resolution tree.
+  async function checkConflictMarkers(options, markers) {
+    for (const [file, entries] of Map.groupBy(markers, match => match[1])) {
+      const fail = line => { throw Error("Staged conflict markers: " + file + ":" + line); };
+      const original = (await git(["cat-file", "blob", "AUTO_MERGE:" + file],
+        { ...options, allowedExitCodes: [128] })).stdout.toString("utf8").split(/\r?\n/);
+      const diff = await git(["diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-renames",
+        "--unified=0", "--inter-hunk-context=0", "AUTO_MERGE", "--", file], options);
+      const hunks = [...diff.stdout.toString("utf8").matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)];
+      let offset = 0, cursor = 0;
+      for (const [, , value] of entries) {
+        const line = Number(value);
+        while (cursor < hunks.length) {
+          const [, , removed = "1", to, added = "1"] = hunks[cursor];
+          const start = Number(to) + (added === "0" ? 1 : 0);
+          if (line < start) break;
+          if (line < start + Number(added)) fail(line);
+          offset += Number(removed) - Number(added);
+          cursor++;
+        }
+        const i = line + offset - 1;
+        const underline = original[i];
+        if (!underline || !/^=+$/.test(underline) || !original[i - 1]?.trim()) fail(line);
+        const left = "<".repeat(underline.length) + " ";
+        const right = ">".repeat(underline.length) + " ";
+        for (let j = i - 1; j >= 0; j--) {
+          if (original[j].startsWith(right)) break;
+          if (original[j].startsWith(left)) fail(line);
+        }
+      }
+    }
+  }
   // ort records the result before manual edits in AUTO_MERGE, including
   // cleanly merged files. The current index alone cannot identify that scope.
   async function conflictScopeBlocks(root, signal) {
@@ -1663,6 +1723,50 @@ function createGitAdapter(
         ]
       : [];
   }
+  // Identical resolutions can belong to different merges or rebase sequences.
+  async function conflictMetadata(options) {
+    const directory = (
+      await git(["rev-parse", "--absolute-git-dir"], options)
+    ).stdout
+      .toString("utf8")
+      .trim();
+    const metadata = [];
+    for (const name of [
+      "MERGE_HEAD",
+      "ORIG_HEAD",
+      "MERGE_MSG",
+      "MERGE_MODE",
+      "AUTO_MERGE",
+      "REBASE_HEAD",
+      "rebase-merge/orig-head",
+      "rebase-merge/stopped-sha",
+      "rebase-merge/done",
+      "rebase-merge/message",
+      "rebase-apply/head-name",
+      "rebase-apply/orig-head",
+      "rebase-apply/onto",
+      "rebase-apply/last",
+      "rebase-apply/original-commit",
+      "sequencer/head",
+      "CHERRY_PICK_HEAD",
+      "REVERT_HEAD",
+      "rebase-merge/head-name",
+      "rebase-merge/onto",
+      "rebase-merge/git-rebase-todo",
+      "rebase-apply/next",
+      "sequencer/todo",
+    ]) {
+      try {
+        metadata.push([
+          name,
+          (await readFile(path.join(directory, name))).toString("base64"),
+        ]);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
+    }
+    return metadata;
+  }
   async function prepareAbort(root, signal) {
     const options = { directory: root, signal },
       state = await status(root, signal),
@@ -1707,32 +1811,7 @@ function createGitAdapter(
         bytes.push([entry.path, "missing"]);
       }
     }
-    const directory = (
-      await git(["rev-parse", "--absolute-git-dir"], options)
-    ).stdout
-      .toString("utf8")
-      .trim();
-    const metadata = [];
-    for (const name of [
-      "MERGE_HEAD",
-      "ORIG_HEAD",
-      "CHERRY_PICK_HEAD",
-      "REVERT_HEAD",
-      "rebase-merge/head-name",
-      "rebase-merge/onto",
-      "rebase-merge/git-rebase-todo",
-      "rebase-apply/next",
-      "sequencer/todo",
-    ]) {
-      try {
-        metadata.push([
-          name,
-          (await readFile(path.join(directory, name))).toString("base64"),
-        ]);
-      } catch (error) {
-        if (error.code !== "ENOENT") throw error;
-      }
-    }
+    const metadata = await conflictMetadata(options);
     const w = boundedDiff("working_tree", working),
       s = boundedDiff("staged", staged);
     const preview = {
@@ -1808,7 +1887,17 @@ function createGitAdapter(
     }
     const { tip } = await fetchBranch(root, target, signal, args.expected_head);
     // Fetch records the remote state even when a divergent local branch rejects the merge.
-    await git(["merge", "--ff-only", "--no-overwrite-ignore", "--no-edit", tip], options);
+    try {
+      await git(["merge", "--ff-only", "--no-overwrite-ignore", "--no-edit", tip], options);
+    } catch (error) {
+      if (error.cause?.code !== 128) throw error;
+      const counts = await git(["rev-list", "--left-right", "--count", "HEAD..." + tip], options)
+        .catch(() => null);
+      const [ahead, behind] = counts?.stdout.toString().trim().split(/\s+/).map(Number) ?? [];
+      if (ahead > 0 && behind > 0)
+        throw Error(`Fast-forward failed: diverged ${ahead}/${behind}`, { cause: error });
+      throw error;
+    }
     return {
       operation: "pull",
       remote: args.remote,
@@ -1922,8 +2011,17 @@ function createGitAdapter(
         create
           ? ["switch", "--no-guess", "-c", args.name]
           : ["switch", "--no-guess", "--no-overwrite-ignore", "--", args.name],
-        { directory: root, signal },
-      );
+        { directory: root, signal, stableDiagnostics: true },
+      ).catch(error => {
+        // Forward only Git's indented list of blocking files, never raw stderr.
+        if (error.cause?.code === 1) {
+          const files = error.cause.stderr.toString("utf8")
+            .match(/would be overwritten by checkout:\r?\n((?:\t[^\r\n]+\r?\n)+)/)?.[1];
+          if (files) throw Error("Git switch failed: would overwrite " +
+            files.trim().split(/\r?\n\t/).slice(0, 10).join(", "), { cause: error });
+        }
+        throw error;
+      });
       return { branch: await currentBranch(root, signal), created: create };
     }
     const branch = reviewed;
@@ -2028,7 +2126,7 @@ function createGitAdapter(
     git_branch_create: (root, args, signal) => reviewBranch(root, args, signal, true),
     git_branch_switch: (root, args, signal) => reviewBranch(root, args, signal, false),
   };
-  async function execute(name, args, signal, { reviewOnly, cleanBase, approvedPublish, approvedPull } = {}) {
+  async function execute(name, args, signal, { reviewOnly, cleanBase, approvedPublish, approvedPull, approvedConflict } = {}) {
     if (
       ![
         "git_diff",
@@ -2095,10 +2193,13 @@ function createGitAdapter(
               cleanBase: await cleanBranchBase(root, signal, name, args, reviewed),
               ...(name === "git_pull" && { pull: reviewed }),
             };
+          if (name === "git_conflict_continue") return { conflict: reviewed };
           if (name === "git_push") return { push: reviewed };
           if (name === "git_revert") return { revert: reviewed };
           return;
         }
+        if (approvedConflict && !isDeepStrictEqual(approvedConflict, reviewed))
+          throw Error("Git status changed after approval; review conflict resolution again");
         if (approvedPull && !isDeepStrictEqual(approvedPull, reviewed))
           throw Error("Checkout or remote changed after approval; review the pull again");
         if (cleanBase && cleanBase !== await cleanBranchBase(root, signal, name, args, reviewed))
@@ -2148,7 +2249,7 @@ function createGitAdapter(
     git_revert:
       "Create a new inverse commit with git revert using the reviewed commit and preflight_id. Does not push. On conflict stop and report paths; use git_conflict_continue or preview abort only after a decision.",
     git_push_preview:
-      "Live remote check, including after push. remote_committed_at is the commit time when the verified remote object is available locally. Compare local head to remote_head (null if branch absent). Review outgoing commits and preflight_id before push. No write.",
+      "Live remote check, including after push. remote_committed_at is the commit time when the verified remote object is available locally. Compare local head to remote_head (null if branch absent). Review outgoing commits and preflight_id before push. For a new branch with first_push, report first_push.new_count as the new commits pushed. first_push.inherited_count is already on the remote. outgoing_commit_count is total branch history in this case. No write.",
     git_push:
       "Call git_push_preview for this remote and branch first. Pass its preflight_id unchanged, never the commit_preflight_id from git_status. Never force-push or push tags.",
     git_pull:
@@ -2260,7 +2361,7 @@ function createGitAdapter(
         openWorldHint: name === "github_runtime_status" || name === "git_clone" || name === "git_publish_private",
       },
       execute: (args = {}, execution = {}) =>
-        execute(name, args, execution.signal, { cleanBase: execution.cleanBranchBase, approvedPublish: execution.approvedPublish, approvedPull: execution.approvedPull }),
+        execute(name, args, execution.signal, { cleanBase: execution.cleanBranchBase, approvedPublish: execution.approvedPublish, approvedPull: execution.approvedPull, approvedConflict: execution.approvedConflict }),
     }),
   );
   if (includeWrites) {

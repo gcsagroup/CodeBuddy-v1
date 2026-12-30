@@ -431,6 +431,36 @@ test("real remote lifecycle: preview, first push, tracking, incoming pull, diver
   );
 });
 
+test("continuing a merge binds its source even with identical resolutions and clean Markdown", async (t) => {
+  const { local, git } = await fixture(t);
+  const run = (...args) => git(local, ...args);
+  const write = text => writeFile(path.join(local, "file.txt"), text);
+  for (const branch of ["one", "two"]) {
+    run("switch", "-c", branch, "main");
+    await write(branch + "\n");
+    await writeFile(path.join(local, "README.md"), "Heading\n=======\n");
+    run("add", ".");
+    run("commit", "-m", branch);
+  }
+  run("switch", "main");
+  await write("local\n");
+  run("commit", "-am", "local");
+  const tool = gitTools(local).find(t => t.name === "git_conflict_continue");
+  const args = { operation: "merge" };
+  const resolve = async branch => {
+    assert.throws(() => run("merge", branch));
+    await write("same resolution\n");
+    run("add", "file.txt");
+    return (await tool.beforeApproval(args)).conflict;
+  };
+  const first = await resolve("one");
+  run("merge", "--abort");
+  const second = await resolve("two");
+  await assert.rejects(tool.execute(args, { approvedConflict: first }), /changed after approval/);
+  await tool.execute(args, { approvedConflict: second });
+  assert.equal(run("rev-parse", "HEAD^2"), run("rev-parse", "two"));
+});
+
 for (const operation of ["merge", "rebase", "cherry_pick", "revert"]) {
   test(`${operation}: reject unresolved continue, stale abort, then abort and resolve/continue`, async (t) => {
     const { local, git, call } = await fixture(t);
@@ -483,9 +513,30 @@ for (const operation of ["merge", "rebase", "cherry_pick", "revert"]) {
     assert.equal(git(local, "rev-parse", "HEAD"), before);
     assert.equal(git(local, "status", "--porcelain"), "");
     begin();
+    if (operation === "merge") {
+      await call("git_stage", { paths: ["file.txt"] });
+      await writeFile(path.join(local, "file.txt"), "resolved\n");
+      const tool = gitTools(local).find(tool => tool.name === "git_conflict_continue");
+      await assert.rejects(tool.beforeApproval({ operation }), /Staged conflict markers: file\.txt:1/);
+      await assert.rejects(call("git_conflict_continue", { operation }), /Staged conflict markers: file\.txt:1/);
+      assert.equal(git(local, "rev-parse", "HEAD"), before);
+    }
     await writeFile(path.join(local, "file.txt"), "resolved\n");
     await call("git_stage", { paths: ["file.txt"] });
-    await call("git_conflict_continue", { operation });
+    const continuation = gitTools(local).find(tool => tool.name === "git_conflict_continue");
+    const { conflict } = await continuation.beforeApproval({ operation });
+    assert.deepEqual(conflict.paths, ["file.txt"]);
+    assert.equal(conflict.staged, 1);
+    if (operation === "merge" || operation === "rebase") {
+      assert.equal(conflict.branch, operation === "merge" ? "main" : null);
+      await writeFile(path.join(local, "file.txt"), "changed after review\n");
+      git(local, "add", "file.txt");
+      await assert.rejects(continuation.execute({ operation }, { approvedConflict: conflict }), /Git status changed after approval/);
+      assert.equal(git(local, "rev-parse", "HEAD"), operation === "rebase" ? side : before);
+      await writeFile(path.join(local, "file.txt"), "resolved\n");
+      git(local, "add", "file.txt");
+    }
+    await continuation.execute({ operation }, { approvedConflict: conflict });
     assert.equal((await call("git_conflicts")).operation, "none");
     assert.equal(git(local, "status", "--porcelain"), "");
     assert.equal(

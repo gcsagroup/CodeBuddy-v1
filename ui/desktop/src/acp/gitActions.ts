@@ -21,7 +21,7 @@ const gitActions: Record<string, [string, string, string]> = {
   git_commit: ['Commit changes', '本地提交', '本機提交'],
   git_restore: ['Discard changes', '丢弃修改', '捨棄修改'],
   git_revert: ['Revert a commit', '撤销提交', '復原提交'],
-  git_conflict_continue: ['Continue', '继续操作', '繼續操作'],
+  git_conflict_continue: ['Continue after resolving conflicts', '继续处理冲突', '繼續處理衝突'],
   git_conflict_abort: ['Abort', '中止操作', '中止操作'],
 };
 

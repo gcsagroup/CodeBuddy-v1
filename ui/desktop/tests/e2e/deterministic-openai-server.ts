@@ -1125,10 +1125,11 @@ function streamCompletion(
         return;
       }
       if (requestText(body).includes('LONG_TURN_USAGE_FIXTURE')) {
+        // The compact activity bar switches to its waiting state after 20s of silence.
         setTimeout(() => {
           if (!response.destroyed) writeCompletion(response, completion, { prompt_tokens: 1540,
             prompt_tokens_details: { cached_tokens: 7 }, completion_tokens: 10, total_tokens: 1550 });
-        }, 2000);
+        }, 24_000);
       } else if (
         requestText(body).includes('You are a read-only code reviewer') &&
         requestText(body).includes('cancel-review.ts')

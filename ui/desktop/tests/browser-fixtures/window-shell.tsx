@@ -1,5 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { IntlProvider } from 'react-intl';
+import { loadMessages } from '../../src/i18n';
 import { ThemeProvider } from '../../src/contexts/ThemeContext';
 import { WindowMenuBar } from '../../src/components/Layout/WindowMenuBar';
 import { MainPanelLayout } from '../../src/components/Layout/MainPanelLayout';
@@ -26,26 +28,29 @@ Object.assign(window, {
     },
   },
 });
+const messages = await loadMessages('zh-CN');
 createRoot(document.getElementById('root')!).render(
-  <ThemeProvider>
-    <div className="desktop-shell flex h-screen flex-col">
-      <WindowMenuBar />
-      <div className="min-h-0 flex-1">
-        <MainPanelLayout removeTopPadding>
-          <header className="shell-chat-header">Layout acceptance</header>
-          <div className="min-h-0 flex-1 overflow-auto">
-            {Array.from({ length: 80 }, (_, i) => (
-              <p key={i}>Message {i}</p>
-            ))}
-          </div>
-          <ChatInputCard>
-            <div className="shell-composer">
-              <textarea aria-label="Message" />
+  <IntlProvider locale="zh-CN" messages={messages}>
+    <ThemeProvider>
+      <div className="desktop-shell flex h-screen flex-col">
+        <WindowMenuBar />
+        <div className="min-h-0 flex-1">
+          <MainPanelLayout removeTopPadding>
+            <header className="shell-chat-header">Layout acceptance</header>
+            <div className="min-h-0 flex-1 overflow-auto">
+              {Array.from({ length: 80 }, (_, i) => (
+                <p key={i}>Message {i}</p>
+              ))}
             </div>
-          </ChatInputCard>
-          <output />
-        </MainPanelLayout>
+            <ChatInputCard>
+              <div className="shell-composer">
+                <textarea aria-label="Message" />
+              </div>
+            </ChatInputCard>
+            <output />
+          </MainPanelLayout>
+        </div>
       </div>
-    </div>
-  </ThemeProvider>
+    </ThemeProvider>
+  </IntlProvider>
 );

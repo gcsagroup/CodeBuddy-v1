@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { WorkspaceGeneration, type MediaJob } from '../../src/workspace-panel/WorkspaceGeneration';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import { IntlProvider } from 'react-intl';
+import { loadMessages } from '../../src/i18n';
 import '../../src/styles/main.css';
 
 const scope = { sessionId: 'fixture', root: 'D:/fixture' };
@@ -69,8 +70,9 @@ function Fixture() {
     </main>
   );
 }
+const messages = await loadMessages('zh-CN');
 createRoot(document.getElementById('root')!).render(
-  <IntlProvider locale="zh-CN">
+  <IntlProvider locale="zh-CN" messages={messages}>
     <Fixture />
   </IntlProvider>
 );

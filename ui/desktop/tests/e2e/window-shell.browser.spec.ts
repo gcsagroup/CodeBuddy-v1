@@ -50,6 +50,7 @@ test('menu navigation preserves typing and the composer stays inside resized con
     await expect(page.getByRole('menuitem', { name: '文件' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(input).toBeFocused();
+    await expect(input).toHaveValue('中文输入与菜单焦点');
   }
   await page.close();
 });

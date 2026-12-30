@@ -1,4 +1,6 @@
 import { gitActionName } from '../toolActionPresentation';
+import { gitFailure } from '../../workspace-panel/gitErrors';
+import { selectNativeText } from '../../utils/nativeLocalization';
 import { gitReceiptText } from '../../acp/gitActions';
 import MarkdownContent from '../MarkdownContent';
 import '../ui/disclosure.css';
@@ -262,7 +264,7 @@ export function CodeProToolContent({
           </div>
           {rows.length ? code(rows)
             : status === 'loading' ? intl.formatMessage(messages.inProgress)
-            : failed ? t('noResult')
+            : failed ? gitFailure(output, (en, zh, tw) => selectNativeText(intl.locale, en, zh, tw)) ?? t('failed')
             : t('empty')}
           {(success || failed) && (
             <div className="sticky -bottom-2 -mb-2 flex items-center justify-end gap-1 pt-1 pb-2 text-text-secondary">

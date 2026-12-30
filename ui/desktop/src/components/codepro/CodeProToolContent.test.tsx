@@ -70,6 +70,15 @@ describe('user-readable operation evidence', () => {
     expect(screen.queryByText('agent-only payload')).not.toBeInTheDocument();
     expect(screen.getByText('public receipt')).toBeVisible();
   });
+  it('explains an invalid branch from a failed Git receipt without a success payload', () => {
+    show('git_branch_create', {name:'bad..name'}, {
+      type:'toolResponse', id:'call', toolResult:{status:'success', value:{
+        isError:true, content:[{type:'text', text:'Error: Invalid Git branch name'}],
+      }},
+    });
+    expect(screen.getByText(/Invalid branch name/)).toBeVisible();
+    expect(screen.queryByText('No result returned')).toBeNull();
+  });
   it('keeps transport failures visible, including rejected plan updates', () => {
     show(
       'todo__todo_write',

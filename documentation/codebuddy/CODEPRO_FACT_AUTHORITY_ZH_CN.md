@@ -252,6 +252,10 @@ Compat 继续唯一投影正常会话恢复历史与完成边界；WebSocket 传
 
 English: Negotiation changes transport framing only. Compat retains history projection and completion ownership; legacy peers use individual frames, with no persistence or execution changes.
 
+## 2026-12-30 Git 提交说明草稿
+
+用户已批准在异常退出后恢复 Git 提交说明。主进程 `DraftStore` 沿用同一写入队列与原子替换，在本机 `git-commits` 目录按会话 ID、仓库根目录及分支的组合哈希分开存放。右栏复用会话草稿缓存，只在当前聊天自己的仓库恢复。多窗口更新和提交后清除均在主进程写入队列内核对预期原文，过期请求保留磁盘上的新草稿。HEAD 改变后由用户选择恢复或丢弃，选择前禁止编辑和提交。切换聊天、分支和关闭面板不清除，用户清空、丢弃或提交成功且内容仍匹配时清除。读取失败不以空文本覆盖。草稿不包含暂存文件，不触发 Git 操作，不改变仓库访问权限；旧版本忽略该目录。
+
 ## 2026-11-29 已批准：已有会话草稿持久化
 
 桌面主进程 `DraftStore` 继续唯一写入本机草稿，新增按会话 ID 哈希隔离的 `sessions` 目录；新任务窗口槽保持原路径，不迁移或修改聊天历史。会话输入框先恢复再编辑，失败阻止空值覆盖并允许重试。发送接收回执沿用现有 submission lifecycle；只有成功接收且草稿版本未改变才清除，失败或用户已输入新内容则保留。草稿不是已发送消息，不自动提交或恢复执行；旧版本忽略新增目录，回滚不删除草稿。

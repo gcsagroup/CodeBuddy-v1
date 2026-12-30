@@ -43,10 +43,11 @@ const draft = z.object({
 const key = z.union([
   z.enum(['code', 'codepro']),
   z.string().regex(/^(?:session|agent-review):.{1,512}$/),
+  z.string().startsWith('git-commit:').min(12).max(65536),
 ]);
 const requestSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('read'), key: key.optional() }),
-  z.object({ action: z.literal('update'), key, patch: draft }),
+  z.object({ action: z.literal('update'), key, patch: draft, expectedText: z.string().optional() }),
   z.object({ action: z.literal('clear'), key }),
 ]);
 
@@ -84,8 +85,8 @@ export class DraftStore {
     return operation;
   }
 
-  private async load(directory: string): Promise<NewTaskDraft> {
-    const fields = ['text', 'inlineFiles', 'inlineSkills', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
+  private async load(directory: string, textOnly = false): Promise<NewTaskDraft> {
+    const fields = textOnly ? ['text'] as const : ['text', 'inlineFiles', 'inlineSkills', 'workingDir', 'images', 'files', 'permissionPreset'] as const;
     const snapshots = await waitForReads(
       fields.map(async (field) => {
         try {
@@ -128,8 +129,9 @@ export class DraftStore {
     const requestedKey = request.key;
     // Session drafts follow the conversation, not the window's reusable slot.
     // Hash identifiers so paths never depend on caller-controlled separators.
-    const targetDirectory = requestedKey?.startsWith('session:')
-      ? path.join(this.root, 'sessions', createHash('sha256').update(requestedKey).digest('hex'))
+    const targetDirectory = requestedKey?.startsWith('session:') || requestedKey?.startsWith('git-commit:')
+      ? path.join(this.root, requestedKey.startsWith('session:') ? 'sessions' : 'git-commits',
+          createHash('sha256').update(requestedKey).digest('hex'))
       : requestedKey?.startsWith('agent-review:')
         ? path.join(
             directory,
@@ -143,6 +145,12 @@ export class DraftStore {
         ['code', 'codepro'].map((mode) => this.load(path.join(directory, mode)))
       );
       return { code, codepro };
+    }
+    // Compare in the writer queue: a different window may have edited this
+    // draft while the first was waiting for Git or a recovery decision.
+    if (request.action === 'update' && request.expectedText !== undefined) {
+      const text = (await this.load(targetDirectory, true)).text ?? '';
+      if (text !== request.expectedText) return { [request.key]: { text } };
     }
     const modeDirectory = targetDirectory;
     const patch: NewTaskDraft =

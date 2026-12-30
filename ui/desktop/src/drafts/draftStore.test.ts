@@ -15,6 +15,33 @@ describe('persistent new-task drafts', () => {
     await rm(root, { recursive: true, force: true });
   });
 
+  it('restores the last commit edit across window slots without touching chat text', async () => {
+    const key = 'git-commit:["one","D:/repo","feature/checkout"]' as const;
+    await store.request(1, { action: 'update', key: 'session:one', patch: { text: 'chat' } });
+    await Promise.all(['first', 'latest'].map(text => store.request(1, { action: 'update', key, patch: { text } })));
+    const reopened = new DraftStore(path.join(root, 'drafts'));
+    await reopened.request(2, { action: 'read' });
+    expect((await reopened.request(3, { action: 'read', key }))[key]?.text).toBe('latest');
+    await reopened.request(3, { action: 'update', key, patch: { text: '' } });
+    expect((await store.request(1, { action: 'read', key }))[key]?.text).toBe('');
+    expect((await store.request(1, { action: 'read', key: 'session:one' }))['session:one']?.text).toBe('chat');
+  });
+
+  it('preserves another window’s newer commit draft on a delayed clear or restore', async () => {
+    const key = 'git-commit:shared' as const;
+    await store.request(1, { action: 'update', key, patch: { text: 'first' } });
+    const second = store.request(2, { action: 'update', key, patch: { text: 'second' } });
+    for (const text of ['', 'restored']) {
+      const reply = await store.request(1, { action: 'update', key, expectedText: 'first', patch: { text } });
+      expect(reply[key]?.text).toBe('second');
+    }
+    await second;
+    const reopened = new DraftStore(path.join(root, 'drafts'));
+    expect((await reopened.request(3, { action: 'read', key }))[key]?.text).toBe('second');
+    await reopened.request(3, { action: 'update', key, expectedText: 'second', patch: { text: '' } });
+    expect((await store.request(1, { action: 'read', key }))[key]?.text).toBe('');
+  });
+
   it('keeps agent review recovery separate by candidate and live window across a writer restart', async () => {
     const key = 'agent-review:candidate-a' as const;
     await store.request(1, { action: 'update', key, patch: { text: 'window A frozen command' } });

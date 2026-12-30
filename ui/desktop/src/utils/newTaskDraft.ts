@@ -1,8 +1,11 @@
 import type { DraftRequest, NewTaskDraft, NewTaskDraftKey } from '../drafts/types';
 export type { NewTaskDraftKey } from '../drafts/types';
 const drafts = new Map<NewTaskDraftKey, NewTaskDraft>();
-type SessionDraftKey = `session:${string}`;
-type SessionDraftUse = { holders: number; writes: number; load?: Promise<void> };
+type SessionDraftKey = `session:${string}` | `git-commit:${string}`;
+function isSessionKey(key?: NewTaskDraftKey): key is SessionDraftKey {
+  return !!key && (key.startsWith('session:') || key.startsWith('git-commit:'));
+}
+type SessionDraftUse = { holders: number; writes: number; load?: Promise<void>; savedText?: string };
 const sessionUse = new Map<SessionDraftKey, SessionDraftUse>();
 const idleDrafts = new Map<SessionDraftKey, number>();
 const draftFields = ['text', 'inlineFiles', 'inlineSkills', 'workingDir', 'images', 'files', 'permissionPreset'];
@@ -24,9 +27,11 @@ export const subscribeDraftStorage = (listener: () => void) => {
   };
 };
 export const hasDraftStorageError = () => storageError;
+export const hasDraftTextError = (key: SessionDraftKey) => failedFields.has(`${key}:text`);
+const notify = () => listeners.forEach((listener) => listener());
 function reportError(failed: boolean) {
   storageError = failed;
-  listeners.forEach((listener) => listener());
+  notify();
 }
 
 function markDraftInUse(key: SessionDraftKey): SessionDraftUse {
@@ -84,8 +89,8 @@ function parkDraft(key: SessionDraftKey, use: SessionDraftUse): void {
 }
 
 export function retainSessionDraft(key?: NewTaskDraftKey): () => void {
-  if (!key?.startsWith('session:')) return () => {};
-  const sessionKey = key as SessionDraftKey;
+  if (!isSessionKey(key)) return () => {};
+  const sessionKey = key;
   const use = markDraftInUse(sessionKey);
   use.holders++;
   return () => { use.holders--; parkDraft(sessionKey, use); };
@@ -120,9 +125,10 @@ export async function initializeNewTaskDrafts() {
 }
 
 function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
-  const sessionKey = request.key.startsWith('session:') ? request.key as SessionDraftKey : undefined;
+  const sessionKey = isSessionKey(request.key) ? request.key : undefined;
   const storage = window.electron?.newTaskDraft;
   const writesText = request.action === 'clear' || Object.prototype.hasOwnProperty.call(request.patch, 'text');
+  const previous = textWrites.get(request.key);
   if (writesText) textWrites.delete(request.key);
   if (!sessionKey && (restoreFailed || !storage)) return;
   const fields =
@@ -135,7 +141,8 @@ function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
     return [field, version] as const;
   });
   const use = sessionKey ? markDraftInUse(sessionKey) : undefined;
-  if (restoreFailed || !storage) {
+  // Startup restores only the two window slots. Git drafts load independently.
+  if (!storage || (restoreFailed && !sessionKey?.startsWith('git-commit:'))) {
     // Unsent edits still belong to this renderer after storage comes back.
     for (const field of fields) failedFields.add(field);
     reportError(true);
@@ -144,13 +151,38 @@ function persist(request: Exclude<DraftRequest, { action: 'read' }>) {
   if (use) use.writes++;
   const settled = () => {
     if (sessionKey && use) { use.writes--; parkDraft(sessionKey, use); }
-    reportError(failedFields.size > 0);
+    reportError(restoreFailed || failedFields.size > 0);
   };
-  const operation = storage(request).then(
+  const isLatestText = () => revisions.some(([field, version]) =>
+    field === request.key + ':text' && versions.get(field) === version);
+  // Send immediately so renderer exit cannot strand edits behind a slow IPC.
+  // Repair a broken chain only if the disk still has our last confirmed text.
+  const send = async () => {
+    const reply = await storage(request);
+    const actual = reply[request.key]?.text;
+    if (request.action === 'update' && request.expectedText !== undefined &&
+        actual !== undefined && previous && !(await previous) &&
+        isLatestText() && actual === use?.savedText)
+      return storage({ ...request, expectedText: actual });
+    return reply;
+  };
+  const write = request.action === 'update' && request.expectedText !== undefined
+    ? send() : storage(request);
+  const operation = write.then(
     (snapshot) => {
       revisions.forEach(([field, version]) => {
         if (versions.get(field) === version) failedFields.delete(field);
       });
+      if (use && request.action === 'update' && request.expectedText !== undefined) {
+        const actual = snapshot[request.key]?.text;
+        if (actual !== undefined && !isLatestText()) {
+          settled();
+          return false;
+        }
+        use.savedText = actual ?? request.patch.text;
+        if (actual !== undefined)
+          drafts.set(request.key, { ...readNewTaskDraft(request.key), text: actual });
+      }
       if (
         request.action === 'update' &&
         snapshot[request.key]?.files &&
@@ -189,19 +221,32 @@ export async function waitForDraftTextPersistence(key: NewTaskDraftKey): Promise
 export const readNewTaskDraft = (key: NewTaskDraftKey): NewTaskDraft => drafts.get(key) ?? {};
 export const isSessionDraftLoaded = (key: SessionDraftKey) => drafts.has(key);
 export async function loadSessionDraft(key: SessionDraftKey) {
-  if (drafts.has(key)) return;
+  const shared = key.startsWith('git-commit:');
+  if (drafts.has(key) && (!shared || sessionUse.get(key)?.writes || hasDraftTextError(key))) return;
   if (!window.electron?.newTaskDraft) return;
   const use = markDraftInUse(key);
+  const revision = getDraftRevision(key);
   use.load ??= window.electron.newTaskDraft({ action: 'read', key }).then(snapshot => {
-    // A component cannot edit until hydration succeeds. Do not cache failures.
+    // A new window or focus change may reveal a newer shared draft.
+    if (getDraftRevision(key) !== revision || (!snapshot[key] && drafts.has(key))) return;
+    if (shared) use.savedText = snapshot[key]?.text ?? '';
     drafts.set(key, snapshot[key] ?? {});
+    notify();
   }).finally(() => {
     use.load = undefined;
     parkDraft(key, use);
   });
   await use.load;
 }
-export function updateNewTaskDraft(key: NewTaskDraftKey, update: NewTaskDraft) {
+export function updateNewTaskDraft(key: NewTaskDraftKey, update: NewTaskDraft, expectedText?: string) {
+  if (expectedText !== undefined) {
+    if (drafts.has(key) && (readNewTaskDraft(key).text ?? '') !== expectedText) return;
+    // Failed edits are local only. Retry against the last acknowledged text.
+    if (isSessionKey(key) && hasDraftTextError(key)) {
+      const use = sessionUse.get(key);
+      if (!use?.writes) expectedText = use?.savedText ?? expectedText;
+    }
+  }
   const previous = readNewTaskDraft(key);
   if (
     Object.entries(update).every(
@@ -216,10 +261,12 @@ export function updateNewTaskDraft(key: NewTaskDraftKey, update: NewTaskDraft) {
     return;
   drafts.set(key, { ...readNewTaskDraft(key), ...update });
   draftRevisions.set(key, getDraftRevision(key) + 1);
-  persist({ action: 'update', key, patch: update });
+  persist({ action: 'update', key, patch: update, ...(expectedText !== undefined && { expectedText }) });
+  notify();
 }
 export function clearNewTaskDraft(key: NewTaskDraftKey) {
   drafts.delete(key);
   draftRevisions.set(key, getDraftRevision(key) + 1);
   persist({ action: 'clear', key });
+  notify();
 }

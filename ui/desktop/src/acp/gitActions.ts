@@ -25,6 +25,30 @@ const gitActions: Record<string, [string, string, string]> = {
   git_conflict_abort: ['Abort', '中止操作', '中止操作'],
 };
 
+const gitReceiptLabels = {
+  current: ['Current', '当前', '目前'],
+  noBranches: ['No branches', '暂无分支', '暫無分支'],
+  local: ['Local', '本地提交', '本機提交'],
+  unpublished: ['Branch not published', '远端尚无此分支', '遠端尚無此分支'],
+  remote: ['Remote', '远端提交', '遠端提交'],
+  clean: ['No uncommitted changes', '没有未提交的修改', '沒有未提交的修改'],
+  conflict: ['Conflicts need resolution', '有冲突需要解决', '有衝突需要解決'],
+  noConflicts: ['No conflicts', '没有冲突', '沒有衝突'],
+  partial: ['Partial results', '仅显示部分结果', '僅顯示部分結果'],
+  branch: ['branch', '个分支', '個分支'],
+  branches: ['branches', '个分支', '個分支'],
+  file: ['file', '个文件', '個檔案'],
+  files: ['files', '个文件', '個檔案'],
+  noResult: ['No result returned', '未返回操作结果', '未傳回操作結果'],
+  empty: ['No result available', '暂无可显示的结果', '暫無可顯示的結果'],
+  success: ['Success', '成功', '成功'],
+  failed: ['Unsuccessful', '未成功', '未成功'],
+} satisfies Record<string, [string, string, string]>;
+
+export function gitReceiptText(locale: string) {
+  return (key: keyof typeof gitReceiptLabels) => selectNativeText(locale, ...gitReceiptLabels[key]);
+}
+
 export function gitActionName(fullName: string) {
   const name = fullName.startsWith('git__') ? fullName.slice(5) : fullName;
   return Object.prototype.hasOwnProperty.call(gitActions, name) ? name : undefined;

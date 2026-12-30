@@ -1,5 +1,5 @@
 import { gitActionName } from '../toolActionPresentation';
-import { selectNativeText } from '../../utils/nativeLocalization';
+import { gitReceiptText } from '../../acp/gitActions';
 import MarkdownContent from '../MarkdownContent';
 import '../ui/disclosure.css';
 import { fileChangeReceipt, FileChangeDiff } from './CodeProFileChange';
@@ -10,6 +10,7 @@ import { defineMessages, useIntl } from '../../i18n';
 import type { ToolRequestMessageContent, ToolResponseMessageContent } from '../../types/message';
 
 const messages = defineMessages({
+  git: { id: 'codeProTaskPanel.git', defaultMessage: 'Git' },
   planSummary: {
     id: 'codeProToolContent.planSummary',
     defaultMessage: '{completed} done · {active} in progress · {pending} pending',
@@ -136,8 +137,7 @@ function gitReceipt(structured: Record<string, unknown> | undefined, output: str
   return undefined;
 }
 
-function gitDetails(name: string, data: Record<string, unknown>, locale: string) {
-  const t = (en: string, zh: string, tw: string) => selectNativeText(locale, en, zh, tw);
+function gitDetails(name: string, data: Record<string, unknown>, t: ReturnType<typeof gitReceiptText>) {
   const text = (v: unknown) => typeof v === 'string' ? v : '';
   const hash = (v: unknown) => /^[a-f0-9]{7,64}$/i.test(text(v)) ? text(v).slice(0, 7) : '';
   const rows: ReactNode[] = [];
@@ -148,7 +148,7 @@ function gitDetails(name: string, data: Record<string, unknown>, locale: string)
         {prefix && <span className="shrink-0 text-text-secondary">{prefix}</span>}
         <span className="min-w-0 flex-1 whitespace-pre-wrap [overflow-wrap:anywhere]">
           {label}
-          {current && <span className="ml-2 text-text-secondary">{t('Current', '当前', '目前')}</span>}
+          {current && <span className="ml-2 text-text-secondary">{t('current')}</span>}
         </span>
         {value && <span className="shrink-0 font-mono text-text-secondary">{value}</span>}
       </span>
@@ -159,18 +159,18 @@ function gitDetails(name: string, data: Record<string, unknown>, locale: string)
     for (const item of data.branches) {
       if (typeof item?.name === 'string') row(item.name, hash(item.commit), item.current === true);
     }
-    if (!data.branches.length) row(t('No branches', '暂无分支', '暫無分支'));
+    if (!data.branches.length) row(t('noBranches'));
   } else if (name === 'git_push_preview') {
     row(branch);
-    if (hash(data.head)) row(t('Local', '本地提交', '本機提交'), hash(data.head));
-    if (data.remote_head === null) row(t('Branch not published', '远端尚无此分支', '遠端尚無此分支'));
-    else if (hash(data.remote_head)) row(t('Remote', '远端提交', '遠端提交'), hash(data.remote_head));
+    if (hash(data.head)) row(t('local'), hash(data.head));
+    if (data.remote_head === null) row(t('unpublished'));
+    else if (hash(data.remote_head)) row(t('remote'), hash(data.remote_head));
   } else {
     row(branch, hash(data.commit || data.head));
     row(text(data.subject));
     if (name === 'git_status' && Array.isArray(data.entries) && !data.entries.length && !data.truncated)
-      row(t('No uncommitted changes', '没有未提交的修改', '沒有未提交的修改'));
-    if (data.status === 'conflict') row(t('Conflicts need resolution', '有冲突需要解决', '有衝突需要解決'));
+      row(t('clean'));
+    if (data.status === 'conflict') row(t('conflict'));
     const files = data.entries ?? data.staged_paths ?? data.unstaged_paths ?? data.committed_paths
       ?? data.restored_paths ?? data.changed_paths ?? data.paths ?? data.conflicts;
     if (Array.isArray(files)) {
@@ -184,10 +184,10 @@ function gitDetails(name: string, data: Record<string, unknown>, locale: string)
     if (name === 'git_diff') row(text(data.text));
     if (name === 'git_conflict_abort_preview') row(text(data.operation));
     if (name === 'git_conflicts' && data.operation === 'none' && data.has_conflicts === false)
-      row(t('No conflicts', '没有冲突', '沒有衝突'));
+      row(t('noConflicts'));
   }
   if (Array.isArray(data.blocked_reasons)) for (const reason of data.blocked_reasons) row(text(reason));
-  if (data.truncated || data.paths_truncated) row(t('Partial results', '仅显示部分结果', '僅顯示部分結果'));
+  if (data.truncated || data.paths_truncated) row(t('partial'));
   return rows;
 }
 
@@ -238,11 +238,11 @@ export function CodeProToolContent({
   );
 
   const data = git && confirmed ? gitReceipt(structured, output) : undefined;
-  const rows = git && data ? gitDetails(git, data, intl.locale) : [];
+  const t = gitReceiptText(intl.locale);
+  const rows = git && data ? gitDetails(git, data, t) : [];
   const failed = status === 'error' || result?.status === 'error' || receipt?.isError === true;
   const success = status === 'success' && confirmed && rows.length > 0 &&
     data?.status !== 'conflict' && !(Array.isArray(data?.blocked_reasons) && data.blocked_reasons.length);
-  const t = (en: string, zh: string, tw: string) => selectNativeText(intl.locale, en, zh, tw);
 
   const branches = data?.branches;
   const entries = data?.entries;
@@ -253,21 +253,21 @@ export function CodeProToolContent({
       {git ? (
         <section className="codepro-git-output" aria-label={intl.formatMessage(messages.output)}>
           <div className="sticky -top-2 -mt-2 pt-2 pb-1 text-text-secondary">
-            Git
+            {intl.formatMessage(messages.git)}
             {count !== null && (
               <> · {count}{data?.truncated ? '+' : ''} {Array.isArray(branches)
-                ? t(count === 1 ? 'branch' : 'branches', '个分支', '個分支')
-                : t(count === 1 ? 'file' : 'files', '个文件', '個檔案')}</>
+                ? t(count === 1 ? 'branch' : 'branches')
+                : t(count === 1 ? 'file' : 'files')}</>
             )}
           </div>
           {rows.length ? code(rows)
             : status === 'loading' ? intl.formatMessage(messages.inProgress)
-            : failed ? t('No result returned', '未返回操作结果', '未傳回操作結果')
-            : t('No result available', '暂无可显示的结果', '暫無可顯示的結果')}
+            : failed ? t('noResult')
+            : t('empty')}
           {(success || failed) && (
             <div className="sticky -bottom-2 -mb-2 flex items-center justify-end gap-1 pt-1 pb-2 text-text-secondary">
               {success && <Check aria-hidden className="size-3.5" />}
-              {success ? t('Success', '成功', '成功') : t('Unsuccessful', '未成功', '未成功')}
+              {success ? t('success') : t('failed')}
             </div>
           )}
         </section>

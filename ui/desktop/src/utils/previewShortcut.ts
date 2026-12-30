@@ -16,7 +16,10 @@ export function cachePreviewIcon(source: string, cache: string): string {
   try {
     fs.writeFileSync(icon, bytes, { flag: 'wx' });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !fs.readFileSync(icon).equals(bytes)) {
+    if (!error || typeof error !== 'object' || !('code' in error) || error.code !== 'EEXIST') {
+      throw error;
+    }
+    if (!fs.readFileSync(icon).equals(bytes)) {
       throw error;
     }
   }

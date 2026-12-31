@@ -151,7 +151,7 @@ test('I2V uploads real image bytes; invalid output and paths are never reported 
   await f.tool.execute({ ...input, mode: 'image_to_video', image_path: 'reference.png' });
   assert.deepEqual(Buffer.from(await f.calls.find(c => c.url.endsWith('/upload/image')).body.get('image').arrayBuffer()), png);
   f.state('completed');
-  await assert.rejects(comfyuiVideoTool({ ...f.options, fetchImpl: (url, options) => url.includes('/view?') ? new Response('not a video') : f.options.fetchImpl(url, options) }).execute({ operation: 'status', job_id: id }), /MP4/);
+  await assert.rejects(comfyuiVideoTool({ ...f.options, fetchImpl: async (url, options) => url.includes('/view?') ? new Response('not a video') : f.options.fetchImpl(url, options) }).execute({ operation: 'status', job_id: id }), /MP4/);
   assert.throws(() => inspectMp4(f.bytes.subarray(0, -2)), /MP4/);
   const outside = await f.tool.execute({ ...input, request_id: '6f2c1cde-4707-4b12-87cd-a8b116b386ac', mode: 'image_to_video', image_path: '../missing.png' });
   assert.equal(outside.status, 'failed');
@@ -164,12 +164,13 @@ test('video failures and cancellation remain scoped to one job', async t => {
   const failure = await g.tool.execute({ operation: 'status', job_id: id });
   assert.equal(failure.status, 'failed'); assert.match(failure.error, /out of memory/);
 });
-test('official Harness discovers and executes the video tool with the existing permission boundary', async t => {
+test('an explicitly injected legacy video tool cannot submit without an admitted request', async t => {
   const f = await fixture(t);
   const driver = await createHarnessDriver({ dataDir: path.join(f.root, 'harness'), cwd: f.cwd });
   try {
     const { sessionId } = await driver.createSession({ cwd: f.cwd, provider: { id: 'fixture', baseUrl: 'http://127.0.0.1:1/v1', apiKey: 'fixture' }, model: 'fixture', options: { tools: [f.tool], toolFilter: { allow: [] } } });
-    assert.equal((await driver.callTool(sessionId, 'search_mcp_tools', { names: ['generate_video'] }, { onPermission: () => true })).isError, false);
+    // Compat no longer publishes video generation. This fixture injects
+    // the implementation directly to test calls remembered by old sessions.
     // Old conversations can propose a remembered ID; the native schema must
     // stop that call before any GPU submission. A named call also needs an
     // admitted user request; a direct maintenance call cannot invent one.

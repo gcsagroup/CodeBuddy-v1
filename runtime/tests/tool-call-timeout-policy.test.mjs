@@ -87,6 +87,18 @@ async function collect(root) {
     const cancelledProcessesExited = [cancelledPids.pid, cancelledPids.childPid].every(exited);
 
     const pwsh = await driver.callTool(session.sessionId, 'pwsh', { command: 'Start-Sleep -Seconds 30', description: 'Bound isolated native shell wait', timeoutMs: 900 }, { onPermission: () => false });
+    // The native timeout stops preparation, but promotes an already running process.
+    if (pwsh.value?.kind === 'promoted') {
+      const job_id = pwsh.value.jobId;
+      assert.ok(job_id);
+      const callbacks = { onPermission: () => false };
+      const kill = await driver.callTool(session.sessionId, 'job_kill', { job_id }, callbacks);
+      assert.equal(kill.isError, false, JSON.stringify(kill));
+      const output = await driver.callTool(session.sessionId, 'job_output', { job_id, wait: true, timeout_ms: 5000 }, callbacks);
+      assert.equal(output.isError, false, JSON.stringify(output));
+      assert.equal(output.value.job.id, job_id);
+      assert.ok(['killed', 'completed', 'failed'].includes(output.value.job.status), JSON.stringify(output.value.job));
+    }
     return { definitions, declaredBudgetMs, first: { result: first, elapsedMs: firstElapsedMs, lateCallerFired,
       rangeExited: firstRangeExited, processesExited: firstProcessesExited, pids: firstPids, originalArgv: managed[0].originalArgv }, continued,
       userCancel: { result: cancelled, userCancelledAtMs, rangeExited: cancelledRangeExited, processesExited: cancelledProcessesExited, pids: cancelledPids }, pwsh };
@@ -143,7 +155,14 @@ if (process.argv.includes(workerFlag)) {
     });
     await t.test('pwsh has no definition deadline and keeps its native per-call timeout', () => {
       assert.equal(data.definitions.find(item => item.name === 'pwsh').originalTimeoutMs, undefined);
-      assert.equal(data.pwsh.value?.timedOut, true, JSON.stringify(data.pwsh));
+      if (data.pwsh.value?.kind === 'promoted') {
+        assert.equal(data.pwsh.isError, false);
+        assert.ok(data.pwsh.value.jobId);
+        assert.equal(data.pwsh.meta.codebuddyDelivery.kind, 'process-pending');
+      } else {
+        assert.equal(data.pwsh.value?.kind, 'foreground', JSON.stringify(data.pwsh));
+        assert.equal(data.pwsh.value.timedOut, true);
+      }
       assert.equal(data.pwsh.value?.timeoutMs, 900);
       assert.notEqual(data.pwsh.error?.info?.code, 'TOOL_TIMEOUT');
     });

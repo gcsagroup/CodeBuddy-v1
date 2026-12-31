@@ -44,7 +44,7 @@ test('toolbox lists Modern Web Guidance and Harness can load its offline resourc
   await staging.copyHarnessSources(fileURLToPath(new URL('../harness/', import.meta.url)), staged);
   for (const [name, marker] of [
     ['systematic-debugging', 'Root Cause'],
-    ['verification-before-completion', 'FRESH VERIFICATION EVIDENCE'],
+    ['verification-before-completion', 'Match every completion claim to observed evidence for the current artifact.'],
   ]) {
     const entries = skills.filter(skill => skill.name === name);
     assert.equal(entries.length, 1);
@@ -53,7 +53,8 @@ test('toolbox lists Modern Web Guidance and Harness can load its offline resourc
     assert.equal(loaded.isError, false);
     assert.ok(JSON.stringify(loaded.content).includes(marker));
     const asset = path.join(staged, 'skills', 'superpowers', name, 'SKILL.md');
-    assert.ok((await readFile(asset, 'utf8')).includes(marker));
+    const source = new URL(`../harness/skills/superpowers/${name}/SKILL.md`, import.meta.url);
+    assert.equal(await readFile(asset, 'utf8'), await readFile(source, 'utf8'));
   }
   const directory = path.join(staged, 'skills', matches[0].name);
   const entry = await readFile(path.join(directory, 'SKILL.md'), 'utf8');

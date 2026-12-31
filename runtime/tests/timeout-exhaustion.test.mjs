@@ -17,16 +17,17 @@ const require = createRequire(new URL('../harness/package.json', import.meta.url
 const { PiAiAdapter } = await import(pathToFileURL(require.resolve('@deepseek-ai/dsh-llm-pi-ai')).href);
 
 for (const headers of [false, true]) test(`native TIMEOUT exhaustion (${headers ? 'SSE headers only' : 'no response'}) stops, reloads and continues without tool replay`, { timeout: 20000 }, async t => {
-  // Shorten only the isolated provider's clock. Classification, retry admission,
-  // five retries, terminal events and recovery still run in the native engine.
+  // Only stall the post-effect step. A cold first request or a busy recovery
+  // must not consume an unrelated retry before the intended failure.
+  let online = false, effects = 0, driver;
   const profileOf = PiAiAdapter.prototype.profileOf;
   t.mock.method(PiAiAdapter.prototype, 'profileOf', function (...args) {
-    return { ...profileOf.apply(this, args), streamIdleTimeoutMs: 250 };
+    const profile = profileOf.apply(this, args);
+    return effects && !online ? { ...profile, streamIdleTimeoutMs: 250 } : profile;
   });
   const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-timeout-exhaustion-'));
   const dataDir = path.join(root, 'harness'), ledger = path.join(root, 'effects.txt');
   const requests = [], waiting = [];
-  let online = false, effects = 0, driver;
   const endpoint = createServer(async (req, res) => {
     let raw = ''; for await (const chunk of req) raw += chunk;
     const body = JSON.parse(raw);
@@ -62,7 +63,8 @@ for (const headers of [false, true]) test(`native TIMEOUT exhaustion (${headers 
   assert.equal(error.code, 'TIMEOUT');
   assert.equal(requests.length, 7, 'One completed tool proposal plus six actual timed-out requests');
   const retries = events.filter(e => e.type === 'harness_event' && e.event.type === 'llm/retry').map(e => e.event.data);
-  assert.deepEqual(retries.map(r => r.retry), [1, 2, 3, 4, 5]);
+  assert.deepEqual(retries.map(r => r.retry), [1, 2, 3, 4, 5], JSON.stringify(retries.map(r => [r.step, r.retry, r.failure.code])));
+  assert.ok(retries.every(r => r.step === 2));
   assert.ok(retries.every(r => r.maxRetries === 5 && r.failure.code === 'TIMEOUT'));
   assert.equal(waiting.length, 6);
   await delay(100);

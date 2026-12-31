@@ -236,10 +236,12 @@ test(label + ' once, cancellation, explicit policy and tool replacement keep the
 });
 }
 
-for (const modern of [false, true]) test(kind + ' real ACP ' + (modern ? 'business' : 'legacy') + ' approval reuses session scope across later turns', { timeout: 30000 }, async t => {
+for (const modern of [false, true]) test(kind + ' real ACP ' + (modern ? 'business' : 'legacy') +
+  (kind === 'video' ? ' never admits retired video generation' : ' approval reuses session scope across later turns'), { timeout: 30000 }, async t => {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'codebuddy-image-approval-acp-')));
   const dataDir = join(root, 'host'), cwd = join(root, 'project');
   const questions = [], submissions = [], results = [], failures = [];
+  const proposed = [], advertised = new Set();
   let latestJob;
   const remote = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url.endsWith('/openapi.json')) { res.writeHead(404).end(); return; }
@@ -257,6 +259,7 @@ for (const modern of [false, true]) test(kind + ' real ACP ' + (modern ? 'busine
       if (req.url === '/prompt') { submissions.push(body); return json({ prompt_id: body.prompt_id }); }
       if (!body.stream) return json({ choices: [{ message: { content: 'OK' } }] });
       if (answerSelection(body, res)) return;
+      for (const entry of body.tools ?? []) advertised.add(entry.function.name);
       const user = body.messages.findLastIndex(message => message.role === 'user' &&
         ['Run image permission fixture.', 'Run another subject and size.'].includes(message.content));
       if (user < 0) { modelResponse(body, res, { role: 'assistant', content: 'Fixture title.' }, 'stop'); return; }
@@ -270,6 +273,7 @@ for (const modern of [false, true]) test(kind + ' real ACP ' + (modern ? 'busine
           height: 512, seed: submissions.length, wait_seconds: 0 } };
       }
       if (replies.length === 2) tool = { name: toolName, args: { operation: 'status', job_id: latestJob, wait_seconds: 0 } };
+      if (tool?.name === toolName) proposed.push(tool.args.operation);
       res.writeHead(200, { 'content-type': 'text/event-stream' });
       const emit = (delta, finish_reason) => res.write(`data: ${JSON.stringify({ id: randomUUID(), object: 'chat.completion.chunk', model: 'fixture', choices: [{ index: 0, delta, finish_reason }] })}\n\n`);
       if (tool) emit({ role: 'assistant', tool_calls: [{ index: 0, id: randomUUID(), type: 'function', function: { name: tool.name, arguments: JSON.stringify(tool.args) } }] }, 'tool_calls');
@@ -313,16 +317,26 @@ for (const modern of [false, true]) test(kind + ' real ACP ' + (modern ? 'busine
     assert.equal((await request('session/prompt', { sessionId, prompt: [{ type: 'text', text }] })).stopReason, 'end_turn');
   }
   assert.deepEqual(failures, []);
+  if (kind === 'video') {
+    // Real Compat removed this entry point. An old client proposing a
+    // remembered tool must not prompt for grants or reach the service.
+    assert.ok(proposed.includes('generate'));
+    assert.equal(advertised.has(toolName), false);
+    assert.deepEqual(questions, []);
+    assert.deepEqual(submissions, []);
+    assert.ok(!results.some(result => result.status === 'completed'));
+    return;
+  }
   assert.equal(submissions.length, 4, 'Changed prompts, sizes, seeds and job IDs execute across turns');
   assert.equal(questions.length, 1, 'The actual transport asks only for the first explicit session grant');
   assert.equal(questions[0]._meta.codepro.authorizationScope, 'session');
   assert.ok(questions[0].options.some(option => option.kind === 'allow_always'));
   if (modern) {
     const business = questions[0]._meta.codepro.businessApproval;
-    assert.equal(business.id, kind === 'video' ? 'video-generation' : 'image-generation');
+    assert.equal(business.id, 'image-generation');
     assert.equal(business.service, baseUrl);
     assert.equal(business.workspace, cwd);
-    assert.equal(business.outputDirectory, join(cwd, kind === 'video' ? 'generated-videos' : 'generated-images'));
+    assert.equal(business.outputDirectory, join(cwd, 'generated-images'));
   } else assert.equal(questions[0]._meta.codepro.businessApproval, undefined);
   assert.equal(results.filter(result => result.status === 'completed').length, 6,
     'Six image calls complete; internal discovery is not published as a user operation');

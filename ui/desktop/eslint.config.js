@@ -80,7 +80,6 @@ module.exports = [
         setInterval: 'readonly',
         clearTimeout: 'readonly',
         CustomEvent: 'readonly',
-        Element: 'readonly',
         HTMLElement: 'readonly',
         HTMLDetailsElement: 'readonly',
         HTMLFormElement: 'readonly',

@@ -21,7 +21,7 @@ it('highlights every visible turn including clipped edges and clears turns after
   let resize!: () => void;
   vi.stubGlobal('ResizeObserver', class {
     constructor(private callback: () => void) {}
-    observe(element: Element) { if (element === viewport) resize = this.callback; }
+    observe(element: globalThis.Element) { if (element === viewport) resize = this.callback; }
     unobserve() {}
     disconnect() {}
   });

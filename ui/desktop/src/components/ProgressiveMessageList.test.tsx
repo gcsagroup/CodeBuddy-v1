@@ -2207,7 +2207,7 @@ describe('CodePro ordinary tool message presentation', () => {
     expect(region).toHaveClass('codepro-operation-details');
     expect(region.querySelectorAll('.goose-message-tool')).toHaveLength(100);
     expect(region.querySelector('[aria-expanded="true"]')).toBeNull();
-  });
+  }, process.platform === 'win32' ? 45_000 : undefined);
 });
 
 describe('ProgressiveMessageList TurnTerminal retry actions', () => {

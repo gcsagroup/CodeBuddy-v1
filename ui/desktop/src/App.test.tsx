@@ -5,7 +5,7 @@ vi.mock('./components/Layout/WindowMenuBar', () => ({ WindowMenuBar: () => null 
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { screen, render, waitFor } from '@testing-library/react';
+import { act, screen, render, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { AppInner, PairRouteWrapper, resolveSessionInitialMessage } from './App';
 import { IntlTestWrapper } from './i18n/test-utils';
@@ -538,7 +538,10 @@ describe('App Component - Brand New State', () => {
 
     render(<AppInner />, { wrapper: AppInnerTestWrapper });
 
-    // Wait for initialization
+    // The lazy settings route must mount while the defaults request is still pending.
+    await act(async () => {
+      await vi.dynamicImportSettled();
+    });
     await waitFor(() => {
       expect(mockElectron.reactReady).toHaveBeenCalled();
     });

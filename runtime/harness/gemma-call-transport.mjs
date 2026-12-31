@@ -4,16 +4,28 @@ import { createHash } from 'node:crypto';
 // same endpoint for its complete message, avoiding the provider's broken SSE
 // identity fragments. Keep only a bounded per-session digest of failed input.
 const failures = new WeakMap();
-export function gemmaCallTransport(adapter, model, sessionId) {
+export function gemmaCallTransport(adapter, model, sessionId, messages) {
   if (!sessionId || model.api !== 'openai-completions' ||
       !/^gemma-?4(?:[-:]|$)/i.test(model.id?.split('/').at(-1) ?? '')) return;
   let sessions = failures.get(adapter);
   if (!sessions) failures.set(adapter, sessions = new Map());
   let body;
-  const digest = () => createHash('sha256').update(model.baseUrl).update(body).digest('hex');
+  const digest = () => {
+    let identity = body;
+    if (Array.isArray(messages) && messages.length) {
+      // Harness replaces its runtime snapshot between attempts. Compare the
+      // original message identities and all other wire parameters, leaving
+      // the actual outgoing messages (including the new snapshot) untouched.
+      const request = JSON.parse(body);
+      request.messages = messages.filter(m => !(m.role === 'user' && m.source?.kind === 'runtime-context' &&
+        (m.source.form === undefined || m.source.form === 'snapshot')));
+      identity = JSON.stringify(request);
+    }
+    return createHash('sha256').update(model.baseUrl).update(identity).digest('hex');
+  };
   return {
     rejectIncompleteCall() {
-      if (!body) return;
+      if (!body || typeof body !== 'string') return;
       if (sessions.size >= 128) sessions.delete(sessions.keys().next().value);
       sessions.set(sessionId, digest());
     },

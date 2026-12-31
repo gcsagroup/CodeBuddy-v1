@@ -3816,9 +3816,16 @@ export class Compat {
         // the first optional directory adoption makes the v2 lookup explicit.
         const baselineInputIds = !s.agentSelection && !s.agentProfile && promptEntry.agentConfiguration?.catalog
           ? await this.driver.agentInputIds?.(s.id) ?? [] : [];
-        await Promise.all(inputIds.map(id => bindAgentInput(this.store, s.id, id, {
+        const binding = Promise.all(inputIds.map(id => bindAgentInput(this.store, s.id, id, {
           profile: promptEntry.agentProfile, configuration: promptEntry.agentConfiguration, baselineInputIds,
         })));
+        // Ordinary chat uses the current model. A saved role or inference
+        // override can change that model, so prepare those only after adoption.
+        if (promptEntry.agentConfiguration?.kind === 'agent' && !promptEntry.agentProfile &&
+            !s.agentInference && !s.agentSelection && !s.agentProfile && !this.initialized.has(s.id)) {
+          const results = await Promise.allSettled([binding, this.ensureSession(s)]);
+          for (const result of results) if (result.status === 'rejected') throw result.reason;
+        } else await binding;
         const saved = this.session(s.id, { fields: ['agentProfile', 'agentSelection', 'agentInputs'] });
         const adopted = inputIds.map(id => agentInputConfiguration(saved, id));
         if (adopted.some(configuration => configuration.key !== adopted[0].key)) throw invalid('Different saved agent configurations cannot share one native step');

@@ -166,6 +166,7 @@ test('official fork powers in-place edits, preserves old native facts, maps host
   await f.driver.permissions(id, { preset: 'danger-full-access' });
   const delegated = await f.turn(id, 'USER_CHILD_ROOT', 40, { onToolStart: call => { childApprovals.push(call); } });
   const start = delegated.events.find(e => e.type === 'subagent_start');
+  assert.ok(start, 'A restarted conversation fork can delegate without loading the old session');
   assert.equal(start.sessionId, id); assert.notEqual(start.childSessionId, id); assert.notEqual(start.childSessionId, session.nativeSessionId);
   assert.equal(f.hostCalls.at(-1).sessionId, start.childSessionId);
   assert.ok(childApprovals.some(c => c.name === 'identity_receipt' && c.sessionId === start.childSessionId));

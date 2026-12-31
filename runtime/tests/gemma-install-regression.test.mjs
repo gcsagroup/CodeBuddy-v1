@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:http';
 import { createHarnessDriver } from '../harness/index.mjs';
+import { gemmaCallTransport } from '../harness/gemma-call-transport.mjs';
 import { normalizeGemmaResponse, gemmaToolResponseStop } from '../harness/gemma-response.mjs';
 
 const leakedCall = 'call:fixture_effect{prompt:<|"|>将围巾改为蓝色<|"|>}<tool_call|>';
@@ -208,6 +209,36 @@ test('leaked Gemma wire calls are rejected across every stream split; examples r
     ]));
     assert.equal(output.filter(c => c.type === 'text-delta').map(c => c.text).join(''), text);
     assert.equal(output.at(-1).block.text, text);
+  }
+});
+
+test('Gemma retry follows a refreshed runtime snapshot once, never a different turn or tool set', async t => {
+  const adapter = {}, model = { id: 'gemma-4-fixture', api: 'openai-completions', baseUrl: 'http://fixture.invalid' };
+  const user = { id: 'one', role: 'user', content: 'check' };
+  const state = content => ({ role: 'user', source: { kind: 'runtime-context', form: 'snapshot' }, content });
+  const sent = [];
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    sent.push(JSON.parse(init.body));
+    return new Response('', { headers: { 'content-type': 'text/event-stream' } });
+  });
+  async function attempt(messages, tools = ['inspect']) {
+    const transport = gemmaCallTransport(adapter, model, 'session', messages);
+    await transport.fetch(model.baseUrl, { body: JSON.stringify({ stream: true, tools,
+      messages: messages.map(({ role, content }) => ({ role, content })) }) });
+    return transport;
+  }
+  for (const [messages, tools, expected] of [
+    [[user, state('new')], undefined, false],
+    [[state('old'), { ...user, id: 'two' }], undefined, true],
+    [[state('old'), { ...user, content: 'changed' }], undefined, true],
+    [[state('old'), user], ['different'], true],
+  ]) {
+    (await attempt([state('old'), user])).rejectIncompleteCall();
+    await attempt(messages, tools);
+    assert.equal(sent.at(-1).stream, expected);
+    assert.deepEqual(sent.at(-1).messages.map(m => m.content), messages.map(m => m.content));
+    await attempt(messages, tools);
+    assert.equal(sent.at(-1).stream, true);
   }
 });
 

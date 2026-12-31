@@ -26,6 +26,7 @@ vi.mock('react-router-dom', () => ({ useNavigate: () => navigate, useLocation: (
 vi.mock('../ChatInput', () => ({
   default: function MockChatInput({
     handleSubmit,
+    inputRef,
     initialValue,
     draftDelivery,
     chatState,
@@ -37,6 +38,7 @@ vi.mock('../ChatInput', () => ({
       lifecycle?: MessageSubmissionLifecycle
     ) => Promise<void> | void;
     initialValue: string;
+    inputRef: React.Ref<HTMLTextAreaElement>;
     draftDelivery?: { id: string; text: string };
     chatState: ChatState;
     onWorkingDirChange?: (path: string) => void;
@@ -61,9 +63,9 @@ vi.mock('../ChatInput', () => ({
         <span data-testid="draft-message">{input.msg}</span>
         <span data-testid="draft-image-count">{input.images.length}</span>
         <span data-testid="composer-state">{chatState}</span>
-        <button
-          type="button"
-          onClick={() => {
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
             void Promise.resolve(
               handleSubmit(input, {
                 onAccepted: () => setInput({ msg: '', images: [] }),
@@ -72,8 +74,9 @@ vi.mock('../ChatInput', () => ({
             ).catch(() => {});
           }}
         >
-          Submit development goal
-        </button>
+          <textarea ref={inputRef} readOnly value={input.msg} />
+          <button type="submit">Submit development goal</button>
+        </form>
       </>
     );
   },

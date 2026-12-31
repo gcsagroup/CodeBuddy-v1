@@ -120,6 +120,42 @@ describe('CodeProHub real composer setup', () => {
     expect(msg.split(example)).toHaveLength(2);
   });
 
+  it('retries a failed guided start using the latest edit through the same composer', async () => {
+    vi.mocked(window.electron.inspectCodeProWorkspace).mockRejectedValueOnce(new Error('fixture failure'));
+    render(<CodeProHub launchIntent={{ draftOnly: true, creationKind: 'team' }} />, { wrapper: IntlTestWrapper });
+    await userEvent.click(await screen.findByRole('button', { name: 'Try an example' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByRole('alert');
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'Organize a book fair' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Retry workspace setup' }));
+    await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
+    const msg = vi.mocked(startCodeProSession).mock.calls[0][0].initialMessage.msg;
+    expect(msg).toContain('Organize a book fair');
+    expect(msg).not.toContain('bookstore');
+    expect(msg.split('create a reusable team')).toHaveLength(2);
+  });
+
+  it('keeps untouched examples in their own guide and preserves edited drafts across guides', async () => {
+    const open = (creationKind: 'agent' | 'team') =>
+      render(<CodeProHub launchIntent={{ draftOnly: true, creationKind }} />, { wrapper: IntlTestWrapper });
+    const team = open('team');
+    await userEvent.click(await screen.findByRole('button', { name: 'Try an example' }));
+    expect((screen.getByTestId('chat-input') as HTMLTextAreaElement).value).toContain('bookstore');
+    team.unmount();
+
+    const agent = open('agent');
+    const input = screen.getByTestId('chat-input') as HTMLTextAreaElement;
+    expect(input).toHaveValue('');
+    await userEvent.click(await screen.findByRole('button', { name: 'Try an example' }));
+    const original = input.value;
+    fireEvent.change(input, { target: { value: original + '!' } });
+    fireEvent.change(input, { target: { value: original } });
+    agent.unmount();
+    open('team');
+    expect(screen.getByTestId('chat-input')).toHaveValue(original);
+    expect(startCodeProSession).not.toHaveBeenCalled();
+  });
+
   it('keeps a personal draft and attachment across creation guides and sends normally after closing', async () => {
     const text = 'Keep my notes';
     const files = [{ id: 'notes', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];

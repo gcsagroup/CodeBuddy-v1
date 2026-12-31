@@ -429,8 +429,45 @@ function ChatInputContent({
   const previousInitialValue = useRef(initialValue);
   const consumedDraftDelivery = useRef<string | undefined>(undefined);
   const [deliveredDraft, setDeliveredDraft] = useState<{ id: string; inserted: boolean }>();
+  const guideExample = useRef<string | undefined>(undefined);
+  const [attachmentPreview, setAttachmentPreview] = useState<{ src: string; title: string } | null>(
+    null
+  );
+  useEffect(() => setAttachmentPreview(null), [sessionId]);
+  const [pastedImages, setPastedImages] = useState<(PastedImage & { sourceSessionId?: string })[]>(
+    () => (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).images ?? []) : [])
+  );
+  // Use shared file drop hook for ChatInput
+  const {
+    droppedFiles: localDroppedFiles,
+    setDroppedFiles: setLocalDroppedFiles,
+    handleDrop: handleLocalDrop,
+    handleDragOver: handleLocalDragOver,
+    addFiles: addLocalFiles,
+  } = useFileDrop(newTaskDraftKey ? readNewTaskDraft(newTaskDraftKey).files : []);
+
+  // Merge local dropped files with parent dropped files
+  const allDroppedFiles = useMemo(
+    () => [
+      ...new Map([...localDroppedFiles, ...droppedFiles].map((file) => [file.id, file])).values(),
+    ],
+    [droppedFiles, localDroppedFiles]
+  );
+  const inCreationGuide = Boolean(creationSlot);
+  const hasAttachments = inCreationGuide && Boolean(pastedImages.length || allDroppedFiles.length);
   useEffect(() => {
     if (!newTaskDraftKey) return;
+    // A guide example stays local until the user edits it, attaches a file or sends it.
+    if (guideExample.current !== undefined) {
+      if (guideExample.current === displayValue && !hasAttachments) {
+        if (!inCreationGuide) {
+          guideExample.current = undefined;
+          setDisplayValue('');
+        }
+        return;
+      }
+      guideExample.current = undefined;
+    }
     const draft = readNewTaskDraft(newTaskDraftKey);
     const previous = draft.inlineFiles ?? [];
     const inlineFiles = selectedFileHints(displayValue, selectedFiles);
@@ -443,14 +480,7 @@ function ChatInputContent({
     updateNewTaskDraft(newTaskDraftKey, {
       text: displayValue, ...(skillsChanged && { inlineSkills }), ...(!unchanged && { inlineFiles }),
     });
-  }, [displayValue, newTaskDraftKey, selectedFiles, skills]);
-  const [attachmentPreview, setAttachmentPreview] = useState<{ src: string; title: string } | null>(
-    null
-  );
-  useEffect(() => setAttachmentPreview(null), [sessionId]);
-  const [pastedImages, setPastedImages] = useState<(PastedImage & { sourceSessionId?: string })[]>(
-    () => (newTaskDraftKey ? (readNewTaskDraft(newTaskDraftKey).images ?? []) : [])
-  );
+  }, [displayValue, newTaskDraftKey, selectedFiles, skills, inCreationGuide, hasAttachments]);
   const [isFilePickerOpen, setIsFilePickerOpen] = useState(false);
   const submitInFlightRef = useRef(false);
   const inputRevisionRef = useRef(0);
@@ -791,22 +821,6 @@ function ChatInputContent({
   const [isInGlobalHistory, setIsInGlobalHistory] = useState(false);
   const [hasUserTyped, setHasUserTyped] = useState(false);
 
-  // Use shared file drop hook for ChatInput
-  const {
-    droppedFiles: localDroppedFiles,
-    setDroppedFiles: setLocalDroppedFiles,
-    handleDrop: handleLocalDrop,
-    handleDragOver: handleLocalDragOver,
-    addFiles: addLocalFiles,
-  } = useFileDrop(newTaskDraftKey ? readNewTaskDraft(newTaskDraftKey).files : []);
-
-  // Merge local dropped files with parent dropped files
-  const allDroppedFiles = useMemo(
-    () => [
-      ...new Map([...localDroppedFiles, ...droppedFiles].map((file) => [file.id, file])).values(),
-    ],
-    [droppedFiles, localDroppedFiles]
-  );
   const attachmentSessionRef = useRef(sessionId);
   attachmentSessionRef.current = sessionId;
   const attachmentIntlRef = useRef(intl);
@@ -1416,6 +1430,10 @@ function ChatInputContent({
       const textToSend = appendDroppedFilePaths(combineConversationDraft(commandText, referenceText));
 
       if (textToSend || imageData.length > 0) {
+        if (guideExample.current !== undefined && newTaskDraftKey) {
+          guideExample.current = undefined;
+          updateNewTaskDraft(newTaskDraftKey, { text: displayValue });
+        }
         const submittedDraft = createSubmittedDraftState(
           displayValue,
           imageData,
@@ -1830,6 +1848,7 @@ function ChatInputContent({
 
   React.useImperativeHandle(insertExampleRef, () => (text: string) => {
     if (exampleBlocked || (creationSlot && draftOccupied)) return;
+    if (creationSlot) guideExample.current = text;
     inputRevisionRef.current += 1;
     setHistoryIndex(-1);
     setHasUserTyped(true);

@@ -65,7 +65,8 @@ before(async () => {
       res.write(`data: ${JSON.stringify({ id: 'capabilities', object: 'chat.completion.chunk', created: 1, model: request.model, choices: [{ index: 0, delta, finish_reason }], ...(usage ? { usage } : {}) })}\n\n`);
     };
     const call = (name, args) => { emit({ role: 'assistant', tool_calls: [{ index: 0, id: `call-${randomUUID()}`, type: 'function', function: { name, arguments: JSON.stringify(args) } }] }); emit({}, 'tool_calls'); };
-    if (request.model === 'fixture-tool-capacity' && JSON.stringify(request.messages.at(-1)?.content).includes('You are now acting as a compaction engine')) { emit({ role: 'assistant', content: 'Preserve the schema and completed evidence.' }); emit({}, 'stop'); }
+    const shortSummary = ['fixture-tool-capacity', 'fixture-manual-compaction'].includes(request.model);
+    if (shortSummary && JSON.stringify(request.messages.at(-1)?.content).includes('You are now acting as a compaction engine')) { emit({ role: 'assistant', content: 'Preserve the schema and completed evidence.' }); emit({}, 'stop'); }
     else if (prompt.includes('fixture_retained_overflow') && !since.some(message => message.role === 'tool')) call('oversized_evidence', {});
     else if (prompt.includes('fixture_child_slow')) {
       emit({ role: 'assistant', content: 'child waiting' });
@@ -108,7 +109,12 @@ before(async () => {
     else if (prompt.includes('fixture_browser_capture') && !since.some(message => message.role === 'tool')) call('browser_control', { operation: 'screenshot' });
     else if (prompt.includes('fixture_host') && !since.some(message => message.role === 'tool')) call('record_artifact', { value: 'first' });
     else if (prompt.includes('fixture_host') && since.filter(message => message.role === 'tool').length === 1) call('finish_artifact', {});
-    else if (prompt.includes('fixture_large')) { emit({ role: 'assistant', content: 'Long evidence '.repeat(request.model === 'fixture-tool-capacity' ? 600 : 1800) }); emit({}, 'stop'); }
+    else if (prompt.includes('fixture_large')) {
+      // Keep the manual transcript within the 32K window, including the summary allowance.
+      const repeats = { 'fixture-tool-capacity': 600, 'fixture-manual-compaction': 900 };
+      emit({ role: 'assistant', content: 'Long evidence '.repeat(repeats[request.model] ?? 1800) });
+      emit({}, 'stop');
+    }
     else { emit({ role: 'assistant', content: 'fixture summary and response' }); emit({}, 'stop'); }
     res.end('data: [DONE]\n\n');
   });
@@ -942,7 +948,8 @@ test('step limit is a resumable bound and never successful task completion', asy
 });
 
 test('manual compaction uses official summarization and preserves transcript evidence', async () => {
-  const created = await session({ autoCompact: false, thinkingEffort: 'high' });
+  const created = await driver.createSession({ sessionId: randomUUID(), cwd: root,
+    provider, model: 'fixture-manual-compaction', options: { autoCompact: false, thinkingEffort: 'high' } });
   for (let n = 0; n < 3; n++) await driver.prompt(created.sessionId, `fixture_large ${n}`);
   const beforeHistory = await driver.history(created.sessionId);
   const beforeUsage = await driver.contextUsage(created.sessionId);
@@ -995,7 +1002,7 @@ test('tool schema pressure preserves explicit output budget with the actual mode
   t.after(() => { schemaPressureFixture = undefined; });
   // Leave enough room for a legal output and the retained tail. The mock reports
   // usage for its actual prepared prefix instead of silently omitting the anchor.
-  const tools = [{ name: 'large_catalog_fixture', description: 'Schema reference '.repeat(8000), parameters: { type: 'object', properties: {} }, execute: async () => 'fixture' }];
+  const tools = [{ name: 'large_catalog_fixture', description: 'Schema reference '.repeat(7700), parameters: { type: 'object', properties: {} }, execute: async () => 'fixture' }];
   const created = await driver.createSession({ sessionId: randomUUID(), cwd: root,
     provider: { ...provider, contextWindow: 65536, maxTokens: 4096 }, model: 'fixture-tool-capacity',
     options: { tools, autoCompactThreshold: 0.8 } });

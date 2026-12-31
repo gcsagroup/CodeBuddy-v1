@@ -75,7 +75,7 @@ import { clampMaxTokensToContext as clampRequestFitTokens, adjustMaxTokensForThi
 \t\tconst model = this.modelOf(snapshot, options.provider, options.model);
 ${setup.replaceAll('\t\t\t', '\t\t')}${projection.replaceAll('\t\t\t\t', '\t\t').replace('const context = attachments', 'const projected = attachments').replace('signal: watchdog.signal', 'signal: options.signal')}
 \t\tif (options.signal?.aborted) throw new LlmError("pi-ai request aborted by caller", "ABORTED");
-\t\tconst context = normalizeRequestFitContext(projected);
+\t\tlet context = normalizeRequestFitContext(projected);
 \t\tlet estimate = Object.freeze(estimateRequestFitTokens(context));
 \t\tlet counted;
 \t\tif (profile.vllmCount && model.api === "openai-completions") {
@@ -87,23 +87,43 @@ ${setup.replaceAll('\t\t\t', '\t\t')}${projection.replaceAll('\t\t\t\t', '\t\t')
 \t\t\tif (counted) estimate = Object.freeze({ tokens: counted.count });
 \t\t}
 \t\tconst contextWindow = Math.min(model.contextWindow, counted?.limit ?? model.contextWindow);
-\t\tconst available = contextWindow - estimate.tokens - 4096;
+\t\t// Pi reserves 4096 even on small deployments. Bound that margin only
+\t\t// for estimated, text-only Chat requests whose wire cap we control.
+\t\tconst safetyTokens = model.api === "openai-completions" && !profile.vllmCount && !containsImage
+\t\t\t? Math.min(4096, Math.max(1024, Math.ceil(contextWindow / 10))) : 4096;
+\t\tconst smallChat = safetyTokens < 4096;
 \t\t// The pinned Responses provider enforces OpenAI's minimum max_output_tokens of 16.
 \t\tlet minimumMaxTokens = model.api === "openai-responses" && model.compat?.supportsMaxOutputTokens !== false ? 16 : 1;
 \t\tlet desiredMaxTokens = options.maxTokens ?? model.maxTokens;
-\t\tlet effectiveMaxTokens = clampRequestFitTokens(model, context, desiredMaxTokens);
+\t\t// Checkpoints produce text only. Under pressure give up prefix cache
+\t\t// reuse before reducing the range. Keep the projected calls/results
+\t\t// and system prompt intact, including any required tool declarations.
+\t\tif (smallChat && options.purpose === "compaction" && projected.tools?.length &&
+\t\t    !model.compat?.requiresToolsWithToolHistory && estimate.tokens + safetyTokens + desiredMaxTokens > contextWindow) {
+\t\t\tcontext = normalizeRequestFitContext({ ...projected, tools: undefined });
+\t\t\testimate = Object.freeze(estimateRequestFitTokens(context));
+\t\t}
+\t\tconst available = contextWindow - estimate.tokens - safetyTokens;
+\t\tconst usePreparedCap = Boolean(counted) || smallChat;
+\t\tlet effectiveMaxTokens = usePreparedCap
+\t\t\t? Math.min(desiredMaxTokens, Math.max(1, available))
+\t\t\t: clampRequestFitTokens(model, context, desiredMaxTokens);
+\t\tif (usePreparedCap) minimumMaxTokens = Math.max(1, Math.min(desiredMaxTokens, 1024));
 \t\tif (model.api === "anthropic-messages" && reasoning !== "off" && reasoning !== void 0 && model.compat?.forceAdaptiveThinking !== true) {
 \t\t\tdesiredMaxTokens = adjustRequestFitThinking(desiredMaxTokens, model.maxTokens, reasoning, profile.thinkingBudgets).maxTokens;
 \t\t\teffectiveMaxTokens = clampRequestFitTokens(model, context, adjustRequestFitThinking(effectiveMaxTokens, model.maxTokens, reasoning, profile.thinkingBudgets).maxTokens);
 \t\t}
-\t\tif (counted) {
-\t\t\teffectiveMaxTokens = Math.min(desiredMaxTokens, Math.max(1, available));
-\t\t\tminimumMaxTokens = Math.max(1, Math.min(desiredMaxTokens, 1024));
-\t\t}
+\t\t// The native compactor must retain the latest human input verbatim.
+\t\t// If that text alone cannot fit, summarizing other messages is futile.
+\t\tconst protectedUser = smallChat && options.purpose === void 0 && available < minimumMaxTokens
+\t\t\t? options.messages.findLast(message => message.role === "user" && message.source?.kind === "user") : undefined;
+\t\tconst protectedText = protectedUser?.content.filter(block => block.type === "text").map(block => block.text).join("");
 \t\tconst fit = Object.freeze({
 \t\t\tversion: 1, requestId: requestFitId(), provider: options.provider, model: options.model,
 \t\t\tsource: counted ? "vllm-tokenizer" : "pi-ai-estimate-context-tokens", estimate,
-\t\t\tcontextWindow, safetyTokens: 4096,
+\t\t\tcontextWindow, safetyTokens,
+\t\t\t...(protectedText && estimateRequestFitTokens([{ role: "user", content: protectedText }]).tokens + safetyTokens + minimumMaxTokens > contextWindow
+\t\t\t\t? { protectedInputTooLarge: true } : {}),
 \t\t\tmodelMaxTokens: model.maxTokens, explicitMaxTokens: options.maxTokens !== void 0,
 \t\t\toutputCapApplied: model.api !== "openai-responses" || model.compat?.supportsMaxOutputTokens !== false,
 \t\t\t...options.purpose === void 0 ? {} : { purpose: options.purpose },
@@ -115,7 +135,7 @@ ${setup.replaceAll('\t\t\t', '\t\t')}${projection.replaceAll('\t\t\t\t', '\t\t')
 \t\treturn Object.freeze({ fit, stream: () => {
 \t\t\tif (started) throw new LlmError("pi-ai prepared request already consumed", "REQUEST_ALREADY_CONSUMED");
 \t\t\tstarted = true;
-\t\t\treturn this.streamWithSnapshot(options, snapshot, { context, fit });
+\t\t\treturn this.streamWithSnapshot(options, snapshot, { context, fit, usePreparedCap });
 \t\t} });
 \t\t} catch (error) {
 \t\t\tif (options.signal?.aborted) throw new LlmError("pi-ai request aborted by caller", "ABORTED", { cause: error });
@@ -138,7 +158,7 @@ ${setup.replaceAll('\t\t\t', '\t\t')}${projection.replaceAll('\t\t\t\t', '\t\t')
     replace('code: CONTEXT_WINDOW_EXCEEDED_CODE\n', 'code: CONTEXT_WINDOW_EXCEEDED_CODE, ...(requestFit ? { requestId: requestFit.requestId } : {})\n');
     // Reasoning still resolves against the captured model/profile when streaming.
     replace('\t\t\tconst model = this.modelOf(snapshot, options.provider, options.model);\n\t\t\tconst apiKey', '\t\t\tconst model = this.modelOf(snapshot, options.provider, options.model);\n\t\t\tconst reasoning = resolveReasoningLevel(model, options.reasoningEffort ?? profile.reasoning);\n\t\t\tconst apiKey');
-    replace('\t\t\t\tconst iterator = toStreamChunks', '\t\t\t\tconst reportedOutput = { tokens: void 0 };\n\t\t\t\tconst recovery = gemmaCallTransport(this, model, options.sessionId);\n\t\t\t\tconst iterator = toStreamChunks');
+    replace('\t\t\t\tconst iterator = toStreamChunks', '\t\t\t\tconst reportedOutput = { tokens: void 0 };\n\t\t\t\tconst recovery = gemmaCallTransport(this, model, options.sessionId, options.messages);\n\t\t\t\tconst iterator = toStreamChunks');
     replace('\t\t\t\t\theaders: requestHeaders(profile.headers)\n', `\t\t\t\t\theaders: requestHeaders(profile.headers),
 \t\t\t\t\t...(recovery ? {fetch: recovery.fetch} : {}),
 \t\t\t\t\tonPayload: payload => {
@@ -146,9 +166,9 @@ ${setup.replaceAll('\t\t\t', '\t\t')}${projection.replaceAll('\t\t\t\t', '\t\t')
 \t\t\t\t\t\tpayload = gemmaToolResponseStop(payload, model);
 \t\t\t\t\t\tif (profile.vllmCount && model.api === "openai-completions" && payload.stream_options?.include_usage)
 \t\t\t\t\t\t\tpayload = { ...payload, stream_options: { ...payload.stream_options, continuous_usage_stats: true } };
-\t\t\t\t\t\tif (fit.source !== "vllm-tokenizer") return payload;
-\t\t\t\t\t\t// Preserve the exact counted template. Pi's generic final clamp may
-\t\t\t\t\t\t// still carry the previous route's usage anchor across a downshift.
+\t\t\t\t\t\tif (!prepared.usePreparedCap) return payload;
+\t\t\t\t\t\t// The counted or small-window fit supersedes Pi's fixed 4096
+\t\t\t\t\t\t// final clamp. Ship exactly what the prepared request priced.
 \t\t\t\t\t\tconst key = "max_tokens" in payload ? "max_tokens" : "max_completion_tokens";
 \t\t\t\t\t\treturn { ...payload, [key]: fit.effectiveMaxTokens };
 \t\t\t\t\t},

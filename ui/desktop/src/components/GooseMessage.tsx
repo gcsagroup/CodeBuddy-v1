@@ -202,7 +202,7 @@ const i18n = defineMessages({
   outputLimitBudget: {
     id: 'gooseMessage.outputLimitBudget',
     defaultMessage:
-      'Requested output budget: {tokens} tokens. Automatic recovery attempts: {attempts}/{limit}.',
+      'The output cap for this request was {tokens} tokens. The context percentage shows conversation usage. Each request also needs room for instructions, tools and a safety margin. Automatic generation retries {attempts}/{limit} exclude compaction attempts.',
   },
   outputLimitRecoveryPolicy: {
     id: 'gooseMessage.outputLimitRecoveryPolicy',

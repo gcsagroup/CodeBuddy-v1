@@ -97,11 +97,16 @@ const footerTurn: Message[] = [
   { ...footerMessage, id: 'progress', content: [{ type: 'text', text: 'Checking the workspace' }], metadata: { userVisible: true, agentVisible: true } },
   footerMessage,
 ];
-if (window.location.search.includes('footer-stop')) footerTurn.push({
+const limited = window.location.search.includes('footer-limited');
+if (limited || window.location.search.includes('footer-stop')) footerTurn.push({
   ...footerMessage, id: 'stop', metadata: { userVisible: true, agentVisible: false },
   content: [{ type: 'systemNotification', notificationType: 'turnTerminal', msg: '',
     data: { schema_version: 1, session_id: 'footer-session', run_id: 'run', terminal_message_id: 'stop',
-      source_user_message_id: 'request', status: 'interrupted', user_requested_stop: true,
+      source_user_message_id: 'request', status: 'interrupted', user_requested_stop: !limited,
+      ...(limited ? { stop_reason: 'max_tokens', output_limit: {
+        automaticAttempts: 0, maxAutomaticAttempts: 2,
+        budget: { requestedTokens: 12800, effectiveTokens: 310, capacityTokens: 12800, contextLimit: 12800, source: 'service' },
+      } } : {}),
       last_response_text_available: true, visible_text_available: true, tool_action_count: 0,
       checkpoint_id: null, retry_strategy: 'not_available', copy_artifact_ref: null,
       finished_at: new Date(20_000).toISOString() },

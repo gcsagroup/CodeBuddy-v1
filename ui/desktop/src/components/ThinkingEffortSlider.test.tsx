@@ -22,12 +22,14 @@ const initial = (thinking: ModelThinkingSettings) => ({
   contextSource: 'catalog' as const,
 });
 
-it('hides unverified effort in the composer and explains it only inside the popup', () => {
+it('routes unverified effort directly to the model list without displaying an inferred level', () => {
+  const onSelectModel = vi.fn();
   render(
     <ModelThinkingMenu
       provider="p"
       model="m"
       presentation="slider"
+      onSelectModel={onSelectModel}
       modelLabel="Custom Qwen"
       triggerContent={<span>Custom Qwen</span>}
       initialSettings={initial({ options: [], value: 'xhigh', toggle: false })}
@@ -37,11 +39,12 @@ it('hides unverified effort in the composer and explains it only inside the popu
   expect(screen.getByRole('button', { name: 'Custom Qwen' })).not.toHaveTextContent('Extra high');
   expect(screen.queryByText(/Adjustable levels have not been confirmed/)).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Custom Qwen' }));
-  expect(screen.getByText(/Adjustable levels have not been confirmed/)).toBeVisible();
+  expect(onSelectModel).toHaveBeenCalledOnce();
+  expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
   expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 });
 const slider = () => screen.getByRole('slider', { name: 'Thinking effort' });
-it('keeps service default outside the strength scale and explains that it is not off', async () => {
+it('keeps service default outside the strength scale when off is unavailable', async () => {
   render(
     <ModelThinkingMenu
       provider="p"
@@ -55,11 +58,10 @@ it('keeps service default outside the strength scale and explains that it is not
     />,
     { wrapper: IntlTestWrapper }
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Thinking effort: Service default' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Thinking effort' }));
   expect(slider()).toBeInTheDocument();
   expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
-  expect(screen.getByText(/This does not turn thinking off/)).toBeVisible();
-  expect(screen.getByText(/does not offer an off setting.*Low/)).toBeVisible();
+  expect(slider()).toHaveAttribute('aria-valuetext', 'Service default');
   expect(screen.queryByRole('button', { name: 'Off' })).not.toBeInTheDocument();
   fireEvent.pointerDown(slider(), { pointerId: 1, buttons: 1 });
   fireEvent.change(slider(), { target: { value: '0' } });
@@ -69,11 +71,12 @@ it('keeps service default outside the strength scale and explains that it is not
   );
   expect(slider()).toHaveAttribute('max', '2');
   expect(slider()).toHaveAttribute('aria-valuetext', 'Low');
-  fireEvent.click(screen.getByRole('button', { name: 'Use model default' }));
+  await waitFor(() => expect(screen.getByTitle('Use model default')).toBeEnabled());
+  fireEvent.click(screen.getByTitle('Use model default'));
   await waitFor(() =>
     expect(acpSaveThinkingEffort).toHaveBeenLastCalledWith('default', 'p', 'always-on')
   );
-  expect(slider()).toBeInTheDocument();
+  await waitFor(() => expect(slider()).toHaveAttribute('aria-valuetext', 'Service default'));
 });
 
 it('the leftmost point sends low, not default or off, when off is unavailable', async () => {
@@ -122,12 +125,14 @@ it('the leftmost point remains a real Off control for off-capable models', async
   expect(screen.queryByText(/does not offer an off setting/)).not.toBeInTheDocument();
 });
 
-it('shows Not adjustable for a model explicitly without thinking and does not invent a slider', () => {
+it('opens the model list without inventing a slider for a model without thinking', () => {
+  const onSelectModel = vi.fn();
   render(
     <ModelThinkingMenu
       provider="p"
       model="plain"
       presentation="slider"
+      onSelectModel={onSelectModel}
       modelLabel="Plain model"
       triggerContent={<span>Plain model</span>}
       initialSettings={initial({
@@ -141,7 +146,8 @@ it('shows Not adjustable for a model explicitly without thinking and does not in
   );
   expect(screen.getByRole('button', { name: 'Plain model' })).not.toHaveTextContent('Not adjustable');
   fireEvent.click(screen.getByRole('button', { name: 'Plain model' }));
-  expect(screen.getByText('This model does not support adjustable thinking.')).toBeVisible();
+  expect(onSelectModel).toHaveBeenCalledOnce();
+  expect(acpSaveThinkingEffort).not.toHaveBeenCalled();
   expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 });
 const release = (value: number) => {

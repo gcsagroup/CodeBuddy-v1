@@ -173,6 +173,50 @@ test('image projection keeps native cancellation classification before dispatch'
   assert.equal(f.requests.length, 0);
 });
 
+test('a 12.8k chat keeps usable output on the wire and rejects a starved generation before HTTP', async t => {
+  const f = fixture(t, { contextWindow: 12800, maxTokens: 12800 });
+  const call = await f.adapter.prepareCall('fixture', 'fixture');
+  const prepare = (tokens, extra) => call.prepareRequest(f.options({
+    messages: messages('x'.repeat(Math.floor(tokens * 3.5))), ...extra,
+  }));
+  // Incident: 8,394 estimated, 9,105 on the server. A flat 4,096 left only 310.
+  const request = await prepare(8394);
+  assert.equal(request.fit.estimate.tokens, 8394);
+  assert.ok(request.fit.safetyTokens >= 1024);
+  assert.ok(request.fit.effectiveMaxTokens >= 2048);
+  await collect(request.stream());
+  const cap = f.requests[0].max_completion_tokens ?? f.requests[0].max_tokens;
+  assert.equal(cap, request.fit.effectiveMaxTokens);
+  assert.ok(9105 + cap <= 12800);
+  const starved = await prepare(11274);
+  await assert.rejects(collect(starved.stream()), { code: 'LOCAL_OUTPUT_BUDGET_EXHAUSTED' });
+  assert.equal(f.requests.length, 1);
+  const small = await prepare(11274, { maxTokens: 100 });
+  await collect(small.stream());
+  assert.equal(f.requests[1].max_completion_tokens ?? f.requests[1].max_tokens, 100);
+});
+
+test('a pressured text checkpoint fits the full history before dropping any messages', async t => {
+  const f = fixture(t, { contextWindow: 12800, maxTokens: 12800 });
+  const call = await f.adapter.prepareCall('fixture', 'fixture');
+  const tools = [{ name: 'read', description: 'd'.repeat(12900), parameters: { type: 'object', properties: {} } }];
+  const history = 'begin' + 'x'.repeat(28180) + 'end';
+  const options = f.options({ messages: messages(history), tools, maxTokens: 3200 });
+  const checkpoint = await call.prepareRequest({ ...options, purpose: 'compaction' });
+  assert.equal(checkpoint.fit.desiredMaxTokens, 3200);
+  assert.equal(checkpoint.fit.effectiveMaxTokens, 3200);
+  await collect(checkpoint.stream());
+  assert.equal(f.requests[0].messages.at(-1).content, history);
+  assert.equal(f.requests[0].max_completion_tokens ?? f.requests[0].max_tokens, 3200);
+  assert.equal(f.requests[0].tools, undefined);
+  assert.deepEqual(estimateContextTokens(f.transcripts[0]), checkpoint.fit.estimate);
+  const main = await call.prepareRequest(options);
+  await assert.rejects(collect(main.stream()), { code: 'LOCAL_OUTPUT_BUDGET_EXHAUSTED' });
+  const next = await call.prepareRequest({ ...options, messages: messages('Keep the tool.') });
+  await collect(next.stream());
+  assert.equal(f.requests[1].tools[0].function.name, 'read');
+});
+
 test('local exhaustion prevents HTTP while a genuine one-token remainder is legal', async t => {
   for (const available of [-1, 0, 1, 2, 3]) {
     await t.test(`available ${available}`, async t => {

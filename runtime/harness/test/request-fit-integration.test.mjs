@@ -882,11 +882,20 @@ test('a disconnected summary cools down across prompts and manual retry can reco
 
 test('pressure after a model switch uses the destination window and summary route', { timeout: 30000 }, async t => {
   for (const expanding of [true, false]) {
-    const f = await fixture(t, (request, res) => reply(res, request.summary ? 'Keep the prior stage.' :
-      'Recorded fixture facts with a completed receipt. '.repeat(4100),
-      { usage: { prompt_tokens: 500, completion_tokens: 55000, total_tokens: 55500 } }),
+    // Keep total pressure constant, but make each completed turn independently summarizable.
+    let turns = 0;
+    const f = await fixture(t, (request, res) => {
+      if (request.summary) return reply(res, 'Keep the prior stage.');
+      if (turns === 2) return reply(res, FINAL);
+      const prompt_tokens = turns++ === 0 ? 500 : 30500;
+      const completion_tokens = turns === 1 ? 27500 : 25000;
+      return reply(res, 'Recorded fixture facts with a completed receipt. '.repeat(2050),
+        { usage: { prompt_tokens, completion_tokens, total_tokens: prompt_tokens + completion_tokens } });
+    },
       { contextWindow: expanding ? 65536 : 1048576, defaultPressure: true, useDefaultBudget: true });
     await warm(f);
+    await warm(f);
+    assert.deepEqual(f.requests.map(r => !!r.summary), [false, false], 'the source must retain both turns');
     const provider = { ...f.provider, id: 'destination', contextWindow: expanding ? 1048576 : 65536 };
     await f.driver.createSession({ sessionId: f.sessionId, cwd: f.root, provider, model: 'destination', options: f.options });
     const start = f.requests.length;
@@ -914,7 +923,7 @@ test('an exhausted uncompressible current input never dispatches the main reques
   const currentRequest = 'Oversized uncompressible first input. '.repeat(1000);
   await assert.rejects(f.driver.prompt(f.sessionId, currentRequest), { code: 'LOCAL_OUTPUT_BUDGET_EXHAUSTED' });
   assert.equal(f.requests.filter(request => !request.summary).length, 0, 'the original or unchanged retry must never reach HTTP');
-  assert.ok(f.requests.filter(request => request.summary).length <= 1, 'generated context may be summarized once, without replacing the current input');
+  assert.equal(f.requests.filter(request => request.summary).length, 0, 'even the protected text alone is too large, so summaries would be wasted');
   const history = await f.driver.history(f.sessionId);
   assert.equal(failures(history).at(-1).code, 'LOCAL_OUTPUT_BUDGET_EXHAUSTED');
   assert.equal(history.events.at(-1).data.reason.kind, 'error');
@@ -975,14 +984,17 @@ test('local budget exhaustion compacts retained history before dispatching the r
     modelCalls++;
     // The current input exhausts the main request, while the old history can
     // still be summarized with its complete 4096-token output reservation.
-    reply(res, modelCalls === 1 ? WARM_HISTORY.slice(0, Math.floor(WARM_HISTORY.length * 0.8)) : FINAL);
+    reply(res, modelCalls <= 2 ? WARM_HISTORY.slice(0, Math.floor(WARM_HISTORY.length * 0.4)) : FINAL);
   }, { contextWindow: 16384 });
   await warm(f);
+  await warm(f);
+  assert.deepEqual(f.requests.map(r => !!r.summary), [false, false], 'no warm-up compaction');
+  const before = fits.length;
   assert.equal((await f.driver.prompt(f.sessionId, 'A current request requiring the retained fixture facts. '.repeat(450))).stopReason, 'end_turn');
-  assert.equal(modelCalls, 2, 'the exhausted original attempt must never reach HTTP');
+  assert.equal(modelCalls, 3, 'only two completed turns and the recovered request may reach HTTP');
   const summaryCount = f.requests.filter(request => request.summary).length;
   assert.ok(summaryCount >= 1 && summaryCount <= 8, 'balanced segments must converge within the bounded compaction attempt');
-  assert.ok(fits.some(item => item.purpose === undefined && item.fit.available < item.fit.minimumMaxTokens));
+  assert.ok(fits.slice(before).some(item => item.purpose === undefined && item.fit.available < item.fit.minimumMaxTokens));
   assert.ok(f.requests.filter(request => request.summary).every(request => (request.body.max_completion_tokens ?? request.body.max_tokens) === 4096),
     'failed local fit probes may shrink the range, but every dispatched summary keeps its full output reservation');
   assert.ok(f.requests.every(request => (request.body.max_completion_tokens ?? request.body.max_tokens) > 1));
@@ -1192,13 +1204,55 @@ test('a long first turn compacts completed tool history after its exact user inp
   }
 });
 
+test('a 12.8k session recovers from tool pressure before dispatch and retains each receipt once', { timeout: 20000 }, async t => {
+  const fits = await observeFits(t);
+  const task = 'Prepare the login interface from the three design references.';
+  let calls = 0, reads = 0;
+  const f = await fixture(t, (request, res) => {
+    if (request.summary) return reply(res, 'The earlier design references were read. Keep the login layout.');
+    if (++calls <= 3) return reply(res, '', { tool: { id: 'reference-' + calls, name: 'fixture_reference' } });
+    reply(res, FINAL);
+  }, { contextWindow: 12800, outputTokenCapacity: 12800, useDefaultBudget: true, tools: [{
+    name: 'fixture_reference', description: 'Read design references. ' + 'Schema details. '.repeat(240),
+    parameters: { type: 'object', properties: {} },
+    async execute() { return { id: ++reads, details: WARM_HISTORY.slice(0, 5100) }; },
+  }] });
+  const result = await f.driver.prompt(f.sessionId, task, { onPermission: () => true });
+  assert.equal(result.stopReason, 'end_turn');
+  assert.equal(reads, 3);
+  assert.equal(calls, 4);
+  assert.ok(fits.some(({ purpose, fit }) => !purpose && fit.available < fit.minimumMaxTokens));
+  const checkpoints = f.requests.filter(r => r.summary);
+  assert.ok(checkpoints.length > 0);
+  for (const { body, summary } of f.requests) {
+    const cap = body.max_completion_tokens ?? body.max_tokens;
+    if (summary) {
+      assert.equal(cap, 3200);
+      assert.ok(!JSON.stringify(body.messages).includes(task));
+    } else {
+      assert.ok(cap >= 1024);
+      assert.ok(body.tools.some(tool => tool.function.name === 'fixture_reference'));
+      assert.ok(JSON.stringify(body.messages).includes(task));
+    }
+  }
+  await f.reopen();
+  const history = await f.driver.history(f.sessionId);
+  assert.equal(summaries(history).length, checkpoints.length);
+  for (const id of ['reference-1', 'reference-2', 'reference-3']) {
+    assert.equal(history.events.filter(e => e.type === 'tool/result' && e.surfaceOp === 'append' && e.data.message.toolCallId === id).length, 1);
+  }
+});
+
 test('summary full-fit selection sends one complete-cap HTTP and preserves the omitted native tail', { timeout: 15000 }, async t => {
   const fits = await observeFits(t);
+  // Stay above the full checkpoint limit even without tool definitions,
+  // but leave enough room for the preceding main request.
+  const retainedTail = WARM_HISTORY + WARM_HISTORY.slice(0, 9800);
   let modelCalls = 0;
   const f = await fixture(t, (request, res) => {
     if (request.summary) return reply(res, 'Earlier fixture facts are recorded.');
     modelCalls++;
-    if (modelCalls === 1) return reply(res, WARM_HISTORY);
+    if (modelCalls === 1) return reply(res, retainedTail);
     if (modelCalls === 2) return reply(res, 'PARTIAL_TRUNCATED', { finish: 'length', output: 1 });
     reply(res, FINAL);
   }, { contextWindow: 16384 });
@@ -1222,7 +1276,7 @@ test('summary full-fit selection sends one complete-cap HTTP and preserves the o
   assert.ok(activeSystem, 'a system prompt precedes the checkpoint');
   assert.equal(preparedSystemId, activeSystem.data.message.id, 'the summary uses the system prompt active at the checkpoint');
   assert.deepEqual(shadowedIds, selectedInputIds, 'the checkpoint shadows exactly the final prepared summary input');
-  const tail = history.events.find(event => event.type === 'assistant/message' && event.data.message.content.some(block => block.text === WARM_HISTORY));
+  const tail = history.events.find(event => event.type === 'assistant/message' && event.data.message.content.some(block => block.text === retainedTail));
   assert.ok(!summary.data.shadowedSeqs.includes(tail.seq));
   assert.deepEqual(restored.deriveMessages().find(message => message.id === tail.data.message.id), tail.data.message);
   const current = history.events.findLast(event => event.type === 'user/message' && event.data.source?.kind === 'user');

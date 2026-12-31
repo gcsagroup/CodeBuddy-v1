@@ -156,6 +156,20 @@ test('scrolling up cancels automatic following while text keeps arriving', async
   );
 });
 
+test('limit details distinguish a clipped output cap from context usage and compaction', async () => {
+  await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/streaming.html?footer-limited`);
+  const toggle = page.getByText('Limit details', { exact: true });
+  const details = page.getByText(/output cap for this request was 310 tokens/i);
+  await expect(toggle).toBeVisible();
+  await expect(details).toBeHidden();
+  await toggle.click();
+  await expect(details).toBeVisible();
+  await expect(details).toContainText('context percentage shows conversation usage');
+  await expect(details).toContainText('0/2 exclude compaction attempts');
+  await toggle.press('Enter');
+  await expect(details).toBeHidden();
+});
+
 test('completed copy and token usage stay visible and aligned without hover', async () => {
   await page.goto(`${server.resolvedUrls!.local[0]}tests/browser-fixtures/streaming.html?footer`);
   const group = page.locator('.codepro-message-actions');

@@ -21,21 +21,22 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
   vi.mocked(acpSaveProviderConfig).mockResolvedValue();
   vi.mocked(acpReadProviderConfig)
     .mockResolvedValueOnce(initial)
-    .mockResolvedValue(
+    .mockResolvedValueOnce(
       initial.map((field) =>
         field.key === 'contextWindow:one'
           ? {
               ...field,
+              isSet: true,
               value: JSON.stringify({
-                ...JSON.parse(field.value),
                 configured: 131072,
-                contextWindow: 65536,
-                contextSource: 'service',
+                contextWindow: 131072,
+                contextSource: 'configured',
               }),
             }
           : field
       )
-    );
+    )
+    .mockResolvedValue(initial);
   const providers = [
     { name: 'p', metadata: { display_name: 'LAN', known_models: [{ name: 'one' }] } },
   ] as ProviderDetails[];
@@ -48,6 +49,7 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
   expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
   fireEvent.click(toggle);
   expect(screen.getByText(/capacity unconfirmed/)).toBeVisible();
+  expect(screen.getByText(/manual.*takes priority/i)).toBeVisible();
   const input = screen.getByLabelText('Context capacity tokens');
   fireEvent.change(input, { target: { value: '131072' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
@@ -60,13 +62,16 @@ it('shows unknown capacity honestly and saves or clears only the selected model'
   );
   await screen.findByText(/Saved for the next prompt/);
   await waitFor(() => expect(toggle).toBeEnabled());
-  expect(toggle).toHaveTextContent('65,536');
+  expect(toggle).toHaveTextContent('131,072');
+  expect(toggle).toHaveTextContent('Custom');
   fireEvent.click(toggle);
   fireEvent.change(screen.getByLabelText('Context capacity tokens'), { target: { value: '' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() =>
     expect(acpSaveProviderConfig).toHaveBeenLastCalledWith('p', [], ['contextWindow:one'])
   );
+  await waitFor(() => expect(toggle).toHaveTextContent('32,768'));
+  expect(toggle).toHaveTextContent('Default');
 });
 
 it('saves a request budget without changing model capacity and can return to automatic defaults', async () => {

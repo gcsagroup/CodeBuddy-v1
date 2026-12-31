@@ -91,11 +91,13 @@ function modelImageProfile(model, source = 'provider_metadata') {
   return { imageInput: input.includes('image') ? 'supported' : 'unsupported', source };
 }
 export function contextProfile(provider, model) {
-  const discovered = cachedModels(provider)?.contexts?.[model];
+  // Model listings can understate capacity. Actual request limits are enforced by Harness and the service.
   const configured = provider.contextWindows?.[model];
   if (Number.isSafeInteger(configured) && configured > 0)
-    return { contextWindow: discovered ? Math.min(configured, discovered) : configured, contextSource: discovered && discovered < configured ? (cachedModels(provider)?.sources?.[model] ?? 'service') : 'configured' };
-  return { contextWindow: discovered ?? DEFAULT_CONTEXT_WINDOW, contextSource: discovered ? (cachedModels(provider)?.sources?.[model] ?? 'service') : 'fallback' };
+    return { contextWindow: configured, contextSource: 'configured' };
+  const cached = cachedModels(provider);
+  const discovered = cached?.contexts?.[model];
+  return { contextWindow: discovered ?? DEFAULT_CONTEXT_WINDOW, contextSource: discovered ? (cached.sources?.[model] ?? 'service') : 'fallback' };
 }
 function cachedModels(provider) {
   const cached = modelListings.get(listingKey(provider));

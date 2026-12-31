@@ -5871,7 +5871,7 @@
     "defaultMessage": "本輪模型回應已結束，但沒有傳回最終正文。先前的輸出和操作記錄已保留。"
   },
   "gooseMessage.outputLimitBudget": {
-    "defaultMessage": "本次請求的輸出額度：{tokens} token。自動恢復次數：{attempts}/{limit}。"
+    "defaultMessage": "本次請求的輸出上限為 {tokens} token。下方百分比顯示對話用量，每次請求還要為系統指令、工具和安全餘裕保留空間。已自動重試生成 {attempts}/{limit} 次，壓縮嘗試不計入。"
   },
   "gooseMessage.outputLimitContinue": {
     "defaultMessage": "繼續嘗試"

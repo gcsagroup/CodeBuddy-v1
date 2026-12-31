@@ -134,7 +134,7 @@ export default function ModelContextSettings({ providers }: { providers: Provide
       setFeedback(
         t('Saved for the next prompt', '已保存，下次发送时生效', '已儲存，下次傳送時生效')
       );
-      // The service may cap the saved value. Read back its effective limit.
+      // Read back the effective value and source after saving or clearing an override.
       setRevision((v) => v + 1);
     } catch (reason) {
       setError(String(reason));
@@ -161,9 +161,9 @@ export default function ModelContextSettings({ providers }: { providers: Provide
     const panel = fieldId + '-' + kind;
     const hint = isContext
       ? t(
-          'Includes chat history, input and output. The service limit still applies.',
-          '包括历史消息、本次输入和输出，不能超过服务端上限。',
-          '包含歷史訊息、本次輸入和輸出，不能超過服務端上限。'
+          'A manual value takes priority. Leave blank to auto-detect. The service may reject requests if history, input and output exceed its actual capacity.',
+          '手动设置优先，留空并保存可恢复自动识别。历史消息、输入和输出合计超过服务实际容量时，请求仍可能被拒绝。',
+          '手動設定優先，留空並儲存可恢復自動偵測。歷史訊息、輸入和輸出合計超過服務實際容量時，請求仍可能遭拒。'
         )
       : t(
           'Some models count reasoning. Available context may limit output.',

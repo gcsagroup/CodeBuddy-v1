@@ -245,6 +245,8 @@ test('official goal round cap returns blocked with its native reason without ext
   assert.equal(f.requests.length, 4);
   const history = await f.driver.history(f.sessionId);
   assert.equal(history.events.filter(e => e.type === 'turn/end').length, 2);
+  assert.equal(history.events.filter(e => e.type === 'user/message' && e.data.source.kind === 'goal').length, 1);
+  assert.equal(history.events.filter(e => e.type === 'llm/retry').length, 0);
 });
 
 test('prompt step limit disarms an active native goal before automatic continuation can run again', { timeout: 15000 }, async t => {

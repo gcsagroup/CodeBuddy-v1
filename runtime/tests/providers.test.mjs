@@ -10,6 +10,7 @@ import {
   driverProvider,
   inventory,
   resolvedInventory,
+  resolvedModelInfo,
   resolveImageCapability,
   modelBase,
   readProvider,
@@ -527,14 +528,32 @@ test('unavailable model metadata keeps completions usable and does not retry for
   assert.equal(inventory(provider).models[0].contextLimit, 262144);
 });
 
-test('configured context cannot exceed a service cap and preserves a smaller user budget', async t => {
-  const api=await endpoint(t,(_req,res)=>res.end(JSON.stringify({data:[{id:'fixture-model',max_model_len:65536}]})));
-  const provider={...input(api.url),id:'configured-capacity',contextWindows:{'fixture-model':131072}};
-  assert.equal((await driverProvider(provider,'fixture-model')).contextWindow,65536);
-  assert.equal((await driverProvider(provider,'fixture-model')).contextSource,'service');
-  provider.contextWindows['fixture-model']=16384;
-  assert.equal((await driverProvider(provider,'fixture-model')).contextWindow,16384);
-  assert.equal((await driverProvider(provider,'fixture-model')).contextSource,'configured');
+test('manual context overrides model metadata in both directions without changing output limits', async t => {
+  const model = 'fixture-model';
+  const api = await endpoint(t, (_req, res) => res.end(JSON.stringify({ data: [
+    { id: model, context_window: 12800, max_output_tokens: 12800 },
+    { id: 'other-model', context_window: 65536 },
+  ] })));
+  const provider = input(api.url, { id: 'configured-capacity', models: [model, 'other-model'] });
+  async function check(window, source) {
+    const route = await driverProvider(provider, model);
+    assert.equal(route.contextWindow, window);
+    assert.equal(route.contextSource, source);
+    assert.equal(route.outputTokenCapacity, 12800);
+    const info = await resolvedModelInfo(provider, model);
+    assert.equal(info.contextLimit, window);
+    assert.equal(info.contextSource, source);
+    const { models } = await resolvedInventory(provider);
+    assert.equal(models[0].contextLimit, window);
+    assert.equal(models[1].contextLimit, 65536);
+  }
+  await check(12800, 'service');
+  provider.contextWindows = { [model]: 32768 };
+  await check(32768, 'configured');
+  provider.contextWindows[model] = 8192;
+  await check(8192, 'configured');
+  delete provider.contextWindows[model];
+  await check(12800, 'service');
 });
 
 test('initial desktop inventory resolves capacity before any conversation and shares the routing cache', async t => {

@@ -234,7 +234,20 @@ describe('native response length recovery', () => {
       limited({ output_limit: { automaticAttempts: 2, maxAutomaticAttempts: 2, budget } })
     );
     expect(screen.getByText(/length limit again after 2 recovery attempts/)).toBeInTheDocument();
-    expect(screen.getByText(/Automatic recovery attempts: 2\/2/)).toBeInTheDocument();
+    expect(screen.getByText(/Automatic generation retries 2\/2/)).toBeInTheDocument();
+    expect(append).not.toHaveBeenCalled();
+  });
+  it('distinguishes a clipped request budget from the meter and failed compactions', () => {
+    const append = display(limited({ output_limit: {
+      automaticAttempts: 0,
+      maxAutomaticAttempts: 2,
+      budget: { requestedTokens: 12800, effectiveTokens: 310, capacityTokens: 12800, contextLimit: 12800, source: 'service' },
+    } }));
+    fireEvent.click(screen.getByText(/limit details/i));
+    const details = screen.getByText(/output cap for this request was 310 tokens/i);
+    expect(details).toBeVisible();
+    expect(details).toHaveTextContent(/context percentage shows conversation usage/);
+    expect(details).toHaveTextContent(/retries 0\/2 exclude compaction attempts/);
     expect(append).not.toHaveBeenCalled();
   });
   it.each([1, 2])(
@@ -249,7 +262,7 @@ describe('native response length recovery', () => {
           `At most one automatic retry per step and ${limit} per turn. Another length limit in the same step stops the task.`
         )
       ).toBeVisible();
-      expect(screen.queryByText(/Requested output budget:/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/output cap for this request/i)).not.toBeInTheDocument();
       expect(append).not.toHaveBeenCalled();
     }
   );

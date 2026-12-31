@@ -5871,7 +5871,7 @@
     "defaultMessage": "The model response ended without a final reply. Earlier output and operation records are preserved."
   },
   "gooseMessage.outputLimitBudget": {
-    "defaultMessage": "Requested output budget: {tokens} tokens. Automatic recovery attempts: {attempts}/{limit}."
+    "defaultMessage": "The output cap for this request was {tokens} tokens. The context percentage shows conversation usage. Each request also needs room for instructions, tools and a safety margin. Automatic generation retries {attempts}/{limit} exclude compaction attempts."
   },
   "gooseMessage.outputLimitContinue": {
     "defaultMessage": "Try continuing"

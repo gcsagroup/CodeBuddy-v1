@@ -145,7 +145,7 @@ const replacements = [
 \t\tctx.on("agent/request-error", async ({ agent, turn, step, failure, signal }, next) => {
 \t\t\tif (signal.aborted || failure.code !== "LOCAL_OUTPUT_BUDGET_EXHAUSTED" && failure.code !== "OUTPUT_TRUNCATED") return next();
 \t\t\tconst recovery = ctx.llm.requestFitRecovery?.(failure);
-\t\t\tif (recovery === void 0) return next();
+\t\t\tif (recovery === void 0 || recovery.fit.protectedInputTooLarge) return next();
 \t\t\tconst allowance = ctx.bail("codebuddy/output-recovery-available", { agent, turn, step, fit: recovery.fit });
 \t\t\tconst previous = this.requestFitRetries.get(agent);
 \t\t\tif (allowance?.allowed === false || previous?.turn === turn && previous.step === step) return next();

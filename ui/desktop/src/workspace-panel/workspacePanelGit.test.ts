@@ -60,6 +60,13 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   git('add', 'a.txt');
   await write('a.txt', 'base');
   expect(await read({ kind: 'uncommitted' })).toMatchObject({ gitFiles: [], stagedCount: 1 });
+  await write('b.txt', 'only on disk');
+  const mixed = await read({ kind: 'uncommitted' });
+  expect(mixed.gitFiles?.map(f => f.path)).toEqual(['b.txt']);
+  expect(mixed.stagedCount).toBe(1);
+  expect((await read({ kind: 'staged' })).gitFiles?.map(f => f.path)).toEqual(['a.txt']);
+  expect(git('diff', '--cached', '--name-only').toString().trim()).toBe('a.txt');
+  await write('b.txt', 'topic');
   expect((await read({ kind: 'branch', ref: 'main', compare: 'incoming' })).gitFiles).toEqual([]);
   expect((await read({ kind: 'branch', ref: 'main', compare: 'tips' })).gitFiles?.[0].path).toBe('b.txt');
   git('mv', 'b.txt', '文 档.txt');
@@ -144,4 +151,18 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   expect(grouped.gitFiles?.map(file => file.path)).toContain('sub/');
   expect(grouped.gitFiles?.map(file => file.path)).not.toContain('sub/new.txt');
   expect((await read(undefined, undefined, path.join(root, 'sub'))).repository).toBe(false);
+
+  // An unresolved merge has index entries but no committable version of a.txt.
+  git('commit', '-m', 'stage and rename');
+  git('switch', '-c', 'other');
+  await write('a.txt', 'first change');
+  git('commit', '-am', 'first side');
+  git('switch', 'topic');
+  await write('a.txt', 'different change');
+  git('commit', '-am', 'other side');
+  expect(() => git('merge', 'other')).toThrow();
+  expect(git('diff', '--name-only', '--diff-filter=U').toString().trim()).toBe('a.txt');
+  expect((await read({ kind: 'uncommitted' })).stagedCount).toBeUndefined();
+  git('add', 'new.txt');
+  expect((await read({ kind: 'uncommitted' })).stagedCount).toBe(1);
 }, 30000);

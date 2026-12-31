@@ -1,15 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import {
   ArrowUp,
   CloudCheck,
   GitCommitHorizontal,
   Undo2,
-  ChevronRight,
-  Files,
   ArrowLeft,
   FileCode2,
 } from 'lucide-react';
-import { GitPatch, ReviewLoading, useGitComparison } from './ReviewGit';
+import { GitPatch, isProseFile, ReviewLoading, useGitComparison } from './ReviewGit';
 import { useReviewText } from './ReviewRange';
 import type { PanelReply, PanelScope, GitRange } from './workspacePanelTypes';
 import type { branchRelation } from './useGitOverview';
@@ -40,11 +38,7 @@ export function GitTimeline({
   relation,
   current,
   selected,
-  total,
-  folders = 0,
-  truncated,
   blocked,
-  onWork,
   onSelect,
   onUndo,
 }: {
@@ -52,11 +46,7 @@ export function GitTimeline({
   relation?: ReturnType<typeof branchRelation>;
   current: boolean;
   selected?: string;
-  total: number;
-  folders?: number;
-  truncated: boolean;
   blocked: boolean;
-  onWork: () => void;
   onSelect: (item: Revision) => void;
   onUndo: (commit: string, trigger: HTMLButtonElement) => void;
 }) {
@@ -95,30 +85,13 @@ export function GitTimeline({
       ];
   return (
     <>
-      {current && total > 0 && (
-        <button className="wg-main wg-draft" onClick={onWork}>
-          <Files size={16} />
-          <span className="flex-1">
-            {folders ? t(`Uncommitted changes · ${folders} new folders`, `未提交的修改 · 含 ${folders} 个新目录`, `未提交的修改 · 含 ${folders} 個新目錄`)
-              : total + (truncated ? '+ ' : ' ') + t(
-                  total === 1 ? 'uncommitted file' : 'uncommitted files',
-                  '个文件未提交',
-                  '個檔案未提交'
-                )}
-          </span>
-          <ChevronRight size={14} />
-        </button>
-      )}
       {groups.map(
         ({ tone, icon: Icon, title, items: rows }) =>
           rows.length > 0 && (
             <section className={'wg-series wg-' + tone} key={tone}>
-              <div className="wg-row wg-caption">
-                <Icon size={15} />
-                {title}
-              </div>
-              {rows.map((item) => (
+              {rows.map((item, index) => (
                 <div className="wg-row wg-entry" data-selected={selected === item.id} key={item.id}>
+                  {index === 0 && <Icon className="wg-marker" size={17} aria-hidden />}
                   <button
                     className="wg-main"
                     title={item.subject}
@@ -130,9 +103,10 @@ export function GitTimeline({
                         {item.subject}
                       </span>
                       <small className="wg-meta" title={details(item)}>
-                        {item.author && <span className="truncate">{item.author}</span>}
-                        {item.time && <span>{commitDate(item.time, true)}</span>}
-                        <span className="ml-auto font-mono">{item.id.slice(0, 7)}</span>
+                        <span className="font-mono">{item.id.slice(0, 7)}</span>
+                        {index === 0 ? <span className="wg-caption truncate">{title}</span>
+                          : item.author && <span className="truncate">{item.author}</span>}
+                        {item.time && <span className="ml-auto">{commitDate(item.time, true)}</span>}
                       </small>
                     </span>
                   </button>
@@ -183,12 +157,13 @@ export function CommitDetail({
   back?: () => void;
 }) {
   const t = useReviewText();
+  const detail = useRef<HTMLElement>(null);
   const range = useMemo<GitRange>(() => ({ kind: 'commit', ref: item.id }), [item.id]);
   const result = useGitComparison(scope, range, 0);
   const files = result?.reply?.gitFiles;
   const active = files?.find((f) => f.path === path) ?? files?.[0];
   return (
-    <section hidden={hidden} className="wg wg-detail" aria-label={t('Commit details', '变更详情', '變更詳情')}>
+    <section ref={detail} hidden={hidden} className="wg wg-detail" aria-label={t('Commit details', '变更详情', '變更詳情')}>
       {back && (
         <button className="wg-link wg-blue" onClick={back}>
           <ArrowLeft size={14} />
@@ -211,24 +186,28 @@ export function CommitDetail({
                 key={f.path}
                 className="wg-main wg-file"
                 aria-pressed={active === f}
-                onClick={() => onPath(f.path)}
+                onClick={() => {
+                  const pane = detail.current;
+                  if (pane) pane.style.setProperty('--wg-scroll-reserve', pane.scrollTop + 'px');
+                  onPath(f.path);
+                }}
                 title={f.path}
               >
                 <FileCode2 size={15} />
-                <span dir="auto" className="truncate flex-1">
+                <span dir="auto" className="truncate">
                   {f.path}
                 </span>
                 {!f.binary && (
-                  <>
-                    <span className="wg-ok">+{f.added}</span>
-                    <span className="wg-danger">−{f.removed}</span>
-                  </>
+                  <span className="wg-delta" dir="ltr">
+                    {f.added > 0 && <span className="wg-ok">+{f.added}</span>}
+                    {f.removed > 0 && <span className="wg-danger">−{f.removed}</span>}
+                  </span>
                 )}
               </button>
             ))}
           </div>
           {active && (
-            <div className="wg-patch" key={active.path}>
+            <div className={isProseFile(active.path) ? "wg-patch wb-review-wrap" : "wg-patch"} key={active.path}>
               {active.binary ? (
                 <p className="wg-muted">{t('Binary file', '二进制文件', '二進位檔案')}</p>
               ) : (

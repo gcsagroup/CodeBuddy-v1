@@ -7,7 +7,7 @@ import type { GitFileStat, PanelReply, PanelRequest } from './workspacePanelType
 type Request = Extract<PanelRequest, { action: 'review-git' }>;
 export interface Reader {
   status(root: string, signal?: AbortSignal, options?: { compact: boolean; timeout?: number }): Promise<Record<string, unknown>>;
-  conflicts(root: string): Promise<Record<string, unknown>>;
+  conflicts(root: string, signal?: AbortSignal, options?: { includeResolutions: boolean }): Promise<Record<string, unknown>>;
   root(): Promise<string>;
   cloneGithub(slug: string, configure: () => Promise<void>): Promise<unknown>;
   run(
@@ -56,8 +56,12 @@ const githubQuery = `query($owner:String!,$repo:String!,$ref:String!){
  repository(owner:$owner,name:$repo) {
  nameWithOwner defaultBranchRef{name}
  ref(qualifiedName:$ref){target{oid ... on Commit{statusCheckRollup{state}}}}
- pullRequests(first:10,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title headRefName headRefOid baseRefName}}
- issues(first:10,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{number title}}
+ pullRequests(first:10,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){
+   nodes{number title headRefName headRefOid baseRefName updatedAt author{login} comments{totalCount} changedFiles additions deletions}
+ }
+ issues(first:10,states:OPEN,orderBy:{field:UPDATED_AT,direction:DESC}){
+   nodes{number title updatedAt author{login} comments{totalCount}}
+ }
  }
 }`;
 
@@ -124,7 +128,7 @@ export async function readPanelGit(
     });
     const [status, conflicts, head, tracking] = await Promise.all([
       listing,
-      reader.conflicts(root),
+      reader.conflicts(root, undefined, { includeResolutions: true }),
       run(['rev-parse','--verify','--quiet','HEAD'], [0,1]),
       run(['rev-parse','--verify','--quiet','@{upstream}'], [0,1,128]),
     ]);
@@ -243,8 +247,8 @@ export async function readPanelGit(
       if (name) gitFiles.push({ path: name, added: 0, removed: 0, untracked: true });
   }
   // Net changes can cancel out even though the index still contains a commit.
-  if (range.kind === 'uncommitted' && !gitFiles.length) {
-    const staged = await run(['diff', '--cached', '--no-ext-diff', '--no-textconv', '--name-only', '-z', '--']);
+  if (range.kind === 'uncommitted') {
+    const staged = await run(['diff', '--cached', '--no-ext-diff', '--no-textconv', '--find-renames', '--ignore-submodules=all', '--diff-filter=u', '--name-only', '-z', '--']);
     if (staged) return { gitFiles, stagedCount: staged.split('\0').filter(Boolean).length };
   }
   return { gitFiles };

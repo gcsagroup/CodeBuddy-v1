@@ -1458,13 +1458,14 @@ it('checks the live ref after an external change and never claims sync on a fail
   expect(await screen.findByText('Commits match')).toBeVisible();
   expect(await screen.findByText('On GitHub')).toBeVisible();
   expect(screen.queryByText('To push')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Repository details and clone' }));
   const work = screen.getByRole('button', { name: 'Workspace' });
   fireEvent.mouseDown(work, { button: 2 });
   expect(work).toHaveAttribute('aria-pressed', 'false');
   fireEvent.mouseDown(work, { button: 0 });
   expect(work).toHaveAttribute('aria-pressed', 'false');
   fireEvent.click(work);
-  expect(work).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('region', { name: 'Workspace' })).toBeVisible();
   await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
   fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
   await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
@@ -1473,6 +1474,11 @@ it('checks the live ref after an external change and never claims sync on a fail
   fireEvent.click(screen.getByTitle('Refresh'));
   expect(await screen.findByText(/Remote differs/)).toBeVisible();
   expect(screen.getByText(/bbb2222/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Push' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Pull' })).toBeEnabled();
+  oid = 'ccc3333';
+  fireEvent.click(screen.getByTitle('Refresh'));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Push' })).toBeEnabled());
   oid = '';
   fireEvent.click(screen.getByTitle('Refresh'));
   expect(await screen.findByText(/GitHub unavailable/)).toBeVisible();
@@ -1516,7 +1522,7 @@ it('restores the GitHub page for each chat but fetches fresh data on return', as
   first.unmount();
   const other = panel();
   fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
-  expect(await screen.findByRole('button', { name: 'Timeline' })).toHaveAttribute('aria-pressed', 'true');
+  expect(await screen.findByRole('region', { name: 'Timeline' })).toBeVisible();
   other.unmount();
   title = 'Updated PR';
   statusCheckRollup = null;
@@ -1637,6 +1643,16 @@ it('lists newly published remote branches without fetching and tracks only the s
     fireEvent.click(picker);
     await screen.findByText('qa/peer');
     expect(screen.getByText('Local copy')).toBeVisible();
+    const search = screen.getByRole('textbox', { name: 'Search branches' });
+    fireEvent.change(search, { target: { value: 'PEER' } });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(screen.queryByText('Local copy')).toBeNull();
+    expect(screen.getByText('qa/peer')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'New branch' }));
+    expect(screen.getByRole('textbox', { name: 'New branch name' })).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Create and switch' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('textbox', { name: 'Search branches' })).toHaveValue('PEER');
     expect(switchBranch).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Track & switch' }));
     await waitFor(() => expect(switchBranch).toHaveBeenCalledWith('team', 'qa/peer', { remote: 'origin', head: peer }));
@@ -1769,16 +1785,18 @@ it('blocks repeat pushes across a remount and until GitHub confirms the new tip'
     await waitFor(() => expect(confirm).toBeEnabled());
     fireEvent.click(confirm);
     fireEvent.click(confirm);
+    expect(await screen.findByText('Pushing…')).toBeVisible();
     original.unmount();
     show('b');
     await screen.findByTitle('Branch not published');
+    expect(screen.getByText('Pushing…')).toBeVisible();
     expect(button()).toBeDisabled();
     fireEvent.click(button());
     await act(async () => { finish(); await sending; });
     expect(button()).toBeDisabled();
     await act(async () => { verify(); await checking; });
     await screen.findByText('Commits match');
-    expect(button()).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Push' })).toBeNull();
     expect(preview).toHaveBeenCalledTimes(1);
     expect(push).toHaveBeenCalledTimes(1);
   } finally {
@@ -1833,6 +1851,333 @@ it('isolates the chat checkout and commit draft when switching project repositor
   }
 });
 
+it('distinguishes staged content from later edits even when the two commits match', async () => {
+  const oid = 'aaa1111';
+  let mixed = false;
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git' || !r.overview) return {};
+    if (r.overview === 'github') return {
+      githubBranch: 'main',
+      github: {
+        nameWithOwner: 'octo/demo', defaultBranchRef: { name: 'main' },
+        ref: { target: { oid } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+      },
+    };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head: oid, tracking: oid,
+      status: {
+        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: 'origin/main',
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'snapshot',
+        entries: mixed ? [
+          { path: 'note.md', index_status: 'M', worktree_status: ' ', original_path: null },
+          { path: 'draft.txt', index_status: '?', worktree_status: '?', original_path: null },
+        ] : [{ path: 'note.md', index_status: 'M', worktree_status: 'M', original_path: null }],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const opened = vi.fn();
+  window.addEventListener('codebuddy:open-conversation-change', opened);
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'partial', root: 'D:/fixture' }}
+      initialPage="work" active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    expect(await screen.findByText('1 file partially staged')).toBeVisible();
+    expect(screen.queryByText('Commits match')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Review commit.*1 file/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'View diff' }));
+    fireEvent.click(screen.getByRole('button', { name: 'All changes' }));
+    expect(opened.mock.calls.map(([event]) => event.detail)).toMatchObject([
+      { range: { kind: 'staged' }, filePath: 'note.md' },
+      { range: { kind: 'unstaged' }, filePath: 'note.md' },
+      { range: { kind: 'uncommitted' } },
+    ]);
+    mixed = true;
+    await waitFor(() => expect(screen.getByTitle('Refresh')).toBeEnabled());
+    fireEvent.click(screen.getByTitle('Refresh'));
+    expect(await screen.findByText('Selected 1 / 2')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Review commit.*1 file/ })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'View diff' })).toBeNull();
+  } finally {
+    window.removeEventListener('codebuddy:open-conversation-change', opened);
+  }
+});
+
+it('generates on demand for the verified selection and never replaces edits with a late answer', async () => {
+  let include = false;
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: include ? 'both' : 'note',
+        entries: [
+          { path: 'tips/rain.md', index_status: 'A', worktree_status: ' ', original_path: null },
+          { path: 'fee.ts', index_status: include ? 'M' : ' ', worktree_status: include ? ' ' : 'M', original_path: null },
+        ],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : r.action === 'review-git' && r.range ? {
+    gitFiles: r.range.kind === 'staged'
+      ? [{ path: 'tips/rain.md', added: 1, removed: 0 }, ...(include ? [{ path: 'fee.ts', added: 2, removed: 1 }] : [])]
+      : [{ path: 'fee.ts', added: 4, removed: 1 }],
+  } : { commits: [] });
+  let release!: () => void;
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  const stage = vi.spyOn(git, 'stageGitPaths').mockImplementation(async (_, paths) => {
+    await delayed;
+    include = true;
+    return { stagedPaths: paths };
+  });
+  const commit = vi.spyOn(git, 'commitStagedGitChanges').mockResolvedValue({
+    branch: 'main', commit: 'bbbb222', subject: 'Clarify rain policy and fees', committedPaths: ['tips/rain.md', 'fee.ts'],
+  });
+  const generate = vi.spyOn(git, 'generateCommitMessage').mockResolvedValueOnce({ message: 'Explain rain policy' })
+    .mockResolvedValue({ message: 'Clarify rain policy and fees' });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'suggest', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByText('Uncommitted changes'));
+    expect(screen.getByRole('region', { name: 'Timeline' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Commit' }));
+    const field = await screen.findByRole('textbox', { name: 'Commit message' });
+    const button = () => screen.getByRole('button', { name: 'Generate commit message' });
+    await waitFor(() => expect(button()).toBeEnabled());
+    expect(field).toHaveValue('');
+    expect(generate).not.toHaveBeenCalled();
+    fireEvent.click(button());
+    await waitFor(() => expect(field).toHaveValue('Explain rain policy'));
+    expect(generate).toHaveBeenCalledExactlyOnceWith('suggest', 'note', 'en');
+    expect(stage).not.toHaveBeenCalled();
+    expect(commit).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: /fee\.ts.*\+4.*−1/ })).toBeVisible();
+    const fee = screen.getByRole('checkbox', { name: 'Stage fee.ts' });
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(fee).toBeChecked();
+    expect(fee).toBeEnabled();
+    expect(field).not.toHaveAttribute('readonly');
+    expect(screen.getByRole('button', { name: 'Commit locally' })).toBeDisabled();
+    expect(button()).toBeDisabled();
+    release();
+    await waitFor(() => expect(button()).toBeEnabled());
+    expect(field).toHaveValue('');
+    let resolve!: (value: { message: string }) => void;
+    generate.mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+    fireEvent.click(button());
+    expect(screen.getByRole('button', { name: /Generating commit/ })).toBeDisabled();
+    fireEvent.change(field, { target: { value: 'Handwritten' } });
+    await act(async () => resolve({ message: 'Late result' }));
+    expect(field).toHaveValue('Handwritten');
+    expect(screen.queryByRole('button', { name: /generate commit message/i })).toBeNull();
+    fireEvent.change(field, { target: { value: '' } });
+    fireEvent.click(button());
+    await waitFor(() => expect(field).toHaveValue('Clarify rain policy and fees'));
+    expect(generate).toHaveBeenLastCalledWith('suggest', 'both', 'en');
+    expect(screen.getByRole('button', { name: 'Deselect all' })).toBeEnabled();
+    expect(stage).toHaveBeenCalledExactlyOnceWith('suggest', ['fee.ts']);
+    expect(await screen.findByRole('button', { name: /fee\.ts.*\+2.*−1/ })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'Commit locally' }));
+    await waitFor(() => expect(commit).toHaveBeenCalledExactlyOnceWith('suggest', 'Clarify rain policy and fees', 'both'));
+  } finally {
+    generate.mockRestore();
+    stage.mockRestore();
+    commit.mockRestore();
+  }
+});
+
+it('invalidates an expanded staged diff on external restaging and keeps the draft until the new diff loads', async () => {
+  let snapshot = 'before';
+  let release!: () => void;
+  const slow = new Promise<void>(resolve => { release = resolve; });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (r.overview) return { checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/diff', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: snapshot,
+        entries: [{ path: 'fee.txt', index_status: 'M', worktree_status: ' ', original_path: null }],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+    if (r.file) {
+      const current = snapshot;
+      if (current === 'after') await slow;
+      return { data: '@@ -1 +1 @@\n-0\n+' + (current === 'before' ? '30 minutes' : '10 minutes') };
+    }
+    return { commits: [], gitFiles: [] };
+  });
+  render(<WorkspaceGit scope={{ sessionId: 'updated-diff', root: 'D:/diff' }}
+    active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+  fireEvent.click(await screen.findByRole('button', { name: 'Commit' }));
+  await screen.findByText(/30 minutes/);
+  const message = screen.getByRole('textbox', { name: 'Commit message' });
+  fireEvent.change(message, { target: { value: 'Update parking' } });
+  const submit = screen.getByRole('button', { name: 'Commit locally' });
+  await waitFor(() => expect(submit).toBeEnabled());
+  snapshot = 'after';
+  fireEvent.click(screen.getByTitle('Refresh'));
+  await waitFor(() => expect(screen.queryByText(/30 minutes/)).toBeNull());
+  expect(submit).toBeDisabled();
+  release();
+  await screen.findByText(/10 minutes/);
+  expect(message).toHaveValue('Update parking');
+  await waitFor(() => expect(submit).toBeEnabled());
+});
+
+it.each(['stay', 'Issues'])('keeps the last choice for each file during slow staging (%s) and commits only the verified index', async page => {
+  const staged = new Set<string>();
+  const files = ['fee.ts', 'tips.md', 'cart.ts'];
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/burst', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: [...staged].join(',') || null,
+        entries: files.map(path => ({
+          path, index_status: staged.has(path) ? 'M' : ' ', worktree_status: staged.has(path) ? ' ' : 'M', original_path: null,
+        })),
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [] });
+  let release!: () => void;
+  const delay = new Promise<void>(resolve => { release = resolve; });
+  const stage = vi.spyOn(git, 'stageGitPaths').mockImplementation(async (_, paths) => {
+    await delay;
+    paths.forEach(path => staged.add(path));
+    return { stagedPaths: paths };
+  });
+  const unstage = vi.spyOn(git, 'unstageGitPaths').mockImplementation(async (_, paths) => {
+    paths.forEach(path => staged.delete(path));
+    return { unstagedPaths: paths };
+  });
+  const commit = vi.spyOn(git, 'commitStagedGitChanges').mockResolvedValue({
+    branch: 'main', commit: 'bbbb222', subject: 'Checkout', committedPaths: files.slice(1),
+  });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'burst', root: 'D:/burst' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Commit' }));
+    const [first, second, third] = screen.getAllByRole('checkbox');
+    fireEvent.click(first);
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    fireEvent.click(first);
+    expect(first).not.toBeChecked();
+    expect(second).toBeChecked();
+    expect(third).toBeChecked();
+    expect(stage).toHaveBeenCalledExactlyOnceWith('burst', ['fee.ts']);
+    expect(unstage).not.toHaveBeenCalled();
+    const field = screen.getByRole('textbox', { name: 'Commit message' });
+    fireEvent.change(field, { target: { value: 'Checkout' } });
+    const submit = screen.getByRole('button', { name: 'Commit locally' });
+    expect(submit).toBeDisabled();
+    if (page === 'Issues') fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+    release();
+    await waitFor(() => expect(stage).toHaveBeenLastCalledWith('burst', files.slice(1)));
+    if (page === 'Issues') {
+      fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
+      const prepare = screen.queryByRole('button', { name: 'Commit' });
+      if (prepare) fireEvent.click(prepare);
+    }
+    const ready = screen.getByRole('button', { name: 'Commit locally' });
+    await waitFor(() => expect(ready).toBeEnabled());
+    expect(unstage).toHaveBeenCalledExactlyOnceWith('burst', ['fee.ts']);
+    expect(screen.getByRole('textbox', { name: 'Commit message' })).toHaveValue('Checkout');
+    fireEvent.click(ready);
+    await waitFor(() => expect(commit).toHaveBeenCalledExactlyOnceWith('burst', 'Checkout', 'tips.md,cart.ts'));
+  } finally {
+    release();
+    stage.mockRestore();
+    unstage.mockRestore();
+    commit.mockRestore();
+  }
+});
+
+it('keeps a new file in place with its line count while Git reorders rows and refreshes numstat', async () => {
+  let staged = false;
+  let release!: () => void;
+  const hold = new Promise<void>(resolve => { release = resolve; });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action === 'read') return { document: { content: 'a\r\nb\r\n' } };
+    if (r.action !== 'review-git') return {};
+    if (r.range?.kind === 'staged') {
+      await hold;
+      return { gitFiles: [{ path: 'note.md', added: 2, removed: 0 }] };
+    }
+    if (!r.overview) return { commits: [] };
+    const a = { path: 'a.md', index_status: '?', worktree_status: '?', original_path: null };
+    const note = { ...a, path: 'note.md' };
+    return { checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaaa111', tracking: '',
+      status: {
+        repository_root: 'D:/count', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: staged ? 'note' : null,
+        entries: staged ? [{ ...note, index_status: 'A', worktree_status: ' ' }, a] : [a, note],
+      },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  const stage = vi.spyOn(git, 'stageGitPaths').mockImplementation(async (_, paths) => {
+    staged = true;
+    return { stagedPaths: paths };
+  });
+  const unstage = vi.spyOn(git, 'unstageGitPaths').mockImplementation(async (_, paths) => {
+    staged = false;
+    return { unstagedPaths: paths };
+  });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'lines', root: 'D:/count' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Commit' }));
+    const note = await screen.findByRole('button', { name: /note\.md.*\+2/ });
+    const box = screen.getByRole('checkbox', { name: 'Stage note.md' });
+    fireEvent.click(box);
+    await waitFor(() => expect(box).toHaveAttribute('aria-busy', 'false'));
+    expect(screen.getAllByRole('checkbox')[1]).toBe(box);
+    expect(note).toHaveTextContent('+2');
+    release();
+    fireEvent.click(box);
+    await waitFor(() => expect(unstage).toHaveBeenCalledExactlyOnceWith('lines', ['note.md']));
+    expect(note).toHaveTextContent('+2');
+    expect(box).not.toBeChecked();
+  } finally {
+    release();
+    stage.mockRestore();
+    unstage.mockRestore();
+  }
+});
+
+it('keeps nine files in one commit list and limits a filtered selection to its matches', async () => {
+  const files = Array.from({ length: 9 }, (_, i) => 'note-' + i + '.md');
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaa1111', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false, commit_preflight_id: 'original',
+        entries: files.map((path, i) => ({ path, index_status: i ? ' ' : 'M',
+          worktree_status: i ? 'M' : ' ', original_path: null })) },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [] });
+  const stage = vi.spyOn(git, 'stageGitPaths').mockResolvedValue({ stagedPaths: [files[8]] });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'nine', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Commit' }));
+    expect(screen.getAllByRole('checkbox')).toHaveLength(9);
+    expect(screen.getByRole('button', { name: 'Select all' })).toBeEnabled();
+    fireEvent.change(screen.getByPlaceholderText('Filter files or paths'), { target: { value: 'note-8' } });
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('button', { name: /1 staged outside filter/ })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Generate commit message' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: /Select matches/ }));
+    await waitFor(() => expect(stage).toHaveBeenCalledExactlyOnceWith('nine', ['note-8.md']));
+  } finally {
+    stage.mockRestore();
+  }
+});
+
 it('shows the commit form only while files are staged and restores its draft on restaging', async () => {
   let staged = false;
   invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
@@ -1860,13 +2205,17 @@ it('shows the commit form only while files are staged and restores its draft on 
         initialPage="work" active running={false} wide={false} messages={[]} />,
       { wrapper: IntlTestWrapper }
     );
-    expect(await screen.findByRole('button', { name: 'Stage all' })).toBeEnabled();
+    expect(await screen.findByRole('checkbox', { name: 'Stage README.md' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Group by stage' }));
+    expect(screen.getByRole('button', { name: 'Stage all' })).toBeEnabled();
     expect(screen.queryByRole('textbox', { name: 'Commit message' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Commit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Commit locally' })).toBeNull();
     expect(screen.getByRole('button', { name: 'All changes' })).toBeEnabled();
     fireEvent.click(screen.getByRole('button', { name: 'Stage README.md' }));
     const field = await screen.findByRole('textbox', { name: 'Commit message' });
-    const submit = screen.getByRole('button', { name: 'Commit' });
+    const submit = screen.getByRole('button', { name: 'Commit locally' });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Generate commit message' })).toBeEnabled());
+    expect(field).toHaveValue('');
     expect(submit).toBeDisabled();
     fireEvent.change(field, { target: { value: 'Update docs' } });
     await waitFor(() => expect(submit).toBeEnabled());
@@ -1899,26 +2248,35 @@ it('isolates commit drafts by chat, checkout and branch and offers recovery on a
   } : { commits: [] });
   const first = panel();
   fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
-  fireEvent.click(await screen.findByRole('button', { name: /Work.* 1/ }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Repository details and clone' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Workspace/ }));
   const field = () => screen.findByRole('textbox', { name: 'Commit message' });
+  const expectEmptyDraft = async () => {
+    const input = await field();
+    await waitFor(() => expect(input).not.toHaveAttribute('readonly'));
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Generate commit message' })).toBeEnabled();
+  };
+  await expectEmptyDraft();
   fireEvent.change(await field(), { target: { value: 'Draft A' } });
   first.unmount();
   const second = panel();
   fireEvent.click(screen.getByRole('button', { name: 'GitHub' }));
-  fireEvent.click(await screen.findByRole('button', { name: /Work.* 1/ }));
-  expect(await field()).toHaveValue('');
+  fireEvent.click(await screen.findByRole('button', { name: 'Repository details and clone' }));
+  fireEvent.click(await screen.findByRole('button', { name: /^Workspace/ }));
+  await expectEmptyDraft();
   second.unmount();
   const back = panel(first.scope.sessionId);
   expect(await field()).toHaveValue('Draft A');
   back.unmount();
   branch = 'feature/a';
   const topic = panel(first.scope.sessionId);
-  expect(await field()).toHaveValue('');
+  await expectEmptyDraft();
   fireEvent.change(await field(), { target: { value: 'Draft B' } });
   topic.unmount();
   root = 'D:/another';
   const other = panel(first.scope.sessionId);
-  expect(await field()).toHaveValue('');
+  await expectEmptyDraft();
   other.unmount();
   root = 'D:/fixture';
   branch = 'main';
@@ -1929,6 +2287,119 @@ it('isolates commit drafts by chat, checkout and branch and offers recovery on a
   fireEvent.change(await field(), { target: { value: 'x' } });
   fireEvent.click(await screen.findByRole('button', { name: 'Restore draft' }));
   expect(await field()).toHaveValue('Draft A');
+});
+
+it('opens the active conflict without staging it and keeps abort preview read-only', async () => {
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'topic', remote: '', head: 'aaa1111', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'topic', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false,
+        entries: [{path: 'draft.txt', index_status: 'U', worktree_status: 'U', original_path: null}] },
+      conflicts: { has_conflicts: true, operation: 'merge', total_conflicts: 1, truncated: false,
+        conflicts: [{path: 'draft.txt', code: 'UU', kind: 'both_modified', stages: [1,2,3]}] },
+    },
+  } : { commits: [] });
+  const open = vi.fn();
+  const stage = vi.spyOn(git, 'stageGitPaths').mockResolvedValue({ stagedPaths: ['draft.txt'] });
+  const abort = vi.spyOn(git, 'abortGitConflict');
+  const preview = vi.spyOn(git, 'previewGitConflictAbort').mockResolvedValue({
+    operation: 'merge', head: 'aaa1111', changedPaths: ['draft.txt'], conflictedPaths: ['draft.txt'],
+    workingDiff: '+draft', stagedDiff: '-before', workingDiffTruncated: false, stagedDiffTruncated: false,
+    blockedReasons: [], preflightId: 'snapshot',
+  });
+  window.addEventListener('codebuddy:open-workspace-file', open);
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'conflict', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Open file draft.txt' }));
+    expect(screen.getAllByText('draft.txt')).toHaveLength(1);
+    expect(open.mock.calls[0][0].detail).toEqual({ sessionId: 'conflict', filePath: 'draft.txt' });
+    fireEvent.click(screen.getByRole('button', { name: 'Abort' }));
+    const dialog = within(await screen.findByRole('group', { name: 'Abort operation' }));
+    expect(dialog.getByText('draft.txt')).toBeVisible();
+    fireEvent.click(dialog.getByText('Working tree'));
+    expect(dialog.getByText('+draft')).toBeVisible();
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    expect(abort).not.toHaveBeenCalled();
+    expect(stage).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Stage' }));
+    await waitFor(() => expect(stage).toHaveBeenCalledExactlyOnceWith('conflict', ['draft.txt']));
+  } finally {
+    window.removeEventListener('codebuddy:open-workspace-file', open);
+    stage.mockRestore();
+    preview.mockRestore();
+    abort.mockRestore();
+  }
+});
+
+it('offers unstage only for the unrelated path and does not retry a merge', async () => {
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaa1111', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false,
+        entries: ['resolution.txt', 'normal.txt'].map(path =>
+          ({ path, index_status: 'M', worktree_status: ' ', original_path: null })) },
+      conflicts: { has_conflicts: false, operation: 'merge', total_conflicts: 0, truncated: false, conflicts: [] },
+    },
+  } : { commits: [{ id: 'aaa1111', subject: 'Base' }] });
+  const resume = vi.spyOn(git, 'continueGitConflict').mockRejectedValue(new Error(
+    'Unrelated staged changes outside the conflict. Stop and preserve them before continuing or aborting: normal.txt'
+  ));
+  const unstage = vi.spyOn(git, 'unstageGitPaths').mockRejectedValue(new Error('stale'));
+  try {
+    render(<IntlProvider locale="zh-CN">
+      <WorkspaceGit scope={{ sessionId: 'conflict', root: 'D:/fixture' }} draftRef={{}}
+        active running={false} wide={false} messages={[]} />
+    </IntlProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: '继续' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('请先核对暂存内容与磁盘文件');
+    expect(unstage).not.toHaveBeenCalled();
+    fireEvent.click(within(alert).getByRole('button', { name: /取消暂存.*normal.txt/ }));
+    expect(unstage).toHaveBeenCalledExactlyOnceWith('conflict', ['normal.txt']);
+    expect(resume).toHaveBeenCalledTimes(1);
+  } finally {
+    resume.mockRestore();
+    unstage.mockRestore();
+  }
+});
+
+it('protects both copies in conflict recovery and offers restaging only for the resolution', async () => {
+  invoke.mockImplementation(async (r: PanelRequest) => r.action === 'review-git' && r.overview ? {
+    checkout: {
+      slug: '', branch: 'main', remote: '', head: 'aaa1111', tracking: '',
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: null,
+        ahead: 0, behind: 0, truncated: false,
+        entries: [['resolution.txt', 'M', 'M'], ['note.txt', 'A', 'D'], ['hours.txt', 'M', 'M']].map(
+          ([path, index_status, worktree_status]) => ({ path, index_status, worktree_status, original_path: null })) },
+      conflicts: { has_conflicts: false, operation: 'merge', total_conflicts: 0, truncated: false,
+        conflicts: [], resolution_paths: ['resolution.txt'] },
+    },
+  } : { commits: [{ id: 'aaa1111', subject: 'Base' }] });
+  const resume = vi.spyOn(git, 'continueGitConflict').mockRejectedValue(new Error(
+    'Unrelated staged changes outside the conflict. Stop and preserve them before continuing or aborting: note.txt, hours.txt'
+  ));
+  const stage = vi.spyOn(git, 'stageGitPaths').mockResolvedValue({ stagedPaths: ['resolution.txt'] });
+  try {
+    render(<IntlProvider locale="zh-CN">
+      <WorkspaceGit scope={{ sessionId: 'conflict', root: 'D:/fixture' }} draftRef={{}}
+        active running={false} wide={false} messages={[]} />
+    </IntlProvider>);
+    fireEvent.click(await screen.findByRole('button', { name: '更新暂存' }));
+    expect(stage).toHaveBeenCalledExactlyOnceWith('conflict', ['resolution.txt']);
+    await waitFor(() => expect(screen.getByRole('button', { name: '继续' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: '继续' }));
+    fireEvent.click(await screen.findByRole('button', { name: '核对已暂存文件' }));
+    await screen.findByText(/暂存版与工作区不同/);
+    expect(screen.queryByRole('button', { name: /取消.*暂存|暂存全部/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /更新暂存/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: '更新暂存 resolution.txt' })).toBeVisible();
+  } finally {
+    stage.mockRestore();
+    resume.mockRestore();
+  }
 });
 
 it('explains disk exhaustion on commit, keeps the draft and never retries automatically', async () => {
@@ -1955,10 +2426,11 @@ it('explains disk exhaustion on commit, keeps the draft and never retries automa
       </IntlProvider>
     );
     const view = render(workingTree);
-    fireEvent.click(await screen.findByRole('button', { name: /工作区 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '仓库详情与克隆' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^工作区/ }));
     const field = screen.getByPlaceholderText('简述这次改动');
     fireEvent.change(field, { target: { value: '新增小票' } });
-    const submit = screen.getByRole('button', { name: '提交' });
+    const submit = screen.getByRole('button', { name: '提交到本地' });
     fireEvent.click(submit);
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('磁盘空间不足');
@@ -1970,14 +2442,15 @@ it('explains disk exhaustion on commit, keeps the draft and never retries automa
     // The right pane unmounts its contents when the collapse animation ends.
     view.rerender(<></>);
     view.rerender(workingTree);
-    fireEvent.click(await screen.findByRole('button', { name: /工作区 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '仓库详情与克隆' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^工作区/ }));
     expect(await screen.findByRole('textbox', { name: '提交说明' })).toHaveValue('新增小票');
     expect(commit).toHaveBeenCalledTimes(2);
     expect(window.electron.newTaskDraft).not.toHaveBeenCalledWith(
       expect.objectContaining({ action: 'update', patch: { text: '' } })
     );
     commit.mockResolvedValueOnce({ branch: 'main', commit: 'bbbb222', subject: '新增小票', committedPaths: ['receipt.json'] });
-    fireEvent.click(screen.getByRole('button', { name: '提交' }));
+    fireEvent.click(screen.getByRole('button', { name: '提交到本地' }));
     await waitFor(() => expect(screen.getByRole('textbox', { name: '提交说明' })).toHaveValue(''));
     expect(window.electron.newTaskDraft).toHaveBeenLastCalledWith({
       action: 'update', key: expect.stringMatching(/^git-commit:/), patch: { text: '' }, expectedText: expect.any(String),
@@ -2115,7 +2588,7 @@ it('keeps the actual clone result after closing its panel without opening anothe
   try {
     const first = panel();
     fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
-    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(await screen.findByRole('button', { name: 'alice/test' }));
     fireEvent.click(screen.getByRole('button', { name: '克隆' }));
     first.unmount();
     panel();
@@ -2149,7 +2622,7 @@ it('keeps another chat’s unsubmitted clone URL when dismissing a background re
     other.unmount();
     const source = show();
     fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
-    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(await screen.findByRole('button', { name: 'alice/test' }));
     fireEvent.click(screen.getByRole('button', { name: '克隆' }));
     await screen.findByRole('button', { name: '打开项目' });
     source.unmount();
@@ -2200,9 +2673,9 @@ it('drops old repository pages and ignores in-flight responses when the GitHub a
     fireEvent.click(await screen.findByRole('button', { name: '加载更多' }));
     await waitFor(() => expect(githubProjects).toHaveBeenLastCalledWith(2));
     act(() => changed());
-    expect(await screen.findByText('bob/book')).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'bob/book' })).toBeVisible();
     await act(async () => finish({ login: 'alice', repos: ['alice/late'] }));
-    expect(screen.queryByText(/^alice\//)).toBeNull();
+    expect(screen.queryByRole('button', { name: /^alice\// })).toBeNull();
     expect(githubProjects).toHaveBeenLastCalledWith(1);
   } finally { window.electron = old; }
 });
@@ -2217,7 +2690,7 @@ it('leaves the clone form when opening the completed project without changing ch
   try {
     render(<IntlProvider locale="zh-CN"><GitHubProjectButton onOpen={open} /></IntlProvider>);
     fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
-    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(await screen.findByRole('button', { name: 'alice/test' }));
     fireEvent.click(screen.getByRole('button', { name: '克隆' }));
     fireEvent.click(await screen.findByRole('button', { name: '打开项目' }));
     expect(open).toHaveBeenCalledWith('D:/fixture/test-3');
@@ -2238,7 +2711,7 @@ it('explains disk exhaustion during a clone and leaves the URL ready to retry', 
   try {
     render(<IntlProvider locale="zh-CN"><GitHubProjectButton /></IntlProvider>);
     fireEvent.click(screen.getByRole('button', { name: '从 GitHub 克隆' }));
-    fireEvent.click(await screen.findByText('alice/test'));
+    fireEvent.click(await screen.findByRole('button', { name: 'alice/test' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '克隆' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('磁盘空间不足');
@@ -2287,7 +2760,7 @@ it('keeps history mounted when opening the branch picker or refreshing the same 
   await waitFor(() => expect(requests).toBe(1));
   expect(screen.queryByText('Original revision')).toBeNull();
   release();
-  expect(await screen.findByRole('button', { name: 'Timeline' })).toHaveAttribute('aria-pressed','true');
+  expect(await screen.findByRole('region', { name: 'Timeline' })).toBeVisible();
   const original = await screen.findByText('Original revision');
   expect(requests).toBe(1);
   const list = original.closest('.wg-pane')!;
@@ -2296,6 +2769,7 @@ it('keeps history mounted when opening the branch picker or refreshing the same 
   const file = await screen.findByText('two.md');
   fireEvent.click(file);
   for (const tab of ['PR & checks', 'Issues', 'Workspace']) {
+    if (tab === 'Workspace') fireEvent.click(screen.getByRole('button', { name: 'Repository details and clone' }));
     fireEvent.click(screen.getByRole('button', { name: tab }));
     expect(file).not.toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));
@@ -2308,9 +2782,10 @@ it('keeps history mounted when opening the branch picker or refreshing the same 
   const oldElectron = window.electron;
   try {
     window.electron = { ...oldElectron, githubProjects: vi.fn().mockResolvedValue({ login: 'alice', repos: [] }) };
+    fireEvent.click(screen.getByRole('button', { name: 'Repository details and clone' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clone from GitHub' }));
     fireEvent.keyDown(await screen.findByRole('textbox', { name: 'Search or paste a GitHub URL' }), { key: 'Escape' });
-    expect(screen.getByRole('button', { name: 'Clone from GitHub' })).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Clone from GitHub' })).toHaveFocus());
     row = screen.getByText('Original revision');
     expect(row.closest('.wg-pane')?.scrollTop).toBe(245);
   } finally {
@@ -2675,11 +3150,11 @@ it('bounds large Git lists and restores the workspace after leaving the tab', as
       initialPage="work" active={active} running={false} wide={false} messages={[]} />;
     const {container, rerender} = render(view(true), { wrapper: IntlTestWrapper });
     await screen.findByText('item-0');
-    const pane = container.querySelector('.wg-pane')!;
-    fireEvent.scroll(pane, { target: {scrollTop: 1280} });
+    const list = () => container.querySelector('.wg-selection-list')!;
+    fireEvent.scroll(list(), { target: {scrollTop: 1280} });
     rerender(view(false));
     rerender(view(true));
-    expect(container.querySelector('.wg-pane')?.scrollTop).toBe(1280);
+    expect(list().scrollTop).toBe(1280);
     expect(container.querySelectorAll('.wg-file').length).toBeLessThan(100);
   } finally {
     vi.unstubAllGlobals();

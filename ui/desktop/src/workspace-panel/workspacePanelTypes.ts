@@ -137,12 +137,23 @@ export interface GitCheckout {
   noRemotes?: boolean;
   separatePushTarget?: boolean;
 }
+interface GithubListItem {
+  number: number;
+  title: string;
+  author?: { login: string } | null;
+  comments?: { totalCount: number };
+  updatedAt?: string;
+}
+
 export interface GithubOverview {
   nameWithOwner: string;
   defaultBranchRef: { name: string } | null;
   ref: { target: { oid: string; statusCheckRollup: { state: string } | null } } | null;
-  pullRequests: { nodes: { number: number; title: string; headRefName: string; headRefOid: string; baseRefName: string }[] };
-  issues: { nodes: { number: number; title: string }[] };
+  pullRequests: { nodes: (GithubListItem & {
+    headRefName: string; headRefOid: string; baseRefName: string;
+    changedFiles?: number; additions?: number; deletions?: number;
+  })[] };
+  issues: { nodes: GithubListItem[] };
 }
 export interface PanelOpenItem {
   id?: string;

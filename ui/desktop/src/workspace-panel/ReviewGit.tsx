@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import type { GitFileStat, GitRange, PanelReply, PanelScope } from './workspacePanelTypes';
 import { useReviewText } from './ReviewRange';
 import { FileChangeDiff } from '../components/codepro/CodeProFileChange';
@@ -31,58 +31,80 @@ export function useGitComparison(
   scope: PanelScope,
   range: GitRange | undefined,
   revision: number,
-  { file, groupUntracked }: { file?: GitFileStat; groupUntracked?: boolean } = {}
+  { file, groupUntracked, background, snapshot }: { file?: GitFileStat; groupUntracked?: boolean; background?: boolean; snapshot?: string } = {}
 ) {
-  const [result, setResult] = useState<{ key: string; reply?: PanelReply; failed?: boolean }>();
-  const key = JSON.stringify([scope, range, revision, file?.path, file?.previous, file?.untracked, groupUntracked]);
+  const [result, setResult] = useState<{ key: string; revision: number; reply?: PanelReply; failed?: boolean }>();
+  // Keep a timeline preview visible during polling only for the same file and range.
+  const key = JSON.stringify([scope, range, snapshot, background ? null : revision, file?.path, file?.previous, file?.untracked, groupUntracked]);
+  // A slow disk read must survive polling. Coalesce ticks into one follow-up,
+  // but discard responses immediately on a file, range or index change.
+  const running = useRef<{ revision: number } | undefined>(undefined);
+  useEffect(() => () => { running.current = undefined; }, [key]);
   useEffect(() => {
     if (!range) return;
-    let canceled = false;
-    const request = file?.untracked
-      ? window.electron.workspacePanel({ scope, action: 'read', path: file.path })
-      : window.electron.workspacePanel({
-        action: 'review-git',
-        scope,
-        range,
-        file: file?.path,
-        previous: file?.previous,
-        groupUntracked,
-      });
-    request.then(
-      (reply) => {
-        if (!canceled) setResult({ key, reply });
-      },
-      () => {
-        if (!canceled) setResult({ key, failed: true });
+    if (running.current) {
+      running.current.revision = revision;
+      return;
+    }
+    const job = { revision };
+    running.current = job;
+    const read = async () => {
+      while (running.current === job) {
+        const started = job.revision;
+        try {
+          const reply = await window.electron.workspacePanel(file?.untracked
+            ? { scope, action: 'read', path: file.path }
+            : { action: 'review-git', scope, range, file: file?.path, previous: file?.previous, groupUntracked });
+          if (running.current === job) setResult({ key, revision: started, reply });
+        } catch {
+          if (running.current === job) setResult({ key, revision: started, failed: true });
+        }
+        if (started === job.revision) break;
       }
-    );
-    return () => {
-      canceled = true;
+      if (running.current === job) running.current = undefined;
     };
+    void read();
   }, [scope, range, revision, key, file?.path, file?.previous, file?.untracked, groupUntracked]);
   return result?.key === key ? result : undefined;
 }
+
+export const isProseFile = (path: string) => /\.(md|mdx|markdown|txt)$/i.test(path);
 
 export const GitPatch = memo(function GitPatch({
   scope,
   range,
   file,
   revision,
+  background,
 }: {
   scope: PanelScope;
   range: GitRange;
   file: GitFileStat;
   revision: number;
+  background?: boolean;
 }) {
-  const t = useReviewText();
   const result = useGitComparison(
     scope,
     file.binary ? undefined : range,
     revision,
-    { file }
+    { file, background }
   );
-  if (!file.binary && !result) return <ReviewLoading patch />;
+  return <GitPatchContent scope={scope} file={file} result={result} background={background} />;
+});
+
+export function GitPatchContent({ scope, file, result, background }: {
+  scope: PanelScope;
+  file: GitFileStat;
+  result: ReturnType<typeof useGitComparison>;
+  background?: boolean;
+}) {
+  const t = useReviewText();
+  if (!file.binary && !result && (scope.sessionId || !file.untracked)) return background
+    ? <div role="status" aria-label={t('Loading diff', '正在读取文件差异', '正在讀取檔案差異')} className="wg-loading-line"><Skeleton /></div>
+    : <ReviewLoading patch />;
   const doc = result?.reply?.document;
+  if (!scope.sessionId && (file.binary || file.untracked))
+    return <p className="m-3 text-text-secondary">{t('Open this file in its repository chat', '请在该仓库的聊天中打开文件', '請在該倉庫的聊天中開啟檔案')}</p>;
   if (file.binary || (file.untracked && (!doc || doc.binary || doc.media)))
     return (
       <button
@@ -109,6 +131,7 @@ export const GitPatch = memo(function GitPatch({
         {t('Diff unavailable. Refresh to retry.', '暂无差异，请刷新重试', '暫無差異，請重新整理')}
       </p>
     );
+  if (background) patch = patch.replace(/\r?\n$/, '');
   const start = patch.indexOf('\n@@ ');
   return (
     <>
@@ -124,4 +147,4 @@ export const GitPatch = memo(function GitPatch({
       )}
     </>
   );
-});
+}

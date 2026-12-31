@@ -53,15 +53,16 @@ function decode(checkout: GitCheckout) {
 
 // The Git request can outlive its tab. Keep only in-flight operations, keyed by
 // workspace, and refresh whichever view is mounted when the request finishes.
-type GitAction = { label: string; linking: boolean };
+type GitAction = { label: string; linking: boolean; indexOnly: boolean };
+type Refresh = (invalidateRemote: boolean, indexOnly: boolean) => Promise<void> | undefined;
 const actions = new Map<string, GitAction>();
 const views = new Set<{
   root: string;
   show: (action: GitAction | undefined) => void;
-  refresh: (invalidateRemote: boolean) => Promise<void> | undefined;
+  refresh: Refresh;
 }>();
 
-export function useGitOperation(root: string, refresh: (invalidateRemote: boolean) => Promise<void> | undefined) {
+export function useGitOperation(root: string, refresh: Refresh) {
   const [action, setAction] = useState(() => actions.get(root));
   useLayoutEffect(() => {
     const view = { root, show: setAction, refresh };
@@ -70,22 +71,22 @@ export function useGitOperation(root: string, refresh: (invalidateRemote: boolea
     return () => { views.delete(view); };
   }, [root, refresh]);
 
-  function begin(label: string, linking = false) {
+  function begin(label: string, linking = false, indexOnly = false) {
     if (actions.has(root)) return;
-    const next = { label, linking };
+    const next = { label, linking, indexOnly };
     actions.set(root, next);
     for (const view of views) if (view.root === root) view.show(next);
     return async (invalidateRemote = false) => {
       try {
         const current = [...views].filter(view => view.root === root);
-        await Promise.all(current.map(view => view.refresh(invalidateRemote)));
+        await Promise.all(current.map(view => view.refresh(invalidateRemote, indexOnly)));
       } finally {
         actions.delete(root);
         for (const view of views) if (view.root === root) view.show(undefined);
       }
     };
   }
-  return { action: action?.label, linking: action?.linking, begin };
+  return { action: action?.label, linking: action?.linking, indexOnly: action?.indexOnly, begin };
 }
 
 export function useGitOverview(
@@ -96,13 +97,16 @@ export function useGitOverview(
   includeFiles = false
 ) {
   const [local, setLocal] = useState<ReturnType<typeof decode> | null>();
+  const [localRevision, setLocalRevision] = useState(0);
   const [cloud, setCloud] = useState<{ key: string; data?: GithubOverview; time: number; blocked?: 'disabled' | 'unset' }>();
   const [error, setError] = useState(false);
   const [pending, setPending] = useState(false);
-  const request = useRef<((force: boolean, invalidateRemote?: boolean) => Promise<void> | undefined) | undefined>(undefined);
-  const refresh = useCallback((invalidateRemote = false) => {
+  // Index writes need a fresh local preflight, not a forced GitHub lookup.
+  type ReadMode = boolean | 'index';
+  const request = useRef<((force: ReadMode, invalidateRemote?: boolean) => Promise<void> | undefined) | undefined>(undefined);
+  const refresh = useCallback((invalidateRemote = false, indexOnly = false) => {
     if (invalidateRemote) setCloud(undefined);
-    return request.current?.(true, invalidateRemote);
+    return request.current?.(indexOnly ? 'index' : true, invalidateRemote);
   }, []);
   const { receipt, pushes } = useMemo(() => turnReceipts(messages), [messages]);
   // The file list needs more detail, not a new remote subscription.
@@ -116,14 +120,14 @@ export function useGitOverview(
     let loading: Promise<void> | undefined;
     let cancelled = false,
       again = false,
-      reset = false;
+      reset: ReadMode = false;
     let compactOnly = false;
     let cloudAt = 0,
       lastKey = '',
       lastTracking = '',
       remoteSeq = 0;
-    const readLocal = async (force: boolean) => {
-      if (force) setPending(true);
+    const readLocal = async (force: ReadMode) => {
+      if (force === true) setPending(true);
       try {
         const detailed = files.current && (!compactOnly || force);
         const { checkout } = await window.electron.workspacePanel({
@@ -137,6 +141,7 @@ export function useGitOverview(
           compactOnly = !!next?.status.entries.some(file => file.indexStatus === '?' && file.path.endsWith('/'));
         }
         setLocal(next);
+        setLocalRevision(value => value + 1);
         setError(false);
         const key = checkout && remoteKey(checkout);
         if (!checkout?.slug || next?.status.detached || !key) {
@@ -148,7 +153,7 @@ export function useGitOverview(
         // Push updates tracking without changing HEAD. If GitHub already confirmed that
         // commit, don't flash an unknown state while the local tracking ref catches up.
         const trackingChanged = checkout.tracking !== lastTracking;
-        if (force || key !== lastKey || trackingChanged || Date.now() - cloudAt > 30000) {
+        if (force === true || key !== lastKey || trackingChanged || Date.now() - cloudAt > 30000) {
           if (trackingChanged) {
             setCloud((old) => (old?.data?.ref?.target.oid === checkout.head ? old : undefined));
           }
@@ -187,11 +192,11 @@ export function useGitOverview(
     };
     // A write may finish during an older poll. Its caller must wait for the
     // queued checkout read, while GitHub verification continues independently.
-    const read = (force: boolean): Promise<void> | undefined => {
+    const read = (force: ReadMode): Promise<void> | undefined => {
       if (cancelled || document.hidden) return;
       if (loading) {
         again = true;
-        reset ||= force;
+        if (force && reset !== true) reset = force;
         return loading;
       }
       loading = readLocal(force).finally(() => {
@@ -243,5 +248,5 @@ export function useGitOverview(
   useEffect(() => () => clearTimeout(scheduled.current), []);
   const c = local?.checkout;
   const verified = c && cloud?.key === remoteKey(c) ? cloud : undefined;
-  return { local, cloud: verified, error, refresh, pending };
+  return { local, localRevision, cloud: verified, error, refresh, pending };
 }

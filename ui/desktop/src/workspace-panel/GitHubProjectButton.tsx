@@ -228,7 +228,7 @@ export function useGitHubProject({ draft, scope, disabled, revision, linking, be
   }} />;
   // An initialized checkout already shows the operation in its status row.
   const linkButtons = scope && (pending || empty || !linking) && (
-    <div className={empty ? "contents" : "flex flex-wrap items-center justify-center gap-1"}>
+    <div className={empty ? "contents" : "wg-connect"}>
       {pending ? (
         <ProjectForm page="retry" pending={pending} scope={scope} disabled={disabled || checking}
           linking={linking} beginLink={beginLink} onPending={setPending} />
@@ -254,7 +254,7 @@ export function useGitHubProject({ draft, scope, disabled, revision, linking, be
       linking={linking} beginLink={beginLink} onOpen={onOpen} onPending={setPending} close={() => setPage(undefined)}
       onBack={() => { backTo.current = page; }} />
   );
-  return { form, cloneButton, linkButtons, status, checking: !!scope && checking, linkError: receipt?.failed };
+  return { form, cloneButton, linkButtons, pending, status, checking: !!scope && checking, linkError: receipt?.failed };
 }
 
 // The workspace creator already has its own surface. Never stack another dialog over it.
@@ -383,7 +383,7 @@ export function ProjectForm({ page, project, draft, scope, disabled, linking, be
   }
   const search = !create && !retry;
   const submitButton = (
-    <Button type="submit" size={close ? 'default' : 'sm'} variant={close ? 'default' : 'outline'}
+    <Button type="submit" size={close ? 'default' : 'sm'} variant="default"
       className={search ? 'relative h-10 px-3' : undefined}
       aria-busy={busy} disabled={!ready || busy || disabled}
       data-github-request={!cloning && scope ? JSON.stringify([scope.sessionId, scope.root, mode, slug]) : undefined}>
@@ -409,11 +409,15 @@ export function ProjectForm({ page, project, draft, scope, disabled, linking, be
       }} />}
       {(!cloning || !job || job.failure) && (
         <form className="flex min-h-0 flex-col gap-3" onSubmit={event => { event.preventDefault(); void submit(); }}>
-          {!close ? <div className="flex flex-wrap items-center gap-2">
-            <span className="min-w-28 flex-1 text-xs [overflow-wrap:anywhere]">{pending} · {t('Not linked', '尚未关联', '尚未關聯')}</span>
+          {!close ? <div className="wg-disconnected">
+            <strong>{t('Repository created', '私有仓库已创建', '私人儲存庫已建立')}</strong>
+            <span dir="auto">{pending}</span>
+            <small>{t('This folder is not linked yet.', '尚未关联到当前文件夹', '尚未關聯至目前資料夾')}</small>
             {submitButton}
           </div> : cloning ? <p className="text-text-secondary">{t('Clone into a new workspace folder.', '将克隆到默认工作区的新文件夹。', '將複製到預設工作區的新資料夾。')}</p>
-            : <p className="truncate text-text-secondary" title={scope?.root}>{scope?.root.split(/[\\/]/).pop()}</p>}
+            : <p className="wg-project-target" title={scope?.root}>
+                {t('Current folder','当前文件夹','目前資料夾')}<span dir="auto">{scope?.root}</span>
+              </p>}
           {close && (retry ? <p className="[overflow-wrap:anywhere]">{pending} · {t('Created, not linked yet', '已创建，尚未关联', '已建立，尚未關聯')}</p> :
             <div className="flex shrink-0 gap-2">
               <label className="cbd-field flex h-10 min-w-0 flex-1 items-center gap-1" aria-busy={loading}>
@@ -435,17 +439,17 @@ export function ProjectForm({ page, project, draft, scope, disabled, linking, be
             </div>)}
           {close && !cloning && !retry && <small className="text-text-secondary">{t('No files will be uploaded.', '仅关联当前目录，不上传文件。', '僅關聯目前目錄，不上傳檔案。')}</small>}
           {search && (
-            <div className="max-h-[42vh] overflow-y-auto">
+            <div className="wg-project-list max-h-[42vh] overflow-y-auto">
               {!loading && !failure && !ready && !matches.length && <p className="text-xs text-text-secondary">{t('No matches. Paste a repository URL.', '当前列表无匹配项，可粘贴仓库链接。', '目前沒有相符項目，可貼上儲存庫連結。')}</p>}
               {ready && !selected && <p className="px-2 py-1 [overflow-wrap:anywhere]">
                 {t('Target', '目标仓库', '目標儲存庫')} · {slug}
               </p>}
               {matches.map(repo => (
-                <button type="button" key={repo} title={repo} disabled={busy}
+                <button type="button" key={repo} aria-label={repo} title={repo} disabled={busy}
                   className="flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-background-secondary aria-pressed:bg-background-secondary"
                   aria-pressed={selected === repo} onClick={() => setValue(repo)}>
                   <Github size={15} className="shrink-0" />
-                  <span className={selected === repo ? 'min-w-0 [overflow-wrap:anywhere]' : 'truncate'}>{repo}</span>
+                  <span className={selected === repo ? 'min-w-0 [overflow-wrap:anywhere]' : 'truncate'}><span className="text-text-secondary">{repo.split('/')[0]} / </span><strong>{repo.split('/')[1]}</strong></span>
                 </button>
               ))}
               {more && !loading && <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setIndex(index + 1)}>
@@ -464,8 +468,8 @@ export function ProjectForm({ page, project, draft, scope, disabled, linking, be
               : t('Check the address, connection and access.', '请检查仓库地址、网络和访问权限。', '請檢查儲存庫位址、網路和存取權限。')}
           </p>}
           {retry && scope && (
-            <div className="flex flex-wrap items-center gap-1 text-xs text-text-secondary">
-              <button type="button" className="text-action hover:underline" disabled={disabled || busy}
+            <div className="wg-discard">
+              <button type="button" className="hover:underline" disabled={disabled || busy}
                 data-github-request={JSON.stringify([scope.sessionId, scope.root, 'discard', slug])}
                 onClick={() => void submit(true)}>
                 {t('Discard pending link', '放弃本次关联', '放棄本次關聯')}

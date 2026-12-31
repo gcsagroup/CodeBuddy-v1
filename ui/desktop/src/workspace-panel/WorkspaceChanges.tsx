@@ -1,7 +1,7 @@
 import { GitFileRows } from './GitFileRows';
 import { workspaceScope } from '../acp/chatSessionStore';
 import { ReviewRange, useReviewText } from './ReviewRange';
-import { GitPatch, ReviewLoading, useGitComparison } from './ReviewGit';
+import { GitPatch, isProseFile, ReviewLoading, useGitComparison } from './ReviewGit';
 import type { GitFileStat } from './workspacePanelTypes';
 import type { ConversationChangeFile } from '../components/codepro/conversationChanges';
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -232,7 +232,7 @@ export function WorkspaceChanges({
   const range = selection?.range;
   const [revision, refresh] = useState(0);
   const [sorted, setSorted] = useState(!!review?.sort);
-  const [wrap, setWrap] = useState(!!review?.wrap);
+  const [wrapOverride, setWrap] = useState(review?.wrap);
   const [tree, setTree] = useState(false);
   const comparison = useGitComparison(scope, active ? range : undefined, revision, {
     groupUntracked: selection?.groupUntracked,
@@ -271,6 +271,7 @@ export function WorkspaceChanges({
     };
   }, [gitId, gitFiles, sorted]);
   const files = git?.files ?? visible[0]?.files ?? [];
+  const wrap = wrapOverride ?? (files.length > 0 && files.every(file => isProseFile(file.path)));
   const totals = git ?? visible[0];
   const viewport = useRef<HTMLDivElement>(null);
   const destination = useRef<globalThis.HTMLLIElement>(null);
@@ -448,8 +449,8 @@ export function WorkspaceChanges({
               openConversationChange({ sessionId, range: { kind: 'branch', ref: range.ref,
                 compare: mode === 'incoming' || mode === 'tips' ? mode : undefined } });
             }}>
-            <option value="current">{t('Common base → current', '共同祖先 → 当前分支', '共同祖先 → 目前分支')}</option>
-            <option value="incoming">{t('Common base → selected', '共同祖先 → 所选分支', '共同祖先 → 所選分支')}</option>
+            <option value="current">{t('Changes on current branch', '当前分支的改动', '目前分支的變更')}</option>
+            <option value="incoming">{t('Changes on selected branch', '所选分支的改动', '所選分支的變更')}</option>
             <option value="tips">{t('Selected tip → current tip', '所选分支 → 当前分支（最新版本）', '所選分支 → 目前分支（最新版本）')}</option>
           </select>
         </div>
@@ -487,15 +488,18 @@ export function WorkspaceChanges({
         }}
       >
         {loading && <ReviewLoading />}
-        {range && !loading && !files.length && (
+        {range?.kind === 'uncommitted' && !loading && !!stagedCount && (
+          <div className="flex flex-wrap items-center gap-x-2 px-3 py-2 text-xs text-text-secondary">
+            {!files.length && t('Working files match the last commit.', '工作区文件与上次提交一致。', '工作區檔案與上次提交一致。')}
+            <button className="text-action hover:underline" onClick={() => openConversationChange({ sessionId, range: { kind: 'staged' } })}>
+              {t(`Review staged files (${stagedCount})`, `本次将提交 ${stagedCount} 个文件 · 查看已暂存内容`, `本次將提交 ${stagedCount} 個檔案 · 檢視已暫存內容`)}
+            </button>
+          </div>
+        )}
+        {range && !loading && !files.length && !stagedCount && (
           <p className="p-3 text-text-secondary">
             {unrelated ? t('No common ancestor. Compare the two tips instead.', '没有共同祖先，请选择比较两个分支的最新版本。', '沒有共同祖先，請選擇比較兩個分支的最新版本。')
-              : stagedCount ? <>
-                {t('Working files match the last commit.', '工作区文件与上次提交一致。', '工作區檔案與上次提交一致。')}
-                <button className="ms-1 underline" onClick={() => openConversationChange({ sessionId, range: { kind: 'staged' } })}>
-                  {t(`Review staged files (${stagedCount})`, `查看已暂存的 ${stagedCount} 个文件`, `檢視已暫存的 ${stagedCount} 個檔案`)}
-                </button>
-              </> : gitFiles
+              : gitFiles
               ? t('No changes', '暂无变更', '暫無變更')
               : t('Unable to load changes', '无法加载变更', '無法載入變更')}
           </p>

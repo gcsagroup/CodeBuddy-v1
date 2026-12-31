@@ -5,6 +5,25 @@ import * as codePreview from './WorkspaceCodePreview';
 import { WorkspaceChanges } from './WorkspaceChanges';
 import type { Message } from '../types/message';
 
+it('keeps the staged review reachable alongside unrelated working changes', async () => {
+  const previous = window.electron.workspacePanel;
+  const opened = vi.fn();
+  window.addEventListener('codebuddy:open-conversation-change', opened);
+  window.electron.workspacePanel = vi.fn().mockResolvedValue({
+    gitFiles: [{ path: 'other.txt', added: 1, removed: 1 }], stagedCount: 1,
+  });
+  try {
+    render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
+      selection={{range:{kind:'uncommitted'}}}/>, {wrapper:IntlTestWrapper});
+    expect(await screen.findByRole('button', { name: /other.txt/ })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Review staged files (1)' }));
+    expect(opened.mock.calls[0][0].detail).toEqual({sessionId:'parent', range:{kind:'staged'}});
+  } finally {
+    window.removeEventListener('codebuddy:open-conversation-change', opened);
+    window.electron.workspacePanel = previous;
+  }
+});
+
 const metadata = { agentVisible: true, userVisible: true };
 const user = (id: string): Message => ({
   id,
@@ -190,6 +209,10 @@ it('keeps a staged deletion and an untracked replacement at the same path indepe
     render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
       selection={{range:{kind:'uncommitted'}}}/>, {wrapper:IntlTestWrapper});
     const rows = await screen.findAllByRole('button', {name:/draft.txt/});
+    const wrap = screen.getByRole('button', { name: 'Wrap lines' });
+    expect(wrap).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(wrap);
+    expect(wrap).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(rows[0]);
     expect(rows[0]).toHaveAttribute('aria-expanded', 'true');
     expect(rows[1]).toHaveAttribute('aria-expanded', 'false');
@@ -207,6 +230,7 @@ it('shows Git files separately and loads the selected patch only after expansion
     render(<WorkspaceChanges sessionId="parent" workspaceRoot="/fixture" messages={[]}
       selection={{range:{kind:'staged'}}}/>, {wrapper:IntlTestWrapper});
     const row = await screen.findByRole('button',{name:/item.ts/});
+    expect(screen.getByRole('button', { name: 'Wrap lines' })).toHaveAttribute('aria-pressed', 'false');
     expect(read).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(diffText('+staged'))).toBeNull();
     fireEvent.click(row);

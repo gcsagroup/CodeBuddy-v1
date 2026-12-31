@@ -2,6 +2,7 @@ type Translate = (en: string, zh: string, tw: string) => string;
 
 const extraStaged = /^Unrelated staged changes outside the conflict\. Stop and preserve them before continuing or aborting: ([\s\S]+)$/;
 const splitPush = /^Push blocked: diverged (\d+)\/(\d+)$/;
+const splitPull = /^Fast-forward failed: diverged (\d+)\/(\d+)$/;
 const notFastForward = 'Push would not fast-forward the remote; reconcile the branches first';
 const fetchFirst = 'Remote changed; fetch or pull before reviewing the push';
 
@@ -9,6 +10,7 @@ export function gitRecovery(message: string) {
   const reason = message.replace(/^(?:Error: )+/, '');
   const extra = extraStaged.exec(reason);
   if (extra) return { page: 'work' as const, path: extra[1] };
+  if (splitPull.test(reason)) return { page: 'history' as const, diverged: true };
   if (splitPush.test(reason) || reason === notFastForward || reason === fetchFirst)
     return { page: 'history' as const };
   return undefined;
@@ -42,12 +44,40 @@ export function gitFailure(message: string, t: Translate) {
   if (reason === 'Git status changed after approval; review conflict resolution again')
     return t('Git status changed. Review the conflict resolution again.',
       '仓库状态已变化，请重新核对冲突处理结果。', '倉庫狀態已變更，請重新核對衝突處理結果。');
-  const diverged = /^Fast-forward failed: diverged (\d+)\/(\d+)$/.exec(reason);
+  if (reason.startsWith('Git cannot determine the commit identity.'))
+    return t('Set your Git user name and email, then try again.',
+      '请先设置 Git 用户名和邮箱，再重试。', '請先設定 Git 使用者名稱和電子郵件，再重試。');
+  if (reason.startsWith('Merge commits require a mainline choice'))
+    return t('Reverting a merge requires choosing which parent to keep. Use Git to choose it.',
+      '撤销合并需要指定保留哪条分支的历史，请在 Git 中操作。', '復原合併需要指定保留哪條分支的歷史，請在 Git 中操作。');
+  if (reason === 'Remote branch not found; refresh the branch list and try again')
+    return t('Remote branch not found. Refresh the branch list.',
+      '找不到远端分支，请刷新分支列表。', '找不到遠端分支，請重新整理分支清單。');
+  if (reason === 'Remote branch changed; refresh the branch list and try again' ||
+      reason === 'The upstream branch changed; refresh the repository and try again' ||
+      reason === 'Checkout or remote changed after approval; review the pull again' ||
+      reason === 'Checkout or remote changed during fetch; refresh the repository and try again')
+    return t('The local or remote branch changed. Refresh and review both branches before retrying.',
+      '本地或远端分支已变化，请刷新并核对分支后重试。', '本機或遠端分支已變更，請重新整理並核對分支後重試。');
+  if (reason === 'Commit or restore local changes before pulling')
+    return t('Commit or stash local changes before pulling.',
+      '请先提交或储藏本地修改，再拉取。', '請先提交或貯藏本機變更，再拉取。');
+  if (reason === 'An untracked or ignored path overlaps this merge')
+    return t('A local untracked or ignored file would be overwritten. Move it to a safe location before merging.',
+      '合并可能覆盖未跟踪或已忽略的文件，请先将这些文件移到安全位置。', '合併可能覆寫未追蹤或已忽略的檔案，請先將這些檔案移到安全位置。');
+  if (reason.startsWith('Custom merge drivers require the original Git workflow') ||
+      reason.startsWith('Branch mergeOptions require the original Git workflow'))
+    return t('This branch uses custom merge settings. Use the repository’s usual Git workflow.',
+      '此分支有自定义合并配置，请用仓库原有的 Git 流程操作。', '此分支有自訂合併設定，請用儲存庫原有的 Git 流程操作。');
+  if (reason.startsWith('Use the configured commit-signing workflow'))
+    return t('Use the repository’s configured commit signing workflow.',
+      '此仓库已启用提交签名，请使用原有的签名流程。', '此儲存庫已啟用提交簽章，請使用原有的簽章流程。');
+  const diverged = splitPull.exec(reason);
   if (diverged) {
     const [, local, remote] = diverged;
-    return t('Commits on both sides. Review history before merging.',
-      '本地有 ' + local + ' 个新提交，远端有 ' + remote + ' 个。本次未合并，请先查看时间线。',
-      '本機有 ' + local + ' 個新提交，遠端有 ' + remote + ' 個。本次未合併，請先檢視時間軸。');
+    return t('Both branches have new commits. Review the timeline before choosing Merge.',
+      '本地有 ' + local + ' 个新提交，远端有 ' + remote + ' 个。核对时间线后可选择“合并”。',
+      '本機有 ' + local + ' 個新提交，遠端有 ' + remote + ' 個。核對時間軸後可選擇「合併」。');
   }
   const overwrite = /^Git switch failed: would overwrite (.+)$/.exec(reason);
   if (overwrite) return t('Commit or stash these files before switching: ',
@@ -55,7 +85,7 @@ export function gitFailure(message: string, t: Translate) {
   const markers = /^Staged conflict markers: (.+)$/.exec(reason);
   if (markers) return t('Resolve conflict markers and stage again: ',
     '暂存内容仍有冲突标记，请处理后重新暂存：', '暫存內容仍有衝突標記，請處理後重新暫存：') + markers[1];
-  if (reason === 'git merge failed (128)' || reason === 'git switch failed (1)')
+  if (reason === 'git merge failed (128)' || reason === 'git merge failed (1)' || reason === 'git switch failed (1)')
     return t('Git stopped the operation. Check local changes and branch status.',
       '操作未完成，请检查本地修改和分支状态。', '操作未完成，請檢查本機修改和分支狀態。');
   return undefined;

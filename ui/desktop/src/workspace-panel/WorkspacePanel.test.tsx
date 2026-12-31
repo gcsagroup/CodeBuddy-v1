@@ -1569,6 +1569,7 @@ it('keeps the pull in progress until the new checkout is read even with an older
     const button = screen.getByRole('button', { name: 'Pull' });
     await act(async () => { fireEvent.click(button); });
     expect(pull).toHaveBeenCalledTimes(1);
+    expect(pull.mock.calls[0][1]).toEqual({ remote: 'origin', branch: 'main', expected_head: next });
     expect(screen.queryByText(/Remote differs/)).toBeNull();
     await act(async () => finishPoll());
     await waitFor(() => expect(reads).toBeGreaterThanOrEqual(3));
@@ -1579,6 +1580,56 @@ it('keeps the pull in progress until the new checkout is read even with an older
   } finally {
     finishPoll();
     finishPullRead();
+    pull.mockRestore();
+  }
+});
+
+it('shows Merge for a verified diverged upstream and reuses the pull action', async () => {
+  const head = 'a'.repeat(40);
+  const remote = 'b'.repeat(40);
+  const parent = 'c'.repeat(40);
+  let fetched = false;
+  const pull = vi.spyOn(git, 'pullGitBranch').mockResolvedValue({
+    branch: 'main', remote: 'origin', status: 'pulled', operation: 'pull',
+  }).mockImplementationOnce(async () => {
+    fetched = true;
+    throw new Error('Fast-forward failed: diverged 1/1');
+  });
+  invoke.mockImplementation(async (r: PanelRequest) => {
+    if (r.action !== 'review-git') return {};
+    if (!r.overview) return { commits: [
+      { id: head, subject: 'Integrated both lines', isMerge: true },
+      { id: parent, subject: 'First change' },
+    ], branches: [] };
+    if (r.overview === 'github') return { githubBranch: 'main', github: {
+      nameWithOwner: 'octo/demo', ref: { target: { oid: remote } }, issues: { nodes: [] }, pullRequests: { nodes: [] },
+    } };
+    return { checkout: {
+      slug: 'octo/demo', branch: 'main', remote: 'origin', head, tracking: fetched ? remote : head,
+      status: { repository_root: 'D:/fixture', branch: 'main', detached: false, upstream: 'origin/main',
+        ahead: 1, behind: 1, entries: [], truncated: false },
+      conflicts: { has_conflicts: false, operation: 'none', total_conflicts: 0, truncated: false, conflicts: [] },
+    } };
+  });
+  try {
+    render(<WorkspaceGit scope={{ sessionId: 'team', root: 'D:/fixture' }}
+      active running={false} wide={false} messages={[]} />, { wrapper: IntlTestWrapper });
+    await screen.findByRole('button', { name: 'Revert ccccccc' });
+    expect(screen.queryByRole('button', { name: 'Revert aaaaaaa' })).toBeNull();
+    await screen.findByText(/Remote differs/);
+    fireEvent.click(screen.getByRole('button', { name: 'Pull' }));
+    const button = await screen.findByRole('button', { name: 'Merge' });
+    expect(pull).toHaveBeenCalledTimes(1);
+    expect(pull.mock.calls[0][1]).toEqual({ remote: 'origin', branch: 'main', expected_head: remote });
+    expect(screen.getByText(/Both branches have new commits/)).toBeVisible();
+    expect(button).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Pull' })).toBeNull();
+    await act(async () => { fireEvent.click(button); });
+    expect(pull).toHaveBeenCalledTimes(2);
+    expect(pull.mock.calls[1][1]).toEqual({
+      remote: 'origin', branch: 'main', expected_head: remote, strategy: 'merge',
+    });
+  } finally {
     pull.mockRestore();
   }
 });

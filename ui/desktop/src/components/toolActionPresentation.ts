@@ -271,7 +271,8 @@ export function formatToolAction(
   const gitAction = gitActionLabel(
     intl.locale,
     fullName,
-    state === 'running' && presentation !== 'name' && args.__inputPreview !== true
+    state === 'running' && presentation !== 'name' && args.__inputPreview !== true,
+    args
   );
   if (gitAction) return gitAction;
   if (fullName === name && ['schedule_create', 'schedule_pause', 'schedule_resume'].includes(name)) {

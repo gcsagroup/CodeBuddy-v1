@@ -431,6 +431,14 @@ test(
       base: revert.head,
     });
     assert.match(reviewedDiff.structuredContent.text, /file\.txt/);
+    await permission(["git_pull"], "always_allow");
+    onApproval = () => "reject_once";
+    const beforeMerge = client.permissions.length;
+    assert.equal((await call("git_pull", { ...pushTarget, strategy: "merge" })).isError, true);
+    assert.equal(client.permissions.length, beforeMerge + 1, "older pull grants cannot approve a merge");
+    assert.equal(client.permissions.at(-1).toolCall.rawInput.strategy, "merge");
+    assert.equal((await call("git_pull", pushTarget)).isError, false);
+    assert.equal(client.permissions.length, beforeMerge + 1, "ordinary pull keeps its grant");
     await writeFile(path.join(cwd, "file.txt"), "must remain uncommitted\n");
     await permission(
       [...GIT_WRITE_TOOL_NAMES, ...GIT_READ_TOOL_NAMES],

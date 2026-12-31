@@ -1,4 +1,6 @@
 import { callConfirmedGitAction, getAcpControlClient } from './acpConnection';
+import { gitActionName } from './gitActions';
+import { findPanelGitPermission, resolveAcpPermissionRequest, subscribeAcpPermissionRequests } from './permissionRequests';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -242,15 +244,33 @@ const pendingGitCalls = new Map<string, Promise<unknown>>();
 async function callGitTool(
   sessionId: string,
   name: string,
-  args: JsonRecord = {}
+  args: JsonRecord = {},
+  review?: AbortSignal
 ): Promise<JsonRecord> {
   if (!sessionId) throw new Error('Git requires an active session');
   // Harness serializes operations in one conversation. Panel refreshes can
   // overlap each other and GitHub readiness checks, including on remount.
   const previous = pendingGitCalls.get(sessionId);
-  const operation = (previous ? previous.catch(() => undefined) : Promise.resolve()).then(() =>
-    executeGitTool(sessionId, name, args)
-  );
+  const operation = (previous ? previous.catch(() => undefined) : Promise.resolve()).then(async () => {
+    if (!review) return executeGitTool(sessionId, name, args);
+    if (review.aborted) throw new Error('Direct tool approval was declined.');
+    // Only this call owns the panel queue for this session. A request may arrive
+    // after navigation. Decline that decision, never interrupt an approved write.
+    const dismiss = () => {
+      if (!review.aborted) return;
+      const pending = findPanelGitPermission(sessionId);
+      if (pending && gitActionName(pending.toolCall.title ?? '') === name)
+        resolveAcpPermissionRequest(sessionId, pending.toolCall.toolCallId, 'deny_once');
+    };
+    const unsubscribe = subscribeAcpPermissionRequests(dismiss);
+    review.addEventListener('abort', dismiss);
+    try {
+      return await executeGitTool(sessionId, name, args);
+    } finally {
+      review.removeEventListener('abort', dismiss);
+      unsubscribe();
+    }
+  });
   pendingGitCalls.set(sessionId, operation);
   try {
     return await operation;
@@ -540,9 +560,10 @@ export async function commitStagedGitChanges(
 
 export async function pullGitBranch(
   sessionId: string,
-  input: { remote: string; branch: string; expected_head?: string }
+  input: { remote: string; branch: string; expected_head?: string; strategy?: 'ff-only' | 'merge' },
+  review?: AbortSignal
 ): Promise<GitRemoteReceipt> {
-  const value = await callGitTool(sessionId, 'git_pull', input);
+  const value = await callGitTool(sessionId, 'git_pull', input, review);
   return {
     operation: string(value.operation, 'operation'),
     remote: string(value.remote, 'remote'),

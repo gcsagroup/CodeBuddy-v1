@@ -2,7 +2,7 @@ import { useCommitDraft } from './useCommitDraft';
 import { GitActivity, activityPreviewSize, indexPaths, useGitSelection } from './GitActivity';
 import { GitFileRows } from './GitFileRows';
 import * as Popover from '@radix-ui/react-popover';
-import { memo, useState, useEffect, useLayoutEffect, useRef, useCallback, type ReactNode } from 'react';
+import { memo, useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore, type ReactNode } from 'react';
 import {
   Search,
   ListFilter,
@@ -38,6 +38,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import * as git from '../acp/git';
+import { findPanelGitPermission, subscribeAcpPermissionRequests } from '../acp/permissionRequests';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../components/ui/Tooltip';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../components/ui/collapsible';
 import type { Message } from '../types/message';
@@ -120,6 +121,9 @@ function PushScope({ preview }: { preview: git.GitPushPreview }) {
         </div>
       ))}
       {commits.length < count && <small>{t('More commits…', '还有更多提交…', '還有更多提交…')}</small>}
+      {count > 1 && paths.length > 0 && (
+        <small>{t('Files touched across these commits', '这些提交涉及的文件（含已改回的文件）', '這些提交涉及的檔案（含已改回的檔案）')}</small>
+      )}
       {paths.map(file => (
         <div key={`file:${file}`}>
           <FileText size={14} aria-hidden />
@@ -155,6 +159,8 @@ function PushScope({ preview }: { preview: git.GitPushPreview }) {
 export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide, scope, active, running, messages, unsaved, draftRef, initialPage, onPageChange }: Props) {
   const t = useReviewText();
   const id = scope.sessionId;
+  const pullReview = useRef<AbortController | null>(null);
+  useLayoutEffect(() => () => pullReview.current?.abort(), [active, id, scope.root]);
   const [tab, setPage] = useState<GitPage>(initialPage ?? 'history');
   const [preparingKey, setPreparingKey] = useState<string>();
   const setTab = (page: GitPage) => {
@@ -210,6 +216,9 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     return refresh(invalidateRemote, indexOnly);
   }, [refresh]);
   const { action, linking, begin, indexOnly } = useGitOperation(scope.root, afterAction);
+  const awaitingReview = useSyncExternalStore(subscribeAcpPermissionRequests, () =>
+    !!action && !!findPanelGitPermission(id)
+  );
   const [problem, setProblem] = useState('');
   const [recovery, setRecovery] = useState<ReturnType<typeof gitRecovery>>();
   const [byStage, setByStage] = useState(false);
@@ -589,11 +598,24 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
     });
   const nextConflict = conflicts.conflicts[0]?.path;
   const remoteHead = remote?.ref?.target.oid;
+  const mergeUpstream = relation === 'diverged' && !!remoteHead && c.tracking === remoteHead &&
+    s.upstream === `${c.remote}/${c.branch}`;
   const decisionStale = decision && (version !== decision.version ||
     (decision.pushHead !== undefined && remote && (remoteHead ?? null) !== decision.pushHead));
   // A changed tracking tip needs a pull before we can use the local ahead/behind
   // counts. A fork push URL or a branch without an upstream has its own preflight.
   const needsPull = relation === 'changed' && !!s.upstream && !c.separatePushTarget;
+  const pullUpstream = async () => {
+    const review = new AbortController();
+    pullReview.current = review;
+    try {
+      await git.pullGitBranch(id, {
+        ...target, expected_head: remoteHead, ...(mergeUpstream && { strategy: 'merge' as const }),
+      }, review.signal);
+    } finally {
+      if (pullReview.current === review) pullReview.current = null;
+    }
+  };
   const initialTip = !head && !s.detached && !s.upstream && branch === c.branch ? remoteHead : undefined;
   const relationLabel = cloud?.blocked === 'disabled'
     ? t('Network off · local only', '联网已关闭，仅显示本地', '連網已關閉，僅顯示本機')
@@ -777,7 +799,7 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
   const committing = action === committingLabel;
   const composerOpen = preparing || (tab === 'work' && (showComposer || (workSelection && s.entries.length > 8)));
   const notice = problem && !branches && (
-    <div className="wg-error" role="alert">
+    <div className={recovery?.diverged ? 'wg-muted text-xs' : 'wg-error'} role={recovery?.diverged ? 'status' : 'alert'}>
       <button
         className="wb-icon float-right"
         aria-label={t('Dismiss', '关闭提示', '關閉提示')}
@@ -1369,26 +1391,29 @@ export const WorkspaceGit = memo(function WorkspaceGit({ picker, openChat, wide,
                   (action || checkingRemote ? 'wg-progress' : showLocalChanges ? 'wg-blue' : synced ? 'wg-ok' : relation ? 'wg-blue' : '')
                 }
               >
-                {action || checkingRemote ? (
+                {awaitingReview ? <Clock3 size={15} aria-hidden /> : action || checkingRemote ? (
                   <LoaderCircle size={15} className="shrink-0 motion-safe:animate-spin" aria-hidden />
                 ) : (
                   <StatusIcon size={15} aria-hidden />
                 )}
                 <strong title={relationLabel}>
-                  {action || (showLocalChanges ? localLabel : synced ? t('Commits match', '提交已同步', '提交已同步') : relationLabel)}
+                  {awaitingReview ? t('Awaiting confirmation', '等待确认', '等待確認')
+                    : action || (showLocalChanges ? localLabel : synced ? t('Commits match', '提交已同步', '提交已同步') : relationLabel)}
                 </strong>
                 {!conflict && !c.noRemotes && (!synced || c.separatePushTarget) && <div className="wg-row wg-sync ml-auto">
               <ActionHint side="bottom" reason={upToDate ? undefined : pullReason}>
                 <button
-                  className={initialTip || relation === 'behind' || needsPull ? 'wg-btn wg-blue' : 'wg-btn'}
+                  className={initialTip || relation === 'behind' || needsPull || mergeUpstream ? 'wg-btn wg-blue' : 'wg-btn'}
                   disabled={upToDate || !!pullReason}
                   onClick={() => initialTip
                     ? void run(t('Fetching branch', '正在获取分支', '正在取得分支'),
                         () => git.switchGitBranch(id, c.branch, { remote: c.remote, head: initialTip }))
-                    : void run(pull, () => git.pullGitBranch(id, { ...target, expected_head: remoteHead }))}
+                    : void run(mergeUpstream ? t('Merging', '正在合并', '正在合併')
+                        : t('Pulling', '正在拉取', '正在拉取'), pullUpstream, { invalidateRemote: true })}
                 >
                   <ArrowDown size={14} />
-                  {initialTip ? t('Get code', '获取代码', '取得程式碼') : pull}
+                  {initialTip ? t('Get code', '获取代码', '取得程式碼')
+                    : mergeUpstream ? t('Merge', '合并', '合併') : pull}
                 </button>
               </ActionHint>
               <ActionHint side="bottom" reason={pushUpToDate ? undefined : pushReason}>

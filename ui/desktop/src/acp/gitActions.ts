@@ -78,9 +78,14 @@ export function gitActionName(fullName: string) {
   return Object.prototype.hasOwnProperty.call(gitActions, name) ? name : undefined;
 }
 
-export function gitActionLabel(locale: string, fullName: string, running = false) {
+export function gitActionLabel(locale: string, fullName: string, running = false, args?: Record<string, unknown>) {
   const key = gitActionName(fullName);
   if (!key) return;
+  if (key === 'git_pull' && args?.strategy === 'merge') {
+    return running
+      ? selectNativeText(locale, 'Merging branch', '正在合并分支', '正在合併分支')
+      : selectNativeText(locale, 'Merge branch', '合并分支', '合併分支');
+  }
   const label = running ? gitRunningActions[key] ?? gitActions[key] : gitActions[key];
   return selectNativeText(locale, ...label);
 }

@@ -415,7 +415,7 @@ export default function ToolCallWithResponse({
   const showInlineApproval = isPendingApproval && confirmationContent && sessionId;
   const githubRead = showInlineApproval && githubReadLabel(locale, confirmationContent.toolName);
   const gitAction = githubRead || (showInlineApproval && confirmationContent.extensionSource === 'builtin'
-    ? gitActionLabel(locale, confirmationContent.toolName) : undefined);
+    ? gitActionLabel(locale, confirmationContent.toolName, false, confirmationContent.arguments) : undefined);
   const memoryApproval = confirmationContent
     ? parseProjectMemoryApproval(
         confirmationContent.toolName,

@@ -158,7 +158,7 @@ export async function readPanelGit(
       throw Error('Invalid tracking revision');
     // Pin both reads to the same commit. Merge history can interleave shared and local commits.
     const [history, outgoing] = await Promise.all([
-      run(['log', '-50', '--format=%H%x09%at%x09%an%x09%s', head, '--']),
+      run(['log', '-50', '--format=%H%x09%P%x09%at%x09%an%x09%s', head, '--']),
       historyBase && historyBase !== head
         ? run(['rev-list', '-51', head, '^' + historyBase, '--'])
         : undefined,
@@ -168,8 +168,8 @@ export async function readPanelGit(
       branches,
       outgoing: outgoing?.trim().split(/\r?\n/).filter(Boolean),
       commits: history.split(/\r?\n/).filter(Boolean).map((line) => {
-        const [id, timestamp, author, ...subject] = line.split('\t');
-        return { id, subject: subject.join('\t'), author, time: Number(timestamp) * 1000 };
+        const [id, parents, timestamp, author, ...subject] = line.split('\t');
+        return { id, isMerge: parents.includes(' '), subject: subject.join('\t'), author, time: Number(timestamp) * 1000 };
       }),
     };
   }

@@ -379,6 +379,199 @@ test("first publish separates already reachable history, including non-default b
   assert.equal((await call("git_push_preview", target)).first_push, undefined);
 });
 
+test("git_pull merge strategy fast-forwards when possible and merges diverged histories", async (t) => {
+  const { local, peer, git, call } = await fixture(t);
+  git(local, "push", "-u", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  await writeFile(path.join(peer, "ff.txt"), "ff\n");
+  git(peer, "add", "ff.txt");
+  git(peer, "commit", "-m", "fast forward");
+  git(peer, "push", "origin", "main");
+  const ffTip = git(peer, "rev-parse", "HEAD");
+  const ff = await call("git_pull", { remote: "origin", branch: "main", strategy: "merge", expected_head: ffTip });
+  assert.equal(ff.status, "pulled");
+  assert.equal(git(local, "rev-parse", "HEAD"), ffTip);
+  assert.equal(git(local, "rev-list", "--parents", "-n", "1", "HEAD").trim().split(" ").length, 2);
+
+  await writeFile(path.join(local, "local.txt"), "local\n");
+  git(local, "add", "local.txt");
+  git(local, "commit", "-m", "local");
+  const localHead = git(local, "rev-parse", "HEAD");
+  await writeFile(path.join(peer, "remote.txt"), "remote\n");
+  git(peer, "add", "remote.txt");
+  git(peer, "commit", "-m", "remote");
+  git(peer, "push", "origin", "main");
+  const remoteTip = git(peer, "rev-parse", "HEAD");
+  await assert.rejects(
+    call("git_pull", { remote: "origin", branch: "main", expected_head: remoteTip }),
+    /Fast-forward failed: diverged/,
+  );
+  const author = git(local, "config", "--local", "user.name");
+  git(local, "config", "--local", "user.name", "");
+  await assert.rejects(
+    call("git_pull", { remote: "origin", branch: "main", strategy: "merge", expected_head: remoteTip }),
+    /Git cannot determine the commit identity/,
+  );
+  assert.equal(git(local, "rev-parse", "HEAD"), localHead);
+  git(local, "config", "--local", "user.name", author);
+  git(local, "config", "--local", "pull.twohead", "ours");
+  const merged = await call("git_pull", { remote: "origin", branch: "main", strategy: "merge", expected_head: remoteTip });
+  assert.equal(merged.status, "pulled");
+  assert.equal(git(local, "rev-parse", "HEAD^1"), localHead);
+  assert.equal(git(local, "rev-parse", "HEAD^2"), remoteTip);
+  assert.equal(await readFile(path.join(local, "local.txt"), "utf8"), "local\n");
+  assert.equal(await readFile(path.join(local, "remote.txt"), "utf8"), "remote\n");
+  assert.equal(git(local, "config", "--local", "--get", "pull.twohead"), "ours");
+});
+
+test("merge pull accepts origin/main into a development branch and locks remote and workspace around approval", async (t) => {
+  const { local, peer, git } = await fixture(t);
+  git(local, "push", "-u", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  git(local, "switch", "-c", "feature/work");
+  await writeFile(path.join(local, "feature.txt"), "feature\n");
+  git(local, "add", "feature.txt");
+  git(local, "commit", "-m", "feature");
+  const featureHead = git(local, "rev-parse", "HEAD");
+  await writeFile(path.join(peer, "main.txt"), "main\n");
+  git(peer, "add", "main.txt");
+  git(peer, "commit", "-m", "main");
+  git(peer, "push", "origin", "main");
+  const mainTip = git(peer, "rev-parse", "HEAD");
+
+  const tool = gitTools(local).find((item) => item.name === "git_pull");
+  const args = { remote: "origin", branch: "main", strategy: "merge" };
+  const approved = await tool.beforeApproval(args);
+  assert.equal(approved.pull.strategy, "merge");
+  assert.equal(approved.pull.local_branch, "feature/work");
+  assert.equal(approved.pull.remote_head, mainTip);
+  assert.equal(approved.cleanBase, undefined);
+
+  await writeFile(path.join(peer, "later.txt"), "later\n");
+  git(peer, "add", "later.txt");
+  git(peer, "commit", "-m", "later");
+  git(peer, "push", "origin", "main");
+  const later = git(peer, "rev-parse", "HEAD");
+  await assert.rejects(tool.execute(args, { approvedPull: approved.pull }), /Remote branch changed/);
+  assert.equal(git(local, "rev-parse", "HEAD"), featureHead);
+
+  const next = await tool.beforeApproval(args);
+  assert.equal(next.pull.remote_head, later);
+  await writeFile(path.join(local, "feature.txt"), "dirty\n");
+  await assert.rejects(tool.execute(args, { approvedPull: next.pull }), /local changes/);
+  git(local, "restore", "--", "feature.txt");
+  const current = await tool.beforeApproval(args);
+  const merged = await tool.execute(args, { approvedPull: current.pull });
+  assert.equal(merged.status, "pulled");
+  assert.equal(git(local, "rev-parse", "HEAD^1"), featureHead);
+  assert.equal(git(local, "rev-parse", "HEAD^2"), later);
+  assert.equal(await readFile(path.join(local, "main.txt"), "utf8"), "main\n");
+  assert.equal(await readFile(path.join(local, "later.txt"), "utf8"), "later\n");
+});
+
+test("merge pull reports conflicts and continues through the existing merge workflow", async (t) => {
+  const { local, peer, git, call } = await fixture(t);
+  git(local, "push", "-u", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  await writeFile(path.join(local, "file.txt"), "local\n");
+  git(local, "commit", "-am", "local");
+  const before = git(local, "rev-parse", "HEAD");
+  await writeFile(path.join(peer, "file.txt"), "remote\n");
+  git(peer, "commit", "-am", "remote");
+  git(peer, "push", "origin", "main");
+  const remoteTip = git(peer, "rev-parse", "HEAD");
+  const args = { remote: "origin", branch: "main", strategy: "merge", expected_head: remoteTip };
+
+  const conflicted = await call("git_pull", args);
+  assert.equal(conflicted.status, "conflict");
+  assert.equal(conflicted.operation, "merge");
+  assert.equal(conflicted.remote, "origin");
+  assert.equal(conflicted.branch, "main");
+  assert.equal(conflicted.conflicts[0].path, "file.txt");
+  assert.equal(git(local, "rev-parse", "HEAD"), before);
+  const abort = await call("git_conflict_abort_preview");
+  assert.deepEqual(abort.conflicted_paths, ["file.txt"]);
+  await call("git_conflict_abort", { operation: "merge", preflight_id: abort.preflight_id });
+  assert.equal(git(local, "rev-parse", "HEAD"), before);
+  assert.equal(git(local, "status", "--porcelain"), "");
+
+  const again = await call("git_pull", args);
+  assert.equal(again.status, "conflict");
+  await writeFile(path.join(local, "file.txt"), "resolved\n");
+  await call("git_stage", { paths: ["file.txt"] });
+  await call("git_conflict_continue", { operation: "merge" });
+  assert.equal(git(local, "rev-parse", "HEAD^2"), remoteTip);
+  assert.equal(await readFile(path.join(local, "file.txt"), "utf8"), "resolved\n");
+});
+
+test("merge pull preserves drivers, signing, mergeOptions and ignored-file safety", async (t) => {
+  const { local, peer, git, call } = await fixture(t);
+  git(local, "push", "-u", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  await writeFile(path.join(local, ".git", "info", "exclude"), "ignored.txt\n");
+  await writeFile(path.join(local, "ignored.txt"), "local ignored\n");
+  await writeFile(path.join(peer, "incoming.txt"), "remote\n");
+  git(peer, "add", "incoming.txt");
+  git(peer, "commit", "-m", "remote");
+  git(peer, "push", "origin", "main");
+  const args = { remote: "origin", branch: "main", strategy: "merge", expected_head: git(peer, "rev-parse", "HEAD") };
+
+  git(local, "update-ref", "refs/remotes/origin/other", "HEAD");
+  git(local, "branch", "--set-upstream-to=origin/other", "main");
+  await assert.rejects(
+    call("git_pull", { ...args, expected_head: git(local, "rev-parse", "HEAD") }),
+    /upstream/,
+  );
+  git(local, "branch", "--set-upstream-to=origin/main", "main");
+  git(local, "config", "--local", "merge.ours.driver", "true");
+  await assert.rejects(call("git_pull", args), /Custom merge drivers/);
+  git(local, "config", "--local", "--unset", "merge.ours.driver");
+  git(local, "config", "--local", "commit.gpgsign", "true");
+  await assert.rejects(call("git_pull", args), /signing/);
+  git(local, "config", "--local", "commit.gpgsign", "false");
+  git(local, "config", "--local", "branch.main.mergeOptions", "--squash");
+  await assert.rejects(call("git_pull", args), /mergeOptions/);
+  git(local, "config", "--local", "--unset", "branch.main.mergeOptions");
+
+  await writeFile(path.join(peer, "ignored.txt"), "remote ignored\n");
+  git(peer, "add", "-f", "ignored.txt");
+  git(peer, "commit", "-m", "ignored");
+  git(peer, "push", "origin", "main");
+  const tip = git(peer, "rev-parse", "HEAD");
+  const before = git(local, "rev-parse", "HEAD");
+  await assert.rejects(call("git_pull", { remote: "origin", branch: "main", strategy: "merge", expected_head: tip }));
+  assert.equal(git(local, "rev-parse", "HEAD"), before);
+  assert.equal(await readFile(path.join(local, "ignored.txt"), "utf8"), "local ignored\n");
+});
+
+test("merge pull refuses ignored same-name and file/directory collisions using the verified tip", async (t) => {
+  const { local, peer, git, call } = await fixture(t);
+  git(local, "push", "-u", "origin", "main");
+  git(peer, "pull", "--ff-only", "origin", "main");
+  await writeFile(path.join(local, ".git", "info", "exclude"), "local.log\nblocked/\n");
+  await writeFile(path.join(peer, ".git", "info", "exclude"), "local.log\n");
+  await writeFile(path.join(local, "local.log"), "local\n");
+  await writeFile(path.join(peer, "local.log"), "remote\n");
+  git(peer, "add", "-f", "local.log");
+  git(peer, "commit", "-m", "track remote ignored name");
+  await writeFile(path.join(peer, "blocked"), "remote file\n");
+  git(peer, "add", "-f", "blocked");
+  git(peer, "commit", "-m", "remote file collides with ignored directory");
+  git(peer, "push", "origin", "main");
+
+  await writeFile(path.join(local, "local.txt"), "local commit\n");
+  git(local, "add", "local.txt");
+  git(local, "commit", "-m", "local");
+  await mkdir(path.join(local, "blocked"));
+  await writeFile(path.join(local, "blocked", "inner.txt"), "keep\n");
+  const before = git(local, "rev-parse", "HEAD");
+  const args = { remote: "origin", branch: "main", strategy: "merge", expected_head: git(peer, "rev-parse", "HEAD") };
+  await assert.rejects(call("git_pull", args), /untracked or ignored path overlaps this merge/);
+  assert.equal(git(local, "rev-parse", "HEAD"), before);
+  assert.equal(await readFile(path.join(local, "local.log"), "utf8"), "local\n");
+  assert.equal(await readFile(path.join(local, "blocked", "inner.txt"), "utf8"), "keep\n");
+});
+
 test("chat pull binds the approved destination and local branch even without expected_head", async t => {
   const { local, peer, remote, git } = await fixture(t);
   git(local, "push", "origin", "main");

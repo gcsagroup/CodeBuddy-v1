@@ -489,7 +489,7 @@ function createGitAdapter(
         ...repositorySettings,
         ...args,
       ],
-      { ...options, operation: args[0] },
+      { operation: args[0], ...options },
     );
   async function repository(signal, configure = true) {
     const directory = await realpath(cwd);
@@ -1331,6 +1331,73 @@ function createGitAdapter(
       ),
     };
   }
+  async function mergeSafetyBlocks(root, signal, branch) {
+    const options = { directory: root, signal };
+    const blocked = [];
+    if (
+      !(
+        await git(
+          ["config", "--name-only", "--get-regexp", "^merge\\..*\\.driver$"],
+          { ...options, allowedExitCodes: [1] },
+        )
+      ).exitCode
+    )
+      blocked.push("Custom merge drivers require the original Git workflow");
+    if (
+      (
+        await git(["config", "--bool", "--get", "commit.gpgsign"], {
+          ...options,
+          allowedExitCodes: [1],
+        })
+      ).stdout
+        .toString()
+        .trim() === "true"
+    )
+      blocked.push("Use the configured commit-signing workflow");
+    if (
+      branch &&
+      (
+        await git(["config", "--get", `branch.${branch}.mergeOptions`], {
+          ...options,
+          allowedExitCodes: [1],
+        })
+      ).stdout
+        .toString()
+        .trim()
+    )
+      blocked.push("Branch mergeOptions require the original Git workflow");
+    return blocked;
+  }
+  async function untrackedOverlap(files, options) {
+    const others = (
+      await git(["ls-files", "--others", "--directory", "-z"], options)
+    ).stdout.toString("utf8").split("\0").filter(Boolean);
+    const local = new Set();
+    const ancestors = new Set();
+    for (const file of others) {
+      const key = file.toLowerCase().replace(/\/$/, "");
+      local.add(key);
+      let parent = path.posix.dirname(key);
+      while (parent !== ".") {
+        ancestors.add(parent);
+        const next = path.posix.dirname(parent);
+        if (next === parent) break;
+        parent = next;
+      }
+    }
+    return files.some((file) => {
+      const key = file.toLowerCase().replace(/\/$/, "");
+      if (ancestors.has(key)) return true;
+      let parent = key;
+      while (parent !== ".") {
+        if (local.has(parent)) return true;
+        const next = path.posix.dirname(parent);
+        if (next === parent) break;
+        parent = next;
+      }
+      return false;
+    });
+  }
   async function prepareRevert(root, commit, signal) {
     if (
       typeof commit !== "string" ||
@@ -1390,49 +1457,12 @@ function createGitAdapter(
       blocked.push("No bounded single-commit change to revert");
     // Git can silently overwrite ignored files when undoing a deletion. Keep
     // untracked directories collapsed, including ignored build trees.
-    const others = (
-      await git(["ls-files", "--others", "--directory", "-z"], options)
-    ).stdout
-      .toString("utf8")
-      .split("\0")
-      .filter(Boolean);
-    const local = new Set(
-      others.map((file) => file.toLowerCase().replace(/\/$/, "")),
-    );
-    if (
-      paths.some((file) => {
-        let key = file.toLowerCase();
-        while (key !== ".") {
-          if (local.has(key)) return true;
-          key = path.posix.dirname(key);
-        }
-        return false;
-      })
-    )
+    if (await untrackedOverlap(paths, options))
       blocked.push("An untracked or ignored path overlaps this revert");
     if (!blocked.length)
       await requireNoExternalFilters(root, null, signal, null, parents || null);
     // Do not let repository-defined drivers execute on the host during a merge.
-    if (
-      !(
-        await git(
-          ["config", "--name-only", "--get-regexp", "^merge\\..*\\.driver$"],
-          { ...options, allowedExitCodes: [1] },
-        )
-      ).exitCode
-    )
-      blocked.push("Custom merge drivers require the original Git workflow");
-    if (
-      (
-        await git(["config", "--bool", "--get", "commit.gpgsign"], {
-          ...options,
-          allowedExitCodes: [1],
-        })
-      ).stdout
-        .toString()
-        .trim() === "true"
-    )
-      blocked.push("Use the configured commit-signing workflow");
+    blocked.push(...(await mergeSafetyBlocks(root, signal)));
     const preview = {
       branch: state.branch,
       head,
@@ -1476,8 +1506,11 @@ function createGitAdapter(
     if (typeof value !== "string" || !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(value))
       throw Error("Invalid remote branch receipt");
   }
-  async function reviewPull(root, args, signal) {
-    assertArguments(args, ["remote", "branch", "expected_head"]);
+  async function reviewPull(root, args, signal, execution = {}) {
+    assertArguments(args, ["remote", "branch", "expected_head", "strategy"]);
+    const strategy = args.strategy ?? "ff-only";
+    if (strategy !== "ff-only" && strategy !== "merge")
+      throw new TypeError("Invalid Git pull strategy");
     const target = await remoteTarget(root, args, signal, false);
     const state = await status(root, signal, { includeHead: true });
     if (state.detached) throw Error("A checked-out local branch is required");
@@ -1489,7 +1522,24 @@ function createGitAdapter(
     if (state.entries.length || (await conflicts(root, signal)).operation !== "none")
       throw Error("Commit or restore local changes before pulling");
     await requireNoExternalFilters(root, null, signal);
-    return { ...target, base: fingerprint(root, checkoutKey(root), state.branch, state.head, state.upstream) };
+    let remote;
+    if (strategy === "merge") {
+      const blocked = await mergeSafetyBlocks(root, signal, state.branch);
+      if (blocked.length) throw Error(blocked.join("; "));
+      if (execution.approvedPull?.remote_head) remote = execution.approvedPull.remote_head;
+      else if (execution.remoteHead) remote = execution.remoteHead;
+      else if (args.expected_head !== undefined) remote = args.expected_head;
+      else remote = await remoteHead(root, target, signal);
+      if (!remote) throw Error("Remote branch not found; refresh the branch list and try again");
+      requireRemoteHead(remote);
+    }
+    return {
+      ...target,
+      local_branch: state.branch,
+      strategy,
+      ...(remote ? { remote_head: remote } : {}),
+      base: fingerprint(root, checkoutKey(root), state.branch, state.head, state.upstream),
+    };
   }
   async function reviewConflict(root, args, signal, name) {
     const options = { directory: root, signal };
@@ -1604,7 +1654,7 @@ function createGitAdapter(
     );
   }
   async function cleanBranchBase(root, signal, name, args, reviewed) {
-    if (name === "git_pull" && !args.expected_head) return;
+    if (name === "git_pull" && (!args.expected_head || args.strategy === "merge")) return;
     const checkout = checkoutKey(cwd);
     if (!checkout || root !== cwd) return;
     const state = await status(root, signal);
@@ -1904,6 +1954,13 @@ function createGitAdapter(
       ),
     };
   }
+  async function checkCommitIdentity(options) {
+    for (const field of ["GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"]) {
+      const check = await git(["var", field], { ...options, allowedExitCodes: [128] });
+      if (check.exitCode === 128)
+        throw Error("Git cannot determine the commit identity. Ask the user to configure their Git name and email. Do not invent an identity or edit Git configuration.");
+    }
+  }
   async function remoteMutation(root, name, args, signal, target) {
     const options = { directory: root, signal };
     if (name === "git_push") {
@@ -1959,7 +2016,50 @@ function createGitAdapter(
       }
       return { ...receipt, tracking_updated: false };
     }
-    const { tip } = await fetchBranch(root, target, signal, args.expected_head);
+    const expectedTip = target.strategy === "merge" ? target.remote_head : args.expected_head;
+    const { tip } = await fetchBranch(root, target, signal, expectedTip);
+    if (target.strategy === "merge") {
+      const incoming = (
+        await git(["diff", "--name-only", "--no-renames", "-z", "HEAD", tip, "--"], options)
+      ).stdout.toString("utf8").split("\0").filter(Boolean);
+      if (await untrackedOverlap(incoming, options))
+        throw Error("An untracked or ignored path overlaps this merge");
+      try {
+        await git(
+          [
+            "-c", "rerere.enabled=false",
+            "-c", "merge.ff=true",
+            "merge", "--strategy=ort", "--ff", "--no-squash", "--no-autostash",
+            "--no-overwrite-ignore", "--no-edit", tip,
+          ],
+          { ...options, operation: "merge" },
+        );
+      } catch (error) {
+        if (error.cause?.code !== 1 && error.cause?.code !== 128) throw error;
+        const state = await conflicts(root, signal);
+        if (state.operation !== "merge" || !state.has_conflicts) {
+          if (error.cause.code === 128) await checkCommitIdentity(options);
+          throw error;
+        }
+        return {
+          status: "conflict",
+          head: await oid(root, signal),
+          target: tip,
+          remote: args.remote,
+          branch: args.branch,
+          ...state,
+          guidance:
+            "No commit created. Stop for a decision. To cancel, call git_conflict_abort_preview then git_conflict_abort with its operation and preflight_id. To continue, resolve and stage conflicts then call git_conflict_continue.",
+        };
+      }
+      return {
+        operation: "pull",
+        remote: args.remote,
+        branch: args.branch,
+        status: "pulled",
+        head: await oid(root, signal),
+      };
+    }
     // Fetch records the remote state even when a divergent local branch rejects the merge.
     try {
       await git(["merge", "--ff-only", "--no-overwrite-ignore", "--no-edit", tip], options);
@@ -2001,8 +2101,11 @@ function createGitAdapter(
       throw Error("Remote branch changed; refresh the branch list and try again");
     await requireNoExternalFilters(root, null, signal, null, tip);
     // Check the local checkout and configured source again after network I/O.
-    const current = await reviewPull(root, { remote: target.remote, branch: target.branch,
-      ...(!createTracking && expectedHead && { expected_head: expectedHead }) }, signal);
+    const current = await reviewPull(root, {
+      remote: target.remote, branch: target.branch,
+      ...(target.strategy && { strategy: target.strategy }),
+      ...(!createTracking && target.strategy !== "merge" && expectedHead && { expected_head: expectedHead }),
+    }, signal, target.strategy === "merge" ? { remoteHead: tip } : {});
     if (!isDeepStrictEqual(current, target))
       throw Error("Checkout or remote changed during fetch; refresh the repository and try again");
     if (await oid(root, signal, tracking) !== tip)
@@ -2125,13 +2228,7 @@ function createGitAdapter(
         ],
         options,
       ).catch(async error => {
-        if (error.cause?.code === 128) {
-          for (const field of ["GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"]) {
-            const check = await git(["var", field], { ...options, allowedExitCodes: [128] });
-            if (check.exitCode === 128)
-              throw Error("Git cannot determine the commit identity. Ask the user to configure their Git name and email. Do not invent an identity or edit Git configuration.");
-          }
-        }
+        if (error.cause?.code === 128) await checkCommitIdentity(options);
         throw error;
       })
     ).stdout
@@ -2191,7 +2288,9 @@ function createGitAdapter(
   // Never retain a reviewed result or a lock while waiting for the user.
   const reviews = {
     git_publish_private: reviewPublish,
-    git_push: reviewPush, git_pull: reviewPull, git_commit: reviewCommit,
+    git_push: reviewPush,
+    git_pull: (root, args, signal, _name, execution) => reviewPull(root, args, signal, execution),
+    git_commit: reviewCommit,
     git_stage: reviewPaths, git_unstage: reviewPaths, git_restore: reviewRestore,
     git_revert: reviewRevert, git_conflict_abort: reviewConflict, git_conflict_continue: reviewConflict,
     git_branch_create: (root, args, signal) => reviewBranch(root, args, signal, true),
@@ -2255,7 +2354,7 @@ function createGitAdapter(
           "Git repository changed while waiting; refresh the session",
         );
       if (GIT_WRITE_TOOL_NAMES.includes(name)) {
-        const reviewed = await reviews[name](root, args, signal, name);
+        const reviewed = await reviews[name](root, args, signal, name, { reviewOnly, approvedPull });
         if (name === "git_publish_private") return reviewOnly ? { publish: reviewed }
           : publishPrivate(root, args, signal, reviewed, approvedPublish);
         if (reviewOnly) {
@@ -2324,7 +2423,7 @@ function createGitAdapter(
     git_push:
       "Call git_push_preview for this remote and branch first. Pass its preflight_id unchanged, never the commit_preflight_id from git_status. Never force-push or push tags.",
     git_pull:
-      "Fetch the selected remote branch and fast-forward the current clean branch only. Reject divergence without replacing local commits.",
+      "Fetch the selected remote branch and update the current clean branch. Defaults to fast-forward only and rejects divergence. Set strategy to \"merge\" only when the user explicitly asks to merge; then fast-forwards when possible or creates a native merge commit preserving both histories, including origin/main into the current development branch or a same-named branch. Pass expected_head only for the verified current upstream; for a cross-branch merge omit expected_head. On conflicts stop and report the actual files; use the existing git_conflict_continue or git_conflict_abort_preview/git_conflict_abort workflow. Never auto-resolve conflicts.",
     git_conflict_abort_preview:
       "Preview the current Git operation and working/index changes before explicitly aborting. No files are changed.",
     git_conflict_abort:
@@ -2385,7 +2484,12 @@ function createGitAdapter(
       ...remoteSchema,
       properties: {
         ...remoteSchema.properties,
-        expected_head: { type: "string", description: "Verified full commit ID of the current upstream" },
+        expected_head: { type: "string", description: "Verified full commit ID of the current upstream; omit for a cross-branch merge" },
+        strategy: {
+          type: "string",
+          enum: ["ff-only", "merge"],
+          description: "Defaults to ff-only. Use merge only when the user explicitly asks to merge.",
+        },
       },
     },
     git_conflict_continue: operationSchema,

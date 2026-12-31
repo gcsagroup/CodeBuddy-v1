@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { getAcpControlClient } from './acpConnection';
+import { findPanelGitPermission, requestAcpPermission } from './permissionRequests';
 import {
   abortGitConflict,
   continueGitConflict,
@@ -9,6 +10,7 @@ import {
   loadGitRepository,
   previewGitConflictAbort,
   previewGitRestore,
+  pullGitBranch,
   restoreGitPaths,
   stageGitPaths,
   switchGitBranch,
@@ -26,6 +28,34 @@ describe('CodePro Git ACP bridge', () => {
     vi.mocked(getAcpControlClient).mockResolvedValue({
       goose: { toolsCall_unstable: call },
     } as unknown as Awaited<ReturnType<typeof getAcpControlClient>>);
+  });
+
+  it.each(['before', 'after'])('dismisses only the abandoned pull when leaving %s the prompt', async when => {
+    const review = new AbortController();
+    const other = new AbortController();
+    const request = (sessionId: string, signal?: AbortSignal) => requestAcpPermission({
+      sessionId, toolCall: { toolCallId: 'merge', title: 'git_pull' },
+      options: [{ optionId: 'no', name: 'Reject', kind: 'reject_once' }],
+      _meta: { goose: { directToolCall: true } },
+    }, signal);
+    const unrelated = request('other', other.signal);
+    call.mockImplementationOnce(async () => {
+      if (when === 'before') review.abort();
+      const decision = request('topic');
+      if (when === 'after') review.abort();
+      expect((await decision).outcome).toMatchObject({ outcome: 'selected', optionId: 'no' });
+      return { isError: true, content: [{ type: 'text', text: 'Direct tool approval was declined.' }] };
+    });
+    try {
+      await expect(pullGitBranch('topic', {
+        remote: 'origin', branch: 'main', strategy: 'merge',
+      }, review.signal)).rejects.toThrow('Direct tool approval was declined.');
+      expect(findPanelGitPermission('topic')).toBeUndefined();
+      expect(findPanelGitPermission('other')).toBeDefined();
+    } finally {
+      other.abort();
+      await unrelated;
+    }
   });
 
   it('loads the local Git runtime status before repository operations', async () => {

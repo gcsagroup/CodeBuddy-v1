@@ -110,7 +110,7 @@ export function GitTimeline({
                       </small>
                     </span>
                   </button>
-                  {current && (
+                  {current && !item.isMerge && (
                     <button
                       className="wg-link wg-undo"
                       title={t('Revert commit', '撤销提交', '復原提交')}

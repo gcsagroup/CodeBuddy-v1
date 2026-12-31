@@ -190,7 +190,15 @@ function gitApprovalPrompt(tool) {
       : `将 ${push.outgoing_commit_count} 个提交推送到分支 ${push.branch}。`;
     return `${action}\n${destination}\n最新提交  ${push.head.slice(0, 7)}`;
   }
-  if (pull) return `从 ${pull.destination} 的 ${pull.branch} 分支拉取更新，合入当前分支。`;
+  if (pull) {
+    const local = pull.local_branch ?? '当前分支';
+    const source = `来源仓库 ${pull.destination}`;
+    if (pull.strategy === 'merge') {
+      const commit = pull.remote_head ? `（${pull.remote_head.slice(0, 7)}）` : '';
+      return `将 ${pull.remote}/${pull.branch}${commit} 合入 ${local}，分叉时会创建合并提交。\n${source}`;
+    }
+    return `从 ${pull.remote}/${pull.branch} 拉取更新到 ${local}（仅快进）。\n${source}`;
+  }
   if (revert) return `在 ${revert.branch} 上新建一次提交，撤销 ${revert.commit.slice(0, 7)} 的改动。\n${revert.subject}`;
   switch (tool.name) {
     case 'git_branch_create': return `新建并切换到本地分支 ${args.name}，保留工作区内的修改。`;
@@ -209,7 +217,9 @@ function gitApprovalPrompt(tool) {
       return [`在 ${target} 上${action}。已暂存 ${conflict.staged} 个文件。`, files,
         conflict.staged > conflict.paths.length && `另有 ${conflict.staged - conflict.paths.length} 个文件`].filter(Boolean).join('\n');
     }
-    case 'git_conflict_abort': return `中止 ${args.operation}，可能丢失解决冲突时的修改。`;
+    case 'git_conflict_abort': return args.operation === 'merge'
+      ? '中止本次合并，放弃已做的冲突处理。'
+      : `中止 ${args.operation}，可能丢失解决冲突时的修改。`;
   }
 }
 
@@ -1581,7 +1591,10 @@ export class Compat {
     const githubSetup = tool.name === 'git_clone' || tool.name === 'git_publish_private';
     if (githubSetup && (tool.delegated || !['workspace-write', 'danger-full-access'].includes(tool.sandboxMode) || !desktopNetworkAllowed()))
       return { kind: 'deny', reason: '此操作需要在允许联网、可写的主聊天中执行。' };
-    if (safety.requiresApproval || permission === 'ask_before' || githubSetup)
+    // A pre-existing pull grant covered fast-forwards, not creating a merge commit.
+    const mergeReview = tool.name === 'git_pull' && tool.arguments?.strategy === 'merge' &&
+      tool.sandboxMode !== 'danger-full-access';
+    if (safety.requiresApproval || permission === 'ask_before' || githubSetup || mergeReview)
       return ask(safety.explanation ?? 'The configured tool rule requires approval.');
     // The root chat can only change its own sidebar placement, never its directory.
     if (tool.name === 'set_chat_placement' && foreground && !tool.delegated &&

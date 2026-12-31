@@ -473,7 +473,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
         catalog.some(tool => tool.name === 'git_revert') && catalog.some(tool => tool.name === 'git_revert_preview') &&
           'To undo a commit use git_revert_preview then git_revert. Preserve later changes. Stop on conflict, never reset or force push.',
         git.includes('git_push_preview') && 'Before pushing, call git_push_preview with remote and branch. Pass the same remote, branch and returned preflight_id to git_push. Verify with a fresh preview (head vs remote_head).',
-        git.includes('git_pull') && 'Use git_pull for fast-forward updates.',
+        git.includes('git_pull') && 'Use git_pull for fast-forward updates; only set strategy:"merge" when the user explicitly asks to merge, omit expected_head for cross-branch merges, and stop on conflicts for the existing conflict workflow.',
         'GitHub MCP is for PRs, issues and checks. Host handles authentication. Never retrieve tokens or bypass a refusal. Report blockers.',
       ].filter(Boolean).join(' ') : '';
       const count = catalog.length;

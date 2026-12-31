@@ -165,4 +165,10 @@ test('isolates repository scopes, staged reversals, renames and ignored files', 
   expect((await read({ kind: 'uncommitted' })).stagedCount).toBeUndefined();
   git('add', 'new.txt');
   expect((await read({ kind: 'uncommitted' })).stagedCount).toBe(1);
+  await write('a.txt', 'resolved');
+  git('add', 'a.txt');
+  git('commit', '-m', 'resolve');
+  const merged = await read();
+  expect(merged.commits?.[0]).toMatchObject({ subject: 'resolve', isMerge: true });
+  expect(merged.commits?.[1].isMerge).toBe(false);
 }, 30000);

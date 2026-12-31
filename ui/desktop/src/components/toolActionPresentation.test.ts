@@ -38,6 +38,13 @@ describe('Git actions in conversation', () => {
     expect(formatToolAction(zh, name, {}, 'completed')).toBe(label);
   });
 
+  it('distinguishes an explicit merge from a fast-forward pull', () => {
+    const args = { strategy: 'merge' };
+    expect(formatToolAction(zh, 'git__git_pull', args, 'running', 'name')).toBe('合并分支');
+    expect(formatProgressAction(zh, { name: 'git_pull', arguments: args }, 'running')).toBe('正在合并分支');
+    expect(formatToolAction(zh, 'git_pull', { strategy: 'ff-only' }, 'running')).toBe('正在拉取');
+  });
+
   it('keeps the locale and the Git tool namespace', () => {
     const tw = createIntl({ locale: 'zh-TW', messages: {} });
     expect(formatToolAction(tw, 'git_clone', {}, 'running')).toBe('正在複製儲存庫');

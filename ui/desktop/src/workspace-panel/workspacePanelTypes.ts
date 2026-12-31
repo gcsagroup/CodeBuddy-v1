@@ -175,7 +175,7 @@ export interface PanelReply {
   unrelatedHistories?: boolean;
   branches?: string[];
   remoteBranches?: { slug: string; remote: string; tips: { name: string; head: string }[] };
-  commits?: {id: string; subject: string; author?: string; time?: number}[];
+  commits?: {id: string; subject: string; author?: string; time?: number; isMerge?: boolean}[];
   outgoing?: string[];
 
   reference?: { path: string; content: string };

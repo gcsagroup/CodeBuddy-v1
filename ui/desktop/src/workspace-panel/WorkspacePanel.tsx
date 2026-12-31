@@ -160,7 +160,7 @@ function PanelGitApproval({ sessionId }: { sessionId: string }) {
   );
   if (!request) return null;
   const data = permissionConfirmationData(request);
-  const action = gitActionLabel(locale, data.toolName) ?? data.toolName;
+  const action = gitActionLabel(locale, data.toolName, false, data.arguments) ?? data.toolName;
   return (
     <Dialog key={data.id} modal={false} open onOpenChange={open => {
       if (!open) resolveAcpPermissionRequest(sessionId, data.id, 'deny_once');

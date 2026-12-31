@@ -19,6 +19,9 @@ export default defineConfig({
   // Vite may choose another port when the default is already occupied.
   server: { host: '127.0.0.1', watch: { ignored: [
     '**/out/**', '**/playwright-report/**', '**/test-results/**', '**/.local/**',
+    // Atomic edits lock .<file>.<pid>.<uuid>.tmpdir until rename on Windows.
+    // Watch the destination only, or fs.watch can abort Forge with EBUSY.
+    /(?:^|[/\\])\.[^/\\]+\.\d+\.[\da-f-]{36}\.tmpdir(?:[/\\]|$)/i,
   ] } },
 
   // Vite caches a copy of @aaif/goose-sdk and doesn't notice when we rebuild it

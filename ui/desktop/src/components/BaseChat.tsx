@@ -1197,6 +1197,7 @@ export default function BaseChat({
             </button>
           )}
           {atLatest &&
+            !conversationLayout &&
             !review &&
             !showHistoryLoading &&
             !readonlyHistory &&

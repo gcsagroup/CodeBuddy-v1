@@ -187,27 +187,26 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       onScrollChange?.(false);
     }, [onScrollChange, stopFollowingMotion]);
 
+    const syncBottom = React.useCallback(() => {
+      const viewport = viewportRef.current;
+      if (
+        !autoScroll || !viewport || userScrolledUpRef.current ||
+        disclosureAnchorRef.current || isActivelyScrollingRef.current || !viewport.clientHeight
+      ) return;
+      const floor = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      if (Math.abs(floor - viewport.scrollTop) >= 1) {
+        viewport.scrollTop = floor;
+        recordProgrammedTop(viewport.scrollTop);
+      }
+    }, [autoScroll, recordProgrammedTop]);
+
     const followBottom = React.useCallback(() => {
       if (followFrame.current !== null) return;
       followFrame.current = requestAnimationFrame(() => {
         followFrame.current = null;
-        const viewport = viewportRef.current;
-        if (
-          !autoScroll || !viewport || userScrolledUpRef.current ||
-          disclosureAnchorRef.current || isActivelyScrollingRef.current
-        ) {
-          return;
-        }
-        // Follow the current layout once per frame, as DSH's normal growth
-        // path does. A capped velocity builds a permanent backlog when tools,
-        // images or fast prose grow faster than the animation can travel.
-        const floor = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-        if (Math.abs(floor - viewport.scrollTop) >= 1) {
-          viewport.scrollTop = floor;
-          recordProgrammedTop(viewport.scrollTop);
-        }
+        syncBottom();
       });
-    }, [autoScroll, recordProgrammedTop]);
+    }, [syncBottom]);
 
     React.useEffect(
       () => () => {
@@ -499,14 +498,19 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       const viewport = viewportRef.current;
       const content = contentRef.current;
       if (!viewport || !content || typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(reportBottom);
+      const observer = new ResizeObserver(() => {
+        // Prepended history can paint before the next animation frame.
+        // Correct only the scroll offset before reporting the new position.
+        if (isFollowing) syncBottom();
+        reportBottom();
+      });
       observer.observe(viewport);
       observer.observe(content);
       if (naturalContentRef.current) observer.observe(naturalContentRef.current);
       return () => observer.disconnect();
-    }, [reportBottom]);
+    }, [isFollowing, reportBottom, syncBottom]);
 
-    // One scheduled follow owns both React updates and asynchronous layout growth.
+    // Coalesce React updates that don't resize the observed boxes.
     React.useEffect(() => {
       if (autoScroll && isFollowing && !isActivelyScrollingRef.current) followBottom();
     }, [children, autoScroll, isFollowing, followBottom]);
@@ -517,14 +521,15 @@ const ScrollArea = React.forwardRef<ScrollAreaHandle, ScrollAreaProps>(
       if (!content || typeof ResizeObserver === 'undefined') return;
       let frame: number | undefined;
       const observer = new ResizeObserver(() => {
-        if (disclosureAnchorRef.current?.kind === 'disclosure') {
+        if (!disclosureAnchorRef.current) return;
+        if (disclosureAnchorRef.current.kind === 'disclosure') {
           followDisclosure();
           return;
         }
         // Scroll before paint so reflow never flashes the old offset. Leave
         // changes to the observed box (including reserved space) to the frame.
         if (
-          disclosureAnchorRef.current?.kind === 'reading' &&
+          disclosureAnchorRef.current.kind === 'reading' &&
           restoreDisclosureAnchor('scroll-only') &&
           !content.style.minHeight
         ) return;

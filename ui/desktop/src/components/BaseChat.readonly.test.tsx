@@ -947,11 +947,12 @@ it('offers a way back only when the latest output is below the viewport', async 
   expect(screen.queryByRole('button', { name: 'Back to latest' })).toBeNull();
 });
 
-it('shows running dots at the bottom, preserves the return control, and clears dots when waiting or idle', async () => {
+it('keeps one activity indicator while reading and returning to the latest output', async () => {
   fixture.readonly = false;
   fixture.state = 'thinking';
   const view = show();
-  await waitFor(() => expect(screen.getByTestId('chat-running-indicator')).toBeVisible());
+  expect(await screen.findByTestId('loading-indicator')).toBeVisible();
+  expect(screen.queryByTestId('chat-running-indicator')).toBeNull();
   const viewport = view.container.querySelector<HTMLDivElement>(
     '[data-radix-scroll-area-viewport]'
   )!;
@@ -962,7 +963,8 @@ it('shows running dots at the bottom, preserves the return control, and clears d
   fireEvent.scroll(viewport);
   expect(screen.queryByTestId('chat-running-indicator')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Back to latest' }));
-  expect(screen.getByTestId('chat-running-indicator')).toBeVisible();
+  expect(screen.getByTestId('loading-indicator')).toBeVisible();
+  expect(screen.queryByTestId('chat-running-indicator')).toBeNull();
   for (const state of ['waitingForUserInput', 'idle']) {
     fixture.state = state;
     view.rerender(

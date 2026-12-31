@@ -157,6 +157,7 @@ export function TaskProgressMenu(props: ProgressProps) {
   const live = isRunning(props.snapshot?.chatState);
   const collaboration = collaborationLabel(props, locale);
   const percent = live && !collaboration && !props.stopping ? props.snapshot?.promptActivity?.execution?.estimatedPercent : undefined;
+  const triggerLabel = percent === undefined ? label : label + ' ' + percent + '%';
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
@@ -210,14 +211,11 @@ export function TaskProgressMenu(props: ProgressProps) {
             if (props.pendingProgress) props.pendingProgress.current = route;
           }
         }}
-        title={live && percent === undefined ? liveStatus(props, locale) : label}
-        aria-label={percent === undefined ? label : `${label} ${percent}%`}
+        title={live && percent === undefined ? liveStatus(props, locale) : triggerLabel}
+        aria-label={triggerLabel}
       >
         {percent !== undefined ? (
-          <>
-            <ProgressRing percent={percent} />
-            <span data-testid="turn-estimate">{percent}%</span>
-          </>
+          <ProgressRing percent={percent} />
         ) : collaboration && !props.stopping ? (
           <span className="wp-live-status">{collaboration}</span>
         ) : (

@@ -335,7 +335,7 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
-.wp-trigger:has(.wp-ring, .wp-live-status) {
+.wp-trigger:has(.wp-live-status) {
   padding: 0 8px;
 }
 .wp-ring {

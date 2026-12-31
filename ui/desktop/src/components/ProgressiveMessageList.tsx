@@ -430,6 +430,16 @@ type HistoryViewportProps = {
 // A wheel event can move the reader while React prepares the older turns.
 // Capture the current paragraph immediately before DOM mutation, not at request time.
 class HistoryViewport extends Component<HistoryViewportProps> {
+  componentDidMount() {
+    // React Activity reconnects layout effects on reveal. Radix can replay the
+    // entrance of already open cards, changing their height under the reader.
+    for (const animation of this.props.root.current?.getAnimations?.({ subtree: true }) ?? []) {
+      if ('animationName' in animation && animation.animationName === 'codepro-disclosure-open') {
+        animation.finish();
+      }
+    }
+  }
+
   getSnapshotBeforeUpdate(previous: HistoryViewportProps) {
     const { root, limit, hold } = this.props;
     if (!hold || limit <= previous.limit) return null;

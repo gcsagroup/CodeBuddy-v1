@@ -89,7 +89,8 @@ it('opens the live estimate and action history together, closes on Escape and dr
   );
   const { rerender } = render(menu(ChatState.Thinking), { wrapper: IntlTestWrapper });
   const button = screen.getByRole('button', { name: 'Task progress 42%' });
-  expect(button.textContent).toBe('42%');
+  expect(button.textContent).toBe('');
+  expect(button.title).toBe('Task progress 42%');
   fireEvent.click(button);
   const panel = await screen.findByRole('dialog', { name: 'Task progress' });
   expect(panel.textContent).toContain('42%');

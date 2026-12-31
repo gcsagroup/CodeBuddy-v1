@@ -125,15 +125,20 @@ it('follows the latest floor after fast content or viewport growth, without leav
   flushFrame();
   height += 1800;
   resize(view.getByText('Streaming content').parentElement!);
-  flushFrame();
-  flushFrame();
+  // A history prepend can paint immediately after ResizeObserver delivery.
   expect(viewport.scrollTop).toBe(2300);
+  height += 400;
+  resize(view.getByText('Streaming content').parentElement!);
+  expect(viewport.scrollTop).toBe(2700);
+  flushFrame();
+  flushFrame();
+  expect(viewport.scrollTop).toBe(2700);
   expect(frames.size).toBe(0);
   viewportHeight = 300;
   resize(viewport);
   flushFrame();
   flushFrame();
-  expect(viewport.scrollTop).toBe(2500);
+  expect(viewport.scrollTop).toBe(2900);
   expect(ref.current!.isFollowing).toBe(true);
   view.unmount();
   expect(frames.size).toBe(0);

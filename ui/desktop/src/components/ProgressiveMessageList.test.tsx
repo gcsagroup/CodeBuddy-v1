@@ -2188,7 +2188,21 @@ describe('CodePro ordinary tool message presentation', () => {
     render(renderTrace(records), { wrapper: IntlTestWrapper });
     const toggle = screen.getByRole('button', { name: 'Read 1 file' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(toggle);
+    // Radix reads animation styles on mount. Avoid 100 full jsdom style passes
+    // for identical hidden detail shells while opening this group.
+    const readStyle = window.getComputedStyle.bind(window);
+    let hiddenStyle: ReturnType<typeof readStyle> | undefined;
+    const styles = vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      if (!pseudo && element.matches('div[hidden][data-state="closed"]')) {
+        return (hiddenStyle ??= readStyle(element));
+      }
+      return readStyle(element, pseudo);
+    });
+    try {
+      fireEvent.click(toggle);
+    } finally {
+      styles.mockRestore();
+    }
     const region = compactGroups()[0].querySelector('.codepro-operation-details')!;
     expect(region).toHaveClass('codepro-operation-details');
     expect(region.querySelectorAll('.goose-message-tool')).toHaveLength(100);
@@ -2337,8 +2351,16 @@ describe('ProgressiveMessageList retention window', () => {
     await act(async () => {});
     expect(committed).not.toHaveBeenCalled();
     expect(renderRow.mock.calls.some(([item]) => item.id === message(2).id)).toBe(false);
+    // Showing a cached Activity restarts CSS animations on already open cards.
+    const expand = { animationName: 'codepro-disclosure-open', finish: vi.fn() };
+    const other = { animationName: 'spinner', finish: vi.fn() };
+    Object.defineProperty(disclosure.closest('.contents')!, 'getAnimations', {
+      value: () => [expand, other],
+    });
     view.rerender(show(true, [...rows, message(2)]));
     await waitFor(() => expect(committed).toHaveBeenCalledWith('hidden-history'));
+    expect(expand.finish).toHaveBeenCalled();
+    expect(other.finish).not.toHaveBeenCalled();
     expect(view.container.querySelectorAll('details')).toHaveLength(2);
     expect(view.container.querySelector('details')).toBe(disclosure);
     expect(disclosure.open).toBe(true);

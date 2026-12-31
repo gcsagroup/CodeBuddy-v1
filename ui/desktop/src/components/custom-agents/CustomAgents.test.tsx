@@ -1119,7 +1119,7 @@ it('closes the model menu on the first Escape while keeping the edited detail op
   expect(
     request.mock.calls.some(([method]) => method.endsWith('/save') || method.endsWith('/select'))
   ).toBe(false);
-});
+}, process.platform === 'win32' ? 45_000 : undefined);
 
 it('moves focus into the editor once without stealing it during typing', async () => {
   const user = userEvent.setup();

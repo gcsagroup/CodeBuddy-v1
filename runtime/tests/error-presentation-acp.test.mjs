@@ -82,6 +82,15 @@ test('real ACP wire protects model errors, keeps failure facts after load and ne
     assert.equal(JSON.stringify(wire).includes('PRIVATE_PROVIDER_PAYLOAD'), false);
     assert.equal(failure.code, code, 'native exception is unchanged by presentation');
   }
+  failure = Object.assign(Error('PRIVATE_PROVIDER_PAYLOAD state.json.tmp'), { code: 'EPERM', snapshotWrite: true });
+  const blocked = await prompt();
+  assert.equal(blocked.error.data.diagnostic.code, 'LOCAL_STATE_REPLACE_DENIED');
+  assert.doesNotMatch(blocked.error.message, /PRIVATE_PROVIDER_PAYLOAD|模型|state\.json/);
+  const calls = executions;
+  await rpc('session/load', { sessionId });
+  assert.equal(executions, calls);
+  assert.equal(wire.flatMap(value => value.params?.update?.status?.data?.terminal_message_id
+    ? [value.params.update.status.data] : []).at(-1).diagnostic.code, 'LOCAL_STATE_REPLACE_DENIED');
   failure = undefined;
   const recovered = await prompt();
   assert.equal(recovered.result?.stopReason, 'end_turn');

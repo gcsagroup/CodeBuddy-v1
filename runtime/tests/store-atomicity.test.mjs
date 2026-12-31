@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, open, readFile, rename, readdir, rm, writeFile, stat } from 'node:fs/promises';
-import { setTimeout as delay } from 'node:timers/promises';
 import { performance } from 'node:perf_hooks';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openStore } from '../store.mjs';
+import { publicFailure } from '../error-presentation.mjs';
 
 test('desktop cold open keeps large legacy transcripts intact through migration, updates and failed writes', async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'cbd-inline-'));
@@ -61,12 +61,13 @@ test('opt-in history split preserves legacy data, atomic publication, recovery a
   const before = JSON.parse(await readFile(file));
   assert.equal(before.version, 1);
   let fail = true;
-  const candidate = await openStore(dir, { splitHistory: true, replaceFile: async (...args) => {
+  const candidate = await openStore(dir, { splitHistory: true, desktopBoot: true, replaceFile: async (...args) => {
     if (fail) throw new Error('injected publication failure');
     await rename(...args);
   } });
   await assert.rejects(candidate.update(() => {}, ['revision']), /publication failure/);
   assert.deepEqual(JSON.parse(await readFile(file)), before);
+  assert.deepEqual(await readdir(path.join(dir, 'session-history')), [], 'a failed desktop publication must retire its new chunks');
   fail = false;
   await candidate.update(() => {}, ['revision']);
   assert.ok((await stat(file)).size < 4096);
@@ -84,7 +85,9 @@ test('opt-in history split preserves legacy data, atomic publication, recovery a
   await assert.rejects(openStore(dir), /checksum/);
   await writeFile(chunk, bytes);
   fail = true;
+  const priorParts = (await readdir(parts)).sort();
   await assert.rejects(candidate.updateSession('a', s => { s.updates.push({ text: 'lost' }); }), /publication failure/);
+  assert.deepEqual((await readdir(parts)).sort(), priorParts);
   assert.deepEqual((await openStore(dir)).read(), before);
   const store = await openStore(dir);
   await store.updateSession('a', s => { s.updates.push({ text: 'delivered' }); });
@@ -94,6 +97,52 @@ test('opt-in history split preserves legacy data, atomic publication, recovery a
   before.sessions[0].updates.push({ text: 'delivered' });
   before.codeproRuns = [{ id: 'one' }];
   assert.deepEqual(JSON.parse(await readFile(file)), before);
+});
+
+test('large desktop histories keep the original backup and inline state if conversion cannot publish', { timeout: 45000 }, async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'cbd-large-desktop-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'state.json');
+  const backup = path.join(dir, 'state.before-history-v2.json.bak');
+  const legacy = await openStore(dir);
+  const text = '月报🙂'.repeat(110000);
+  await legacy.update(s => {
+    s.sessions = Array.from({ length: 62 }, (_, i) => ({ id: String(i), title: 'Ledger ' + i, updates: [{ text }] }));
+    s.sessions.push({ id: 'small', updates: [{ text: 'draft' }] });
+    s.config = { theme: 'dark' };
+  });
+  const original = await readFile(file);
+  assert.ok(original.length > 64 * 1024 * 1024);
+  assert.equal((await openStore(dir)).readSession('small').updates[0].text, 'draft');
+  await assert.rejects(stat(backup), { code: 'ENOENT' });
+  const attempts = [];
+  const failed = await openStore(dir, { desktopBoot: true, onTiming: row => attempts.push(row),
+    replaceFile: async () => { throw new Error('interrupted publication'); } });
+  assert.equal(attempts.find(row => row.operation === 'history_conversion')?.committed, false);
+  assert.ok((await readFile(file)).equals(original));
+  assert.ok((await readFile(backup)).equals(original));
+  assert.equal(failed.readSession('61').updates[0].text, text);
+  assert.deepEqual(await readdir(path.join(dir, 'session-history')), []);
+  const current = await openStore(dir, { desktopBoot: true });
+  const index = JSON.parse(await readFile(file));
+  assert.equal(index.version, 2);
+  assert.ok(index.sessions[0].updates.parts.length > 0);
+  assert.ok((await stat(file)).size < 65536);
+  await current.updateSession('1', s => { s.updates.push({ text: 'new' }); });
+  await current.update(s => { s.config.theme = 'light'; }, ['config']);
+  const resumed = await openStore(dir, { desktopBoot: true });
+  assert.equal(resumed.readSession('1').updates[1].text, 'new');
+  assert.equal(resumed.readSession('61').updates[0].text, text);
+  assert.equal(resumed.readSession('small').updates[0].text, 'draft');
+  assert.equal(resumed.read(['config']).config.theme, 'light');
+  assert.ok((await readFile(backup)).equals(original));
+  // Existing, unrelated data at the backup path must never be replaced.
+  await writeFile(file, original);
+  await writeFile(backup, 'unrelated');
+  const deferred = await openStore(dir, { desktopBoot: true });
+  assert.equal(deferred.readSession('small').updates[0].text, 'draft');
+  assert.equal(await readFile(backup, 'utf8'), 'unrelated');
+  assert.ok((await readFile(file)).equals(original));
 });
 
 test('split migration never publishes a malformed legacy history as a reference', async t => {
@@ -349,7 +398,13 @@ test('persistent replace failure remains an error without publishing a partial s
   await store.update(s => { s.revision = 1; });
   deny = true;
   const started = performance.now();
-  await assert.rejects(store.update(s => { s.revision = 2; }), { code: 'EACCES' });
+  await assert.rejects(store.update(s => { s.revision = 2; }), error => {
+    assert.equal(error.code, 'EACCES');
+    const shown = publicFailure(new Error('commit failed', { cause: error }));
+    assert.equal(shown.code, 'LOCAL_STATE_REPLACE_DENIED');
+    assert.doesNotMatch(shown.message, /模型|Persistent denial fixture|state\.json/);
+    return true;
+  });
   const elapsed = performance.now() - started;
   assert.ok(attempts > 1, 'Transient replacement errors are retried');
   assert.ok(elapsed >= (process.platform === 'win32' ? 4900 : 650));
@@ -361,27 +416,28 @@ test('persistent replace failure remains an error without publishing a partial s
   assert.equal(store.read().revision, 3);
 });
 
-test('a real Windows reader outliving the old retry window releases without losing either queued update', {
+test('Windows atomically publishes both updates while an existing shared reader still reads the old snapshot', {
   skip: process.platform !== 'win32', timeout: 10000,
-}, async () => {
-  const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-store-reader-'));
+}, async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-store-reader-中文-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
   const store = await openStore(root);
   await store.update(state => { state.revision = 1; });
   const reader = await open(path.join(root, 'state.json'), 'r');
   let mutations = 0;
-  const release = delay(1200).then(() => reader.close());
   try {
+    const started = performance.now();
     const first = store.update(state => { mutations++; state.revision = 2; });
     const second = store.update(state => { assert.equal(state.revision, 2); state.revision = 3; });
-    await delay(50);
-    assert.equal(store.read().revision, 1, 'The failed replacement has not published its draft');
-    await Promise.all([first, second, release]);
+    assert.equal(store.read().revision, 1);
+    await Promise.all([first, second]);
+    assert.ok(performance.now() - started < 2500, 'Do not wait out the five-second lock budget');
+    assert.equal(JSON.parse(await reader.readFile()).revision, 1);
     assert.equal(mutations, 1, 'Only rename is retried, never the writer');
     assert.equal((await openStore(root)).read().revision, 3);
     assert.deepEqual(await readdir(root), ['state.json']);
   } finally {
-    await reader.close().catch(() => {});
-    await release;
+    await reader.close();
   }
 });
 
@@ -389,7 +445,12 @@ test('nontransient storage errors are surfaced immediately', async () => {
   const root = await mkdtemp(path.join(tmpdir(), 'codebuddy-store-space-'));
   let calls = 0;
   const store = await openStore(root, { replaceFile: async () => { calls++; throw Object.assign(Error('Disk full fixture'), { code: 'ENOSPC' }); } });
-  await assert.rejects(store.update(s => { s.revision = 1; }), { code: 'ENOSPC' });
+  await assert.rejects(store.update(s => { s.revision = 1; }), error => {
+    assert.equal(error.code, 'ENOSPC');
+    assert.equal(publicFailure(error).code, 'LOCAL_STATE_FULL');
+    assert.equal(publicFailure({ code: 'EPERM' }).code, 'UNKNOWN_FAILURE');
+    return true;
+  });
   assert.equal(calls, 1); assert.equal(store.read().revision, 0);
 });
 

@@ -17,6 +17,9 @@ it('only exposes known codes and bounded numeric status, excluding all arbitrary
     transportCodes: ['ECONNREFUSED'],
   });
   expect(formatFailureDiagnostic(input)).toBe('AUTH; HTTP 401; ECONNREFUSED');
+  expect(formatFailureDiagnostic({ code: 'LOCAL_STATE_REPLACE_DENIED', path: 'PRIVATE' })).toBe(
+    'LOCAL_STATE_REPLACE_DENIED'
+  );
   for (const value of [null, undefined, 'PRIVATE', {}, { code: 'PRIVATE' }])
     expect(formatFailureDiagnostic(value)).toBeUndefined();
   for (const httpStatus of [-1, 600, 401.5, '401', NaN, Infinity])

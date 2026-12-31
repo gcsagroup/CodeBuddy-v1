@@ -21,6 +21,9 @@ const providerKinds = new Map([
   ['custom_provider_invalid_output_budget', 'INVALID_OUTPUT_BUDGET'],
 ]);
 const localMessages = new Map([
+  ['LOCAL_STATE_REPLACE_DENIED', '本地会话保存失败，文件被占用或没有写入权限。请解除占用或检查权限后继续。先核对已执行的操作，避免重复发送或提交。'],
+  ['LOCAL_STATE_FULL', '本地会话保存失败，磁盘空间不足。请先释放空间，核对已执行的操作后继续。'],
+  ['LOCAL_STATE_WRITE_FAILED', '本地会话保存失败。请检查本地存储，核对已执行的操作后继续。'],
   ['SESSION_BUSY', '当前对话仍在执行，请先停止本轮，再切换模型；当前模型和执行状态未改变。'],
   ['IMPORTED_HISTORY_READ_ONLY', '导入的历史对话只支持查看，请新建任务继续工作。'],
   ['desktop/vision-unavailable', '电脑控制已停止：工具已返回截图，但当前模型没有可用的视觉结果。请在“模型与运行”中选择支持图片的模型，或配置辅助视觉，再重新观察窗口。已执行的操作不会重放，发送状态尚未核实。'],
@@ -57,6 +60,11 @@ export function publicFailure(error, observation = {}) {
     if (!value || typeof value !== 'object' || seen.has(value)) continue;
     seen.add(value);
     try {
+      if (value.snapshotWrite === true) {
+        const reason = ['EPERM', 'EACCES', 'EBUSY'].includes(value.code) ? 'LOCAL_STATE_REPLACE_DENIED'
+          : ['ENOSPC', 'EDQUOT'].includes(value.code) ? 'LOCAL_STATE_FULL' : 'LOCAL_STATE_WRITE_FAILED';
+        return { code: reason, message: localMessages.get(reason) + ` [${reason}]` };
+      }
       if (!visionReason && value.data?.kind === 'vision_error' && Object.hasOwn(visionMessages, value.data.reason))
         visionReason = value.data.reason;
       if (value.data?.reason === 'image_limit' && Number.isSafeInteger(value.data.imageCount) && value.data.imageCount > 0)

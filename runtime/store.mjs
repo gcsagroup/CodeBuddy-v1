@@ -1,12 +1,12 @@
 import { openSessionDeletionJournal } from './session-deletion-journal.mjs';
 import { replayTextChunks } from './transcripts.mjs';
-import { mkdir, readFile, writeFile, rename, unlink } from "node:fs/promises";
+import { link, lstat, mkdir, readFile, statfs, writeFile, rename, unlink } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
 import { randomUUID, createHash } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
-import { readFileSync } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 
 function* writeChunks(chunks) {
   const limit = 1024 * 1024;
@@ -14,7 +14,7 @@ function* writeChunks(chunks) {
   let size = 0;
   for (const chunk of chunks) {
     if (size && size + chunk.length > limit) {
-      yield Buffer.concat(pending, size);
+      yield pending.length === 1 ? pending[0] : Buffer.concat(pending, size);
       pending = [];
       size = 0;
     }
@@ -25,7 +25,7 @@ function* writeChunks(chunks) {
       size += chunk.length;
     }
   }
-  if (size) yield Buffer.concat(pending, size);
+  if (size) yield pending.length === 1 ? pending[0] : Buffer.concat(pending, size);
 }
 
 // Only distribution builds assigned these IDs. User-created connections get
@@ -83,7 +83,34 @@ async function retireFactoryProviders(state) {
 }
 
 const historyChunkSize = 1024 * 1024;
+const largeDesktopSnapshot = 64 * historyChunkSize;
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+// Publish the exact pre-conversion bytes under a separate, non-overwritable
+// name. A hard link to the *flushed copy* avoids exposing a partial backup.
+async function backupInlineHistory(directory, original) {
+  const backup = path.join(directory, 'state.before-history-v2.json.bak');
+  let existing;
+  try { existing = await lstat(backup); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (existing && (!existing.isFile() || existing.size !== original.length)) throw Error('Invalid history backup');
+  const volume = await statfs(directory);
+  if (volume.bavail * volume.bsize < (existing ? 1 : 2) * original.length + largeDesktopSnapshot)
+    throw Object.assign(Error('Insufficient space for history conversion'), { code: 'ENOSPC' });
+  if (!existing) {
+    const tmp = backup + '.' + randomUUID() + '.tmp';
+    try {
+      await writeFile(tmp, original, { mode: 0o600, flush: true, flag: 'wx' });
+      await link(tmp, backup);
+    } finally { await unlink(tmp).catch(() => {}); }
+  }
+  let offset = 0;
+  for await (const bytes of createReadStream(backup, { highWaterMark: historyChunkSize })) {
+    if (!original.subarray(offset, offset + bytes.length).equals(bytes)) throw Error('History backup differs');
+    offset += bytes.length;
+  }
+  if (offset !== original.length) throw Error('Incomplete history backup');
+}
 
 // Only the atomic state.json snapshot publishes history. Files not referenced
 // by that snapshot (e.g. after a failed write) are never replayed.
@@ -105,25 +132,50 @@ async function readHistory(directory, ref) {
   return updates;
 }
 
-async function stageHistory(directory, updates, known) {
+async function stageChunk(directory, hash, bytes, created, converting) {
+  const tmp = path.join(directory, randomUUID() + '.tmp');
+  const final = path.join(directory, hash);
+  try {
+    await writeFile(tmp, bytes, { mode: 0o600, flush: true, flag: 'wx' });
+    if (!created) return await rename(tmp, final);
+    try {
+      await link(tmp, final);
+      created.add(final);
+    } catch (error) {
+      // A pre-existing split store on a volume without hard links retains
+      // the legacy publication path. Never delete a path we did not create.
+      if (!converting && ['ENOTSUP', 'ENOSYS', 'EOPNOTSUPP'].includes(error.code)) return await rename(tmp, final);
+      if (error.code !== 'EEXIST' || !(await lstat(final)).isFile() ||
+          !(await readFile(final)).equals(bytes)) throw error;
+    }
+    await unlink(tmp);
+  } catch (error) {
+    await unlink(tmp).catch(() => {});
+    throw error;
+  }
+}
+
+async function stageHistory(directory, updates, known, created, converting) {
   const bytes = Buffer.from(JSON.stringify(updates));
   if (bytes.length < historyChunkSize) return;
   const parts = [];
+  const missing = [];
   for (let i = 0; i < bytes.length; i += historyChunkSize) {
     const chunk = bytes.subarray(i, i + historyChunkSize);
     const hash = digest(chunk);
     parts.push(hash);
     if (known.has(hash)) continue;
-    await mkdir(directory, { recursive: true, mode: 0o700 });
-    const tmp = path.join(directory, randomUUID() + '.tmp');
-    try {
-      await writeFile(tmp, chunk, { mode: 0o600, flush: true, flag: 'wx' });
-      await rename(tmp, path.join(directory, hash));
-    } catch (error) {
-      await unlink(tmp).catch(() => {});
-      throw error;
-    }
     known.add(hash);
+    missing.push({ hash, chunk });
+  }
+  if (missing.length && !converting) await mkdir(directory, { recursive: true, mode: 0o700 });
+  // Keep filesystem pressure bounded and drain every started write before
+  // any failed conversion can roll back its newly created chunks.
+  for (let i = 0; i < missing.length; i += 4) {
+    const batch = await Promise.allSettled(missing.slice(i, i + 4).map(({ hash, chunk }) =>
+      stageChunk(directory, hash, chunk, created, converting)));
+    const failure = batch.find(item => item.status === 'rejected');
+    if (failure) throw failure.reason;
   }
   return { parts, bytes: bytes.length, checksum: digest(bytes) };
 }
@@ -197,6 +249,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
   await mkdir(dataDir, { recursive: true });
   const file = path.join(dataDir, "state.json");
   let state;
+  let inlineSource;
   let serializedSessions = new Map();
   try {
     // Only the private pre-listener Node process reads synchronously. This
@@ -206,6 +259,10 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       state = indexedSnapshot(bytes, serializedSessions);
     state ??= JSON.parse(bytes.toString('utf8'));
     if (![1, 2].includes(state.version)) throw Error("Unsupported preview data version");
+    if (desktopBoot && splitHistory === undefined && state.version === 1 && bytes.length >= largeDesktopSnapshot &&
+        state.sessions?.some(s => (serializedSessions.get(s)?.length ?? bytes.length) >= historyChunkSize &&
+          Array.isArray(s.updates) && Buffer.byteLength(JSON.stringify(s.updates)) >= historyChunkSize))
+      inlineSource = bytes;
   } catch (e) {
     if (e.code !== "ENOENT") throw e;
     state = {
@@ -273,10 +330,11 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       }
     }
   }
-  // Never catch a missing referenced chunk as a first launch. Version 1
-  // stays inline unless an isolated caller explicitly opts into conversion.
+  // Never catch a missing referenced chunk as a first launch. Only a desktop
+  // boot with the profile lock can opt a large version 1 snapshot in automatically.
   const historyDirectory = path.join(dataDir, 'session-history');
-  const split = splitHistory ?? state.version === 2;
+  let split = splitHistory ?? state.version === 2;
+  let converting = false;
   let historyRefs = new Map();
   let published = new Set();
   if (state.version === 2) {
@@ -318,6 +376,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
       const started = performance.now();
       const utilization = performance.eventLoopUtilization();
       let previous = started, committed = false;
+      const created = split && desktopBoot ? new Set() : undefined;
       const phases = {};
       const measure = (name) => {
         const now = performance.now();
@@ -408,14 +467,20 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
             const known = new Set(published);
             for (const [i, session] of next.sessions.entries()) {
               if (i) bytes.push(Buffer.from(','));
+              const source = metadata && session.id === original.id && session.updates === original.updates ? original : session;
+              const cachedSession = serializedSessions.get(source);
+              // An unchanged inline row smaller than a chunk cannot need a
+              // split. A published reference always takes precedence.
+              let ref = split ? historyRefs.get(source) : undefined;
+              const needsCheck = split && !ref && (!cachedSession || cachedSession.length >= historyChunkSize);
               if (split && session.updates !== undefined && !Array.isArray(session.updates))
                 throw Error('Invalid session history before publication');
-              const ref = split && Array.isArray(session.updates)
-                ? historyRefs.get(metadata && session.updates === original.updates ? original : session) ??
-                  await stageHistory(historyDirectory, session.updates, known)
-                : undefined;
+              if (needsCheck && Array.isArray(session.updates))
+                ref = await stageHistory(historyDirectory, session.updates, known, created, converting);
               if (ref) nextRefs.set(session, ref);
-              const item = serializedSessions.get(session) ??
+              // The inline index contains the original array, not its new
+              // reference. Do not mix that cache into the split snapshot.
+              const item = (ref && !historyRefs.has(session) ? undefined : serializedSessions.get(session)) ??
                 Buffer.from(JSON.stringify(ref ? { ...session, updates: ref } : session) ?? 'null');
               bytes.push(item);
               sessionBytes.set(session, item);
@@ -456,6 +521,17 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
                 // previous 700ms window; permanent locks still fail in bounded time.
                 const remaining = retryBudgetMs - (performance.now() - replaceStarted);
                 if (!["EPERM", "EACCES", "EBUSY"].includes(error.code) || remaining <= 0) throw error;
+                if (process.platform === 'win32' && replaceFile === rename && attempts === 2) {
+                  // Shared readers can outlive any retry budget. Keep the same
+                  // transaction and let Windows retain the old file for them.
+                  try {
+                    const { replaceSharedSnapshot } = await import('./harness/windows-snapshot.mjs');
+                    if (replaceSharedSnapshot(tmp, file)) {
+                      phases.shared_replace = true;
+                      break;
+                    }
+                  } catch { /* Older hosts retain the bounded rename path. */ }
+                }
                 await delay(Math.min(20 * 2 ** (attempts - 1), 200, remaining));
               }
             }
@@ -465,6 +541,8 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
           }
         } catch (error) {
           await unlink(tmp).catch(() => {});
+          // Preserve errno and identity for existing error and recovery handlers.
+          try { Object.defineProperty(error, 'snapshotWrite', { value: true }); } catch {}
           throw error;
         }
         state = next;
@@ -481,6 +559,7 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
         }
         return value;
       } finally {
+        if (!committed && created) for (const file of created) await unlink(file).catch(() => {});
         // Diagnostics cannot change admission, atomic publication or errors.
         const loop = performance.eventLoopUtilization(utilization);
         report({
@@ -497,6 +576,27 @@ export async function openStore(dataDir, { replaceFile = rename, defaultModel, o
     tail = result.catch(() => {});
     return result;
   };
+  if (inlineSource) {
+    const started = performance.now();
+    const bytes = inlineSource.length;
+    try {
+      await backupInlineHistory(dataDir, inlineSource);
+      inlineSource = undefined;
+      await mkdir(historyDirectory, { recursive: true, mode: 0o700 });
+      if (!(await lstat(historyDirectory)).isDirectory()) throw Error('Invalid session history directory');
+      converting = true;
+      split = true;
+      // One ordinary, atomic commit under the existing profile lease. No
+      // business mutation is ever called again when conversion is unavailable.
+      await update(() => {}, []);
+      report({ operation: 'history_conversion', committed: true, bytes,
+        parts: published.size, elapsed_ms: Math.round(performance.now() - started) });
+    } catch (error) {
+      split = false;
+      report({ operation: 'history_conversion', committed: false, bytes,
+        code: error.code ?? 'HISTORY_CONVERSION_FAILED', elapsed_ms: Math.round(performance.now() - started) });
+    } finally { converting = false; inlineSource = undefined; }
+  }
   // Only a desktop service boot requests settings initialization. A plain
   // store open (including session editing) must preserve unrelated roots.
   const retire = !defaultModel && state.providers?.some(p => factoryLan.some(preset => preset.id === p.id));

@@ -1,0 +1,90 @@
+.agent-draft-card {
+  --color-text-secondary: color-mix(in srgb, var(--color-text-primary) 74%, var(--color-background-primary));
+}
+.draft-roster {
+  container-type: inline-size;
+  padding-block: 0.375rem;
+  border-block: 1px solid var(--color-border-primary);
+}
+.draft-roster-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem;
+  min-height: 2.875rem;
+  border-radius: 0.625rem;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+summary.draft-roster-row {
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+summary.draft-roster-row:hover,
+.draft-roster-role[open] {
+  background: var(--color-background-secondary);
+}
+.draft-roster-role {
+  border-radius: 0.625rem;
+}
+.draft-roster-name {
+  display: flex;
+  flex: 0 0 10.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.draft-roster-row > .lucide-chevron-right {
+  margin-inline-start: auto;
+  transition: transform 180ms ease;
+}
+.draft-roster-role[open] .lucide-chevron-right {
+  transform: rotate(90deg);
+}
+.draft-roster-preview,
+.draft-roster-duty {
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+.draft-roster-duty {
+  padding-block-end: 0.875rem;
+  padding-inline: 2.875rem 1.5rem;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.draft-roster-role[open] .draft-roster-preview {
+  display: none;
+}
+.draft-roster-role[open] .draft-roster-name,
+div.draft-roster-row .draft-roster-name {
+  flex: 1;
+}
+.draft-roster-role:not([open]) .draft-roster-name > :first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@container (width < 30rem) {
+  .draft-roster-row {
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+  }
+  .draft-roster-name {
+    flex: 1;
+  }
+  .draft-roster-preview {
+    display: none;
+  }
+  .draft-roster-duty {
+    padding-inline: 2.5rem 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  summary.draft-roster-row, .draft-roster-row > .lucide-chevron-right {
+    transition: none;
+  }
+}

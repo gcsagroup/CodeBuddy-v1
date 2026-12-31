@@ -41,6 +41,27 @@ const saved = {
   draft: { ...draft, status: 'applied', revision: 3 },
   result: { profiles: [{ ...profile, name: 'Edited and saved name', revision: 1 }], teams: [] },
 };
+it('lets readers expand a role without opening the editor or changing the draft', async () => {
+  const duty = 'Review each change and flag files that should stay out of the commit.';
+  const main = { id: 'lead', role: { id: 'lead' }, duty: 'Plan the work.' };
+  const member = { id: 'review', role: { id: 'reviewer' }, duty };
+  request.mockResolvedValue({
+    draft: { ...draft, profiles: [], teams: [{ id: 'team', name: 'Studio', main, members: [member] }] },
+    roleNames: { lead: 'Coordinator', reviewer: 'Reviewer' },
+  });
+  show();
+  const row = (await screen.findByText('Reviewer')).closest('summary')!;
+  const details = row.closest('details')!;
+  expect(details.open).toBe(false);
+  fireEvent.click(row);
+  expect(details.open).toBe(true);
+  expect(details.querySelector('p')).toHaveTextContent(duty);
+  fireEvent.click(row);
+  expect(details.open).toBe(false);
+  expect(navigate).not.toHaveBeenCalled();
+  expect(request).toHaveBeenCalledOnce();
+});
+
 it('shows the saved team, member override and adopted role avatars together', async () => {
   const main = { id: 'lead', role: { id: profile.id }, overrides: {} };
   const member = { id: 'test', role: { id: 'tester' }, overrides: {} };

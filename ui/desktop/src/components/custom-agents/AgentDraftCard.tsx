@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AgentProfilePreview } from './AgentProfilePreview';
 import { useIntl } from '../../i18n';
-import { UserRound, UsersRound } from 'lucide-react';
+import { ChevronRight, UserRound, UsersRound } from 'lucide-react';
+import { presetArtwork } from './PresetArtwork';
+import '../ui/disclosure.css';
+import './agentDraftCard.css';
 import { AgentAvatar } from './AgentAvatar';
 import { useNavigation } from '../../hooks/useNavigation';
 import type {
@@ -106,11 +109,13 @@ export function AgentDraftCard({
     setView = useNavigation();
   const [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const [current, setCurrent] = useState<DraftQuery>(),
+  const [loaded, setLoaded] = useState<{ key: string; value: DraftQuery }>(),
     [checking, setChecking] = useState(true),
     [unavailable, setUnavailable] = useState(false);
   const generation = useRef(0);
   const key = draftReferenceKey(receipt.reference);
+  // React Activity re-runs the lookup on reveal. Keep the same draft mounted while it refreshes.
+  const current = loaded?.key === key && loaded.value.draft.revision >= receipt.revision ? loaded.value : undefined;
   const refresh = useCallback(async () => {
     const requestGeneration = ++generation.current;
     setChecking(true);
@@ -121,7 +126,7 @@ export function AgentDraftCard({
       });
       assertDraftSource(receipt.reference, value.draft);
       if (requestGeneration !== generation.current) return;
-      setCurrent(value);
+      setLoaded({ key, value });
       setUnavailable(false);
     } catch {
       if (requestGeneration === generation.current) setUnavailable(true);
@@ -132,7 +137,6 @@ export function AgentDraftCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   useEffect(() => {
-    setCurrent(undefined);
     void refresh();
     const update = () => {
       void refresh();
@@ -224,109 +228,142 @@ export function AgentDraftCard({
     }
   }
   return (
-    <section className="my-3 space-y-2 rounded-xl border border-border-primary bg-background-secondary/40 p-4">
+    <section className="agent-draft-card my-3 min-w-0 space-y-3 rounded-2xl border border-border-primary bg-background-primary p-4">
       {preview ? (
         <AgentProfilePreview profile={preview} />
       ) : (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           {teamAvatar ? (
             <AgentAvatar identity={savedTeam?.id ?? draftTeam?.id} avatar={teamAvatar} className="size-8 shrink-0 text-2xl" />
           ) : receipt.teams ? <UsersRound size={18} aria-hidden /> : <UserRound size={18} aria-hidden />}
-          <span className={draftTeam ? 'min-w-0 flex-1 truncate text-base font-semibold' : 'min-w-0 flex-1 truncate text-sm font-medium'}>{name}</span>
+          <span className="min-w-0 flex-auto basis-1/2 text-base font-semibold [overflow-wrap:anywhere]">{name}</span>
+          {draftTeam && (
+            <span className="text-xs text-text-secondary">
+              {teamText('memberCount', { count: draftTeam.members.length + 1 })}
+            </span>
+          )}
         </div>
       )}
-      {!unavailable && current?.draft.teams.map(team => (
-        <div key={team.id} className="space-y-2 text-sm [overflow-wrap:anywhere]">
-          {[team.main, ...team.members].map((slot, index) => {
-            const fresh = current.draft.profiles.find(profile => profile.id === slot.role.id);
-            const savedSlot = index === 0 ? savedTeam?.main : savedTeam?.members?.find(item => item.id === slot.id);
-            const profile = savedSlot?.profile ?? fresh;
-            const overrides = savedSlot?.overrides ?? slot.overrides;
-            const label = overrides?.name || profile?.name || current.roleNames?.[slot.role.id];
-            const avatar = overrides?.avatar || profile?.avatar;
-            const duty = savedSlot?.duty ?? slot.duty;
-            return (
-              <div key={slot.id} className="flex items-start gap-2 py-0.5">
-                <div className="flex w-8 shrink-0 justify-center">
+      {!unavailable && current?.draft.teams.map(team => {
+        const saved = status === 'applied'
+          ? current.result?.teams.find(item => item.id === team.id)
+          : undefined;
+        return (
+          <div key={team.id} className="draft-roster">
+            {[team.main, ...team.members].map((slot, index) => {
+              const fresh = current.draft.profiles.find(profile => profile.id === slot.role.id);
+              const savedSlot = index === 0 ? saved?.main : saved?.members?.find(item => item.id === slot.id);
+              const profile = savedSlot?.profile ?? fresh;
+              const overrides = savedSlot?.overrides ?? slot.overrides;
+              const label = overrides?.name || profile?.name || current.roleNames?.[slot.role.id] || slot.id;
+              // References to existing roles may carry just an id and name.
+              const avatar = overrides?.avatar || profile?.avatar || presetArtwork.get(slot.role.id)?.avatar;
+              const duty = savedSlot?.duty ?? slot.duty;
+              const row = (
+                <>
                   {avatar ? (
-                    <AgentAvatar teamId={savedTeam?.id ?? draftTeam?.id} slotId={slot.id} identity={profile?.id ?? slot.role.id} avatar={avatar} className="size-6 text-lg" />
+                    <AgentAvatar teamId={saved?.id ?? team.id} slotId={slot.id} identity={profile?.id ?? slot.role.id} avatar={avatar} className="size-7 shrink-0 text-xl" />
                   ) : (
-                    <UserRound size={16} aria-hidden className="mt-0.5 text-text-secondary" />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-medium">{label ?? slot.id}</span>
-                    <span className="text-xs text-text-secondary">
-                      {index === 0
-                        ? intl.formatMessage({ id: 'agentDrafts.leadAgent', defaultMessage: 'Lead agent' })
-                        : intl.formatMessage({ id: 'agentDrafts.member', defaultMessage: 'Member' })}
-                      {status === 'pending' && fresh && intl.formatMessage({ id: 'agentDrafts.new', defaultMessage: ' (new)' })}
+                    <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-lg bg-background-secondary text-xs font-semibold">
+                      {Array.from(label.trim())[0]}
                     </span>
-                  </div>
-                  {duty && <p className="mt-0.5 line-clamp-2 text-xs text-text-secondary">{duty}</p>}
-                </div>
-              </div>
-            );
-          })}
-          {status === 'pending' && current.draft.profiles.length > 0 && <p className="text-xs text-text-secondary">
-            {intl.formatMessage({ id: 'teamCreation.added', defaultMessage: 'New agents added to your library on save: {count}' }, { count: current.draft.profiles.length })}
-          </p>}
-        </div>
-      ))}
-      <p role="status" className="text-xs text-text-secondary">
-        {!unavailable && status === 'applied' && current?.draft.teams.length ? teamText('saved') : text(
-          unavailable
-            ? 'draftStatusUnavailable'
-            : checking && !current
-              ? 'draftLoading'
-              : status === 'applied'
-                ? 'draftApplied'
-                : status === 'discarded'
-                  ? 'draftDiscarded'
-                  : 'draftPending'
-        )}
-      </p>
-      {error && (
-        <p role="alert" className="text-xs text-red-600">
-          {error}
+                  )}
+                  <span className="draft-roster-name">
+                    <span>{label}</span>
+                    {index === 0 && (
+                      <span className="rounded-md bg-choice px-1.5 py-0.5 text-xs text-choice-text">
+                        {intl.formatMessage({ id: 'agentDrafts.leadAgent', defaultMessage: 'Lead agent' })}
+                      </span>
+                    )}
+                    {status === 'pending' && fresh && (
+                      <span className="text-xs font-normal text-text-secondary">
+                        {intl.formatMessage({ id: 'agentDrafts.new', defaultMessage: ' (new)' })}
+                      </span>
+                    )}
+                  </span>
+                </>
+              );
+              return duty ? (
+                <details key={slot.id} className="codepro-disclosure draft-roster-role">
+                  <summary className="draft-roster-row">
+                    {row}
+                    <span className="draft-roster-preview truncate text-text-secondary" aria-hidden>{duty}</span>
+                    <ChevronRight size={15} aria-hidden className="shrink-0 text-text-secondary" />
+                  </summary>
+                  <p className="draft-roster-duty">{duty}</p>
+                </details>
+              ) : (
+                <div key={slot.id} className="draft-roster-row">{row}</div>
+              );
+            })}
+          </div>
+        );
+      })}
+      {draftTeam && status === 'pending' && !!current?.draft.profiles.length && (
+        <p className="text-xs text-text-secondary">
+          {intl.formatMessage({ id: 'teamCreation.added', defaultMessage: 'New agents added to your library on save: {count}' }, { count: current.draft.profiles.length })}
         </p>
       )}
-      {(status !== 'discarded' || unavailable) && <div className="flex gap-2">
-        <button
-          type="button"
-          disabled={readOnly || busy}
-          className="rounded-lg border border-border-primary px-3 py-1.5 text-xs"
-          onClick={() =>
-            setView('custom-agents', {
-              resumeSessionId: receipt.reference.source.sessionId,
-              agentDraft: receipt.reference,
-            })
-          }
-        >
-          {text(status === 'applied' ? 'viewSavedDraft' : 'viewDraft')}
-        </button>
-        {unavailable && (
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p role="status" className="flex items-center gap-2 text-xs text-text-secondary">
+          {!unavailable && status === 'pending' && <span className="size-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden />}
+          {!unavailable && status === 'applied' && current?.draft.teams.length ? teamText('saved') : text(
+            unavailable
+              ? 'draftStatusUnavailable'
+              : checking && !current
+                ? 'draftLoading'
+                : status === 'applied'
+                  ? 'draftApplied'
+                  : status === 'discarded'
+                    ? 'draftDiscarded'
+                    : 'draftPending'
+          )}
+        </p>
+        {error && (
+          <p role="alert" className="text-xs text-red-600">
+            {error}
+          </p>
+        )}
+        {(status !== 'discarded' || unavailable) && <div className="ms-auto flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={checking}
-            className="rounded-lg border border-border-primary px-3 py-1.5 text-xs"
-            onClick={() => void refresh()}
+            disabled={readOnly || busy || checking}
+            className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+              draftTeam && status === 'pending'
+                ? 'bg-action text-on-action enabled:hover:bg-action-hover'
+                : 'border border-border-primary enabled:hover:bg-background-secondary'
+            }`}
+            onClick={() =>
+              setView('custom-agents', {
+                resumeSessionId: receipt.reference.source.sessionId,
+                agentDraft: receipt.reference,
+              })
+            }
           >
-            {text('refreshDraftStatus')}
+            {text(status === 'applied' ? 'viewSavedDraft' : 'viewDraft')}
           </button>
-        )}
-        {!unavailable && status === 'pending' && !receipt.teams && (
-          <button
-            type="button"
-            disabled={readOnly || busy}
-            className="rounded-lg border border-border-primary px-3 py-1.5 text-xs"
-            onClick={() => void save()}
-          >
-            {text('saveDraft')}
-          </button>
-        )}
-      </div>}
+          {unavailable && (
+            <button
+              type="button"
+              disabled={checking}
+              className="rounded-lg border border-border-primary px-3 py-1.5 text-sm transition-colors enabled:hover:bg-background-secondary"
+              onClick={() => void refresh()}
+            >
+              {text('refreshDraftStatus')}
+            </button>
+          )}
+          {!unavailable && status === 'pending' && !receipt.teams && (
+            <button
+              type="button"
+              disabled={readOnly || busy || checking}
+              className="rounded-lg bg-action px-3 py-1.5 text-sm font-medium text-on-action transition-colors enabled:hover:bg-action-hover disabled:opacity-50"
+              onClick={() => void save()}
+            >
+              {text('saveDraft')}
+            </button>
+          )}
+        </div>}
+      </div>
     </section>
   );
 }

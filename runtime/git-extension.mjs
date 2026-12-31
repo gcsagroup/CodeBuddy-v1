@@ -759,7 +759,7 @@ function createGitAdapter(
       return { ...summary, truncated: true };
     }
   }
-  async function conflicts(root, signal) {
+  async function conflicts(root, signal, { includeResolutions = false } = {}) {
     const result = parseConflicts(
       (
         await git(["ls-files", "--unmerged", "--stage", "-z"], {
@@ -795,6 +795,12 @@ function createGitAdapter(
           if (error.code !== "ENOENT") throw error;
         }
       }
+    }
+    // The panel needs to distinguish edits to a resolution from unrelated
+    // partially staged files. Leave the public git_conflicts response unchanged.
+    if (includeResolutions && operation !== "none") {
+      const scope = await conflictPaths({ directory: root, signal });
+      result.resolution_paths = scope.truncated ? [] : scope.conflicts.map(entry => entry.path);
     }
     return { ...result, operation };
   }
@@ -912,7 +918,7 @@ function createGitAdapter(
         }
       }
     }
-    return files;
+    return { files, changed };
   }
   async function requireNoExternalFilters(
     root,
@@ -975,7 +981,7 @@ function createGitAdapter(
     );
   }
   async function prepareRestore(root, args, signal) {
-    const files = await selectedPaths(root, args, signal);
+    const { files } = await selectedPaths(root, args, signal);
     await requireNoExternalFilters(root, files, signal);
     const options = { directory: root, signal };
     const fullDiff = (
@@ -1194,6 +1200,13 @@ function createGitAdapter(
       historical_paths: earlier.slice(0, 1000), historical_path_count: earlier.length,
     };
   }
+  async function divergence(head, tip, options) {
+    const counts = await git(["rev-list", "--left-right", "--count", head + "..." + tip], options)
+      .catch(() => null);
+    const [ahead, behind] = counts?.stdout.toString().trim().split(/\s+/).map(Number) ?? [];
+    return ahead > 0 && behind > 0 ? `${ahead}/${behind}` : null;
+  }
+
   async function preparePush(root, args, signal, includeTime = false) {
     assertArguments(args, ["remote", "branch"]);
     const target = await remoteTarget(root, args, signal, true),
@@ -1222,10 +1235,11 @@ function createGitAdapter(
             allowedExitCodes: [1],
           })
         ).exitCode
-      )
-        blocked.push(
-          "Push would not fast-forward the remote; reconcile the branches first",
-        );
+      ) {
+        const counts = await divergence(head, remote, options);
+        blocked.push(counts ? `Push blocked: diverged ${counts}`
+          : "Push would not fast-forward the remote; reconcile the branches first");
+      }
     }
     const range = remote && baseKnown ? `${remote}..${head}` : head;
     const commits = (
@@ -1533,7 +1547,7 @@ function createGitAdapter(
     if (
       typeof args.name !== "string" ||
       args.name.length > 200 ||
-      !/^[\p{L}\p{M}\p{N}/_.-]+$/u.test(args.name) ||
+      !/^[\p{L}\p{M}\p{N}/_.+-]+$/u.test(args.name) ||
       args.name.startsWith("-") ||
       args.name.includes("..")
     )
@@ -1611,8 +1625,24 @@ function createGitAdapter(
     return branch;
   }
   async function reviewPaths(root, args, signal, name) {
-    const files = await selectedPaths(root, args, signal);
+    const { files, changed } = await selectedPaths(root, args, signal);
     if (name === "git_stage") await requireNoExternalFilters(root, files, signal);
+    // Check the full batch again under the repository lock, including after
+    // approval. Both add and restore --staged can discard an index-only blob.
+    const selected = new Set(files.map(file => file.replaceAll("\\", "/")));
+    const partial = changed.filter(entry =>
+      (selected.has(entry.path) || selected.has(entry.original_path)) &&
+      ![" ", "?"].includes(entry.index_status) && entry.worktree_status !== " ");
+    if (partial.length) {
+      const state = await conflicts(root, signal, { includeResolutions: name === "git_stage" });
+      if (state.operation !== "none") {
+        const unresolved = new Set(state.conflicts.map(entry => entry.path));
+        const blocked = partial.find(entry => name === "git_unstage" ||
+          (!unresolved.has(entry.path) && (entry.worktree_status === "D" ||
+            !state.resolution_paths.includes(entry.path))));
+        if (blocked) throw Error("Preserve staged content before resolving the conflict: " + blocked.path);
+      }
+    }
     return files;
   }
   async function revertCommit(root, preview, signal) {
@@ -1677,6 +1707,12 @@ function createGitAdapter(
       }
     }
   }
+  // Git keeps the original conflict stages in resolve-undo after git add.
+  async function conflictPaths(options) {
+    return parseConflicts(
+      (await git(["ls-files", "--unmerged", "--resolve-undo", "-z"], options)).stdout,
+    );
+  }
   // ort records the result before manual edits in AUTO_MERGE, including
   // cleanly merged files. The current index alone cannot identify that scope.
   async function conflictScopeBlocks(root, signal) {
@@ -1691,10 +1727,7 @@ function createGitAdapter(
       ];
     // Git moves resolved stages into its resolve-undo records. A binary
     // conflict can initially be byte-identical to HEAD.
-    const scope = parseConflicts(
-      (await git(["ls-files", "--unmerged", "--resolve-undo", "-z"], options))
-        .stdout,
-    );
+    const scope = await conflictPaths(options);
     if (scope.truncated) return ["Cannot verify a truncated conflict scope"];
     const resolutions = new Set(scope.conflicts.map((entry) => entry.path));
     const extra = (
@@ -1891,11 +1924,8 @@ function createGitAdapter(
       await git(["merge", "--ff-only", "--no-overwrite-ignore", "--no-edit", tip], options);
     } catch (error) {
       if (error.cause?.code !== 128) throw error;
-      const counts = await git(["rev-list", "--left-right", "--count", "HEAD..." + tip], options)
-        .catch(() => null);
-      const [ahead, behind] = counts?.stdout.toString().trim().split(/\s+/).map(Number) ?? [];
-      if (ahead > 0 && behind > 0)
-        throw Error(`Fast-forward failed: diverged ${ahead}/${behind}`, { cause: error });
+      const counts = await divergence("HEAD", tip, options);
+      if (counts) throw Error(`Fast-forward failed: diverged ${counts}`, { cause: error });
       throw error;
     }
     return {
@@ -2382,7 +2412,16 @@ function createGitAdapter(
   }
   // The workbench reads the same status and commit preflight as the agent,
   // without queuing a second agent call during a running turn.
-  return { tools, run: git, root: repository, status, conflicts, cloneGithub };
+  // Hold the checkout lock only for local reads, never across an inference.
+  async function stagedDiff(root, preflight, signal) {
+    return withRepositoryLock(root, signal, async () => {
+      const current = async () => preflight && (await status(root, signal)).commit_preflight_id === preflight;
+      if (!await current()) return null;
+      const patch = await diff(root, { scope: "staged" }, signal);
+      return await current() ? patch : null;
+    });
+  }
+  return { tools, run: git, root: repository, status, conflicts, cloneGithub, stagedDiff };
 }
 
 export const createGitReader = (cwd, options) => createGitAdapter(cwd, options);

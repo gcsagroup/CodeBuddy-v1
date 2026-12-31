@@ -424,7 +424,7 @@ test("real remote lifecycle: preview, first push, tracking, incoming pull, diver
   await assert.rejects(call("git_pull", target));
   assert.equal(git(local, "rev-parse", "HEAD"), before);
   const blocked = await call("git_push_preview", target);
-  assert.ok(blocked.blocked_reasons.length);
+  assert.ok(blocked.blocked_reasons.includes("Push blocked: diverged 1/1"), blocked.blocked_reasons.join());
   await assert.rejects(
     call("git_push", { ...target, preflight_id: blocked.preflight_id }),
     /blocked/,
@@ -523,6 +523,30 @@ for (const operation of ["merge", "rebase", "cherry_pick", "revert"]) {
     }
     await writeFile(path.join(local, "file.txt"), "resolved\n");
     await call("git_stage", { paths: ["file.txt"] });
+    if (operation === "merge") {
+      const extra = path.join(local, "normal.txt");
+      await writeFile(extra, "keep me");
+      await call("git_stage", { paths: ["normal.txt"] });
+      await assert.rejects(call("git_conflict_continue", { operation }), /outside the conflict.*normal\.txt/);
+      assert.equal(git(local, "rev-parse", "HEAD"), before);
+      // Approval can be followed by another editor changing or moving the file.
+      const unstage = gitTools(local).find(tool => tool.name === "git_unstage");
+      const paths = ["normal.txt"];
+      await unstage.beforeApproval({ paths });
+      await writeFile(extra, "later edit");
+      await assert.rejects(unstage.execute({ paths }), /Preserve staged content.*normal\.txt/);
+      await assert.rejects(call("git_stage", { paths }), /Preserve staged content/);
+      assert.equal(git(local, "show", ":normal.txt"), "keep me");
+      assert.equal(await readFile(extra, "utf8"), "later edit");
+      await rm(extra);
+      await assert.rejects(call("git_unstage", { paths: ["file.txt", ...paths] }), /Preserve staged content/);
+      await assert.rejects(call("git_stage", { paths }), /Preserve staged content/);
+      assert.equal(git(local, "show", ":normal.txt"), "keep me");
+      assert.equal(git(local, "show", ":file.txt"), "resolved");
+      await writeFile(extra, "keep me");
+      await call("git_unstage", { paths: ["normal.txt"] });
+      assert.equal(await readFile(extra, "utf8"), "keep me");
+    }
     const continuation = gitTools(local).find(tool => tool.name === "git_conflict_continue");
     const { conflict } = await continuation.beforeApproval({ operation });
     assert.deepEqual(conflict.paths, ["file.txt"]);
@@ -538,7 +562,8 @@ for (const operation of ["merge", "rebase", "cherry_pick", "revert"]) {
     }
     await continuation.execute({ operation }, { approvedConflict: conflict });
     assert.equal((await call("git_conflicts")).operation, "none");
-    assert.equal(git(local, "status", "--porcelain"), "");
+    assert.equal(git(local, "status", "--porcelain"), operation === "merge" ? "?? normal.txt" : "");
+    if (operation === "merge") assert.equal(await readFile(path.join(local, "normal.txt"), "utf8"), "keep me");
     assert.equal(
       await readFile(path.join(local, "file.txt"), "utf8"),
       "resolved\n",

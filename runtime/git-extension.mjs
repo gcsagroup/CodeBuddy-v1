@@ -1168,9 +1168,8 @@ function createGitAdapter(
     ], options);
     return [...new Set(stdout.toString("utf8").split("\0").filter(Boolean))];
   }
-  // Presentation only. Never use tracking refs or a guessed default branch to
-  // hide a commit. The complete history still controls preflight and safety.
-  async function firstPushSummary(target, head, outgoing, changed, options) {
+  // Use only live refs from the pinned destination, never local tracking refs.
+  async function firstPushScope(target, head, outgoing, options) {
     const pinned = pinnedRemote(target.destination);
     const { stdout } = await git([...pinned.config, "ls-remote", "--refs", pinned.name, "refs/heads/*"], options);
     const tips = new Set(stdout.toString("utf8").split("\n").flatMap(line => {
@@ -1190,6 +1189,9 @@ function createGitAdapter(
     const paths = fresh.length ? await historyPaths(["--no-walk=unsorted", "--stdin"], {
       ...options, input: fresh.map(commit => commit.id + "\n").join(""),
     }) : [];
+    return { fresh, inherited, paths };
+  }
+  function firstPushSummary({ fresh, inherited, paths }, changed) {
     const touched = new Set(paths);
     const earlier = changed.filter(file => !touched.has(file));
     return {
@@ -1199,6 +1201,21 @@ function createGitAdapter(
       inherited_commits: inherited.slice(0, 100),
       historical_paths: earlier.slice(0, 1000), historical_path_count: earlier.length,
     };
+  }
+  function credentialPaths(paths) {
+    return paths.filter(file =>
+      /(^|\/)(\.env(?:\.(?!example$|sample$)[^/]+)?|id_rsa|id_ed25519|distribution-credentials\.json)$/.test(file),
+    );
+  }
+  // A partial clone may lack trees for commits already on this destination.
+  // Enumerate only those trees, without fetching anything during preview.
+  async function missingHistoryTrees(inherited, options) {
+    const { stdout } = await git([
+      "rev-list", "--objects", "--no-object-names", "--filter=blob:none", "--missing=print", "--stdin",
+    ], { ...options, input: inherited.map(commit => commit.id + "\n").join("") });
+    return stdout.toString("ascii").split("\n")
+      .filter(line => /^\?(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(line))
+      .map(line => line.slice(1)).sort();
   }
   async function divergence(head, tip, options) {
     const counts = await git(["rev-list", "--left-right", "--count", head + "..." + tip], options)
@@ -1250,12 +1267,22 @@ function createGitAdapter(
     const outgoing = [];
     for (let i = 0; i + 1 < commits.length; i += 2)
       outgoing.push({ id: commits[i], subject: commits[i + 1] });
-    const changed = await historyPaths([range], options);
-    const sensitive = changed.filter((file) =>
-      /(^|\/)(\.env(?:\.(?!example$|sample$)[^/]+)?|id_rsa|id_ed25519|distribution-credentials\.json)$/.test(
-        file,
-      ),
-    );
+    let changed, scope, missingTrees;
+    try {
+      changed = await historyPaths([range], options);
+    } catch (error) {
+      if (remote || blocked.length || error.cause?.code !== 128) throw error;
+      const promisor = await git(["config", "--bool", "--get", `remote.${target.remote}.promisor`],
+        { ...options, allowedExitCodes: [1] });
+      if (promisor.stdout.toString().trim() !== "true") throw error;
+      // Still scan every new commit, including intermediate and merge changes.
+      scope = await firstPushScope(target, head, outgoing, options);
+      if (!scope) throw error;
+      missingTrees = await missingHistoryTrees(scope.inherited, options);
+      if (!missingTrees.length) throw error;
+      changed = scope.paths;
+    }
+    const sensitive = credentialPaths(changed);
     if (sensitive.length)
       blocked.push(
         "Outgoing history contains credential paths; remove them before pushing",
@@ -1270,20 +1297,20 @@ function createGitAdapter(
       outgoing_commit_count: outgoing.length,
       outgoing_commits: outgoing.slice(0, 100),
       changed_paths: changed.slice(0, 1000),
-      paths_truncated: changed.length > 1000,
+      paths_truncated: Boolean(missingTrees) || changed.length > 1000,
       sensitive_paths: sensitive,
       blocked_reasons: blocked,
     };
-    let summary;
-    if (includeTime && !remote && !blocked.length) {
+    if (includeTime && !remote && !blocked.length && !scope) {
       try {
-        summary = await firstPushSummary(target, head, outgoing, changed, options);
+        scope = await firstPushScope(target, head, outgoing, options);
       } catch {
         signal?.throwIfAborted(); // Older Git or unavailable refs: keep the full preview.
       }
     }
     return {
-      ...(summary ? { first_push: summary } : {}),
+      ...(includeTime && scope ? { first_push: firstPushSummary(scope, changed) } : {}),
+      ...(!includeTime && missingTrees ? { missingTrees } : {}),
       ...preview,
       // Report only the object verified by ls-remote. Never substitute a stale
       // tracking ref, or make this optional display field part of write approval.
@@ -1300,6 +1327,7 @@ function createGitAdapter(
         preview,
         commits,
         changed,
+        ...(missingTrees ? [missingTrees, scope.fresh.map(c => c.id)] : []),
       ),
     };
   }
@@ -1897,6 +1925,19 @@ function createGitAdapter(
       ]);
       if (!valid || resolved.stdout.toString().trim() !== target.remote_destination)
         throw Error("Git push preview is stale; review the branch and remote again");
+      if (target.missingTrees) {
+        // Only after approval. Scope the filter to the pinned alias; --filter
+        // on fetch would persist that temporary remote in the user's config.
+        await git([...config, "-c", `remote.${pinned}.promisor=true`,
+          "-c", `remote.${pinned}.partialclonefilter=blob:none`, "fetch",
+          "--no-write-fetch-head", "--no-tags", "--no-recurse-submodules",
+          "--no-auto-maintenance", "--stdin", pinned,
+        ], { ...options, input: target.missingTrees.join("\n") + "\n" });
+        const allPaths = await historyPaths([target.head], options);
+        if (credentialPaths(allPaths).length)
+          throw Error("Git push blocked: Outgoing history contains credential paths; remove them before pushing");
+        if (!await stillCurrent()) throw Error("Git push preview is stale; review the branch and remote again");
+      }
       // preparePush has already required a fast-forward. Also require the exact
       // reviewed old tip (or absence for a new branch) at the remote transaction.
       const pushed = await git([...config, "-c", "push.followTags=false", "push", "--porcelain",

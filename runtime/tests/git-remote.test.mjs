@@ -285,6 +285,73 @@ test("push checks files introduced only in merge resolutions even if later remov
   );
 });
 
+async function treelessBranch(t, historicalPath) {
+  const { root, local, remote, git } = await fixture(t);
+  await writeFile(path.join(local, historicalPath), "old fixture\n");
+  git(local, "add", "-f", historicalPath);
+  git(local, "commit", "-m", "old file");
+  git(local, "rm", historicalPath);
+  git(local, "commit", "-m", "removed file");
+  git(local, "push", "origin", "main");
+  git(remote, "config", "uploadpack.allowFilter", "true");
+  const cwd = path.join(root, "partial");
+  git(root, "clone", "--no-local", "--filter=tree:0", remote, cwd);
+  const target = { remote: "origin", branch: "topic" };
+  git(cwd, "switch", "-c", target.branch);
+  await writeFile(path.join(cwd, "new.txt"), "new\n");
+  git(cwd, "add", "new.txt");
+  git(cwd, "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+    "-c", "commit.gpgsign=false", "commit", "-m", "topic");
+  const tools = gitTools(cwd);
+  const preview = tools.find(tool => tool.name === "git_push_preview");
+  const push = tools.find(tool => tool.name === "git_push");
+  const missing = () => git(cwd, "--no-lazy-fetch", "rev-list", "--objects",
+    "--filter=blob:none", "--missing=print", "HEAD").split("\n").filter(line => line.startsWith("?"));
+  assert.ok(missing().length);
+  return { cwd, remote, git, target, missing, preview, push };
+}
+
+test("first publish in a treeless clone keeps preview read-only and validates history before push", async t => {
+  const { cwd, remote, git, target, missing, preview, push } = await treelessBranch(t, "old.txt");
+  const remotes = () => git(cwd, "config", "--local", "--get-regexp", "^remote\\.");
+  const config = remotes();
+  const oldBlob = git(remote, "rev-parse", "main^:old.txt");
+  const before = missing();
+  const v = await preview.execute(target);
+  assert.deepEqual(v.first_push.new_paths, ["new.txt"]);
+  assert.equal(v.first_push.inherited_count, 3);
+  assert.equal(v.paths_truncated, true);
+  const args = { ...target, preflight_id: v.preflight_id };
+  await push.beforeApproval(args);
+  assert.deepEqual(missing(), before);
+  await push.execute(args);
+  assert.equal(git(remote, "rev-parse", "topic"), v.head);
+  assert.deepEqual(missing(), []);
+  assert.equal(git(cwd, "status", "--porcelain"), "");
+  assert.equal(remotes(), config);
+  assert.ok(git(cwd, "--no-lazy-fetch", "rev-list", "--objects", "--missing=print", "HEAD")
+    .split("\n").includes("?" + oldBlob), "historical file content should remain unfetched");
+});
+
+test("first publish rechecks the partial clone's inherited range after approval", async t => {
+  const { remote, git, target, missing, preview, push } = await treelessBranch(t, "old.txt");
+  const v = await preview.execute(target);
+  const args = { ...target, preflight_id: v.preflight_id };
+  await push.beforeApproval(args);
+  const before = missing();
+  git(remote, "update-ref", "refs/heads/main", "main^");
+  await assert.rejects(push.execute(args));
+  assert.deepEqual(missing(), before);
+  assert.equal(git(remote, "branch", "--list", "topic"), "");
+});
+
+test("first publish blocks a credential path hidden in a missing inherited tree", async t => {
+  const { remote, git, target, preview, push } = await treelessBranch(t, ".env");
+  const v = await preview.execute(target);
+  await assert.rejects(push.execute({ ...target, preflight_id: v.preflight_id }), /credential paths/);
+  assert.equal(git(remote, "branch", "--list", "topic"), "");
+});
+
 test("first publish separates already reachable history, including non-default branches and repeated paths", async (t) => {
   const { local, git, call } = await fixture(t);
   git(local, "push", "origin", "main");

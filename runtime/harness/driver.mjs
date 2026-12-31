@@ -1271,7 +1271,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     // identity beside its outcome, without relying on provider rendering of
     // protocol tool-call IDs as model-visible text.
     const text = processReceiptText(result.value, workgroup ? { sessionId: exec.agent.id, callId: exec.callId } : undefined, { shell: exec.name });
-    return text ? { ...decision, content: [...result.content, { type: 'text', text }] } : decision;
+    // Providers can concatenate adjacent text blocks without separating the job ID from the hint.
+    return text ? { ...decision, content: [...result.content, { type: 'text', text: result.content.length ? `\n${text}` : text }] } : decision;
   });
   ctx.on('tools/result', (exec, result) => {
     const run = runs.get(exec.agent.id);

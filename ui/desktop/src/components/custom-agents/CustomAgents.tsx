@@ -158,7 +158,7 @@ export function CustomAgents() {
   const [customizing, setCustomizing] = useState(Boolean(draft));
   const [expandedHeight, setExpandedHeight] = useState<number>();
   const [recoveryLibrary, setRecoveryLibrary] = useState(false);
-  function beginDraft(profile?: Profile, originId = profile?.id) {
+  const beginDraft = useCallback((profile?: Profile, originId = profile?.id) => {
     navigationIntent.current++;
     setError(previous => previous?.nextTask ? undefined : previous);
     setPendingExample(undefined);
@@ -173,7 +173,7 @@ export function CustomAgents() {
     setSaveState(undefined);
     setRecoveryLibrary(false);
     setDeleteId(undefined);
-  }
+  }, []);
   const editorVisible = Boolean(draft && catalog && tab === 'agents' && !recoveryLibrary);
   useLayoutEffect(() => {
     if (editorVisible) {
@@ -287,7 +287,7 @@ export function CustomAgents() {
     if (!savedAgent || busy || candidateReview.busy || draft) return;
     beginDraft(structuredClone(savedAgent));
     setTab('agents');
-  });
+  }, [savedAgent, busy, candidateReview.busy, draft, beginDraft]);
   const candidateMode = Boolean(candidateReference) && !copiedFromTeam && !savedAgentId;
   const savedTeam = candidateReview.review?.draft.status === 'applied'
     ? candidateReview.review.draft.teams[0] : undefined;

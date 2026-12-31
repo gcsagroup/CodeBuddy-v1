@@ -2168,6 +2168,7 @@ const ProgressiveMessageListContent = memo(function ProgressiveMessageListConten
     messages,
     cancelling,
     sourceMessages,
+    resumed,
     sharedToolResponses,
     sharedToolChains,
     presentationPending,

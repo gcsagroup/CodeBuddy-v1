@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -184,7 +185,10 @@ function ThinkingEffortSlider({
   const inFlight = useRef(false);
   const queued = useRef<ThinkingEffort | null>(null);
   const confirmed = useRef(settings.value);
-  const confirmedIndex = () => effortIndex(levels, confirmed.current === 'default' ? settings.declaredDefault ?? null : confirmed.current);
+  const confirmedIndex = useCallback(
+    () => effortIndex(levels, confirmed.current === 'default' ? settings.declaredDefault ?? null : confirmed.current),
+    [levels, settings.declaredDefault]
+  );
   const change = useRef(onChange);
   const openingModelList = useRef(false);
   change.current = onChange;
@@ -203,7 +207,7 @@ function ThinkingEffortSlider({
   }, [settings.value, displayed, levels, saving]);
   useEffect(() => {
     if (!open && !inFlight.current) setRangeValue(confirmedIndex());
-  }, [open, levels]);
+  }, [open, confirmedIndex]);
 
   const label = (effort: ThinkingEffort) =>
     intl.formatMessage(

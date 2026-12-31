@@ -375,6 +375,10 @@ test('renderer JSX has no hard-coded English UI labels outside technical values'
 
     function record(node, kind, value) {
       const normalized = value.replace(/\s+/g, ' ').trim();
+      // Only key combinations inside a keyboard hint are technical values.
+      if (ts.isJsxText(node) && ts.isJsxElement(node.parent) &&
+          node.parent.openingElement.tagName.getText(sourceFile) === 'kbd' &&
+          /^(?:Ctrl|Alt|Shift|Meta)[ +][A-Z0-9]$/.test(normalized)) return;
       if (
         /[A-Za-z]{2}/.test(normalized) &&
         !/\p{Script=Han}/u.test(normalized) &&
@@ -1065,9 +1069,12 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
   let finishHarness;
   let answer;
   let prompts = 0;
-  require('node:vm').runInNewContext(ts.transpileModule(shutdown, {
+  const { Script } = require('node:vm');
+  const script = new Script(ts.transpileModule(shutdown, {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
-  }).outputText, {
+  }).outputText);
+  script.runInNewContext({
+    process: { platform: 'win32' },
     harnessPreview: false,
     windowMap: new Map(), dialog: {}, nativeT: () => '',
     confirmTaskExit: () => new Promise(resolve => { prompts++; answer = resolve; }),
@@ -1100,6 +1107,26 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(quitCalls, 1);
   assert.equal(prevented, 3, 'the final quit must not start shutdown again');
+
+  // The preview signal belongs to the isolated VM, never the test runner.
+  const { EventEmitter } = require('node:events');
+  for (const [harnessPreview, isPackaged] of [[true, false], [false, false], [true, true]]) {
+    const signals = Object.assign(new EventEmitter(), { platform: 'darwin', env: {} });
+    const app = Object.assign(new EventEmitter(), { isPackaged });
+    let confirmations = 0;
+    let blocked = 0;
+    app.quit = () => app.emit('before-quit', { preventDefault: () => blocked++ });
+    script.runInNewContext({
+      app, process: signals, harnessPreview, packagedHarnessService: undefined,
+      windowMap: new Map(), dialog: {}, nativeT: () => '',
+      confirmTaskExit: async () => { confirmations++; return false; },
+    });
+    const previewOnly = harnessPreview && !isPackaged;
+    assert.equal(signals.emit('SIGTERM'), previewOnly);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(blocked, Number(previewOnly));
+    assert.equal(confirmations, Number(previewOnly));
+  }
 });
 
 test('Harness startup shows a centered first-paint loader before React becomes ready', async () => {

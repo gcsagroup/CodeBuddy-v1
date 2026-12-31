@@ -60,7 +60,7 @@ async function main() {
   const forgeBin = path.resolve(path.dirname(forgePackage), forge.bin['electron-forge']);
   if (options.installer === 'inno') {
     if (!makeOnly) run([forgeBin, 'package', '--platform=win32', '--arch=x64'], desktop);
-    console.log(JSON.stringify(makeWizardInstaller({ root, stage, tools: innoTools, appDir: options.appDir })));
+    console.log(JSON.stringify(makeWizardInstaller({ root, stage, tools: innoTools, appDir: options.appDir, outputDir: options.outputDir })));
   } else {
     run([forgeBin, 'make', '--platform=win32', '--arch=x64', '--targets=@electron-forge/maker-squirrel', ...(makeOnly ? ['--skip-package'] : [])], desktop);
   }

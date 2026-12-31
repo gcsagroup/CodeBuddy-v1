@@ -97,6 +97,10 @@ test('installer selection does not mistake a flag for the stage path or break Sq
   assert.equal(buildOptions(isolated).appDir, path.resolve('pinned-app'));
   for (const arg of isolated.slice(0, 3)) assert.throws(() => buildOptions(isolated.filter(item => item !== arg)), /--app-dir/);
   assert.throws(() => buildOptions([...isolated, '--app-dir=another']), /--app-dir/);
+  assert.equal(buildOptions(['--installer=inno', '--output-dir=downloads']).outputDir, path.resolve('downloads'));
+  assert.throws(() => buildOptions(['--output-dir=other']), /--output-dir/);
+  assert.throws(() => buildOptions(['--installer=inno', '--output-dir=']), /--output-dir/);
+  assert.throws(() => buildOptions([...isolated, '--output-dir=d1', '--output-dir=d2']), /--output-dir/);
 });
 
 test('Windows x64 Harness packaging keeps native PTY backends, licenses and unrelated artifacts', () => {

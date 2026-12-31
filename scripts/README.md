@@ -6,6 +6,7 @@
 | --- | --- |
 | Windows 源码预览 | `.\start-preview.ps1` |
 | Windows Inno 安装包 | `node scripts/build-harness-windows.cjs --installer=inno` |
+| Inno 可选输出目录（独立子目录） / 自訂輸出目錄（獨立子目錄） / Optional output in a new subfolder | `node scripts/build-harness-windows.cjs --installer=inno --output-dir=C:/Builds` |
 | Windows PowerShell 工具准备（显式下载） | `node scripts/prepare-powershell-runtime.cjs`；已有官方 ZIP 可用 `--archive <路径>` |
 | macOS 构建 | 按 [Mac 说明](../docs/macos.zh-CN.md)执行 `scripts/build-harness-macos.cjs` |
 | 启动器回归 | `node --test scripts/start-harness-preview.test.cjs scripts/root-pnpm-launcher.test.cjs` |

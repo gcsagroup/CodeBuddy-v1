@@ -6,7 +6,70 @@ const os = require('node:os');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const test = require('node:test');
+const { PassThrough } = require('node:stream');
+const { EventEmitter } = require('node:events');
+const { listenForQuit, requestQuit } = require('./mac-preview-quit.cjs');
 const { previewEnvironment, startPreview } = require('./start-harness-preview.cjs');
+
+test('preview interrupts queue during Forge startup and only reach the current desktop', () => {
+  const pipe = new PassThrough();
+  const attach = listenForQuit(pipe);
+  const calls = [];
+  const child = name => Object.assign(new EventEmitter(), {
+    kill: signal => calls.push([name, signal]),
+  });
+  requestQuit(pipe);
+  const first = child('first');
+  attach(first);
+  pipe.write('rs\n');
+  first.emit('exit');
+  requestQuit(pipe);
+  attach(child('replacement'));
+  assert.deepEqual(calls, [['first', 'SIGTERM'], ['replacement', 'SIGTERM']]);
+  pipe.destroy();
+});
+
+test('Mac launcher keeps the backend alive after a cancelled quit and waits for the next quit',
+  { skip: process.platform !== 'darwin' }, async t => {
+    const { root, options } = fixture(t);
+    const relay = require.resolve('./mac-preview-quit.cjs');
+    const marker = path.join(root, 'quit-checks');
+    // Model the Forge child separately so killing Forge alone cannot pass.
+    fs.writeFileSync(path.join(root, 'app.cjs'), `
+      const fs = require('node:fs');
+      let attempts = 0;
+      process.on('SIGTERM', async () => {
+        const status = await fetch(process.env.CODEBUDDY_EXTERNAL_BACKEND_URL + '/status', {
+          headers: { 'X-Secret-Key': process.env.CODEBUDDY_SERVER__SECRET_KEY },
+        });
+        fs.appendFileSync('quit-checks', String(status.status) + '\\n');
+        if (++attempts === 2) process.exit(0);
+      });
+      process.send('ready');
+      setTimeout(() => process.exit(9), 12000);
+    `);
+    fs.writeFileSync(path.join(root, 'desktop.cjs'), `
+      const attach = require(${JSON.stringify(relay)}).listenForQuit(process.stdin);
+      const app = require('node:child_process').fork('app.cjs');
+      app.once('message', () => attach(app));
+      app.once('exit', code => process.exit(code ?? 1));
+    `);
+    let retry;
+    t.after(() => clearInterval(retry));
+    options.onReady = () => {
+      process.emit('SIGTERM');
+      retry = setInterval(() => {
+        if (!fs.existsSync(marker)) return;
+        clearInterval(retry);
+        process.emit('SIGINT');
+      }, 50);
+    };
+    assert.equal(await startPreview(options), 0);
+    assert.equal(fs.readFileSync(marker, 'utf8'), '200\n200\n');
+    const receipt = JSON.parse(fs.readFileSync(path.join(options.dataDirectory, 'logs/preview/launch.json')));
+    assert.equal(receipt.status, 'stopped');
+    for (const pid of [receipt.desktopPid, receipt.runtimePid]) assert.throws(() => process.kill(pid, 0));
+  });
 
 test('duplicate launch preserves the active receipt and refuses to prepare another desktop', async t => {
   const { options } = fixture(t);

@@ -20,6 +20,16 @@ MCP 桥接层只为官方 GitHub 服务的仓库搜索标记免重复询问。�
 
 内置 Git 推送仍由宿主预检并授权。执行使用已核准的提交对象、目标地址和分支，完成快进检查后以远端预期提交号（新分支须不存在）约束实际更新。并发修改不能替换获准的内容或目标。推送成功后更新本地跟踪信息，跟踪失败不能触发重复推送。
 
+## 2026-12-21 Windows 退出确认与大历史
+
+运行时的任务状态由 /status 提供。Electron 在 before-quit 异步等待用户决定，取消退出保留工作区与控制器。仅在窗口真正关闭、渲染器失效或应用确定退出时回收对应资源。
+
+Windows 桌面持有配置目录锁启动时，Store 可以将至少 64 MiB 且含至少 1 MiB 会话历史的 v1 快照转为已有的 v2 格式。Store 是唯一写入者，先刷盘并逐字节验证同目录的 `state.before-history-v2.json.bak`，再发布历史块与主快照。备份冲突、空间不足或准备失败时保留原格式。普通工具读取不触发迁移。恢复边界见[使用说明](../../docs/window-control.zh-CN.md)。
+
+繁體中文　取消結束時保留工作區與控制器。Windows 桌面啟動時，Store 備份並驗證符合條件的大型 v1 快照，再切換至 v2。
+
+English　Cancelling quit preserves the workspace and its controllers. At Windows desktop startup, Store backs up and verifies eligible large v1 snapshots before switching to v2.
+
 ## 2026-12-15 返工后的复核版本与完成显示
 
 TeamDelivery 继续以原生 Team/Goals 日志为唯一事实来源。辅助审查结算必须绑定结算前最新且已验收的源任务版本；新版本的独立验收不能使旧结算重新有效。已被新验收版本替代的合法旧辅助活动仅投影为历史，显式依赖仍恢复原版本校验，缺失或异常历史不得被隐藏。只有原生 `complete` 操作封存任务，保留 `complete` 阶段的 `edit` 不构成再次完成。已完成目标的当前显示还核对原生完成回执、任务版本和最终复核；失效时界面提示仍需核对，不改写原目标。直接用户授权的新交付使用原生 `create_goal`，讨论及成员消息不自动创建目标。没有新增持久化或权限放宽；退出单聊不表示整体验收通过。

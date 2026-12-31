@@ -1138,7 +1138,9 @@ export function registerWorkspacePanel(editorSettings?: CodeEditorSettings) {
     else if (action === 'save-link') owner.win.webContents.downloadURL(url);
     return { action: action === 'preview' ? action : null };
   });
-  app.on('before-quit', () => {
+  // A quit request can be cancelled while agents are still using this owner.
+  // Individual windows already dispose on 'closed' or renderer loss.
+  app.on('will-quit', () => {
     for (const owner of [...owners.values()]) dispose(owner);
   });
 }

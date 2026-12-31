@@ -1063,10 +1063,14 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
   let prevented = 0;
   let finishDraft;
   let finishHarness;
+  let answer;
+  let prompts = 0;
   require('node:vm').runInNewContext(ts.transpileModule(shutdown, {
     compilerOptions: { target: ts.ScriptTarget.ES2022 },
   }).outputText, {
     harnessPreview: false,
+    windowMap: new Map(), dialog: {}, nativeT: () => '',
+    confirmTaskExit: () => new Promise(resolve => { prompts++; answer = resolve; }),
     app: {
       on: (name, callback) => { assert.equal(name, 'before-quit'); beforeQuit = callback; },
       quit: () => { quitCalls++; beforeQuit({ preventDefault: () => prevented++ }); },
@@ -1077,13 +1081,25 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
   beforeQuit({ preventDefault: () => prevented++ });
   assert.equal(prevented, 1);
   await new Promise(resolve => setImmediate(resolve));
+  beforeQuit({ preventDefault: () => prevented++ });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(prompts, 1, 'a pending exit confirmation must not stack');
+  answer(false);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(finishHarness, undefined, 'cancellation must leave the runtime active');
+  assert.equal(finishDraft, undefined);
+  beforeQuit({ preventDefault: () => prevented++ });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(prompts, 2);
+  answer(true);
+  await new Promise(resolve => setImmediate(resolve));
   finishHarness();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(quitCalls, 0, 'also wait for pending drafts before quitting');
   finishDraft();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(quitCalls, 1);
-  assert.equal(prevented, 1, 'the final quit must not start shutdown again');
+  assert.equal(prevented, 3, 'the final quit must not start shutdown again');
 });
 
 test('Harness startup shows a centered first-paint loader before React becomes ready', async () => {
@@ -1091,7 +1107,7 @@ test('Harness startup shows a centered first-paint loader before React becomes r
   const createChatStart = mainProcess.indexOf('const createChat = async');
   const createLauncherStart = mainProcess.indexOf('const createLauncher =', createChatStart);
   const createChat = mainProcess.slice(createChatStart, createLauncherStart);
-  const reactReadyStart = mainProcess.indexOf("ipcMain.on('react-ready'");
+  const reactReadyStart = mainProcess.indexOf("function showReadyWindow(");
   const openExternalStart = mainProcess.indexOf("ipcMain.handle('open-external'", reactReadyStart);
   const reactReady = mainProcess.slice(reactReadyStart, openExternalStart);
 
@@ -1111,6 +1127,36 @@ test('Harness startup shows a centered first-paint loader before React becomes r
   assert.ok(built.indexOf('./assets/main.css') > built.indexOf('class="startup-loader first-paint"'));
   assert.equal(render('<html><head></head><body></body></html>'), '<html><head></head><body></body></html>');
   assert.match(loader, /#root > \.startup-loader[^}]*position: fixed; inset: 0/);
-  assert.match(reactReady, /window\.show\(\)/);
-  assert.match(reactReady, /window\.webContents\.invalidate\(\)/);
+  let onReady;
+  let shows = 0, paints = 0;
+  const win = {
+    id: 1, visible: false, minimized: false, isDestroyed: () => false,
+    isVisible() { return this.visible; }, isMinimized() { return this.minimized; },
+    show() { assert.fail('A Windows preview must not steal focus'); },
+    showInactive() { shows++; this.visible = true; }, webContents: { invalidate() { paints++; } },
+  };
+  const ts = require('typescript');
+  require('node:vm').runInNewContext(ts.transpileModule(reactReady, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022 },
+  }).outputText, {
+    ipcMain: { on: (event, cb) => { assert.equal(event, 'react-ready'); onReady = cb; } },
+    BrowserWindow: { fromWebContents: () => win }, reactReadyWindows: new Set(),
+    process: { platform: 'win32' }, harnessPreview: true,
+    log: { info() {} }, pendingInitialMessages: new Map(), pendingDeepLinks: new Map(),
+  });
+  const ready = () => onReady({ sender: win.webContents });
+  ready();
+  assert.equal(shows, 1, 'first paint still reveals a hidden startup window');
+  ready();
+  win.visible = false;
+  ready();
+  win.id = 2;
+  win.minimized = true;
+  ready();
+  win.id = 3;
+  win.visible = true;
+  win.minimized = false;
+  ready();
+  assert.equal(shows, 1, 'a reload or a late ready event must not reactivate an existing window');
+  assert.equal(paints, 5);
 });

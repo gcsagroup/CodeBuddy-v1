@@ -658,7 +658,7 @@ export async function registerDesktopPet(options: {
   app.on('browser-window-focus', restoreOverlayOrder);
   screen.on('display-removed', restore);
   screen.on('display-metrics-changed', restore);
-  app.on('before-quit', () => {
+  app.on('will-quit', () => {
     watcher.close();
     clearTimeout(refreshTimer);
     if (timer) clearInterval(timer);

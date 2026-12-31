@@ -11,6 +11,7 @@ const {
   ignoreNonMacCode,
 } = require('../../scripts/macos-tool-artifacts.cjs');
 const { signingPlan } = require('./scripts/macos-signing.cjs');
+const { listenForQuit } = require('../../scripts/mac-preview-quit.cjs');
 
 const isLinuxVulkanBuild = process.env.GOOSE_DESKTOP_LINUX_VARIANT === 'vulkan';
 const harnessResourceDir = process.env.CODEBUDDY_HARNESS_RESOURCE_DIR;
@@ -136,9 +137,18 @@ if (macSigning.notarize) {
   };
 }
 
+let attachPreviewDesktop;
 module.exports = {
   packagerConfig: cfg,
   hooks: {
+    preStart: async () => {
+      if (process.platform === 'darwin' && process.env.CODEBUDDY_HARNESS_PREVIEW === '1') {
+        attachPreviewDesktop = listenForQuit(process.stdin);
+      }
+    },
+    postStart: async (_config, child) => {
+      attachPreviewDesktop?.(child);
+    },
     packageAfterExtract: async (_config, buildPath, _electronVersion, platform) => {
       if (platform !== 'win32') return;
       // Only trim the extracted Electron copy. Keep regional variants of every

@@ -13,6 +13,7 @@ const { createRotatingLog } = require('../runtime/rotating-log.cjs');
 const { locationFile, readDataRoot, assertNoMigration, macPreviewHome } = require('../runtime/storage-management.cjs');
 const { applicationNode } = require('../runtime/application-node.cjs');
 const { previewElectron } = require('./preview-electron.cjs');
+const { requestQuit } = require('./mac-preview-quit.cjs');
 
 // Profiles can live inside labelled workspaces. Keep executable images out
 // of those profiles without changing any workspace or sandbox permissions.
@@ -265,9 +266,18 @@ async function startPreview(options = {}) {
   const owned = [];
   let resolveStop;
   const interrupted = new Promise((resolve) => { resolveStop = resolve; });
-  const onSignal = () => resolveStop({ interrupted: true });
-  process.once('SIGINT', onSignal);
-  process.once('SIGTERM', onSignal);
+  let macDesktop;
+  const onSignal = () => {
+    if (macDesktop) {
+      // Only Electron can approve a quit. Leave the backend and launcher
+      // lease intact while it checks task status or the user cancels.
+      requestQuit(macDesktop.child.stdin);
+      return;
+    }
+    resolveStop({ interrupted: true });
+  };
+  process.on('SIGINT', onSignal);
+  process.on('SIGTERM', onSignal);
   try {
     saveReceipt();
     // macOS builds its artifacts first. Windows validates supplied binaries
@@ -310,11 +320,14 @@ async function startPreview(options = {}) {
       receipt.artifactCheck = await checkPreviewArtifacts(repoRoot);
       saveReceipt();
     }
+    // A terminal interrupt must reach the launcher first, not Forge and
+    // the service in parallel. Keep their pipes and wait for both exits.
+    const isolateSignals = process.platform === 'darwin';
     const runtime = spawnLogged(executable, [
       options.serverPath || path.join(repoRoot, 'runtime', 'server.mjs'),
       '--port', String(port), '--host', '127.0.0.1',
       '--data-dir', path.join(env.CODEBUDDY_HOME, 'backend'),
-    ], { cwd: repoRoot, env }, receipt.runtimeLog);
+    ], { cwd: repoRoot, env, detached: isolateSignals }, receipt.runtimeLog);
     owned.push(runtime);
     receipt.runtimePid = runtime.child.pid || null;
     saveReceipt();
@@ -328,8 +341,16 @@ async function startPreview(options = {}) {
     // existing profiles that have never chosen a global default.
     delete env.CODEBUDDY_PREVIEW_INITIAL_ROUTE;
     const desktopEnv = receipt.electronDist ? { ...env, ELECTRON_OVERRIDE_DIST_PATH: receipt.electronDist } : env;
-    const desktop = spawnLogged(executable, commands.desktop.args, { cwd: commands.desktop.cwd, env: desktopEnv }, receipt.desktopLog, true);
+    const desktop = spawnLogged(executable, commands.desktop.args, {
+      cwd: commands.desktop.cwd, env: desktopEnv, detached: isolateSignals,
+    }, receipt.desktopLog, true);
     owned.push(desktop);
+    if (isolateSignals) {
+      macDesktop = desktop;
+      desktop.child.stdin.on('error', error => {
+        if (error.code !== 'EPIPE') console.error('Preview desktop input failed:', error.code);
+      });
+    }
     receipt.desktopPid = desktop.child.pid || null;
     receipt.status = 'running';
     saveReceipt();

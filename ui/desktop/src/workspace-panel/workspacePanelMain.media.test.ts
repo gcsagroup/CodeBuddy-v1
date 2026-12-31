@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it, vi } from 'vitest';
-const hooks = vi.hoisted(() => ({ ipc: vi.fn(), fetch: vi.fn(), from: vi.fn() }));
+const hooks = vi.hoisted(() => ({ ipc: vi.fn(), fetch: vi.fn(), from: vi.fn(), on: vi.fn() }));
 vi.mock('electron', () => ({
-  app: { on: vi.fn() },
+  app: { on: hooks.on },
   BrowserWindow: { fromWebContents: hooks.from },
   ipcMain: { handle: hooks.ipc },
   net: { fetch: hooks.fetch },
@@ -63,6 +63,11 @@ it('serves verified files through the actual protocol handler with valid seek re
       expect(response.headers.get('Content-Range')).toBe(`bytes ${start}-${end}/100`);
       expect(response.headers.get('Content-Length')).toBe(String(end - start + 1));
       expect(Buffer.from(await response.arrayBuffer())).toEqual(bytes.subarray(start, end + 1));
+    }
+    // before-quit is a request. A cancelled prompt must leave the renderer
+    // and its live workspace resources usable.
+    for (const [name, callback] of hooks.on.mock.calls) {
+      if (name === 'before-quit') callback({ defaultPrevented: true });
     }
     const full = await handler(new globalThis.Request(url));
     expect(full.status).toBe(200);

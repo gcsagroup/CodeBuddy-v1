@@ -8,7 +8,7 @@ import { registerMainWindowRecovery, restoreMainWindowState } from './mainWindow
 import { configureWindowRendering, maintainVisibleWindowFrames } from './utils/windowAnimation';
 import { TaskWakelock } from './taskWakelock';
 import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './pets/petMain';
-import { registerTrayLifecycle } from './utils/trayLifecycle';
+import { confirmTaskExit, registerTrayLifecycle } from './utils/trayLifecycle';
 import { setGitHubNetworkCheck } from './github/githubCliAuth';
 import { registerGitHubCliAuth } from './github/githubCliMain';
 import { registerProductUpdates } from './update/main';
@@ -1578,7 +1578,8 @@ const createChat = async (
       void gooseServeLeases.releaseWindow(id);
     });
     mainWindow.once('ready-to-show', () => {
-      if (!mainWindow.isDestroyed() && !mainWindow.isVisible()) mainWindow.show();
+      if (!mainWindow.isDestroyed() && !mainWindow.isVisible() && !mainWindow.isMinimized())
+        showReadyWindow(mainWindow);
     });
   }
   if (gooseServeLease) {
@@ -2212,6 +2213,13 @@ process.on('unhandledRejection', (error) => {
   handleFatalError(error instanceof Error ? error : new Error(String(error)));
 });
 
+// Compilation can outlast the user's switch to another app. A delayed
+// Windows preview may reveal its window without taking keyboard focus.
+function showReadyWindow(window: BrowserWindow) {
+  if (harnessPreview && process.platform === 'win32') window.showInactive();
+  else window.show();
+}
+
 ipcMain.on('react-ready', (event) => {
   log.info('React ready event received');
 
@@ -2219,12 +2227,13 @@ ipcMain.on('react-ready', (event) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   const windowId = window?.id;
 
-  if (windowId !== undefined && !reactReadyWindows.has(windowId)) {
-    reactReadyWindows.add(windowId);
-  }
-
   if (window && !window.isDestroyed()) {
-    window.show();
+    if (!reactReadyWindows.has(window.id)) {
+      reactReadyWindows.add(window.id);
+      // show() also activates the window. A renderer reload or late ready
+      // signal must leave the user's foreground app and minimized state alone.
+      if (!window.isVisible() && !window.isMinimized()) showReadyWindow(window);
+    }
     window.webContents.invalidate();
   }
 
@@ -3843,22 +3852,11 @@ async function runtimeTaskActivity(): Promise<'busy' | 'idle' | 'unknown'> {
     return 'unknown';
   }
 }
-async function confirmTaskExit(): Promise<boolean> {
-  const activity = await runtimeTaskActivity();
-  if (activity === 'idle') return true;
-  const unknown = activity === 'unknown';
-  const choice = dialog.showMessageBoxSync({
-    type: 'warning', title: 'CodeBuddy',
-    message: unknown
-      ? nativeT('Task status is unavailable. Quit CodeBuddy?', '暂时无法确认任务状态，仍要退出吗？', '暫時無法確認任務狀態，仍要結束嗎？')
-      : nativeT('A task is running. Quit CodeBuddy?', '有任务正在执行，确认要退出吗？', '有任務正在執行，確認要結束嗎？'),
-    detail: nativeT('Quitting may interrupt work in progress.', '退出可能中断正在执行的任务，导致进度丢失。', '結束可能中斷正在執行的任務，導致進度遺失。'),
-    buttons: [nativeT('Cancel', '取消', '取消'), nativeT('Quit anyway', '仍然退出', '仍要結束')],
-    defaultId: 0, cancelId: 0, noLink: true,
-  });
-  return choice === 1;
+// The Mac preview launcher relays termination through Forge. Use the same
+// task confirmation and draft flush as Quit in the application menu.
+if (process.platform === 'darwin' && harnessPreview && !app.isPackaged) {
+  process.on('SIGTERM', () => app.quit());
 }
-
 app.on('before-quit', (event) => {
   if (harnessQuitFinished) return;
   event.preventDefault();
@@ -3866,7 +3864,10 @@ app.on('before-quit', (event) => {
   quitPending = true;
   void (async () => {
     try {
-      if (!await confirmTaskExit()) { restartAfterQuit = false; return; }
+      if (!await confirmTaskExit(await runtimeTaskActivity(), windowMap.values(), dialog, nativeT)) {
+        restartAfterQuit = false;
+        return;
+      }
       const closeRuntime = packagedHarnessService?.close() ??
         startupPromise?.then(({ service }) => service.close(), () => packagedHarnessService?.close());
       await Promise.allSettled([draftStore?.flush(), closeRuntime]);

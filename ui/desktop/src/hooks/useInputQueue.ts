@@ -82,8 +82,9 @@ export function useInputQueue(sessionId?: string) {
           if (!current(owner)) { head.resolve?.(false); return; }
           publish(owner, next);
           finishHead(owner, head.request.commandId);
-        } catch (reason) {
+        } catch (requestError) {
           if (!current(owner)) { head.resolve?.(false); return; }
+          let reason = requestError;
           // Stop can advance the revision between polls, even during editing.
           // Only reconcile a definitively rejected command, never a lost receipt.
           const opening = head.request.action === 'begin-edit';

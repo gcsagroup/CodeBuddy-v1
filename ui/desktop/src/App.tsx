@@ -29,14 +29,8 @@ import { acpChatSessionController } from './acp/chatSessionController';
 import { ChatType } from './types/chat';
 import { UserInput } from './types/message';
 
-interface PairRouteState {
-  workingDir?: string;
+interface PairRouteState extends CodeProLaunchIntent {
   resumeSessionId?: string;
-  initialMessage?: UserInput;
-  noAutoSubmit?: boolean;
-  draftOnly?: boolean;
-  recipeDeeplink?: string;
-  recipeId?: string;
 }
 import SettingsView, { loadModelSettings, type SettingsViewOptions } from './components/settings/SettingsView';
 import { parsePetMessage, parsePetComposerAction } from './pets/petMessage';
@@ -68,7 +62,7 @@ import { registerPlatformEventHandlers } from './utils/platform_events';
 import { reconnectAcpAfterSystemResume } from './acp/acpConnection';
 import { isSupportedSessionShareDeepLink } from './utils/deepLinkProtocol';
 import { defineMessages, useIntl } from './i18n';
-import { CodeProHub } from './components/codepro/CodeProHub';
+import { CodeProHub, type CodeProLaunchIntent } from './components/codepro/CodeProHub';
 import { CodeProRouteGuard } from './codepro/CodeProRouteGuard';
 import { getLegacyToolboxRedirect } from './utils/toolboxRouting';
 
@@ -265,6 +259,7 @@ export const PairRouteWrapper = ({
         launchIntent={{
           initialMessage,
           draftOnly: routeState.draftOnly,
+          creationKind: routeState.creationKind,
           recipeDeeplink,
           recipeId,
           noAutoSubmit,
@@ -278,7 +273,7 @@ export const PairRouteWrapper = ({
     return (
       <CodeProHub
         key={location.key}
-        launchIntent={{ initialMessage, workingDir: launchWorkingDir, draftOnly: true, noAutoSubmit }}
+        launchIntent={{ initialMessage, workingDir: launchWorkingDir, draftOnly: true, noAutoSubmit, creationKind: routeState.creationKind }}
       />
     );
   }

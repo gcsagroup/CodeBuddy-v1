@@ -99,6 +99,49 @@ describe('CodeProHub real composer setup', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
+  it.each(['agent', 'team'] as const)('only adds the %s request when sending, even after a failed start', async creationKind => {
+    vi.mocked(window.electron.inspectCodeProWorkspace).mockRejectedValueOnce(new Error('fixture failure'));
+    render(<CodeProHub launchIntent={{ draftOnly: true, creationKind }} />, { wrapper: IntlTestWrapper });
+    const input = screen.getByTestId('chat-input');
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    await userEvent.click(await screen.findByRole('button', { name: 'Try an example' }));
+    const example = (input as HTMLTextAreaElement).value;
+    expect(example).toContain(creationKind === 'team' ? 'bookstore' : 'commit');
+    expect(startCodeProSession).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByRole('alert');
+    expect(input).toHaveValue(example);
+    expect(readNewTaskDraft('codepro').text).toBe(example);
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
+    const msg = vi.mocked(startCodeProSession).mock.calls[0][0].initialMessage.msg;
+    expect(msg).toContain(creationKind === 'team' ? 'create a reusable team' : 'create a custom agent');
+    expect(msg.split(example)).toHaveLength(2);
+  });
+
+  it('keeps a personal draft and attachment across creation guides and sends normally after closing', async () => {
+    const text = 'Keep my notes';
+    const files = [{ id: 'notes', path: 'D:\\drafts\\notes.txt', name: 'notes.txt', type: 'text/plain', isImage: false, isVideo: false }];
+    updateNewTaskDraft('codepro', { text, files });
+    for (const creationKind of ['agent', 'team', 'agent'] as const) {
+      const view = render(<CodeProHub launchIntent={{ draftOnly: true, creationKind }} />, { wrapper: IntlTestWrapper });
+      expect(screen.getByTestId('chat-input')).toHaveValue(text);
+      expect(screen.queryByText('Try an example')).toBeNull();
+      expect(readNewTaskDraft('codepro').files).toEqual(files);
+      view.unmount();
+    }
+    render(<CodeProHub launchIntent={{ draftOnly: true, creationKind: 'team' }} />, { wrapper: IntlTestWrapper });
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByTestId('chat-input')).toHaveValue(text);
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await waitFor(() => expect(startCodeProSession).toHaveBeenCalledOnce());
+    const msg = vi.mocked(startCodeProSession).mock.calls[0][0].initialMessage.msg;
+    expect(msg).toContain(text);
+    expect(msg).toContain('notes.txt');
+    expect(msg).not.toContain('create a reusable team');
+  });
+
   it('protects an example appended to a recalled message from subsequent history navigation', () => {
     const history = vi.spyOn(LocalMessageStorage, 'getRecentMessages').mockReturnValue(['Earlier task']);
     try {

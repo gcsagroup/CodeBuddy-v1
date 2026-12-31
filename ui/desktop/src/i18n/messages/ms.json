@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versi diterima pakai {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Bina ejen [peranan] yang mahir dalam [bidang] untuk membantu saya dengan [tugas]. Latar belakang saya: [industri dan pengalaman]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Sebelum setiap komit, semak perubahan saya dan tandakan fail yang patut dikecualikan."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "Apakah tugas yang anda mahu ejen ini bantu?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Bantu saya mencipta ejen tersuai.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Ejen"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Tag"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Uruskan sesi kelab buku di kedai buku saya, dari pemilihan buku hingga perjalanan acara."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Membuang sekatan alat khusus pasukan memulihkan tetapan ejen sumber."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Bina pasukan untuk [projek] bagi menghasilkan [hasil]. Pilih ahli dan bahagikan tugas."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Apakah yang anda mahu pasukan capai bersama?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Cipta pasukan, pilih ahli dan agihkan tugas.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Peranan"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Kotak alat"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Cuba contoh"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Tiada dalam senarai semasa. Pilihan yang disimpan dikekalkan."

@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Benimsenen sürüm {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "[Alan] konusunda uzman, [görev] için bana yardımcı olacak bir [rol] ajanı oluştur. Geçmişim: [sektör ve deneyim]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Her commit öncesi değişikliklerimi incele ve dahil etmemem gereken dosyaları işaretle."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "Ajanınız size hangi konuda yardımcı olsun?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Özel bir ajan oluşturmama yardım et.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Ajanlar"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Etiketler"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Kitapçımda bir okuma etkinliği düzenle, kitap seçiminden etkinliğin yürütülmesine kadar her şeyi planla."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Takıma özel bir araç kısıtlamasını kaldırmak, kaynak ajanın ayarını geri yükler."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "[Proje] için [sonuç] üretecek bir ekip oluştur. Üyeleri seç ve görevleri dağıt."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Ekibiniz birlikte ne başarsın?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Bir ekip oluştur, üyeleri seç ve görevleri dağıt.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Rol"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Araç kutusu"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Örnek dene"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Geçerli listede yok. Kaydedilmiş seçim korunur."

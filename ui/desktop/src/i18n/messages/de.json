@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Übernommene Version {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Erstelle einen Agenten für [Rolle] mit dem Schwerpunkt [Gebiet], der mir bei [Aufgabe] hilft. Mein Hintergrund: [Branche und Erfahrung]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Prüfe vor jedem Commit meine Änderungen und markiere Dateien, die ich weglassen sollte."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "Wobei soll dir dein Agent helfen?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Erstelle einen eigenen Agenten für mich.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Agenten"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Tags"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Plane einen Leseabend für meine Buchhandlung, von der Buchauswahl bis zum Ablauf."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Wenn eine teamspezifische Werkzeugeinschränkung entfernt wird, gilt wieder die Einstellung des Quell-Agenten."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Erstelle ein Team für [Projekt] mit dem Ziel [Ergebnis]. Wähle die Rollen und verteile die Aufgaben."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Was soll dein Team gemeinsam erreichen?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Erstelle ein Team für mich, wähle die Mitglieder und verteile die Aufgaben.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Rolle"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Werkzeugkasten"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Beispiel ausprobieren"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Nicht in der aktuellen Liste. Die gespeicherte Auswahl bleibt erhalten."

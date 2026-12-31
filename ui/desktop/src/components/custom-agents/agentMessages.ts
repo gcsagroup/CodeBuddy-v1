@@ -2,14 +2,13 @@ import { useCallback } from 'react';
 import { defineMessages, useIntl } from '../../i18n';
 
 export const agentMessages = defineMessages({
-  agentTemplate: {
-    id: 'agentConfiguration.agentTemplate',
-    defaultMessage: 'Create a [role] agent specializing in [area]. I need help with [task]. My background: [industry and experience].',
-  },
-  teamTemplate: {
-    id: 'agentConfiguration.teamTemplate',
-    defaultMessage: 'Create a team for [project]. I want it to deliver [outcome]. Please choose the roles and divide the work.',
-  },
+  agentQuestion: { id: 'agentConfiguration.agentQuestion', defaultMessage: 'What would you like your agent to help with?' },
+  teamQuestion: { id: 'agentConfiguration.teamQuestion', defaultMessage: 'What should your team accomplish together?' },
+  agentRequest: { id: 'agentConfiguration.agentRequest', defaultMessage: 'Help me create a custom agent.\n{request}' },
+  teamRequest: { id: 'agentConfiguration.teamRequest', defaultMessage: 'Help me create a reusable team. Choose the members and assign their roles.\n{request}' },
+  agentExample: { id: 'agentConfiguration.agentExample', defaultMessage: 'Check my changes before each commit and flag files I should leave out.' },
+  teamExample: { id: 'agentConfiguration.teamExample', defaultMessage: 'Plan a book club event for my bookstore, from choosing a book to running the event.' },
+  tryExample: { id: 'agentConfiguration.tryExample', defaultMessage: 'Try an example' },
   toolboxSource: { id: 'agentConfiguration.toolboxSource', defaultMessage: 'Toolbox' },
   builtinSource: { id: 'agentConfiguration.builtinSource', defaultMessage: 'Built into CodeBuddy' },
   roleSource: { id: 'agentConfiguration.roleSource', defaultMessage: 'Bundled role skill' },

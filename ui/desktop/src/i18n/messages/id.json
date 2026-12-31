@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versi yang diadopsi {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Buat agen [peran] yang ahli dalam [bidang] untuk membantu saya [tugas]. Latar belakang saya: [industri dan pengalaman]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Sebelum setiap commit, periksa perubahan saya dan tandai file yang sebaiknya tidak disertakan."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "Apa yang ingin Anda serahkan kepada agen ini?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Bantu saya membuat agen khusus.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Agen"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Tag"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Siapkan acara klub buku di toko buku saya, dari pemilihan buku hingga pelaksanaan acara."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Menghapus pembatasan alat khusus tim memulihkan pengaturan agen sumber."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Buat tim untuk [proyek] dengan target [hasil]. Pilih anggota dan bagi tugasnya."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Apa yang ingin Anda capai bersama tim?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Buatkan tim, pilih anggotanya dan bagi tugas mereka.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Peran"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Kotak alat"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Coba contoh"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Tidak ada dalam daftar saat ini. Pilihan yang disimpan tetap dipertahankan."

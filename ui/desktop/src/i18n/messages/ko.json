@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "채택한 버전 {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "[분야]에 능숙하고 [작업]을 도와줄 [역할] 에이전트를 만들어 주세요. 제 배경은 [업계와 경력]입니다."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "커밋하기 전에 변경 사항을 확인하고 제외할 파일을 알려 주세요."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "어떤 일을 도와드릴까요?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "맞춤형 에이전트를 만들어 주세요.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "에이전트"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "태그"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "서점의 주말 독서 모임을 기획하고 책 선정부터 현장 진행까지 맡아 주세요."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "팀 전용 도구 제한을 제거하면 원본 에이전트의 설정이 복원됩니다."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "[프로젝트]를 통해 [결과물]을 만들 팀을 구성하고 역할을 나눠 주세요."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "팀이 함께 달성할 목표는 무엇인가요?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "팀을 만들고 구성원을 선정해 역할을 나눠 주세요.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "역할"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "도구 상자"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "예시 사용"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "현재 목록에 없습니다. 저장된 선택은 유지됩니다."

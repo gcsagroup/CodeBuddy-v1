@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "採用済みバージョン {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "[分野]が得意な[役割]のエージェントを作成して、[作業]を手伝ってください。私の経歴は[業種と経験]です。"
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "コミットの前に毎回変更内容を確認し、含めるべきでないファイルを教えてください。"
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "どんなことを手伝ってほしいですか？"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "カスタムエージェントを作成してください。\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "エージェント"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "タグ"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "書店で週末の読書会を企画し、選書から当日の進行までを担当してください。"
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "チーム固有のツール制限を削除すると、元のエージェントの設定に戻ります。"
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "[プロジェクト]で[成果物]を作るチームを作成し、メンバーの選定と役割分担をお願いします。"
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "チームで何を達成したいですか？"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "チームを作成し、メンバーの選定と役割分担もお願いします。\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "役割"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "ツールボックス"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "例を試す"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "現在の一覧にはありません。保存済みの選択は保持されます。"

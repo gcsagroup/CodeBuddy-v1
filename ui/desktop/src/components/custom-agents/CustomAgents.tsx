@@ -134,7 +134,10 @@ export function CustomAgents() {
   const [draft, setDraft] = useState<Profile>();
   function createInChat(team: boolean) {
     setNextChatAgent(null);
-    startNewTask(agentText(team ? 'teamTemplate' : 'agentTemplate'));
+    setError(undefined);
+    navigate(withWorkspaceMode('/pair', getWorkspaceModeFromPath(location.pathname)), {
+      state: { draftOnly: true, noAutoSubmit: true, creationKind: team ? 'team' : 'agent' },
+    });
   }
   const directCreate = (location.state as ViewOptions | null)?.section === 'create';
   const redirected = useRef(false);

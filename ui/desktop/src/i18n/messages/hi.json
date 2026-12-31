@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "अपनाया गया संस्करण {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "[क्षेत्र] में कुशल [भूमिका] एजेंट बनाओ जो [काम] में मेरी मदद करे। मेरी पृष्ठभूमि [उद्योग और अनुभव] है।"
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "हर कमिट से पहले बदलाव जाँचें और बताएँ कि कौन सी फ़ाइलें शामिल नहीं करनी चाहिए।"
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "एजेंट किस काम में आपकी मदद करे?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "मेरे लिए एक कस्टम एजेंट बनाएँ।\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "एजेंट"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "टैग"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "मेरी किताबों की दुकान में पुस्तक चर्चा का आयोजन करें, किताब चुनने से लेकर कार्यक्रम के संचालन तक।"
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "टीम के लिए तय टूल प्रतिबंध हटाने पर स्रोत एजेंट की सेटिंग फिर लागू होती है।"
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "[परियोजना] के लिए टीम बनाओ जो [परिणाम] दे। सदस्य चुनो और काम बाँटो।"
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "आपकी टीम मिलकर क्या करे?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "मेरे लिए एक टीम बनाएँ, सदस्यों को चुनें और काम बाँटें।\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "भूमिका"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "टूलबॉक्स"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "उदाहरण आज़माएँ"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "वर्तमान सूची में नहीं है। सहेजा गया चयन बरकरार है।"

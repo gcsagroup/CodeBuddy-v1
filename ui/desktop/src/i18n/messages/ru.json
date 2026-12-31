@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Принятая версия {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Создай агента для роли [роль] со специализацией [область], который поможет мне с [задача]. Мой опыт: [отрасль и стаж]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Перед каждым коммитом проверяй изменения и отмечай файлы, которые не стоит включать."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "С чем вам должен помогать агент?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Помоги мне создать своего агента.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Агенты"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Теги"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Организуй встречу книжного клуба в моём магазине, от выбора книги до проведения встречи."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Удаление ограничения инструментов, заданного для команды, восстанавливает настройку исходного агента."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Создай команду для проекта [проект], чтобы получить [результат]. Подбери участников и распредели задачи."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Чего должна достичь команда?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Создай команду, подбери участников и распредели задачи.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Роль"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Набор инструментов"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Попробовать пример"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Нет в текущем списке. Ранее сохранённый выбор остаётся без изменений."

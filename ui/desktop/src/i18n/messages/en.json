@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Adopted version {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Create a [role] agent specializing in [area]. I need help with [task]. My background: [industry and experience]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Check my changes before each commit and flag files I should leave out."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "What would you like your agent to help with?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Help me create a custom agent. {request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Agents"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Tags"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Plan a book club event for my bookstore, from choosing a book to running the event."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Removing a team-specific tool restriction restores the source agent setting."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Create a team for [project]. I want it to deliver [outcome]. Please choose the roles and divide the work."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "What should your team accomplish together?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Help me create a reusable team. Choose the members and assign their roles. {request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Role"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Toolbox"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Try an example"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Not in the current list. The saved selection is kept."

@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Versione adottata {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Crea un agente [ruolo] esperto in [settore] che mi aiuti con [attività]. La mia esperienza è [esperienza]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Prima di ogni commit, controlla le mie modifiche e segnala i file da escludere."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "In cosa vuoi che ti aiuti il tuo agente?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Aiutami a creare un agente personalizzato.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Agenti"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Tag"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Organizza un gruppo di lettura nella mia libreria, dalla scelta del libro allo svolgimento della serata."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Rimuovere una restrizione degli strumenti specifica del team ripristina l’impostazione dell’agente di origine."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Crea un team per [progetto] per ottenere [risultato]. Scegli i ruoli e distribuisci le attività."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Cosa vuoi che realizzi il tuo team?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Crea un team, scegline i membri e assegna i compiti.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Ruolo"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Casella degli strumenti"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Prova un esempio"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Non presente nell’elenco attuale. La selezione salvata viene mantenuta."

@@ -1141,7 +1141,7 @@ it('moves focus into the editor once without stealing it during typing', async (
   expect(prompt).toHaveFocus();
 });
 
-it.each(['agent', 'team', 'shortcut'])('opens the %s template as an unsent new chat', async kind => {
+it.each(['agent', 'team', 'shortcut'])('opens the %s creation guide without injecting draft text', async kind => {
   if (kind === 'shortcut') route.state = { section: 'create' };
   request.mockImplementation(async method => method.endsWith('/teams/list')
     ? { teams: [], presets: [] }
@@ -1154,7 +1154,7 @@ it.each(['agent', 'team', 'shortcut'])('opens the %s template as an unsent new c
   }
   await waitFor(() => expect(navigate).toHaveBeenCalledWith('/codepro/pair', {
     state: {
-      initialMessage: { msg: expect.stringContaining(kind === 'team' ? '[领域]团队' : '[角色]智能体'), images: [] },
+      creationKind: kind === 'team' ? 'team' : 'agent',
       draftOnly: true, noAutoSubmit: true,
     },
   }));

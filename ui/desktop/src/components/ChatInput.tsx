@@ -232,6 +232,7 @@ interface ChatInputProps {
   onOpenPermissions?: () => void;
   reviewSlot?: React.ReactNode;
   modelToolbarSlot?: React.ReactNode;
+  creationSlot?: React.ReactNode;
   insertExampleRef?: React.Ref<(text: string) => void>;
   onComposerBusyChange?: (busy: boolean) => void;
   placeholder?: string;
@@ -352,6 +353,7 @@ function ChatInputContent({
   onOpenPermissions,
   reviewSlot,
   modelToolbarSlot,
+  creationSlot,
   insertExampleRef,
   onComposerBusyChange,
   placeholder,
@@ -1827,7 +1829,7 @@ function ChatInputContent({
   useEffect(() => onComposerBusyChange?.(composerBusy), [composerBusy, onComposerBusyChange]);
 
   React.useImperativeHandle(insertExampleRef, () => (text: string) => {
-    if (exampleBlocked) return;
+    if (exampleBlocked || (creationSlot && draftOccupied)) return;
     inputRevisionRef.current += 1;
     setHistoryIndex(-1);
     setHasUserTyped(true);
@@ -1835,7 +1837,7 @@ function ChatInputContent({
       previous === text || previous.endsWith('\n' + text) ? previous : [previous, text].filter(Boolean).join('\n')
     );
     textAreaRef.current?.focus();
-  }, [exampleBlocked, textAreaRef]);
+  }, [exampleBlocked, creationSlot, draftOccupied, textAreaRef]);
 
   useEffect(() => {
     // Only a definite rejection returns to the composer. Never overwrite a
@@ -2202,6 +2204,8 @@ function ChatInputContent({
         data-testid="composer-input-row"
         className="relative w-full min-w-0"
       >
+        {!creationStatus && creationSlot && !composerMode &&
+          !parseComposerCommand(commandBody) && !parseComposerUiCommand(commandBody) && creationSlot}
         <div className="relative flex w-full min-w-0 items-start overflow-hidden">
           {composerMode && !creationStatus && (
             <button

@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "已採用版本 {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "幫我建立一個[角色]智慧體。\n\n擅長領域：[專業方向]\n主要任務：[希望它幫我做什麼]\n我的背景：[產業和相關經驗]"
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "每次提交前，幫我檢查變更，找出不該提交的檔案。"
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "你想讓它幫你做什麼？"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "幫我建立一個智慧體。\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "智慧體"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "標籤"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "幫書店辦一場週末讀書會，從選書到現場安排都要管。"
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "移除本隊的單項工具設定後，將還原來源智慧體的設定。"
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "幫我建立一個[領域]團隊，挑選成員並安排分工。\n\n專案目標：[想完成什麼]\n交付成果：[希望拿到什麼]"
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "你想讓團隊一起完成什麼？"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "幫我建立一個團隊，選好成員並安排分工。\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "角色"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "工具箱"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "試試範例"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "目前清單未列出，保留已儲存選擇。"

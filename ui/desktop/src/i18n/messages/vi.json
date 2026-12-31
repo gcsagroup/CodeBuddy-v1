@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "Phiên bản đã chọn dùng {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "Tạo một tác nhân [vai trò] chuyên về [lĩnh vực] để giúp tôi [nhiệm vụ]. Kinh nghiệm của tôi: [ngành và kinh nghiệm]."
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "Trước mỗi lần commit, hãy kiểm tra các thay đổi và chỉ ra những tệp không nên đưa vào."
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "Bạn muốn tác nhân giúp gì cho mình?"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "Hãy giúp tôi tạo một tác nhân tùy chỉnh.\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "Tác tử"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "Nhãn"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "Tổ chức buổi đọc sách cuối tuần ở hiệu sách của tôi, từ chọn sách đến điều phối sự kiện."
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "Xóa hạn chế công cụ dành riêng cho nhóm sẽ khôi phục cài đặt của tác nhân nguồn."
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "Tạo nhóm cho [dự án] để đạt [kết quả]. Hãy chọn thành viên và phân công công việc."
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "Bạn muốn nhóm cùng hoàn thành việc gì?"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "Hãy tạo một nhóm, chọn thành viên và phân công nhiệm vụ.\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "Vai trò"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "Hộp công cụ"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "Thử ví dụ"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "Không có trong danh sách hiện tại. Lựa chọn đã lưu được giữ nguyên."

@@ -488,8 +488,14 @@
   "agentConfiguration.adoptedVersion": {
     "defaultMessage": "已采用版本 {version}"
   },
-  "agentConfiguration.agentTemplate": {
-    "defaultMessage": "帮我创建一个[角色]智能体。\n\n擅长领域：[专业方向]\n主要任务：[希望它帮我做什么]\n我的背景：[行业和相关经验]"
+  "agentConfiguration.agentExample": {
+    "defaultMessage": "每次提交前，帮我检查改动，找出不该提交的文件。"
+  },
+  "agentConfiguration.agentQuestion": {
+    "defaultMessage": "你想让它帮你做什么？"
+  },
+  "agentConfiguration.agentRequest": {
+    "defaultMessage": "帮我创建一个智能体。\n{request}"
   },
   "agentConfiguration.agents": {
     "defaultMessage": "智能体"
@@ -980,11 +986,17 @@
   "agentConfiguration.tagsLabel": {
     "defaultMessage": "标签"
   },
+  "agentConfiguration.teamExample": {
+    "defaultMessage": "帮书店办一场周末读书会，从选书到现场安排都要管。"
+  },
   "agentConfiguration.teamMcpRestore": {
     "defaultMessage": "删除本队的单项工具设置后，将恢复来源智能体的设置。"
   },
-  "agentConfiguration.teamTemplate": {
-    "defaultMessage": "帮我创建一个[领域]团队，帮我选好成员并安排分工。\n\n项目目标：[想完成什么]\n交付成果：[希望拿到什么]"
+  "agentConfiguration.teamQuestion": {
+    "defaultMessage": "你想让团队一起完成什么？"
+  },
+  "agentConfiguration.teamRequest": {
+    "defaultMessage": "帮我创建一个团队，选好成员并安排分工。\n{request}"
   },
   "agentConfiguration.templateRole": {
     "defaultMessage": "角色"
@@ -1009,6 +1021,9 @@
   },
   "agentConfiguration.toolboxSource": {
     "defaultMessage": "工具箱"
+  },
+  "agentConfiguration.tryExample": {
+    "defaultMessage": "试试示例"
   },
   "agentConfiguration.unavailableOption": {
     "defaultMessage": "当前列表未列出，保留已保存选择。"

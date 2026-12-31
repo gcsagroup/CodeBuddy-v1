@@ -82,7 +82,7 @@ import {
   isBuiltinMcp,
   listAvailableBuiltins,
 } from "./builtin-extensions.mjs";
-import { gitTools, GIT_READ_TOOL_NAMES, GIT_TOOL_NAMES } from "./git-extension.mjs";
+import { createGitReader, gitTools, GIT_READ_TOOL_NAMES, GIT_TOOL_NAMES } from "./git-extension.mjs";
 import { COMMON_QUERY_KEY, validateQuerySettings, commonQueryMetadata } from "./common-query-settings.mjs";
 import { CodeProReviews, reviewInstructions } from "./codepro-review.mjs";
 import { TranscriptionService } from "./transcription.mjs";
@@ -568,6 +568,43 @@ export class Compat {
       .then(() => traceStartup('titles-ready'))
       .catch(() => console.error('[session title] Could not restore saved titles'));
     this.sessionDeletions.resume();
+  }
+  async generateCommitMessage({ sessionId, preflightId, locale }) {
+    const stale = { error: 'stale' };
+    if (typeof preflightId !== 'string' || !preflightId) return stale;
+    const session = this.assertSessionAvailable(sessionId);
+    if (session.type !== 'code_pro' || session.readonlyHistory || !desktopNetworkAllowed())
+      return { error: 'unavailable' };
+    const signal = AbortSignal.timeout(30000);
+    await this.workspaces.validateSession(sessionId, session.cwd);
+    const revision = this.configurationRevision;
+    const extensions = await resolveSessionExtensions(session, this.settings);
+    const allowed = async () => {
+      const current = this.assertSessionAvailable(sessionId);
+      extensions.assertCurrent(current);
+      const permissions = this.store.read(['toolPermissions']).toolPermissions ?? {};
+      for (const name of ['git_status', 'git_diff']) {
+        if (permissions[name] === 'never_allow' || permissions[publicToolName(name)] === 'never_allow' ||
+            !await toolEnabled(current, this.settings, name, extensions)) return false;
+      }
+      return desktopNetworkAllowed() && !current.readonlyHistory && current.cwd === session.cwd &&
+        current.providerId === session.providerId && current.modelId === session.modelId &&
+        this.configurationRevision === revision;
+    };
+    if (!await allowed()) return { error: 'unavailable' };
+    const route = await this.sessionModel(session);
+    // Never accept a renderer-supplied path, prompt or patch.
+    const reader = createGitReader(session.cwd, { requireWorkspaceRoot: true });
+    const root = await reader.root(signal);
+    const patch = await reader.stagedDiff(root, preflightId, signal);
+    if (!patch) return stale;
+    if (patch.truncated) return { error: 'too_large' };
+    if (!/^@@ /m.test(patch.text)) return { error: 'no_text' };
+    if (!await allowed()) return stale;
+    const language = locale === 'zh-CN' ? 'Simplified Chinese' : locale === 'zh-TW' ? 'Traditional Chinese' : 'English';
+    const message = await this.driver.generateCommitMessage(route, patch.text, language, signal);
+    if ((await reader.status(root, signal)).commit_preflight_id !== preflightId || !await allowed()) return stale;
+    return { message };
   }
   async reviewContext(sessionId) {
     const s = this.session(sessionId);
@@ -3169,6 +3206,8 @@ export class Compat {
             })),
         };
       }
+      case "git/commit-message":
+        return this.generateCommitMessage(p).catch(() => ({ error: 'failed' }));
       case "tools/call": {
         const s = this.session(p.sessionId);
         await this.ensureSession(s);

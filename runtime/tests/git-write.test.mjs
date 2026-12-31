@@ -73,6 +73,44 @@ async function fixture(t, { initialCommit = true } = {}) {
   return { root, cwd, file, git, tools, call };
 }
 
+test("commit message uses only the reviewed index and current model, rejecting stale results and denied reads", async t => {
+  const { Compat } = await import("../compat.mjs");
+  const { cwd, file, git, call } = await fixture(t);
+  await writeFile(path.join(cwd, file), "Staged parking policy\n");
+  git("add", "--", file);
+  await writeFile(path.join(cwd, file), "Private unstaged edit\n");
+  await writeFile(path.join(cwd, "notes.txt"), "Private untracked note\n");
+  const { commit_preflight_id: preflightId } = await call("git_status");
+  const session = { id: "parking", type: "code_pro", cwd, providerId: "test", modelId: "current", extensionSelection: "follow" };
+  const permissions = {};
+  const calls = [];
+  const host = Object.assign(Object.create(Compat.prototype), {
+    assertSessionAvailable: () => session,
+    workspaces: { validateSession: async (id, root) => { assert.equal(id, session.id); assert.equal(root, cwd); } },
+    settings: { extensions: async () => [{ configKey: "git", enabled: true, extension: { name: "git" } }] },
+    store: { read: () => ({ toolPermissions: permissions }) },
+    sessionModel: async s => ({ provider: s.providerId, model: s.modelId }),
+    driver: { generateCommitMessage: async (route, patch, language) => {
+      calls.push({ route, patch, language });
+      if (calls.length === 2) git("add", "--", file);
+      return "补充停车规则";
+    } },
+  });
+  const request = () => host.generateCommitMessage({ sessionId: session.id, preflightId, locale: "zh-CN" });
+  permissions.git__git_diff = "never_allow";
+  assert.deepEqual(await request(), { error: "unavailable" });
+  assert.equal(calls.length, 0);
+  delete permissions.git__git_diff;
+  assert.deepEqual(await request(), { message: "补充停车规则" });
+  assert.deepEqual(calls[0].route, { provider: "test", model: "current" });
+  assert.equal(calls[0].language, "Simplified Chinese");
+  assert.match(calls[0].patch, /\+Staged parking policy/);
+  assert.doesNotMatch(calls[0].patch, /Private|notes\.txt/);
+  assert.deepEqual(await request(), { error: "stale" });
+  assert.deepEqual(await request(), { error: "stale" });
+  assert.equal(calls.length, 2);
+});
+
 test("a managed task cannot read or stage in its enclosing repository, and clone requires an empty task", async t => {
   const f = await fixture(t);
   const cwd = path.join(f.cwd, "2026-12-29", "task");
@@ -393,6 +431,10 @@ test("initial commit works while invalid messages, missing branches, dirty check
     unborn.call("git_branch_switch", { name: "missing" }),
     /does not exist/,
   );
+  await unborn.call("git_branch_create", { name: "feature/发布+123" });
+  await unborn.call("git_branch_switch", { name: "main" });
+  await unborn.call("git_branch_switch", { name: "feature/发布+123" });
+  assert.equal(unborn.git("branch", "--show-current").trim(), "feature/发布+123");
   await unborn.call("git_branch_create", { name: "feature/发布-123" });
   await unborn.call("git_branch_switch", { name: "main" });
   await unborn.call("git_branch_switch", { name: "feature/发布-123" });

@@ -168,6 +168,7 @@ export async function createCompatServer({ dataDir, secret, driver, defaultModel
           "rename",
           "previewTitle",
           "generateTitle",
+          "generateCommitMessage",
           "readResource",
           "listResources",
           "invalidateMcpServers",

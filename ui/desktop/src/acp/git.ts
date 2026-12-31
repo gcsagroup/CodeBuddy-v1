@@ -513,6 +513,15 @@ export function switchGitBranch(
   return mutateGitBranch(sessionId, 'git_branch_switch', name, tracking);
 }
 
+export async function generateCommitMessage(sessionId: string, preflightId: string, locale: string) {
+  const client = await getAcpControlClient();
+  const result = record(await client.extMethod('_goose/unstable/git/commit-message', {
+    sessionId, preflightId, locale,
+  }), 'commit message');
+  if (typeof result.message === 'string' && result.message.trim()) return { message: result.message };
+  return { error: typeof result.error === 'string' ? result.error : 'failed' };
+}
+
 export async function commitStagedGitChanges(
   sessionId: string,
   message: string,

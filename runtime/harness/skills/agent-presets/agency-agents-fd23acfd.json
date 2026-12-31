@@ -1,0 +1,144 @@
+{
+  "repository": "https://github.com/msitarzewski/agency-agents",
+  "revision": "fd23acfd643df79c208da537d94a2ba7afc1fe6a",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2025 Michael Sitarzewski",
+  "licenseFile": "LICENSE.agency-agents-fd23acfd.txt",
+  "licenseSha256": "faa994b3cef95e46ab9b37f69f8d194ab1749ed769c0fd1fe7f0932f6c96ceb1",
+  "target": "runtime/agent-presets.mjs",
+  "adaptation": "Selected methods rewritten in Chinese for CodeBuddy with existing role skills. No upstream code, tools or automatic actions are included.",
+  "files": [
+    {
+      "upstreamPath": "engineering/engineering-desktop-app-engineer.md",
+      "sha256": "aadae54475480341ee9db1017bc19778596f80ff25092970dabc7fba75b1d951",
+      "role": "desktop-app-engineer",
+      "scope": "Desktop lifecycle, IPC boundaries and update verification"
+    },
+    {
+      "upstreamPath": "engineering/engineering-mobile-app-builder.md",
+      "sha256": "1a3e043f806b0b7c071d58b2ee3ab3c58c8342e2727c1ca9e6e5175f86986caf",
+      "role": "mobile-app-builder",
+      "scope": "Platform-specific mobile lifecycle and device checks"
+    },
+    {
+      "upstreamPath": "engineering/engineering-database-optimizer.md",
+      "sha256": "3aa031acf1b9f02e88e303a1ee96f89103ffdb73e0432448ac0257c4b9c5f526",
+      "role": "database-optimizer",
+      "scope": "Query plans, index costs and result equivalence"
+    },
+    {
+      "upstreamPath": "engineering/engineering-git-workflow-master.md",
+      "sha256": "d3f7718f852e03d5cd83a97340550a5b82694547c4b9b22c9e77bb40c1467ba3",
+      "role": "git-workflow-master",
+      "scope": "Branch comparison, conflict context and recovery"
+    },
+    {
+      "upstreamPath": "engineering/engineering-codebase-onboarding-engineer.md",
+      "sha256": "07aa548b45887c3ad768efad5fdbf6e57bea639df4f1b74c7e383142f454e2a1",
+      "role": "codebase-onboarding-engineer",
+      "scope": "Evidence-based project onboarding and execution traces"
+    },
+    {
+      "upstreamPath": "testing/testing-test-automation-engineer.md",
+      "sha256": "4299d038e88387546d645ccbe767b1dfdb7de10da55eba1ab103149972cd2b9b",
+      "role": "test-automation-engineer",
+      "scope": "Isolated end-to-end flows and trace-based flake diagnosis"
+    },
+    {
+      "upstreamPath": "engineering/engineering-prompt-engineer.md",
+      "sha256": "e94ccdc64a6a4fe064550dee7242778632696813d98dc1d6053f64d3794794d3",
+      "role": "prompt-engineer",
+      "scope": "Prompt refinement with controlled comparisons"
+    },
+    {
+      "upstreamPath": "specialized/specialized-mcp-builder.md",
+      "sha256": "f1a9bbde3c5672408a5e0d71d3d888fd635e517ad8b1c5db210aa87e62c39dd4",
+      "role": "mcp-builder",
+      "scope": "MCP tool design and client interoperability"
+    },
+    {
+      "upstreamPath": "engineering/engineering-rag-pipeline-engineer.md",
+      "sha256": "d9b75715fc6eb5712054658727a6f9082d4be2579766d2b42a6060595caa9a96",
+      "role": "rag-pipeline-engineer",
+      "scope": "Retrieval evaluation, citations and failure analysis"
+    },
+    {
+      "upstreamPath": "engineering/engineering-multi-agent-systems-architect.md",
+      "sha256": "d93dd20fef67bf85a537ba0f869fad1a17d0e589f20899d1bbe1f095a7bcb91b",
+      "role": "multi-agent-systems-architect",
+      "scope": "Coordination, ownership, failure recovery and evaluation"
+    },
+    {
+      "upstreamPath": "specialized/specialized-document-generator.md",
+      "sha256": "cd2ca961e0f7baa18942aaaa315e333ea4315604bbb6a182d7daa31b76dfc3a3",
+      "role": "document-generator",
+      "scope": "Format-specific office production and artifact review"
+    },
+    {
+      "upstreamPath": "project-management/project-management-meeting-notes-specialist.md",
+      "sha256": "53a6efaa379b70cbc3276b44544ecf569789fffe892ba82eb68e8672407de91f",
+      "role": "meeting-notes-specialist",
+      "scope": "Decisions, assigned actions and open questions"
+    },
+    {
+      "upstreamPath": "support/support-executive-summary-generator.md",
+      "sha256": "298891fcf297de5d9b343e9ab9b63864317de63256b15c0c72e6cec172f8f0ff",
+      "role": "executive-summary-generator",
+      "scope": "Decision-focused summaries with verifiable measures"
+    },
+    {
+      "upstreamPath": "research/research-synthesist.md",
+      "sha256": "3618b4a2a73523147731ae38ac4096cea0e83a7de930f55ea9ea6c69e3c77f30",
+      "role": "research-synthesist",
+      "scope": "Source quality, synthesis and conflicting evidence"
+    },
+    {
+      "upstreamPath": "engineering/engineering-data-visualization-engineer.md",
+      "sha256": "0f5b5391f82aa98ca489768d31024f7a5f840a8ee5fe968fe1499ed538948ce5",
+      "role": "data-visualization-engineer",
+      "scope": "Chart selection, truthful encoding and accessibility"
+    },
+    {
+      "upstreamPath": "design/design-image-prompt-engineer.md",
+      "sha256": "63a564d01dc5812c494cd8aa034ce1217031d8fe8b3eca1323316879769ff13f",
+      "role": "image-prompt-engineer",
+      "scope": "Prompt composition and controlled visual variants"
+    },
+    {
+      "upstreamPath": "marketing/marketing-short-video-editing-coach.md",
+      "sha256": "4634520ab5e84b26bb6658f4f8c0f737ed7dd0b5c631b9211482a4cf4037ccbf",
+      "role": "short-video-editing-coach",
+      "scope": "Timecoded shot planning, continuity and editing rhythm"
+    },
+    {
+      "upstreamPath": "design/design-ux-researcher.md",
+      "sha256": "25f59c4333df2d0f1170ff7a1b11ea8415fd3d0ef80c3e0985209aeb4018680f",
+      "role": "ux-researcher",
+      "scope": "Usability research, observed behavior and validation"
+    },
+    {
+      "upstreamPath": "marketing/marketing-xiaohongshu-specialist.md",
+      "sha256": "c0afe07b77d7795ff6c5ea928360f0e545d51a6df231d42d6282168ace027154",
+      "role": "xiaohongshu-specialist",
+      "scope": "Audience-led note structure and editorial review"
+    },
+    {
+      "upstreamPath": "marketing/marketing-wechat-official-account.md",
+      "sha256": "b74a42aff9b960cb2a221e362d2006865924ffece9e3514df81f1116322d2dce",
+      "role": "wechat-official-account",
+      "scope": "WeChat editorial strategy and mobile readability"
+    },
+    {
+      "upstreamPath": "marketing/marketing-douyin-strategist.md",
+      "sha256": "87e3b91287fc97ad0dedb2f407a49d551b52b8513c8c61d06c1a93d837a7ae46",
+      "role": "douyin-strategist",
+      "scope": "Douyin content planning, scripts and audience metrics"
+    },
+    {
+      "upstreamPath": "product/product-feedback-synthesizer.md",
+      "sha256": "9f7bc1474bf8bf95c0573c20df5e3d8ae70c3b9659ec5ea7958cc4692b958270",
+      "role": "feedback-synthesizer",
+      "scope": "Feedback deduplication, impact and evidence-based prioritization"
+    }
+  ]
+}

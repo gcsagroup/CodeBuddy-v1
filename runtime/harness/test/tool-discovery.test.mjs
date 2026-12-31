@@ -15,6 +15,47 @@ function registry(schemas) {
   return { schemas, view: agent => ({ visible: new Map(schemas(agent).map(tool => [tool.name, tool])) }) };
 }
 
+test('small chat evicts stale schemas while keeping the latest file family, permissions and rediscovery', async () => {
+  const hooks = new Map();
+  const shell = process.platform === 'win32' ? 'pwsh' : 'bash';
+  const files = ['read', 'write', 'edit', shell];
+  const catalog = ['git_status', 'git_diff', 'git_push', 'git_push_preview', ...files].map(name => ({
+    name, description: 'details '.repeat(name === shell ? 570 : 140), parameters: { type: 'object' },
+  }));
+  const agent = { id: 'main', session: { id: 'chat', log: [], requestHeader: () => undefined } };
+  let search, allowEdit = true;
+  installToolDiscovery({
+    tools: { ...registry(() => catalog), register: tool => { search = tool; }, get: () => search },
+    systemPrompt: { section() {} }, on: (name, handler) => hooks.set(name, handler),
+  }, agent, undefined, name => name !== 'edit' || allowEdit, true, undefined, [], undefined, () => true);
+  const assemble = async () => (await hooks.get('system-prompt/assemble')({}, {}, async () => ({
+    tools: [...catalog, search],
+  }))).tools;
+  const fit = (sessionId, contextWindow, purpose) =>
+    hooks.get('codebuddy/request-fit')({ sessionId, fit: { contextWindow, purpose } });
+  fit('chat', 12800);
+  await search.execute({ query: '@git' });
+  assert.ok((await assemble()).some(t => t.name === 'git_status'));
+  fit('chat', 65536, 'compaction');
+  fit('another', 65536);
+  hooks.get('tools/result')({ agent, name: 'read' }, { isError: false });
+  const active = await assemble();
+  assert.deepEqual(active.map(t => t.name), [...files, 'search_mcp_tools']);
+  assert.match(active.find(t => t.name === 'write').description, /incrementally/);
+  assert.deepEqual(await assemble(), active);
+  hooks.get('tools/result')({ agent, name: shell }, { isError: false });
+  assert.deepEqual(await assemble(), active, 'a shell inspection must not evict the rest of the active file workflow');
+  assert.ok(!catalog.find(t => t.name === 'write').description.includes('incrementally'));
+  fit('chat', 65536);
+  await search.execute({ names: ['git_status'] });
+  allowEdit = false;
+  const restored = await assemble();
+  assert.ok(restored.some(t => t.name === 'git_status'));
+  assert.ok(restored.some(t => t.name === 'read'));
+  assert.ok(!restored.some(t => t.name === 'edit'));
+  assert.equal(restored.find(t => t.name === 'write').description, catalog.find(t => t.name === 'write').description);
+});
+
 test('interactive discovery defers schemas while preserving native skill summary ownership', async () => {
   const hooks = new Map();
   const catalog = ['read', 'write', 'edit', 'skill', 'pwsh'].map(name => ({ name, description: 'usable with pwsh', parameters: { type: 'object' } }));

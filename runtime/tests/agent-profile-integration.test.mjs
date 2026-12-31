@@ -200,6 +200,17 @@ test('the actual server forwards native role queries and restores an adopted cho
   await client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'Continue briefly with the selected built-in role.' }] });
   assert.match(JSON.stringify(requests.at(-1).messages), /你是一位前端开发工程师/);
   assert.equal(requests.at(-1).model, 'fixture-model');
+  const notes = presets.find(item => item.key === 'meeting-notes-specialist').profile;
+  const containsNotes = message => typeof message.content === 'string'
+    ? message.content.includes(notes.prompt)
+    : message.content?.some(block => block.text?.includes(notes.prompt));
+  assert.ok(!requests.at(-1).messages.some(containsNotes), 'unselected role instructions stay out of the request');
+  await client.request('_codebuddy/agents/select', { sessionId, id: notes.id, expectedRevision: 3 });
+  await client.request('session/prompt', { sessionId, prompt: [{ type: 'text', text: 'Summarize this meeting: Mo will review on Thursday.' }] });
+  const latest = requests.at(-1);
+  assert.ok(latest.messages.some(message => message.role === 'system' && containsNotes(message)));
+  assert.equal(latest.model, 'fixture-model');
+  assert.equal((await client.request('_codebuddy/agents/current', { sessionId })).effective.id, notes.id);
   assert.deepEqual((await client.request('_codebuddy/agents/list')).profiles.map(p => p.id), [profile.id]);
   const { presets: teamPresets } = await client.request('_codebuddy/teams/list');
   const team = teamPresets[0], beforeNewChat = requests.length;

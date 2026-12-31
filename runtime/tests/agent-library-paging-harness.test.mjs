@@ -9,12 +9,14 @@ import { agentMemberBinding } from '../agent-members.mjs';
 for (const main of ['default', 'saved'])
 test(`${main} main pages the full library and adopts an exact last-page profile despite source deletion`, { timeout: 45000 }, async t => {
   let task, selected, sessionId;
-  const actions = [0, 20, 40, 60].map(offset => ({ name: 'list_agent_library', arguments: { offset, limit: 20 } }));
+  const count = 65, pageCount = Math.ceil((count + DEFAULT_AGENT_PRESETS.length) / 20);
+  const actions = Array.from({ length: pageCount }, (_, index) =>
+    ({ name: 'list_agent_library', arguments: { offset: index * 20, limit: 20 } }));
   const f = await fixture(t, { beforeModelResponse: async ({ body, key, done }) => {
-    if (key !== task || done !== 4) return;
+    if (key !== task || done !== pageCount) return;
     const pages = body.messages.filter(message => message.role === 'tool').map(message => JSON.parse(messageText(message)));
     const candidates = pages.flatMap(page => page.agents);
-    assert.equal(new Set(candidates.map(candidate => candidate.id)).size, 65 + DEFAULT_AGENT_PRESETS.length);
+    assert.equal(new Set(candidates.map(candidate => candidate.id)).size, count + DEFAULT_AGENT_PRESETS.length);
     const expected = new Map([
       ...DEFAULT_AGENT_PRESETS.map(({ profile, description }) => [profile.id, {
         id: profile.id, revision: profile.revision, name: profile.name, purpose: description,
@@ -30,12 +32,12 @@ test(`${main} main pages the full library and adopts an exact last-page profile 
     assert.ok(pages.slice(0, -1).every((page, index) => page.nextOffset === (index + 1) * 20));
     const candidate = pages.at(-1).agents.at(-1);
     assert.equal(candidate.id, selected.id);
-    actions[4].arguments.profile = candidate.id;
+    actions[pageCount].arguments.profile = candidate.id;
     await f.request('_codebuddy/agents/delete', { id: candidate.id });
   } });
   await f.store.update(state => { state.toolPermissions = { write: 'always_allow' }; }, ['toolPermissions']);
   const profiles = [];
-  for (let index = 0; index < 65; index++) profiles.push(await f.saveRole({
+  for (let index = 0; index < count; index++) profiles.push(await f.saveRole({
     name: `Library specialist ${index}`, prompt: `FROZEN_SPECIALIST_${index}: Perform the assigned isolated task.`,
     capabilities: 'inherit', skills: [], tools: [],
     ...(index === 64 ? { tags: ['文档交付', 'native child'] } : {}),

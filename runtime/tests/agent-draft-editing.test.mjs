@@ -47,6 +47,9 @@ test('a clear custom-agent request produces a usable inherited draft without con
     name: '代码审查助手', description: '指出代码问题并说明影响。', prompt: '按实际证据报告代码问题、位置和影响。', skills: ['review'],
   } });
   const { draft } = await agentTeamRequest(f.host, 'draft', { id: receipt.candidateId, source: receipt.source });
+  assert.match(draft.profiles[0].avatar, /^data:image\//);
+  assert.deepEqual(receipt, JSON.parse(JSON.stringify(receipt)), 'a generated avatar must not leave an undefined field in the Harness receipt');
+  assert.equal('avatar' in receipt.preview, false);
   assert.equal(draft.profiles[0].description, '指出代码问题并说明影响。');
   assert.equal(draft.profiles[0].capabilities, 'inherit');
   assert.equal(agentAllowsTool(draft.profiles[0], 'read'), true);
@@ -168,6 +171,7 @@ test('mixed team stays one draft through manual and AI edits, replay and atomic 
   const id = created.candidateId;
   const read = () => f.call('read_agent_draft', { id });
   const original = await read();
+  assert.deepEqual(original, JSON.parse(JSON.stringify(original)), 'unnamed positions must round trip through the same tool channel');
   assert.equal(original.team.main.role.id, lead.role.id);
   assert.equal(original.profiles[0].name, specialist.name);
   const { draft } = await agentTeamRequest(f.host, 'draft', { id });

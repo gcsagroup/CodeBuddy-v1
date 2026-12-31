@@ -6,7 +6,7 @@ export const AGENT_DRAFT_TOOL_NAMES = ['read_agent_catalog', 'propose_agent_conf
   'propose_custom_agent', 'read_agent_draft', 'update_agent_draft'];
 
 function publicTeam(team) {
-  const position = ({ id, role, duty, overrides }) => ({ id, role, duty, ...(overrides.name ? { name: overrides.name } : {}), ...selectedServices(overrides), ...(overrides.skills ? { skills: overrides.skills } : {}), ...(overrides.inference ? { inference: overrides.inference } : {}) });
+  const position = ({ id, role, duty, overrides }) => ({ id, role, duty, ...(overrides.name !== undefined ? { name: overrides.name } : {}), ...selectedServices(overrides), ...(overrides.skills ? { skills: overrides.skills } : {}), ...(overrides.inference ? { inference: overrides.inference } : {}) });
   const { name, description, instructions, tags, examples, main, members } = team;
   return { name, description, instructions, tags, examples, main: position(main), members: members.map(position) };
 }

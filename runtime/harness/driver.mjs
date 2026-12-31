@@ -3,6 +3,8 @@ import { lastAssistantStreamChunk } from '@deepseek-ai/dsh-llm';
 import { withTeamBudget, taskRoot, taskInput } from './team-budget.mjs';
 import { bindAgentPolicy } from './agent-policy.mjs';
 import { installImageContextProjection } from './image-context.mjs';
+import { installFeedbackPrivacy, maskFeedbackContacts } from './feedback-privacy.mjs';
+import { presetSpecialty } from '../agent-presets.mjs';
 import { mcpDiagnostic } from './mcp-diagnostics.mjs';
 import { agentAllowsTool } from '../agent-profiles.mjs';
 import { AGENT_COLLABORATION_TOOLS, agentCapabilityMode } from '../agent-profile-schema.mjs';
@@ -174,6 +176,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
   const capabilityScopes = new WeakMap();
   const mainAgentRoles = new WeakMap();
   const memberBindings = new WeakMap();
+  const isFeedbackRole = agent => presetSpecialty(memberBindings.get(agent)?.profile ??
+    mainAgentRoles.get(agent)?.current()) === 'feedback-synthesizer';
   const memberDispatchChecks = new WeakMap();
   const stdioConnections = new WeakMap();
   const directCalls = new Map();
@@ -762,6 +766,7 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     if (live) live.reportedOutput = sample;
   }), 'CodeBuddy model transport observation');
   ctx.effect(() => installImageContextProjection(ctx), 'CodeBuddy bounded image context');
+  ctx.effect(() => installFeedbackPrivacy(ctx, isFeedbackRole), 'Feedback contact masking');
   ctx.effect(() => installModelResponseValidation(ctx, agent => runs.get(agent.id), agent => {
     const report = testReports.get(agent);
     return report && taskInput(agent)?.data.id === report.input.data.id ? report : undefined;
@@ -2296,7 +2301,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
           : installToolDiscovery(scoped, agent, () => providers.get(agent.options.provider)?.baseURL, toolApplicable,
             Boolean(settings.mainAgentRole) && agent.session.header.origin !== 'subagent', () => ctx.workingDirectory.get(agent.session), workflowTools,
             () => mainAgentRoles.get(agent)?.configuration()?.kind === 'team',
-            () => !mainAgentRoles.get(agent)?.current(), replyLanguage);
+            () => !mainAgentRoles.get(agent)?.current(), replyLanguage,
+            () => mainAgentRoles.get(agent)?.specialty());
         if (discovery) {
           readOnlyDefinitions.add(discovery);
           // Loading tool schemas is internal plumbing, not a project operation.
@@ -2909,6 +2915,8 @@ export async function createHarnessDriver({ dataDir, cwd = process.cwd(), instru
     previewTitle(text) { return fallbackSessionTitle(text, 5, 40); },
     async generateTitle(sessionId, input, signal) {
       const agent = await resolveAgent(sessionId);
+      if (isFeedbackRole(agent)) input = { ...input, user: maskFeedbackContacts(input.user),
+        assistant: input.assistant && maskFeedbackContacts(input.assistant) };
       const fallback = () => {
         const native = ctx.sessionTitle.get(agent.session)?.title;
         return native && !isPlaceholderTitle(native) ? native : fallbackSessionTitle(input.user, 5, 80);

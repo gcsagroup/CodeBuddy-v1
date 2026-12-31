@@ -131,6 +131,8 @@ test('ACP uses the selected main model and three native generic children despite
   await client.request(ext('codepro/model-routing/save'), { config: { version: 2, advancedRoutingEnabled: true, routes: ['main', 'planner', 'coder', 'tester', 'reviewer'].map(role => ({ role, providerId: provider.providerId, modelId: `role-${role}` })), maxParallelCoders: 2, visionRoute: { enabled: false, mode: 'disabled' } } });
   await client.request(ext('preferences/save'), { expectedRevision: 0, values: [{ key: 'gooseThinkingEffort', value: 'high' }] });
   const lease = await client.request(ext('workspace/lease/acquire'), { requestedPath: cwd, expectedState: 'missing', expectedIdentity: workspaceIdentity(cwd) });
+  // This fixture deliberately submits a fourth child to a three-slot team.
+  await client.request(ext('config/upsert'), { key: 'subagentLimits', value: { maxDepth: 1, maxActiveSubagents: 3 }, isSecret: false });
   const session = await client.request('session/new', { cwd, mcpServers: [], _meta: { workspaceMode: 'codepro', workspaceLeaseId: lease.leaseId } });
   // Child execution is unattended. Project writes require the parent's smart
   // policy; answering root approval RPCs cannot grant a child's denied write.

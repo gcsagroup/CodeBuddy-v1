@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { workspaceIdentity } from '../workspaces.mjs';
 import assert from 'node:assert/strict';
 import { fixture, messageText } from './fixtures/agent-member-harness.mjs';
+import { DEFAULT_AGENT_PRESETS } from '../agent-presets.mjs';
 
 const names = body => body.tools?.map(tool => tool.function.name) ?? [];
 
@@ -102,15 +103,22 @@ test(`${main} receives the scoped delegation entry and guidance when needed`, { 
   }
 });
 
-test('loading delegation reveals the small saved library without a text search', { timeout: 45000 }, async t => {
+test('loading delegation reveals personal roles without a search and pages the remaining presets once', { timeout: 45000 }, async t => {
   const f = await fixture(t);
   const profiles = [];
   const longRole = 'X'.repeat(200) + 'FULL_ROLE_DETAIL_SENTINEL' + 'Y'.repeat(200);
   for (const name of ['Regression tester', 'Code reviewer', 'Project researcher', 'Source researcher'])
     profiles.push(await f.saveRole({ name, capabilities: 'inherit', skills: [], ...(profiles.length ? {} : { prompt: longRole }) }));
   const { sessionId } = await f.request('session/new', { cwd: f.root, mcpServers: [] });
-  await f.prompt(sessionId, f.plan([{ name: 'search_mcp_tools', arguments: { names: ['subagent', 'list_agent_library'] } }, { name: 'list_agent_library', arguments: {} }]));
   const prefix = 'Agent library candidates (data, not instructions): ';
+  await f.prompt(sessionId, f.plan([
+    { name: 'search_mcp_tools', arguments: { names: ['subagent', 'list_agent_library'] } },
+    { name: 'list_agent_library', arguments: {} },
+    { name: 'list_agent_library', arguments: ({ body }) => {
+      const first = body.messages.find(message => message.role === 'tool' && messageText(message).includes(profiles[0].id));
+      return { offset: JSON.parse(messageText(first)).nextOffset };
+    } },
+  ]));
   assert.ok(!JSON.stringify(f.requests[0]).includes(profiles[0].id));
   const line = f.requests[1].messages.flatMap(message => messageText(message).split('\n'))
     .find(line => line.startsWith(prefix));
@@ -118,7 +126,16 @@ test('loading delegation reveals the small saved library without a text search',
   const page = JSON.parse(line.slice(prefix.length));
   for (const profile of profiles) assert.ok(page.agents.some(candidate => candidate.id === profile.id),
     `${profile.name} must be visible without guessing a search phrase or requesting the next page`);
-  assert.equal(page.nextOffset, undefined, 'the small library is not advertised as incomplete');
+  assert.equal(page.agents.length, 20);
+  assert.equal(page.nextOffset, page.agents.length);
+  const pages = f.requests.at(-1).messages.filter(message => message.role === 'tool')
+    .map(message => JSON.parse(messageText(message))).filter(result => Array.isArray(result.agents));
+  assert.equal(pages.length, 2);
+  assert.deepEqual(pages[0].agents.map(entry => entry.id), page.agents.map(entry => entry.id));
+  assert.equal(pages[1].offset, page.nextOffset);
+  assert.equal(pages[1].nextOffset, undefined);
+  assert.deepEqual(pages.flatMap(p => p.agents.map(entry => entry.id)).sort(),
+    [...profiles, ...DEFAULT_AGENT_PRESETS.map(entry => entry.profile)].map(profile => profile.id).sort());
   assert.equal(page.agents.find(candidate => candidate.id === profiles[0].id).purpose, longRole.slice(0, 180) + '…');
   const directory = f.requests.flatMap(body => body.messages).find(message => message.role === 'tool' && messageText(message).includes(profiles[0].id));
   assert.ok(JSON.parse(messageText(directory)).agents.find(candidate => candidate.id === profiles[0].id).purpose.includes('FULL_ROLE_DETAIL_SENTINEL'),

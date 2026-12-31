@@ -121,12 +121,14 @@ async function projectFileExists(root, name) {
   return false;
 }
 
-export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false, isDefaultChat = () => false, replyLanguage = 'the reply language') {
+export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined, applicable = () => true, compact = false, workingDirectory, workflowTools = [], isTeamLead = () => false, isDefaultChat = () => false, replyLanguage = 'the reply language', specialty = () => undefined) {
   // Re-evaluate the adopted role for every assembly, including a switch back
   // to ordinary chat. A discovery request must not grant or execute a tool.
   // The selected workflow supplies its declared controls. Visibility still
   // intersects the live scoped registry and applicability below, never grants.
   const resident = new Set([...residentTools, ...workflowTools]);
+  const fresh = new Set();
+  let chatWindow = Infinity;
   const delegationTools = new Set(['subagent', 'list_agent_library']);
   const discoverable = compact ? name => name !== 'search_mcp_tools' && name !== 'exit_plan_mode' : deferred;
   const project = tool => {
@@ -165,6 +167,10 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
         : shape ? 'If the sandbox denies a test runner child process, do not repeatedly launch it. When allowed, use the runner’s supported in-process mode and disclose the limitation. For a self-contained node:test file use node <test-file> directly, verify the test count and failures, and report process isolation as unverified. ' : '';
       if (shape || tests) tool = { ...tool, description: shape + tests + tool.description };
     }
+    if (tool.name === 'write' && chatWindow <= 16384 && isDefaultChat() && selected.has('edit') && applicable('edit')) {
+      tool = { ...tool, description: tool.description +
+        ' In this small context, build long new files incrementally. Write a short working version first, then extend it with focused edits in separate steps. Keep each call small enough to finish.' };
+    }
     // Reflect the native edit validator in the advertised schema. Creation is
     // a separate write operation; never turn an invalid edit into a write.
     if (tool.name === 'edit' && tool.parameters?.properties?.old_string) tool = {
@@ -195,13 +201,30 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
   let namedFiles = [], fileProbe;
   let correctionName;
   const codeTools = ['read', 'write', 'edit', process.platform === 'win32' ? 'pwsh' : 'bash'];
+  // Present the native schemas for primary actions immediately. Never put
+  // these in the discovery cache: the role may change on the next input.
+  const presetTools = new Map([
+    ['codebase-onboarding-engineer', ['read', 'glob', 'grep']],
+    ['test-automation-engineer', ['read', 'write', 'edit']],
+    ['data-visualization-engineer', ['read', 'write', 'edit']],
+    ['document-generator', [...codeTools, 'load_workspace_dependencies']],
+  ]);
   const inspectionTools = ['read', process.platform === 'win32' ? 'pwsh' : 'bash'];
   if (compact) {
+    // The count limit alone can retain more schemas than a small model can
+    // afford. Only the main request's measured window sizes the discovery
+    // cache. Summary routes and other agents must not change this selection.
+    ctx.on('codebuddy/request-fit', ({ sessionId, fit }) => {
+      if (sessionId !== agent.session.id || fit.purpose !== undefined) return;
+      chatWindow = fit.contextWindow;
+    });
     const boundary = agent.session.log.findLast(event => event.type === 'turn/start' || event.type === 'turn/end');
     if (boundary?.type !== 'turn/start') { selected.clear(); delegationLoaded = false; }
     ctx.on('session/event', (session, event) => {
       if (session === agent.session && event.type === 'turn/end') {
         selected.clear();
+        fresh.clear();
+        chatWindow = Infinity;
         delegationLoaded = false;
         computerSkillLoaded = false;
         namedFiles = [];
@@ -217,6 +240,7 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
     if (resident.has(name)) return;
     selected.delete(name);
     selected.add(name);
+    if (compact) fresh.add(name);
     if (selected.size > 16) selected.delete(selected.values().next().value);
   }
   // Publish and push share the same preview contract. Keep it in the bounded
@@ -532,7 +556,27 @@ export function installToolDiscovery(ctx, agent, modelEndpoint = () => undefined
       !continuingChildren && !delegationLoaded;
     // A path hit only establishes a useful inspection target, not a reason to
     // preload mutators before the model chooses a skill or coding capability.
-    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' ||
+    const primaryTools = presetTools.get(specialty());
+    if (fresh.size && chatWindow <= 32768 && isDefaultChat() && !teamLead &&
+        !hasGoal && !continuingChildren && !computerSkillLoaded && selected.size > fresh.size) {
+      // Target roughly one seventh of the window at Pi's 3.5 chars/token.
+      // Keep the entire latest selection together even if it exceeds the
+      // target. Stale declarations stay discoverable in the scoped registry.
+      const sizes = new Map(assembly.tools.filter(tool => selected.has(tool.name))
+        .map(tool => [tool.name, JSON.stringify(project(tool)).length]));
+      let size = [...sizes.values()].reduce((total, n) => total + n, 0);
+      // Inspecting a directory between writes should not unload @code and
+      // force another discovery round. Never add a tool on this path.
+      const usingFiles = codeTools.some(name => fresh.has(name));
+      for (const name of selected) {
+        if (size <= chatWindow / 2 || fresh.has(name)) break;
+        if (usingFiles && codeTools.includes(name)) continue;
+        selected.delete(name);
+        size -= sizes.get(name) ?? 0;
+      }
+    }
+    fresh.clear();
+    const tools = assembly.tools.filter(tool => applicable(tool.name) && (tool.name === 'skill' || primaryTools?.includes(tool.name) ||
       (resident.has(tool.name) && (tool.name !== 'list_agent_library' || !compact || delegationAvailable)) ||
       (compact && !deferDelegation && delegationTools.has(tool.name) &&
         (tool.name !== 'list_agent_library' || delegationAvailable)) ||

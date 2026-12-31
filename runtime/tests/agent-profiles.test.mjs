@@ -104,12 +104,20 @@ test('default templates are read-only catalog entries and become independent pro
   const f = await fixture(t);
   const before = f.store.read(['agentProfiles']);
   const catalog = await f.request('catalog');
-  assert.equal(catalog.presets.length, 13);
-  assert.equal(new Set(catalog.presets.map(item => item.profile.id)).size, 13);
+  assert.equal(catalog.presets.length, 35);
+  assert.equal(new Set(catalog.presets.map(item => item.profile.id)).size, 35);
   assert.deepEqual(Object.fromEntries(catalog.presets.map(({ key, profile }) => [key, profile.revision])), {
     'senior-developer': 2, 'frontend-developer': 3, 'ui-designer': 5, 'product-manager': 2,
     'data-analyst': 2, 'content-creator': 2, 'delivery-coordinator': 1, 'software-architect': 1,
     'qa-engineer': 3, 'code-reviewer': 2, 'api-tester': 2, 'performance-benchmarker': 3, 'technical-writer': 3,
+    'desktop-app-engineer': 2, 'mobile-app-builder': 2, 'database-optimizer': 2,
+    'git-workflow-master': 2, 'codebase-onboarding-engineer': 2, 'test-automation-engineer': 2,
+    'prompt-engineer': 2, 'mcp-builder': 2, 'rag-pipeline-engineer': 2,
+    'multi-agent-systems-architect': 2, 'document-generator': 2, 'meeting-notes-specialist': 2,
+    'executive-summary-generator': 2, 'research-synthesist': 2, 'data-visualization-engineer': 2,
+    'image-prompt-engineer': 2, 'short-video-editing-coach': 2, 'ux-researcher': 2,
+    'xiaohongshu-specialist': 2, 'wechat-official-account': 2, 'douyin-strategist': 2,
+    'feedback-synthesizer': 2,
   });
   assert.deepEqual(f.store.read(['agentProfiles']), before, 'viewing default templates must not seed user data');
   for (const preset of catalog.presets) {
@@ -118,6 +126,8 @@ test('default templates are read-only catalog entries and become independent pro
     assert.equal(preset.profile.inference, undefined);
     assert.deepEqual(preset.profile.tools, []);
     assert.deepEqual(preset.profile.mcpServers, []);
+    assert.ok(preset.profile.skills.length > 0);
+    assert.deepEqual(validateAgentProfile(preset.profile).prompt, preset.profile.prompt);
     assert.ok(preset.profile.skills.every(name => catalog.skills.some(skill => skill.name === name)));
   }
   const { id, revision, ...copy } = catalog.presets[0].profile;

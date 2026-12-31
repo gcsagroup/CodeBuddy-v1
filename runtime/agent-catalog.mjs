@@ -16,10 +16,18 @@ export function savedAgentCatalog(input) {
   }) };
 }
 
+// Reserve the seven personal slots that fit alongside the original 13 roles
+// on the first 20-item page. Only new snapshots get this order.
+const personalPreviewSlots = 7;
+
 export function captureAgentCatalog(state) {
+  const personal = (state.agentProfiles ?? []).map(profile => ({
+    profile, purpose: (profile.description || profile.prompt).slice(0, 320).replace(/\s+/g, ' '),
+  }));
   return savedAgentCatalog({ version: 1, profiles: [
+    ...personal.slice(0, personalPreviewSlots),
     ...DEFAULT_AGENT_PRESETS.map(({ profile, description }) => ({ profile, purpose: description })),
-    ...(state.agentProfiles ?? []).map(profile => ({ profile, purpose: (profile.description || profile.prompt).slice(0, 320).replace(/\s+/g, ' ') })),
+    ...personal.slice(personalPreviewSlots),
   ] });
 }
 

@@ -3,6 +3,7 @@ import { installRoleCapabilities } from './role-capabilities.mjs';
 import { agentCapabilityMode } from '../agent-profiles.mjs';
 import { agentProfileKey, agentConfigurationProfile } from '../agent-configurations.mjs';
 import { AGENT_COLLABORATION_TOOLS } from '../agent-profile-schema.mjs';
+import { presetSpecialty } from '../agent-presets.mjs';
 
 const collaboration = new Set(AGENT_COLLABORATION_TOOLS);
 const defaultPersona = 'You are CodeBuddy, an AI software engineering assistant working in the current workspace.';
@@ -29,7 +30,14 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   };
   const current = () => {
     const value = configuration();
-    if (value !== cachedConfiguration) { cachedConfiguration = value; cachedProfile = agentConfigurationProfile(value); }
+    if (value !== cachedConfiguration) {
+      cachedConfiguration = value;
+      const profile = agentConfigurationProfile(value);
+      // Only the standalone preset is a solo worker. Team slots and saved
+      // personal copies retain their own delegation and capability choices.
+      cachedProfile = value.kind === 'agent' && presetSpecialty(profile)
+        ? { ...profile, delegation: false } : profile;
+    }
     return cachedProfile;
   };
   const roleCapabilities = installRoleCapabilities(ctx, agent, capabilities, current, {
@@ -101,5 +109,6 @@ export function installMainAgentRole(ctx, agent, capabilities, source, events = 
   });
   ctx.on('agent/status', ({ status }) => { if (status === 'idle') reset(); });
   ctx.on('agent/error', reset);
-  return { current, configuration, skillUnavailable: roleCapabilities.skillUnavailable };
+  const specialty = () => configuration().kind === 'agent' ? presetSpecialty(current()) : undefined;
+  return { current, configuration, specialty, skillUnavailable: roleCapabilities.skillUnavailable };
 }

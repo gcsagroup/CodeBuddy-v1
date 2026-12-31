@@ -88,6 +88,23 @@ test('model preference identity excludes catalog and prepared request for each m
   }
 });
 
+test('the first page keeps personal roles visible without losing the original presets or reordering old snapshots', () => {
+  const builtin = captureAgentCatalog({});
+  const personal = Array.from({ length: 8 }, (_, i) => role({ name: `Personal ${i}` }));
+  const catalog = captureAgentCatalog({ agentProfiles: personal });
+  const first = agentLibraryPage(catalog);
+  assert.equal(first.total, 43);
+  assert.deepEqual(first.agents.map(entry => entry.id), [
+    ...personal.slice(0, 7).map(profile => profile.id),
+    ...builtin.profiles.slice(0, 13).map(entry => entry.profile.id),
+  ]);
+  assert.equal(agentLibraryPage(catalog, { query: 'Personal 7' }).agents[0].id, personal[7].id);
+  const legacy = { version: 1, profiles: [...builtin.profiles.slice(0, 13), catalog.profiles[0]] };
+  const original = withAgentCatalog(roleAgentConfiguration(null), legacy);
+  assert.deepEqual(savedAgentConfiguration(original).catalog, legacy);
+  assert.deepEqual(agentLibraryPage(legacy).agents.map(item => item.id), legacy.profiles.map(item => item.profile.id));
+});
+
 test('large libraries remain pageable metadata from the same frozen definition set', () => {
   const profiles = Array.from({ length: 65 }, (_, i) => role({ name: `Specialist ${i}`, prompt: `Unique task ${i}` }));
   const catalog = captureAgentCatalog({ agentProfiles: profiles });

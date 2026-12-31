@@ -95,6 +95,30 @@ async function openEditableCopy() {
   fireEvent.click(await screen.findByRole('menuitem', { name: '复制智能体' }));
   await screen.findByLabelText('名称');
 }
+it('filters only templates by category, combines search and allows clearing a zero-match category', async () => {
+  const meeting = {
+    ...preset, key: 'meeting-notes-specialist', tags: ['决议'],
+    profile: { ...preset.profile, name: '会议纪要助手', id: 'builtin-notes' },
+  };
+  request.mockImplementation(async (method: string) =>
+    method.endsWith('/list') ? { profiles: [profile], avatars: ['🤖'] }
+      : method.endsWith('/catalog') ? { ...catalog, presets: [preset, meeting] } : {}
+  );
+  render(<CustomAgents />);
+  const group = within(await screen.findByRole('group', { name: '模板分类' }));
+  const development = group.getByRole('button', { name: '软件开发' });
+  fireEvent.click(development);
+  expect(development).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('heading', { name: '写作搭档' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: '会议纪要助手' })).toBeNull();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '决议' } });
+  expect(screen.queryAllByRole('article')).toHaveLength(0);
+  fireEvent.click(group.getByRole('button', { name: '全部' }));
+  expect(screen.getByRole('heading', { name: '会议纪要助手' })).toBeVisible();
+  expect(screen.getAllByRole('article')).toHaveLength(1);
+  expect(getNextChatAgent()).toBeNull();
+});
+
 it('saves persona, avatar and capability lists without binding a model', async () => {
   await openEditableCopy();
   const footer = screen.getByRole('button', { name: '保存' }).parentElement!;
@@ -520,7 +544,8 @@ async function offerExample(kind: string, useExample = true) {
   if (useExample) {
     fireEvent.click(screen.getByText(msg));
   } else {
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', {
+    const detail = kind === 'team' ? screen.getByRole('region', { name: '示例团队' }) : screen.getByRole('dialog');
+    fireEvent.click(within(detail).getByRole('button', {
       name: kind === 'team' ? '选用团队' : '应用到当前对话',
     }));
     await screen.findByRole('button', { name: '使用所选配置开始新任务' });
@@ -1387,11 +1412,11 @@ it('returns from a saved team through its details to the originating conversatio
     return base(method,input);
   });
   render(<CustomAgents />);
-  const dialog = await screen.findByRole('dialog',{name:'小说创作组'});
+  const dialog = await screen.findByRole('region',{name:'小说创作组'});
   fireEvent.click(within(dialog).getByRole('button',{name:'编辑团队'}));
   expect(await screen.findByRole('textbox',{name:'团队名称'})).toHaveValue('小说创作组');
   fireEvent.click(screen.getByRole('button',{name:'返回团队详情'}));
-  const detail = await screen.findByRole('dialog',{name:'小说创作组'});
+  const detail = await screen.findByRole('region',{name:'小说创作组'});
   expect(navigate).not.toHaveBeenCalled();
   fireEvent.click(within(detail).getByRole('button',{name:'返回对话'}));
   expect(navigate).toHaveBeenCalledWith('/codepro/pair?resumeSessionId=candidate-chat',{replace:true});

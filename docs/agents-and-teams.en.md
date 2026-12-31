@@ -4,10 +4,24 @@
 
 Open **Agents and teams** in the sidebar. You can write a draft before browsing. Search by name, purpose or tag. Open a card for details and examples, then press Esc to return. Browsing does not dispatch work. Select a role or team, check the identity and mode in the composer, and send when ready. Choosing an example adds it to your draft.
 
-## 13 built-in roles
+## 35 built-in roles
+
+Categories filter built-in templates only. Your saved agents remain in their own section. Search covers both sections. Choose **All** to search across categories.
+
+|Category|Built-in roles|
+|---|---|
+|Development (8)|Senior Developer, Frontend Developer, Software Architect, Desktop App Engineer, Mobile App Developer, Database Optimizer, Git Workflow Specialist, Codebase Guide|
+|Testing & review (5)|QA Engineer, Code Reviewer, API Test Engineer, Performance Engineer, Test Automation Engineer|
+|AI engineering (4)|Prompt Engineer, MCP Developer, RAG Engineer, Multi-Agent Architect|
+|Office & data (7)|Data Analyst, Technical Writer, Office Document Specialist, Meeting Notes Assistant, Executive Summary Writer, Research Synthesist, Data Visualization Specialist|
+|Design & media (5)|UI Designer, Content Creator, AI Image Prompt Designer, Short Video Editor, UX Researcher|
+|Product & marketing (6)|Product Manager, Delivery Lead, Xiaohongshu Strategist, WeChat Official Account Editor, Douyin Strategist, User Feedback Analyst|
+
+The first page of candidates for new tasks gives priority to up to seven personal agents. More roles are available through search and pagination. Templates use the current model, tools and permissions. Existing conversations and saved copies keep their original definitions.
 
 |Goal|Role|Example request|
 |---|---|---|
+|Prepare a meeting brief|Meeting Notes Assistant and Office Document Specialist|Extract decisions and open questions, then use the confirmed material to make a five-slide presentation.|
 |Check edge cases|Code Reviewer|Review only. When could pagination skip an item?|
 |Check compatibility|API Test Engineer|Test the changed response against an older client with valid and invalid samples.|
 |Measure latency|Performance Engineer|Compare search under matching conditions and show the raw timings.|

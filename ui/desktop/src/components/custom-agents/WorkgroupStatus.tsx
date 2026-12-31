@@ -1,3 +1,4 @@
+import { AgentAvatar } from './AgentAvatar';
 import { useEffect, useId, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { Users, ListChecks, MessageSquare, X, ChevronDown } from 'lucide-react';
@@ -113,6 +114,12 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
         return member.lastTurnReason;
     }
     return member.status;
+  };
+  const memberAvatar = (member: WorkgroupState['members'][number]) => {
+    const slot = member.name === 'lead' ? team?.main :
+      team?.members.find(item => item.id === member.slotId);
+    return slot && <AgentAvatar identity={slot.profile.id} avatar={slot.overrides.avatar ?? slot.profile.avatar}
+      teamId={team?.id} slotId={slot.id} className="size-5 shrink-0" />;
   };
   const name = (id: string) => {
     const member = memberById(id);
@@ -469,7 +476,8 @@ export function WorkgroupStatus({ sessionId, team }: { sessionId: string; team?:
                             key={member.id}
                             className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-xs"
                           >
-                            <span className="truncate" title={name(member.id)}>
+                            {memberAvatar(member)}
+                            <span className="min-w-0 max-w-full truncate" title={name(member.id)}>
                               {name(member.id)}
                             </span>
                             <span

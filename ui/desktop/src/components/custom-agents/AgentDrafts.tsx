@@ -364,7 +364,7 @@ export function AgentDrafts({
         <summary>
           <AgentAvatar
             avatar={effective?.avatar || latest?.avatar || 'app-logo'}
-            identity={source?.id}
+            identity={source?.id ?? latest?.id} teamId={team.id} slotId={slot.id}
             className="size-8 shrink-0 text-xl"
           />
           <span className="min-w-0 flex-1">
@@ -623,7 +623,7 @@ export function AgentDrafts({
             {standaloneProfiles.map((profile, index) => (
               <details key={profile.id} open={!initialDraft} className="draft-fold">
                 <summary>
-                  <AgentAvatar avatar={profile.avatar} className="size-8 text-xl" />
+                  <AgentAvatar identity={profile.id} avatar={profile.avatar} className="size-8 text-xl" />
                   <span>
                     {intl.formatMessage(
                       { id: 'agentDrafts.newAgentName', defaultMessage: 'New agent: {name}' },

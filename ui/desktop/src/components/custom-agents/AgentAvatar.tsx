@@ -1,15 +1,23 @@
-import { PresetArtwork, presetArtwork } from './PresetArtwork';
+import { useContext } from 'react';
+import { AnimatedPortraits, PresetArtwork, artworkFor } from './PresetArtwork';
 import { CodeBuddyMark } from '../CodeBuddyMark';
 
 export function AgentAvatar({
   avatar,
   identity,
-  className = 'size-8',
+  teamId,
+  slotId,
+  snapshotName,
+  className: size = 'size-8',
 }: {
   avatar: string;
   identity?: string;
+  teamId?: string;
+  slotId?: string;
+  snapshotName?: string;
   className?: string;
 }) {
+  const className = useContext(AnimatedPortraits) ? size + ' studio-avatar' : size;
   if (avatar === 'app-logo') return <CodeBuddyMark className={className} />;
   if (avatar.startsWith('data:image/png;base64,'))
     return (
@@ -21,8 +29,8 @@ export function AgentAvatar({
         className={className + ' rounded-md object-cover'}
       />
     );
-  const art = identity && presetArtwork.get(identity);
-  if (art && art.avatar === avatar) return <PresetArtwork art={art} className={className} />;
+  const art = artworkFor(identity, avatar, teamId, slotId, snapshotName);
+  if (art) return <PresetArtwork art={art} className={className} />;
   return (
     <span aria-hidden="true" className={className + ' inline-flex items-center justify-center'}>
       {avatar}

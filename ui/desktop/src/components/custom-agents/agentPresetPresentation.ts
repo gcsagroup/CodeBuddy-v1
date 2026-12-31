@@ -1,5 +1,37 @@
 import { defineMessages } from '../../i18n';
 
+// Browsing categories are independent of role instructions and team membership.
+export const presetCategories: {
+  id: string;
+  title: [string, string, string];
+  roles: string[];
+}[] = [
+  {
+    id: 'development', title: ['Development', '软件开发', '軟體開發'],
+    roles: ['senior-developer', 'frontend-developer', 'software-architect', 'desktop-app-engineer', 'mobile-app-builder', 'database-optimizer', 'git-workflow-master', 'codebase-onboarding-engineer'],
+  },
+  {
+    id: 'testing', title: ['Testing & review', '测试审查', '測試審查'],
+    roles: ['qa-engineer', 'code-reviewer', 'api-tester', 'performance-benchmarker', 'test-automation-engineer'],
+  },
+  {
+    id: 'ai', title: ['AI engineering', 'AI 工程', 'AI 工程'],
+    roles: ['prompt-engineer', 'mcp-builder', 'rag-pipeline-engineer', 'multi-agent-systems-architect'],
+  },
+  {
+    id: 'office', title: ['Office & data', '办公数据', '辦公與資料'],
+    roles: ['data-analyst', 'technical-writer', 'document-generator', 'meeting-notes-specialist', 'executive-summary-generator', 'research-synthesist', 'data-visualization-engineer'],
+  },
+  {
+    id: 'design', title: ['Design & media', '设计创作', '設計創作'],
+    roles: ['ui-designer', 'content-creator', 'image-prompt-engineer', 'short-video-editing-coach', 'ux-researcher'],
+  },
+  {
+    id: 'product', title: ['Product & marketing', '产品运营', '產品營運'],
+    roles: ['product-manager', 'delivery-coordinator', 'xiaohongshu-specialist', 'wechat-official-account', 'douyin-strategist', 'feedback-synthesizer'],
+  },
+];
+
 // Starter requests are presentation copy, not role instructions or capability claims.
 export const agentStarterMessages = defineMessages({
   develop: {

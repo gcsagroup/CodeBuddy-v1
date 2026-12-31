@@ -6,6 +6,7 @@ import { ProjectFolderSummary } from './ProjectFolderSummary';
 import { ProjectHoverCard } from './ProjectHoverCard';
 import { ProjectCreator } from './ProjectCreator';
 import { MainConversationRow } from './MainConversationRow';
+import { AgentAvatar } from '../custom-agents/AgentAvatar';
 import { getAcpControlClient } from '../../acp/acpConnection';
 
 import { useNativeSchedules } from '../../acp/nativeSchedules';
@@ -332,6 +333,7 @@ export const SessionRow = React.memo(function SessionRow({
 });
 
 interface ProjectSessionGroupProps {
+  avatars?: Record<string, string>;
   onNewChat?: (path: string) => void;
   onOpenGit?: (group: ProjectGroup) => void;
   group: ProjectGroup;
@@ -354,9 +356,23 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
   activeCount = 0,
   onNewChat,
   onOpenGit,
+  avatars = {},
 }: Omit<ProjectSessionGroupProps, 'renderSession'>) {
   const intl = useIntl();
   const [expanded, setExpanded] = useState(true);
+  const agent = group.sessions.find(session => session.agentProfile)?.agentProfile;
+  const projectIcon = agent ? (
+    <AgentAvatar
+      snapshotName={agent.name}
+      identity={agent.id}
+      avatar={avatars[agent.id] ?? agent.avatar}
+      className="size-4 shrink-0"
+    />
+  ) : expanded ? (
+    <FolderOpen className="size-4 shrink-0" aria-hidden="true" />
+  ) : (
+    <Folder className="size-4 shrink-0" aria-hidden="true" />
+  );
   const [displayName, setDisplayName] = useState(() => getProjectAlias(group.path, group.label));
   const [isRenaming, setIsRenaming] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -419,7 +435,7 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
     <Collapsible open={expanded} onOpenChange={setExpanded} className="mb-1.5">
       {isRenaming ? (
         <div className="flex min-h-7 items-center gap-2 px-2">
-          {expanded ? <FolderOpen className="size-4 shrink-0" /> : <Folder className="size-4 shrink-0" />}
+          {projectIcon}
           <InlineEditText initiallyEditing value={displayName} maxLength={PROJECT_ALIAS_MAX_LENGTH}
             editButtonLabel={intl.formatMessage({ id: 'navigationPanel.projectName', defaultMessage: 'Project name' })}
             placeholder={group.label} allowEmpty
@@ -437,12 +453,12 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
         <ProjectHoverCard label={displayName} disabled={menuOpen || isEditing} className={cn(sidebarCardClass, 'px-2.5 py-2 shadow-sm')} trigger={
             <CollapsibleTrigger type="button" aria-label={displayName}
               className="flex w-full min-h-7 min-w-0 flex-1 items-center gap-2 rounded-md text-left group-hover/project-row:pr-14 group-focus-within/project-row:pr-14 [@media(hover:none)]:pr-14 focus-visible:ring-2 focus-visible:ring-ring">
-              {expanded ? <FolderOpen className="size-4 shrink-0" aria-hidden="true" /> : <Folder className="size-4 shrink-0" aria-hidden="true" />}
+              {projectIcon}
               <ConversationTitle>{displayName}</ConversationTitle>
             </CollapsibleTrigger>
           }>
             <div className="flex items-center gap-2 text-sm font-semibold leading-5">
-              <Folder className="size-4 shrink-0" aria-hidden="true" />
+              {projectIcon}
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{displayName}</span>
               <button type="button" onClick={togglePin} aria-label={intl.formatMessage(pinned ? i18n.unpinProject : i18n.pinProject)}
                 className="flex size-6 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring">
@@ -640,6 +656,24 @@ export const Navigation: React.FC<NavigationProps> = ({
   workspaceMode,
   needsTrafficLightInset,
 }) => {
+  const [agentAvatars, setAgentAvatars] = useState<Record<string, string>>({});
+  useEffect(() => {
+    let disposed = false;
+    let version = 0;
+    const refresh = async () => {
+      const current = ++version;
+      try {
+        const client = await getAcpControlClient();
+        const result = await client.extMethod('_codebuddy/agents/list', {}) as unknown as { profiles: { id: string; avatar: string }[] };
+        if (!disposed && current === version) setAgentAvatars(Object.fromEntries(result.profiles.map(profile => [profile.id, profile.avatar])));
+      } catch { /* Keep the last known display; workspace snapshots remain the fallback. */ }
+    };
+    void refresh();
+    window.addEventListener(AppEvents.AGENT_PROFILES_CHANGED, refresh);
+    window.addEventListener('focus', refresh);
+    return () => { disposed = true; window.removeEventListener(AppEvents.AGENT_PROFILES_CHANGED, refresh); window.removeEventListener('focus', refresh); };
+  }, []);
+
   const intl = useIntl();
   const nativeTasks = useNativeSchedules();
   const [updateOpen, setUpdateOpen] = useState(false);
@@ -979,7 +1013,7 @@ export const Navigation: React.FC<NavigationProps> = ({
               <div key={group.path} data-project-drop={group.sessions.some(item => item.agentProfile) ? undefined : group.path}
                 data-drop-active={dropTarget === group.path || undefined}
                 className={cn('min-h-14 rounded-lg pb-3 transition-colors', dropTarget === group.path && 'bg-background-tertiary ring-1 ring-inset ring-blue-400')}><ProjectSessionGroup group={group}
-                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} renderSession={renderSession} onNewChat={openDraft} onOpenGit={workspaceMode === 'codepro' ? openProjectGit : undefined} /></div>
+                activeCount={group.sessions.filter(s => streamStateFor(s.id) === 'streaming').length} avatars={agentAvatars} renderSession={renderSession} onNewChat={openDraft} onOpenGit={workspaceMode === 'codepro' ? openProjectGit : undefined} /></div>
             ))}
           </NavigationChatsSection>
         )}

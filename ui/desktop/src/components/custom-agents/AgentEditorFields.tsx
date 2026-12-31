@@ -116,12 +116,16 @@ function TeamExamples({
 
 export function DraftAvatar({
   identity,
+  teamId,
+  slotId,
   label,
   value,
   avatars,
   onPick,
 }: {
   identity?: string;
+  teamId?: string;
+  slotId?: string;
   label: string;
   value: string;
   avatars: string[];
@@ -132,12 +136,13 @@ export function DraftAvatar({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <button type="button" title={label} aria-label={label} className="draft-avatar">
-          <AgentAvatar identity={identity} avatar={value} className="size-8 text-2xl" />
+          <AgentAvatar identity={identity} teamId={teamId} slotId={slotId} avatar={value} className="size-8 text-2xl" />
           <Pencil aria-hidden size={15} />
         </button>
       </DialogTrigger>
       {open && (
         <AgentAvatarPicker
+          identity={identity} teamId={teamId} slotId={slotId}
           value={value}
           avatars={avatars}
           onChange={onPick}
@@ -150,6 +155,7 @@ export function DraftAvatar({
 }
 
 type IdentityProps = {
+  identity?: string;
   value: Pick<AgentTeamDraft, 'avatar' | 'name' | 'description' | 'tags'>;
   team?: boolean;
   locked: boolean;
@@ -161,6 +167,7 @@ type IdentityProps = {
   onTags: (tags: string[]) => void;
 };
 export function EditorIdentity({
+  identity,
   value,
   team = false,
   locked,
@@ -178,6 +185,7 @@ export function EditorIdentity({
     <div className="editor-identity space-y-4">
       <div className="flex items-end gap-3">
         <DraftAvatar
+          identity={identity}
           label={
             team
               ? intl.formatMessage({ id: 'agentDrafts.teamAvatar', defaultMessage: 'Team avatar' })
@@ -232,6 +240,7 @@ export function EditorIdentity({
 }
 
 export function ProfileEditorFields({
+  identity,
   profile,
   catalog,
   locked,
@@ -243,7 +252,7 @@ export function ProfileEditorFields({
   publicOnly,
   instructionsOpen = true,
   onToggle,
-}: Pick<IdentityProps, 'locked' | 'avatars' | 'suggestions' | 'onAvatar'> & {
+}: Pick<IdentityProps, 'identity' | 'locked' | 'avatars' | 'suggestions' | 'onAvatar'> & {
   profile: AgentProfile;
   catalog: AgentCatalog;
   menuTarget?: HTMLElement;
@@ -256,6 +265,7 @@ export function ProfileEditorFields({
   return (
     <>
       <EditorIdentity
+        identity={identity ?? profile.id}
         value={{ ...profile, description: profile.description ?? '', tags: profile.tags ?? [] }}
         locked={locked}
         avatars={avatars}

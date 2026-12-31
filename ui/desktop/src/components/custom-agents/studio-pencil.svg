@@ -1,0 +1,32 @@
+<svg class="hpic" viewBox="0 0 248 180" aria-hidden="true" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="g3" x1=".14" x2=".72" y2="1">
+<stop stop-color="#ffe078">
+</stop>
+<stop offset=".61" stop-color="#ffb531">
+</stop>
+<stop offset="1" stop-color="#ee741d">
+</stop>
+</linearGradient>
+<linearGradient id="g9" x1=".14" x2=".72" y2="1">
+<stop stop-color="#9baae3">
+</stop>
+<stop offset=".61" stop-color="#435487">
+</stop>
+<stop offset="1" stop-color="#192959">
+</stop>
+</linearGradient>
+</defs>
+<g transform="rotate(34 180 96)">
+<rect x="168" y="28" width="23" height="110" rx="7" fill="url(#g3)">
+</rect>
+<path d="M168 135H191L179.5 159Z" fill="#f7c595">
+</path>
+<path d="M174 149H185L179.5 159Z" fill="#192237">
+</path>
+<rect x="168" y="42" width="23" height="9" fill="url(#g9)">
+</rect>
+<path d="M174 56V128" stroke="#ffffff73" stroke-width="4">
+</path>
+</g>
+</svg>

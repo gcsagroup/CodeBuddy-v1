@@ -1,0 +1,102 @@
+<svg class="hpic" viewBox="0 0 248 180" aria-hidden="true" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="h0" x1=".2" x2=".9" y2=".9">
+<stop stop-color="#a486f0" stop-opacity=".05">
+</stop>
+<stop offset="1" stop-color="#a486f0" stop-opacity=".52">
+</stop>
+</linearGradient>
+<linearGradient id="g2" x1=".14" x2=".72" y2="1">
+<stop stop-color="#d1b2ff">
+</stop>
+<stop offset=".61" stop-color="#9866f8">
+</stop>
+<stop offset="1" stop-color="#6331ce">
+</stop>
+</linearGradient>
+<linearGradient id="g8" x1=".14" x2=".72" y2="1">
+<stop stop-color="#bbcdfe">
+</stop>
+<stop offset=".61" stop-color="#6577f1">
+</stop>
+<stop offset="1" stop-color="#3d41be">
+</stop>
+</linearGradient>
+<linearGradient id="g3" x1=".14" x2=".72" y2="1">
+<stop stop-color="#ffe078">
+</stop>
+<stop offset=".61" stop-color="#ffb531">
+</stop>
+<stop offset="1" stop-color="#ee741d">
+</stop>
+</linearGradient>
+<linearGradient id="g10" x1=".14" x2=".72" y2="1">
+<stop stop-color="#ffffff">
+</stop>
+<stop offset=".61" stop-color="#f3f7ff">
+</stop>
+<stop offset="1" stop-color="#b4c9ea">
+</stop>
+</linearGradient>
+</defs>
+<circle cx="168" cy="122" r="103" fill="url(#h0)">
+</circle>
+<path d="M15 186C97 157 140 104 260 81" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M27 186C109 157 140 101 260 72" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M39 186C121 157 140 98 260 63" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M51 186C133 157 140 95 260 54" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M63 186C145 157 140 92 260 45" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M75 186C157 157 140 89 260 36" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M87 186C169 157 140 86 260 27" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M99 186C181 157 140 83 260 18" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M111 186C193 157 140 80 260 9" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<path d="M123 186C205 157 140 77 260 0" stroke="#a486f0" stroke-width=".9" opacity=".22" fill="none">
+</path>
+<g class="obj">
+<g transform="rotate(12 156 112)">
+<rect x="118" y="20" width="105" height="123" rx="18" fill="url(#g2)">
+</rect>
+<rect x="126" y="26" width="91" height="108" rx="13" fill="#ffffffc9">
+</rect>
+<rect x="134" y="38" width="74" height="37" rx="7" fill="url(#g8)">
+</rect>
+<path d="M137 69L151 56L163 64L181 46L203 69Z" fill="#898dff">
+</path>
+<circle cx="150" cy="49" r="5" fill="url(#g3)">
+</circle>
+</g>
+<g transform="translate(47 23) rotate(-9 70 74)">
+<rect x="10" y="30" width="132" height="103" rx="15" fill="#b6b6f6">
+</rect>
+<rect x="10" y="26" width="132" height="103" rx="15" fill="url(#g10)" stroke="#ffffff" stroke-width="2">
+</rect>
+<circle cx="21" cy="38" r="3" fill="#ff9486">
+</circle>
+<circle cx="31" cy="38" r="3" fill="#ffca73">
+</circle>
+<circle cx="41" cy="38" r="3" fill="#83dec8">
+</circle>
+<rect x="20" y="49" width="112" height="69" rx="8" fill="url(#g2)">
+</rect>
+<path fill="#ab8fff" d="M20 98L48 69L72 91L103 63L132 94V118H20Z">
+</path>
+<circle cx="49" cy="69" r="11" fill="url(#g3)">
+</circle>
+</g>
+</g>
+<path d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14" fill="#a589f3" transform="translate(50 39) scale(0.7142857142857143)">
+</path>
+<path d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14" fill="white" transform="translate(219 27) scale(0.42857142857142855)">
+</path>
+<path d="M0 -14Q2 -2 14 0Q2 2 0 14Q-2 2 -14 0Q-2 -2 0 -14" fill="white" transform="translate(38 100) scale(0.35714285714285715)">
+</path>
+</svg>

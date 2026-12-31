@@ -2,13 +2,15 @@ import { useEditorEscape } from './useEditorEscape';
 import { AgentInstructions } from './AgentInstructions';
 /// <reference lib="es2022.intl" />
 
-import { WorkspacePageTitle } from '../Layout/WorkspacePageTitle';
+import { StudioAgentBody, StudioCover, StudioLive, StudioRail, StudioTasks, directoryOrder } from './StudioLibrary';
 import { buttonVariants } from '../ui/button';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../ui/Tooltip';
 import { AppEvents } from '../../constants/events';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
-  Bot,
+  UsersRound,
+  FolderOpen,
   Plus,
   ArrowLeft,
   Check,
@@ -39,11 +41,13 @@ import {
   teamTaskBoundary,
   type AgentProfile as Profile,
   type AgentPreset,
+  type AgentTeam,
   type AgentSelection,
 } from './agentApi';
 
 import { ProfileEditorFields, useTopicExamples } from './AgentEditorFields';
-import { AgentAvatar, readAvatar } from './AgentAvatar';
+import { AnimatedPortraits, copyAvatar } from './PresetArtwork';
+import { readAvatar } from './AgentAvatar';
 import { mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentDrafts } from './AgentDrafts';
 import { AgentTeams } from './AgentTeams';
@@ -56,8 +60,9 @@ import { useAgentText } from './agentMessages';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AcpTransportError } from '../../acp/createWebSocketStream';
 import { useIntl } from '../../i18n';
-import { agentStarterKeys, agentStarterMessages } from './agentPresetPresentation';
-import { presentPreset, presetExamples } from './presetDisplay';
+import { agentStarterKeys, agentStarterMessages, presetCategories } from './agentPresetPresentation';
+import { presentPreset, presetBrief, presetExamples } from './presetDisplay';
+import { selectNativeText } from '../../utils/nativeLocalization';
 
 interface Choice {
   name: string;
@@ -117,12 +122,15 @@ export function CustomAgents() {
   const detailsHeading = useRef<globalThis.HTMLHeadingElement>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [tab, setTab] = useState<'agents' | 'teams'>('agents');
+  const [teamPresets, setTeamPresets] = useState<AgentTeam[]>([]);
+  const [teamCount, setTeamCount] = useState<number>();
+  const [highlightTeam, setHighlightTeam] = useState<string>();
   const [avatars, setAvatars] = useState<string[]>([]);
   const [sourceCatalog, setCatalog] = useState<Catalog>();
-  const catalog = sourceCatalog && {
+  const catalog = useMemo(() => sourceCatalog && {
     ...sourceCatalog,
     presets: sourceCatalog.presets?.map(preset => presentPreset(preset, intl)),
-  };
+  }, [sourceCatalog, intl]);
   const [draft, setDraft] = useState<Profile>();
   function createInChat(team: boolean) {
     setNextChatAgent(null);
@@ -201,6 +209,9 @@ export function CustomAgents() {
   }>();
   const [notice, setNotice] = useState<'savedHint' | 'savedNotApplied' | 'copyScopeHint'>();
   const [agentQuery, setAgentQuery] = useState('');
+  const [categoryId, setCategoryId] = useState('all');
+  const [tasksExpanded, setTasksExpanded] = useState(true);
+  const [directoryHeight, setDirectoryHeight] = useState<number>();
   const [collapsed, setCollapsed] = useState({ mine: false, presets: false });
   const [filteredCollapsed, setFilteredCollapsed] = useState({ mine: false, presets: false });
   const [deleteId, setDeleteId] = useState<string>();
@@ -209,7 +220,7 @@ export function CustomAgents() {
     navigationIntent.current++;
     setError(previous => previous?.nextTask ? undefined : previous);
     setPendingExample(undefined);
-  }, [tab, customizing, deleteId, agentQuery, collapsed, filteredCollapsed]);
+  }, [tab, customizing, deleteId, agentQuery, categoryId, collapsed, filteredCollapsed]);
   const targetReady = !sessionId || target?.sessionId === sessionId;
   const legacy = Boolean(sessionId && target?.sessionId === sessionId && target.selection.legacy);
   const load = useCallback(async () => {
@@ -218,12 +229,14 @@ export function CustomAgents() {
     setBusy(true);
     try {
       const [list, available, currentRole] = await Promise.all([
-        request<{ profiles: Profile[]; avatars: string[] }>('list'),
+        request<{ profiles: Profile[]; avatars: string[]; teams?: AgentTeam[]; teamPresets?: AgentTeam[] }>('list'),
         request<Catalog>('catalog'),
         sessionId ? request<{ selection: AgentSelection }>('current', { sessionId }) : null,
       ]);
       if (current !== scope.current) return;
       setProfiles(list.profiles);
+      setTeamPresets(list.teamPresets ?? []);
+      if (list.teamPresets) setTeamCount(list.teamPresets.length + (list.teams?.length ?? 0));
       setAvatars(['app-logo', ...list.avatars.filter((avatar) => avatar !== 'app-logo')]);
       setCatalog(available);
       setTarget((previous) =>
@@ -397,6 +410,9 @@ export function CustomAgents() {
         }
         let saved = confirmedDraft;
         if (!saved) {
+          const avatar = detailPreset && !draft.id
+            ? await copyAvatar(detailPreset.profile.id, draft.avatar) : draft.avatar;
+          if (current !== scope.current) return;
           try {
             // Built-in templates have no writable id. Give an unchanged name
             // a distinct copy label and keep the returned identity for later edits.
@@ -407,7 +423,7 @@ export function CustomAgents() {
               for (let n = 2; names.has(name); n++) name = copyName(draft.name, ` ${n}`);
               profile = { ...draft, name };
             }
-            saved = await saveProfile(profile, current);
+            saved = await saveProfile({ ...profile, avatar }, current);
           } catch (cause) {
             const rejected =
               cause && typeof cause === 'object' && 'code' in cause && cause.code === -32602;
@@ -469,16 +485,17 @@ export function CustomAgents() {
   const closed = filtering ? filteredCollapsed : collapsed;
   const setClosed = filtering ? setFilteredCollapsed : setCollapsed;
   const groupHeading = (group: keyof typeof closed, title: string, count: number) => (
-    <h2 id={`agent-${group}-heading`} className="text-base font-medium">
+    <h2 id={`agent-${group}-heading`} className="agent-section-heading text-base font-semibold">
       <button
         type="button"
+        aria-label={title + ' ' + count}
         aria-expanded={!closed[group]}
         aria-controls={`agent-${group}-cards`}
         onClick={() => setClosed((current) => ({ ...current, [group]: !current[group] }))}
         className="group flex min-h-9 w-full items-center gap-2 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-text-secondary"
       >
-        {title}
-        <span className="text-sm font-normal tabular-nums text-text-secondary">{count}</span>
+{group === 'presets' ? selectNativeText(intl.locale, 'Role directory', '角色目录', '角色目錄') : title}
+        <span className="agent-section-count tabular-nums">{count}</span>
         <ChevronDown
           aria-hidden="true"
           className={`size-4 text-text-secondary transition-transform group-hover:text-text-primary motion-reduce:transition-none ${closed[group] ? '-rotate-90' : ''}`}
@@ -490,11 +507,37 @@ export function CustomAgents() {
     `${profile.name} ${profile.description ?? ''} ${description} ${labels.join(' ')}`
       .toLocaleLowerCase()
       .includes(agentQuery.trim().toLocaleLowerCase());
-  const visiblePresets = (catalog?.presets ?? []).filter((preset) =>
-    matches(preset.profile, preset.description, preset.tags)
+  const matchingTag = (tags?:string[]) => filtering
+    ? tags?.find(tag=>tag.toLocaleLowerCase().includes(agentQuery.trim().toLocaleLowerCase()))
+    : undefined;
+  const matchingPresets = directoryOrder(catalog?.presets ?? []).filter((preset) =>
+    !filtering || matches(preset.profile, preset.description + ' ' + presetBrief(preset, intl.locale), preset.tags)
   );
-  const visibleProfiles = profiles.filter((profile) => matches(profile));
+  const categories = [
+    { id: 'all', title: selectNativeText(intl.locale, 'All', '全部', '全部'), presets: matchingPresets },
+    ...presetCategories.map(({ id, title, roles }) => ({
+      id, title: selectNativeText(intl.locale, ...title),
+      presets: matchingPresets.filter(preset => roles.includes(preset.key)),
+    })),
+  ];
+  const visiblePresets = categories.find(category => category.id === categoryId)?.presets ?? matchingPresets;
+  const visibleProfiles = filtering ? profiles.filter((profile) => matches(profile)) : profiles;
   const detailPreset = catalog?.presets?.find((p) => p.profile.id === lastViewedAgent.current);
+  function viewPreset(preset: AgentPreset) {
+    beginDraft({
+      ...structuredClone(preset.profile),
+      description: preset.description.slice(0, 180),
+      tags: [...preset.tags],
+      id: undefined,
+      revision: undefined,
+    }, preset.profile.id);
+    setNotice(undefined);
+    setError(undefined);
+  }
+  function viewSaved(profile: Profile) {
+    beginDraft(structuredClone(profile));
+    setError(undefined);
+  }
   const hasOriginal = Boolean(
     draftBaseline.current &&
     lastViewedAgent.current &&
@@ -566,6 +609,23 @@ export function CustomAgents() {
     return false;
   }
   const [editingTeam, setEditingTeam] = useState(false);
+  const studio = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (draft || candidateMode || editingTeam) return;
+    const shortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k' ||
+          event.altKey || event.shiftKey || event.isComposing || event.defaultPrevented ||
+          document.querySelector('[role="dialog"]')) return;
+      const input = tab === 'agents' ? searchInput.current :
+        studio.current?.querySelector<HTMLInputElement>('.agent-team-surface input[type=search]');
+      if (!input) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    };
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, [draft, candidateMode, editingTeam, tab]);
   const teamReview = editingTeam || Boolean(catalog && candidateReference && candidateReview.review?.draft.status === 'pending' && candidateReview.review.draft.teams[0]?.main);
   const feedback = (
     <>
@@ -718,6 +778,7 @@ export function CustomAgents() {
   const agentForm = draft && catalog && editorVisible ? (
     <>
       <form
+        key={lastViewedAgent.current}
         ref={bindEditor}
         noValidate
         onSubmit={(e) => {
@@ -729,8 +790,7 @@ export function CustomAgents() {
         className="agent-configuration-form"
       >
         <fieldset disabled={busy || candidateReview.busy} className="contents">
-          <div className="agent-configuration-body space-y-4">
-            <>
+          <StudioAgentBody editing={Boolean(customizing || candidateMode)}>
                 {customizing || candidateMode ? (
                   <div className="space-y-5">
                     <button type="button" className="draft-link"
@@ -744,13 +804,9 @@ export function CustomAgents() {
                     </h2>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-start gap-2 border-b border-border-primary pb-4 pr-9">
-                    <div className="flex min-w-0 flex-1 basis-56 items-center gap-4">
-                      <AgentAvatar
-                        identity={draft.id ?? detailPreset?.profile.id}
-                        avatar={draft.avatar}
-                        className="size-16 shrink-0 rounded-2xl bg-background-secondary text-4xl"
-                      />
+                  <div className="studio-identity">
+                    <StudioCover profile={draft} identity={draft.id ?? detailPreset?.profile.id}/>
+                    <div className="studio-person-title">
                       <div className="min-w-0 space-y-2">
                         <DialogTitle
                           ref={detailsHeading}
@@ -855,6 +911,14 @@ export function CustomAgents() {
                         </ul>
                       </section>
                     )}
+                    {Boolean(draft.skills.length) && (
+                      <section className="studio-skill-list">
+                        <h3>{agentText('supportingSkills')}</h3>
+                        <ul>
+                          {draft.skills.map(name => <li key={name}>{catalog.skills.find(skill=>skill.name===name)?.title || name}</li>)}
+                        </ul>
+                      </section>
+                    )}
                     <AgentInstructions
                       title={agentText('workingStyle')}
                       prompt={draft.prompt}
@@ -870,6 +934,7 @@ export function CustomAgents() {
                 >
                   <fieldset disabled={candidateMode && candidateReview.readOnly} className="contents">
                     <ProfileEditorFields
+                      identity={draft.id ?? detailPreset?.profile.id}
                       profile={draft}
                       catalog={catalog}
                       publicOnly={candidateMode}
@@ -884,8 +949,7 @@ export function CustomAgents() {
                     />
                   </fieldset>
                 </div>
-            </>
-          </div>
+          </StudioAgentBody>
           <div className={customizing || candidateMode ? "agent-configuration-footer draft-actions" : "agent-configuration-footer"}>
             {draft.id && !customizing && !candidateMode && (
               <DropdownMenu modal={false}>
@@ -992,13 +1056,12 @@ export function CustomAgents() {
     </>
   ) : null;
   return (
-    <main className="agent-studio h-full overflow-y-auto [scrollbar-gutter:stable] bg-background-primary text-text-primary">
-      <div className={teamReview || editingAgent ? "mx-auto max-w-[52rem] px-4 pt-5 sm:px-8" : "mx-auto max-w-6xl space-y-4 px-4 py-5 sm:px-8"}>
+    <AnimatedPortraits.Provider value>
+    <main ref={studio} className="agent-studio h-full overflow-y-auto [scrollbar-gutter:stable] bg-background-primary text-text-primary">
+      <div className={teamReview && !editingTeam ? "mx-auto max-w-[52rem] px-4 pt-5 sm:px-8" : "studio-page"}>
         {!teamReview && !editingAgent && (
-        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border-primary pb-4">
-          <WorkspacePageTitle icon={Bot} description={agentText('description')}>
-            {agentText('title')}
-          </WorkspacePageTitle>
+        <header className="agent-studio-heading">
+          <h1>{agentText('title')}</h1>
           <div className="flex flex-wrap gap-2">
             {candidateMode && (
               <button
@@ -1010,39 +1073,93 @@ export function CustomAgents() {
               </button>
             )}
             <button
-              className={buttonClass}
+              className={`${buttonClass} agent-back-button`}
+              aria-label={agentText(sessionId ? 'backChat' : 'backNewChat')}
               disabled={candidateReview.busy}
               onClick={() => navigate(returnPath)}
             >
               <ArrowLeft size={16} />
-              {agentText(sessionId ? 'backChat' : 'backNewChat')}
+              <span>{agentText(sessionId ? 'backChat' : 'backNewChat')}</span>
             </button>
           </div>
         </header>)}
-        {!editingTeam && !draft && !candidateMode && (
-          <div
-            className="agent-studio-tabs flex gap-1"
-            aria-label={agentText('categories')}
-          >
-            {(['agents', 'teams'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={tab === value}
-                className={
-                  'px-4 py-2.5 text-sm ' +
-                  (tab === value
-                    ? 'border-b-2 border-text-primary font-medium'
-                    : 'text-text-secondary hover:text-text-primary')
-                }
-                onClick={() => {
-                  if (value !== tab && notice === 'savedHint') setNotice(undefined);
-                  setTab(value);
-                }}
+        {!editingTeam && !editorVisible && !candidateMode && (
+          <div className="agent-studio-toolbar">
+            {!draft && (
+              <div
+                className="agent-studio-tabs flex gap-1"
+                role="group"
+                aria-label={agentText('categories')}
               >
-                {value === 'agents' ? agentText('agents') : t('title')}
+                {(['agents', 'teams'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={tab === value}
+                    className={
+                      'px-4 py-2.5 text-sm ' +
+                      (tab === value
+                        ? 'border-b-2 border-text-primary font-medium'
+                        : 'text-text-secondary hover:text-text-primary')
+                    }
+                    onClick={() => {
+                      if (value !== tab && notice === 'savedHint') setNotice(undefined);
+                      setTab(value);
+                    }}
+                  >
+                    {value === 'agents' ? agentText('agents') : t('title')}
+                    <span aria-hidden="true" className="agent-section-count">
+                      {value === 'agents' ? catalog && (profiles.length + (catalog.presets?.length ?? 0)) : teamCount}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {tab === 'agents' && profiles.length > 0 && (
+              <button type="button" className="studio-mine" onClick={()=>{
+                setClosed(state=>({...state,mine:false}));
+                if (!visibleProfiles.length) {
+                  setAgentQuery('');
+                  setCollapsed(state=>({...state,mine:false}));
+                }
+                requestAnimationFrame(()=>studio.current?.querySelector<HTMLButtonElement>('#agent-mine-heading button')?.focus());
+              }}>
+                <FolderOpen size={16}/>{agentText('myAgents')}
               </button>
-            ))}
+            )}
+            {tab === 'agents' && (
+              <div className="agent-library-search flex flex-wrap items-center gap-2.5">
+                <label className="relative min-w-0 flex-[1_1_12rem]">
+                  <span className="sr-only">{agentText('searchAgents')}</span>
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="search"
+                    ref={searchInput}
+                    value={agentQuery}
+                    onChange={(event) => {
+                      setAgentQuery(event.target.value);
+                      setFilteredCollapsed({ mine: false, presets: false });
+                    }}
+                    placeholder={agentText('searchHint')} aria-keyshortcuts="Control+K Meta+K"
+                    className={`${fieldClass} pl-9`}
+                  />
+                  {!agentQuery && <kbd aria-hidden="true">Ctrl K</kbd>}
+                </label>
+                <button
+                  ref={createButton}
+                  type="button"
+                  className={buttonVariants({ size: 'sm', className: 'agent-create-button' })}
+                  disabled={!catalog || busy}
+                  onClick={() => createInChat(false)}
+                >
+                  <Plus className="size-4" />
+                  {agentText('createTitle')}
+                </button>
+              </div>
+            )}
           </div>
         )}
         {!editorVisible && feedback}
@@ -1053,6 +1170,9 @@ export function CustomAgents() {
               key={sessionId ?? 'new-chat'}
               active={!draft && (Boolean(savedTeam) || tab === 'teams')}
               initialTeamId={savedTeam?.id}
+              highlightTeam={highlightTeam}
+              onHighlightHandled={setHighlightTeam}
+              onCount={setTeamCount}
               onEditingChange={setEditingTeam}
               onDescribe={() => createInChat(true)}
               launching={busy}
@@ -1075,8 +1195,14 @@ export function CustomAgents() {
         )}
         {tab !== 'agents' ? null : draft && catalog && !recoveryLibrary ? (
           editingAgent ? (
-            <section className="agent-edit-page draft-review" aria-label={agentText('editorHeading')}>
+            <section className="agent-edit-page draft-review studio-edit" aria-label={agentText('editorHeading')}>
               {agentForm}
+              <StudioLive value={draft} identity={draft.id ?? detailPreset?.profile.id}>
+                    <h4>{t('model')}</h4>
+                    <p>{draft.inference?.model?.modelId || t('inheritedModel')}</p>
+                    <h4>{agentText('supportingSkills')}</h4>
+                    <ul>{draft.skills.map(name=><li key={name}>{catalog.skills.find(skill=>skill.name===name)?.title || name}</li>)}</ul>
+              </StudioLive>
             </section>
           ) : (
           <Dialog
@@ -1085,7 +1211,7 @@ export function CustomAgents() {
           >
             <DialogContent
               style={{ height: expandedHeight }}
-              className="agent-configuration-dialog agent-overview-dialog"
+              className="agent-configuration-dialog agent-overview-dialog studio-detail"
               onEscapeKeyDown={(event) => {
                 // Radix captures Escape before react-select can close its own menu.
                 if (
@@ -1109,6 +1235,8 @@ export function CustomAgents() {
                 const current = scope.current;
                 requestAnimationFrame(() => {
                   if (current !== scope.current || editorForm.current) return;
+                  // The user may already have focused search while the dialog was closing.
+                  if (document.activeElement && document.activeElement !== document.body) return;
                   const card =
                     lastViewedAgent.current &&
                     agentViewButtons.current.get(lastViewedAgent.current);
@@ -1119,47 +1247,49 @@ export function CustomAgents() {
               <DialogDescription className="sr-only">
                 {agentText(candidateMode ? 'draftEditorHint' : 'saveHint')}
               </DialogDescription>
-              {agentForm}
+                {!savedAgentId && (visibleProfiles.length + visiblePresets.length > 1) && (
+                  <StudioRail
+                    profiles={[...visibleProfiles, ...visiblePresets.map(p=>({...p.profile,description:presetBrief(p,intl.locale)}))]}
+                    current={lastViewedAgent.current}
+                    disabled={busy || needsSave || Boolean(saveState) || Boolean(deleteId)}
+                    onBack={backFromAgent}
+                    onView={profile=>{
+                      if (lastViewedAgent.current === profile.id) return;
+                      const preset = visiblePresets.find(p=>p.profile.id===profile.id);
+                      if (preset) viewPreset(preset);
+                      else viewSaved(profile);
+                      requestAnimationFrame(()=>{
+                        editorForm.current?.querySelector('.agent-configuration-body')?.scrollTo?.(0,0);
+                        detailsHeading.current?.focus();
+                      });
+                    }}
+                  />
+                )}
+                {agentForm}
             </DialogContent>
           </Dialog>
           )
         ) : candidateMode ? null : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label className="relative min-w-0 flex-[1_1_12rem]">
-                <span className="sr-only">{agentText('searchAgents')}</span>
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-text-secondary"
-                  aria-hidden="true"
-                />
-                <input
-                  type="search"
-                  ref={searchInput}
-                  value={agentQuery}
-                  onChange={(event) => {
-                    setAgentQuery(event.target.value);
-                    setFilteredCollapsed({ mine: false, presets: false });
-                  }}
-                  placeholder={agentText('searchHint')}
-                  className={`${fieldClass} pl-9`}
-                />
-              </label>
-              <button
-                ref={createButton}
-                type="button"
-                className={buttonVariants({ size: 'sm', className: 'agent-create-button' })}
-                disabled={!catalog || busy}
-                onClick={() => createInChat(false)}
-              >
-                <Plus className="size-4" />
-                {agentText('createTitle')}
-              </button>
-            </div>
+            <StudioTasks
+              presets={catalog?.presets ?? []}
+              teams={teamPresets}
+              expanded={tasksExpanded}
+              onToggle={() => {
+                setDirectoryHeight(undefined);
+                setTasksExpanded(value => !value);
+              }}
+              onView={viewPreset}
+              onTeam={id => {
+                setHighlightTeam(id);
+                setTab('teams');
+              }}
+            />
             {!!visibleProfiles.length && (
               <section aria-labelledby="agent-mine-heading" className="space-y-2">
                 {groupHeading('mine', agentText('myAgents'), visibleProfiles.length)}
                 <div id="agent-mine-cards" hidden={closed.mine}>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+                  <div className="agent-library-grid">
                     {visibleProfiles.map((profile) => (
                       <AgentCard
                         key={profile.id}
@@ -1170,25 +1300,67 @@ export function CustomAgents() {
                         }}
                         description={profile.description || profile.prompt.split(/\n\s*\n/)[0]}
                         tags={profile.tags ?? []}
+                      activeTag={matchingTag(profile.tags)}
                         applyLabel={applyLabel}
                         disabled={busy || !targetReady || legacy}
                         onApply={() => void run((current) => applyProfile(profile, current))}
-                        onView={() => {
-                          beginDraft(structuredClone(profile));
-                          setError(undefined);
-                        }}
+                        onView={() => viewSaved(profile)}
                       />
                     ))}
                   </div>
                 </div>
               </section>
             )}
-            {!!visiblePresets.length && (
-              <section aria-labelledby="agent-presets-heading" className="space-y-2">
-                {groupHeading('presets', agentText('templates'), visiblePresets.length)}
+            {!!catalog?.presets?.length && (matchingPresets.length > 0 || categoryId !== 'all') && (
+              <section
+                aria-labelledby="agent-presets-heading"
+                className="studio-directory"
+                style={{ minHeight: closed.presets || filtering ? undefined : directoryHeight }}
+              >
+                <div className="flex items-center gap-1.5">
+                  {groupHeading('presets', agentText('templates'), visiblePresets.length)}
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button type="button" className="rounded p-1 text-text-secondary" aria-label={agentText('templatesHint')}>
+                        <Info size={15} />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs" sideOffset={6}>{agentText('templatesHint')}</TooltipContent>
+                  </Tooltip>
+                </div>
                 <div id="agent-presets-cards" hidden={closed.presets}>
-                  <p className="mb-3 text-sm text-text-secondary">{agentText('templatesHint')}</p>
-                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+                  <div
+                    role="group"
+                    aria-label={selectNativeText(intl.locale, 'Template categories', '模板分类', '範本分類')}
+                    className="agent-template-categories"
+                  >
+                    {categories.map(({ id, title, presets }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={categoryId === id}
+                        onClick={event => {
+                          // Keep the buttons under the pointer when a short result would clamp scrollTop.
+                          const root = studio.current;
+                          const section = event.currentTarget.closest('section');
+                          setDirectoryHeight(root?.scrollTop && section
+                            ? Math.max(0, root.getBoundingClientRect().bottom - section.getBoundingClientRect().top)
+                            : undefined);
+                          setCategoryId(id);
+                        }}
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-sm"
+                      >
+                        {title}
+                        <span aria-hidden="true" className="text-xs tabular-nums">{presets.length}</span>
+                      </button>
+                    ))}
+                  </div>
+                  {!visiblePresets.length && (
+                    <p role="status" className="py-6 text-center text-sm text-text-secondary">
+                      {agentText('emptySearch')}
+                    </p>
+                  )}
+                  <div className="agent-library-grid">
                     {visiblePresets.map((preset) => (
                       <AgentCard
                         key={preset.key}
@@ -1197,25 +1369,13 @@ export function CustomAgents() {
                           if (button) agentViewButtons.current.set(preset.profile.id!, button);
                           else agentViewButtons.current.delete(preset.profile.id!);
                         }}
-                        description={preset.description}
+                        description={presetBrief(preset,intl.locale)}
                         tags={preset.tags}
+                      activeTag={matchingTag(preset.tags)}
                         applyLabel={applyLabel}
                         disabled={busy || !targetReady || legacy}
                         onApply={() => void run((current) => applyProfile(preset.profile, current))}
-                        onView={() => {
-                          beginDraft(
-                            {
-                              ...structuredClone(preset.profile),
-                              description: preset.description.slice(0, 180),
-                              tags: [...preset.tags],
-                              id: undefined,
-                              revision: undefined,
-                            },
-                            preset.profile.id
-                          );
-                          setNotice(undefined);
-                          setError(undefined);
-                        }}
+                        onView={() => viewPreset(preset)}
                       />
                     ))}
                   </div>
@@ -1224,7 +1384,7 @@ export function CustomAgents() {
             )}
             {!busy && catalog && !profiles.length && !catalog.presets?.length && (
               <div className="rounded-2xl border border-dashed border-border-primary px-6 py-16 text-center">
-                <Bot className="mx-auto mb-4 text-text-secondary" size={40} />
+                <UsersRound className="mx-auto mb-4 text-text-secondary" size={40} />
                 <h2 className="text-lg font-medium">{agentText('emptyTitle')}</h2>
                 <p className="mt-2 text-sm text-text-secondary">{agentText('emptyHint')}</p>
               </div>
@@ -1232,7 +1392,7 @@ export function CustomAgents() {
             {!busy &&
               catalog &&
               Boolean(profiles.length || catalog.presets?.length) &&
-              !visiblePresets.length &&
+              !matchingPresets.length && categoryId === 'all' &&
               !visibleProfiles.length && (
                 <p role="status" className="py-12 text-center text-sm text-text-primary/80">
                   {agentText('emptySearch')}
@@ -1242,5 +1402,6 @@ export function CustomAgents() {
         )}
       </div>
     </main>
+    </AnimatedPortraits.Provider>
   );
 }

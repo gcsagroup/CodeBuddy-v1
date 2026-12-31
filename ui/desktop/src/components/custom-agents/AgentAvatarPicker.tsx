@@ -13,6 +13,10 @@ import {
   type CatalogAvatar,
 } from './agentAvatarCatalog';
 
+import { selectNativeText } from '../../utils/nativeLocalization';
+import { presetArtwork } from './PresetArtwork';
+import { portraitURL } from './partnerPortrait';
+
 export const agentAvatarMessages = defineMessages({
   title: { id: 'agentAvatar.title', defaultMessage: 'Choose an avatar' },
   description: {
@@ -42,12 +46,19 @@ export const agentAvatarMessages = defineMessages({
   },
 });
 
+type Partner = { id: string; category: 'partners'; number: number; url: string };
+const partners = [...presetArtwork.values()].map<Partner>(({ icon }) => ({
+  id: 'partner-' + icon, category: 'partners', number: icon+1, url: portraitURL(icon),
+}));
+const gallery = [...partners, ...agentAvatarCatalog];
+
 type Selection =
   | { kind: 'saved'; value: string; label: string }
-  | { kind: 'library'; avatar: CatalogAvatar; label: string };
+  | { kind: 'library'; avatar: CatalogAvatar | Partner; label: string };
 
 const categories = [
   'all',
+  'partners',
   'professional',
   'bots',
   'portraits',
@@ -56,12 +67,16 @@ const categories = [
 ] as const;
 
 export function AgentAvatarPicker({
+  identity, teamId, slotId,
   value,
   avatars,
   onChange,
   onUpload,
   onClose,
 }: {
+  identity?: string;
+  teamId?: string;
+  slotId?: string;
   value: string;
   avatars: string[];
   onChange: (avatar: string) => void;
@@ -81,7 +96,7 @@ export function AgentAvatarPicker({
           { number: index + 1 }
         );
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<AgentAvatarCategory | 'all'>('all');
+  const [category, setCategory] = useState<AgentAvatarCategory | 'partners' | 'all'>('all');
   const [selection, setSelection] = useState<Selection>(() => ({
     kind: 'saved',
     value,
@@ -135,14 +150,19 @@ export function AgentAvatarPicker({
     if (results.current) results.current.scrollTop = 0;
   }, [category, query]);
   const normalized = query.trim().toLocaleLowerCase(intl.locale);
-  const avatarName = (avatar: CatalogAvatar) =>
-    intl.formatMessage(avatar.name, { number: avatar.number });
-  const visible = agentAvatarCatalog.filter((avatar) => {
+  const categoryName = (key: typeof categories[number]) => key === 'partners'
+    ? selectNativeText(intl.locale, 'Partners', '伙伴头像', '夥伴頭像')
+    : intl.formatMessage(key === 'all' ? agentAvatarMessages.all : agentAvatarCategories[key]);
+  const avatarName = (avatar: CatalogAvatar | Partner) =>
+    avatar.category === 'partners'
+      ? selectNativeText(intl.locale, 'Partner ', '伙伴 ', '夥伴 ') + avatar.number
+      : intl.formatMessage(avatar.name, { number: avatar.number });
+  const visible = gallery.filter((avatar) => {
     const label = avatarName(avatar);
     return (
       (category === 'all' || avatar.category === category) &&
       (!normalized ||
-        `${label} ${avatar.name.defaultMessage} ${intl.formatMessage(agentAvatarCategories[avatar.category])}`
+        `${label} ${avatar.category==='partners'?'':avatar.name.defaultMessage} ${categoryName(avatar.category)}`
           .toLocaleLowerCase(intl.locale)
           .includes(normalized))
     );
@@ -174,13 +194,13 @@ export function AgentAvatarPicker({
   };
   const avatarGrid = 'grid grid-cols-[repeat(auto-fill,minmax(3.25rem,1fr))] gap-0.5';
   const choiceClass = (selected: boolean) =>
-    `flex aspect-square min-w-0 items-center justify-center rounded-xl border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${selected ? 'border-blue-500 bg-blue-500/10' : 'border-transparent hover:bg-background-secondary'}`;
+    `studio-avatar-choice flex aspect-square min-w-0 items-center justify-center rounded-xl border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${selected ? 'border-blue-500 bg-blue-500/10' : 'border-transparent hover:bg-background-secondary'}`;
 
   return (
     <DialogContent className="flex h-[min(34rem,90dvh)] min-h-0 flex-col gap-3 p-4 sm:max-w-[46rem] sm:p-6">
       <DialogHeader className="mb-0 shrink-0 pr-6 text-left">
         <DialogTitle>{intl.formatMessage(agentAvatarMessages.title)}</DialogTitle>
-        <DialogDescription>{intl.formatMessage(agentAvatarMessages.description, { count: agentAvatarCatalog.length })}</DialogDescription>
+        <DialogDescription>{intl.formatMessage(agentAvatarMessages.description, { count: gallery.length })}</DialogDescription>
       </DialogHeader>
       <div className="flex shrink-0 items-stretch gap-3">
         <label className="relative block min-w-0 flex-1">
@@ -232,9 +252,7 @@ export function AgentAvatarPicker({
             className={`shrink-0 rounded-full border px-3 py-1.5 text-xs focus-visible:outline-2 focus-visible:outline-text-primary ${category === key ? 'border-text-primary bg-background-secondary' : 'border-border-primary hover:bg-background-secondary'}`}
             onClick={() => setCategory(key)}
           >
-            {intl.formatMessage(
-              key === 'all' ? agentAvatarMessages.all : agentAvatarCategories[key]
-            )}
+            {categoryName(key)}
           </button>
         ))}
       </div>
@@ -267,7 +285,7 @@ export function AgentAvatarPicker({
                     )}
                     onClick={() => choose({ kind: 'saved', value: avatar, label })}
                   >
-                    <AgentAvatar avatar={avatar} className="size-12 text-4xl" />
+                    <AgentAvatar identity={avatar === value ? identity : undefined} teamId={teamId} slotId={slotId} avatar={avatar} className="size-12 text-4xl" />
                   </button>
                 );
               })}
@@ -319,7 +337,7 @@ export function AgentAvatarPicker({
               className="size-8 object-contain"
             />
           ) : (
-            <AgentAvatar avatar={selection.value} className="size-8 text-2xl" />
+            <AgentAvatar identity={selection.value === value ? identity : undefined} teamId={teamId} slotId={slotId} avatar={selection.value} className="size-8 text-2xl" />
           )}
           <span className="sr-only" aria-live="polite">{selection.label}</span>
         </div>

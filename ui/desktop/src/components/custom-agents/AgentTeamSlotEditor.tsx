@@ -10,6 +10,7 @@ import { useTeamText } from './teamMessages';
 
 export function AgentTeamSlotEditor({
   slot,
+  teamId,
   source,
   effective,
   profiles,
@@ -24,6 +25,7 @@ export function AgentTeamSlotEditor({
   onRemove,
 }: {
   slot: TeamSlotDraft;
+  teamId?: string;
   source: AgentProfile;
   effective: AgentProfile;
   profiles: AgentProfile[];
@@ -57,7 +59,7 @@ export function AgentTeamSlotEditor({
         </p>
       )}
       <DraftAvatar
-        identity={effective.id}
+        identity={effective.id} teamId={teamId} slotId={slot.id}
         label={t('avatar')}
         value={effective.avatar}
         avatars={avatars}

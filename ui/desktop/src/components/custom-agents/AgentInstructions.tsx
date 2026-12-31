@@ -39,7 +39,7 @@ export function AgentInstructions({
           className="mx-auto flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium text-text-secondary hover:bg-background-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-primary"
           aria-expanded={fullInstructions}
           onClick={(event) => {
-            const card = event.currentTarget.closest('[role="dialog"]');
+            const card = event.currentTarget.closest('[role="dialog"], .studio-team-info');
             setExpandedHeight(fullInstructions ? undefined : card?.getBoundingClientRect().height);
           }}
         >

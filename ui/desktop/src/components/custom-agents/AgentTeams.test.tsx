@@ -99,6 +99,28 @@ it('applies collaboration directly without a mode picker', async () => {
   await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
 });
 
+it('filters by the member name used by the team, then pages only through those results', async () => {
+  const matching = (id: string, name: string): AgentTeam => ({
+    ...team, id, name,
+    members: [{ ...team.members[0], overrides: { name: '交互评审' } }],
+  });
+  request.mockResolvedValue({ teams: [matching('a', '第一队'), team, matching('b', '第三队')], presets: [] });
+  mount();
+  await screen.findByRole('button', { name: '查看团队 测试团队' });
+  const search = { name: '搜索团队' };
+  fireEvent.change(screen.getByRole('searchbox', search), { target: { value: '交互评审' } });
+  expect(screen.getAllByRole('article')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('button', { name: '查看团队 第一队' }));
+  expect(screen.getByRole('button', { name: '上一个团队' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: '下一个团队' }));
+  expect(screen.getByRole('heading', { name: '第三队' })).toHaveFocus();
+  expect(screen.getByRole('button', { name: '下一个团队' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: '返回团队列表' }));
+  expect(screen.getByRole('button', { name: '查看团队 第三队' })).toHaveFocus();
+  expect(screen.getByRole('searchbox', search)).toHaveValue('交互评审');
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
+
 it('keeps the unsent team mode and model through search, member preview and re-selection', async () => {
   const choice = { kind: 'team' as const, id: team.id, revision: team.revision,
     collaboration: 'workgroup' as const, mainOverride: { thinkingEffort: 'none' as const,
@@ -111,14 +133,18 @@ it('keeps the unsent team mode and model through search, member preview and re-s
   expect(view).not.toBeInTheDocument();
   fireEvent.change(search, { target: { value: '' } });
   const restored = screen.getByRole('button', { name: '查看团队 测试团队' });
+  expect(screen.queryByRole('button', { name: '分工图' })).toBeNull();
   fireEvent.click(restored);
-  const dialog = screen.getByRole('dialog');
-  expect(within(dialog).queryByRole('radio')).not.toBeInTheDocument();
-  fireEvent.click(within(dialog).getAllByRole('button', { name: '查看成员 开发角色' })[1]);
-  fireEvent.keyDown(dialog, { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('button', { name: '查看团队 测试团队' })).toBeNull();
+  const detail = screen.getByRole('region', { name: '测试团队' });
+  expect(within(detail).queryByRole('radio')).not.toBeInTheDocument();
+  fireEvent.click(within(detail).getAllByRole('button', { name: '查看成员 开发角色' })[1]);
+  fireEvent.keyDown(detail, { key: 'Escape' });
   await waitFor(() => expect(screen.getAllByRole('button', { name: '查看成员 开发角色' })[1]).toHaveFocus());
-  fireEvent.keyDown(dialog, { key: 'Escape' });
-  await waitFor(() => expect(restored).toHaveFocus());
+  fireEvent.keyDown(detail, { key: 'Escape' });
+  expect(screen.getByRole('button', { name: '查看团队 测试团队' })).toHaveFocus();
+  expect(screen.queryByRole('button', { name: '分工图' })).toBeNull();
   expect(props.onReturn).not.toHaveBeenCalled();
   expect(getNextChatAgent()).toEqual(choice);
   fireEvent.click(screen.getByRole('button', { name: '选用团队 测试团队' }));
@@ -151,7 +177,7 @@ it('offers an explicit new task for a completed team boundary without changing t
   expect(view.props.onSingleUse).toHaveBeenCalledOnce();
 });
 
-it('keeps a permitted new task action inside the team dialog until the user confirms', async () => {
+it('keeps a permitted new task action inside the team page until the user confirms', async () => {
   request.mockImplementation(async (method) => {
     if (method.endsWith('/list')) return { teams: [team], presets: [] };
     if (method.endsWith('/current')) return { selection: { revision: 0, profile: null, legacy: false } };
@@ -162,13 +188,19 @@ it('keeps a permitted new task action inside the team dialog until the user conf
   });
   const view = mount();
   fireEvent.click(await screen.findByRole('button', { name: '查看团队 测试团队' }));
-  const dialog = within(await screen.findByRole('dialog'));
+  const detail = within(await screen.findByRole('region', { name: '测试团队' }));
   const start = { name: '使用所选配置开始新任务' };
-  fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
-  expect(await dialog.findByRole('button', start)).toHaveFocus();
+  fireEvent.click(detail.getByRole('button', { name: '选用团队' }));
+  const offer = await detail.findByRole('button', start);
+  await waitFor(() => expect(offer).toHaveFocus());
   expect(getNextChatAgent()).toBeNull();
   expect(view.props.onSingleUse).not.toHaveBeenCalled();
-  fireEvent.click(await dialog.findByRole('button', start));
+  fireEvent.keyDown(offer, { key: 'Escape' });
+  expect(screen.getByRole('button', { name: '查看团队 测试团队' })).toHaveFocus();
+  expect(screen.queryByRole('button', start)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: '查看团队 测试团队' }));
+  fireEvent.click(screen.getByRole('button', { name: '选用团队' }));
+  fireEvent.click(await screen.findByRole('button', start));
   expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' });
   expect(view.props.onSingleUse).toHaveBeenCalledOnce();
   expect(view.props.onReturn).not.toHaveBeenCalled();
@@ -183,9 +215,9 @@ it('keeps an unfinished team in its conversation without offering a new task', a
   });
   const view = mount();
   fireEvent.click(await screen.findByRole('button', { name: '查看团队 测试团队' }));
-  const dialog = within(await screen.findByRole('dialog'));
-  fireEvent.click(dialog.getByRole('button', { name: '选用团队' }));
-  expect(await dialog.findByRole('alert')).toHaveTextContent('仍有任务未验收');
+  const detail = within(await screen.findByRole('region', { name: '测试团队' }));
+  fireEvent.click(detail.getByRole('button', { name: '选用团队' }));
+  expect(await detail.findByRole('alert')).toHaveTextContent('仍有任务未验收');
   expect(screen.queryByText('使用所选配置开始新任务')).not.toBeInTheDocument();
   expect(getNextChatAgent()).toBeNull();
   expect(view.props.onSingleUse).not.toHaveBeenCalled();
@@ -208,6 +240,26 @@ async function openEditor() {
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
 }
+
+it('links editor rows to the matching preview without changing the draft or adding cover controls', async () => {
+  const { container } = mount();
+  await openEditor();
+  const rows = container.querySelectorAll('.draft-member > summary');
+  const preview = container.querySelectorAll('.studio-live-team li');
+  expect(rows.length).toBeGreaterThan(1);
+  expect(preview).toHaveLength(rows.length);
+  expect(container.querySelector('.studio-cover button')).toBeNull();
+  const name = screen.getByRole('textbox', { name: '团队名称' });
+  fireEvent.change(name, { target: { value: '预览中的团队' } });
+  fireEvent.pointerEnter(rows[1]);
+  expect(preview[1]).toHaveAttribute('data-highlighted');
+  expect(preview[0]).not.toHaveAttribute('data-highlighted');
+  fireEvent.pointerLeave(rows[1]);
+  expect(preview[1]).not.toHaveAttribute('data-highlighted');
+  expect(rows[1]).toHaveAttribute('aria-expanded', 'false');
+  expect(name).toHaveValue('预览中的团队');
+  expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
+});
 
 it('shows a scope widening and explicit inference opt-in even when all role lists are unchanged', () => {
   const old = { ...role, capabilities: undefined };
@@ -348,7 +400,7 @@ it('shows the effective member settings read-only and edits that same team posit
   mount(value);
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getByRole('button', { name: '查看成员 本队审查员' }));
-  expect(screen.getByRole('dialog', { name: '本队审查员' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: '本队审查员' })).toBeVisible();
   expect(screen.getByText('只报告有证据的问题。')).toBeVisible();
   expect(screen.getByText('模型', { selector: 'dt' })).toBeVisible();
   expect(screen.getByText('思考', { selector: 'dt' })).toBeVisible();
@@ -369,7 +421,7 @@ it('shows the effective member settings read-only and edits that same team posit
   fireEvent.click(screen.getByRole('button', { name: '确定' }));
   selectPosition('main');
   fireEvent.click(screen.getByRole('button', { name: '本队审查员' }));
-  expect(screen.getByRole('dialog', { name: '本队审查员' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: '本队审查员' })).toBeVisible();
   expect(screen.getByText('当前显示已保存的设置，未保存的草稿已保留。')).toBeVisible();
   expect(screen.getByText('只报告有证据的问题。')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '继续编辑' }));
@@ -377,21 +429,14 @@ it('shows the effective member settings read-only and edits that same team posit
   expect(screen.getByRole('textbox', { name: '成员指令' })).toHaveValue('保留的成员草稿');
 });
 
-it('closes the detail portal while its route is inactive and preserves the selected member', async () => {
+it('hides the details while its route is inactive and preserves the selected member', async () => {
   const view = mount();
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getAllByRole('button', { name: '查看成员 开发角色' })[1]);
   view.rerender(<AgentTeams {...view.props} active={false} />);
-  const closing = screen.queryByRole('dialog');
-  if (closing) {
-    expect(closing).toHaveAttribute('data-state', 'closed');
-    fireEvent(closing, Object.assign(new Event('animationend', { bubbles: true }), {
-      animationName: 'agent-detail-out',
-    }));
-  }
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  expect(screen.queryByRole('heading', { name: '开发角色' })).toBeNull();
   view.rerender(<AgentTeams {...view.props} active />);
-  expect(screen.getByRole('dialog', { name: '开发角色' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: '开发角色' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '编辑成员' }));
   expect(memberRow('review').open).toBe(true);
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);

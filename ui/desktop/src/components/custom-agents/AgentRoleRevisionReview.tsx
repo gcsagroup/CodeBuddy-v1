@@ -106,11 +106,11 @@ export function AgentRoleRevisionReview({
                   {[
                     {
                       label: t('adoptedVersion', { version: adopted.revision ?? '—' }),
-                      value: before[key],
+                      identity: adopted.id, value: before[key],
                     },
                     {
                       label: t('newVersion', { version: latest.revision ?? '—' }),
-                      value: after[key],
+                      identity: latest.id, value: after[key],
                     },
                   ].map((item) => (
                     <div
@@ -119,7 +119,7 @@ export function AgentRoleRevisionReview({
                     >
                       <p className="mb-2 text-xs text-text-primary/70">{item.label}</p>
                       {key === 'avatar' ? (
-                        <AgentAvatar avatar={item.value} className="size-10" />
+                        <AgentAvatar identity={item.identity} avatar={item.value} className="size-10" />
                       ) : (
                         <p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm leading-6 [overflow-wrap:anywhere]">
                           {item.value}

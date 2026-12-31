@@ -639,9 +639,13 @@ function routeCompletion(
     return { type: 'tool', name: 'check_execution_claims', arguments: { changes: [], successes: [],
       ...(text.includes('"executionMissing"') ? { executionMissing: false } : {}) } };
   }
-  if (text.includes('QUESTION_ATTENTION_E2E') && !results) {
+  if (text.includes('QUESTION_ATTENTION_E2E')) {
+    const asked = body.messages?.some(m => m.role === 'assistant' && Array.isArray(m.tool_calls) &&
+      m.tool_calls.some(c => c.function?.name === 'ask_user_question'));
     const tool = findTool(body, 'ask_user_question');
-    if (tool) return { type: 'tool', name: tool, arguments: {
+    if (!tool && !results && findTool(body, 'search_mcp_tools'))
+      return { type: 'tool', name: 'search_mcp_tools', arguments: { names: ['ask_user_question'] } };
+    if (tool && !asked) return { type: 'tool', name: tool, arguments: {
       questions: [{ id: 'color', question: '验收时选择哪种颜色？' }],
     } };
   }

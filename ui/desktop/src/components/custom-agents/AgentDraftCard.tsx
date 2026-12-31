@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AgentProfilePreview } from './AgentProfilePreview';
 import { useIntl } from '../../i18n';
-import { Bot, UserRound, UsersRound } from 'lucide-react';
+import { UserRound, UsersRound } from 'lucide-react';
 import { AgentAvatar } from './AgentAvatar';
 import { useNavigation } from '../../hooks/useNavigation';
 import type {
@@ -230,8 +230,8 @@ export function AgentDraftCard({
       ) : (
         <div className="flex items-center gap-2">
           {teamAvatar ? (
-            <AgentAvatar identity={draftTeam?.id} avatar={teamAvatar} className="size-8 shrink-0 text-2xl" />
-          ) : receipt.teams ? <UsersRound size={18} aria-hidden /> : <Bot size={18} aria-hidden />}
+            <AgentAvatar identity={savedTeam?.id ?? draftTeam?.id} avatar={teamAvatar} className="size-8 shrink-0 text-2xl" />
+          ) : receipt.teams ? <UsersRound size={18} aria-hidden /> : <UserRound size={18} aria-hidden />}
           <span className={draftTeam ? 'min-w-0 flex-1 truncate text-base font-semibold' : 'min-w-0 flex-1 truncate text-sm font-medium'}>{name}</span>
         </div>
       )}
@@ -249,7 +249,7 @@ export function AgentDraftCard({
               <div key={slot.id} className="flex items-start gap-2 py-0.5">
                 <div className="flex w-8 shrink-0 justify-center">
                   {avatar ? (
-                    <AgentAvatar identity={profile?.id ?? slot.role.id} avatar={avatar} className="size-6 text-lg" />
+                    <AgentAvatar teamId={savedTeam?.id ?? draftTeam?.id} slotId={slot.id} identity={profile?.id ?? slot.role.id} avatar={avatar} className="size-6 text-lg" />
                   ) : (
                     <UserRound size={16} aria-hidden className="mt-0.5 text-text-secondary" />
                   )}

@@ -287,8 +287,49 @@ describe('project group label', () => {
     expect(two).not.toHaveAttribute('aria-current');
   });
 
-  it('keeps projects identifiable as folders even when a chat uses an agent', async () => {
+  it('uses the workspace agent avatar instead of a folder', () => {
     const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: { id: 'role', name: 'Writer', avatar: '📚', revision: 1 } }] } as never;
+    const { container } = render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
+    expect(screen.getByText('📚')).toBeVisible();
+    expect(container.querySelector('.lucide-folder, .lucide-folder-open')).toBeNull();
+  });
+
+  it('keeps built-in portraits in history, including compact position snapshots, without relabeling user artwork', async () => {
+    const row = (id:string, name:string, avatar:string) => {
+      const group = { path:'D:/studio', label:'Studio', sessions:[{ id:'chat',agentProfile:{ id,name,avatar,revision:1 } }] } as never;
+      return <ProjectSessionGroup group={group} renderSession={()=> <div>Chat</div>} />;
+    };
+    const developer = '99e4f2a0-20aa-4ed6-b5c1-44405f0b2de1';
+    const { container,rerender } = render(row(developer,'高级开发工程师','🤖'));
+    expect(container.querySelector('[data-portrait="0"]')).toBeVisible();
+    rerender(row(developer,'排查负责人','🧭'));
+    expect(container.querySelector('[data-portrait="15"]')).toBeVisible();
+    fireEvent.focus(screen.getByRole('button', {name: 'Studio'}));
+    const card = await screen.findByRole('dialog', {name: 'Studio'});
+    expect(card.querySelector('[data-portrait="15"]')).toBeVisible();
+    fireEvent.keyDown(card, { key: 'Escape' });
+    await waitFor(() => expect(card).not.toBeInTheDocument());
+    rerender(row(developer,'我的岗位','🧭'));
+    expect(screen.getByText('🧭')).toBeVisible();
+    rerender(row('mine','排查负责人','🧭'));
+    expect(screen.getByText('🧭')).toBeVisible();
+  });
+
+  it('updates only the workspace avatar when its current template changes', () => {
+    const role = { id: 'role', name: 'Writer', avatar: '📚', revision: 1 };
+    const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'role-chat', agentProfile: role }] } as never;
+    const child = () => <SessionRow session={{ id: 'role-chat', name: 'Chat', agentProfile: role } as never} active={false} onClick={() => {}} onRenamed={() => {}} />;
+    const { rerender } = render(<ProjectSessionGroup group={group} avatars={{ role: '📚' }} renderSession={child} />);
+    expect(screen.getAllByText('📚')).toHaveLength(1);
+    rerender(<ProjectSessionGroup group={group} avatars={{ role: '🦊' }} renderSession={child} />);
+    expect(screen.queryByText('📚')).not.toBeInTheDocument();
+    expect(screen.getAllByText('🦊')).toHaveLength(1);
+    expect(screen.getByText('Chat')).toBeVisible();
+    expect(role.avatar).toBe('📚');
+  });
+
+  it('shows the open or closed folder and lets users pin an ordinary project', async () => {
+    const group = { path: 'D:/studio', label: 'Studio', sessions: [{ id: 'chat' }] } as never;
     render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
     const trigger = screen.getByRole('button', { name: 'Studio' });
     expect(trigger.querySelector('.lucide-folder-open')).toBeVisible();

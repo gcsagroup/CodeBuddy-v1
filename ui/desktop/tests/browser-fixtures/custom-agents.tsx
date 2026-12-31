@@ -23,7 +23,10 @@ const messages = locale === 'en' ? en : locale === 'zh-TW' ? tw : cn;
 const translatedMessages = Object.fromEntries(Object.entries(messages).map(([id, message]) => [id, message.defaultMessage]));
 import '../../src/styles/main.css';
 import '../../src/components/extension-toast.css';
-applyThemeTokens(options.has('dark') ? 'dark' : 'light');
+const theme = options.has('dark') ? 'dark' : 'light';
+document.documentElement.classList.add(theme);
+document.documentElement.style.colorScheme = theme;
+applyThemeTokens(theme);
 function Location() {
   const location = useLocation();
   return <output data-testid="location" data-choice={JSON.stringify(getNextChatAgent())}>

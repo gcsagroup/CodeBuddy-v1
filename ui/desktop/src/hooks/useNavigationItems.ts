@@ -1,4 +1,4 @@
-import { Bot, CalendarDays, Clapperboard, PanelsTopLeft, Settings2, SquarePen } from 'lucide-react';
+import { CalendarDays, Clapperboard, PanelsTopLeft, Settings2, SquarePen, UsersRound } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { defineMessages, type IntlShape, type MessageDescriptor } from 'react-intl';
 
@@ -42,7 +42,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: Clapperboard,
     searchAliases: ['Images', 'Videos', '素材库'],
   },
-  { id: 'custom-agents', path: '/custom-agents', label: 'Custom Agents', icon: Bot, searchAliases: ['自定义智能体', '角色'] },
+  { id: 'custom-agents', path: '/custom-agents', label: 'Custom Agents', icon: UsersRound, searchAliases: ['自定义智能体', '角色'] },
 ];
 
 /** Settings is rendered separately, pinned to the bottom of the sidebar. */

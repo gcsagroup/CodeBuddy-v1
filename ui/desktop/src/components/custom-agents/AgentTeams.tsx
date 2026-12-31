@@ -6,9 +6,10 @@ import {
   useState,
   type SetStateAction,
 } from 'react';
-import { Loader2, Pencil, Plus, Search, Users } from 'lucide-react';
+import { Info, Loader2, Pencil, Plus, Search, Users } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { ConfirmationModal } from '../ui/ConfirmationModal';
+import { artworkFor, copyAvatar, portraitPNG } from './PresetArtwork';
 import { readAvatar } from './AgentAvatar';
 import { useAgentText } from './agentMessages';
 import { agentFieldClass, mergeAgentProfileChange } from './AgentConfigurationFields';
@@ -34,8 +35,10 @@ import { AgentTeamDetails } from './AgentTeamDetails';
 import { AgentTeamEditor, teamEditorTargetKey, type TeamEditorTarget } from './AgentTeamEditor';
 import { AgentRolePicker } from './AgentRolePicker';
 import { useIntl } from '../../i18n';
+import { selectNativeText } from '../../utils/nativeLocalization';
 import { useTeamText } from './teamMessages';
 import './agentTeams.css';
+import './agentStudio.css';
 
 type Editor = {
   draft: AgentTeamDraft;
@@ -89,6 +92,9 @@ export function AgentTeams({
   active,
   reloadToken = 0,
   initialTeamId,
+  highlightTeam,
+  onHighlightHandled,
+  onCount,
   onEditingChange,
   onDescribe,
   launching,
@@ -105,6 +111,9 @@ export function AgentTeams({
   active: boolean;
   reloadToken?: number;
   initialTeamId?: string;
+  highlightTeam?: string;
+  onHighlightHandled?: (value: undefined) => void;
+  onCount?: (count: number) => void;
   onEditingChange?: (editing: boolean) => void;
   onDescribe?: () => void;
   launching?: boolean;
@@ -168,7 +177,27 @@ export function AgentTeams({
   const [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
     [deleteTarget, setDeleteTarget] = useState<Pick<AgentTeam, 'id' | 'revision'>>();
-  const [view, setView] = useState<{ id: string; slotId?: string } | undefined>(initialTeamId ? { id: initialTeamId } : undefined);
+  const [view, setViewState] = useState<{ id: string; slotId?: string } | undefined>(
+    initialTeamId ? { id: initialTeamId } : undefined
+  );
+  const setView = useCallback((next: typeof view) => {
+    // Clear the old offer in the same render. Remounting it on the destination steals focus.
+    setNextTaskChoice(undefined);
+    setViewState(next);
+  }, []);
+  useEffect(() => {
+    if (loaded) onCount?.(teams.length + presets.length);
+  }, [loaded, onCount, teams.length, presets.length]);
+  useEffect(() => {
+    if (!active || !highlightTeam || !loaded || editing) return;
+    if (presets.some(team => team.id === highlightTeam)) {
+      directoryTop.current = 0;
+      setView({id:highlightTeam});
+      setQuery('');
+      setSourceFilter('all');
+    }
+    onHighlightHandled?.(undefined);
+  }, [active, editing, highlightTeam, loaded, presets, onHighlightHandled, setView]);
   const viewRef = useRef(view),
     activeRef = useRef(active);
   const choiceIntent = useRef(0);
@@ -186,6 +215,9 @@ export function AgentTeams({
       setDeleteTarget(undefined);
     }
   }, [active]);
+  const surface = useRef<HTMLElement>(null);
+  const directoryTop = useRef(0);
+  const restore = useRef<{ id?: string } | undefined>(undefined);
   const viewButtons = useRef(new Map<string, HTMLButtonElement>()),
     detailHeading = useRef<globalThis.HTMLHeadingElement>(null),
     selectNeedsRefresh = useRef(false),
@@ -352,10 +384,20 @@ export function AgentTeams({
         if (prior && !prior.confirmed && prior.content !== content)
           throw new Error(t('saveFrozen'));
         if (!prior || prior.confirmed || prior.content !== content) {
+          const draft = structuredClone(pending.draft);
+          if (!draft.revision && pending.originId) {
+            draft.avatar = await copyAvatar(pending.originId, draft.avatar);
+            for (const slot of [draft.main, ...draft.members]) {
+              if (slot.overrides.avatar) {
+                slot.overrides.avatar = await copyAvatar(slot.role.id, slot.overrides.avatar, pending.originId, slot.id);
+              }
+            }
+            if (current !== generation.current || editorRef.current !== pending) return;
+          }
           operation.current = {
             content,
             id: crypto.randomUUID(),
-            draft: structuredClone(pending.draft),
+            draft,
           };
           saveOperations.set(draftScope, operation.current);
         }
@@ -380,7 +422,11 @@ export function AgentTeams({
       }
       window.dispatchEvent(new Event(AppEvents.AGENT_PROFILES_CHANGED));
       if (current !== generation.current) return;
-      setTeams((items) => [...items.filter((team) => team.id !== saved.id), saved]);
+      setTeams((items) =>
+        items.some((team) => team.id === saved.id)
+          ? items.map((team) => (team.id === saved.id ? saved : team))
+          : [saved, ...items]
+      );
       // Settle the receipt even when hidden, but never redirect a different view.
       if (editorRef.current !== pending) return;
       const unchangedView = viewRef.current === originView && editingRef.current === originEditing;
@@ -454,10 +500,8 @@ export function AgentTeams({
   }
   function returnToList(id?: string) {
     showEditor(false);
+    restore.current = { id };
     setView(undefined);
-    requestAnimationFrame(() =>
-      ((id && viewButtons.current.get(id)) || searchInput.current)?.focus()
-    );
   }
   function returnFromEditor() {
     // Keep the entry page independent of the last expanded member.
@@ -471,21 +515,44 @@ export function AgentTeams({
   function cancelEditor() {
     replaceDraft(returnFromEditor);
   }
-  function newMemberOverrides(editor: Editor, source: AgentProfile) {
-    const used = new Set([editor.draft.main, ...editor.draft.members].map(
-      (slot) => slot.overrides?.avatar ?? editor.sources[slot.id]?.avatar
-    ));
-    if (!used.has(source.avatar)) return {};
-    const avatar = avatars.find((item) => item !== 'app-logo' && !used.has(item));
-    return avatar ? { avatar } : {};
-  }
   function chooseRole(source: AgentProfile) {
+    const owner = editorRef.current;
+    const art = artworkFor(source.id, source.avatar);
+    const slots = owner ? [owner.draft.main, ...owner.draft.members] : [];
+    const used = new Set<string>();
+    let repeated = false;
+    if (owner && picker === 'member') {
+      for (const slot of slots) {
+        const avatar = slot.overrides?.avatar ?? owner.sources[slot.id]?.avatar;
+        if (!avatar) continue;
+        used.add(avatar);
+        const other = artworkFor(slot.role.id, avatar, owner.originId, slot.id);
+        if (art && other?.icon === art.icon) repeated = true;
+      }
+    }
+    // Compare the actual portraits. Distinct presets can share the same old emoji.
+    if (art && (picker === 'lead' || repeated)) {
+      const intent = choiceIntent.current;
+      void run(async current => {
+        const portrait = await portraitPNG(art.icon, repeated ? used : undefined);
+        if (current !== generation.current || owner !== editorRef.current ||
+            intent !== choiceIntent.current || !activeRef.current) return;
+        insertRole(source, portrait);
+      });
+      return;
+    }
+    const alternate = !art && used.has(source.avatar)
+      ? avatars.find(item => item !== 'app-logo' && !used.has(item))
+      : undefined;
+    insertRole(source, alternate);
+  }
+  function insertRole(source: AgentProfile, avatar?: string) {
     if (picker === 'lead') {
       const draft: AgentTeamDraft = {
         id: crypto.randomUUID(),
         revision: 0,
         name: '',
-        avatar: source.avatar,
+        avatar: avatar ?? source.avatar,
         description: '',
         instructions: '',
         tags: [],
@@ -510,7 +577,7 @@ export function AgentTeams({
                 ...value.draft,
                 members: [
                   ...value.draft.members,
-                  { id, role: roleReference(source), duty: '', overrides: newMemberOverrides(value, source) },
+                  { id, role: roleReference(source), duty: '', overrides: avatar ? { avatar } : {} },
                 ],
               },
               sources: { ...value.sources, [id]: structuredClone(source) },
@@ -565,25 +632,66 @@ export function AgentTeams({
         revision: team.revision,
         slotId,
       });
+      const slot = [team.main, ...team.members].find(item => item.id === slotId);
+      const avatar = await copyAvatar(slot?.profile.id, result.profile.avatar, team.id, slotId);
       if (
         current === generation.current &&
         viewRef.current === owner &&
         !editingRef.current &&
         activeRef.current
       )
-        onCopyRole(result.profile);
+        onCopyRole({ ...result.profile, avatar });
     });
   }
-  const matching = (values: AgentTeam[]) =>
-    values.filter(
-      (team) =>
-        !query.trim() ||
-        `${team.name} ${team.description} ${team.tags.join(' ')}`
-          .toLocaleLowerCase()
-          .includes(query.trim().toLocaleLowerCase())
-    );
-  const sourceTeam = [...teams, ...presets].find((team) => team.id === view?.id);
+  const search = query.trim().toLocaleLowerCase();
+  const visibleTeams = [
+    ...(sourceFilter === 'preset' ? [] : teams),
+    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, intl))),
+  ].filter((team) => {
+    if (!search) return true;
+    const names = [team.main, ...team.members].map((slot) => slot.overrides?.name || slot.profile.name);
+    return [team.name, team.description, ...team.tags, ...names]
+      .some((text) => text?.toLocaleLowerCase().includes(search));
+  });
+  const sourceTeam = view && [...teams, ...presets].find((team) => team.id === view.id);
   const viewed = sourceTeam && presentTeam(sourceTeam, intl);
+  const index = visibleTeams.findIndex((team) => team.id === viewed?.id);
+  const navigation = !initialTeamId && index >= 0 && visibleTeams.length > 1
+    ? {
+        index,
+        count: visibleTeams.length,
+        move(offset: number) {
+          const next = visibleTeams[index + offset];
+          if (next && !busy) {
+            setNotice('');
+            setError('');
+            setView({ id: next.id });
+          }
+        },
+      }
+    : undefined;
+  useLayoutEffect(() => {
+    if (!active || editing) return;
+    const scroller = surface.current?.closest('.agent-studio');
+    if (viewed?.id) {
+      if (scroller) scroller.scrollTop = 0;
+      return;
+    }
+    if (!restore.current) return;
+    const { id } = restore.current;
+    restore.current = undefined;
+    if (scroller) scroller.scrollTop = directoryTop.current;
+    const card = id && viewButtons.current.get(id);
+    (card || searchInput.current)?.focus({ preventScroll: true });
+    if (card && scroller) {
+      // Preserve partially visible cards. Only reveal a destination outside the old viewport.
+      const frame = scroller.getBoundingClientRect();
+      const bounds = card.getBoundingClientRect();
+      if (bounds.top >= frame.bottom || bounds.bottom <= frame.top) {
+        card.scrollIntoView?.({ block: 'nearest' });
+      }
+    }
+  }, [active, editing, viewed?.id]);
   const originMember = viewed && view?.slotId && view.id === editor?.originId
     ? [viewed.main, ...viewed.members].find(slot=>slot.id === view.slotId)
     : undefined;
@@ -598,12 +706,9 @@ export function AgentTeams({
       }}
     />
   );
-  const visibleTeams = matching([
-    ...(sourceFilter === 'preset' ? [] : teams),
-    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, intl))),
-  ]);
   return (
     <section
+      ref={surface}
       hidden={!active}
       className="agent-team-surface min-w-0 space-y-5"
       aria-label={t('title')}
@@ -645,6 +750,7 @@ export function AgentTeams({
       )}
       {editing && editor ? (
         <AgentTeamEditor
+          originId={editor.originId}
           draft={editor.draft}
           sources={editor.sources}
           target={editTarget}
@@ -671,82 +777,82 @@ export function AgentTeams({
           onCancel={cancelEditor}
           onSave={() => void save(false)}
         />
+      ) : viewed && sourceTeam ? (
+        <AgentTeamDetails
+          key={viewed.id}
+          navigation={navigation}
+          team={viewed}
+          skills={catalog.skills}
+          headingRef={detailHeading}
+          profiles={profiles}
+          preset={presets.some((team) => team.id === viewed.id)}
+          busy={busy}
+          canApply={canApply}
+          active={active}
+          slotId={view?.slotId}
+          hasDraft={editor?.originId === viewed.id}
+          onResume={() => {
+            const slotId = view?.slotId;
+            if (slotId && editor) {
+              const exists = [editor.draft.main, ...editor.draft.members].some(
+                (slot) => slot.id === slotId
+              );
+              setEditTarget(exists ? { kind: 'slot', id: slotId } : { kind: 'team' });
+            }
+            showEditor(true);
+          }}
+          onViewSlot={(slotId) => setView({ id: viewed.id, slotId })}
+          feedback={
+            <>
+              {error && (
+                <p role="alert" className="mb-4 text-sm text-text-danger">
+                  {error}
+                </p>
+              )}
+              {startNewTask}
+              {notice && (
+                <p role="status" className="mb-4 text-sm text-text-secondary">
+                  {notice}
+                </p>
+              )}
+              {busy && (
+                <p role="status" className="mb-4 text-sm text-text-secondary">
+                  {t('loading')}
+                </p>
+              )}
+              {frozen && <p className="mb-4 text-sm text-text-secondary">{t('unknownSave')}</p>}
+            </>
+          }
+          onBack={() => initialTeamId ? onReturn() : returnToList(viewed.id)}
+          fromChat={Boolean(initialTeamId)}
+          onUse={() => void run((current) => apply(viewed, current))}
+          onCopy={() => startEditor(sourceTeam, true)}
+          onDelete={() => {
+            setError('');
+            setDeleteTarget({ id: viewed.id, revision: viewed.revision });
+          }}
+          onUseExample={(example) =>
+            void run((current) => apply(viewed, current, undefined, example))
+          }
+          onEdit={() =>
+            startEditor(
+              sourceTeam,
+              presets.some((team) => team.id === viewed.id)
+            )
+          }
+          onEditSlot={(slotId) =>
+            startEditor(
+              sourceTeam,
+              presets.some((team) => team.id === viewed.id),
+              slotId
+            )
+          }
+          onSingleUse={(slotId) => void run((current) => apply(viewed, current, slotId))}
+          onCopyRole={(slotId) => copyRole(sourceTeam, slotId)}
+        />
       ) : (
         <>
-          {viewed && sourceTeam && (
-            <AgentTeamDetails
-              key={viewed.id}
-              team={viewed}
-              skills={catalog.skills}
-              headingRef={detailHeading}
-              profiles={profiles}
-              preset={presets.some((team) => team.id === viewed.id)}
-              busy={busy}
-              canApply={canApply}
-              active={active}
-              slotId={view?.slotId}
-              hasDraft={editor?.originId === viewed.id}
-              onResume={() => {
-                const slotId = view?.slotId;
-                if (slotId && editor) {
-                  const exists = [editor.draft.main, ...editor.draft.members].some(
-                    (slot) => slot.id === slotId
-                  );
-                  setEditTarget(exists ? { kind: 'slot', id: slotId } : { kind: 'team' });
-                }
-                showEditor(true);
-              }}
-              onViewSlot={(slotId) => setView({ id: viewed.id, slotId })}
-              feedback={
-                <>
-                  {error && (
-                    <p role="alert" className="mb-4 text-sm text-text-danger">
-                      {error}
-                    </p>
-                  )}
-                  {startNewTask}
-                  {notice && (
-                    <p role="status" className="mb-4 text-sm text-text-secondary">
-                      {notice}
-                    </p>
-                  )}
-                  {busy && (
-                    <p role="status" className="mb-4 text-sm text-text-secondary">
-                      {t('loading')}
-                    </p>
-                  )}
-                  {frozen && <p className="mb-4 text-sm text-text-secondary">{t('unknownSave')}</p>}
-                </>
-              }
-              onBack={() => initialTeamId ? onReturn() : returnToList(viewed.id)}
-              fromChat={Boolean(initialTeamId)}
-              onUse={() => void run((current) => apply(viewed, current))}
-              onCopy={() => startEditor(sourceTeam, true)}
-              onDelete={() => {
-                setError('');
-                setDeleteTarget({ id: viewed.id, revision: viewed.revision });
-              }}
-              onUseExample={(example) =>
-                void run((current) => apply(viewed, current, undefined, example))
-              }
-              onEdit={() =>
-                startEditor(
-                  sourceTeam,
-                  presets.some((team) => team.id === viewed.id)
-                )
-              }
-              onEditSlot={(slotId) =>
-                startEditor(
-                  sourceTeam,
-                  presets.some((team) => team.id === viewed.id),
-                  slotId
-                )
-              }
-              onSingleUse={(slotId) => void run((current) => apply(viewed, current, slotId))}
-              onCopyRole={(slotId) => copyRole(sourceTeam, slotId)}
-            />
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="agent-library-search studio-team-search flex flex-wrap items-center justify-between gap-3">
             <label className="relative min-w-0 flex-[1_1_12rem]">
               <span className="sr-only">{t('search')}</span>
               {busy && loaded && !detailOpen ? (
@@ -763,11 +869,12 @@ export function AgentTeams({
               <input
                 ref={searchInput}
                 type="search"
-                placeholder={t('search')}
+                placeholder={selectNativeText(intl.locale, 'Search teams, purposes or members', '搜索团队、用途或成员', '搜尋團隊、用途或成員')}
                 className={`${agentFieldClass} pl-9`}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
               />
+              {!query && <kbd aria-hidden="true">Ctrl K</kbd>}
             </label>
             <button
               type="button"
@@ -790,7 +897,7 @@ export function AgentTeams({
               {t(editor && (dirty || frozen) ? 'resumeDraft' : 'create')}
             </button>
           </div>
-          <div className="flex flex-wrap gap-1" role="group" aria-label={t('sourceFilter')}>
+          <div className="studio-team-filter flex flex-wrap gap-1" role="group" aria-label={t('sourceFilter')}>
             {(
               [
                 ['all', 'all', teams.length + presets.length],
@@ -814,8 +921,12 @@ export function AgentTeams({
                 </span>
               </button>
             ))}
+            <span className="studio-team-guide">
+              <Info size={14} aria-hidden />
+              {selectNativeText(intl.locale, 'Open a card to see roles. Back keeps your place.', '点卡片查看分工，返回时保留位置', '點卡片查看分工，返回時保留位置')}
+            </span>
           </div>
-          <div className="relative grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">
+          <div className="studio-team-grid">
             {busy && !detailOpen && !loaded && (
               <p
                 role="status"
@@ -834,7 +945,10 @@ export function AgentTeams({
                   if (button) viewButtons.current.set(team.id, button);
                   else viewButtons.current.delete(team.id);
                 }}
-                onView={() => setView({ id: team.id })}
+                onView={() => {
+                  directoryTop.current = surface.current?.closest('.agent-studio')?.scrollTop ?? 0;
+                  setView({ id: team.id });
+                }}
                 onUse={() => void run((current) => apply(team, current))}
               />
             ))}

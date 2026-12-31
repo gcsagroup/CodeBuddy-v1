@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Bot, Search, X } from 'lucide-react';
+import { Search, UsersRound, X } from 'lucide-react';
 import { AppEvents } from '../../constants/events';
 import { useIntl } from '../../i18n';
 import { positionName, presetName, presentPreset, presentTeam } from './presetDisplay';
@@ -309,7 +309,7 @@ export function AgentSelector({
         >
           <span className="relative flex size-5 shrink-0 items-center justify-center">
             <span className="codepro-selected-agent-avatar flex items-center justify-center" aria-hidden="true">
-              {selected ? <AgentAvatar identity={selectedSlot?.profile.id ?? selectedTeam?.id ?? draftTeam?.id ?? selectedId} avatar={selected.avatar} className="size-4" /> : <Bot size={16} />}
+              {selected ? <AgentAvatar teamId={positionTeam?.id} slotId={selectedSlot?.id} identity={selectedSlot?.profile.id ?? selectedTeam?.id ?? draftTeam?.id ?? selectedId} avatar={selected.avatar} className="size-4" /> : <UsersRound size={16} />}
             </span>
             <button
               type="button"

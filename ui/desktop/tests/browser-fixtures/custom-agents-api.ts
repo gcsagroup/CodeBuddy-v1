@@ -1,6 +1,27 @@
 import { AGENT_AVATARS, DEFAULT_AGENT_PRESETS, DEFAULT_AGENT_SKILLS } from '../../../../runtime/agent-presets.mjs';
 import { DEFAULT_AGENT_TEAMS } from '../../../../runtime/agent-team-presets.mjs';
 
+import { copyAvatar } from '../../src/components/custom-agents/PresetArtwork';
+import type { AgentTeam } from '../../src/components/custom-agents/agentApi';
+
+// Saved copies have new IDs and retain their chosen pictures as PNGs.
+async function teamCopies() {
+  const originals: AgentTeam[] = structuredClone(DEFAULT_AGENT_TEAMS);
+  for (const team of originals) {
+    team.avatar = await copyAvatar(team.id, team.avatar);
+    for (const slot of [team.main, ...team.members]) {
+      if (slot.overrides?.avatar) {
+        slot.overrides.avatar = await copyAvatar(slot.profile.id, slot.overrides.avatar, team.id, slot.id);
+      }
+    }
+  }
+  return Array.from({ length: 16 }, (_, index) => ({
+    ...originals[index % originals.length],
+    id: 'custom-' + index,
+    name: '项目团队 ' + String(index + 1).padStart(2, '0'),
+  }));
+}
+let copies: ReturnType<typeof teamCopies> | undefined;
 let profiles: Record<string, unknown>[] = [];
 let selectorCleared = false;
 const clearedSelection = {revision:3,profile:null,legacy:false,configuration:{kind:'agent',key:'default',sourceKey:'default',profile:null}};
@@ -36,8 +57,11 @@ export async function getAcpControlClient() {
       {id:'running',subject:'报告核验',status:'in_progress',reviewActivity:{sources:[{taskId:'report'}]},reviewSettlementCurrent:false,acceptance:null,blockedBy:[]},
       {id:'report',subject:'正式报告',status:'in_progress',submission:{},acceptance:null,blockedBy:[]},
     ]} };
-    if (method.endsWith('/teams/list')) return {teams:[],presets:DEFAULT_AGENT_TEAMS};
-    if (method.endsWith('/list')) return { profiles, avatars: AGENT_AVATARS };
+    const teams = options.has('many-teams') && method.endsWith('/list')
+      ? await (copies ??= teamCopies())
+      : [];
+    if (method.endsWith('/teams/list')) return { teams, presets: DEFAULT_AGENT_TEAMS };
+    if (method.endsWith('/list')) return { profiles, avatars: AGENT_AVATARS, teams, teamPresets: DEFAULT_AGENT_TEAMS };
     if (method.endsWith('/catalog')) return {
       skills: [{ name: 'research', description: '整理资料与核对引用。', source: 'toolbox', availability: 'enabled' }, { name: 'writing', description: '清晰表达复杂内容。', source: 'toolbox', availability: 'disabled', disabled: true }, ...DEFAULT_AGENT_SKILLS.map(skill => ({ ...skill, roleOnly: true, source: 'bundled-role', availability: 'bundled' }))],
       presets: DEFAULT_AGENT_PRESETS,

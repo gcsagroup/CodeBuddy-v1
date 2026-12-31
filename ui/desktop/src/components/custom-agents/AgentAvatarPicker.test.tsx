@@ -70,12 +70,17 @@ it('opens new local artwork and confirms only the selected robot', async () => {
   expect(onUpload.mock.calls[0][0].name).toBe('avatar-229.png');
 });
 
-it('filters the 204 local avatars by category and search without applying a selection', async () => {
+it('filters new partners and the 204 existing avatars by category and search without applying a selection', async () => {
   const { user, onChange, onUpload } = mount();
   await user.click(screen.getByRole('button', { name: 'Change avatar' }));
   const dialog = screen.getByRole('dialog', { name: 'Choose an avatar' });
   const library = within(dialog).getByRole('group', { name: 'Avatar library' });
-  expect(within(library).getAllByRole('button')).toHaveLength(204);
+  expect(dialog).toHaveAccessibleDescription(/243 avatars/);
+  expect(within(library).getAllByRole('button')).toHaveLength(204 + 39);
+  await user.click(within(dialog).getByRole('button', { name: 'Partners' }));
+  expect(within(library).getAllByRole('button')).toHaveLength(39);
+  expect(within(library).getByRole('button', { name: 'Partner 3' }).querySelector('img')?.src)
+    .toMatch(/^data:image\/svg\+xml/);
   await user.click(within(dialog).getByRole('button', { name: 'Animal companions' }));
   expect(within(dialog).getByRole('button', { name: 'Animal companions' })).toHaveFocus();
   expect(within(library).getAllByRole('button')).toHaveLength(24);

@@ -5,6 +5,7 @@ import { resolve, dirname, basename } from 'node:path';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createHttpServer } from 'node:http';
 import { fixtureModel, fixtureProvider } from '../browser-fixtures/composer-model-context';
+import { browserChannel } from './browserChannel';
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -144,13 +145,14 @@ test('composer statistics stay readable, explain their scope and preserve send i
     await expect(stats.getByText('缓存命中 82%')).toBeVisible();
     await expect(stats.getByText('上下文 6%')).toBeVisible();
     await stats.getByText('上下文 6%').hover();
-    await expect(page.getByText(/自动压缩触发线.*800,000 tokens/)).toBeVisible();
+    const contextCard = page.getByRole('dialog');
+    await expect(contextCard.locator('p')).toHaveText(['已用 6%', '64k / 1,000k']);
     await page.mouse.move(0, 0);
     await stats.getByRole('button', { name: '平均生成速度', exact: true }).focus();
-    await expect(page.getByRole('tooltip')).toContainText('不含首字等待和工具执行时间');
+    await expect(page.getByRole('tooltip')).toContainText('本次对话的平均生成速度');
     await page.keyboard.press('Escape');
     await stats.getByRole('button', { name: '缓存命中', exact: true }).hover();
-    await expect(page.getByRole('tooltip')).toContainText('缓存读取 820 / 总输入 1,000');
+    await expect(page.getByRole('tooltip')).toContainText('本次对话缓存命中 / 总输入 820 / 1,000 词元');
     await page.mouse.move(0, 0);
     await page.keyboard.press('Escape');
     await page.getByTestId('chat-input').click();
@@ -200,7 +202,7 @@ test.beforeAll(async () => {
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: browserChannel });
   browser.on('page', page => page.on('pageerror', error => console.error(error.message)));
 });
 test.afterAll(async () => {
@@ -523,12 +525,14 @@ for (const dark of [false, true]) test(`context card is compact, centered and ab
         bodyPortal: element.parentElement === document.body,
         consistent: lines.every((p) => {
           const own = getComputedStyle(p);
-          return own.color === style.color && own.textAlign === 'center' && getComputedStyle(p.parentElement!).backgroundColor === style.backgroundColor;
+          // Usage inherits the card's primary text color. The action uses secondary text.
+          return own.color === getComputedStyle(element).color && own.textAlign === 'center' &&
+            getComputedStyle(p.parentElement!).backgroundColor === style.backgroundColor;
         }),
       };
     });
-    await expect(dialog.getByText('自动压缩触发线 · 800,000 tokens (80%)', { exact: true })).toBeVisible();
-    expect(appearance).toEqual({ width: 176, lines: 3, above: true, bodyPortal: true, consistent: true });
+    await expect(dialog.locator('p')).toHaveText(['已用 6%', '64k / 1,000k']);
+    expect(appearance).toEqual({ width: 176, lines: 2, above: true, bodyPortal: true, consistent: true });
     await dialog.screenshot({ path: resolve(`../../.local/context-card-${dark ? 'dark' : 'light'}.png`) });
   } finally { await page.close(); }
 });
@@ -546,11 +550,11 @@ test('actual composer retains context, permission and send under sidebar pressur
       { viewport: 1920, left: 240, right: 340, labels: 'all' },
       { viewport: 1280, left: 240, right: 340, labels: 'all' },
       { viewport: 1080, left: 240, right: 340, labels: 'model-effort' },
-      { viewport: 960, left: 240, right: 340, labels: 'model' },
-      { viewport: 960, left: 320, right: 320, labels: 'icons' },
+      { viewport: 960, left: 240, right: 340, labels: 'model-effort' },
+      { viewport: 960, left: 320, right: 320, labels: 'effort' },
       { viewport: 800, left: 220, right: 0, labels: 'all' },
-      { viewport: 640, left: 240, right: 0, labels: 'model' },
-      { viewport: 340, left: 0, right: 0, labels: 'icons' },
+      { viewport: 640, left: 240, right: 0, labels: 'model-effort' },
+      { viewport: 340, left: 0, right: 0, labels: 'effort' },
     ];
     for (const { viewport, left, right, labels } of layouts) {
       await page.setViewportSize({ width: viewport, height: 720 });
@@ -566,14 +570,13 @@ test('actual composer retains context, permission and send under sidebar pressur
       await expect(model).toBeVisible();
       const modelName = model.getByTitle(fixtureModel);
       await expect(modelName).toHaveCount(1);
-      if (labels === 'icons') await expect(modelName).toBeHidden();
+      if (labels === 'effort') await expect(modelName).toBeHidden();
       else {
         await expect(modelName).toBeVisible();
         expect((await modelName.boundingBox())!.width).toBeGreaterThan(32);
       }
       const effortLabel = model.getByText('高', { exact: true }).first();
-      if (labels === 'all' || labels === 'model-effort') await expect(effortLabel).toBeVisible();
-      else await expect(effortLabel).toBeHidden();
+      await expect(effortLabel).toBeVisible();
       await expect
         .poll(async () => {
           const area = (await composer.boundingBox())!;

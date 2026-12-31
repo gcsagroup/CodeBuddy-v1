@@ -3,6 +3,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { browserChannel } from './browserChannel';
 
 let browser: Browser, server: ViteDevServer, directory: string;
 test.beforeAll(async () => {
@@ -12,9 +13,7 @@ test.beforeAll(async () => {
     resolve: { alias: [{ find: /.*\/acpConnection$/, replacement: resolve('tests/browser-fixtures/sidebar-effort-api.ts') }] },
     server: { host: '127.0.0.1', port: 0, hmr: false } });
   await server.listen();
-  browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'msedge' : process.platform === 'darwin' ? 'chrome' : undefined,
-  });
+  browser = await chromium.launch({ channel: browserChannel });
 });
 test.afterAll(async () => {
   await browser?.close(); await server?.close();
@@ -284,12 +283,15 @@ test('sidebar row boundaries stay fixed as the pointer moves between project cha
       await page.mouse.move(x, next.y + 1);
       await page.mouse.move(x, initial.y + initial.height - 1);
     }
-    expect(await page.getByRole('tooltip').count()).toBe(0);
-    await expect(page.getByRole('tooltip')).toContainText('项目甲的新对话');
+    const tooltips = page.getByRole('tooltip');
+    expect(await tooltips.count()).toBe(0);
+    // Radix retains the closing card for its exit animation. Require exactly
+    // one matching card once the transition has finished.
+    await expect(tooltips).toHaveText([/项目甲的新对话/]);
     await page.mouse.move(x, next.y + 1);
-    await expect(page.getByRole('tooltip')).toContainText('项目甲的旧对话');
+    await expect(tooltips).toHaveText([/项目甲的旧对话/]);
     await page.mouse.move(900, 500);
-    await expect(page.getByRole('tooltip')).toHaveCount(0);
+    await expect(tooltips).toHaveCount(0);
   } finally { await page.close(); }
 });
 
@@ -413,7 +415,12 @@ for (const dark of [false, true]) test(`workspace card, long and short folder na
 test('sidebar accepts drops in task whitespace and project padding, with destination highlighting', async () => {
   const page = await browser.newPage({ viewport: { width: 1100, height: 1200 } });
   const requests: {method: string; input: unknown}[] = [];
-  await page.exposeFunction('fixtureRequest', (method: string, input: unknown) => { requests.push({method, input}); return {}; });
+  await page.exposeFunction('fixtureRequest', (method: string, input: Record<string, unknown>) => {
+    requests.push({ method, input });
+    return method === 'navigation-move' && input.destination === 'project'
+      ? { sidebarProjectDir: input.workingDir }
+      : {};
+  });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/sidebar-effort.html?tall=1');
     const tasks = page.locator('[data-task-drop]');
@@ -440,9 +447,15 @@ test('sidebar accepts drops in task whitespace and project padding, with destina
     await expect.poll(() => requests.filter(r => r.method === 'navigation-move').map(r => r.input)).toContainEqual({sessionId:'a-new',destination:'tasks'});
     await expect(tasks).not.toHaveAttribute('data-drop-active', 'true');
     const project = page.locator('[data-project-drop="D:/Alpha"]');
+    // The request is recorded before the sidebar has moved the row. Measure
+    // the drop zone only after the first move has changed both lists.
+    await expect(tasks.locator('[data-session-row]').filter({ hasText: '项目甲的新对话' })).toBeVisible();
+    await expect(project.locator('[data-session-row]').filter({ hasText: '项目甲的新对话' })).toHaveCount(0);
     const projectBox = (await project.boundingBox())!;
     await page.locator('[data-session-row]').filter({hasText:'旧任务'}).dragTo(project, {sourcePosition:{x:5,y:12},targetPosition:{x:15,y:projectBox.height-5}});
     await expect.poll(() => requests.filter(r => r.method === 'navigation-move').map(r => r.input)).toContainEqual({sessionId:'t-old',destination:'project',workingDir:'D:/Alpha'});
+    await expect(project.locator('[data-session-row]').filter({ hasText: '旧任务' })).toBeVisible();
+    await expect(tasks.locator('[data-session-row]').filter({ hasText: '旧任务' })).toHaveCount(0);
     await project.locator('[data-workspace-row]').click({button:'right'});
     await expect(page.getByRole('menuitem',{name:'移除项目',exact:true}).locator('.lucide-folder-minus')).toBeVisible();
   } finally { await page.close(); }

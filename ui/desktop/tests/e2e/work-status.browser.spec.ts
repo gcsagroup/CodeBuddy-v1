@@ -3,6 +3,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { browserChannel } from './browserChannel';
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -15,7 +16,7 @@ test.beforeAll(async () => {
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: browserChannel });
 });
 
 test.afterAll(async () => {

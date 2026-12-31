@@ -97,7 +97,9 @@ Promise.all([
                   <ChatInput
                     sessionId="composer-layout"
                     sessionLoaded
-                    sessionStats={new URLSearchParams(location.search).has('stats') ? { decodeTokens: 440, decodeMs: 2000 } : undefined}
+                    sessionStats={new URLSearchParams(location.search).has('stats') ? {
+                      decodeTokens: 440, decodeMs: 2000, cacheReadTokens: 820, promptTokens: 1000,
+                    } : undefined}
                     liveSpeed={busy ? { rate: sampleReady ? 42 : null, estimated: false } : null}
                     lastSampledSpeed={new URLSearchParams(location.search).has('stats') ? { rate: 35, estimated: true } : undefined}
                     messages={new URLSearchParams(location.search).has('stats') ? [{

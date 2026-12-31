@@ -3,6 +3,7 @@ import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { browserChannel } from './browserChannel';
 let server: ViteDevServer;
 let browser: Browser;
 let cache: string;
@@ -43,6 +44,10 @@ test.beforeAll(async () => {
           export const getConfiguredExtensions = async () => ({ extensions, warnings:[] });
           export const testConfigExtension = async () => ({ success: mode !== 'offline' && mode !== 'signed-out' });
           export const connectGitHubMcp = async () => ({ success: mode !== 'offline' || ++attempts > 1, code:'connection_failed' });
+          export const disconnectGitHubMcp = async (login) => {
+            if (login !== 'preview-colleague') throw new Error('Unexpected account');
+            return true;
+          };
           export const loadToolbox = async () => ({model:buildToolboxModel({extensions,apps:[],skills:[]}),errors:{},warnings:[]});
           export const useConfig = () => ({extensionsList:extensions, setExtensionEnabled:async()=>{}});
         `;
@@ -52,7 +57,7 @@ test.beforeAll(async () => {
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: browserChannel });
 });
 test.afterAll(async () => {
   await browser?.close();
@@ -69,6 +74,10 @@ for (const view of ['settings', 'toolbox']) {
     const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    const connected = page.getByText(
+      view === 'settings' ? 'GitHub 聊天工具已连接' : 'GitHub：已连接',
+      { exact: true }
+    );
     const open = async (state: string) => {
       await page.goto(
         server.resolvedUrls!.local[0] +
@@ -92,7 +101,10 @@ for (const view of ['settings', 'toolbox']) {
       }
     };
     await open('connected');
-    await expect(page.getByText('GitHub：已连接', { exact: true })).toBeVisible();
+    await expect(connected).toBeVisible();
+    if (view === 'settings') {
+      await expect(page.getByText('GitHub 账户：preview-colleague', { exact: true })).toBeVisible();
+    }
     await expect(page.getByRole('button', { name: '退出登录', exact: true })).toBeVisible();
     await expect(page.getByText('高级账号选项', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '停用本地 Git', exact: true })).toHaveCount(0);
@@ -107,7 +119,14 @@ for (const view of ['settings', 'toolbox']) {
     await open('offline');
     await expect(page.getByRole('alert')).toContainText('GitHub 连接未完成');
     await page.getByRole('button', { name: '连接 GitHub', exact: true }).click();
-    await expect(page.getByText('GitHub：已连接', { exact: true })).toBeVisible();
+    await expect(connected).toBeVisible();
+    await page.getByRole('button', { name: '退出登录', exact: true }).click();
+    const confirm = page.getByRole('dialog', { name: '退出 GitHub 登录？' });
+    await confirm.getByRole('button', { name: '退出登录', exact: true }).click();
+    await expect(confirm).toBeHidden();
+    await expect(connected).toHaveCount(0);
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '连接 GitHub', exact: true })).toBeEnabled();
     await open('signed-out');
     await page.getByRole('button', { name: '连接 GitHub', exact: true }).click();
     await expect(page.getByText('TEST-CODE', { exact: true })).toBeVisible();

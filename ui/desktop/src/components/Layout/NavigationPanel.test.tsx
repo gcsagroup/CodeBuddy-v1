@@ -304,7 +304,8 @@ describe('project group label', () => {
     expect(container.querySelector('[data-portrait="0"]')).toBeVisible();
     rerender(row(developer,'排查负责人','🧭'));
     expect(container.querySelector('[data-portrait="15"]')).toBeVisible();
-    fireEvent.focus(screen.getByRole('button', {name: 'Studio'}));
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Studio' })).toHaveFocus();
     const card = await screen.findByRole('dialog', {name: 'Studio'});
     expect(card.querySelector('[data-portrait="15"]')).toBeVisible();
     fireEvent.keyDown(card, { key: 'Escape' });
@@ -333,8 +334,12 @@ describe('project group label', () => {
     render(<ProjectSessionGroup group={group} renderSession={() => <div>Chat</div>} />);
     const trigger = screen.getByRole('button', { name: 'Studio' });
     expect(trigger.querySelector('.lucide-folder-open')).toBeVisible();
-    await userEvent.click(trigger);
+    const user = userEvent.setup();
+    await user.click(trigger);
     expect(trigger.querySelector('.lucide-folder')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await user.unhover(trigger);
+    await user.hover(trigger);
     const card = await screen.findByRole('dialog', { name: 'Studio' });
     expect(card).not.toHaveTextContent('0 running');
     expect(card).not.toHaveTextContent('Primary folder');
@@ -358,7 +363,7 @@ describe('project group label', () => {
     expect(projectGroupLabelClassName.split(' ')).not.toContain('uppercase');
   });
 
-  it('collapses and expands a project chat group', () => {
+  it('toggles project chats without requesting the project preview on click', async () => {
     const group = {
       path: 'D:\\Code-Agent',
       label: 'Code-Agent',
@@ -369,9 +374,13 @@ describe('project group label', () => {
     const toggle = screen.getByRole('button', { name: 'Code-Agent' });
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('项目分析测试')).toBeVisible();
-    fireEvent.click(toggle);
+    projectRpc.mockClear();
+    await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByText('项目分析测试')).not.toBeInTheDocument();
+    expect(projectRpc).not.toHaveBeenCalled();
+    await userEvent.click(toggle);
+    expect(screen.getByText('项目分析测试')).toBeVisible();
   });
 
   it('edits linked folders via the project context menu and defaults to reference access', async () => {
@@ -408,7 +417,7 @@ describe('project group label', () => {
     expect(screen.getByText('旗舰项目')).toBeVisible();
     const folder = screen.getByRole('button', { name: '旗舰项目' });
     expect(folder).not.toHaveAttribute('title');
-    fireEvent.focus(folder);
+    await userEvent.hover(folder);
     const card = await screen.findByRole('dialog', { name: '旗舰项目' });
     expect(within(card).getByText('D:\\Code-Agent')).toBeInTheDocument();
     expect(window.localStorage.getItem(PROJECT_ALIAS_STORAGE_KEY)).toContain('旗舰项目');

@@ -516,7 +516,7 @@ const ProjectGroupView = React.memo(function ProjectGroupView({
           </button>
         </div>
       </div>}
-      <CollapsibleContent className="codepro-disclosure-content">
+      <CollapsibleContent className="codepro-disclosure-content project-chats">
         <div className="ml-3 pl-2.5 pt-1">
           {group.sessions.length === 0 ? (
             <div className="flex min-h-7 items-center pl-3 text-sm text-text-secondary">

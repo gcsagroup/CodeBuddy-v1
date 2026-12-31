@@ -55,6 +55,13 @@
   animation: codepro-disclosure-close 280ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Short project lists reach the row's minimum height early with the default ease-out. */
+.codepro-disclosure-content.project-chats[data-state='closed'] {
+  animation-duration: 240ms;
+  animation-timing-function: ease-in-out;
+  mask-image: linear-gradient(black calc(100% - 18px), transparent);
+}
+
 /* New operation rows share a paint-only entrance, regardless of tool kind.
    Settled history has no live marker, so reopening it never replays the rows. */
 [data-live-operations] .goose-message-tool,

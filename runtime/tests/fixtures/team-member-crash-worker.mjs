@@ -47,6 +47,8 @@ async function main() {
     members: [{ id: 'worker', role: { id: memberRole.id, revision: memberRole.revision } }],
   }] });
   const { sessionId } = await request('session/new', { cwd: input.root, mcpServers: [], _meta: { enabledExtensions: ['developer'] } });
+  // The child has to write the isolated ledger before crash recovery is testable.
+  await request('session/set_mode', { sessionId, modeId: 'workspace-write' });
   await request('_codebuddy/teams/select', { sessionId, id: team.id, revision: team.revision, expectedRevision: 0 });
   const parentId = host.driver.nativeSessionId(sessionId);
   const harnessRequire = createRequire(new URL('../../harness/package.json', import.meta.url));

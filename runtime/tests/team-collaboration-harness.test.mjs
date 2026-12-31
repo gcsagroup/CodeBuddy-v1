@@ -1027,10 +1027,22 @@ test('a late independent rejection reopens accepted work and survives cold recov
   const call=(name,args)=>f.native.callTool(group.rootId,name,args,{onPermission:()=>true});
   const last=async(id,name)=>(await f.native.history(id)).events.findLast(e=>e.type==='tool/call'&&e.data.name===name).data.callId;
   const check={name:shell,arguments:{command:'node -e "process.exit(0)"'}};
-  // Exercise child-process capture with this test's runtime, not an unrelated
-  // older Node from PATH (which lacks the authorized Windows pipe backport).
+  // Native pipe creation can fail inside a restricted Windows job before
+  // the CLI runs. Use private files for the two streams and verify both.
   const nodeExecutable=process.platform==='win32'?`& '${process.execPath.replaceAll("'","''")}'`:`'${process.execPath.replaceAll("'", "'\\''")}'`;
-  const checkContract={name:shell,arguments:{command:nodeExecutable+' -e "const r=require(\'node:child_process\').spawnSync(process.execPath,[\'cli.mjs\'],{encoding:\'utf8\'});const a=require(\'node:assert/strict\');a.equal(r.error,undefined);a.equal(r.status,2);JSON.parse(r.stderr);"'}};
+  const probe = `const fs=require('node:fs'),a=require('node:assert/strict');
+    const dir=fs.mkdtempSync('.review-'),out=dir+'/out',err=dir+'/err';
+    const stdout=fs.openSync(out,'wx'),stderr=fs.openSync(err,'wx');
+    try {
+      const r=require('node:child_process').spawnSync(process.execPath,['cli.mjs'],{stdio:['ignore',stdout,stderr]});
+      a.equal(r.error,undefined);a.equal(r.status,2);a.equal(r.signal,null);
+      a.equal(fs.readFileSync(out,'utf8'),'');
+      const line=fs.readFileSync(err,'utf8').replace(/\\r?\\n$/,'');
+      a.doesNotMatch(line,/[\\r\\n]/);a.ok(JSON.parse(line).error);
+    } finally {
+      fs.closeSync(stdout);fs.closeSync(stderr);fs.unlinkSync(out);fs.unlinkSync(err);fs.rmdirSync(dir);
+    }`;
+  const checkContract={name:shell,arguments:{command:nodeExecutable+' -e "' + probe + '"'}};
   const author=f.plan([
     {name:'write',arguments:{file_path:'cli.mjs',content:'process.stderr.write("Usage\\nsecond line\\n");process.exitCode=2;'}},
     {name:'team_task_submit',arguments:{task_id:'task-1',expected_revision:2,artifacts:['cli.mjs'],summary:'CLI ready'}},
@@ -2311,9 +2323,14 @@ test('a blocked lead receives a native tool failure and coordinates owner cleanu
     if(key===worker&&done===1){
       jobId=messageText(body.messages.findLast(message=>message.role==='tool')).match(/started background job (\S+)/)?.[1];
       assert.ok(jobId);f.plans.get(worker)[1].arguments.job_id=jobId;
+        f.plans.get(worker)[2].arguments.job_id=jobId;
       ready.resolve();await release.promise;
     }
-    if(key===worker&&done===2)settled.resolve();
+    // Cancellation is only a request. Observe terminal status before the lead retries.
+    if(key===worker&&done===3){
+      assert.match(messageText(body.messages.findLast(m=>m.role==='tool')), /\[status: killed[,\]]/);
+      settled.resolve();
+    }
     if(key===main&&done===2)await ready.promise;
     if(key===main&&done===3)blocked=body.messages.findLast(message=>message.role==='tool');
     if(key===main&&done===4){release.resolve();await settled.promise;}
@@ -2324,6 +2341,7 @@ test('a blocked lead receives a native tool failure and coordinates owner cleanu
   worker=f.plan([
     {name:shell,arguments:{command:process.platform==='win32'?`& '${process.execPath.replaceAll("'","''")}' held-server.mjs`:`'${process.execPath}' held-server.mjs`,run_in_background:true}},
     {name:'job_kill',arguments:{job_id:'pending'}},
+    {name:'job_output',arguments:{job_id:'pending',wait:true,timeout_ms:10000}},
     {name:'write',arguments:{file_path:'after-release.txt',content:'Member completed after actual job settlement'}},
   ]);
   main=f.plan([
@@ -2342,10 +2360,11 @@ test('a blocked lead receives a native tool failure and coordinates owner cleanu
   const results=commands.map(call=>events.find(event=>event.type==='tool/result'&&event.data.message.toolCallId===call.data.callId));
   assert.equal(results[0].data.message.isError,true);
   assert.equal(results[0].data.meta?.codebuddyDelivery?.kind,undefined,'The blocked command never became an execution receipt');
-  assert.equal(results[1].data.meta.codebuddyDelivery.exit,0);
+  assert.equal(results[1].data.meta?.codebuddyDelivery?.exit,0,messageText(results[1].data.message));
   assert.equal(events.filter(event=>event.type==='tool/call'&&event.data.name==='job_kill').length,0,'The lead must not acquire another member job controls');
   const child=(await f.children(group.sessionId))[0];
-  assert.equal((await f.native.history(child.id)).events.filter(event=>event.type==='tool/call'&&event.data.name==='job_kill').length,1);
+  const history=await f.native.history(child.id);
+  assert.equal(history.events.filter(event=>event.type==='tool/call'&&event.data.name==='job_kill').length,1);
 });
 
 test('Team coordination releases an owned job output wait without releasing its live workspace lease', {timeout:45000}, async t=>{
@@ -2360,12 +2379,17 @@ test('Team coordination releases an owned job output wait without releasing its 
         assert.ok(jobId);
         f.plans.get(worker)[1].arguments.job_id=jobId;
         f.plans.get(worker)[2].arguments.job_id=jobId;
+        f.plans.get(worker)[3].arguments.job_id=jobId;
       }
       if(key===worker&&done===2){
         assert.match(messageText(body.messages.findLast(m=>m.role==='tool')),/running/,'Coordination must not report completion or kill the producer');
         assert.ok(body.messages.some(m=>m.role==='user'&&messageText(m).includes('COORDINATE_OWNED_JOB')),'Native inbox is consumed by the next model step');
       }
-      if(key===worker&&done===3)settled.resolve();
+      // Cancellation is only a request. Observe terminal status before the lead retries.
+      if(key===worker&&done===4){
+        assert.match(messageText(body.messages.findLast(m=>m.role==='tool')), /\[status: killed[,\]]/);
+        settled.resolve();
+      }
       if(key===main&&done===2){await waiting.promise;await delay(50);}
       if(key===main&&done===3)blocked=body.messages.findLast(m=>m.role==='tool');
       if(key===main&&done===4)await settled.promise;
@@ -2378,6 +2402,7 @@ test('Team coordination releases an owned job output wait without releasing its 
     {name:shell,arguments:{command:process.platform==='win32'?`& '${process.execPath.replaceAll("'","''")}' producer.mjs`:`'${process.execPath}' producer.mjs`,run_in_background:true}},
     {name:'job_output',arguments:{job_id:'pending',wait:true,timeout_ms:600000}},
     {name:'job_kill',arguments:{job_id:'pending'}},
+    {name:'job_output',arguments:{job_id:'pending',wait:true,timeout_ms:10000}},
     {name:'write',arguments:{file_path:'coordinated.txt',content:'Owner explicitly stopped its producer.'}},
   ]);
   main=f.plan([
@@ -2393,6 +2418,8 @@ test('Team coordination releases an owned job output wait without releasing its 
   const child=(await f.children(group.sessionId))[0];
   const history=await f.native.history(child.id);
   assert.equal(history.events.filter(e=>e.type==='tool/call'&&e.data.name==='job_kill').length,1);
+  const lead=await f.native.history(group.rootId);
+  assert.equal(lead.events.filter(e=>e.data.meta?.codebuddyDelivery?.tool===shell && e.data.meta.codebuddyDelivery.exit===0).length,1);
   assert.equal(history.events.filter(e=>e.type==='tool/call'&&e.data.name===shell).length,1,'The producer was not restarted on wait release');
 });
 

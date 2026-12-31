@@ -13,7 +13,10 @@ export function taskInput(root, ctx) {
 export function taskRoot(ctx, parent) {
   let root = parent;
   const seen = new Set();
-  while (root.session.header.parentSession) {
+  // Forks also carry parentSession for history. Only delegated agents
+  // inherit their parent’s task budget, including a child of a fork.
+  while (root.session.header.origin === 'subagent') {
+    if (!root.session.header.parentSession) throw new Error('Team budget owner is unavailable');
     if (seen.has(root.id)) throw new Error('Invalid native parent chain');
     seen.add(root.id);
     root = ctx.agents.get(root.session.header.parentSession);

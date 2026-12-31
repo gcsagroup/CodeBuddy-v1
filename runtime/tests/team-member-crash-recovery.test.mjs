@@ -74,7 +74,9 @@ for (const phase of ['creation-ack', 'pending-notice']) test(`v2 team crash reco
       if (key === 'child') {
         assert.equal(body.model, 'member-model');
         assert.equal(body.reasoning_effort, 'low');
-        if (!done.length) return reply('', { id: effectCallId, name: shellName, args: { command, description: 'Append one isolated crash evidence line', timeoutMs: 5000 } });
+        // Wait for the actual effect within the worker's crash deadline.
+        // A short shell timeout can promote the command before the barrier.
+        if (!done.length) return reply('', { id: effectCallId, name: shellName, args: { command, description: 'Append one isolated crash evidence line' } });
         assert.equal(done.length, 1, 'the original child action must have exactly one actual tool receipt');
         childAfterEffect.resolve();
         if (phase === 'creation-ack') { hold(); return; }
@@ -138,6 +140,7 @@ for (const phase of ['creation-ack', 'pending-notice']) test(`v2 team crash reco
   assert.equal(childPrefix.events.filter(event => event.type === 'tool/call' && event.data.callId === effectCallId).length, 1);
   assert.equal(childPrefix.events.filter(event => event.type === 'user/message' && event.data.id === barrier.initialMessageId).length, 1);
   const countEffects = async () => (await readFile(effect, 'utf8')).trim().split(/\r?\n/).filter(Boolean);
+  assert.match(JSON.stringify(effectReceipts[0].data.message.content), /TEAM_EFFECT_RECORDED/);
   assert.deepEqual(await countEffects(), ['TEAM_EFFECT_ONCE']);
   const notices = parentPrefix.events.flatMap(event => event.type === 'agent/inbox/spliced' ? event.data.inserted : [])
     .filter(message => message.source?.kind === 'subagent-settled' && message.source.senderSessionId === barrier.childId);

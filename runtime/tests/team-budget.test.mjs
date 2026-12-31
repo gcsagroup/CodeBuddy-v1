@@ -1,6 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {withTeamBudget} from '../harness/team-budget.mjs';
+import {taskRoot, withTeamBudget} from '../harness/team-budget.mjs';
+
+test('a conversation fork owns a new task while its actual children share that task', () => {
+  const fork = { id: 'fork', session: { header: { parentSession: 'archived', isSeeded: true } } };
+  const member = { id: 'worker', session: { header: { parentSession: fork.id, isSeeded: true, origin: 'subagent' } } };
+  const ctx = { agents: new Map([[fork.id, fork]]) };
+  assert.equal(taskRoot(ctx, member), fork);
+  ctx.agents.set('archived', { id: 'archived', session: { header: {} } });
+  assert.equal(taskRoot(ctx, fork), fork);
+  ctx.agents.delete(fork.id);
+  assert.throws(() => taskRoot(ctx, member), /owner is unavailable/);
+});
 
 test('parallel admission shares a root cap; settled and reused members count once',async()=>{
   const log=[{type:'user/message',time:10,data:{id:'input',source:{kind:'user'}}},

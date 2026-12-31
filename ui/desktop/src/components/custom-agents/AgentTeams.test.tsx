@@ -99,6 +99,15 @@ it('applies collaboration directly without a mode picker', async () => {
   await waitFor(() => expect(getNextChatAgent()).toEqual({ kind: 'team', id: team.id, revision: 1, collaboration: 'workgroup' }));
 });
 
+it('distinguishes the personal copy from its namesake template', async () => {
+  request.mockResolvedValue({ teams: [team], presets: [{ ...team, id: 'template' }] });
+  mount();
+  await screen.findByRole('button', { name: '查看团队 测试团队 · 我的团队' });
+  expect(screen.getByRole('button', { name: '查看团队 测试团队 · 默认团队' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /我的团队\s*1$/ }));
+  expect(screen.getByRole('button', { name: '查看团队 测试团队' })).toBeVisible();
+});
+
 it('filters by the member name used by the team, then pages only through those results', async () => {
   const matching = (id: string, name: string): AgentTeam => ({
     ...team, id, name,
@@ -110,6 +119,8 @@ it('filters by the member name used by the team, then pages only through those r
   const search = { name: '搜索团队' };
   fireEvent.change(screen.getByRole('searchbox', search), { target: { value: '交互评审' } });
   expect(screen.getAllByRole('article')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: /全部团队\s*2$/ })).toBeVisible();
+  expect(screen.getByRole('button', { name: /我的团队\s*2$/ })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: '查看团队 第一队' }));
   expect(screen.getByRole('button', { name: '上一个团队' })).toBeDisabled();
   fireEvent.click(screen.getByRole('button', { name: '下一个团队' }));
@@ -826,17 +837,20 @@ it('keeps a draft on return and only discards it after explicit confirmation', a
   expect(request.mock.calls.every(([method]) => method.endsWith('/list'))).toBe(true);
 });
 
-it('gives a reused role a distinct team avatar without modifying its source', async () => {
+it('marks existing roles and gives reused members distinct names and avatars without changing the source', async () => {
   const view = mount();
   view.props.avatars.push('🤖', '🎨');
   view.rerender(<AgentTeams {...view.props} />);
   fireEvent.click(await screen.findByRole('button', { name: '创建团队' }));
   fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
-  for (const avatar of ['🤖', '🎨']) {
+  for (const [index, avatar] of ['🤖', '🎨'].entries()) {
     fireEvent.click(screen.getAllByRole('button', { name: '添加成员' })[0]);
+    expect(screen.getByText('已在团队，可再次添加')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: '选择 开发角色' }));
+    expect(screen.getByDisplayValue(`开发角色 ${index + 2}`)).toBeVisible();
     expect(screen.getAllByText(avatar).length).toBeGreaterThan(0);
   }
+  expect(role.name).toBe('开发角色');
   expect(role.avatar).toBe('app-logo');
 });
 

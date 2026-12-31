@@ -445,6 +445,38 @@ export function presetExamples(key: string, locale: string) {
 
 type Identity = Pick<AgentProfile, 'id' | 'revision' | 'name'>;
 
+// Disambiguate only in the UI. Always edit, save and select the original identity.
+export function librarySources(items: Identity[], defaults: Identity[], mine: string, preset: string) {
+  const builtin = new Set(defaults.map(item => item.id));
+  const groups = new Map<string, Identity[]>();
+  for (const item of items) {
+    if (!item.id) continue;
+    const key = item.name.trim().toLocaleLowerCase();
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+  const labels = new Map<string, string>();
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    for (const standard of [false, true]) {
+      const sameSource = group.filter(item => builtin.has(item.id) === standard);
+      const label = standard ? preset : mine;
+      sameSource.forEach((item, i) => labels.set(item.id!, sameSource.length > 1 ? `${label} ${i + 1}` : label));
+    }
+  }
+  return labels;
+}
+
+export function agentDisplayName(profiles: AgentProfile[], presets: AgentPreset[] = [], locale: string) {
+  const labels = librarySources(profiles, presets.map(item => item.profile),
+    selectNativeText(locale, 'Mine', '我的', '我的'), selectNativeText(locale, 'Default', '默认', '預設'));
+  return (item: Pick<AgentProfile, 'id' | 'name'>) => {
+    const label = item.id && labels.get(item.id);
+    return label ? `${item.name} · ${label}` : item.name;
+  };
+}
+
 function versionMatches<T>(entry:Translation<T>,value:Identity) {
   if (value.revision == null) return false;
   return typeof entry.revision === 'number'

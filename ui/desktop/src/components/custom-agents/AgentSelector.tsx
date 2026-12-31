@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, UsersRound, X } from 'lucide-react';
 import { AppEvents } from '../../constants/events';
 import { useIntl } from '../../i18n';
-import { positionName, presetName, presentPreset, presentTeam } from './presetDisplay';
+import { agentDisplayName, librarySources, positionName, presetName, presentPreset, presentTeam } from './presetDisplay';
 import {
   getNextChatAgent,
   matchingAgentDraft,
@@ -45,9 +45,9 @@ export function AgentSelector({
   const loadFailure = intl.formatMessage({ id: 'agentSelector.couldNotLoadAgentsAndTeams', defaultMessage: 'Could not load agents and teams' });
   const [profiles, setProfiles] = useState<AgentProfile[]>([]);
   const [sourcePresets, setPresets] = useState<AgentPreset[]>([]);
-  const [sourceTeams, setTeams] = useState<AgentTeam[]>([]);
+  const [sourceTeams, setTeams] = useState<{ mine: AgentTeam[]; defaults: AgentTeam[] }>({ mine: [], defaults: [] });
   const presets = sourcePresets.map(preset => presentPreset(preset, intl));
-  const teams = sourceTeams.map(team => ({ ...team, name: presetName(team, intl) }));
+  const teams = [...sourceTeams.mine, ...sourceTeams.defaults].map(team => ({ ...team, name: presetName(team, intl) }));
   const [pending, setPending] = useState(false);
   const [effective, setEffective] = useState<Pick<AgentProfile, 'id' | 'name' | 'revision'>>();
   const effectiveName = effective && presetName(effective, intl);
@@ -118,7 +118,7 @@ export function AgentSelector({
       if (current !== generation.current) return;
       setProfiles(list.profiles);
       setPresets(list.presets ?? []);
-      setTeams([...(list.teams ?? []), ...(list.teamPresets ?? [])]);
+      setTeams({ mine: list.teams ?? [], defaults: list.teamPresets ?? [] });
       setLoaded(true);
       setSelection(chosen?.selection ?? { revision: 0, profile: null, legacy: false });
       setUnavailable(chosen?.unavailable ?? []);
@@ -289,11 +289,19 @@ export function AgentSelector({
       (profile) => profile.id === selection.profile?.id && (profile.revision ?? 0) > (selection.profile?.revision ?? 0)
     ));
   const teamText = useTeamText();
+  const displayName = agentDisplayName(uniqueProfiles, presets, intl.locale);
+  const teamSources = librarySources(teams, sourceTeams.defaults, teamText('mine'), teamText('defaults'));
+  const displayTeam = (team: Pick<AgentTeam, 'id' | 'name'>) => {
+    const source = teamSources.get(team.id);
+    return source ? `${team.name} · ${source}` : team.name;
+  };
+  const selectionName = selectedSlot ? selected?.name : positionTeam ? displayTeam(positionTeam)
+    : selected && displayName({ id: selectedId, name: selected.name });
   const selectedMode = sessionId
     ? configuration?.kind === 'team' ? configuration.collaboration : null
     : draftTeam && typeof draftId === 'object' && draftId?.kind === 'team' && !draftId.slotId ? draftId.collaboration : null;
   const modeLabel = selectedMode === null ? '' : teamText(selectedMode === 'workgroup' ? 'workgroupMode' : 'delegationMode');
-  const roleSummary = [selected?.name, modeLabel].filter(Boolean).join(' · ');
+  const roleSummary = [selectionName, modeLabel].filter(Boolean).join(' · ');
   const unavailableLabel = intl.formatMessage({ id: 'agentSelector.agentUnavailable', defaultMessage: 'Agent unavailable' });
   const defaultLabel = intl.formatMessage({ id: 'agentSelector.defaultAssistant', defaultMessage: 'Default assistant' });
   const searchLabel = intl.formatMessage({ id: 'agentSelector.searchAgentsAndTeams', defaultMessage: 'Search agents and teams' });
@@ -313,7 +321,7 @@ export function AgentSelector({
             </span>
             <button
               type="button"
-              aria-label={intl.formatMessage({ id: 'agentSelector.remove', defaultMessage: 'Remove ' }) + (selected?.name ?? intl.formatMessage({ id: 'agentSelector.unavailableAgent', defaultMessage: 'unavailable agent' }))}
+              aria-label={intl.formatMessage({ id: 'agentSelector.remove', defaultMessage: 'Remove ' }) + (selectionName ?? intl.formatMessage({ id: 'agentSelector.unavailableAgent', defaultMessage: 'unavailable agent' }))}
               title={intl.formatMessage({ id: 'agentSelector.removeSelection', defaultMessage: 'Remove selection' })}
               disabled={saving || !loaded}
               className="codepro-selected-agent-remove absolute inset-0 inline-flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
@@ -322,7 +330,7 @@ export function AgentSelector({
               <X size={15} aria-hidden="true" />
             </button>
           </span>
-          <span className="min-w-0 truncate">{selected?.name ?? unavailableLabel}</span>
+          <span className="min-w-0 truncate">{selectionName ?? unavailableLabel}</span>
         </div>
       )}
       <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -404,12 +412,12 @@ export function AgentSelector({
                 className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"
               >
                 <AgentAvatar identity={profile.id} avatar={profile.avatar} className="size-4 shrink-0" />
-                <span className="min-w-0 truncate">{profile.name}</span>
+                <span className="min-w-0 truncate">{displayName(profile)}</span>
               </DropdownMenuRadioItem>
             ))}
             {teams.length > 0 && <DropdownMenuLabel className="text-[11px] font-normal text-text-secondary">{intl.formatMessage({ id: 'agentSelector.teams', defaultMessage: 'Teams' })}</DropdownMenuLabel>}
-            {teams.filter(team => !query.trim() || team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, query.trim() ? undefined : 5).map(team => <DropdownMenuRadioItem key={team.id} value={teamKey(team.id)} indicator="none" disabled={saving || !loaded || selection.legacy} className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"><AgentAvatar identity={team.id} avatar={team.avatar} className="size-4 shrink-0" /><span className="min-w-0 truncate">{team.name}</span></DropdownMenuRadioItem>)}
-            {configuration?.kind === 'team-member' && <DropdownMenuRadioItem value={selectedId} disabled className="h-9 gap-2 rounded-lg py-2 text-xs leading-5">{selected?.name}</DropdownMenuRadioItem>}
+            {teams.filter(team => !query.trim() || team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).slice(0, query.trim() ? undefined : 5).map(team => <DropdownMenuRadioItem key={team.id} value={teamKey(team.id)} indicator="none" disabled={saving || !loaded || selection.legacy} className="h-9 gap-2 rounded-lg py-2 text-xs leading-5"><AgentAvatar identity={team.id} avatar={team.avatar} className="size-4 shrink-0" /><span className="min-w-0 truncate">{displayTeam(team)}</span></DropdownMenuRadioItem>)}
+            {configuration?.kind === 'team-member' && <DropdownMenuRadioItem value={selectedId} disabled className="h-9 gap-2 rounded-lg py-2 text-xs leading-5">{selectionName}</DropdownMenuRadioItem>}
             {query.trim() && !visibleProfiles.length && !teams.some(team => team.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && (
               <p className="px-2 py-3 text-xs text-text-secondary">{intl.formatMessage({ id: 'agentSelector.noMatchingAgentsOrTeams', defaultMessage: 'No matching agents or teams' })}</p>
             )}
@@ -420,7 +428,7 @@ export function AgentSelector({
             </DropdownMenuItem>
           )}
           {pending && <p role="status" className="px-2 py-2 text-xs text-text-secondary">
-            {intl.formatMessage({ id: 'agentSelector.nextTaskUsesNextCurrentSelectionIs', defaultMessage: 'Next task uses {next}. Current selection is still {current}.' }, { next: selected?.name ?? defaultLabel, current: effectiveName ?? defaultLabel })}
+            {intl.formatMessage({ id: 'agentSelector.nextTaskUsesNextCurrentSelectionIs', defaultMessage: 'Next task uses {next}. Current selection is still {current}.' }, { next: selectionName ?? defaultLabel, current: effectiveName ?? defaultLabel })}
           </p>}
           {(configuration?.mainOverride || !sessionId && typeof draftId === 'object' && draftId?.mainOverride) && (
             <DropdownMenuItem disabled={saving} onSelect={() => {

@@ -95,27 +95,46 @@ async function openEditableCopy() {
   fireEvent.click(await screen.findByRole('menuitem', { name: '复制智能体' }));
   await screen.findByLabelText('名称');
 }
+it('distinguishes namesakes in the directory and opens the original identities', async () => {
+  const personal = { ...profile, name: preset.profile.name };
+  request.mockImplementation(async (method: string) =>
+    method.endsWith('/list') ? { profiles: [personal], avatars: ['🤖'] }
+      : method.endsWith('/catalog') ? { ...catalog, presets: [preset] } : {}
+  );
+  render(<CustomAgents />);
+  const mine = await screen.findByRole('button', { name: '查看智能体 前端开发工程师 · 我的' });
+  expect(screen.getByRole('button', { name: '查看智能体 前端开发工程师 · 默认' })).toBeVisible();
+  fireEvent.click(mine);
+  expect(await screen.findByRole('heading', { name: personal.name })).toBeVisible();
+  expect(screen.getByRole('button', { name: '查看智能体 前端开发工程师 · 默认' })).toBeVisible();
+});
+
 it('filters only templates by category, combines search and allows clearing a zero-match category', async () => {
   const meeting = {
     ...preset, key: 'meeting-notes-specialist', tags: ['决议'],
     profile: { ...preset.profile, name: '会议纪要助手', id: 'builtin-notes' },
   };
+  const design = { ...preset, key: 'ui-designer', profile: { ...preset.profile, id: 'builtin-design', name: '设计师' } };
   request.mockImplementation(async (method: string) =>
     method.endsWith('/list') ? { profiles: [profile], avatars: ['🤖'] }
-      : method.endsWith('/catalog') ? { ...catalog, presets: [preset, meeting] } : {}
+      : method.endsWith('/catalog') ? { ...catalog, presets: [preset, meeting, design] } : {}
   );
   render(<CustomAgents />);
   const group = within(await screen.findByRole('group', { name: '模板分类' }));
+  expect(screen.getByRole('heading', { name: '从任务开始' })).toBeVisible();
   const development = group.getByRole('button', { name: '软件开发' });
   fireEvent.click(development);
   expect(development).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByRole('heading', { name: '写作搭档' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: '会议纪要助手' })).toBeNull();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: '决议' } });
+  expect(screen.queryByRole('heading', { name: '从任务开始' })).toBeNull();
   expect(screen.queryAllByRole('article')).toHaveLength(0);
   fireEvent.click(group.getByRole('button', { name: '全部' }));
   expect(screen.getByRole('heading', { name: '会议纪要助手' })).toBeVisible();
   expect(screen.getAllByRole('article')).toHaveLength(1);
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+  expect(screen.getByRole('heading', { name: '从任务开始' })).toBeVisible();
   expect(getNextChatAgent()).toBeNull();
 });
 
@@ -243,7 +262,7 @@ it('keeps preset tags in a saved copy and lets IME confirm text before committin
   expect(tags).toHaveValue('无障碍');
   expect(screen.queryByRole('button', { name: '删除标签 无障碍' })).toBeNull();
   await user.keyboard('{Enter}');
-  await user.click(screen.getByRole('button', { name: '保存为副本' }));
+  await user.click(screen.getByRole('button', { name: '保存' }));
   await waitFor(() =>
     expect(request).toHaveBeenCalledWith('_codebuddy/agents/save', {
       profile: expect.objectContaining({ tags: ['组件开发', '交互实现', '无障碍'] }),
@@ -390,6 +409,7 @@ it('folds groups independently and reveals matches without losing the original f
   );
   render(<CustomAgents />);
   const mine = await screen.findByRole('button', { name: /我的智能体.*1/ });
+  expect(screen.getAllByRole('button', { name: /^我的智能体/ })).toEqual([mine]);
   const defaults = screen.getByRole('button', { name: /默认模板.*1/ });
   await user.click(mine);
   expect(mine).toHaveAttribute('aria-expanded', 'false');
@@ -575,7 +595,7 @@ it.each(['team', 'agent'])('drops the old %s offer when customizing the selectio
   } else {
     fireEvent.click(screen.getByRole('button', { name: '编辑' }));
     fireEvent.change(screen.getByLabelText('名称'), { target: { value: '修改中的角色' } });
-    expect(screen.getByRole('button', { name: '保存为副本' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '保存' })).toBeEnabled();
   }
   expect(screen.queryByRole('button', { name: '使用所选配置开始新任务' })).not.toBeInTheDocument();
   expect(getNextChatAgent()).toBeNull();
@@ -673,7 +693,7 @@ it('opens a template in the existing editor and preserves the draft when adding 
   expect(screen.getByLabelText('名称')).toHaveValue('前端开发工程师');
   expect(screen.queryByLabelText('模型')).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '我的前端助手' } });
-  fireEvent.click(screen.getByRole('button', { name: '保存为副本' }));
+  fireEvent.click(screen.getByRole('button', { name: '保存' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('保存失败');
   expect(screen.getByLabelText('名称')).toHaveValue('我的前端助手');
   expect(preset.profile.name).toBe('前端开发工程师');

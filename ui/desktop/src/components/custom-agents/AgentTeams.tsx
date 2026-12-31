@@ -12,7 +12,7 @@ import { ConfirmationModal } from '../ui/ConfirmationModal';
 import { artworkFor, copyAvatar, portraitPNG } from './PresetArtwork';
 import { readAvatar } from './AgentAvatar';
 import { useAgentText } from './agentMessages';
-import { agentFieldClass, mergeAgentProfileChange } from './AgentConfigurationFields';
+import { agentFieldClass, agentNamePrefix, mergeAgentProfileChange } from './AgentConfigurationFields';
 import {
   teamRequest,
   teamTaskBoundary,
@@ -27,7 +27,7 @@ import {
 } from './agentApi';
 import { matchingAgentDraft, setNextChatAgent, teamSelectionMode } from '../../utils/nextChatAgent';
 import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
-import { presentTeam } from './presetDisplay';
+import { agentDisplayName, librarySources, presentTeam } from './presetDisplay';
 import { AppEvents } from '../../constants/events';
 import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AgentTeamCard } from './AgentTeamCard';
@@ -568,6 +568,16 @@ export function AgentTeams({
       setEditTarget({ kind: 'team' });
       showEditor(true);
     } else {
+      const owner = editorRef.current;
+      if (!owner) return;
+      const names = new Set([owner.draft.main, ...owner.draft.members].map(
+        slot => slot.overrides.name ?? owner.sources[slot.id]?.name
+      ));
+      const overrides: TeamSlotDraft['overrides'] = avatar ? { avatar } : {};
+      for (let n = 2; names.has(overrides.name ?? source.name); n++) {
+        const suffix = ` ${n}`;
+        overrides.name = agentNamePrefix(source.name, suffix.length).trimEnd() + suffix;
+      }
       const id = crypto.randomUUID();
       setEditor((value) =>
         value
@@ -577,7 +587,7 @@ export function AgentTeams({
                 ...value.draft,
                 members: [
                   ...value.draft.members,
-                  { id, role: roleReference(source), duty: '', overrides: avatar ? { avatar } : {} },
+                  { id, role: roleReference(source), duty: '', overrides },
                 ],
               },
               sources: { ...value.sources, [id]: structuredClone(source) },
@@ -644,15 +654,17 @@ export function AgentTeams({
     });
   }
   const search = query.trim().toLocaleLowerCase();
-  const visibleTeams = [
-    ...(sourceFilter === 'preset' ? [] : teams),
-    ...(sourceFilter === 'mine' ? [] : presets.map(team => presentTeam(team, intl))),
-  ].filter((team) => {
+  const matches = (team: AgentTeam) => {
     if (!search) return true;
     const names = [team.main, ...team.members].map((slot) => slot.overrides?.name || slot.profile.name);
     return [team.name, team.description, ...team.tags, ...names]
       .some((text) => text?.toLocaleLowerCase().includes(search));
-  });
+  };
+  const mine = teams.filter(matches);
+  const defaults = presets.map(team => presentTeam(team, intl)).filter(matches);
+  const visibleTeams = sourceFilter === 'mine' ? mine
+    : sourceFilter === 'preset' ? defaults : [...mine, ...defaults];
+  const teamSources = librarySources(visibleTeams, defaults, t('mine'), t('defaults'));
   const sourceTeam = view && [...teams, ...presets].find((team) => team.id === view.id);
   const viewed = sourceTeam && presentTeam(sourceTeam, intl);
   const index = visibleTeams.findIndex((team) => team.id === viewed?.id);
@@ -900,9 +912,9 @@ export function AgentTeams({
           <div className="studio-team-filter flex flex-wrap gap-1" role="group" aria-label={t('sourceFilter')}>
             {(
               [
-                ['all', 'all', teams.length + presets.length],
-                ['mine', 'mine', teams.length],
-                ['preset', 'defaults', presets.length],
+                ['all', 'all', mine.length + defaults.length],
+                ['mine', 'mine', mine.length],
+                ['preset', 'defaults', defaults.length],
               ] as const
             ).map(([value, label, count]) => (
               <button
@@ -940,6 +952,7 @@ export function AgentTeams({
               <AgentTeamCard
                 key={team.id}
                 team={team}
+                sourceLabel={teamSources.get(team.id)}
                 canApply={canApply}
                 viewRef={(button) => {
                   if (button) viewButtons.current.set(team.id, button);
@@ -967,6 +980,10 @@ export function AgentTeams({
         <AgentRolePicker
           kind={picker}
           profiles={profiles}
+          displayName={agentDisplayName(profiles, catalog.presets, intl.locale)}
+          memberIds={picker === 'member' && editor
+            ? new Set([editor.draft.main, ...editor.draft.members].map(slot => slot.role.id))
+            : undefined}
           onChoose={chooseRole}
           onClose={closePicker}
         />

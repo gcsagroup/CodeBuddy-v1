@@ -413,6 +413,7 @@ export function AgentDrafts({
             )}
             <MemberRolePicker
               slot={slot}
+              catalog={catalog}
               profiles={sources}
               currentName={name}
               disabled={locked}

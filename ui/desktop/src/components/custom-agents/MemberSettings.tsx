@@ -4,6 +4,7 @@ import { SearchableSelect } from '../ui/SearchableSelect';
 import { SlidersHorizontal } from 'lucide-react';
 import { useIntl } from '../../i18n';
 import { useTeamText } from './teamMessages';
+import { agentDisplayName } from './presetDisplay';
 import { buttonVariants } from '../ui/button';
 import {
   AgentConfigurationFields,
@@ -24,16 +25,18 @@ import {
 const buttonClass = buttonVariants({ variant: 'outline', size: 'sm' });
 
 export function MemberRolePicker({
-  slot, profiles, currentName, disabled, confirmChange, onReplace,
+  slot, profiles, catalog, currentName, disabled, confirmChange, onReplace,
 }: {
   slot: TeamSlotDraft;
   profiles: AgentProfile[];
+  catalog: AgentCatalog;
   currentName: string;
   disabled: boolean;
   confirmChange: boolean;
   onReplace: (profile: AgentProfile) => void;
 }) {
   const t = useTeamText();
+  const displayName = agentDisplayName(profiles, catalog.presets, useIntl().locale);
   const trigger = useRef<HTMLDivElement>(null);
   const [pending, setPending] = useState<AgentProfile>();
   return (
@@ -53,15 +56,15 @@ export function MemberRolePicker({
           else onReplace(next);
         }}
       >
-        <option value={slot.role.id}>{currentName}</option>
+        <option value={slot.role.id}>{displayName({ id: slot.role.id, name: currentName })}</option>
         {profiles.filter(profile => profile.id !== slot.role.id).map(profile => (
-          <option key={profile.id} value={profile.id}>{profile.name}</option>
+          <option key={profile.id} value={profile.id}>{displayName(profile)}</option>
         ))}
       </SearchableSelect>
       <ConfirmationModal
         isOpen={Boolean(pending)}
         title={t('replaceRole')}
-        message={t('replaceRoleHint', { name: pending?.name ?? '' })}
+        message={t('replaceRoleHint', { name: pending ? displayName(pending) : '' })}
         confirmLabel={t('replaceRole')}
         cancelLabel={t('cancel')}
         onCancel={() => setPending(undefined)}

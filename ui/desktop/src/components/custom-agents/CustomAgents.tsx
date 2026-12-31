@@ -10,7 +10,6 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   UsersRound,
-  FolderOpen,
   Plus,
   ArrowLeft,
   Check,
@@ -48,7 +47,7 @@ import {
 import { ProfileEditorFields, useTopicExamples } from './AgentEditorFields';
 import { AnimatedPortraits, copyAvatar } from './PresetArtwork';
 import { readAvatar } from './AgentAvatar';
-import { mergeAgentProfileChange } from './AgentConfigurationFields';
+import { agentNamePrefix, mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentDrafts } from './AgentDrafts';
 import { AgentTeams } from './AgentTeams';
 import { NewTaskOffer, type PendingSelection } from './NewTaskOffer';
@@ -61,7 +60,7 @@ import { notifyAgentSelectionReceipt } from './agentSelectionReceipt';
 import { AcpTransportError } from '../../acp/createWebSocketStream';
 import { useIntl } from '../../i18n';
 import { agentStarterKeys, agentStarterMessages, presetCategories } from './agentPresetPresentation';
-import { presentPreset, presetBrief, presetExamples } from './presetDisplay';
+import { agentDisplayName, presentPreset, presetBrief, presetExamples } from './presetDisplay';
 import { selectNativeText } from '../../utils/nativeLocalization';
 
 interface Choice {
@@ -87,7 +86,6 @@ const mergeSelectionTarget = (
   current?.sessionId === sessionId && current.selection.revision > selection.revision
     ? current
     : { sessionId, selection };
-const nameSegments = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 export function CustomAgents() {
   const t = useTeamText();
@@ -475,16 +473,13 @@ export function CustomAgents() {
     });
   }
   function copyName(name: string, suffix = '') {
-    // Leave room for the translated affix without splitting an emoji or combining mark.
-    const budget = 80 - agentText('copyName', { name: '' }).length - suffix.length;
-    let prefix = '';
-    for (const { segment } of nameSegments.segment(name)) {
-      if (prefix.length + segment.length > budget) break;
-      prefix += segment;
-    }
+    const prefix = agentNamePrefix(name, agentText('copyName', { name: '' }).length + suffix.length);
     return agentText('copyName', { name: prefix }) + suffix;
   }
   const filtering = Boolean(agentQuery.trim());
+  const skillHeading = (draft?.capabilityModes?.skills ?? draft?.capabilities) === 'inherit'
+    ? selectNativeText(intl.locale, 'Role skills', '角色自带技能', '角色自帶技能')
+    : agentText('supportingSkills');
   const closed = filtering ? filteredCollapsed : collapsed;
   const setClosed = filtering ? setFilteredCollapsed : setCollapsed;
   const groupHeading = (group: keyof typeof closed, title: string, count: number) => (
@@ -525,6 +520,7 @@ export function CustomAgents() {
   ];
   const visiblePresets = categories.find(category => category.id === categoryId)?.presets ?? matchingPresets;
   const visibleProfiles = filtering ? profiles.filter((profile) => matches(profile)) : profiles;
+  const displayName = agentDisplayName([...visibleProfiles, ...visiblePresets.map(p => p.profile)], visiblePresets, intl.locale);
   const detailPreset = catalog?.presets?.find((p) => p.profile.id === lastViewedAgent.current);
   function viewPreset(preset: AgentPreset) {
     beginDraft({
@@ -916,7 +912,7 @@ export function CustomAgents() {
                     )}
                     {Boolean(draft.skills.length) && (
                       <section className="studio-skill-list">
-                        <h3>{agentText('supportingSkills')}</h3>
+                        <h3>{skillHeading}</h3>
                         <ul>
                           {draft.skills.map(name => <li key={name}>{catalog.skills.find(skill=>skill.name===name)?.title || name}</li>)}
                         </ul>
@@ -1030,7 +1026,7 @@ export function CustomAgents() {
                 disabled={pristine || saveState?.status === 'unknown'}
                 className={buttonVariants({size:"sm", className:"border"})}
               >
-                {agentText(detailPreset && !draft.id ? 'saveAsCopy' : 'saveOnly')}
+                {agentText('saveOnly')}
               </button>
             ) : (
               <button
@@ -1118,18 +1114,6 @@ export function CustomAgents() {
                 ))}
               </div>
             )}
-            {tab === 'agents' && profiles.length > 0 && (
-              <button type="button" className="studio-mine" onClick={()=>{
-                setClosed(state=>({...state,mine:false}));
-                if (!visibleProfiles.length) {
-                  setAgentQuery('');
-                  setCollapsed(state=>({...state,mine:false}));
-                }
-                requestAnimationFrame(()=>studio.current?.querySelector<HTMLButtonElement>('#agent-mine-heading button')?.focus());
-              }}>
-                <FolderOpen size={16}/>{agentText('myAgents')}
-              </button>
-            )}
             {tab === 'agents' && (
               <div className="agent-library-search flex flex-wrap items-center gap-2.5">
                 <label className="relative min-w-0 flex-[1_1_12rem]">
@@ -1203,8 +1187,10 @@ export function CustomAgents() {
               <StudioLive value={draft} identity={draft.id ?? detailPreset?.profile.id}>
                     <h4>{t('model')}</h4>
                     <p>{draft.inference?.model?.modelId || t('inheritedModel')}</p>
-                    <h4>{agentText('supportingSkills')}</h4>
-                    <ul>{draft.skills.map(name=><li key={name}>{catalog.skills.find(skill=>skill.name===name)?.title || name}</li>)}</ul>
+                    {draft.skills.length > 0 && <>
+                      <h4>{skillHeading}</h4>
+                      <ul>{draft.skills.map(name=><li key={name}>{catalog.skills.find(skill=>skill.name===name)?.title || name}</li>)}</ul>
+                    </>}
               </StudioLive>
             </section>
           ) : (
@@ -1252,6 +1238,7 @@ export function CustomAgents() {
               </DialogDescription>
                 {!savedAgentId && (visibleProfiles.length + visiblePresets.length > 1) && (
                   <StudioRail
+                    displayName={displayName}
                     profiles={[...visibleProfiles, ...visiblePresets.map(p=>({...p.profile,description:presetBrief(p,intl.locale)}))]}
                     current={lastViewedAgent.current}
                     disabled={busy || needsSave || Boolean(saveState) || Boolean(deleteId)}
@@ -1274,7 +1261,7 @@ export function CustomAgents() {
           )
         ) : candidateMode ? null : (
           <>
-            <StudioTasks
+            {!filtering && <StudioTasks
               presets={catalog?.presets ?? []}
               teams={teamPresets}
               expanded={tasksExpanded}
@@ -1287,7 +1274,7 @@ export function CustomAgents() {
                 setHighlightTeam(id);
                 setTab('teams');
               }}
-            />
+            />}
             {!!visibleProfiles.length && (
               <section aria-labelledby="agent-mine-heading" className="space-y-2">
                 {groupHeading('mine', agentText('myAgents'), visibleProfiles.length)}
@@ -1296,6 +1283,7 @@ export function CustomAgents() {
                     {visibleProfiles.map((profile) => (
                       <AgentCard
                         key={profile.id}
+                        displayName={displayName(profile)}
                         profile={profile}
                         viewRef={(button) => {
                           if (button) agentViewButtons.current.set(profile.id!, button);
@@ -1367,6 +1355,7 @@ export function CustomAgents() {
                     {visiblePresets.map((preset) => (
                       <AgentCard
                         key={preset.key}
+                        displayName={displayName(preset.profile)}
                         profile={preset.profile}
                         viewRef={(button) => {
                           if (button) agentViewButtons.current.set(preset.profile.id!, button);

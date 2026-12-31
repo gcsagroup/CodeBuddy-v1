@@ -6,6 +6,7 @@ import type { Ref } from 'react';
 
 export function AgentCard({
   profile,
+  displayName,
   description,
   tags,
   activeTag,
@@ -16,6 +17,7 @@ export function AgentCard({
   viewRef,
 }: {
   profile: AgentProfile;
+  displayName: string;
   description: string;
   tags: string[];
   activeTag?: string;
@@ -32,21 +34,21 @@ export function AgentCard({
         ref={viewRef}
         type="button"
         className="agent-team-card-view"
-        aria-label={t('viewAgent', { name: profile.name })}
+        aria-label={t('viewAgent', { name: displayName })}
         onClick={onView}
       >
         <span className="agent-team-card-avatar">
           <AgentAvatar identity={profile.id} avatar={profile.avatar} className="size-12"/>
         </span>
         <span className="studio-card-text" title={[description, tags.join(' · ')].filter(Boolean).join('\n')}>
-          <span role="heading" aria-level={3} title={profile.name}>{profile.name}</span>
+          <span role="heading" aria-level={3} title={displayName}>{displayName}</span>
           <span className="agent-person-description">{activeTag && <span className="studio-match">{activeTag}</span>}{description}</span>
         </span>
       </button>
       <button
           type="button"
           disabled={disabled}
-          aria-label={`${applyLabel} ${profile.name}`}
+          aria-label={`${applyLabel} ${displayName}`}
           title={applyLabel}
           onClick={onApply}
           className="agent-library-apply"

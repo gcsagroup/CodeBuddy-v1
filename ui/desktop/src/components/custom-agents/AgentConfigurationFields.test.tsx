@@ -240,7 +240,7 @@ it('lets a role opt out of inherited skills without changing the bundled selecti
   render(<AgentConfigurationFields profile={{ ...profile, skills: ['debug'], disabledSkills: ['old'] }}
     catalog={{ ...catalog, skills: [{ name: 'debug', roleOnly: true }, { name: 'review' }] }}
     onChange={onChange} />);
-  expect(screen.getByText('已选 2 项')).toBeVisible();
+  expect(screen.getByText('可用 2 项（含继承）')).toBeVisible();
   fireEvent.click(screen.getByText('技能', { selector: 'summary span' }));
   expect(screen.getByRole('checkbox', {name: 'debug'})).toBeChecked();
   fireEvent.click(screen.getByRole('checkbox', {name: 'review'}));

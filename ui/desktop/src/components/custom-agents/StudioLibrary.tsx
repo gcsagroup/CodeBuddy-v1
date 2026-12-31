@@ -190,12 +190,14 @@ export function StudioLive({
 
 export function StudioRail({
   profiles,
+  displayName,
   current,
   onView,
   onBack,
   disabled,
 }: {
   profiles: AgentProfile[];
+  displayName: (profile: AgentProfile) => string;
   current?: string;
   onView: (profile: AgentProfile) => void;
   onBack: () => void;
@@ -223,7 +225,7 @@ export function StudioRail({
             type="button"
             disabled={disabled}
             aria-current={p.id === current ? 'true' : undefined}
-            aria-label={t('viewAgent', { name: p.name })}
+            aria-label={t('viewAgent', { name: displayName(p) })}
             onClick={() => onView(p)}
             ref={p.id === current ? currentButton : undefined}
           >
@@ -233,7 +235,7 @@ export function StudioRail({
               className="studio-rail-avatar size-11 shrink-0 text-3xl"
             />
             <span>
-              <strong>{p.name}</strong>
+              <strong title={displayName(p)}>{displayName(p)}</strong>
               <small>{p.description}</small>
             </span>
             {p.id === current && <ChevronRight size={15} className="shrink-0" />}

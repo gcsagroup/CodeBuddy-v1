@@ -8,11 +8,24 @@ import type { AgentProfile, AgentCatalog, AgentChoice, AgentEffort } from './age
 import { acpReadModelThinkingSettings } from '../../acp/providers';
 import { ChevronDown, Search } from 'lucide-react';
 import { useIntl } from '../../i18n';
+import { selectNativeText } from '../../utils/nativeLocalization';
 import { agentEffortMessages, useAgentText } from './agentMessages';
 import { useTeamText } from './teamMessages';
 import '../ui/disclosure.css';
 
 export const agentFieldClass = 'w-full min-w-0 cbd-field';
+
+const nameSegments = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+// Leave room for the translated affix without splitting an emoji or combining mark.
+export function agentNamePrefix(name: string, affixLength: number) {
+  let prefix = '';
+  for (const { segment } of nameSegments.segment(name)) {
+    if (prefix.length + segment.length > 80 - affixLength) break;
+    prefix += segment;
+  }
+  return prefix;
+}
 
 export function AgentStringList({
   value,
@@ -395,6 +408,10 @@ export function AgentConfigurationFields({
     : profile.mcpServers;
   const selectionCount = (items: string[]) =>
     items.length ? teamText('selectedItems', { count: items.length }) : teamText('noneSelected');
+  const skillCount = inheritsSkills && selectedSkills.some(name => !profile.skills.includes(name))
+    ? selectNativeText(intl.locale, `${selectedSkills.length} available incl. inherited`,
+        `可用 ${selectedSkills.length} 项（含继承）`, `可用 ${selectedSkills.length} 項（含繼承）`)
+    : selectionCount(selectedSkills);
 
   function changeSkills(next: string[]) {
     if (!inheritsSkills) return onChange({ skills: next });
@@ -536,7 +553,7 @@ export function AgentConfigurationFields({
         )}
       </details>
       <details className="codepro-disclosure" onToggle={revealOpenSection}>
-        {summary(teamText('skills'), selectionCount(selectedSkills))}
+        {summary(teamText('skills'), skillCount)}
         <div className="agent-config-body space-y-4">
           <AgentChoices
             compact

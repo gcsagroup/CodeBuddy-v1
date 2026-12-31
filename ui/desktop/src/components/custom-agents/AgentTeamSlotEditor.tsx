@@ -88,6 +88,7 @@ export function AgentTeamSlotEditor({
         </label>
         <MemberRolePicker
           slot={slot}
+          catalog={catalog}
           profiles={profiles}
           currentName={source.name}
           disabled={busy}

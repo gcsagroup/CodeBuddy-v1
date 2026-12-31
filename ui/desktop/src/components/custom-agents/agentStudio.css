@@ -53,8 +53,7 @@
   gap: 1.65rem;
   flex-wrap: wrap;
 }
-.agent-studio-tabs button,
-.studio-mine {
+.agent-studio-tabs button {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -82,7 +81,6 @@
 .agent-studio-tabs button[aria-pressed='true'] .agent-section-count {
   background: var(--studio-wash);
 }
-.studio-mine:hover,
 .agent-studio-tabs button:hover {
   color: var(--color-action);
 }
@@ -964,9 +962,6 @@
     height: 2.46rem;
     -webkit-line-clamp: 2;
   }
-  .studio-mine {
-    font-size: 0.78rem;
-  }
 }
 @container studio (max-width:39rem) {
   .agent-library-grid,
@@ -986,9 +981,6 @@
   }
   .agent-studio-tabs button {
     font-size: 0.81rem;
-  }
-  .studio-mine {
-    padding: 0.25rem 0;
   }
   .agent-library-search .agent-create-button {
     padding-inline: 0.6rem;

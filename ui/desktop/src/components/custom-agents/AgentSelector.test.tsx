@@ -169,6 +169,21 @@ it('keeps the confirmed chip while removal is pending or rejected by the host', 
   expect(screen.getByLabelText('自定义智能体')).toHaveTextContent('后端助手');
 });
 
+it('distinguishes matching agent and team names without changing which ID is selected', async () => {
+  const team = { id: 'custom', name: '后端组', avatar: '🤖', revision: 1, members: [], main: { id: 'lead', profile, duty: '', overrides: {} } };
+  request.mockResolvedValue({
+    profiles: [profile], presets: [{ key: 'builtin', profile: { ...profile, id: 'builtin' } }],
+    teams: [team], teamPresets: [{ ...team, id: 'template' }],
+  });
+  render(<AgentSelector sessionId={null} busy={false} openRequest={1} />);
+  await screen.findByRole('menuitemradio', { name: '后端组 · 我的团队' });
+  expect(screen.getByRole('menuitemradio', { name: '后端组 · 默认团队' })).toBeVisible();
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: '后端助手' } });
+  expect(screen.getByRole('menuitemradio', { name: '后端助手 · 默认' })).toBeVisible();
+  fireEvent.click(screen.getByRole('menuitemradio', { name: '后端助手 · 我的' }));
+  expect(getNextChatAgent()).toBe(profile.id);
+});
+
 it('shows five recommendations, searches all profiles and keeps creation at the bottom', async () => {
   const presets = Array.from({ length: 7 }, (_, i) => ({ key: `preset-${i}`, profile: { ...profile, id: `preset-${i}`, name: `推荐助手${i}` } }));
   request.mockResolvedValue({ profiles: [], presets });

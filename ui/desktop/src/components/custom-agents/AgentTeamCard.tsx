@@ -9,12 +9,14 @@ import { useTeamText } from './teamMessages';
 
 export function AgentTeamCard({
   team,
+  sourceLabel,
   canApply,
   onUse,
   onView,
   viewRef,
 }: {
   team: AgentTeam;
+  sourceLabel?: string;
   canApply: boolean;
   onUse: () => void;
   onView: () => void;
@@ -29,12 +31,13 @@ export function AgentTeamCard({
     index === 0 ? t('leaderNamed', { name: person.name }) : person.name
   );
   const roster = labels.join(' · ');
+  const name = sourceLabel ? `${team.name} · ${sourceLabel}` : team.name;
   return (
     <article className="agent-team-library-card agent-roster-card">
       <button
         ref={viewRef}
         type="button"
-        aria-label={t('view', { name: team.name })}
+        aria-label={t('view', { name })}
         aria-description={roster}
         onClick={onView}
         className="agent-team-card-view"
@@ -44,6 +47,7 @@ export function AgentTeamCard({
             <AgentAvatar identity={team.id} avatar={team.avatar} className="size-10" />
           </span>
           <strong title={team.name}>{team.name}</strong>
+          {sourceLabel && <span className="shrink-0 text-xs text-text-secondary">{sourceLabel}</span>}
         </span>
         <span className="team-card-description">{team.description || roster}</span>
         <span className="team-card-summary" title={roster}>
@@ -73,7 +77,7 @@ export function AgentTeamCard({
       <button
         type="button"
         disabled={!canApply}
-        aria-label={`${t('use')} ${team.name}`}
+        aria-label={`${t('use')} ${name}`}
         onClick={onUse}
         title={t('use')}
         className="agent-library-apply"

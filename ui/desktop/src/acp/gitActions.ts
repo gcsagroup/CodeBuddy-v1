@@ -25,6 +25,30 @@ const gitActions: Record<string, [string, string, string]> = {
   git_conflict_abort: ['Abort', '中止操作', '中止操作'],
 };
 
+const gitRunningActions: Record<string, [string, string, string]> = {
+  git_publish_private: ['Creating a private repository', '正在创建私有仓库', '正在建立私人儲存庫'],
+  git_clone: ['Cloning repository', '正在克隆', '正在複製儲存庫'],
+  git_status: ['Checking working tree', '正在查看工作区状态', '正在查看工作區狀態'],
+  git_branches: ['Listing branches', '正在查看分支', '正在查看分支'],
+  git_push_preview: ['Checking remote branch', '正在核对远端分支', '正在核對遠端分支'],
+  git_conflicts: ['Checking for conflicts', '正在检查冲突', '正在檢查衝突'],
+  git_diff: ['Reviewing changes', '正在查看文件差异', '正在查看檔案差異'],
+  git_restore_preview: ['Reviewing files to discard', '正在核对要丢弃的修改', '正在核對要捨棄的修改'],
+  git_revert_preview: ['Reviewing commit to revert', '正在核对要撤销的提交', '正在核對要復原的提交'],
+  git_conflict_abort_preview: ['Reviewing cancellation', '正在核对中止操作的影响', '正在核對中止操作的影響'],
+  git_push: ['Pushing commits', '正在推送', '正在推送'],
+  git_pull: ['Pulling updates', '正在拉取', '正在拉取'],
+  git_branch_create: ['Creating a branch', '正在新建分支', '正在新增分支'],
+  git_branch_switch: ['Switching branches', '正在切换分支', '正在切換分支'],
+  git_stage: ['Staging changes', '正在暂存修改', '正在暫存修改'],
+  git_unstage: ['Unstaging changes', '正在取消暂存', '正在取消暫存'],
+  git_commit: ['Committing changes', '正在提交', '正在提交'],
+  git_restore: ['Discarding changes', '正在丢弃修改', '正在捨棄修改'],
+  git_revert: ['Reverting a commit', '正在撤销提交', '正在復原提交'],
+  git_conflict_continue: ['Continuing after conflict resolution', '正在继续处理冲突', '正在繼續處理衝突'],
+  git_conflict_abort: ['Aborting', '正在中止操作', '正在中止操作'],
+};
+
 const gitReceiptLabels = {
   current: ['Current', '当前', '目前'],
   noBranches: ['No branches', '暂无分支', '暫無分支'],
@@ -54,9 +78,11 @@ export function gitActionName(fullName: string) {
   return Object.prototype.hasOwnProperty.call(gitActions, name) ? name : undefined;
 }
 
-export function gitActionLabel(locale: string, fullName: string) {
+export function gitActionLabel(locale: string, fullName: string, running = false) {
   const key = gitActionName(fullName);
-  return key && selectNativeText(locale, ...gitActions[key]);
+  if (!key) return;
+  const label = running ? gitRunningActions[key] ?? gitActions[key] : gitActions[key];
+  return selectNativeText(locale, ...label);
 }
 
 export function isPanelGitCall(meta: unknown, name?: string | null) {

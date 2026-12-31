@@ -268,7 +268,11 @@ export function formatToolAction(
       : selectNativeText(intl.locale, 'Move chat to tasks', '移回普通任务', '移回一般任務');
   const githubRead = githubReadLabel(intl.locale, fullName);
   if (githubRead) return githubRead;
-  const gitAction = gitActionLabel(intl.locale, fullName);
+  const gitAction = gitActionLabel(
+    intl.locale,
+    fullName,
+    state === 'running' && presentation !== 'name' && args.__inputPreview !== true
+  );
   if (gitAction) return gitAction;
   if (fullName === name && ['schedule_create', 'schedule_pause', 'schedule_resume'].includes(name)) {
     const scheduleActions: Record<string, [string, string, string]> = {

@@ -20,6 +20,32 @@ it('falls back to a localized action only for mismatched fixed-language headline
   expect(formatProgressAction(intl, { name: 'write', arguments: { path: '周报.md' } }, 'completed', 'en')).toContain('周报.md');
 });
 
+describe('Git actions in conversation', () => {
+  const zh = createIntl({ locale: 'zh-CN', messages: {} });
+  it.each([
+    ['git_push', '推送', '正在推送'],
+    ['git__git_pull', '拉取更新', '正在拉取'],
+    ['git_commit', '本地提交', '正在提交'],
+    ['git_clone', '克隆仓库', '正在克隆'],
+    ['git_stage', '暂存修改', '正在暂存修改'],
+    ['git_push_preview', '核对远端分支', '正在核对远端分支'],
+  ])('keeps the running label for %s out of approvals and history', (name, label, running) => {
+    expect(formatToolAction(zh, name, {}, 'running')).toBe(running);
+    expect(formatProgressAction(zh, { name, arguments: {} }, 'running')).toBe(running);
+    expect(formatToolAction(zh, name, {}, 'running', 'name')).toBe(label);
+    expect(formatToolAction(zh, name, { __inputPreview: true }, 'running', 'headline')).toBe(label);
+    expect(formatToolAction(zh, name, {})).toBe(label);
+    expect(formatToolAction(zh, name, {}, 'completed')).toBe(label);
+  });
+
+  it('keeps the locale and the Git tool namespace', () => {
+    const tw = createIntl({ locale: 'zh-TW', messages: {} });
+    expect(formatToolAction(tw, 'git_clone', {}, 'running')).toBe('正在複製儲存庫');
+    expect(formatToolAction(intl, 'git_push', {}, 'running')).toBe('Pushing commits');
+    expect(formatToolAction(zh, 'mcp__custom__git_push', {}, 'running')).not.toBe('正在推送');
+  });
+});
+
 describe('native automation task actions', () => {
   it.each([
     ['schedule_create', '创建', '建立', 'Create', 'Creating', 'Created'],

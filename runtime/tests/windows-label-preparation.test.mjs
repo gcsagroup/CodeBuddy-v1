@@ -22,6 +22,14 @@ test('repeated label preparation scans new files, survives cancellation, and rem
   skip: process.platform !== 'win32', timeout: 20000,
 }, async t => {
   const base = await mkdtemp(join(tmpdir(), 'codebuddy-label-reuse-'));
+  // Other test processes can prepare labels while this test checks cleanup.
+  const previousTemp = process.env.TEMP;
+  process.env.TEMP = base;
+  t.after(() => {
+    if (previousTemp === undefined) delete process.env.TEMP;
+    else process.env.TEMP = previousTemp;
+  });
+  assert.equal(tmpdir(), base);
   const root = join(base, 'work'); await mkdir(root);
   const context = new Context(); await context.plugin(NativeWindowsSandboxProvider, {});
   t.after(async () => {

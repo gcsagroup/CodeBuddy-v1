@@ -14,7 +14,7 @@ import { createSourceStatus } from '../source-status.mjs';
 
 const run = promisify(execFile), workerFlag = '--tool-timeout-worker', declaredBudgetMs = 1800;
 async function identity() {
-  const status = await (await createSourceStatus(resolve('runtime'), { intervalMs: 0 }))();
+  const status = await (await createSourceStatus(fileURLToPath(new URL('..', import.meta.url)), { intervalMs: 0 }))();
   return { revision: (await run('git', ['rev-parse', 'HEAD'], { windowsHide: true })).stdout.trim(),
     sourceHash: status.sourceHash,
     profileSha256: createHash('sha256').update(await readFile(new URL('../harness/profile.mjs', import.meta.url))).digest('hex') };

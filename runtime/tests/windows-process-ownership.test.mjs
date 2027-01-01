@@ -99,7 +99,7 @@ try {
   Write-Output 'SEVEN_REJECTIONS_OWNED_CLEANUP_OK'
 } finally { $ownedChild.Refresh(); if (!$ownedChild.HasExited) { $ownedChild.Kill(); $ownedChild.WaitForExit() } }
 `;
-  const shell=spawn(resolve('runtime/assets/powershell/pwsh.exe'),['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','pipe']});
+  const shell=spawn(resolve(import.meta.dirname, '../assets/powershell/pwsh.exe'),['-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',Buffer.from(script,'utf16le').toString('base64')],{windowsHide:true,stdio:['ignore','pipe','pipe']});
   let output='';shell.stdout.on('data',chunk=>output+=chunk);shell.stderr.on('data',chunk=>output+=chunk);
   const [code]=await once(shell,'close');
   assert.equal(code,0,output);

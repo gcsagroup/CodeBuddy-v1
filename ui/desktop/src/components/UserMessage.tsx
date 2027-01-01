@@ -2,7 +2,7 @@ import { previewMentions } from './inlineMentions';
 import { InlineEditor, setEditorCursor } from './InlineEditor';
 import { Clock3, ChevronDown, X } from 'lucide-react';
 import { nativeScheduleMessages } from './schedule/nativeScheduleMessages';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ImagePreview from './ImagePreview';
 import { MessageTextPreview } from './MessageTextPreview';
 import { getTextAndImageContent, type Message } from '../types/message';
@@ -127,19 +127,16 @@ export default function UserMessage({
     const newEditingState = !isEditing;
     setIsEditing(newEditingState);
 
-    // Initialize edit content when entering edit mode
-    if (newEditingState) {
-      initializeEditMode();
+    if (newEditingState) initializeEditMode();
+  }, [canEdit, isEditing, initializeEditMode]);
 
-      // Focus the textarea after a brief delay to ensure it's rendered
-      setTimeout(() => {
-        if (textareaRef.current) {
-          textareaRef.current.focus();
-          setEditorCursor(textareaRef.current, textContent.length);
-        }
-      }, 50);
-    }
-  }, [canEdit, isEditing, initializeEditMode, textContent.length]);
+  // Place the caret once, before the first keystroke can change the draft or selection.
+  useLayoutEffect(() => {
+    const editor = textareaRef.current;
+    if (!isEditing || !editor) return;
+    editor.focus();
+    setEditorCursor(editor);
+  }, [isEditing]);
 
   // Handle content changes in edit mode
   const handleContentChange = (value: string) => {

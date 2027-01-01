@@ -30,7 +30,10 @@ export function editorSelection(editor: HTMLElement | null) {
   return [offset(editor, range.startContainer, range.startOffset), offset(editor, range.endContainer, range.endOffset)];
 }
 
-export function setEditorCursor(editor: HTMLElement, position: number) {
+export function setEditorCursor(
+  editor: HTMLElement,
+  position = editor instanceof HTMLTextAreaElement ? editor.value.length : readEditor(editor).length
+) {
   if (editor instanceof HTMLTextAreaElement) return editor.setSelectionRange(position, position);
   const selection = window.getSelection();
   for (const [index, node] of editor.childNodes.entries()) {

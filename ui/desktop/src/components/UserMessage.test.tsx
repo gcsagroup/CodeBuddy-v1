@@ -330,6 +330,23 @@ describe('UserMessage', () => {
     expect(onMessageUpdate).toHaveBeenLastCalledWith('short-message', '原地重发', 'edit');
   });
 
+  it('focuses the mounted editor immediately and leaves a user-selected caret in place', () => {
+    vi.useFakeTimers();
+    try {
+      render(<UserMessage message={message} onMessageUpdate={vi.fn()} />, { wrapper: IntlTestWrapper });
+      act(() => screen.getByRole('button', { name: 'Edit message: 你好' }).click());
+      const editor = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Edit message content' });
+      expect(editor).toHaveFocus();
+      expect(editor.selectionStart).toBe(editor.value.length);
+      editor.setSelectionRange(1, 1);
+      act(() => { vi.advanceTimersByTime(100); });
+      expect(editor.selectionStart).toBe(1);
+      expect(editor.selectionEnd).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('resends CodePro edits in place with the same keyboard shortcut', async () => {
     const user = userEvent.setup();
     const onMessageUpdate = vi.fn();

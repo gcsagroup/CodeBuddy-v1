@@ -16,8 +16,24 @@ function mount() {
 }
 
 afterEach(() => {
+  vi.clearAllMocks();
   vi.restoreAllMocks();
   delete document.documentElement.dataset.accent;
+  document.documentElement.classList.remove('dark', 'light');
+  document.documentElement.style.colorScheme = '';
+});
+
+it('keeps the dark first paint while settings are still loading after a reload', () => {
+  document.documentElement.classList.add('dark');
+  document.documentElement.style.colorScheme = 'dark';
+  const pending = new Promise<never>(() => {});
+  vi.spyOn(window.electron, 'getSetting')
+    .mockReturnValueOnce(pending)
+    .mockReturnValueOnce(pending)
+    .mockReturnValueOnce(pending);
+  mount();
+  expect(document.documentElement.style.colorScheme).toBe('dark');
+  expect(document.documentElement.classList.contains('dark')).toBe(true);
 });
 
 it('keeps a newer accent broadcast when the startup read resolves late', async () => {

@@ -302,12 +302,10 @@ export const PairRouteWrapper = ({
 const SettingsRoute = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const setView = useNavigation();
 
-  // Get viewOptions from location.state, history.state, or URL search params
-  const viewOptions =
-    (location.state as SettingsViewOptions) || (window.history.state as SettingsViewOptions) || {};
+  const viewOptions: SettingsViewOptions = { ...(location.state ?? window.history.state) };
 
   // If section is provided via URL search params, add it to viewOptions
   const sectionFromUrl = searchParams.get('section');
@@ -319,6 +317,12 @@ const SettingsRoute = () => {
   const backgroundLocation = (location.state as ViewOptions | null)?.backgroundLocation;
   return (
     <SettingsView
+      onPageChange={(page) => {
+        // Language changes reload the document. Preserve the page and the original Back target.
+        const next = new URLSearchParams(searchParams);
+        next.set('section', page);
+        setSearchParams(next, { replace: true, state: location.state });
+      }}
       onClose={() => (backgroundLocation ? navigate(-1) : navigate(homePath))}
       setView={setView}
       viewOptions={viewOptions}

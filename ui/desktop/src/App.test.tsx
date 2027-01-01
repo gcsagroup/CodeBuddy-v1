@@ -5,7 +5,7 @@ vi.mock('./components/Layout/WindowMenuBar', () => ({ WindowMenuBar: () => null 
  * @vitest-environment jsdom
  */
 import React from 'react';
-import { act, screen, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, render, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { AppInner, PairRouteWrapper, resolveSessionInitialMessage } from './App';
 import { IntlTestWrapper } from './i18n/test-utils';
@@ -622,6 +622,28 @@ describe('App Component - Brand New State', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/codepro/settings?section=models', {
       state: { backgroundLocation: expect.objectContaining({ pathname: '/codepro' }) },
     });
+  });
+
+  it('restores General on a language reload without adding a step before closing settings', async () => {
+    mockLocationPath = '/codepro/settings';
+    mockLocationState = { backgroundLocation: { pathname: '/codepro', key: 'home' } };
+    mockSearchParams.set('origin', 'startup');
+    const view = render(<AppInner />, { wrapper: AppInnerTestWrapper });
+    fireEvent.click(await screen.findByTestId('settings-nav-app'));
+    expect(mockSetSearchParams).toHaveBeenCalledWith(expect.any(URLSearchParams), {
+      replace: true,
+      state: mockLocationState,
+    });
+    expect(mockSetSearchParams).toHaveBeenCalledOnce();
+    const [next] = mockSetSearchParams.mock.calls[0];
+    expect(next.get('origin')).toBe('startup');
+    expect(next.get('section')).toBe('app');
+    view.unmount();
+    mockSearchParams.set('section', next.get('section'));
+    render(<AppInner />, { wrapper: AppInnerTestWrapper });
+    expect(await screen.findByTestId('settings-nav-app')).toHaveAttribute('aria-current', 'page');
+    mockSearchParams.delete('section');
+    mockSearchParams.delete('origin');
   });
 
   it('retains the original chat background when the main process changes an open settings section', async () => {

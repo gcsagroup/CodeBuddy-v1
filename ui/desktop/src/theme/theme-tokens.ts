@@ -264,19 +264,21 @@ export function buildMcpHostStyles(): McpUiHostStyles {
 }
 
 /**
- * Resolve the current theme from localStorage / system preference.
+ * Keep the first paint's choice until the settings provider resolves.
  */
 export function getResolvedTheme(): 'light' | 'dark' {
+  const initial = document.documentElement.style.colorScheme;
+  if (initial === 'dark' || initial === 'light') return initial;
   const useSystem = localStorage.getItem('use_system_theme') !== 'false';
   if (useSystem) {
-    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
   return localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
 }
 
 /**
  * Apply theme tokens to the document root as CSS custom properties.
- * When called without an argument, resolves the theme from localStorage.
+ * When called without an argument, preserve the document theme.
  */
 export function applyThemeTokens(theme?: 'light' | 'dark'): void {
   const resolved = theme ?? getResolvedTheme();

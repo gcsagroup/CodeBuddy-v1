@@ -255,9 +255,53 @@ test('CodeBuddy starts in Simplified Chinese and keeps an in-app language switch
   );
 
   assert.match(settingsSource, /language:\s*['"]zh-CN['"]/);
-  assert.match(appSettingsSource, /useState<LanguageSetting>\(defaultSettings\.language\)/);
+  assert.match(appSettingsSource, /getSetting\('language'\)\s*\.then\(\(value\) => setLanguage\(value \?\? defaultSettings\.language\)\)/);
   assert.match(appSettingsSource, /setSetting\(reply \? 'replyLanguage' : 'language', nextLanguage\)/);
   assert.match(appSettingsSource, /if \(!reply\) window\.electron\.reloadApp\(\)/);
+});
+
+test('persistent application menu items follow repeated language changes without reopening', () => {
+  const main = readDesktopFile('src/main.ts');
+  const translations = main.slice(main.indexOf('const MENU_TRANSLATIONS_ZH_CN'), main.indexOf('// Settings management'));
+  const native = readDesktopFile('src/utils/nativeLocalization.ts').replace('export function', 'function');
+  const source = ts.createSourceFile('main.ts', main, ts.ScriptTarget.Latest, true);
+  const labels = [];
+  function collect(node) {
+    if (ts.isPropertyAssignment(node) && node.name.getText() === 'label') {
+      const value = node.initializer.getText();
+      if (value.includes('Uninstall CodeBuddy…') || value.includes('Open CodeBuddy Data Folder')) {
+        labels.push(value);
+      }
+    }
+    ts.forEachChild(node, collect);
+  }
+  collect(source);
+  assert.equal(labels.length, 2);
+  let language = 'zh-CN';
+  const { initial, translate } = require('node:vm').runInNewContext(ts.transpileModule(
+    `${native}\n${translations}\n({ initial: [${labels.join(',')}], translate: translateMenuLabels })`,
+    { compilerOptions: { target: ts.ScriptTarget.ES2022 } }
+  ).outputText, {
+    getConfiguredGooseLocale: () => language,
+    distro: { productName: 'CodeBuddy' }, nativeMenu: {},
+  });
+  const items = Array.from(initial, label => ({ label }));
+  const recent = { label: 'File' };
+  const quit = { label: 'Quit CodeBuddy' };
+  const menu = [quit, { label: 'File', submenu: { items } },
+    { label: 'Recent Directories', submenu: { items: [recent] } }];
+  for (const [locale, uninstall, folder, quitLabel] of [
+    ['zh-CN', '卸载 CodeBuddy…', '打开 CodeBuddy 数据目录', '退出 CodeBuddy'],
+    ['en', 'Uninstall CodeBuddy…', 'Open CodeBuddy Data Folder', 'Quit CodeBuddy'],
+    ['zh-TW', '解除安裝 CodeBuddy…', '開啟 CodeBuddy 資料目錄', '結束 CodeBuddy'],
+    ['zh-CN', '卸载 CodeBuddy…', '打开 CodeBuddy 数据目录', '退出 CodeBuddy'],
+  ]) {
+    language = locale;
+    translate(menu);
+    assert.deepEqual(items.map(item => item.label).sort(), [uninstall, folder].sort(), locale);
+    assert.equal(quit.label, quitLabel);
+    assert.equal(recent.label, 'File');
+  }
 });
 
 function untranslatedLiteralText(message) {
@@ -294,9 +338,7 @@ test('locale copy detection preserves visible text in ICU branches and rich text
   assert.throws(() => untranslatedLiteralText('{broken'));
 });
 
-test('the Simplified Chinese catalog has no untranslated English UI copy', () => {
-  const zhCN = readJson(path.join(desktopRoot, 'src', 'i18n', 'messages', 'zh-CN.json'));
-  assert.equal(zhCN['presetLabel.TechnicalWriter.tag3'].defaultMessage, 'README');
+test('the Chinese catalogs have no untranslated English UI copy', () => {
   const technicalOnlyMessageIds = new Set([
     'presetLabel.TechnicalWriter.tag3',
     'codeProModels.visionDefaultModel',
@@ -317,19 +359,23 @@ test('the Simplified Chinese catalog has no untranslated English UI copy', () =>
     'sessions.importNostr.placeholder',
   ]);
 
-  const untranslated = Object.entries(zhCN)
-    .filter(([messageId, descriptor]) => {
-      const message = untranslatedLiteralText(descriptor.defaultMessage);
-      return (
-        !technicalOnlyMessageIds.has(messageId) &&
-        /[A-Za-z]{2}/.test(message) &&
-        !/\p{Script=Han}/u.test(message)
-      );
-    })
-    .map(([messageId, descriptor]) => `${messageId}: ${descriptor.defaultMessage}`);
+  for (const locale of ['zh-CN', 'zh-TW']) {
+    const catalog = readJson(path.join(desktopRoot, 'src', 'i18n', 'messages', locale + '.json'));
+    assert.equal(catalog['presetLabel.TechnicalWriter.tag3'].defaultMessage, 'README');
+    assert.equal(catalog['platformExtension.computer.name'].defaultMessage, 'Computer Use');
+    const untranslated = Object.entries(catalog)
+      .filter(([messageId, descriptor]) => {
+        const message = untranslatedLiteralText(descriptor.defaultMessage);
+        return (
+          !technicalOnlyMessageIds.has(messageId) &&
+          /[A-Za-z]{2}/.test(message) &&
+          !/\p{Script=Han}/u.test(message)
+        );
+      })
+      .map(([messageId, descriptor]) => `${locale} ${messageId}: ${descriptor.defaultMessage}`);
 
-  assert.deepEqual(untranslated, []);
-  assert.equal(zhCN['platformExtension.computer.name'].defaultMessage, 'Computer Use');
+    assert.deepEqual(untranslated, []);
+  }
 });
 
 test('the Simplified Chinese catalog contains no question-mark encoding damage', () => {
@@ -1126,6 +1172,32 @@ test('desktop shutdown waits for its Harness owner and bounds an unresponsive se
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(blocked, Number(previewOnly));
     assert.equal(confirmations, Number(previewOnly));
+  }
+});
+
+test('first paint follows the saved theme before React mounts on language reload', () => {
+  const html = readDesktopFile('index.html');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const [saved, systemDark, expected] of [
+    ['dark', false, 'dark'], ['light', true, 'light'],
+    ['system', false, 'light'], ['system', true, 'dark'],
+  ]) {
+    const classes = new Set();
+    const root = { classList: { add: (key) => classes.add(key), remove: (key) => classes.delete(key) }, style: {} };
+    const localStorage = { getItem: () => null };
+    require('node:vm').runInNewContext(script, {
+      window: {
+        appConfig: { get: (key) => key === 'STARTUP_THEME' ? saved : undefined },
+        matchMedia: () => ({ matches: systemDark }),
+        localStorage,
+      },
+      document: { documentElement: root },
+      location: { hash: '#/codepro/settings?section=app' },
+      localStorage,
+    });
+    assert.equal(root.style.colorScheme, expected);
+    assert.equal(classes.has('dark'), expected === 'dark');
+    assert.equal(classes.has('no-first-paint'), false);
   }
 });
 

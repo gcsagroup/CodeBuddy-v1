@@ -5,7 +5,12 @@ import { registerDesktopControl } from './desktopControlMain';
 import { registerWindowMenu } from './windowMenu';
 import { revealChatOnActivate } from './utils/revealChatOnActivate';
 import { registerMainWindowRecovery, restoreMainWindowState } from './mainWindowRecovery';
-import { configureWindowRendering, maintainVisibleWindowFrames } from './utils/windowAnimation';
+import {
+  configureWindowRendering,
+  maintainVisibleWindowFrames,
+  maintainWindowZoom,
+  restoreSavedWindowSize,
+} from './utils/windowAnimation';
 import { TaskWakelock } from './taskWakelock';
 import { applicationWindows, markAuxiliaryWindow, registerDesktopPet } from './pets/petMain';
 import { confirmTaskExit, registerTrayLifecycle } from './utils/trayLifecycle';
@@ -238,6 +243,8 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   'New Chat': '新建聊天',
   'New Chat Window': '新建聊天窗口',
   'Open Directory...': '打开目录…',
+  'Open CodeBuddy Data Folder': '打开 CodeBuddy 数据目录',
+  'Uninstall CodeBuddy…': '卸载 CodeBuddy…',
   'Recent Directories': '最近的目录',
   [`Focus ${distro.productName} Window`]: `聚焦 ${distro.productName} 窗口`,
   'Quick Launcher': '快速启动器',
@@ -267,6 +274,7 @@ const MENU_TRANSLATIONS_ZH_CN: Record<string, string> = {
   Close: '关闭',
   'Close Window': '关闭窗口',
   Quit: '退出',
+  [`Quit ${distro.productName}`]: `退出 ${distro.productName}`,
   Exit: '退出',
   'Bring All to Front': '全部置于最前',
   'Emoji & Symbols': '表情符号',
@@ -297,6 +305,8 @@ const MENU_TRANSLATIONS_ZH_TW: Record<string, string> = {
   'New Chat': '新增聊天',
   'New Chat Window': '新增聊天視窗',
   'Open Directory...': '開啟目錄…',
+  'Open CodeBuddy Data Folder': '開啟 CodeBuddy 資料目錄',
+  'Uninstall CodeBuddy…': '解除安裝 CodeBuddy…',
   'Recent Directories': '最近使用的目錄',
   [`Focus ${distro.productName} Window`]: `聚焦 ${distro.productName} 視窗`,
   'Quick Launcher': '快速啟動器',
@@ -323,6 +333,7 @@ const MENU_TRANSLATIONS_ZH_TW: Record<string, string> = {
   Close: '關閉',
   'Close Window': '關閉視窗',
   Quit: '結束',
+  [`Quit ${distro.productName}`]: `結束 ${distro.productName}`,
   Exit: '結束',
   'Bring All to Front': '全部移到最前方',
   'Emoji & Symbols': '表情符號與符號',
@@ -613,6 +624,10 @@ ipcMain.on('get-app-version', (event) => {
 });
 ipcMain.on('get-app-locale', (event) => {
   event.returnValue = getConfiguredGooseLocale();
+});
+ipcMain.on('get-startup-theme', (event) => {
+  const { theme, useSystemTheme } = getSettings();
+  event.returnValue = { theme, useSystemTheme };
 });
 
 app.whenReady().then(() => {
@@ -1549,10 +1564,12 @@ const createChat = async (
   }
 
   maintainVisibleWindowFrames(mainWindow);
+  maintainWindowZoom(mainWindow, () => getSettings().windowZoom);
   registerMainWindowRecovery(mainWindow, nativeT);
 
   if (process.platform === 'win32') {
     mainWindow.setMenuBarVisibility(false);
+    restoreSavedWindowSize(mainWindow, mainWindowState);
     // Window icons alone do not identify the taskbar group (notably in Forge).
     // https://www.electronjs.org/docs/latest/api/base-window#winsetappdetailsoptions-windows
     mainWindow.setAppDetails({
@@ -3056,7 +3073,7 @@ async function appMain() {
     if (process.platform === 'darwin' && app.isPackaged) {
       appMenu.submenu.append(new MenuItem({ type: 'separator' }));
       appMenu.submenu.append(new MenuItem({
-        label: nativeT('Uninstall CodeBuddy…', '卸载 CodeBuddy…', '解除安裝 CodeBuddy…'),
+        label: 'Uninstall CodeBuddy…',
         click: () => { void showMacUninstall({ dataRoot: storagePaths.homeDir,
           workspace: process.env.CODEBUDDY_WORKSPACE_ROOT || storagePaths.workspacesDir,
           runtimePid: packagedHarnessService?.pid, t: nativeT }); },
@@ -3175,11 +3192,7 @@ async function appMain() {
     fileMenu.submenu.insert(
       menuIndex++,
       new MenuItem({
-        label: nativeT(
-          'Open CodeBuddy Data Folder',
-          '打开 CodeBuddy 数据目录',
-          '開啟 CodeBuddy 資料目錄'
-        ),
+        label: 'Open CodeBuddy Data Folder',
         click: async () => {
           const error = await shell.openPath(storagePaths.homeDir);
           if (error) log.error('Could not open CodeBuddy data directory', error);

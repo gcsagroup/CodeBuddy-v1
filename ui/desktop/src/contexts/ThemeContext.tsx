@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { applyThemeTokens, buildMcpHostStyles } from '../theme/theme-tokens';
+import { applyThemeTokens, buildMcpHostStyles, getResolvedTheme } from '../theme/theme-tokens';
 import type { McpUiHostStyles } from '@modelcontextprotocol/ext-apps/app-bridge';
 
 import type { Settings } from '../utils/settings';
@@ -68,9 +68,8 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     document.documentElement.dataset.accent = accentColor;
   }, [accentColor]);
 
-  // Start with light theme to avoid flash, will update once settings load
-  const [userThemePreference, setUserThemePreferenceState] = useState<ThemePreference>('light');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(getResolvedTheme);
+  const [userThemePreference, setUserThemePreferenceState] = useState<ThemePreference>(resolvedTheme);
 
   useEffect(() => {
     async function loadThemeFromSettings() {

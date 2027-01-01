@@ -159,10 +159,12 @@ export type SettingsViewOptions = {
 };
 
 export default function SettingsView({
+  onPageChange,
   onClose,
   setView,
   viewOptions,
 }: {
+  onPageChange?: (page: SettingsPageId) => void;
   onClose: () => void;
   setView: (view: View, viewOptions?: ViewOptions) => void;
   viewOptions: SettingsViewOptions;
@@ -205,6 +207,7 @@ export default function SettingsView({
 
   const handlePageChange = (page: SettingsPageId) => {
     setActivePage(page);
+    onPageChange?.(page);
     setNavigationOpen(false);
     setSearchQuery('');
     if (compactNavButton.current?.offsetWidth) compactNavButton.current.focus();

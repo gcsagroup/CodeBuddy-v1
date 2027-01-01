@@ -54,6 +54,12 @@ function parseLocalStorageValue<K extends SettingKey>(
   }
 }
 
+function readLegacySetting<K extends SettingKey>(key: K): Settings[K] | null {
+  const storageKey = localStorageKeyMap[key];
+  const value = storageKey ? localStorage.getItem(storageKey) : null;
+  return value === null ? null : parseLocalStorageValue(key, value);
+}
+
 interface NotificationData {
   locale?: string;
   title: string;
@@ -342,17 +348,8 @@ const electronAPI: ElectronAPI = {
   getDockIconState: () => ipcRenderer.invoke('get-dock-icon-state'),
   getSetting: async <K extends SettingKey>(key: K): Promise<Settings[K]> => {
     try {
-      // Check for localStorage value first (lazy migration)
-      const localStorageKey = localStorageKeyMap[key];
-      if (localStorageKey) {
-        const rawValue = localStorage.getItem(localStorageKey);
-        if (rawValue !== null) {
-          const parsed = parseLocalStorageValue(key, rawValue);
-          if (parsed !== null) {
-            return parsed;
-          }
-        }
-      }
+      const legacy = readLegacySetting(key);
+      if (legacy !== null) return legacy;
       return await ipcRenderer.invoke('get-setting', key);
     } catch (error) {
       if (key === 'followUpMode') throw error;
@@ -481,8 +478,19 @@ function getAppLocale(): unknown {
   }
 }
 
+// The window arguments can predate a theme change. Read the current preference
+// once for this document, with the same lazy migration order as getSetting.
+function getStartupTheme() {
+  const saved: Pick<Settings, 'theme' | 'useSystemTheme'> = ipcRenderer.sendSync('get-startup-theme');
+  const system = readLegacySetting('useSystemTheme') ?? saved.useSystemTheme;
+  return system ? 'system' : (readLegacySetting('theme') ?? saved.theme);
+}
+
 const appConfigAPI: AppConfigAPI = {
-  get: (key: string) => (key === 'GOOSE_LOCALE' ? getAppLocale() : config[key]),
+  get: (key: string) => {
+    if (key === 'STARTUP_THEME') return getStartupTheme();
+    return key === 'GOOSE_LOCALE' ? getAppLocale() : config[key];
+  },
   getAll: () => ({ ...config, GOOSE_LOCALE: getAppLocale() }),
 };
 

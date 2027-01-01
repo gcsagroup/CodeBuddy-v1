@@ -1890,7 +1890,7 @@
     "defaultMessage": "CodeBuddy 需要你的授權"
   },
   "app.chooseFolder": {
-    "defaultMessage": "Choose folder"
+    "defaultMessage": "選擇資料夾"
   },
   "app.completionFollowUp": {
     "defaultMessage": "追加任務…"
@@ -1899,10 +1899,10 @@
     "defaultMessage": "CodeBuddy 等待你回覆"
   },
   "app.toastNotifications": {
-    "defaultMessage": "Toast notifications"
+    "defaultMessage": "訊息通知"
   },
   "app.workspaceSelectionCancelled": {
-    "defaultMessage": "Select a project folder to start this conversation. No session was created."
+    "defaultMessage": "請選擇專案資料夾以開始此對話。目前尚未建立對話。"
   },
   "appLayout.collapseNavigation": {
     "defaultMessage": "收合導覽列"
@@ -1920,10 +1920,10 @@
     "defaultMessage": "自訂應用程式"
   },
   "appsView.deleteApp": {
-    "defaultMessage": "Delete app"
+    "defaultMessage": "刪除應用程式"
   },
   "appsView.deleteConfirm": {
-    "defaultMessage": "Delete \"{name}\"? This cannot be undone."
+    "defaultMessage": "要刪除「{name}」嗎？此操作無法復原。"
   },
   "appsView.description": {
     "defaultMessage": "來自您 MCP 伺服器的應用程式，以及由 CodeBuddy 自行建立的應用程式。您可以透過聊天介面要求它建立新的應用程式，它們便會出現在這裡。"
@@ -1932,7 +1932,7 @@
     "defaultMessage": "載入應用程式時發生錯誤：{error}"
   },
   "appsView.errorPrefix": {
-    "defaultMessage": "Error: {error}"
+    "defaultMessage": "錯誤：{error}"
   },
   "appsView.importApp": {
     "defaultMessage": "匯入應用程式"
@@ -1950,10 +1950,10 @@
     "defaultMessage": "沒有可用的應用程式"
   },
   "appsView.retiredChatApp": {
-    "defaultMessage": "Chat app retired"
+    "defaultMessage": "聊天應用程式已停用"
   },
   "appsView.retiredChatAppDetail": {
-    "defaultMessage": "We removed this feature because MCP sampling is no longer supported."
+    "defaultMessage": "由於 MCP 不再支援取樣，此功能已移除。"
   },
   "appsView.retry": {
     "defaultMessage": "重試"
@@ -2268,7 +2268,7 @@
     "defaultMessage": "聽寫錯誤"
   },
   "chatInput.dictationNotConfigured": {
-    "defaultMessage": "Dictation not configured (Settings)"
+    "defaultMessage": "尚未設定語音聽寫，請前往設定"
   },
   "chatInput.failedToReadImage": {
     "defaultMessage": "無法讀取影像檔案"
@@ -2277,7 +2277,7 @@
     "defaultMessage": "目前已有 {current} 張圖片，本次要新增 {incoming} 張，每則訊息最多 {count} 張。本批尚未新增或傳送，原有附件和已產生的檔案均保留。請減少本次選擇，或分批傳送並說明每批用途。"
   },
   "chatInput.listening": {
-    "defaultMessage": "Listening"
+    "defaultMessage": "正在聆聽"
   },
   "chatInput.mainSaveFailed": {
     "defaultMessage": "無法儲存主對話訊息，請重新整理佇列以確認。"
@@ -2286,7 +2286,7 @@
     "defaultMessage": "{prefix}↑/{prefix}↓ 可瀏覽訊息"
   },
   "chatInput.pastedImage": {
-    "defaultMessage": "Pasted image {id}"
+    "defaultMessage": "貼上的圖片 {id}"
   },
   "chatInput.processingDroppedFiles": {
     "defaultMessage": "正在處理拖放的檔案…"
@@ -2337,10 +2337,10 @@
     "defaultMessage": "檢視/編輯食譜"
   },
   "chatInput.voiceDictation": {
-    "defaultMessage": "Voice dictation"
+    "defaultMessage": "語音聽寫"
   },
   "chatInput.voiceDictationHint": {
-    "defaultMessage": "Voice dictation • Say \"submit\" to send"
+    "defaultMessage": "語音聽寫 • 說「submit」即可傳送"
   },
   "chatInput.waitingForImages": {
     "defaultMessage": "正在等待影像儲存…"
@@ -2379,16 +2379,16 @@
     "defaultMessage": "活動：{summary}"
   },
   "codeProActivity.activityFailures": {
-    "defaultMessage": "{count,plural,one{# failed action} other{# failed actions}}"
+    "defaultMessage": "{count} 項失敗"
   },
   "codeProActivity.activityFinished": {
-    "defaultMessage": "{count,plural,one{Operations recorded # action} other{Operations recorded # actions}}"
+    "defaultMessage": "已記錄 {count} 項操作"
   },
   "codeProActivity.activityNeedsAttention": {
-    "defaultMessage": "{count,plural,one{# action needs attention} other{# actions need attention}}"
+    "defaultMessage": "{count} 項需要留意"
   },
   "codeProActivity.activityRunning": {
-    "defaultMessage": "{count,plural,one{Working # action} other{Working # actions}}"
+    "defaultMessage": "正在執行 {count} 項操作"
   },
   "codeProActivity.agentTool": {
     "defaultMessage": "Agent 工具"
@@ -2418,19 +2418,19 @@
     "defaultMessage": "耗時"
   },
   "codeProActivity.editActions": {
-    "defaultMessage": "Edit actions"
+    "defaultMessage": "編輯操作"
   },
   "codeProActivity.editEvidence": {
-    "defaultMessage": "Tool receipts, not a verified diff"
+    "defaultMessage": "依據編輯工具回報的結果，尚未核對檔案差異"
   },
   "codeProActivity.editOperations": {
-    "defaultMessage": "Edit operations completed"
+    "defaultMessage": "已完成編輯操作"
   },
   "codeProActivity.effectiveModel": {
     "defaultMessage": "實際生效模型"
   },
   "codeProActivity.executionLevel": {
-    "defaultMessage": "Execution level"
+    "defaultMessage": "執行層級"
   },
   "codeProActivity.executionLog": {
     "defaultMessage": "执行日志"
@@ -2454,19 +2454,19 @@
     "defaultMessage": "文件讀取"
   },
   "codeProActivity.flow": {
-    "defaultMessage": "Flow"
+    "defaultMessage": "流程"
   },
   "codeProActivity.flow.analysis": {
-    "defaultMessage": "Analyze"
+    "defaultMessage": "分析"
   },
   "codeProActivity.flow.feature": {
-    "defaultMessage": "Analyze → Code → Independent test"
+    "defaultMessage": "分析 → 撰寫程式碼 → 獨立測試"
   },
   "codeProActivity.flow.highRisk": {
-    "defaultMessage": "Analyze → Code → Independent test → Independent review"
+    "defaultMessage": "分析 → 撰寫程式碼 → 獨立測試 → 獨立審查"
   },
   "codeProActivity.flow.independentTest": {
-    "defaultMessage": "Independent test"
+    "defaultMessage": "獨立測試"
   },
   "codeProActivity.flow.projectTest": {
     "defaultMessage": "範圍規劃 → 獨立測試"
@@ -2475,13 +2475,13 @@
     "defaultMessage": "範圍規劃 → 獨立測試 → 獨立審查"
   },
   "codeProActivity.flow.simpleChange": {
-    "defaultMessage": "Analyze → Change → Automatic verification"
+    "defaultMessage": "分析 → 修改 → 自動驗證"
   },
   "codeProActivity.independentReview": {
     "defaultMessage": "独立審查"
   },
   "codeProActivity.needsInspection": {
-    "defaultMessage": "Needs inspection"
+    "defaultMessage": "需要檢查"
   },
   "codeProActivity.output": {
     "defaultMessage": "输出"
@@ -2502,67 +2502,67 @@
     "defaultMessage": "用途"
   },
   "codeProActivity.readActions": {
-    "defaultMessage": "Read actions"
+    "defaultMessage": "讀取操作"
   },
   "codeProActivity.readGroup": {
     "defaultMessage": "讀取了 {count} 個文件 {status}"
   },
   "codeProActivity.reason.credential": {
-    "defaultMessage": "Credential material"
+    "defaultMessage": "認證資料"
   },
   "codeProActivity.reason.destructive": {
-    "defaultMessage": "Destructive change"
+    "defaultMessage": "破壞性變更"
   },
   "codeProActivity.reason.focusedTest": {
-    "defaultMessage": "Focused local validation"
+    "defaultMessage": "針對特定項目的本機驗證"
   },
   "codeProActivity.reason.multiFile": {
-    "defaultMessage": "Multiple files or unknown write scope"
+    "defaultMessage": "多個檔案或寫入範圍不明"
   },
   "codeProActivity.reason.outsideWorkspace": {
-    "defaultMessage": "Outside workspace"
+    "defaultMessage": "工作區外的操作"
   },
   "codeProActivity.reason.permission": {
-    "defaultMessage": "Permission boundary"
+    "defaultMessage": "權限界線"
   },
   "codeProActivity.reason.readOnly": {
-    "defaultMessage": "Read-only operation"
+    "defaultMessage": "唯讀操作"
   },
   "codeProActivity.reason.release": {
-    "defaultMessage": "Install, update, or release"
+    "defaultMessage": "安裝、更新或發布"
   },
   "codeProActivity.reason.remoteSideEffect": {
-    "defaultMessage": "Remote side effect"
+    "defaultMessage": "會變更遠端狀態"
   },
   "codeProActivity.reason.singleFile": {
-    "defaultMessage": "Single workspace file"
+    "defaultMessage": "工作區內的單一檔案"
   },
   "codeProActivity.reason.strictReview": {
-    "defaultMessage": "User requested stricter review"
+    "defaultMessage": "使用者要求更嚴格的審查"
   },
   "codeProActivity.review": {
-    "defaultMessage": "Review"
+    "defaultMessage": "審查"
   },
   "codeProActivity.review.notRequired": {
-    "defaultMessage": "Not required at this level"
+    "defaultMessage": "此層級無需審查"
   },
   "codeProActivity.review.required": {
-    "defaultMessage": "Independent review required"
+    "defaultMessage": "必須獨立審查"
   },
   "codeProActivity.risk.l0": {
-    "defaultMessage": "L0 Read-only"
+    "defaultMessage": "L0 唯讀"
   },
   "codeProActivity.risk.l1": {
-    "defaultMessage": "L1 Reversible change"
+    "defaultMessage": "L1 可復原的變更"
   },
   "codeProActivity.risk.l2": {
-    "defaultMessage": "L2 Feature"
+    "defaultMessage": "L2 一般功能"
   },
   "codeProActivity.risk.l3": {
-    "defaultMessage": "L3 High risk/release"
+    "defaultMessage": "L3 高風險操作或發布"
   },
   "codeProActivity.riskReason": {
-    "defaultMessage": "Risk reason"
+    "defaultMessage": "風險原因"
   },
   "codeProActivity.status": {
     "defaultMessage": "状態"
@@ -2622,7 +2622,7 @@
     "defaultMessage": "工具"
   },
   "codeProActivity.viewEditReceipt": {
-    "defaultMessage": "View operation receipt for {file}"
+    "defaultMessage": "檢視 {file} 的編輯回執"
   },
   "codeProControlPlane.cancelled": {
     "defaultMessage": "已停止"
@@ -2970,10 +2970,10 @@
     "defaultMessage": "新增圖片模型連線"
   },
   "codeProModels.advancedRouting": {
-    "defaultMessage": "Enable advanced model routing"
+    "defaultMessage": "啟用進階模型路由"
   },
   "codeProModels.advancedRoutingHint": {
-    "defaultMessage": "Off uses the default Ollama Cloud / glm-5.2 route for every role and runs one agent at a time. Enable only to configure overrides that you have validated."
+    "defaultMessage": "關閉時，所有角色都會使用預設的 Ollama Cloud / glm-5.2 路由，且一次只執行一個智慧體。僅在設定已驗證的覆寫選項時啟用。"
   },
   "codeProModels.cancel": {
     "defaultMessage": "取消"
@@ -3375,16 +3375,16 @@
     "defaultMessage": "工作區"
   },
   "codeProStepSummary.accessibleSummary": {
-    "defaultMessage": "{steps}?{task}?{files}"
+    "defaultMessage": "執行摘要：{steps}，{task}，{files}"
   },
   "codeProStepSummary.changedFiles": {
-    "defaultMessage": "已更改 {count} 個文件"
+    "defaultMessage": "已變更 {count} 個檔案"
   },
   "codeProStepSummary.executionSteps": {
-    "defaultMessage": "CodePro 执行步骤"
+    "defaultMessage": "CodePro 執行步驟"
   },
   "codeProStepSummary.steps": {
-    "defaultMessage": "{completed} / {total} ?"
+    "defaultMessage": "{completed} / {total} 步"
   },
   "codeProStepSummary.stopped": {
     "defaultMessage": "已停止"
@@ -3396,7 +3396,7 @@
     "defaultMessage": "如何驗證完成"
   },
   "codeProTaskPanel.agentRole": {
-    "defaultMessage": "{role} Agent"
+    "defaultMessage": "{role} 智慧體角色"
   },
   "codeProTaskPanel.ci": {
     "defaultMessage": "持續整合"
@@ -4209,7 +4209,7 @@
     "defaultMessage": "點數不足"
   },
   "cronPicker.am": {
-    "defaultMessage": "AM"
+    "defaultMessage": "上午"
   },
   "cronPicker.april": {
     "defaultMessage": "四月"
@@ -4233,10 +4233,10 @@
     "defaultMessage": "自訂 cron"
   },
   "cronPicker.customFrequency": {
-    "defaultMessage": "Custom"
+    "defaultMessage": "自訂"
   },
   "cronPicker.daily": {
-    "defaultMessage": "Every day"
+    "defaultMessage": "每天"
   },
   "cronPicker.day": {
     "defaultMessage": "日"
@@ -4254,7 +4254,7 @@
     "defaultMessage": "二月"
   },
   "cronPicker.frequency": {
-    "defaultMessage": "Run frequency"
+    "defaultMessage": "執行頻率"
   },
   "cronPicker.friday": {
     "defaultMessage": "星期五"
@@ -4308,7 +4308,7 @@
     "defaultMessage": "於第幾日"
   },
   "cronPicker.pm": {
-    "defaultMessage": "PM"
+    "defaultMessage": "下午"
   },
   "cronPicker.quarter": {
     "defaultMessage": "季"
@@ -4344,10 +4344,10 @@
     "defaultMessage": "週"
   },
   "cronPicker.weekdays": {
-    "defaultMessage": "Weekdays"
+    "defaultMessage": "工作日"
   },
   "cronPicker.weekly": {
-    "defaultMessage": "Every week"
+    "defaultMessage": "每週"
   },
   "cronPicker.year": {
     "defaultMessage": "年"
@@ -4386,7 +4386,7 @@
     "defaultMessage": "請重新輸入 API 金鑰，然後測試連線。"
   },
   "customProviderForm.apiUrl": {
-    "defaultMessage": "API URL"
+    "defaultMessage": "API 網址"
   },
   "customProviderForm.apiUrlPlaceholder": {
     "defaultMessage": "https://api.example.com"
@@ -4719,7 +4719,7 @@
     "defaultMessage": "基本系統資訊"
   },
   "diagnosticsModal.warningLabel": {
-    "defaultMessage": "Warning:"
+    "defaultMessage": "警告："
   },
   "dialog.close": {
     "defaultMessage": "關閉"
@@ -4941,7 +4941,7 @@
     "defaultMessage": "STDIO"
   },
   "extensionInfoFields.typeStreamableHttp": {
-    "defaultMessage": "Streamable HTTP"
+    "defaultMessage": "可串流的 HTTP"
   },
   "extensionInstallModal.alreadyInstalledMessage": {
     "defaultMessage": "「{name}」擴充功能已成功安裝。請開始新的聊天工作階段以使用它。"
@@ -5130,7 +5130,7 @@
     "defaultMessage": "AA:BB:CC:… 或 sha256/base64"
   },
   "externalBackendSection.fingerprintRequiresHttps": {
-    "defaultMessage": "Certificate fingerprint requires an https URL"
+    "defaultMessage": "憑證指紋需要 HTTPS 網址"
   },
   "externalBackendSection.restartNote": {
     "defaultMessage": "變更需要重新啟動 CodeBuddy 才會生效。新的聊天視窗將連線至外部伺服器。"
@@ -5148,10 +5148,10 @@
     "defaultMessage": "伺服器 URL"
   },
   "externalBackendSection.serverUrlHelp": {
-    "defaultMessage": "Enter the HTTP(S) base URL. CodeBuddy checks /status and connects to /acp under this base."
+    "defaultMessage": "請輸入 HTTP(S) 後端基底網址。CodeBuddy 會檢查此網址下的 /status 並連線至 /acp。"
   },
   "externalBackendSection.urlBaseError": {
-    "defaultMessage": "URL must be the backend base URL before /acp, without query parameters or fragments"
+    "defaultMessage": "請使用 /acp 之前的後端基底網址，不可包含查詢參數或片段"
   },
   "externalBackendSection.urlFormatError": {
     "defaultMessage": "URL 格式無效"
@@ -6438,13 +6438,13 @@
     "defaultMessage": "下載中"
   },
   "localInferenceSettings.evictFromMemory": {
-    "defaultMessage": "Evict from memory"
+    "defaultMessage": "從記憶體卸載"
   },
   "localInferenceSettings.featuredModels": {
     "defaultMessage": "精選模型"
   },
   "localInferenceSettings.loadedInMemory": {
-    "defaultMessage": "Loaded in memory"
+    "defaultMessage": "已載入記憶體"
   },
   "localInferenceSettings.modelSettings": {
     "defaultMessage": "模型設定"
@@ -6525,7 +6525,7 @@
     "defaultMessage": "下載 {modelId}（{size}）"
   },
   "localModelPicker.downloadProgress": {
-    "defaultMessage": "{downloaded} of {total}"
+    "defaultMessage": "已下載 {downloaded} / {total}"
   },
   "localModelPicker.downloading": {
     "defaultMessage": "正在下載 {modelId}"
@@ -6561,7 +6561,7 @@
     "defaultMessage": "正在開始下載…"
   },
   "localModelPicker.timeRemaining": {
-    "defaultMessage": "~{time} remaining"
+    "defaultMessage": "約剩 {time}"
   },
   "localModelPicker.tryAgain": {
     "defaultMessage": "再試一次"
@@ -6633,7 +6633,7 @@
     "defaultMessage": "初始化沙箱代理失敗"
   },
   "mcpAppRenderer.failedToLoadApp": {
-    "defaultMessage": "Failed to load MCP app: {message}"
+    "defaultMessage": "無法載入 MCP 應用程式：{message}"
   },
   "mcpAppRenderer.failedToLoadResource": {
     "defaultMessage": "載入資源失敗"
@@ -6864,10 +6864,10 @@
     "defaultMessage": "速度"
   },
   "messageUsageStats.tokenUnit": {
-    "defaultMessage": "tok"
+    "defaultMessage": "詞元"
   },
   "messageUsageStats.tokensPerSecondUnit": {
-    "defaultMessage": "tok/s"
+    "defaultMessage": "詞元/秒"
   },
   "messageUsageStats.total": {
     "defaultMessage": "總計"
@@ -6942,7 +6942,7 @@
     "defaultMessage": "模型服務傳回無效回應，請檢查提供商位址與 API 相容性。"
   },
   "modelAndProviderContext.modelChangeFailedMessage": {
-    "defaultMessage": "Unable to switch models. Try again."
+    "defaultMessage": "無法切換模型，請重試。"
   },
   "modelAndProviderContext.modelUnavailable": {
     "defaultMessage": "服務已不再提供此模型，請重新整理模型清單並選擇可用模型。"
@@ -7137,7 +7137,7 @@
     "defaultMessage": "切換模型"
   },
   "modelSettingsPanel.all": {
-    "defaultMessage": "All"
+    "defaultMessage": "全部"
   },
   "modelSettingsPanel.batchSize": {
     "defaultMessage": "批次大小"
@@ -7185,7 +7185,7 @@
     "defaultMessage": "Eta（學習率）"
   },
   "modelSettingsPanel.flashAttention": {
-    "defaultMessage": "Flash attention"
+    "defaultMessage": "Flash Attention（快速注意力運算）"
   },
   "modelSettingsPanel.flashAttentionDescription": {
     "defaultMessage": "啟用 flash attention 最佳化"
@@ -7203,7 +7203,7 @@
     "defaultMessage": "要卸載至 GPU 的層數"
   },
   "modelSettingsPanel.greedySampling": {
-    "defaultMessage": "Greedy"
+    "defaultMessage": "貪婪取樣"
   },
   "modelSettingsPanel.loadingSettings": {
     "defaultMessage": "正在載入設定…"
@@ -7221,16 +7221,16 @@
     "defaultMessage": "生成 token 的上限"
   },
   "modelSettingsPanel.minP": {
-    "defaultMessage": "Min P"
+    "defaultMessage": "最小 P 值"
   },
   "modelSettingsPanel.noLimit": {
-    "defaultMessage": "No limit"
+    "defaultMessage": "不限"
   },
   "modelSettingsPanel.off": {
-    "defaultMessage": "Off"
+    "defaultMessage": "關閉"
   },
   "modelSettingsPanel.on": {
-    "defaultMessage": "On"
+    "defaultMessage": "開啟"
   },
   "modelSettingsPanel.performance": {
     "defaultMessage": "效能"
@@ -7242,7 +7242,7 @@
     "defaultMessage": "0.0 = 關閉"
   },
   "modelSettingsPanel.random": {
-    "defaultMessage": "Random"
+    "defaultMessage": "隨機"
   },
   "modelSettingsPanel.repeatPenalty": {
     "defaultMessage": "重複懲罰"
@@ -7302,10 +7302,10 @@
     "defaultMessage": "強制原生"
   },
   "modelSettingsPanel.topK": {
-    "defaultMessage": "Top K"
+    "defaultMessage": "Top K（前 K 個候選詞元）"
   },
   "modelSettingsPanel.topP": {
-    "defaultMessage": "Top P"
+    "defaultMessage": "Top P（累積機率上限）"
   },
   "modelsAndRuntime.auxiliaryVision": {
     "defaultMessage": "備用識圖模型設定"
@@ -7431,217 +7431,217 @@
     "defaultMessage": "未收到具體錯誤原因。"
   },
   "nativeSchedule.active": {
-    "defaultMessage": "Active"
+    "defaultMessage": "已開啟"
   },
   "nativeSchedule.all": {
-    "defaultMessage": "All"
+    "defaultMessage": "全部"
   },
   "nativeSchedule.at": {
-    "defaultMessage": "Time (with UTC offset)"
+    "defaultMessage": "執行時間（含時區偏移量）"
   },
   "nativeSchedule.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "取消"
   },
   "nativeSchedule.close": {
-    "defaultMessage": "Close task details"
+    "defaultMessage": "關閉任務詳細資料"
   },
   "nativeSchedule.confirmRemove": {
-    "defaultMessage": "Delete this task and its saved delivery records? Messages already sent to the chat remain."
+    "defaultMessage": "要刪除此任務與已儲存的傳送記錄嗎？已傳送到聊天的訊息會保留。"
   },
   "nativeSchedule.conflict": {
-    "defaultMessage": "The task changed. Reload before editing again."
+    "defaultMessage": "任務內容已有變更，請重新整理後再編輯。"
   },
   "nativeSchedule.custom": {
-    "defaultMessage": "Custom"
+    "defaultMessage": "自訂"
   },
   "nativeSchedule.daily": {
-    "defaultMessage": "Daily at {time} ({zone})"
+    "defaultMessage": "每天 {time}（{zone}）"
   },
   "nativeSchedule.date": {
-    "defaultMessage": "Date"
+    "defaultMessage": "日期"
   },
   "nativeSchedule.deleted": {
-    "defaultMessage": "Deleted"
+    "defaultMessage": "已刪除"
   },
   "nativeSchedule.deliveryHint": {
-    "defaultMessage": "These records confirm reminders reached the chat inbox, not that the model completed the work."
+    "defaultMessage": "記錄僅表示提醒已送達聊天收件匣。模型可能尚未完成任務。"
   },
   "nativeSchedule.earlier": {
-    "defaultMessage": "Some earlier delivery records are unavailable."
+    "defaultMessage": "部分早期的傳送記錄已無法取得。"
   },
   "nativeSchedule.empty": {
-    "defaultMessage": "No automation tasks"
+    "defaultMessage": "目前沒有自動任務"
   },
   "nativeSchedule.emptyRecords": {
-    "defaultMessage": "No saved deliveries yet"
+    "defaultMessage": "目前沒有傳送記錄"
   },
   "nativeSchedule.every": {
-    "defaultMessage": "Every {count} minutes"
+    "defaultMessage": "每 {count} 分鐘"
   },
   "nativeSchedule.everyDay": {
-    "defaultMessage": "Every day"
+    "defaultMessage": "每天"
   },
   "nativeSchedule.everyHours": {
-    "defaultMessage": "Every {count} hours"
+    "defaultMessage": "每 {count} 小時"
   },
   "nativeSchedule.everyMonth": {
-    "defaultMessage": "Monthly"
+    "defaultMessage": "每月"
   },
   "nativeSchedule.everySeconds": {
-    "defaultMessage": "Every {count} seconds"
+    "defaultMessage": "每 {count} 秒"
   },
   "nativeSchedule.everyWeek": {
-    "defaultMessage": "Every week"
+    "defaultMessage": "每週"
   },
   "nativeSchedule.frequency": {
-    "defaultMessage": "Frequency"
+    "defaultMessage": "頻率"
   },
   "nativeSchedule.hours": {
-    "defaultMessage": "hours"
+    "defaultMessage": "小時"
   },
   "nativeSchedule.inactive": {
-    "defaultMessage": "Ended"
+    "defaultMessage": "已結束"
   },
   "nativeSchedule.instructions": {
-    "defaultMessage": "Task instructions"
+    "defaultMessage": "任務說明"
   },
   "nativeSchedule.interval": {
-    "defaultMessage": "Interval (minutes)"
+    "defaultMessage": "重複間隔（分鐘）"
   },
   "nativeSchedule.intervalHint": {
-    "defaultMessage": "At least 60 seconds. The interval starts when the task is created or its timing rule changes, regardless of time zone."
+    "defaultMessage": "間隔至少為 60 秒，從建立任務或上次修改時間規則時開始計算，不受時區影響。"
   },
   "nativeSchedule.intervalValue": {
-    "defaultMessage": "Repeat interval"
+    "defaultMessage": "重複間隔"
   },
   "nativeSchedule.invalidInterval": {
-    "defaultMessage": "Enter an interval of at least 60 whole seconds."
+    "defaultMessage": "請輸入至少 60 秒的間隔，換算成秒後必須是整數。"
   },
   "nativeSchedule.legacy": {
-    "defaultMessage": "Saved legacy rules"
+    "defaultMessage": "保留的舊版規則"
   },
   "nativeSchedule.legacyHint": {
-    "defaultMessage": "Legacy rules and history remain saved. Their old timer is disabled. Recreate reminders in a chat to use native scheduling; running in a new chat each time is not supported."
+    "defaultMessage": "舊版規則與歷史記錄已保留，舊版排程器已停止觸發任務。請在聊天中重新建立原生提醒。原生排程不支援每次執行時建立新聊天。"
   },
   "nativeSchedule.linked": {
-    "defaultMessage": "Linked chat"
+    "defaultMessage": "關聯的對話"
   },
   "nativeSchedule.loading": {
-    "defaultMessage": "Loading…"
+    "defaultMessage": "載入中…"
   },
   "nativeSchedule.localZone": {
-    "defaultMessage": "Date and time use the system time zone ({zone}). A one-time task stores the resulting instant."
+    "defaultMessage": "日期與時間使用系統時區（{zone}）。單次任務會儲存換算後的觸發時間。"
   },
   "nativeSchedule.minutes": {
-    "defaultMessage": "minutes"
+    "defaultMessage": "分鐘"
   },
   "nativeSchedule.missing": {
-    "defaultMessage": "This task was deleted or is unavailable."
+    "defaultMessage": "此任務已刪除或無法使用。"
   },
   "nativeSchedule.missingPrompt": {
-    "defaultMessage": "The original instruction was not saved."
+    "defaultMessage": "這次傳送時未儲存原始指令。"
   },
   "nativeSchedule.monthDay": {
-    "defaultMessage": "Day {day}"
+    "defaultMessage": "{day} 日"
   },
   "nativeSchedule.monthDays": {
-    "defaultMessage": "On these dates"
+    "defaultMessage": "指定日期"
   },
   "nativeSchedule.monthHint": {
-    "defaultMessage": "Dates that do not exist in a month are skipped."
+    "defaultMessage": "若當月沒有指定的日期，系統會略過該日。"
   },
   "nativeSchedule.monthly": {
-    "defaultMessage": "Monthly on {days} at {time} ({zone})"
+    "defaultMessage": "每月 {days} 日 {time}（{zone}）"
   },
   "nativeSchedule.more": {
-    "defaultMessage": "Load more"
+    "defaultMessage": "載入更多"
   },
   "nativeSchedule.name": {
-    "defaultMessage": "Task name"
+    "defaultMessage": "任務名稱"
   },
   "nativeSchedule.new": {
-    "defaultMessage": "New"
+    "defaultMessage": "新增"
   },
   "nativeSchedule.newPrompt": {
-    "defaultMessage": "Help me create an automatic reminder:"
+    "defaultMessage": "幫我建立一個自動任務："
   },
   "nativeSchedule.next": {
-    "defaultMessage": "Next: {time}"
+    "defaultMessage": "下次執行時間：{time}"
   },
   "nativeSchedule.noZones": {
-    "defaultMessage": "No matching time zones"
+    "defaultMessage": "沒有符合的時區"
   },
   "nativeSchedule.once": {
-    "defaultMessage": "Once"
+    "defaultMessage": "單次"
   },
   "nativeSchedule.open": {
-    "defaultMessage": "Open"
+    "defaultMessage": "開啟"
   },
   "nativeSchedule.pause": {
-    "defaultMessage": "Pause"
+    "defaultMessage": "暫停"
   },
   "nativeSchedule.pauseHint": {
-    "defaultMessage": "Pausing stops future triggers; work already delivered continues. Resuming skips missed occurrences."
+    "defaultMessage": "暫停後不再觸發，已送達的任務會繼續執行。恢復時會略過錯過的執行時間。"
   },
   "nativeSchedule.paused": {
-    "defaultMessage": "Paused"
+    "defaultMessage": "已暫停"
   },
   "nativeSchedule.records": {
-    "defaultMessage": "Task records"
+    "defaultMessage": "任務執行記錄"
   },
   "nativeSchedule.remove": {
-    "defaultMessage": "Delete task"
+    "defaultMessage": "刪除任務"
   },
   "nativeSchedule.repeat": {
-    "defaultMessage": "Repeat"
+    "defaultMessage": "重複"
   },
   "nativeSchedule.resume": {
-    "defaultMessage": "Resume"
+    "defaultMessage": "繼續"
   },
   "nativeSchedule.retry": {
-    "defaultMessage": "Retry"
+    "defaultMessage": "重試"
   },
   "nativeSchedule.rule": {
-    "defaultMessage": "Rule"
+    "defaultMessage": "規則"
   },
   "nativeSchedule.runTime": {
-    "defaultMessage": "Run time"
+    "defaultMessage": "執行時間"
   },
   "nativeSchedule.save": {
-    "defaultMessage": "Save changes"
+    "defaultMessage": "儲存變更"
   },
   "nativeSchedule.search": {
-    "defaultMessage": "Search automation tasks"
+    "defaultMessage": "搜尋自動任務"
   },
   "nativeSchedule.searchZone": {
-    "defaultMessage": "Search UTC offset, IANA identifier or city"
+    "defaultMessage": "搜尋 UTC 偏移量、IANA 識別碼或城市"
   },
   "nativeSchedule.seconds": {
-    "defaultMessage": "seconds"
+    "defaultMessage": "秒"
   },
   "nativeSchedule.systemZone": {
-    "defaultMessage": "(System)"
+    "defaultMessage": "（系統）"
   },
   "nativeSchedule.time": {
-    "defaultMessage": "Time"
+    "defaultMessage": "時間"
   },
   "nativeSchedule.title": {
-    "defaultMessage": "Automation tasks"
+    "defaultMessage": "自動任務"
   },
   "nativeSchedule.unavailable": {
-    "defaultMessage": "The linked chat is unavailable"
+    "defaultMessage": "關聯的對話無法使用"
   },
   "nativeSchedule.weekdays": {
-    "defaultMessage": "Weekdays"
+    "defaultMessage": "星期"
   },
   "nativeSchedule.weekly": {
-    "defaultMessage": "Weekly on {days} at {time} ({zone})"
+    "defaultMessage": "每週 {days}，{time}（{zone}）"
   },
   "nativeSchedule.workdays": {
-    "defaultMessage": "Monday to Friday"
+    "defaultMessage": "工作日"
   },
   "nativeSchedule.zone": {
-    "defaultMessage": "Time zone"
+    "defaultMessage": "時區"
   },
   "navigation.itemCustomAgents": {
     "defaultMessage": "智慧體與團隊"
@@ -7977,7 +7977,7 @@
     "defaultMessage": "輸入 {key} 的值..."
   },
   "parameterInputModal.false": {
-    "defaultMessage": "False"
+    "defaultMessage": "否"
   },
   "parameterInputModal.recipeParameters": {
     "defaultMessage": "配方參數"
@@ -8001,7 +8001,7 @@
     "defaultMessage": "啟動配方"
   },
   "parameterInputModal.true": {
-    "defaultMessage": "True"
+    "defaultMessage": "是"
   },
   "parameterInputModal.whatToDo": {
     "defaultMessage": "您想要執行什麼操作？"
@@ -8616,10 +8616,10 @@
     "defaultMessage": "思考詳情"
   },
   "progressiveMessageList.toolRecords": {
-    "defaultMessage": "Tool records {count}"
+    "defaultMessage": "工具記錄 {count} 項"
   },
   "progressiveMessageList.toolRecordsRegion": {
-    "defaultMessage": "Tool operation records"
+    "defaultMessage": "工具操作記錄"
   },
   "progressiveMessageList.turnProcessDuration": {
     "defaultMessage": "本輪用時 {minutes} 分 {seconds} 秒"
@@ -9411,7 +9411,7 @@
     "defaultMessage": "設定一個斜線指令，以便從任何聊天中快速執行此食譜"
   },
   "recipesView.slashCommandPlaceholder": {
-    "defaultMessage": "command-name"
+    "defaultMessage": "指令名稱"
   },
   "recipesView.slashCommandRemovedMsg": {
     "defaultMessage": "食譜的斜線指令已移除"
@@ -9456,52 +9456,52 @@
     "defaultMessage": "這會清除您所選的模型與供應商設定。若沒有可用的預設值，系統將帶您回到歡迎畫面重新進行設定。"
   },
   "restrictedReadonly.allow": {
-    "defaultMessage": "Allow"
+    "defaultMessage": "允許"
   },
   "restrictedReadonly.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "取消"
   },
   "restrictedReadonly.cancelled": {
-    "defaultMessage": "Authorization cancelled. The read-only analysis was not run."
+    "defaultMessage": "已取消授權，未執行唯讀分析。"
   },
   "restrictedReadonly.capabilityRequired": {
-    "defaultMessage": "This conversation has no bound workspace. This read-only analysis needs restricted system access."
+    "defaultMessage": "目前的對話未綁定工作區，這次唯讀分析需要使用受限的系統功能。"
   },
   "restrictedReadonly.complete": {
-    "defaultMessage": "Authorized. Resuming the read-only analysis…"
+    "defaultMessage": "已授權，正在繼續唯讀分析…"
   },
   "restrictedReadonly.continuesReadOnly": {
-    "defaultMessage": "After approval, the Agent will continue without modifying any files."
+    "defaultMessage": "授權後，智慧體會繼續分析，且不會修改任何檔案。"
   },
   "restrictedReadonly.grantFailed": {
-    "defaultMessage": "Authorization failed"
+    "defaultMessage": "授權失敗"
   },
   "restrictedReadonly.granting": {
-    "defaultMessage": "Authorizing…"
+    "defaultMessage": "正在授權…"
   },
   "rootCleanup.authorizationExpired": {
-    "defaultMessage": "Cleanup authorization expired or was safely restored. Select and audit again."
+    "defaultMessage": "清理授權已過期或目標已安全還原，請重新選擇並審查。"
   },
   "rootCleanup.bytes": {
-    "defaultMessage": "{bytes} bytes"
+    "defaultMessage": "{bytes} 位元組"
   },
   "rootCleanup.cancel": {
-    "defaultMessage": "Cancel"
+    "defaultMessage": "取消"
   },
   "rootCleanup.checkRecoveries": {
-    "defaultMessage": "Check recoverable cleanup items"
+    "defaultMessage": "檢查可還原的清理項目"
   },
   "rootCleanup.completed": {
-    "defaultMessage": "Exact cleanup completed."
+    "defaultMessage": "已完成指定項目的清理。"
   },
   "rootCleanup.confirmDelete": {
-    "defaultMessage": "Confirm permanent deletion"
+    "defaultMessage": "確認永久刪除"
   },
   "rootCleanup.confirmQuarantine": {
-    "defaultMessage": "Confirm quarantine move"
+    "defaultMessage": "確認移至隔離區"
   },
   "rootCleanup.quarantined": {
-    "defaultMessage": "The exact target is quarantined. Permanent deletion needs one final confirmation."
+    "defaultMessage": "指定項目已移至隔離區。永久刪除前還需再次確認。"
   },
   "rootCleanup.readOnly": {
     "defaultMessage": "唯讀審核。目前後端尚未開放隔離、刪除與還原。"
@@ -9510,22 +9510,22 @@
     "defaultMessage": "本次審核授權已過期。請傳送新的清理審核請求後繼續。"
   },
   "rootCleanup.recoverableMove": {
-    "defaultMessage": "The first confirmation only moves the exact target into a recoverable same-volume quarantine."
+    "defaultMessage": "首次確認只會將指定項目移至同一磁碟的隔離區，之後仍可還原。"
   },
   "rootCleanup.remainsQuarantined": {
-    "defaultMessage": "Recovery remains quarantined at {path}"
+    "defaultMessage": "還原項目仍隔離在 {path}"
   },
   "rootCleanup.restore": {
-    "defaultMessage": "Restore quarantined target"
+    "defaultMessage": "還原隔離項目"
   },
   "rootCleanup.restricted": {
-    "defaultMessage": "Cleanup is restricted to one exact target under {rootPath}. No project directory is created."
+    "defaultMessage": "只能清理 {rootPath} 下指定的單一項目，不會建立專案目錄。"
   },
   "rootCleanup.retryOriginal": {
-    "defaultMessage": "Retry original location"
+    "defaultMessage": "重試還原至原始位置"
   },
   "rootCleanup.selectAndAudit": {
-    "defaultMessage": "Select exact target and audit"
+    "defaultMessage": "選擇要清理的項目並審查"
   },
   "runAdvice.details": {
     "defaultMessage": "詳情"
@@ -9564,22 +9564,22 @@
     "defaultMessage": "後端程式碼已更新。請等待目前任務完成後，關閉並重新啟動 CodeBuddy，讓修改生效。"
   },
   "scheduleChat.choose": {
-    "defaultMessage": "Choose a chat"
+    "defaultMessage": "選擇聊天"
   },
   "scheduleChat.empty": {
-    "defaultMessage": "No chats found"
+    "defaultMessage": "找不到聊天"
   },
   "scheduleChat.error": {
-    "defaultMessage": "Could not read chats. Reopen to retry."
+    "defaultMessage": "無法讀取聊天，請重新開啟清單後再試。"
   },
   "scheduleChat.label": {
-    "defaultMessage": "Follow-up chat"
+    "defaultMessage": "後續聊天"
   },
   "scheduleChat.more": {
-    "defaultMessage": "Load more"
+    "defaultMessage": "載入更多"
   },
   "scheduleChat.search": {
-    "defaultMessage": "Search chats"
+    "defaultMessage": "搜尋聊天"
   },
   "scheduleDetailView.actions": {
     "defaultMessage": "動作"
@@ -9612,7 +9612,7 @@
     "defaultMessage": "錯誤：{error}"
   },
   "scheduleDetailView.idLabel": {
-    "defaultMessage": "ID："
+    "defaultMessage": "排程 ID："
   },
   "scheduleDetailView.inspectJobError": {
     "defaultMessage": "檢查工作錯誤"
@@ -9741,7 +9741,7 @@
     "defaultMessage": "取消"
   },
   "scheduleModal.clockAlt": {
-    "defaultMessage": "Clock"
+    "defaultMessage": "時鐘"
   },
   "scheduleModal.createNewSchedule": {
     "defaultMessage": "設定自動任務"
@@ -9807,28 +9807,28 @@
     "defaultMessage": "正在更新…"
   },
   "scheduleModel.currentChat": {
-    "defaultMessage": "Follows the current chat"
+    "defaultMessage": "跟隨目前的聊天"
   },
   "scheduleModel.defaultModel": {
-    "defaultMessage": "Default model"
+    "defaultMessage": "預設模型"
   },
   "scheduleModel.effort": {
-    "defaultMessage": "Effort"
+    "defaultMessage": "思考強度"
   },
   "scheduleModel.empty": {
-    "defaultMessage": "No configured models"
+    "defaultMessage": "尚未設定模型"
   },
   "scheduleModel.loading": {
-    "defaultMessage": "Reading…"
+    "defaultMessage": "讀取中…"
   },
   "scheduleModel.model": {
-    "defaultMessage": "Model"
+    "defaultMessage": "模型"
   },
   "scheduleModel.more": {
-    "defaultMessage": "Show all models"
+    "defaultMessage": "展開所有模型"
   },
   "scheduleModel.readError": {
-    "defaultMessage": "Could not read model settings"
+    "defaultMessage": "無法讀取模型設定"
   },
   "schedulePicker.runtimeWarning": {
     "defaultMessage": "自動任務執行時 CodeBuddy 必須保持開啟。預設不會補跑錯過的任務。新自動任務會在測試執行成功前保持暫停。"
@@ -10410,7 +10410,7 @@
     "defaultMessage": "選擇 CodeBuddy 的顯示語言"
   },
   "settings.language.english": {
-    "defaultMessage": "English"
+    "defaultMessage": "英語"
   },
   "settings.language.french": {
     "defaultMessage": "法語"
@@ -10989,7 +10989,7 @@
     "defaultMessage": "重試"
   },
   "suspenseLoader.loading": {
-    "defaultMessage": "Loading..."
+    "defaultMessage": "正在載入…"
   },
   "switchModelModal.backToModelList": {
     "defaultMessage": "返回模型清單"
@@ -11055,7 +11055,7 @@
     "defaultMessage": "本機模型需要先行下載"
   },
   "switchModelModal.modelSwitchFailed": {
-    "defaultMessage": "Unable to switch models. Try again."
+    "defaultMessage": "無法切換模型，請重試。"
   },
   "switchModelModal.providerPlaceholder": {
     "defaultMessage": "提供者，輸入以搜尋"
@@ -11097,10 +11097,10 @@
     "defaultMessage": "關閉 - 不進行延伸思考"
   },
   "switchModelModal.thinkingEffortSaveFailed": {
-    "defaultMessage": "The model changed, but thinking effort could not be saved. Try again."
+    "defaultMessage": "已切換模型，但無法儲存思考強度，請重試。"
   },
   "switchModelModal.thinkingEffortUnavailable": {
-    "defaultMessage": "Thinking effort is unavailable."
+    "defaultMessage": "目前的模型不支援設定思考強度。"
   },
   "switchModelModal.thinkingLevel": {
     "defaultMessage": "思考層級"
@@ -11376,10 +11376,10 @@
     "defaultMessage": "超高"
   },
   "toasts.askCodeBuddy": {
-    "defaultMessage": "Ask CodeBuddy"
+    "defaultMessage": "詢問 CodeBuddy"
   },
   "toasts.copyError": {
-    "defaultMessage": "Copy error"
+    "defaultMessage": "複製錯誤訊息"
   },
   "toolAction.actionDone": {
     "defaultMessage": "已{action}"
@@ -11664,46 +11664,46 @@
     "defaultMessage": "允許本對話跨網站匿名讀取公開網頁，不包括登入、提交、攜帶憑證或存取內網。重新啟動應用程式後需再次確認。"
   },
   "toolAudit.actor": {
-    "defaultMessage": "Actor"
+    "defaultMessage": "執行者"
   },
   "toolAudit.actor.coder": {
-    "defaultMessage": "CodePro Coder"
+    "defaultMessage": "CodePro 程式設計智慧體"
   },
   "toolAudit.actor.host": {
-    "defaultMessage": "Host"
+    "defaultMessage": "主程式"
   },
   "toolAudit.actor.planner": {
-    "defaultMessage": "CodePro Planner"
+    "defaultMessage": "CodePro 規劃智慧體"
   },
   "toolAudit.actor.primary": {
-    "defaultMessage": "Main agent"
+    "defaultMessage": "主要智慧體"
   },
   "toolAudit.actor.reviewer": {
-    "defaultMessage": "CodePro Reviewer"
+    "defaultMessage": "CodePro 審查智慧體"
   },
   "toolAudit.actor.tester": {
-    "defaultMessage": "CodePro Tester"
+    "defaultMessage": "CodePro 測試智慧體"
   },
   "toolAudit.auditId": {
-    "defaultMessage": "Audit ID"
+    "defaultMessage": "稽核 ID"
   },
   "toolAudit.audited": {
     "defaultMessage": "安全檢查"
   },
   "toolAudit.authorization": {
-    "defaultMessage": "Authorization"
+    "defaultMessage": "授權方式"
   },
   "toolAudit.authorization.policyAllowed": {
-    "defaultMessage": "Policy allowed"
+    "defaultMessage": "政策允許"
   },
   "toolAudit.authorization.policyDenied": {
-    "defaultMessage": "Policy denied"
+    "defaultMessage": "政策拒絕"
   },
   "toolAudit.authorization.userConfirmed": {
-    "defaultMessage": "User confirmed"
+    "defaultMessage": "使用者已確認"
   },
   "toolAudit.authorization.userDenied": {
-    "defaultMessage": "User denied"
+    "defaultMessage": "使用者已拒絕"
   },
   "toolAudit.business.failed": {
     "defaultMessage": "操作失敗"
@@ -11718,28 +11718,28 @@
     "defaultMessage": "操作已驗證"
   },
   "toolAudit.completed": {
-    "defaultMessage": "Completed"
+    "defaultMessage": "完成時間"
   },
   "toolAudit.duration": {
-    "defaultMessage": "Duration"
+    "defaultMessage": "耗時"
   },
   "toolAudit.failure": {
     "defaultMessage": "失敗原因"
   },
   "toolAudit.model": {
-    "defaultMessage": "Model"
+    "defaultMessage": "模型"
   },
   "toolAudit.outcome.ambiguous": {
     "defaultMessage": "等待複核"
   },
   "toolAudit.outcome.cancelled": {
-    "defaultMessage": "Cancelled"
+    "defaultMessage": "已取消"
   },
   "toolAudit.outcome.policyDenied": {
     "defaultMessage": "需要改用安全的操作"
   },
   "toolAudit.outcome.replaySuppressed": {
-    "defaultMessage": "Duplicate suppressed"
+    "defaultMessage": "已略過重複操作"
   },
   "toolAudit.outcome.success": {
     "defaultMessage": "工具呼叫成功"
@@ -11754,7 +11754,7 @@
     "defaultMessage": "未獲授權"
   },
   "toolAudit.permission": {
-    "defaultMessage": "Permission"
+    "defaultMessage": "權限等級"
   },
   "toolAudit.permission.externalWrite": {
     "defaultMessage": "外部操作"
@@ -11775,31 +11775,31 @@
     "defaultMessage": "修改僅限目前專案"
   },
   "toolAudit.schema": {
-    "defaultMessage": "Schema"
+    "defaultMessage": "資料版本"
   },
   "toolAudit.scope": {
-    "defaultMessage": "Scope"
+    "defaultMessage": "授權範圍"
   },
   "toolAudit.sessionScope": {
-    "defaultMessage": "Session"
+    "defaultMessage": "目前的對話"
   },
   "toolAudit.source": {
-    "defaultMessage": "Source"
+    "defaultMessage": "工具來源"
   },
   "toolAudit.started": {
-    "defaultMessage": "Started"
+    "defaultMessage": "開始時間"
   },
   "toolAudit.summary": {
     "defaultMessage": "稽核：{audit}；權限：{permission} · {outcome}"
   },
   "toolAudit.taskScope": {
-    "defaultMessage": "Task"
+    "defaultMessage": "目前的任務"
   },
   "toolAudit.technicalDetails": {
-    "defaultMessage": "Technical audit details"
+    "defaultMessage": "技術稽核詳細資料"
   },
   "toolAudit.tool": {
-    "defaultMessage": "Tool"
+    "defaultMessage": "工具"
   },
   "toolAudit.transportOutcome": {
     "defaultMessage": "工具呼叫結果"
@@ -11838,7 +11838,7 @@
     "defaultMessage": "記錄"
   },
   "toolCallWithResponse.modelPlan": {
-    "defaultMessage": "Model plan"
+    "defaultMessage": "模型計畫"
   },
   "toolCallWithResponse.output": {
     "defaultMessage": "輸出"
@@ -11934,7 +11934,7 @@
     "defaultMessage": "{source, select, platform {平台擴充} builtin {內建擴充} external_stdio {外部本機擴充} external_http {外部網路擴充} frontend {前端工具} inline_python {內嵌 Python 工具} other {未知來源}}"
   },
   "toolConfirmation.taskWorkspaceGrant": {
-    "defaultMessage": "Allow for this task: create and edit files anywhere inside {root}. Shell commands, network, dependency installation, Git operations, and writes outside this workspace are not included."
+    "defaultMessage": "本次任務允許在 {root} 內建立和編輯檔案。此授權不包含 Shell 指令、網路、安裝相依套件、Git 操作或寫入工作區以外的位置。"
   },
   "toolbox.addSkill": {
     "defaultMessage": "新增技能"

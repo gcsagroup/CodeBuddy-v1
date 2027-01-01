@@ -249,6 +249,18 @@ async function renderer(t, f) {
       {
         name: "fixture-acp-transport",
         setup(builder) {
+          // Git receipts use the real approval queue without mounting the chat UI.
+          builder.onResolve({ filter: /^\.\/chatSessionStore$/ }, () => ({
+            path: "chatSessionStore",
+            namespace: "fixture-chat",
+          }));
+          builder.onLoad({ filter: /.*/, namespace: "fixture-chat" }, () => ({
+            contents: `const unexpected = () => { throw new Error("Unexpected chat access in Git receipt test"); };
+              export const acpChatSessionStore = new Proxy({}, { get: unexpected });
+              export const acpChatSessionActions = acpChatSessionStore;
+              export const acpPermissionUserInputRequestId = unexpected;`,
+            loader: "js",
+          }));
           builder.onResolve({ filter: /^\.\/acpConnection$/ }, () => ({
             path: "acp",
             namespace: "fixture",

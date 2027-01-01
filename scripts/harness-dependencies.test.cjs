@@ -72,7 +72,7 @@ test('Windows stages working HTML conversion without the pinned DOM parser test 
   assert.equal(fs.existsSync(path.join(domino, 'test')), false);
 });
 
-test('Windows staging preserves other package entry points, declaration files and unaudited test directories', { skip: process.platform !== 'win32' }, async t => {
+test('Windows staging preserves schema entry points, licenses and unaudited tests without TypeScript declarations', { skip: process.platform !== 'win32' }, async t => {
   const runtime = path.resolve(__dirname, '../runtime');
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), 'cb-declarations-stage-'));
   t.after(() => fs.rmSync(stage, { recursive: true, force: true }));
@@ -84,9 +84,15 @@ test('Windows staging preserves other package entry points, declaration files an
   assert.equal(typebox.Object({ value: typebox.String() }).properties.value.type, 'string');
   assert.deepEqual(staged('zod').z.object({ value: staged('zod').z.string() }).parse({ value: 'text' }), { value: 'text' });
   const modules = path.join(stage, 'runtime/harness/node_modules');
-  for (const declaration of ['typebox/build/index.d.mts', 'zod/index.d.cts']) {
-    assert.deepEqual(fs.readFileSync(path.join(modules, declaration)),
-      fs.readFileSync(path.join(runtime, 'harness/node_modules', declaration)));
+  for (const [name, declaration, license] of [
+    ['typebox', 'build/index.d.mts', 'license'],
+    ['zod', 'index.d.cts', 'LICENSE'],
+  ]) {
+    const source = path.join(runtime, 'harness/node_modules', name);
+    assert.ok(fs.statSync(path.join(source, declaration)).isFile());
+    assert.ok(staged.resolve(name).startsWith(modules + path.sep));
+    assert.equal(fs.existsSync(path.join(modules, name, declaration)), false);
+    assert.deepEqual(fs.readFileSync(path.join(modules, name, license)), fs.readFileSync(path.join(source, license)));
   }
 
   const source = path.join(stage, 'fixture');

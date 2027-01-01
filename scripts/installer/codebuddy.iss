@@ -23,6 +23,11 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
 UsePreviousAppDir=yes
 DisableDirPage=no
+#ifdef PackageHashes
+; Inno omits files gated by Check: NeedsPackagedFile from both space estimates.
+; Budget the full app once. Reuse is known only after verification during install.
+ExtraDiskSpaceRequired={#AppPayloadBytes}
+#endif
 DisableWelcomePage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes

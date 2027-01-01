@@ -148,7 +148,7 @@ function makeWizardInstaller({ root, stage, tools = resolveCompiler(), appDir, o
   const defines = [...args.slice(0, -1), '/DBundledData=' + data];
   const launcher = [...defines, '/DInnerSetup=' + inner, path.join(root, 'scripts/installer/scope-launcher.iss')];
   for (const command of [[...defines, '/DPackageIndex=' + index, '/DPackageHashes=' + digestIndex,
-    '/DUpgradeVerifier=' + verifier, args.at(-1)], launcher]) {
+    '/DAppPayloadBytes=' + identity.installedBytes, '/DUpgradeVerifier=' + verifier, args.at(-1)], launcher]) {
     const result = spawnSync(tools.compiler, command, { cwd: root, stdio: 'inherit', windowsHide: true });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Inno Setup compilation exited ${result.status}`);

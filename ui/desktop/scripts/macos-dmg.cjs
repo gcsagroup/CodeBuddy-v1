@@ -1,6 +1,8 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { createHash } = require('node:crypto');
+const { sha256 } = require('./macos-package.cjs');
 
 const appPosition = [168, 202];
 const linkPosition = [472, 202];
@@ -62,22 +64,60 @@ const layoutScript = `on run argv
   end tell
 end run`;
 
+// A valid image checksum does not imply that the signed files survived copying.
+// Record links as links so that a broken or redirected target cannot go unnoticed.
+function appContents(app) {
+  const entries = new Map();
+  let bytes = 0;
+  function visit(file) {
+    const name = path.relative(app, file);
+    const stat = fs.lstatSync(file);
+    bytes += Math.max(1, Math.ceil(stat.size / 4096)) * 4096;
+    if (stat.isDirectory()) {
+      entries.set(name, 'directory');
+      for (const child of fs.readdirSync(file)) visit(path.join(file, child));
+    } else if (stat.isSymbolicLink()) {
+      entries.set(name, 'link:' + fs.readlinkSync(file));
+    } else if (stat.isFile()) {
+      const hash = stat.size < 1024 * 1024
+        ? createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+        : sha256(file);
+      entries.set(name, `file:${stat.mode & 0o111}:${hash}`);
+    } else {
+      throw new Error(`Unsupported app entry: ${name}`);
+    }
+  }
+  visit(app);
+  return { entries, bytes };
+}
+
+function verifyAppCopy(expected, copy) {
+  const { entries } = appContents(copy);
+  for (const [name, value] of expected.entries) {
+    if (entries.get(name) !== value) throw new Error(`DMG application mismatch: ${name}`);
+  }
+  if (entries.size !== expected.entries.size) throw new Error('Unexpected entries in DMG application');
+}
+
 function buildDmg({ app, dmg, build, run }) {
-  const image = path.join(build, 'image');
-  fs.mkdirSync(path.join(image, '.background'), { recursive: true });
-  run('ditto', [app, path.join(image, path.basename(app))]);
-  fs.symlinkSync('/Applications', path.join(image, 'Applications'));
-  run('/usr/bin/swift', [path.join(__dirname, 'dmg-background.swift'), path.join(image, '.background/background.tiff')]);
+  const expected = appContents(app);
+  // Allow for the HFS+ catalog, journal, Finder layout and background.
+  const sizeMiB = Math.ceil(expected.bytes * 1.12 / (1024 * 1024)) + 64;
   const writable = path.join(build, 'layout.dmg');
   const mount = path.join(build, 'mounted-image');
   fs.mkdirSync(mount);
-  run('hdiutil', ['create', '-ov', '-format', 'UDRW', '-fs', 'HFS+', '-volname', 'CodeBuddy', '-srcfolder', image, writable]);
+  run('hdiutil', ['create', '-ov', '-fs', 'HFS+', '-volname', 'CodeBuddy', '-size', sizeMiB + 'm', writable]);
   const appName = path.basename(app);
+  const copy = path.join(mount, appName);
   const mounted = (file, mode, check) => {
     run('hdiutil', ['attach', mode, '-nobrowse', '-noautoopen', '-mountpoint', mount, file]);
     try { check(); } finally { run('hdiutil', ['detach', mount]); }
   };
   mounted(writable, '-readwrite', () => {
+    run('ditto', [app, copy]);
+    fs.symlinkSync('/Applications', path.join(mount, 'Applications'));
+    fs.mkdirSync(path.join(mount, '.background'));
+    run('/usr/bin/swift', [path.join(__dirname, 'dmg-background.swift'), path.join(mount, '.background/background.tiff')]);
     run('/usr/bin/osascript', ['-e', layoutScript, mount, appName]);
   });
   // Let Finder flush on detach, then work offline from its window cache.
@@ -88,9 +128,14 @@ function buildDmg({ app, dmg, build, run }) {
     const corrected = iconPositions(original, appName, { repair: true });
     if (!corrected.equals(original)) fs.writeFileSync(file, corrected);
     verifyLayout(mount, appName);
+    verifyAppCopy(expected, copy);
   });
   run('hdiutil', ['convert', writable, '-format', 'UDZO', '-imagekey', 'zlib-level=9', '-ov', '-o', dmg]);
   run('hdiutil', ['verify', dmg]);
-  mounted(dmg, '-readonly', () => verifyLayout(mount, appName));
+  mounted(dmg, '-readonly', () => {
+    verifyLayout(mount, appName);
+    verifyAppCopy(expected, copy);
+    run('codesign', ['--verify', '--deep', '--strict', copy]);
+  });
 }
-module.exports = { buildDmg, iconPositions, verifyLayout };
+module.exports = { buildDmg, iconPositions, verifyLayout, appContents, verifyAppCopy };

@@ -17,7 +17,38 @@ const {
   verifyArtifact,
   verifySourceSnapshot,
 } = require('./macos-package.cjs');
-const { iconPositions } = require('./macos-dmg.cjs');
+const { iconPositions, appContents, verifyAppCopy } = require('./macos-dmg.cjs');
+
+test('DMG copy checks detect zero-filled files, redirected links and extra entries', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mac-dmg-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const contents = path.join(root, 'CodeBuddy.app', 'Contents');
+  const app = path.dirname(contents);
+  fs.mkdirSync(contents, { recursive: true });
+  const data = Buffer.from('<plist><dict/></plist>');
+  const info = path.join(contents, 'Info.plist');
+  fs.writeFileSync(info, data);
+  const link = path.join(contents, 'Current');
+  if (process.platform !== 'win32') fs.symlinkSync('Info.plist', link);
+  const expected = appContents(app);
+  verifyAppCopy(expected, app);
+  fs.writeFileSync(info, Buffer.alloc(data.length));
+  assert.throws(() => verifyAppCopy(expected, app), /mismatch: .*Info\.plist/);
+  fs.writeFileSync(info, data);
+  if (process.platform !== 'win32') {
+    fs.unlinkSync(link);
+    fs.symlinkSync('missing', link);
+    assert.throws(() => verifyAppCopy(expected, app), /mismatch: .*Current/);
+    fs.unlinkSync(link);
+    fs.symlinkSync('Info.plist', link);
+    fs.chmodSync(info, 0o755);
+    assert.throws(() => verifyAppCopy(expected, app), /mismatch: .*Info\.plist/);
+    fs.chmodSync(info, 0o644);
+  }
+  verifyAppCopy(expected, app);
+  fs.writeFileSync(path.join(contents, 'extra'), '');
+  assert.throws(() => verifyAppCopy(expected, app), /Unexpected entries/);
+});
 
 test('DMG rejects the persisted default grid and preserves other Finder bytes during repair', () => {
   // The Dec 11 volume saved Applications first at (95,37) despite Finder

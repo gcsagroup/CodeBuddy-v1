@@ -14,11 +14,16 @@ for (const accept of [false, true]) {
     await page.reload();
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: /^(选择工作区|请选择目录)$/ }).click();
-    await page.getByRole('menuitem').filter({ hasText: 'website-handoff' }).click();
+    const workspace = page.getByRole('menuitem').filter({ hasText: 'website-handoff' });
+    await workspace.click();
+    await expect(workspace).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /website-handoff/ }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: /codepro-e2e/i }).first()).toBeVisible();
     const permission = page.getByRole('button', { name: '仅此次允许', exact: true });
     await page.addLocatorHandler(permission, () => permission.click());
     const input = page.getByTestId('chat-input');
+    await input.click();
+    await expect(input).toBeFocused();
     await input.fill('WEBSITE_HANDOFF_E2E 帮我做一个作品网站。');
     await input.press('Enter');
     const question = page.getByRole('region', { name: /问题|回复或确认/ });

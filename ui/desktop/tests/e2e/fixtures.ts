@@ -1,6 +1,6 @@
 import { chromium, expect, test as base, type Browser, type Page } from '@playwright/test';
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
@@ -111,8 +111,10 @@ export function qualificationSensitivePaths(
 export function resolveQualificationCorepackHome(parent: NodeJS.ProcessEnv): string {
   const configuredHome = parentEnvironmentValue(parent, 'COREPACK_HOME');
   const localAppData = parentEnvironmentValue(parent, 'LOCALAPPDATA');
-  const candidate =
-    configuredHome ?? (localAppData ? join(localAppData, 'node', 'corepack') : undefined);
+  const home = parentEnvironmentValue(parent, 'HOME');
+  const cache = parentEnvironmentValue(parent, 'XDG_CACHE_HOME') || (home && join(home, '.cache'));
+  const defaultRoot = process.platform === 'win32' ? localAppData : cache;
+  const candidate = configuredHome ?? (defaultRoot && join(defaultRoot, 'node', 'corepack'));
   if (!candidate) {
     throw new Error('Local Corepack cache is unavailable; qualification refuses network fallback');
   }
@@ -512,7 +514,8 @@ export const test = base.extend<GooseTestFixtures>({
       await use('');
       return;
     }
-    const profileRoot = mkdtempSync(join(tmpdir(), 'codebuddy-e2e-'));
+    // On macOS the /var alias fails the workspace's link-free ancestry check.
+    const profileRoot = mkdtempSync(join(realpathSync.native(tmpdir()), 'codebuddy-e2e-'));
     try {
       await use(profileRoot);
     } finally {
@@ -611,7 +614,8 @@ export const test = base.extend<GooseTestFixtures>({
     if (profileMode === 'isolated') {
       const permissionPersistenceScenario = testInfo.title.startsWith('Permission ');
       deterministicServer = await startDeterministicOpenAiServer({
-        scenario: testInfo.title.startsWith('Queue controls ') ? 'queue-controls' : testInfo.title.startsWith('P0 ')
+        scenario: testInfo.file.endsWith('subagent-catalog.electron.spec.ts') ? 'subagent-catalog'
+          : testInfo.title.startsWith('Queue controls ') ? 'queue-controls' : testInfo.title.startsWith('P0 ')
           ? 'p0-repair'
           : testInfo.title.startsWith('Toolbox MCP ')
             ? 'mcp-filesystem'
@@ -630,6 +634,9 @@ export const test = base.extend<GooseTestFixtures>({
                         : 'default',
       });
       const profileRoot = isolatedProfileRoot;
+      // Keep the preview data outside the Mac user's reserved ~/.CodeBuddy directory.
+      const userHome = process.platform === 'darwin' ? join(profileRoot, 'user') : profileRoot;
+      mkdirSync(userHome, { recursive: true });
       const appData = join(profileRoot, 'AppData', 'Roaming');
       const localAppData = join(profileRoot, 'AppData', 'Local');
       const codeBuddyHome = join(profileRoot, '.CodeBuddy');
@@ -683,7 +690,7 @@ export const test = base.extend<GooseTestFixtures>({
         );
       }
       childEnvironment = buildQualificationChildEnvironment(process.env, {
-        profileRoot,
+        profileRoot: userHome,
         appData,
         localAppData,
         codeBuddyHome,
@@ -729,8 +736,9 @@ export const test = base.extend<GooseTestFixtures>({
             args: ['-NoProfile', '-File', join(__dirname, '../../../../start-preview.ps1')],
           }
         : {
-            executable: 'pnpm',
-            args: ['run', 'start-gui'],
+            // pnpm run can try to reinstall the workspace under the isolated HOME.
+            executable: '/bin/bash',
+            args: [join(__dirname, '../../../../start-preview.sh')],
           };
 
     // Preserve bounded, sanitized startup evidence even if fixture setup times
@@ -885,6 +893,7 @@ export const test = base.extend<GooseTestFixtures>({
         // Process cleanup still has the launcher-tree fallback below.
       }
       if (deterministicServer && (testInfo.file.endsWith('agent-library.electron.spec.ts') ||
+          testInfo.file.endsWith('subagent-catalog.electron.spec.ts') ||
           testInfo.title.startsWith('Queue controls ') || testInfo.title.startsWith('Message identity ') ||
           testInfo.title.startsWith('Question attention ') || testInfo.title.startsWith('Long turn status ') ||
           testInfo.title.startsWith('Website handoff:'))) {
@@ -904,6 +913,24 @@ export const test = base.extend<GooseTestFixtures>({
         }, deterministicServer.baseUrl);
       }
       await use(page);
+      // The final UI update can precede the end of the turn. Keep the test
+      // provider available until the Mac preview can quit without prompting.
+      if (
+        process.platform === 'darwin' &&
+        profileMode === 'isolated' &&
+        storageFixtureMode === 'fresh' &&
+        networkConsentGranted &&
+        !page.isClosed()
+      ) {
+        const preview = page;
+        await expect.poll(() => preview.evaluate(async () => {
+          const modulePath = '/src/acp/acpConnection.ts';
+          const { getAcpControlClient } = await import(modulePath);
+          const client = await getAcpControlClient();
+          const status = await client.extMethod('_goose/unstable/runtime/status', {});
+          return status.activeTurns;
+        }), { timeout: 15_000 }).toBe(0);
+      }
     } finally {
       const launcherClose = waitForLauncherClose(appProcess);
       const stdoutDrain = waitForPipeDrain(appProcess?.stdout);
@@ -997,6 +1024,7 @@ export const test = base.extend<GooseTestFixtures>({
           contentType: 'application/json',
         }),
       ]);
+      expect(cleanup.status, 'Preview cleanup failed. See electron-exit.json').toBe('completed');
     }
   },
 

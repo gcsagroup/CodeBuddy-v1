@@ -393,8 +393,8 @@ describe('qualification diagnostic evidence security', () => {
         corepackHome,
       });
       const result = spawnSync(
-        environment.ComSpec ?? 'cmd.exe',
-        ['/d', '/s', '/c', 'pnpm.cmd --version'],
+        process.platform === 'win32' ? (environment.ComSpec ?? 'cmd.exe') : 'pnpm',
+        process.platform === 'win32' ? ['/d', '/s', '/c', 'pnpm.cmd --version'] : ['--version'],
         {
           cwd: process.cwd(),
           env: environment,
@@ -405,7 +405,7 @@ describe('qualification diagnostic evidence security', () => {
       );
 
       const version = result.stdout?.trim() ?? '';
-      console.log(`[qualification-security] pnpm.cmd --version => ${version}`);
+      console.log(`[qualification-security] pnpm --version => ${version}`);
       assert.equal(result.error, undefined, 'pnpm preflight process did not start');
       assert.equal(result.status, 0, `pnpm preflight exit was ${result.status}`);
       assert.equal(result.signal, null);

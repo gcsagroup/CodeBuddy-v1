@@ -22,6 +22,7 @@ type Completion =
   | { type: 'tool'; name: string; arguments: Record<string, unknown> };
 
 export type DeterministicScenario =
+  | 'subagent-catalog'
   | 'queue-controls'
   | 'default'
   | 'p0-repair'
@@ -1078,7 +1079,7 @@ function streamCompletion(
   response: ServerResponse,
   recordTrace: (body: ChatCompletionRequest) => void,
   scenario: DeterministicScenario,
-  expectedMemoryMarkers: Map<string, string>
+  respond: (body: ChatCompletionRequest) => Completion
 ) {
   let requestBytes = 0;
   let rejected = false;
@@ -1100,7 +1101,7 @@ function streamCompletion(
     try {
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as ChatCompletionRequest;
       recordTrace(body);
-      const completion = routeCompletion(body, scenario, expectedMemoryMarkers);
+      const completion = respond(body);
       if (body.stream === false && completion.type === 'text') {
         writeJson(response, 200, {
           id: 'chatcmpl-codepro-e2e',
@@ -1128,8 +1129,10 @@ function streamCompletion(
         } else writeCompletion(response, {type:'text',text:'QUEUE_RECEIVED: ' + inputs.slice(-2).join(' | ')});
         return;
       }
-      if (requestText(body).includes('LONG_TURN_USAGE_FIXTURE')) {
-        // The compact activity bar switches to its waiting state after 20s of silence.
+      // The title request quotes the original prompt, but has no tools. Only
+      // delay the agent call that triggers the waiting indicator after 20s.
+      if (body.tools?.length && completion.type === 'text' &&
+          requestText(body).includes('LONG_TURN_USAGE_FIXTURE')) {
         setTimeout(() => {
           if (!response.destroyed) writeCompletion(response, completion, { prompt_tokens: 1540,
             prompt_tokens_details: { cached_tokens: 7 }, completion_tokens: 10, total_tokens: 1550 });
@@ -1163,6 +1166,25 @@ export async function startDeterministicOpenAiServer(options?: {
   const scenario = options?.scenario ?? 'default';
   const traces: DeterministicRouteTrace[] = [];
   const expectedMemoryMarkers = new Map<string, string>();
+  // Parent and child use this same local endpoint. Delegate exactly once per server.
+  let delegated = false;
+  const respond = (body: ChatCompletionRequest): Completion => {
+    if (scenario !== 'subagent-catalog') return routeCompletion(body, scenario, expectedMemoryMarkers);
+    if (findTool(body, 'check_execution_claims'))
+      return { type: 'tool', name: 'check_execution_claims', arguments: { changes: [], successes: [] } };
+    if (!delegated) {
+      const delegate = findTool(body, 'subagent');
+      if (delegate) {
+        delegated = true;
+        return { type: 'tool', name: delegate, arguments: {
+          description: '核对算式', role: 'Reviewer', prompt: '只回答 1 + 1 的结果，不使用工具。',
+        } };
+      }
+      if (!toolResultCount(body) && findTool(body, 'search_mcp_tools'))
+        return { type: 'tool', name: 'search_mcp_tools', arguments: { names: ['subagent'] } };
+    }
+    return { type: 'text', text: '1 + 1 = 2' };
+  };
   let requestSequence = 0;
   let requestCount = 0;
   const recordTrace = (body: ChatCompletionRequest) => {
@@ -1190,7 +1212,7 @@ export async function startDeterministicOpenAiServer(options?: {
     }
 
     if (request.method === 'POST' && url.pathname === '/v1/chat/completions') {
-      streamCompletion(request, response, recordTrace, scenario, expectedMemoryMarkers);
+      streamCompletion(request, response, recordTrace, scenario, respond);
       return;
     }
 

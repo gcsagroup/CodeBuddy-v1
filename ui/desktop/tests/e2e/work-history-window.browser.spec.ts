@@ -3,6 +3,7 @@ import { createServer } from 'vite';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { browserChannel } from './browserChannel';
 
 test('long history restores jumps, searches hidden receipts and releases search pages', async ({}, info) => {
   test.setTimeout(120000);
@@ -12,7 +13,7 @@ test('long history restores jumps, searches hidden receipts and releases search 
     optimizeDeps: { entries: ['tests/browser-fixtures/work-history-window.html'], holdUntilCrawlEnd: false },
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
-  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  const browser = await chromium.launch({ channel: browserChannel });
   try {
     await server.listen();
     const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });

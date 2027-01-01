@@ -1,10 +1,11 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { desktopFeedbackDocument } from '../../src/desktopFeedbackDocument';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 test('feedback remains readable, bounded and click-through at desktop and narrow sizes', async () => {
-  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  const browser = await chromium.launch({ channel: browserChannel });
   const output = resolve('../../.local/desktop-feedback-design-20261030');
   await mkdir(output, { recursive: true });
   try {

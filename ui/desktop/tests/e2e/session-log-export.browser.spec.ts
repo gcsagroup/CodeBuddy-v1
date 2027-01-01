@@ -1,4 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer } from 'vite';
 import { fork } from 'node:child_process';
 import { readFile, writeFile, stat } from 'node:fs/promises';
@@ -25,7 +26,7 @@ test('sidebar downloads safe diagnostics over actual ACP, preserving native hist
   });
   await server.listen();
   const browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'msedge' : undefined,
+    channel: browserChannel,
   });
   try {
     const page = await browser.newPage();

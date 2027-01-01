@@ -1,4 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -12,7 +13,7 @@ test('blocked pet settles in the real renderer without clearing the task or repl
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   const browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'msedge' : undefined,
+    channel: browserChannel,
   });
   try {
     await server.listen();

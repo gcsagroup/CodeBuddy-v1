@@ -1,8 +1,9 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { desktopFeedbackDocument } from '../../src/desktopFeedbackDocument';
 
 test('measure desktop feedback animation rendering cost', async ({}, testInfo) => {
-  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  const browser = await chromium.launch({ channel: browserChannel });
   try {
     const page = await browser.newPage({ viewport: { width: 2560, height: 1440 } });
     await page.emulateMedia({ reducedMotion: 'no-preference' });

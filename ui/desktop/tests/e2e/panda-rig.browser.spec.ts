@@ -1,4 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer } from 'vite';
 import { resolve } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -14,7 +15,7 @@ test('panda sample: real renderer interactions, recording, reduced motion and fr
   });
   await server.listen();
   const browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'msedge' : undefined,
+    channel: browserChannel,
   });
   const context = await browser.newContext({
     viewport: { width: 1100, height: 870 },
@@ -97,7 +98,7 @@ test('panda sample: real renderer interactions, recording, reduced motion and fr
       resolve(evidence, 'performance.json'),
       JSON.stringify(
         {
-          source: 'D:/CodeBuddy-v1 main b7865d54 + uncommitted prototype',
+          source: new URL(page.url()).pathname,
           browser: browser.version(),
           viewport: { width: 1100, height: 870 },
           dpr: 2,
@@ -122,7 +123,7 @@ test('panda sample: real renderer interactions, recording, reduced motion and fr
 
 test('panda frame pacing without recording or screenshots', async () => {
   test.setTimeout(80_000);
-  const evidence = resolve('.local/panda-rig-review');
+  const evidence = test.info().outputPath('panda-rig-review');
   await mkdir(evidence, { recursive: true });
   const server = await createServer({
     configFile: resolve('vite.renderer.config.mts'),
@@ -131,7 +132,7 @@ test('panda frame pacing without recording or screenshots', async () => {
   });
   await server.listen();
   const browser = await chromium.launch({
-    channel: process.platform === 'win32' ? 'msedge' : undefined,
+    channel: browserChannel,
   });
   const context = await browser.newContext({
     viewport: { width: 1100, height: 870 },

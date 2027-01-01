@@ -282,7 +282,7 @@ it('shares preloaded child edit evidence with the main card without leaking into
     { wrapper: IntlTestWrapper }
   );
   await settle();
-  expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Modified 1 file this turn' })).toHaveLength(1);
   const listener = vi.fn();
   window.addEventListener('codebuddy:open-conversation-change', listener);
   try {

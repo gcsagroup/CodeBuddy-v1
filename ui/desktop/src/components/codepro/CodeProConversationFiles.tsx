@@ -17,7 +17,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '../ui/colla
 const i18n = defineMessages({
   files: {
     id: 'conversationFiles.files',
-    defaultMessage: 'Modified {count} files this turn',
+    defaultMessage: '{count,plural,one{Modified # file this turn} other{Modified # files this turn}}',
   },
   counts: {
     id: 'conversationFiles.changes',
@@ -25,7 +25,7 @@ const i18n = defineMessages({
   },
   moreFiles: {
     id: 'conversationFiles.moreFiles',
-    defaultMessage: 'Show {count} remaining files',
+    defaultMessage: '{count,plural,one{Show # remaining file} other{Show # remaining files}}',
   },
   fewerFiles: {
     id: 'conversationFiles.fewerFiles',

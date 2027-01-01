@@ -1,4 +1,5 @@
 import { chromium, expect, test, type Browser } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -16,22 +17,27 @@ test.beforeAll(async () => {
         name: 'file-fixture-boundary',
         enforce: 'pre',
         resolveId(source, importer) {
+          const owner = importer?.replaceAll('\\', '/');
           if (
-            importer?.replaceAll('\\', '/').endsWith('/useWorkspaceFileReferences.ts') &&
-            source === '../acp/chatSessionStore'
-          )
+            (owner?.endsWith('/useWorkspaceFileReferences.ts') &&
+              source === '../acp/chatSessionStore') ||
+            (owner?.endsWith('/CodeProConversationFiles.tsx') &&
+              source === '../../acp/chatSessionStore')
+          ) {
             return '\0file-fixture-store';
+          }
         },
         load(id) {
           if (id === '\0file-fixture-store')
-            return `export const useAcpChatSessionSnapshot = () => ({ session: { working_dir: location.search.includes('mac') ? '/Users/test/project' : 'D:/fixture', extension_data: { workspaceBinding: 'bound' } } });`;
+            return `export const workspaceScope = (sessionId, root) => ({ sessionId, root });
+              export const useAcpChatSessionSnapshot = () => ({ session: { working_dir: location.search.includes('mac') ? '/Users/test/project' : 'D:/fixture', extension_data: { workspaceBinding: 'bound' } } });`;
         },
       },
     ],
     server: { host: '127.0.0.1', port: 0, hmr: false },
   });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: browserChannel });
 });
 
 test.afterAll(async () => {
@@ -70,9 +76,9 @@ for (const platform of ['windows', 'mac']) {
       await expect(page.locator('output')).toContainText(`"filePath":"${changePath}"`);
       await page.screenshot({ path: test.info().outputPath('file-card-wide.png'), fullPage: true });
       await page.setViewportSize({ width: 420, height: 760 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-        true
-      );
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+      ).toBe(true);
       await page.screenshot({
         path: test.info().outputPath('file-card-narrow.png'),
         fullPage: true,
@@ -85,3 +91,24 @@ for (const platform of ['windows', 'mac']) {
     }
   });
 }
+
+test('English file counts agree with the turn and the remaining list', async () => {
+  const page = await browser.newPage();
+  const url =
+    server.resolvedUrls!.local[0] + 'tests/browser-fixtures/conversation-files.html?lang=en';
+  try {
+    await page.goto(url + '&single');
+    await expect(
+      page.getByRole('button', { name: 'Modified 1 file this turn', exact: true })
+    ).toBeVisible();
+    await expect(page.getByRole('listitem')).toHaveCount(1);
+    await page.goto(url);
+    await expect(
+      page.getByRole('button', { name: 'Modified 4 files this turn', exact: true })
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Show 1 remaining file', exact: true }).click();
+    await expect(page.getByRole('listitem')).toHaveCount(4);
+  } finally {
+    await page.close();
+  }
+});

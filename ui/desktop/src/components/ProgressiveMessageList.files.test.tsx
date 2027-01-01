@@ -151,7 +151,7 @@ for (const thinking of [false, true])
     );
     const view = render(tree(parent), { wrapper: IntlTestWrapper });
     await waitFor(() =>
-      expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1)
+      expect(screen.getAllByRole('button', { name: 'Modified 1 file this turn' })).toHaveLength(1)
     );
     expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
     expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
@@ -170,10 +170,10 @@ for (const thinking of [false, true])
     }
     view.rerender(tree(parent, globalThis.structuredClone(messages(thinking))));
     await act(async () => {});
-    expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Modified 1 file this turn' })).toHaveLength(1);
     view.rerender(tree('other', messages(thinking).slice(0, 2)));
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Modified 1 files this turn' })).toBeNull()
+      expect(screen.queryByRole('button', { name: 'Modified 1 file this turn' })).toBeNull()
     );
   });
 
@@ -215,7 +215,7 @@ it('does not list mentioned files or present a rejected child write as a change'
   );
   await waitFor(() => expect(readSubagentConversation).toHaveBeenCalled());
   await act(async () => {});
-  expect(screen.queryByRole('button', { name: 'Modified 1 files this turn' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Modified 1 file this turn' })).toBeNull();
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
   expect(inspect).not.toHaveBeenCalled();
 });
@@ -255,18 +255,18 @@ it('does not list later read-only references or repeat earlier change cards', as
     </SubagentCatalogProvider>
   );
   const view = render(tree(parent), { wrapper: IntlTestWrapper });
-  await screen.findByRole('button', { name: 'Modified 1 files this turn' });
+  await screen.findByRole('button', { name: 'Modified 1 file this turn' });
   expect(screen.getByText(/Delegated a read-only review/)).toBeVisible();
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
   expect(screen.getAllByText('+2')).toHaveLength(2);
   expect(screen.queryByRole('button', { name: /Referenced changes from turn/ })).toBeNull();
-  expect(screen.getAllByRole('button', { name: 'Modified 1 files this turn' })).toHaveLength(1);
+  expect(screen.getAllByRole('button', { name: 'Modified 1 file this turn' })).toHaveLength(1);
   expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
   view.rerender(tree(parent, globalThis.structuredClone(history)));
-  await screen.findByRole('button', { name: 'Modified 1 files this turn' });
+  await screen.findByRole('button', { name: 'Modified 1 file this turn' });
   view.rerender(tree('other', history.slice(3)));
   await waitFor(() =>
-    expect(screen.queryByRole('button', { name: 'Modified 1 files this turn' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Modified 1 file this turn' })).toBeNull()
   );
 });
 
@@ -299,7 +299,7 @@ it('presents main history before child history without showing a temporary refer
   expect(rendered).toHaveBeenCalledWith(parent);
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
   await act(async () => release());
-  await screen.findByRole('button', { name: 'Modified 1 files this turn' });
+  await screen.findByRole('button', { name: 'Modified 1 file this turn' });
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
   expect(inspect.mock.calls.every(([request]) => request.action === 'list' && request.path === '')).toBe(true);
 });
@@ -323,7 +323,7 @@ it('keeps main text available without a file list when the child catalog cannot 
   expect(screen.getByText(/Created/)).toBeVisible();
   expect(screen.queryByLabelText('Referenced workspace files')).toBeNull();
   expect(inspect).not.toHaveBeenCalled();
-  expect(screen.queryByRole('button', { name: 'Modified 1 files this turn' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Modified 1 file this turn' })).toBeNull();
 });
 
 it('keeps a steer outside the process disclosure and retains one file card', async () => {
@@ -364,7 +364,7 @@ it('keeps a steer outside the process disclosure and retains one file card', asy
   await waitFor(() =>
     expect(
       screen.getAllByRole('button', {
-        name: 'Modified 1 files this turn',
+        name: 'Modified 1 file this turn',
       })
     ).toHaveLength(1)
   );
@@ -418,7 +418,7 @@ it('pairs native-confirmed final text and file receipts before the host terminal
     { wrapper: IntlTestWrapper }
   );
   await waitFor(() =>
-    expect(screen.getByRole('button', { name: 'Modified 1 files this turn' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Modified 1 file this turn' })).toBeVisible()
   );
   expect(screen.getByText(/Created/)).toBeVisible();
   expect(view.container.querySelectorAll('[data-turn-process-summary]')).toHaveLength(0);

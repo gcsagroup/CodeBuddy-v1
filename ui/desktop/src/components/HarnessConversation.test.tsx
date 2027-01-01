@@ -642,7 +642,7 @@ describe('Harness conversation presentation', () => {
       expect(screen.queryByText('Preparing the files.')).not.toBeInTheDocument();
       const summary = screen.getByText('Saved the file; here is the result.');
       const card = screen.getByRole('button', {
-        name: 'Modified 1 files this turn',
+        name: 'Modified 1 file this turn',
       });
       expect(summary).toBeVisible();
       expect(summary.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -717,7 +717,7 @@ describe('Harness conversation presentation', () => {
         ]),
         { wrapper: IntlTestWrapper }
       );
-      await screen.findByRole('button', { name: 'Modified 1 files this turn' });
+      await screen.findByRole('button', { name: 'Modified 1 file this turn' });
       expect(screen.queryByRole('button', { name: 'Related files' })).toBeNull();
       expect(screen.getAllByRole('button', { name: '/fixture/app.py' })).toHaveLength(1);
       expect(screen.queryByRole('button', { name: 'guide.md' })).toBeNull();
@@ -727,8 +727,11 @@ describe('Harness conversation presentation', () => {
     }
   });
 
-  it('shows three edited files initially and can reveal the rest without including failed writes', () => {
-    const trace = Array.from({ length: 5 }, (_, index) => [
+  it.each([
+    [4, 'Show 1 remaining file'],
+    [5, 'Show 2 remaining files'],
+  ] as const)('shows three of %i edited files and reveals the rest without failed writes', (count, moreLabel) => {
+    const trace = Array.from({ length: count }, (_, index) => [
       requestMessage(write(`call-${index}`, `/fixture/${index}.py`)),
       responseMessage(
         receipt(`call-${index}`, {
@@ -753,17 +756,17 @@ describe('Harness conversation presentation', () => {
         wrapper: IntlTestWrapper,
       }
     );
-    expect(screen.getByRole('button', { name: 'Modified 5 files this turn' })).toBeVisible();
+    expect(screen.getByRole('button', { name: `Modified ${count} files this turn` })).toBeVisible();
     expect(screen.queryByRole('button', { name: '/fixture/3.py' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Show 2 remaining files' }));
-    expect(screen.getByRole('button', { name: '/fixture/4.py' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: moreLabel }));
+    expect(screen.getByRole('button', { name: `/fixture/${count - 1}.py` })).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Show fewer files' }));
     expect(screen.queryByRole('button', { name: '/fixture/3.py' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: '/fixture/2.py' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Modified 5 files this turn' }));
+    fireEvent.click(screen.getByRole('button', { name: `Modified ${count} files this turn` }));
     expect(screen.queryByRole('button', { name: '/fixture/0.py' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Modified 5 files this turn' }));
-    expect(screen.getByRole('button', { name: 'Show 2 remaining files' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: `Modified ${count} files this turn` }));
+    expect(screen.getByRole('button', { name: moreLabel })).toBeVisible();
     expect(screen.queryByText('failed.py')).not.toBeInTheDocument();
   });
 

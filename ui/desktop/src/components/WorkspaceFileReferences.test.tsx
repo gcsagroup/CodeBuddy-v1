@@ -225,7 +225,7 @@ it('keeps the change card limited to recorded edits even when the answer referen
       />,
       { wrapper: IntlTestWrapper }
     );
-    await screen.findByRole('button', { name: 'Modified 1 files this turn' });
+    await screen.findByRole('button', { name: 'Modified 1 file this turn' });
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Related files' })).toBeNull();
     expect(screen.queryByText('missing.txt')).toBeNull();
@@ -238,7 +238,7 @@ it('keeps the change card limited to recorded edits even when the answer referen
         detail: { sessionId: 'one', turnId: 'turn', filePath: 'D:/fixture/PAGE.html' },
       })
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Modified 1 files this turn' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Modified 1 file this turn' }));
     expect(screen.queryByRole('listitem')).toBeNull();
   } finally {
     opened.mockRestore();

@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IntlProvider } from 'react-intl';
+import en from '../../src/i18n/messages/en.json';
 import zhCN from '../../src/i18n/messages/zh-CN.json';
 import type { Message } from '../../src/types/message';
 import '../../src/styles/main.css';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 applyThemeTokens('light');
 document.documentElement.classList.add('light');
-const root = location.search.includes('mac') ? '/Users/test/project' : 'D:/fixture';
+const query = new URLSearchParams(window.location.search);
+const root = query.has('mac') ? '/Users/test/project' : 'D:/fixture';
 Object.assign(window, {
   appConfig: { get: () => undefined },
   electron: {
@@ -19,6 +21,7 @@ Object.assign(window, {
     }),
   },
 });
+const english = query.get('lang') === 'en';
 const paths = [
   'pelican_bike.html',
   'src/animation.ts',
@@ -49,7 +52,7 @@ const changes = [
     title: 'Create a page',
     added: 286,
     removed: 2,
-    files: paths.map((path, index) => ({
+    files: paths.slice(0, query.has('single') ? 1 : paths.length).map((path, index) => ({
       key: path,
       path: `${root}/${path}`,
       added: index === 0 ? 278 : 2,
@@ -97,9 +100,9 @@ import('../../src/components/codepro/CodeProConversationFiles').then(
     }
     createRoot(document.getElementById('root')!).render(
       <IntlProvider
-        locale="zh-CN"
+        locale={english ? 'en' : 'zh-CN'}
         messages={Object.fromEntries(
-          Object.entries(zhCN).map(([key, value]) => [key, value.defaultMessage])
+          Object.entries(english ? en : zhCN).map(([key, value]) => [key, value.defaultMessage])
         )}
       >
         <Fixture />

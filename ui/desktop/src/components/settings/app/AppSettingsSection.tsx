@@ -195,8 +195,8 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
   const [isDockSwitchDisabled, setIsDockSwitchDisabled] = useState(false);
   const [showNotificationModal, setShowNotificationModal] = useState(false);
   const [showPricing, setShowPricing] = useState(true);
-  const [replyLanguage, setReplyLanguage] = useState<LanguageSetting>(defaultSettings.replyLanguage);
-  const [language, setLanguage] = useState<LanguageSetting>(defaultSettings.language);
+  const [replyLanguage, setReplyLanguage] = useState<LanguageSetting>();
+  const [language, setLanguage] = useState<LanguageSetting>();
   const updateSectionRef = useRef<HTMLDivElement>(null);
   const shouldShowUpdates = UPDATES_ENABLED;
 
@@ -310,7 +310,7 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     const previous = reply ? replyLanguage : language;
     const update = reply ? setReplyLanguage : setLanguage;
     const nextLanguage = LANGUAGE_OPTIONS.find((option) => option.value === value)?.value;
-    if (!nextLanguage || nextLanguage === previous) {
+    if (previous === undefined || !nextLanguage || nextLanguage === previous) {
       return;
     }
 
@@ -330,7 +330,9 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
     const title = reply ? i18n.replyLanguage : i18n.languageTitle;
     const optionLabel = (option: (typeof LANGUAGE_OPTIONS)[number]) =>
       reply && option.value === 'system' ? i18n.replyAuto : i18n[option.message];
-    const selectedLanguage = LANGUAGE_OPTIONS.find((option) => option.value === value) ?? LANGUAGE_OPTIONS[0];
+    const selectedLanguage = value === undefined
+      ? undefined
+      : LANGUAGE_OPTIONS.find((option) => option.value === value) ?? LANGUAGE_OPTIONS[0];
     return (
         <Card className="rounded-lg">
           <CardHeader className="pb-0">
@@ -339,9 +341,14 @@ export default function AppSettingsSection({ scrollToSection }: AppSettingsSecti
           </CardHeader>
           <CardContent className="px-4">
             <DropdownMenu>
-              <DropdownMenuTrigger aria-label={intl.formatMessage(title)} className="flex max-w-full items-center justify-between gap-2 cbd-field settings-picker">
+              <DropdownMenuTrigger
+                disabled={!selectedLanguage}
+                aria-busy={!selectedLanguage}
+                aria-label={intl.formatMessage(title)}
+                className="flex max-w-full items-center justify-between gap-2 cbd-field settings-picker"
+              >
                 <span className="truncate">
-                  {intl.formatMessage(optionLabel(selectedLanguage))}
+                  {selectedLanguage ? intl.formatMessage(optionLabel(selectedLanguage)) : '…'}
                 </span>
                 <ChevronDown className="h-4 w-4 shrink-0" />
               </DropdownMenuTrigger>

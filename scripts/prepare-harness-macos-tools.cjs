@@ -94,6 +94,15 @@ function main() {
   }
   const repo = path.resolve(__dirname, '..');
   const output = buildMacTools(repo, values.arch);
+  try {
+    installPreviewTools(repo, values.arch, output);
+  } finally {
+    // Only the preview copies its tools. A release still consumes its own stage.
+    fs.rmSync(output, { recursive: true, force: true });
+  }
+}
+
+function installPreviewTools(repo, arch, output) {
   // Keychain grants follow the helper's designated requirement across preview builds.
   if (process.env.CODEBUDDY_MAC_SIGN_IDENTITY?.trim()) {
     const plan = signingPlan({ CODEBUDDY_MAC_SIGN_IDENTITY: process.env.CODEBUDDY_MAC_SIGN_IDENTITY });
@@ -102,8 +111,8 @@ function main() {
     run('codesign', ['--verify', '--strict', helper], repo);
     inspectSignature(helper, plan);
     const manifest = JSON.parse(fs.readFileSync(path.join(output, 'artifacts.json'), 'utf8'));
-    writeMacArtifacts(output, values.arch, manifest.source);
-    verifyMacArtifacts(output, values.arch, 'staged');
+    writeMacArtifacts(output, arch, manifest.source);
+    verifyMacArtifacts(output, arch, 'staged');
   }
   const destination = path.join(repo, 'runtime/tools');
   fs.mkdirSync(path.join(destination, 'bin'), { recursive: true });
@@ -121,8 +130,8 @@ function main() {
   const temporary = path.join(destination, `.artifacts-${process.pid}.json`);
   fs.copyFileSync(path.join(output, 'artifacts.json'), temporary);
   fs.renameSync(temporary, path.join(destination, 'artifacts.json'));
-  verifyMacArtifacts(destination, values.arch, 'staged');
-  console.log(`Prepared native preview tools from ${output}`);
+  verifyMacArtifacts(destination, arch, 'staged');
+  console.log(`Prepared native preview tools in ${destination}`);
 }
 
 module.exports = { buildMacTools, replaceMacArtifact, replaceMacExecutable: replaceMacArtifact };

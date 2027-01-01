@@ -665,6 +665,7 @@ export function AgentTeams({
   const visibleTeams = sourceFilter === 'mine' ? mine
     : sourceFilter === 'preset' ? defaults : [...mine, ...defaults];
   const teamSources = librarySources(visibleTeams, defaults, t('mine'), t('defaults'));
+  const displayRole = agentDisplayName(profiles, catalog.presets, intl.locale);
   const sourceTeam = view && [...teams, ...presets].find((team) => team.id === view.id);
   const viewed = sourceTeam && presentTeam(sourceTeam, intl);
   const index = visibleTeams.findIndex((team) => team.id === viewed?.id);
@@ -762,6 +763,7 @@ export function AgentTeams({
       )}
       {editing && editor ? (
         <AgentTeamEditor
+          displayRole={displayRole}
           originId={editor.originId}
           draft={editor.draft}
           sources={editor.sources}
@@ -784,7 +786,7 @@ export function AgentTeams({
           }}
           onBack={backFromEditor}
           backLabel={originMember
-            ? originMember.overrides?.name || originMember.profile.name
+            ? displayRole(mergeAgentProfileChange(originMember.profile, originMember.overrides))
             : view && view.id === editor.originId ? t('backDetails') : t('backList')}
           onCancel={cancelEditor}
           onSave={() => void save(false)}
@@ -792,6 +794,7 @@ export function AgentTeams({
       ) : viewed && sourceTeam ? (
         <AgentTeamDetails
           key={viewed.id}
+          displayRole={displayRole}
           navigation={navigation}
           team={viewed}
           skills={catalog.skills}
@@ -952,6 +955,7 @@ export function AgentTeams({
               <AgentTeamCard
                 key={team.id}
                 team={team}
+                displayRole={displayRole}
                 sourceLabel={teamSources.get(team.id)}
                 canApply={canApply}
                 viewRef={(button) => {
@@ -980,7 +984,7 @@ export function AgentTeams({
         <AgentRolePicker
           kind={picker}
           profiles={profiles}
-          displayName={agentDisplayName(profiles, catalog.presets, intl.locale)}
+          displayName={displayRole}
           memberIds={picker === 'member' && editor
             ? new Set([editor.draft.main, ...editor.draft.members].map(slot => slot.role.id))
             : undefined}

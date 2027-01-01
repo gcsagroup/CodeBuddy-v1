@@ -32,7 +32,7 @@ test('agent library saves tags durably without adopting edits until explicit use
   const tags = appPage.getByRole('combobox', { name: '标签', exact: true });
   await tags.fill('集成验收');
   await tags.press('Enter');
-  await appPage.getByRole('button', { name: '保存为副本', exact: true }).click();
+  await appPage.getByRole('button', { name: '保存', exact: true }).click();
   await expect(appPage.getByRole('dialog').getByRole('heading', { name: '集成验收助手', exact: true })).toBeVisible();
   await expect(appPage).toHaveURL(/custom-agents/);
   await appPage.keyboard.press('Escape');
@@ -131,9 +131,69 @@ test('agent library saves tags durably without adopting edits until explicit use
 
   await openTeams();
   await appPage.getByRole('button', { name: '创建团队', exact: true }).click();
-  await expect(appPage.getByTestId('chat-input')).toHaveValue(/\[领域\]团队/);
+  await expect(appPage.getByTestId('chat-input')).toHaveValue('');
+  await appPage.getByRole('button', { name: '试试示例', exact: true }).click();
+  await expect(appPage.getByTestId('chat-input')).toHaveValue('帮书店办一场周末读书会，从选书到现场安排都要管。');
   await expect(appPage.getByRole('button', { name: '发送', exact: true })).toBeEnabled();
   await appPage.screenshot({ path: testInfo.outputPath('unsent-team-draft.png') });
+});
+
+test('same-name team members retain their sources and raw names after saving and reloading', async ({
+  appPage: page, isolatedProfileRoot,
+}, info) => {
+  const home = join(isolatedProfileRoot, '.CodeBuddy');
+  const launch = JSON.parse(await readFile(join(home, 'logs/preview/launch.json'), 'utf8'));
+  expect(resolve(launch.repoRoot)).toBe(resolve('../..'));
+  expect(launch.runtimeIdentity.restartRequired).toBe(false);
+  expect(launch.runtimeIdentity.sourceHash).toBe(launch.runtimeIdentity.currentHash);
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const role = '高级开发工程师';
+  const team = '同名成员验收';
+  await page.goto(page.url().split('#')[0] + '#/codepro');
+  await page.reload();
+  await expect(page.getByTestId('chat-input')).toBeVisible();
+  await button('智能体与团队').click();
+  await button('查看智能体 ' + role).click();
+  const saveName = async (name: string) => {
+    await button('编辑').click();
+    await page.getByLabel('名称', { exact: true }).fill(name);
+    await button('保存').click();
+  };
+  await saveName('验收用个人副本');
+  await expect(page.getByRole('dialog').getByRole('heading', { name: '验收用个人副本', exact: true })).toBeVisible();
+  await saveName(role);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(button(`查看智能体 ${role} · 我的`)).toBeVisible();
+  await expect(button(`查看智能体 ${role} · 默认`)).toBeVisible();
+  await button('智能体团队').click();
+  await button('查看团队 版本验收团队').click();
+  await button('自定义').click();
+  await page.getByLabel('团队名称', { exact: true }).fill(team);
+  const expected = [role + ' · 默认', role + ' 2 · 我的'];
+  for (const [index, source] of ['默认', '我的'].entries()) {
+    await button('添加成员').click();
+    await page.getByRole('dialog').getByRole('searchbox').fill(role);
+    await button(`选择 ${role} · ${source}`).click();
+    await expect(page.locator('.draft-member > summary').last()).toContainText(expected[index]);
+    await expect(page.locator('.studio-live-team li').last()).toContainText(expected[index]);
+    await expect(page.getByText(`来源智能体 ${role} · ${source}`, { exact: true })).toBeVisible();
+  }
+  await page.screenshot({ path: info.outputPath('member-sources.png'), animations: 'disabled' });
+  await button('保存').click();
+  await expect(page.getByRole('heading', { name: team, exact: true })).toBeVisible();
+  await page.reload();
+  await button('智能体团队').click();
+  await button('查看团队 ' + team).click();
+  for (const name of expected) await expect(button('查看成员 ' + name)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('saved-member-sources.png'), animations: 'disabled' });
+  const state = JSON.parse(await readFile(join(home, 'backend/state.json'), 'utf8'));
+  const saved = state.agentTeams.find((item: { name: string }) => item.name === team);
+  const [builtin, personal] = saved.members.slice(-2);
+  expect(builtin.profile.id).not.toBe(personal.profile.id);
+  expect(personal.profile.id).toBe(state.agentProfiles.find((p: { name: string }) => p.name === role).id);
+  expect(builtin.profile.name).toBe(role);
+  expect(personal.profile.name).toBe(role);
+  expect(personal.overrides.name).toBe(role + ' 2');
 });
 
 test('a categorized template drafts an example, sends it and keeps the adopted role on reload', async ({

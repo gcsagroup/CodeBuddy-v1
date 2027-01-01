@@ -4,11 +4,12 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { Ref } from 'react';
 import { mergeAgentProfileChange } from './AgentConfigurationFields';
 import { AgentAvatar } from './AgentAvatar';
-import type { AgentTeam } from './agentApi';
+import type { AgentProfile, AgentTeam } from './agentApi';
 import { useTeamText } from './teamMessages';
 
 export function AgentTeamCard({
   team,
+  displayRole,
   sourceLabel,
   canApply,
   onUse,
@@ -16,6 +17,7 @@ export function AgentTeamCard({
   viewRef,
 }: {
   team: AgentTeam;
+  displayRole: (profile: AgentProfile) => string;
   sourceLabel?: string;
   canApply: boolean;
   onUse: () => void;
@@ -28,7 +30,7 @@ export function AgentTeamCard({
     mergeAgentProfileChange(slot.profile, slot.overrides)
   );
   const labels = people.map((person, index) =>
-    index === 0 ? t('leaderNamed', { name: person.name }) : person.name
+    index === 0 ? t('leaderNamed', { name: displayRole(person) }) : displayRole(person)
   );
   const roster = labels.join(' · ');
   const name = sourceLabel ? `${team.name} · ${sourceLabel}` : team.name;

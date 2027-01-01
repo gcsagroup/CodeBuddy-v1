@@ -18,6 +18,7 @@ export const teamEditorTargetKey = (target: TeamEditorTarget) =>
 
 export function AgentTeamEditor({
   draft,
+  displayRole,
   originId,
   sources,
   target,
@@ -40,6 +41,7 @@ export function AgentTeamEditor({
   onSave,
 }: {
   draft: AgentTeamDraft;
+  displayRole: (profile: AgentProfile) => string;
   originId?: string;
   sources: Record<string, AgentProfile>;
   target: TeamEditorTarget;
@@ -177,7 +179,7 @@ export function AgentTeamEditor({
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-baseline gap-x-2">
                         <strong className="font-semibold">
-                          {profile?.name || t('missingSource')}
+                          {profile?.name ? displayRole(profile) : t('missingSource')}
                         </strong>
                         <span className="text-xs text-text-muted">
                           {slot.id === draft.main.id
@@ -199,6 +201,7 @@ export function AgentTeamEditor({
                   {open &&
                     (activeSlot && activeProfile ? (
                       <AgentTeamSlotEditor
+                        displayRole={displayRole}
                         teamId={originId ?? draft.id}
                         key={activeSlot.id}
                         slot={activeSlot}
@@ -259,7 +262,7 @@ export function AgentTeamEditor({
                   />
                 )}
                 <span>
-                  <b>{person?.name || t('missingSource')}</b>
+                  <b>{person?.name ? displayRole(person) : t('missingSource')}</b>
                   <small>
                     {slot.id === draft.main.id ? t('leader') : slot.duty || t('noDuty')}
                   </small>

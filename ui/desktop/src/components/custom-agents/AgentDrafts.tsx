@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Loader2, ChevronRight, Sparkles, Trash2 } from 'lucide-react';
 import { buttonVariants } from '../ui/button';
 import { MemberRolePicker, MemberSettings } from './MemberSettings';
+import { agentDisplayName } from './presetDisplay';
 import { revealOpenSection } from './revealAgentSection';
 import { ProfileEditorFields, EditorIdentity, TeamInstructions } from './AgentEditorFields';
 import { useTeamText } from './teamMessages';
@@ -310,6 +311,7 @@ export function AgentDrafts({
     ...profiles,
     ...(review?.profiles ?? []).map((profile) => ({ ...profile, revision: 1 })),
   ];
+  const displayRole = agentDisplayName(sources, catalog.presets, intl.locale);
   function changeAvatar(value: string | File, change: (avatar: string) => Partial<Review>) {
     if (!review || locked) return;
     if (typeof value === 'string') return update(change(value));
@@ -369,7 +371,7 @@ export function AgentDrafts({
           />
           <span className="min-w-0 flex-1">
             <span className="flex flex-wrap items-baseline gap-x-2">
-              <strong className="font-semibold">{effective?.name || name}</strong>
+              <strong className="font-semibold">{effective?.name ? displayRole(effective) : name}</strong>
               <span className="text-xs text-text-muted">{label}</span>
             </span>
             {slot.duty && (
@@ -388,9 +390,9 @@ export function AgentDrafts({
                   id: 'agentDrafts.memberName',
                   defaultMessage: 'Member name',
                 })}
-                {source && effective.name !== source.name && (
+                {source && effective.name !== displayRole(source) && (
                   <span className="ml-2 text-xs font-normal text-text-muted [overflow-wrap:anywhere]">
-                    {t('sourceRole')} {source.name}
+                    {t('sourceRole')} {displayRole(source)}
                   </span>
                 )}
                 <input

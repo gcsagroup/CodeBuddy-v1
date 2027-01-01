@@ -115,6 +115,7 @@ function MemberSkills({
 export function AgentTeamDetails({
   navigation,
   team,
+  displayRole,
   skills,
   profiles,
   preset,
@@ -139,6 +140,7 @@ export function AgentTeamDetails({
   headingRef,
 }: {
   team: AgentTeam;
+  displayRole: (profile: AgentProfile) => string;
   navigation?: { index: number; count: number; move: (offset: number) => void };
   skills: AgentChoice[];
   profiles: AgentProfile[];
@@ -232,6 +234,7 @@ export function AgentTeamDetails({
   });
   const member = (item: TeamSlot) => {
     const effective = mergeAgentProfileChange(item.profile, item.overrides);
+    const name = displayRole(effective);
     return (
       <button
         key={item.id}
@@ -242,7 +245,7 @@ export function AgentTeamDetails({
         type="button"
         className="agent-team-member-row"
         title={item.duty || t('noDuty')}
-        aria-label={t('viewMember', { name: effective.name })}
+        aria-label={t('viewMember', { name })}
         aria-pressed={slotId === item.id}
         onClick={() => onViewSlot(slotId === item.id ? undefined : item.id)}
       >
@@ -255,7 +258,7 @@ export function AgentTeamDetails({
           />
         </span>
         <span className="min-w-0 flex-1">
-          <strong>{effective.name}</strong>
+          <strong>{name}</strong>
           <small className="studio-position">
             {item.id === team.main.id
               ? t('leader')
@@ -294,7 +297,7 @@ export function AgentTeamDetails({
                 className: 'agent-more-trigger',
               })}
               aria-label={t('more', {
-                name: position ? (profile?.name ?? position.profile.name) : team.name,
+                name: position ? displayRole(profile ?? position.profile) : team.name,
               })}
             >
               {t('moreButton')} <ChevronDown className="size-3.5" aria-hidden />
@@ -573,7 +576,7 @@ export function AgentTeamDetails({
                   </span>
                   <div className="min-w-0 flex-1">
                     <h3 tabIndex={-1} ref={memberHeading} className="agent-team-detail-title">
-                      {profile.name}
+                      {displayRole(profile)}
                     </h3>
                     <p className="agent-team-detail-description">
                       {slot.id === team.main.id ? t('leader') : t('members')}

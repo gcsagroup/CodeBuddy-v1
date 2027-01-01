@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { AgentTeams } from './AgentTeams';
 import { AgentRoleRevisionReview } from './AgentRoleRevisionReview';
 import { getNextChatAgent, setNextChatAgent } from '../../utils/nextChatAgent';
-import type { AgentProfile, AgentTeam } from './agentApi';
+import type { AgentPreset, AgentProfile, AgentTeam } from './agentApi';
 
 const messages = Object.fromEntries(
   Object.entries(zh).map(([id, message]) => [id, message.defaultMessage])
@@ -63,13 +63,14 @@ let sequence = 0;
 function mount(
   value = team,
   sessionId: string | null = `team-editor-${++sequence}`,
-  profiles = [value.main.profile]
+  profiles = [value.main.profile],
+  presets: AgentPreset[] = []
 ) {
   const props = {
     active: true,
     profiles,
     avatars: ['app-logo'],
-    catalog,
+    catalog: { ...catalog, presets },
     sessionId,
     target: { revision: 0, profile: null, legacy: false },
     onReturn: vi.fn(),
@@ -251,6 +252,37 @@ async function openEditor() {
   fireEvent.click(await screen.findByRole('button', { name: /^查看团队 / }));
   fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
 }
+
+it('keeps the source of same-name roles visible without changing editable member names', async () => {
+  const mine = { ...role, id: 'my-role' };
+  const preset = { key: 'developer', description: '', tags: [], profile: role };
+  const saved = {
+    ...team,
+    members: [{ ...team.members[0], profile: mine, overrides: { name: '开发角色 2' } }],
+  };
+  request.mockResolvedValue({ teams: [saved], presets: [] });
+  const { container } = mount(saved, undefined, [mine, role], [preset]);
+  const card = await screen.findByRole('button', { name: '查看团队 测试团队' });
+  expect(card).toHaveAccessibleDescription(/开发角色 · 默认.*开发角色 2 · 我的/);
+  fireEvent.click(card);
+  expect(screen.getByRole('button', { name: '查看成员 开发角色 · 默认' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '查看成员 开发角色 2 · 我的' }));
+  expect(screen.getByRole('heading', { name: '开发角色 2 · 我的' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: '查看成员 开发角色 2 · 我的' }));
+  fireEvent.click(screen.getByRole('button', { name: '编辑团队' }));
+  const previews = container.querySelectorAll('.studio-live-team li');
+  for (const [i, id, suffix] of [[0, 'main', '默认'], [1, 'review', '我的']] as const) {
+    const name = i === 0 ? '开发角色' : '开发角色 2';
+    expect(memberRow(id).querySelector('summary')).toHaveTextContent(`${name} · ${suffix}`);
+    expect(previews[i]).toHaveTextContent(`${name} · ${suffix}`);
+    selectPosition(id);
+    expect(screen.getByText(`来源智能体 开发角色 · ${suffix}`)).toBeVisible();
+    expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue(name);
+  }
+  fireEvent.change(screen.getByRole('textbox', { name: '成员名称' }), { target: { value: '值班开发' } });
+  expect(previews[1]).toHaveTextContent('值班开发 · 我的');
+  expect(screen.getByRole('textbox', { name: '成员名称' })).toHaveValue('值班开发');
+});
 
 it('links editor rows to the matching preview without changing the draft or adding cover controls', async () => {
   const { container } = mount();

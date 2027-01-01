@@ -52,7 +52,7 @@ test('capability editor identifies toolbox data and keeps controls visible witho
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await page.getByRole('checkbox', { name: 'knowledge', exact: true }).scrollIntoViewIfNeeded();
-      await expect(page.getByRole('button', { name: '保存为副本', exact: true })).toBeInViewport();
+      await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport();
       await expect(page.getByRole('button', { name: '取消', exact: true })).toBeInViewport();
       await expect(page.getByRole('region', { name: '智能体配置' })).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -491,7 +491,7 @@ test('create, edit, launch and delete a role; verify desktop and narrow layout',
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: test.info().outputPath('custom-agents-narrow.png') });
-    await page.getByRole('button', { name: '保存为副本', exact: true }).click();
+    await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByRole('dialog').getByRole('heading', { name: '研究伙伴', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -541,7 +541,7 @@ test('default templates include real skill bindings and remain usable at desktop
     await expect(page.getByRole('checkbox', { name: /排查与修复/ })).toBeChecked();
     await expect(page.getByRole('checkbox', { name: /代码审查/ })).toBeChecked();
     await page.getByLabel('名称', { exact: true }).fill('我的开发助手');
-    await page.getByRole('button', { name: '保存为副本', exact: true }).click();
+    await page.getByRole('button', { name: '保存', exact: true }).click();
     await expect(page.getByRole('dialog').getByRole('heading', { name: '我的开发助手', exact: true })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -967,7 +967,7 @@ test('studio keeps portraits across directory, details, editor, copies and team 
     await shots('picker');
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await page.getByRole('button',{name:'保存为副本',exact:true}).click();
+    await page.getByRole('button',{name:'保存',exact:true}).click();
     await expect(dialog.locator('.studio-cover img')).toHaveAttribute('src',/^data:image\/png;base64,/);
     await page.keyboard.press('Escape');
     const saved=page.getByRole('button',{name:'查看智能体 页面实现伙伴',exact:true});

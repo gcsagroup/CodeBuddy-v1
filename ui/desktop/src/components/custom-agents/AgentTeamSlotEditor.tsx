@@ -10,6 +10,7 @@ import { useTeamText } from './teamMessages';
 
 export function AgentTeamSlotEditor({
   slot,
+  displayRole,
   teamId,
   source,
   effective,
@@ -25,6 +26,7 @@ export function AgentTeamSlotEditor({
   onRemove,
 }: {
   slot: TeamSlotDraft;
+  displayRole: (profile: AgentProfile) => string;
   teamId?: string;
   source: AgentProfile;
   effective: AgentProfile;
@@ -42,6 +44,7 @@ export function AgentTeamSlotEditor({
   const t = useTeamText();
   const intl = useIntl();
   const latest = profiles.find((profile) => profile.id === slot.role.id);
+  const sourceLabel = displayRole(source);
   const changed = Object.keys(slot.overrides).length > 0;
   const updateIdentity = (key: 'avatar' | 'name', value: string) => {
     const overrides = { ...slot.overrides, [key]: value };
@@ -51,7 +54,7 @@ export function AgentTeamSlotEditor({
   return (
     <section
       className="draft-member-fields space-y-4 pb-5"
-      aria-label={t(main ? 'editLead' : 'editMember', { name: effective.name })}
+      aria-label={t(main ? 'editLead' : 'editMember', { name: displayRole(effective) })}
     >
       {!latest && (
         <p role="alert" className="text-sm text-text-danger">
@@ -70,9 +73,9 @@ export function AgentTeamSlotEditor({
       <div className="draft-source grid min-w-0 flex-1 items-end gap-3 text-sm">
         <label className="min-w-0 space-y-2">
           {intl.formatMessage({ id: 'agentDrafts.memberName', defaultMessage: 'Member name' })}
-          {source && effective.name !== source.name && (
+          {effective.name !== sourceLabel && (
             <span className="ml-2 text-xs font-normal text-text-muted [overflow-wrap:anywhere]">
-              {t('sourceRole')} {source.name}
+              {t('sourceRole')} {sourceLabel}
             </span>
           )}
           <input

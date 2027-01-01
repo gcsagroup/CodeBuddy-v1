@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AgentTagsInput } from '../../src/components/custom-agents/AgentTagsInput';
 import { AgentRolePicker } from '../../src/components/custom-agents/AgentRolePicker';
+import { agentDisplayName } from '../../src/components/custom-agents/presetDisplay';
 import {
   Dialog,
   DialogContent,
@@ -22,7 +23,7 @@ function TagDialog() {
         <DialogContent
           className="agent-configuration-dialog"
           onEscapeKeyDown={(event) => {
-            if (event.target instanceof Element && event.target.matches('input[role="combobox"][aria-expanded="true"]')) event.preventDefault();
+            if (event.target instanceof window.Element && event.target.matches('input[role="combobox"][aria-expanded="true"]')) event.preventDefault();
           }}
         >
           <DialogTitle className="sr-only">Agent tag settings</DialogTitle>
@@ -93,9 +94,15 @@ const roles = ['Test reviewer', 'Code analyst', 'Researcher'].map((name, index) 
 }));
 
 createRoot(document.getElementById('root')!).render(
-  location.search.includes('roles') ? (
+  window.location.search.includes('roles') ? (
     <IntlTestWrapper>
-      <AgentRolePicker kind="lead" profiles={roles} onChoose={() => {}} onClose={() => {}} />
+      <AgentRolePicker
+        kind="lead"
+        profiles={roles}
+        displayName={agentDisplayName(roles, [], 'en')}
+        onChoose={() => {}}
+        onClose={() => {}}
+      />
     </IntlTestWrapper>
   ) : (
     <TagDialog />

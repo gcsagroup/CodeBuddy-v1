@@ -1074,7 +1074,9 @@ it.each([false, true])('retains the last example on retry without saving twice (
     expect(screen.getByText('智能体已保存，尚未应用。')).toBeVisible();
   }
   const reload = screen.getByRole('button', { name: '重新加载' });
-  fireEvent.click(screen.getByRole('button', { name: '应用已保存的智能体' }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole('button', { name: '应用已保存的智能体' }));
+  });
   fireEvent.click(await screen.findByRole('button', { name: '使用所选配置开始新任务' }));
   expect(request.mock.calls.filter(([method]) => method.endsWith('/save'))).toHaveLength(1);
   const selections = request.mock.calls.filter(([method]) => method.endsWith('/select'));

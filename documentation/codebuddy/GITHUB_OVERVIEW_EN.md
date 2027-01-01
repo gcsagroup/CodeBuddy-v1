@@ -1,97 +1,76 @@
-<p align="center">
-  <img src="../../ui/desktop/src/images/icon-512.png" width="112" alt="CodeBuddy" />
-</p>
+<p align="center"><a href="../../README.md">简体中文</a>　·　<a href="GITHUB_OVERVIEW_ZH_hant.md">繁體中文</a>　·　<strong>English</strong></p>
 
 <h1 align="center">CodeBuddy</h1>
 
 <p align="center">
-  <strong>Let AI edit code, write docs, and run tests in your project folder.</strong><br />
-  A ready-to-use desktop AI teammate — runs locally, built for real projects, not just chat.
+  <strong>Edit code in a project, review a diff, or turn meeting notes into a list of tasks with owners and deadlines.</strong><br>
+  Desktop app for Windows x64 and Apple Silicon Macs · 1.43.27
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.43.23--preview-6C5CE7?style=for-the-badge" alt="version" />
-  <img src="https://img.shields.io/badge/Windows-x64-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
-  <img src="https://img.shields.io/badge/macOS-Apple%20Silicon-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
-  <img src="https://img.shields.io/badge/Electron-TypeScript-47848F?style=for-the-badge&logo=electron&logoColor=white" alt="Electron" />
-  <img src="https://img.shields.io/badge/MCP-Rust%20Tools-DEA584?style=for-the-badge&logo=rust&logoColor=black" alt="MCP" />
+  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.27/CodeBuddy-1.43.27-windows-x64.exe"><strong>Download Windows x64 installer</strong></a>　·　<a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.27/CodeBuddy-1.43.27-macOS-arm64-GCSA-Notarized.dmg"><strong>Download Apple Silicon disk image</strong></a>
+  <br><a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/tag/codebuddy-1.43.27">Release notes and checksums</a>
 </p>
 
 <p align="center">
-  <a href="../../README.md">简体中文</a> · <a href="GITHUB_OVERVIEW_ZH_hant.md">繁體中文</a> · English
+  <a href="../../docs/assets/readme/role-library.png"><img src="../../docs/assets/readme/role-library.png" width="990" alt="Browse 35 agents or start with a task such as UI review, meeting notes or debugging"></a>
 </p>
+
+## Install and connect a model
+
+- **Windows x64**　Run the EXE. For an upgrade, keep the existing install scope and directory. The Windows installer is unsigned. Compare its SHA-256 against the release checksums before you run it. CodeBuddy for Windows includes a custom build of Node.js 24.22.1 with a [libuv pipe fix](https://github.com/libuv/libuv/pull/5467) for `EPERM` errors when capturing command output in restricted workspaces. The installer leaves your system Node.js unchanged.
+- **macOS · Apple Silicon**　Open the DMG, drag CodeBuddy into Applications and launch it from there. The DMG is signed with Developer ID and notarized by Apple. The ZIP is for in-app updates.
+
+On first launch, enter your Loop API key and select **Verify and enter**. For a different provider, choose **Use another model service** and select **Custom connection** or **Local Ollama**. Verification may use paid credits. Later, manage connections in **Settings** or switch models below the composer for the current conversation.
+
+> Project files stay on your computer. When you use a cloud model, selected file contents and tool results may be sent to the provider. Check the model, permissions and material before sending.
+
+## Start with meeting notes
+
+Open **Agents & Teams**, choose the office and data category, and open the meeting notes assistant. Select an example to put it in the composer. You can change the task and add your notes before sending.
 
 <p align="center">
-  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.23-preview-20261202/CodeBuddy-1.43.23-windows-x64.exe"><img src="../../docs/assets/readme/download-windows.svg" alt="Download Windows x64 · 1.43.23" /></a>
-  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases/download/codebuddy-1.43.20-preview-20261122/CodeBuddy-1.43.20-macos-arm64.dmg"><img src="../../docs/assets/readme/download-macos.svg" alt="Download macOS Apple Silicon · 1.43.20" /></a>
-  <br />
-  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases">All releases →</a>
+  <a href="../../docs/assets/readme/meeting-notes.mp4"><img src="../../docs/assets/readme/meeting-notes.gif" width="950" alt="Find the meeting notes assistant, select an example and add notes to the draft"></a>
 </p>
+
+[Watch the full-resolution recording](../../docs/assets/readme/meeting-notes.mp4) · MP4 · 14 s
+
+The recording uses the Simplified Chinese interface, fictional notes and a local test model. It ends with an unsent draft.
+
+Try this as your first message.
+
+> Separate these notes into decisions, action items and open questions. Give each action an owner and a deadline. Mark any missing detail as unconfirmed.
+>
+> Lin will check the sample by Wednesday. Chen will publish on Friday. The budget is still open for discussion at the next meeting.
+
+## Take a change through review
+
+1. **Open a project**　Start a task in a local folder. To use a remote repository, choose **Clone from GitHub** when adding a project, connect your account and pick a repository.
+2. **Set the scope**　Try “Find out why the button keeps spinning after a failed sign-in. Fix it and add a regression test. Preserve my uncommitted edits and leave the changes local.”
+3. **Review the result**　Check the edits and test output in the conversation. Open the Git panel to compare branches, inspect staged and unstaged changes and stage only the files you want.
+4. **Decide when to commit**　Generate a title from the staged diff, review it alongside the files and commit. Check the destination repository and branch before pushing.
+
+## Work with a team
+
+Choose from **35 built-in agents and 4 teams**. For a UI review, the designer leads and brings in a frontend developer and QA engineer as needed. Customize the team to swap a member or change a responsibility. When a personal copy shares a name with a built-in agent, the labels “Mine” and “Default” identify their sources.
 
 <p align="center">
-  <img src="../../docs/assets/readme/agents.png" alt="The assistant picker with six roles, including developer, product manager, and data analyst" width="900" />
+  <a href="../../docs/assets/readme/interface-team.png"><img src="../../docs/assets/readme/interface-team.png" width="930" alt="A UI team with a designer, frontend developer and QA engineer, plus sample tasks"></a>
 </p>
 
----
+## Choose the tools for the job
 
-## ✨ Why CodeBuddy
-
-| | Highlight | Details |
-|---|---|---|
-| 📂 | **Project-folder native** | Pick a folder and go. AI reads, edits, and verifies your real files. |
-| 🧑‍💼 | **Six specialist roles** | Developer, product manager, data analyst and more — each with its own focus. |
-| 🛠️ | **Rich toolbox** | MCP-based tool ecosystem with lightweight, extensible Rust tools. |
-| 🌐 | **Browser & computer control** | Operate web pages and desktop apps; hand repetitive work to AI. |
-| 🎯 | **Long-term goals** | Set goals for complex work and keep progress going across sessions. |
-| 🎨 | **Image & video generation** | Docs, prototypes, and assets in one place. |
-| 🐾 | **Desktop pets** | A little companion while you code. |
-| 🔒 | **Local-first, bring your own model** | Connect your own model in Settings; data stays on your machine. |
-
-## 🖼️ Screenshots
+Manage built-in capabilities, skills and external MCP services in the toolbox. Check document tools before working on a spreadsheet and developer tools before editing code. Confirm the target window, project folder and permissions before allowing computer or browser actions.
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <a href="../../docs/assets/readme/workspace.png"><img src="../../docs/assets/readme/workspace.png" alt="Task workspace" /></a><br />
-      <sub><b>Task workspace</b> · visible process, checkable results</sub>
-    </td>
-    <td align="center" width="50%">
-      <a href="../../docs/assets/readme/toolbox.png"><img src="../../docs/assets/readme/toolbox.png" alt="Toolbox" /></a><br />
-      <sub><b>Toolbox</b> · enable capabilities on demand</sub>
-    </td>
+    <td width="50%" valign="top"><a href="../../docs/assets/readme/toolbox-view.png"><img src="../../docs/assets/readme/toolbox-view.png" alt="Built-in tools, skills and external MCP services in the toolbox"></a><br><sub>Built-in tools, skills and external MCP services in the toolbox</sub></td>
+    <td width="50%" valign="top"><a href="../../docs/assets/readme/meeting-draft.png"><img src="../../docs/assets/readme/meeting-draft.png" alt="An editable meeting notes draft with the selected agent"></a><br><sub>An editable meeting notes draft with the selected agent</sub></td>
   </tr>
 </table>
 
-## 🚀 Get started in 3 steps
+## Resources
 
-```text
-1. Install         →  Pick the Windows / macOS installer above
-2. Connect a model →  Configure it in Settings
-3. New task        →  Choose a project folder and start asking
-```
+[Documentation](../../docs/README.en.md) · [Install on Mac](../../docs/macos-installation.en.md) · [In-app updates](../../docs/updates.en.md) · [Data location](../../docs/storage-layout.en.md)
 
-**Try your first task** — send this:
-
-> How do I start this project? Find the command in the repository and show me the file it comes from.
-
-## 🧱 Architecture
-
-<p align="center"><a href="../../docs/assets/readme/architecture-en.svg"><img src="../../docs/assets/readme/architecture-en.svg" width="820" alt="The desktop exchanges ACP messages with the runtime. Harness calls the configured model and uses tools to edit project files, run commands, or call MCP services." /></a></p>
-
-## 📚 Documentation
-
-| I want to… | Go to |
-|---|---|
-| Learn how to use it | [Documentation](../../docs/README.en.md) |
-| Set up a dev environment | [Developer guide](../../docs/development.en.md) |
-| See what's new | [In-app updates](../../docs/updates.en.md) |
-| Report an issue | [Open an issue](https://github.com/gcsagroup/CodeBuddy-v1/issues) |
-| Contribute / security | [Contributing](../../CONTRIBUTING.md) · [Security](../../SECURITY.md) |
-
----
-
-<p align="center">
-  If CodeBuddy helps you, please give us a ⭐ Star!<br />
-  <a href="https://github.com/gcsagroup/CodeBuddy-v1/issues">💬 Feedback</a> ·
-  <a href="https://github.com/gcsagroup/CodeBuddy-v1/releases">📦 Download</a>
-</p>
+[Run and build from source](../../docs/development.en.md) · [Contribute](../../CONTRIBUTING.md) · [Security reports](../../SECURITY.md) · [Report an issue](https://github.com/gcsagroup/CodeBuddy-v1/issues) · [Downloads](https://github.com/gcsagroup/CodeBuddy-v1/releases)

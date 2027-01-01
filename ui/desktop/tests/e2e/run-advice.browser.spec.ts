@@ -44,7 +44,10 @@ for (const [locale, labels] of Object.entries({
         await expect(card).toHaveCount(0);
         await expect(page.getByRole('status')).toContainText('3/5');
         await expect(page.getByTestId('stops')).toHaveText('0');
-        for(const kind of ['tools','waiting','generation','responses']) {
+        await page.getByRole('button', { name: 'tools', exact: true }).click();
+        await expect(page.getByRole('status')).toHaveCount(0);
+        await expect(card).toHaveCount(0);
+        for(const kind of ['waiting','generation','responses']) {
           await page.getByRole('button',{name:kind,exact:true}).click();
           await expect(card).toBeVisible();
           expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

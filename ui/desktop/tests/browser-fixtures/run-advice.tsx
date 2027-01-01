@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { IntlProvider } from 'react-intl';
 import { RunAdviceCard } from '../../src/components/RunAdviceCard';
-import type { RunAdvice } from '../../src/components/codepro/useWorkStatus';
+import { ChatState } from '../../src/types/chatState';
+import { selectRunAdvice, type RunAdvice } from '../../src/components/codepro/useWorkStatus';
 import { loadMessages } from '../../src/i18n';
 import { applyThemeTokens } from '../../src/theme/theme-tokens';
 import '../../src/styles/main.css';
@@ -10,12 +11,23 @@ import '../../src/styles/main.css';
 const locale = new URLSearchParams(location.search).get('locale') || 'zh-CN';
 applyThemeTokens('light');
 function Fixture() {
-  const [kind, setKind] = useState<RunAdvice['kind']>('responses');
+  const [kind, setKind] = useState<RunAdvice['kind'] | 'tools'>('responses');
   const [attempt, setAttempt] = useState(0);
   const [stopping, setStopping] = useState(false);
   const [stops, setStops] = useState(0);
+  const advice = selectRunAdvice({
+    chatState: ChatState.Thinking, checking: false, toolPending: kind === 'tools',
+    activity: {
+      promptAttemptId: String(attempt), sourceUserMessageId: 'user', startedAt: 0,
+      execution: {
+        phase: 'model', childCount: 0, modelRequestStartedAt: 0,
+        modelRequestPhase: kind === 'generation' ? 'receiving' : 'waiting',
+        responseRetries: kind === 'responses' ? 3 : 0,
+      },
+    },
+  }, 180_000);
   return <main className="mx-auto max-w-3xl pt-12 font-sans text-text-primary">
-    <RunAdviceCard advice={kind === 'responses' || kind === 'tools' ? {kind, count:3} : {kind, seconds:180}}
+    <RunAdviceCard advice={advice}
       attemptId={String(attempt)} stopping={stopping}
       statusMessage="正在重试模型请求（3/5），约 3 秒后尝试；请求失败，具体原因尚未确认。"
       onStopAndChoose={()=>{setStops(stops+1);setStopping(true);}} />

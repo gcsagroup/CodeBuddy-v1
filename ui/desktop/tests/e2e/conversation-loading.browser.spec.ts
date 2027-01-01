@@ -1,4 +1,5 @@
 import { chromium, expect, test, type Browser } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer, type ViteDevServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -11,7 +12,7 @@ test.beforeAll(async () => {
     optimizeDeps: { entries: ['tests/browser-fixtures/conversation-loading.html'], holdUntilCrawlEnd: false },
     server: { host: '127.0.0.1', port: 0, hmr: false } });
   await server.listen();
-  browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  browser = await chromium.launch({ channel: browserChannel });
   browser.on('page', page => page.on('pageerror', error => console.error(error.message)));
 });
 test.afterAll(async () => {
@@ -32,7 +33,15 @@ for (const mode of ['slow', 'fast', 'refresh', 'reduce']) test(`history transiti
     await expect(turns).toHaveCount(mode === 'refresh' ? 3 : 0);
     for (const [width, height] of [[360, 270], [1280, 800], [2240, 1280]]) {
       await page.setViewportSize({ width, height });
-      expect(await status.boundingBox()).toEqual(await page.getByTestId('conversation-area').boundingBox());
+      // Read both rectangles in the same layout after Edge applies the new viewport.
+      await expect.poll(() => status.evaluate((overlay, size) => {
+        const area = document.querySelector('[data-testid="conversation-area"]')!;
+        const target = area.getBoundingClientRect();
+        const current = overlay.getBoundingClientRect();
+        return innerWidth === size.width && innerHeight === size.height &&
+          current.x === target.x && current.y === target.y &&
+          current.width === target.width && current.height === target.height;
+      }, { width, height })).toBe(true);
       const edge = await status.evaluate(el => {
         const style = getComputedStyle(el, '::before');
         return [style.top, style.height, style.animationName];

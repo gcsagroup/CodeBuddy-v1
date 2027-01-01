@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtemp, access, readFile } from 'node:fs/promises';
+import { mkdtemp, access, readFile, realpath } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ const CodeBuddyPwshExecutor = process.platform === 'win32' ? (await import('../p
 const { SandboxUnavailableError } = await import('@deepseek-ai/dsh-sandbox');
 
 async function fixture(t, { responses = false, initialPermissionPreset } = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'codebuddy-steering-'));
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'codebuddy-steering-'));
   const requests = [], started = Promise.withResolvers();
   const controls = { firstTool: null };
   let held;

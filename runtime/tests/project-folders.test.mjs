@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import test from 'node:test';
@@ -9,7 +9,7 @@ import { openStore } from '../store.mjs';
 import { createConversationDriver } from '../conversation-driver.mjs';
 
 test('legacy chats freeze missing snapshots on first use, including explicit empty snapshots', async t => {
-  const root = await mkdtemp(path.join(tmpdir(), 'legacy-project-snapshot-'));
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'legacy-project-snapshot-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const cwd = path.join(root, 'main'), linked = path.join(root, 'reference');
   await Promise.all([cwd, linked].map(dir => mkdir(dir)));
@@ -26,7 +26,7 @@ test('legacy chats freeze missing snapshots on first use, including explicit emp
 });
 
 test('edited native identity resolves the product snapshot instead of the current template', async t => {
-  const root = await mkdtemp(path.join(tmpdir(), 'edited-project-snapshot-'));
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'edited-project-snapshot-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const cwd = path.join(root, 'main'), linked = path.join(root, 'reference');
   await Promise.all([cwd, linked].map(dir => mkdir(dir)));
@@ -41,7 +41,7 @@ test('edited native identity resolves the product snapshot instead of the curren
 });
 
 test('editing reusable folders preserves old chats and validates notes and stale directory identities', async t => {
-  const root = await mkdtemp(path.join(tmpdir(), 'project-snapshots-'));
+  const root = await mkdtemp(path.join(await realpath(tmpdir()), 'project-snapshots-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const cwd = path.join(root, 'main'), linked = path.join(root, 'linked');
   await Promise.all([cwd, linked].map(dir => mkdir(dir)));
@@ -64,7 +64,7 @@ test('editing reusable folders preserves old chats and validates notes and stale
 test('project folder changes persist and constrain native Harness file tools', async t => {
   // The native sandbox permits the OS temp directory. Put test targets outside it.
   const fixture = await mkdtemp(path.join(process.cwd(), '.linked-folders-test-'));
-  const data = await mkdtemp(path.join(tmpdir(), 'linked-folder-host-'));
+  const data = await mkdtemp(path.join(await realpath(tmpdir()), 'linked-folder-host-'));
   t.after(async () => { await rm(fixture, { recursive: true, force: true }); await rm(data, { recursive: true, force: true }); });
   const [cwd, upstream, api] = ['app', 'upstream', 'api'].map(name => path.join(fixture, name));
   await Promise.all([cwd, upstream, api].map(dir => mkdir(dir)));

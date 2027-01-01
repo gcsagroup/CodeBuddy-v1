@@ -14,7 +14,7 @@ import { Compat } from '../compat.mjs';
 import { zGetConfigExtensionsResponse_unstable, zCodeProModelRoutingReadResponse_unstable, zListPromptsResponse_unstable, zModelCapabilityResolveResponse_unstable } from '../../ui/sdk/src/generated/zod.gen.ts';
 
 async function fixture(t) {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'codebuddy-settings-'));
+  const dir = await mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'codebuddy-settings-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const store = await openStore(dir);
   let changed = 0;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openStore } from '../store.mjs';
@@ -10,7 +10,7 @@ import { workspaceIdentity } from '../workspaces.mjs';
 import { permissionDriver } from './fixtures/permission-driver.mjs';
 
 for (const mode of ['steer', 'next-step']) test(`${mode} carries one original message identity through Compat and native consumption without cancelling the run`, { timeout: 15000 }, async t => {
-  const root = await mkdtemp(join(tmpdir(), 'codebuddy-steering-delivery-'));
+  const root = await mkdtemp(join(await realpath(tmpdir()), 'codebuddy-steering-delivery-'));
   const store = await openStore(join(root, 'state'));
   await store.update(state => {
     state.providers = [{ id: 'fixture', engine: 'openai_compatible', apiUrl: 'http://127.0.0.1:1', models: ['fixture'], requiresAuth: false }];
@@ -38,7 +38,11 @@ for (const mode of ['steer', 'next-step']) test(`${mode} carries one original me
   const host = new Compat(store, driver);
   host.desktop = new DesktopCoordinator({ directory: join(root, 'desktop-control') });
   await host.initialize();
-  t.after(async () => { release.resolve(); await host.close(); });
+  t.after(async () => {
+    release.resolve();
+    await host.close();
+    await rm(root, { recursive: true, force: true, maxRetries: 3 });
+  });
   const connection = { sessionIds: new Set(), notify: (method, params) => notices.push({ method, params }) };
   const cwd = join(root, 'workspace');
   const lease = await host.request('_goose/unstable/workspace/lease/acquire', {

@@ -106,6 +106,10 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
               : messages[state.phase],
           { version: state.version, percent: state.transfer?.received && state.percent === 0 ? '<0.1' : state.percent ?? 0 }
         );
+  const failure = state.error || state.checkError || localError ||
+    (state.phase === 'error' || state.checkStatus === 'failed'
+      ? intl.formatMessage(messages.failed)
+      : '');
   const transfer = state.transfer;
   const preferences = (
     <>
@@ -181,9 +185,9 @@ export default function UpdateSection({ compact = false }: { compact?: boolean }
           )}
         </div>
       </div>
-      {(state.error || state.checkError || localError) && (
+      {failure && (
         <p role="alert" className="pb-3 text-sm text-red-600">
-          {state.error || state.checkError || localError}
+          {failure}
         </p>
       )}
       {transfer && (

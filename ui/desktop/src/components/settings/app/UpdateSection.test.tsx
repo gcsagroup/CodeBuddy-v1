@@ -101,6 +101,17 @@ it('renders notes and a recovered download without a channel picker', async () =
   fireEvent.click(screen.getByRole('button', { name: 'Cancel download' }));
   expect(window.electron.cancelUpdate).toHaveBeenCalledOnce();
 });
+it('uses the current translation for a failed check with no diagnostic after reloading', async () => {
+  vi.mocked(window.electron.getUpdateState).mockResolvedValue({ ...idle, checkStatus: 'failed' });
+  render(<UpdateSection />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('Update request failed. Please try again.');
+  const { act } = await import('@testing-library/react');
+  act(() => callback({ event: 'state', data: { ...idle, phase: 'error' } }));
+  expect(screen.getByRole('alert')).toHaveTextContent('Update request failed. Please try again.');
+  act(() => callback({ event: 'state', data: { ...idle, checkStatus: 'success' } }));
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
 it('shows background failure details and timestamps, then clears the error after a successful retry', async () => {
   render(<UpdateSection />);
   const { act } = await import('@testing-library/react');

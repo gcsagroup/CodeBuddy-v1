@@ -1,4 +1,5 @@
 import { chromium, expect, test } from '@playwright/test';
+import { browserChannel } from './browserChannel';
 import { createServer } from 'vite';
 import { resolve, dirname, basename } from 'node:path';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -9,7 +10,7 @@ test('downloaded update explains interruption, stays ready after Later and shows
   const server = await createServer({ configFile: resolve('vite.renderer.config.mts'), cacheDir: cache,
     optimizeDeps: { entries: ['tests/browser-fixtures/update-confirmation.html'] },
     server: { host: '127.0.0.1', port: 0, hmr: false, watch: null } });
-  const browser = await chromium.launch({ channel: process.platform === 'win32' ? 'msedge' : undefined });
+  const browser = await chromium.launch({ channel: browserChannel });
   try {
     await server.listen();
     const page = await browser.newPage({ viewport: { width: 1000, height: 740 } });
@@ -54,6 +55,11 @@ test('downloaded update explains interruption, stays ready after Later and shows
     await expect(panel.getByRole('status')).toContainText('重启会停止当前任务');
     await expect(panel.getByRole('heading')).toBeFocused();
     await expect(page.getByRole('button', { name: '重启并更新', exact: true })).toBeEnabled();
+    await page.goto(server.resolvedUrls!.local[0] + 'tests/browser-fixtures/update-confirmation.html?offline');
+    await expect(page.getByRole('alert')).toHaveText('更新请求失败，请重试。');
+    await page.getByRole('button', { name: '检查更新' }).click();
+    await expect(page.getByRole('button', { name: '下载更新', exact: true })).toBeEnabled();
+    await expect(page.getByRole('alert')).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
     await browser.close(); await server.close();

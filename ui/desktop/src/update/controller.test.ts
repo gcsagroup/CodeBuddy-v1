@@ -80,6 +80,24 @@ it('serializes checks/downloads, blocks installation on tampering and retains a 
   }
 });
 
+it('reports generic update failures without fixing the display language in the main process', async () => {
+  const source = new GitHubReleaseSource();
+  vi.spyOn(source, 'check')
+    .mockRejectedValueOnce(new TypeError('fetch failed'))
+    .mockRejectedValueOnce(Object.assign(new Error('invalid manifest'), { name: 'ZodError' }));
+  const controller = new UpdateController({
+    version: '1.43.27', platform: 'win32', arch: 'x64', directory: 'unused',
+    source, emit: vi.fn(), install: vi.fn(),
+  });
+  await controller.checkInBackground(() => true);
+  expect(controller.state).toMatchObject({ phase: 'idle', checkStatus: 'failed' });
+  expect(controller.state.checkError).toBeUndefined();
+  await controller.check('stable');
+  expect(controller.state).toMatchObject({ phase: 'error', checkStatus: 'failed' });
+  expect(controller.state.checkError).toBeUndefined();
+  expect(controller.state.error).toBeUndefined();
+});
+
 it('silently discovers releases and gives manual channel changes precedence', async () => {
   const source = new GitHubReleaseSource();
   const emit = vi.fn(), install = vi.fn();

@@ -216,7 +216,8 @@ export class UpdateController {
     });
   }
   private errorMessage(error: unknown) {
+    // Keep specific diagnostics. Render generic failures from the status in the current locale.
     return error instanceof Error && !['ZodError', 'TypeError'].includes(error.name)
-      ? error.message : '更新请求失败，请检查网络和发布文件后重试。';
+      ? error.message : undefined;
   }
 }

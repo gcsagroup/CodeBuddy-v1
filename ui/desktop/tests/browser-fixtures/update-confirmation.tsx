@@ -13,7 +13,10 @@ applyThemeTokens('light');
 type Listener = (event: { event: string; data: UpdateState }) => void;
 const listeners = new Set<Listener>();
 const ready: UpdateState = { phase: 'ready', channel: 'preview', currentVersion: '1.43.17', version: '1.43.18' };
-let state: UpdateState = window.location.search === '?available' ? { ...ready, phase: 'idle', version: undefined } : ready;
+const idle: UpdateState = { ...ready, phase: 'idle', version: undefined };
+let state: UpdateState = window.location.search === '?offline'
+  ? { ...idle, checkStatus: 'failed' }
+  : window.location.search === '?available' ? idle : ready;
 let attempts = 0;
 function publish(next: UpdateState) {
   state = next;
